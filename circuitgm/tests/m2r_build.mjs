@@ -10,7 +10,7 @@ import { parseMidi } from '../js/midifile.js';
 import { planTracks, METHODS, ownSamples } from '../js/m2r/engine.js';
 import { packSong, projectChoices } from '../js/packsong.js';
 import { arrangeRhythm } from '../js/m2r/arrange.js';
-import { buildRhythmProjects, buildRhythmPack, openPack, usedSamples } from '../js/m2r/build.js';
+import { buildRhythmProjects, buildRhythmPack, openPack, usedSamples, wavSeconds, SAMPLE_LIMIT } from '../js/m2r/build.js';
 import { loadPack } from '../js/pack.js';
 
 const args = process.argv.slice(2);
@@ -49,16 +49,26 @@ for (const arg of args) {
     replace = new Map();
     for (const [from, to] of own.slotOf) replace.set(to, { name: src.samples[from].name, bytes: new Uint8Array(await src.zip.get(src.samples[from].url)()) });
   }
-  const blob = await buildRhythmPack(inst, drums, KIT, projects, { name: 'Test', used: usedSamples(plan, res.tracks), replace });
+  const used = usedSamples(plan, res.tracks);
+  const report = {};
+  const blob = await buildRhythmPack(inst, drums, KIT, projects, { name: 'Test', used, replace, report });
   const zip = new Uint8Array(await blob.arrayBuffer());
   const ms = Date.now() - t0;
   const pack = await loadPack(zip.buffer.slice(zip.byteOffset, zip.byteOffset + zip.byteLength), 'x.circuitrhythmpack');
   ok(pack.product === 'circuit-rhythm', 'product');
-  ok(pack.samples.length === 128 && pack.samples.every((s) => s.present), '128 samples present');
+  // Samples left out to fit the Rhythm's sample limit (build.js fitSampleLimit) are blank slots.
+  const gone = new Set(report.dropped.map((d) => d.slot));
+  ok(pack.samples.length === 128 && pack.samples.every((s, i) => gone.has(i) ? !s.present && !s.name : s.present), '128 slots, all present but those left out');
+  ok([...gone].every((i) => !used.has(i) && !replace?.has(i)), 'only unused samples left out');
+  const zipped = await openPack(zip.buffer.slice(zip.byteOffset, zip.byteOffset + zip.byteLength));
+  let total = 0;
+  for (const s of zipped.index.samples) { const g = zipped.zip.get(s.url); if (g) total += wavSeconds(new Uint8Array(await g())); }
+  ok(total <= SAMPLE_LIMIT, `samples total ${total.toFixed(1)} s, within ${SAMPLE_LIMIT} s`);
+  if (gone.size) console.log(`    fit: left out ${gone.size} unused sample(s), now ${total.toFixed(1)} s`);
   if (own) {
     for (const [from, to] of own.slotOf) ok(pack.samples[to].name === (src.samples[from].name || `Sample ${from + 1}`), `own sample ${from + 1} in slot ${to + 1}`);
     const own2 = new Set(own.slotOf.values());
-    ok(pack.samples.slice(112).every((s, i) => own2.has(112 + i) || s.name === kit[i].name), 'kit in the 113-128 slots the pack samples leave');
+    ok(pack.samples.slice(112).every((s, i) => own2.has(112 + i) || gone.has(112 + i) || s.name === kit[i].name), 'kit in the 113-128 slots the pack samples leave');
     // every drum hit plays a pack sample
     const ownSlots = new Set(own.slotOf.values());
     ok(res.tracks.filter((t) => t.kind === 'drum').every((t) => t.notes.every((n) => ownSlots.has(n.sample))), 'drum hits on own samples');

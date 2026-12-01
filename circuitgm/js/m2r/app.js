@@ -9,15 +9,15 @@ import { planTracks, METHODS, ADV_ONLY_METHODS, INST_SLOTS, KIT_FIRST, isUnpitch
 import { loadPack, PRODUCTS } from '../pack.js';
 import { packSong, projectChoices } from '../packsong.js';
 import { arrangeRhythm, playOrder, MAX_PROJECTS } from './arrange.js?v=20261116m2r20';
-import { buildRhythmProjects, buildRhythmPack, buildLayoutProject, openPack, fetchBuf, usedSamples, shortName } from './build.js?v=20261116m2r20';
+import { buildRhythmProjects, buildRhythmPack, buildLayoutProject, openPack, fetchBuf, usedSamples, shortName } from './build.js?v=20261202fit';
 import { layoutPlan, layoutSamples, renderLayout } from './layout.js?v=20261116m2r20';
 import { sourceMix, mixControls } from './mix.js?v=20261116m2r20';
 import { sceneOrder, defaultOrderKind, PPQ } from '../song.js';
 
 // Shown next to "For testing" (from the code actually running, so a stale cached page shows
 // its own version). Bump it, with a line in help.html's version list, on every change.
-export const VERSION = '0.22';
-export const VERSION_DATE = '16 Nov 2026';
+export const VERSION = '0.23';
+export const VERSION_DATE = '2 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
 const DRUM_KITS = ['Std', 'Room', 'Power', 'Elec', '808', 'Jazz', 'Brush', 'Orch'];
@@ -958,6 +958,16 @@ function setPlayButton(on) {
 }
 
 // ---------- build ----------
+// What fitting the Rhythm's sample limit left out (build.js fitSampleLimit). Simple mode gets
+// one line; Advanced also names the samples.
+function fitNote(r) {
+  if (!r?.dropped?.length) return '';
+  const n = r.dropped.length;
+  const sec = r.dropped.reduce((t, d) => t + d.seconds, 0);
+  const out = ` To fit the Circuit Rhythm's ${r.limit} s sample limit, ${n} unused sample${n > 1 ? 's were' : ' was'} left out (${sec.toFixed(1)} s); the pack's samples now total ${r.total.toFixed(1)} s.`;
+  if (document.documentElement.classList.contains('simple')) return out;
+  return `${out} Left out: ${r.dropped.map((d) => (/^\d{3} /.test(d.name) ? d.name : `${d.slot + 1} ${d.name || '(unnamed)'}`)).join(', ')}.`;
+}
 async function build() {
   const a = state.arr;
   if (!a || a.error || a.tooLong) return;
@@ -984,8 +994,9 @@ async function build() {
         if (get) replace.set(to, { name: s.name, bytes: new Uint8Array(await get()) });
       }
     }
+    const report = {};
     const blob = await buildRhythmPack(state.inst, await kitPack(), kitChoice().index, projects, {
-      name: packName, trim: $('#trim').checked, used: lay ? layoutSamples(a) : usedSamples(a, state.res.tracks), replace,
+      name: packName, trim: $('#trim').checked, used: lay ? layoutSamples(a) : usedSamples(a, state.res.tracks), replace, report,
     });
     const el = document.createElement('a');
     el.href = URL.createObjectURL(blob);
@@ -994,7 +1005,7 @@ async function build() {
     el.click();
     el.remove();
     setTimeout(() => URL.revokeObjectURL(el.href), 30000);
-    status.textContent = `Saved ${el.download}: ${projects.length} project${projects.length > 1 ? 's' : ''}, ${(blob.size / 1e6).toFixed(1)} MB.`;
+    status.textContent = `Saved ${el.download}: ${projects.length} project${projects.length > 1 ? 's' : ''}, ${(blob.size / 1e6).toFixed(1)} MB.${fitNote(report)}`;
   } catch (e) {
     status.textContent = `Could not build the pack: ${e.message}`;
     status.classList.add('error');

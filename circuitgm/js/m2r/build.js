@@ -193,7 +193,9 @@ export function buildLayoutProject(plan, template, settings) {
 // of a RhythmDrumGM or RhythmLatinGM kit), plus the projects. trim: keep only the samples the
 // projects use (the others keep a blank name and no file, as Components stores an empty slot).
 // replace: Map(slot -> { name, bytes }), a song pack's own samples (engine.js ownSamples).
-export async function buildRhythmPack(inst, drums, kitIndex, projects, { name, color = 'blue', trim = false, used = null, replace = null }) {
+// report: an optional object, filled with { total, limit, dropped: [{ slot, name, seconds }] }
+// (see fitSampleLimit).
+export async function buildRhythmPack(inst, drums, kitIndex, projects, { name, color = 'blue', trim = false, used = null, replace = null, report = null }) {
   const index = JSON.parse(JSON.stringify(inst.index));
   index.name = shortName(name) || 'MIDI2Rhythm';
   setPackColour(index, color);
@@ -217,6 +219,7 @@ export async function buildRhythmPack(inst, drums, kitIndex, projects, { name, c
   if (trim && used) {
     index.samples.forEach((s, i) => { if (!used.has(i)) { s.name = ''; files.delete(s.url); } });
   }
+  fitSampleLimit(index, files, used, replace, report);
   index.projects = index.projects.map((p, i) => ({ name: projects[i]?.name ?? '', url: p?.url ?? `projects/project_${i}.ncs` }));
   const entries = [{ name: 'index.json', data: new TextEncoder().encode(JSON.stringify(index)) }];
   for (const dir of ['grid_effects/', 'projects/', 'samples/']) entries.push({ name: dir, data: new Uint8Array(0) });
@@ -231,6 +234,56 @@ export async function buildRhythmPack(inst, drums, kitIndex, projects, { name, c
   }
   for (const s of index.samples) if (files.has(s.url)) entries.push({ name: s.url, data: files.get(s.url) });
   return writeZipDeflate(entries);
+}
+
+// The Circuit Rhythm refuses a pack whose samples add up to more than 228.1 s ("too many
+// samples"). RhythmInstGM alone is 211.0 s, so a song pack's own samples can push it over.
+// When the total is over, unused samples are left out until it fits: the spare kit slots
+// first (128 down to 113), then the GM samples from slot 112 down. Samples the projects play
+// and a song pack's own samples are never left out. Leaves ~1 s of headroom.
+export const SAMPLE_LIMIT = 228.1;
+const SAMPLE_HEADROOM = 1;
+
+// Length of a WAV file in seconds, from its fmt and data chunk headers (0 if unreadable).
+export function wavSeconds(bytes) {
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (bytes.length < 12 || v.getUint32(0) !== 0x52494646 || v.getUint32(8) !== 0x57415645) return 0;
+  let byteRate = 0, dataSize = 0;
+  for (let o = 12; o + 8 <= bytes.length;) {
+    const id = v.getUint32(o), size = v.getUint32(o + 4, true);
+    if (id === 0x666d7420) byteRate = v.getUint32(o + 16, true);             // 'fmt '
+    else if (id === 0x64617461) { dataSize = Math.min(size, bytes.length - o - 8); break; }   // 'data'
+    o += 8 + size + (size & 1);
+  }
+  return byteRate ? dataSize / byteRate : 0;
+}
+
+export function fitSampleLimit(index, files, used, replace, report = null) {
+  const seconds = new Map();
+  let total = 0;
+  index.samples.forEach((s, i) => {
+    const b = files.get(s.url);
+    if (!b) return;
+    const sec = wavSeconds(b);
+    seconds.set(i, sec);
+    total += sec;
+  });
+  const keep = (i) => used?.has(i) || replace?.has(i);
+  const order = [];
+  for (let i = 127; i >= KIT_FIRST; i--) order.push(i);
+  for (let i = KIT_FIRST - 1; i >= 0; i--) order.push(i);
+  const dropped = [];
+  for (const i of order) {
+    if (total <= SAMPLE_LIMIT - SAMPLE_HEADROOM) break;
+    if (keep(i) || !seconds.has(i)) continue;
+    const s = index.samples[i];
+    dropped.push({ slot: i, name: s.name, seconds: seconds.get(i) });
+    total -= seconds.get(i);
+    s.name = '';
+    files.delete(s.url);
+  }
+  if (report) Object.assign(report, { total, limit: SAMPLE_LIMIT, dropped });
+  return { total, dropped };
 }
 
 // Sample slots the projects play (each track's default plus every step's own).
