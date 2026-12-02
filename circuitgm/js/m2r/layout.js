@@ -30,8 +30,21 @@ const range = (pat) => Array.from({ length: pat.end - pat.start + 1 }, (_, i) =>
 // The most notes a synth track plays on one step.
 export function voicesNeeded(song, t) {
   let max = 0;
-  for (const p of usedPatterns(song, t)) for (const i of range(song.tracks[t].patterns[p])) max = Math.max(max, song.tracks[t].patterns[p].steps[i].hits.length);
+  for (const p of usedPatterns(song, t)) for (const i of range(song.tracks[t].patterns[p])) max = Math.max(max, noteHits(song.tracks[t].patterns[p].steps[i].hits).length);
   return Math.min(MAX_VOICES, max);
+}
+
+// A step's hits grouped by note: the same note repeated on several micro-steps (e.g. a bass
+// note on micro-steps 1, 3 and 5) is one Rhythm step with those micro-steps set, not a chord.
+// Each group keeps its earliest hit's velocity and gate, plus `mask` (bit m = micro-step m).
+export function noteHits(hits) {
+  const byNote = new Map();
+  for (const h of [...hits].sort((a, b) => a.micro - b.micro)) {
+    const g = byNote.get(h.note);
+    if (g) g.mask |= 1 << h.micro;
+    else byNote.set(h.note, { ...h, mask: 1 << h.micro });
+  }
+  return [...byNote.values()];
 }
 
 // Can drum track b share drum track a's Rhythm track? Same chains in every used scene, same
@@ -207,7 +220,7 @@ export function layoutPlan(song, sources, opts) {
           st = { byte, gate: h.gate ?? 0, mask: step.hits.reduce((m, x) => m | (1 << x.micro), 0), vel: clamp(h.vel, 1, 127), prob: step.prob, sample };
         } else {
           const step = song.tracks[a.src[0]].patterns[p].steps[i];
-          let hits = step.hits.slice().sort((x, y) => y.note - x.note || x.micro - y.micro);
+          let hits = noteHits(step.hits).sort((x, y) => y.note - x.note || x.micro - y.micro);
           if (!hits.length) continue;
           // One note per voice, top voice first; with more notes than voices the outer ones stay.
           if (hits.length > a.voices) {
@@ -238,7 +251,7 @@ export function layoutPlan(song, sources, opts) {
           let gate = h.gate ?? 6;
           if (h.tie) gate = MAX_GATE;
           if (gate > MAX_GATE) { gate = MAX_GATE; warnings.gatesCut++; }
-          st = { byte, gate: Math.max(1, gate), mask: 1 << h.micro, vel: clamp(h.vel, 1, 127), prob: step.prob, sample };
+          st = { byte, gate: Math.max(1, gate), mask: h.mask, vel: clamp(h.vel, 1, 127), prob: step.prob, sample };
         }
         pat.steps[i] = st;
         notes++;

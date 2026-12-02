@@ -9,14 +9,14 @@ import { planTracks, METHODS, ADV_ONLY_METHODS, INST_SLOTS, KIT_FIRST, isUnpitch
 import { loadPack, PRODUCTS } from '../pack.js';
 import { packSong, projectChoices } from '../packsong.js';
 import { arrangeRhythm, playOrder, MAX_PROJECTS } from './arrange.js?v=20261116m2r20';
-import { buildRhythmProjects, buildRhythmPack, buildLayoutProject, openPack, fetchBuf, usedSamples, shortName } from './build.js?v=20261202fit';
-import { layoutPlan, layoutSamples, renderLayout } from './layout.js?v=20261116m2r20';
+import { buildRhythmProjects, buildRhythmPack, buildLayoutProject, openPack, fetchBuf, usedSamples, shortName } from './build.js?v=20261202micro';
+import { layoutPlan, layoutSamples, renderLayout } from './layout.js?v=20261202micro';
 import { sourceMix, mixControls } from './mix.js?v=20261116m2r20';
 import { sceneOrder, defaultOrderKind, PPQ } from '../song.js';
 
 // Shown next to "For testing" (from the code actually running, so a stale cached page shows
 // its own version). Bump it, with a line in help.html's version list, on every change.
-export const VERSION = '0.23';
+export const VERSION = '0.24';
 export const VERSION_DATE = '2 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
