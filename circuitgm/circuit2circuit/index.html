@@ -64,7 +64,7 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>Circuit2Circuit <span>Circuit Tracks to Circuit Rhythm converter</span> <em class="badge" title="Version of the Circuit2Circuit code running in this page">For testing · <span id="version">v0.1</span></em></h1>
+    <h1>Circuit2Circuit <span>Circuit Tracks to Circuit Rhythm converter</span> <em class="badge" title="Version of the Circuit2Circuit code running in this page">For testing · <span id="version">v0.2</span></em></h1>
     <p class="helplinks"><a href="help.html">How it works</a></p>
     <p class="lede">Turn a project from a Circuit Tracks pack into a Circuit Rhythm pack. The project's scenes, chains and patterns stay as they were. Each synth patch is played through TracksDECK's synth and recorded as Rhythm samples, so the melodies stay notes you can edit on the Rhythm. The drums keep the pack's own samples.</p>
     <p class="alpha">For testing. The Rhythm project format was worked out by testing, so keep a backup of your packs, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
@@ -160,9 +160,8 @@
       <div class="field grow"><label for="title">Project name</label><input id="title" maxlength="16" autocomplete="off" title="Up to 16 characters, as Components allows"></div>
       <div class="field grow"><label for="packname">Pack name</label><input id="packname" maxlength="16" autocomplete="off" title="Up to 16 characters, as Components allows"></div>
       <div class="field adv"><label for="projcolor">Project colour</label>
-        <select id="projcolor"><option value="source" selected>As in the Tracks pack</option><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option><option value="5">6</option><option value="6">7</option><option value="7">8</option><option value="8">9</option><option value="9">10</option><option value="10">11</option><option value="11">12</option><option value="12">13</option><option value="13">14</option></select></div>
+        <select id="projcolor"><option value="source" selected>As in the Tracks pack</option><option value="0">Red</option><option value="1">Rose</option><option value="2">Peach</option><option value="3">Orange</option><option value="4">Sand</option><option value="5">Yellow</option><option value="6">Khaki</option><option value="7">Lime</option><option value="8">Green</option><option value="9">Teal</option><option value="10">Cyan</option><option value="11">Blue</option><option value="12">Purple</option><option value="13">Pink</option></select></div>
     </div>
-    <p class="hint small adv">Colours are numbered as in Components' palette, 1–14 left to right (top row 1–7, bottom row 8–14).</p>
     <div class="buildrow">
       <button class="btn primary big" id="build" type="button" disabled>Download pack</button>
       <span class="status" id="build-status"></span>
@@ -175,6 +174,6 @@
   <p>Synth renders: TracksDECK's synth engine, in your browser. Not affiliated with Novation or Focusrite; "Circuit Tracks", "Circuit Rhythm" and "Components" are their trademarks.</p>
 </footer>
 
-<script type="module" src="../js/c2c/app.js?v=20261202c2c1"></script>
+<script type="module" src="../js/c2c/app.js?v=20261202c2c2"></script>
 </body>
 </html>

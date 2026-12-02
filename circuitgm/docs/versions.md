@@ -11,7 +11,7 @@ Each tool page shows its version next to its status badge, so you can tell which
 | MIDI2Circuit | 0.17 | alpha 0.17 |
 | MIDI2Rhythm | 0.24 | For testing · v0.24 |
 | Circuit2MIDI | 0.8 | alpha 0.8 |
-| Circuit2Circuit | 0.1 | For testing · v0.1 |
+| Circuit2Circuit | 0.2 | For testing · v0.2 |
 | CircuitTrim | 0.6 | alpha 0.6 |
 | TracksDECK (was PatchWorker) | 0.31 | For testing · v0.31 (title line under the menu) |
 | TracksMAKER, RhythmDECK, RhythmMAKER | – | Coming soon (placeholder pages) |
@@ -42,6 +42,7 @@ See `midi2rhythm/help.html` (Versions). 0.1–0.6 on 14 Nov 2026; 0.7 (15 Nov): 
 
 ## Circuit2Circuit
 See `circuit2circuit/help.html` (Versions).
+- **0.2** (2 Dec 2026): Project colour list names the colours (Red … Pink) instead of numbers 1–14.
 - **0.1** (2 Dec 2026): first test version: Circuit Tracks → Circuit Rhythm (layout and mix kept, drums with the pack's own samples, synth patches rendered in the browser with TracksDECK's engine and played Gated, coverage per octave / patch / pitch, mono line with Tune locks, sample-limit fitting).
 
 ## Circuit2MIDI

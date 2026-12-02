@@ -14,7 +14,7 @@ import { COVERAGE, noteName } from './coverage.js?v=20261202c2c1';
 
 // Shown next to "For testing" (from the code actually running). Bump it, with a line in
 // help.html's version list, on every change.
-export const VERSION = '0.1';
+export const VERSION = '0.2';
 export const VERSION_DATE = '2 Dec 2026';
 
 const $ = (s) => document.querySelector(s);

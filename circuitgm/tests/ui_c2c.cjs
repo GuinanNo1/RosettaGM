@@ -19,7 +19,7 @@ const fs = require('fs');
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('http://localhost:8765/circuitgm/circuit2circuit/index.html');
   await page.waitForFunction(() => document.querySelector('#base-status').textContent.startsWith('Ready'), null, { timeout: 30000 });
-  ok((await page.textContent('#version')) === 'v0.1', `version ${await page.textContent('#version')}`);
+  ok((await page.textContent('#version')) === 'v0.2', `version ${await page.textContent('#version')}`);
   ok(await page.evaluate(() => document.documentElement.classList.contains('simple')), 'starts in simple mode');
   ok(await page.isDisabled('input[name=direction][value=rhythm-tracks]'), 'Rhythm → Tracks shown, disabled');
 
