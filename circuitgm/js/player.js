@@ -317,6 +317,12 @@ export class Player {
       src.connect(g);
       src.start(at);
       const v = { src, gain: g, end: at + buf.duration / (e.rate || 1) };
+      // e.gated: a Circuit Rhythm track in Gated mode stops the sample at the step's gate.
+      if (e.gated && e.d > 0 && at + e.d < v.end) {
+        g.gain.setTargetAtTime(0, at + e.d, 0.008);
+        src.stop(at + e.d + 0.06);
+        v.end = at + e.d;
+      }
       this.voices.push(v);
       if (e.choke) (this.lastVoice ??= [])[e.track] = v;
       return;

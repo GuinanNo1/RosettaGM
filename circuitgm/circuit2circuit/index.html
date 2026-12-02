@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CircuitGM Circuit Tracks to Circuit Rhythm Converter (Circuit2Circuit)</title>
+<meta name="description" content="Convert a Novation Circuit Tracks project into a Circuit Rhythm pack: the synth patches are rendered as samples, the drums keep their own samples, and the layout stays as it was.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../css/app.css?v=20261116fx4">
+<link rel="stylesheet" href="../css/m2r.css?v=20261116m2r20">
+<link rel="stylesheet" href="../css/c2c.css?v=20261202c2c1">
+<script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-c2c')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
+</head>
+<body>
+<nav class="sitenav" aria-label="RosettaGM">
+  <div class="wrap">
+    <a class="brand" href="../../" title="RosettaGM home: all devices, packs and tools">Rosetta<b>GM</b></a>
+    <ul class="navgroups">
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Devices</button>
+        <ul>
+          <li><a href="../">Novation Circuit (CircuitGM)</a></li>
+          <li><a href="../../movegm/">Ableton Move (MoveGM)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">General MIDI Packs</button>
+        <ul>
+          <li><a href="../tracksgm/">TracksGM</a></li>
+          <li><a href="../rhythmgm/">RhythmGM</a></li>
+          <li><a href="../../movegm/pack/">MoveGM</a></li>
+        </ul>
+      </li>
+      <li class="navgroup current">
+        <button type="button" aria-haspopup="true">MIDI Converters</button>
+        <ul>
+          <li><a href="../midi2circuit/">MIDI2Circuit</a></li>
+          <li><a href="../midi2rhythm/">MIDI2Rhythm</a></li>
+          <li><a href="../circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="./" aria-current="page">Circuit2Circuit</a></li>
+          <li><a href="../../movegm/midi2move/">MIDI2Move</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+        <ul>
+          <li><a href="../tracksdeck/">TracksDECK</a></li>
+          <li><a href="../tracksmaker/">TracksMAKER (soon)</a></li>
+          <li><a href="../rhythmdeck/">RhythmDECK (soon)</a></li>
+          <li><a href="../rhythmmaker/">RhythmMAKER (soon)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Pack Trimming</button>
+        <ul>
+          <li><a href="../circuittrim/">CircuitTrim</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<header class="masthead">
+  <div class="wrap">
+    <h1>Circuit2Circuit <span>Circuit Tracks to Circuit Rhythm converter</span> <em class="badge" title="Version of the Circuit2Circuit code running in this page">For testing · <span id="version">v0.1</span></em></h1>
+    <p class="helplinks"><a href="help.html">How it works</a></p>
+    <p class="lede">Turn a project from a Circuit Tracks pack into a Circuit Rhythm pack. The project's scenes, chains and patterns stay as they were. Each synth patch is played through TracksDECK's synth and recorded as Rhythm samples, so the melodies stay notes you can edit on the Rhythm. The drums keep the pack's own samples.</p>
+    <p class="alpha">For testing. The Rhythm project format was worked out by testing, so keep a backup of your packs, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" id="step-load">
+    <h2><span class="num">1</span> Load a pack</h2>
+    <div class="c2c-direction" role="radiogroup" aria-label="Direction">
+      <label class="dir on"><input type="radio" name="direction" value="tracks-rhythm" checked> Circuit Tracks → Circuit Rhythm</label>
+      <label class="dir off" title="Coming later"><input type="radio" name="direction" value="rhythm-tracks" disabled> Circuit Rhythm → Circuit Tracks <small>coming later</small></label>
+    </div>
+    <div class="modebar">
+      <label class="modeswitch big" title="Simple shows the main choices; Advanced shows every setting">
+        <span class="ms-simple">Simple</span>
+        <input type="checkbox" id="advanced" role="switch" aria-label="Advanced mode">
+        <span class="ms-adv">Advanced</span>
+      </label>
+      <p class="modenote simple-only">You're in <b>simple mode</b>: Circuit2Circuit renders one sample per octave of each synth patch and keeps the project as it is. Try <b>Advanced</b> for smaller or closer-sounding packs, a mono line that saves tracks, and the warnings.</p>
+      <p class="modenote adv">You're in <b>Advanced mode</b>: every setting is shown. Switch back to Simple at any time; your settings are kept and still applied.</p>
+      <p class="modenote changed" id="mode-changed" hidden></p>
+    </div>
+    <div class="basepack">
+      <div class="bp-info">
+        <span class="k">Rhythm template</span>
+        <b>RhythmGM (empty project, drum fallback)</b>
+        <span class="status" id="base-status">Loading…</span>
+      </div>
+    </div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".circuittrackspack,.zip">
+      <span class="drop-main">Drop a Circuit Tracks pack here, or <u>choose one</u></span>
+      <span class="drop-sub">A <code>.circuittrackspack</code> saved from Novation Components. You pick one of its projects; it becomes one Circuit Rhythm project. Nothing is uploaded; everything runs in your browser.</span>
+    </label>
+    <div class="fileinfo" id="fileinfo" hidden></div>
+    <div class="projpick" id="projpick" hidden>
+      <div class="field"><label for="project">Project</label><select id="project"></select></div>
+      <p class="hint small" id="project-hint"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="step-parts" hidden>
+    <h2><span class="num">2</span> Check the parts</h2>
+    <p class="hint">Drum 1–4 go to tracks 5–8 with the pack's own samples, played One Shot. Synth 1 and Synth 2 take the other tracks from track 1, one track per voice: a Rhythm track plays one note at a time. MIDI 1 and 2 play external gear, so they have no sound to convert and are left out.</p>
+    <p class="hint adv"><b>Voices</b> sets how many tracks a synth gets (Auto: as many notes as it plays at once, while tracks last). <b>Mono line</b> puts a mainly one-note part on a single track: where a step plays different notes on its micro-steps, the Rhythm's Tune automation plays them. That frees tracks for the other synth.</p>
+    <div class="tablewrap">
+      <table class="tracks m2r-parts c2c-parts" id="parts">
+        <thead><tr><th class="c-play"></th><th class="c-on">Use</th><th>Part</th><th class="c-num">Notes</th><th class="c-roll">Activity</th><th>Type</th><th class="adv">Voices</th><th class="adv">Mono line</th><th>Sound</th><th>Track</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h3 class="m2r-sub">The eight tracks</h3>
+    <div class="budget" id="budget"></div>
+  </section>
+
+  <section class="panel" id="step-renders" hidden>
+    <h2><span class="num">3</span> Render the synths</h2>
+    <p class="hint">Each synth patch is played through TracksDECK's synth and recorded, only as long as the longest note the song plays with it, plus its release. The Rhythm plays each recording at the notes around it, Gated, so a note stops at its step's gate as on the Tracks.</p>
+    <div class="options adv">
+      <div class="field"><label for="coverage">Render coverage</label>
+        <select id="coverage"><option value="octave" selected>One render per octave (default)</option><option value="patch">One render per patch: lower fidelity, smaller pack</option><option value="pitch">One render per pitch: higher fidelity, bigger pack</option></select></div>
+    </div>
+    <p class="hint small simple-only">One render per octave: each covers six semitones either side. Advanced also offers one per patch (smaller pack) and one per pitch (closest to the Tracks).</p>
+    <div class="c2c-meter" id="meter" hidden><div class="bar"><span class="own"></span><span class="ren"></span></div><p class="status" id="meter-text"></p></div>
+    <div class="tablewrap">
+      <table class="tracks c2c-renders" id="renders">
+        <thead><tr><th class="c-play"></th><th>Sample</th><th>Plays</th><th class="c-num">Held</th><th class="c-num">Length</th><th class="c-num">Slot</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="status" id="render-status"></p>
+  </section>
+
+  <section class="panel" id="step-arrange" hidden>
+    <h2><span class="num">4</span> Check the project</h2>
+    <div class="summary" id="summary"></div>
+    <div class="transport">
+      <button class="btn primary" id="play" type="button" disabled>Play preview</button>
+      <span class="time" id="time">0:00</span>
+      <span class="hint inline">The preview plays the renders and the pack's samples as the Rhythm will: one note per step per track, synths Gated.</span>
+    </div>
+    <p class="hint">Each column is a scene, in the order the project plays them; the numbers are the patterns each Rhythm track chains in it. Click a coloured dot to mute or unmute a track (preview and pack).<span class="adv"> S solos a track in the preview only.</span></p>
+    <div class="gridwrap" id="gridwrap"><div class="grid" id="grid"></div></div>
+    <ul class="warnings errors" id="errors"></ul>
+    <ul class="warnings adv" id="warnings"></ul>
+    <p class="hint small simple-only" id="warn-note" hidden></p>
+  </section>
+
+  <section class="panel" id="step-build" hidden>
+    <h2><span class="num">5</span> Build the pack</h2>
+    <div class="options">
+      <div class="field grow"><label for="title">Project name</label><input id="title" maxlength="16" autocomplete="off" title="Up to 16 characters, as Components allows"></div>
+      <div class="field grow"><label for="packname">Pack name</label><input id="packname" maxlength="16" autocomplete="off" title="Up to 16 characters, as Components allows"></div>
+      <div class="field adv"><label for="projcolor">Project colour</label>
+        <select id="projcolor"><option value="source" selected>As in the Tracks pack</option><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option><option value="5">6</option><option value="6">7</option><option value="7">8</option><option value="8">9</option><option value="9">10</option><option value="10">11</option><option value="11">12</option><option value="12">13</option><option value="13">14</option></select></div>
+    </div>
+    <p class="hint small adv">Colours are numbered as in Components' palette, 1–14 left to right (top row 1–7, bottom row 8–14).</p>
+    <div class="buildrow">
+      <button class="btn primary big" id="build" type="button" disabled>Download pack</button>
+      <span class="status" id="build-status"></span>
+    </div>
+    <p class="hint">Open the pack in Novation Components and send it to your Circuit Rhythm. It holds the renders in slots 1 onwards and the Tracks pack's own drum samples, no General MIDI samples, and the project in slot 1, so it replaces whatever pack you send it over. The project keeps the Tracks project's mix: reverb and delay, and each track's level, pan, sends and sidechain.</p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Synth renders: TracksDECK's synth engine, in your browser. Not affiliated with Novation or Focusrite; "Circuit Tracks", "Circuit Rhythm" and "Components" are their trademarks.</p>
+</footer>
+
+<script type="module" src="../js/c2c/app.js?v=20261202c2c1"></script>
+</body>
+</html>

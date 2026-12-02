@@ -341,7 +341,8 @@ export function renderLayout(plan, order) {
             const st = pat.steps[i];
             if (!st || !plan.active[t]) return { prob: 7, hits: [] };
             const micros = [0, 1, 2, 3, 4, 5].filter((m) => (st.mask >> m) & 1);
-            return { prob: st.prob, hits: micros.map((m) => ({ micro: m, note: st.byte, vel: st.vel, gate: st.gate, sample: st.sample, multi: micros.length > 1 })) };
+            // st.microSemis (Circuit2Circuit's mono line): Tune locks per micro-step, in semitones.
+            return { prob: st.prob, hits: micros.map((m) => ({ micro: m, note: st.byte + (st.microSemis?.[m] ?? 0), vel: st.vel, gate: st.gate, sample: st.sample, multi: micros.length > 1 })) };
           }),
         };
       }),

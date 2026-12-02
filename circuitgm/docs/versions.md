@@ -4,13 +4,14 @@ RosettaGM started on 21 Nov 2026 from the CircuitGM repository, with its full hi
 
 Each tool page shows its version next to its status badge, so you can tell which version a browser has loaded. GitHub Pages can take about 10 minutes to serve a new version; refresh with Shift-reload if a page shows an older one.
 
-**Rule for every change to a tool:** bump its version here and everywhere the page shows it (badge in `<tool>/index.html` and `help.html`, the "for testing" note under the heading, the landing page card, the README table and the tool's own README title), add a line below, and bump the page's cache tag (`?v=…`) on the files you changed. MIDI2Rhythm takes its badge from `VERSION` in `js/m2r/app.js` and lists its versions in `midi2rhythm/help.html`.
+**Rule for every change to a tool:** bump its version here and everywhere the page shows it (badge in `<tool>/index.html` and `help.html`, the "for testing" note under the heading, the landing page card, the README table and the tool's own README title), add a line below, and bump the page's cache tag (`?v=…`) on the files you changed. MIDI2Rhythm takes its badge from `VERSION` in `js/m2r/app.js` and lists its versions in `midi2rhythm/help.html`; Circuit2Circuit likewise from `js/c2c/app.js`, listed in `circuit2circuit/help.html`.
 
 | Tool | Current | Shown as |
 |---|---|---|
 | MIDI2Circuit | 0.17 | alpha 0.17 |
 | MIDI2Rhythm | 0.24 | For testing · v0.24 |
 | Circuit2MIDI | 0.8 | alpha 0.8 |
+| Circuit2Circuit | 0.1 | For testing · v0.1 |
 | CircuitTrim | 0.6 | alpha 0.6 |
 | TracksDECK (was PatchWorker) | 0.31 | For testing · v0.31 (title line under the menu) |
 | TracksMAKER, RhythmDECK, RhythmMAKER | – | Coming soon (placeholder pages) |
@@ -38,6 +39,10 @@ Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 
 ## MIDI2Rhythm
 See `midi2rhythm/help.html` (Versions). 0.1–0.6 on 14 Nov 2026; 0.7 (15 Nov): Circuit packs as the song; 0.8: pack projects keep their layout; 0.9: drum Pitch to Tune, project colours; 0.10: scale-root fix for Tracks notes, scene mute recall copied; 0.11: pack colour names (wrong guess); 0.12: Components' real colour names; 0.13: Pack colour setting removed; 0.14: effects (presets and sends); 0.15: preset names; 0.16: preset tables shared with MIDI2Circuit (`js/fx.js`), packs unchanged; 0.17: Effects as step 5 with send sliders; 0.18: sidechain for all 8 tracks; 0.19: a kept layout keeps the source project's mix (FX, levels, pans, sends, sidechain); 0.20 (21 Nov): moved into RosettaGM, menu changes only; 0.21: Move tools in the menu; 0.22 (27 Nov): Decks & Makers in the menu; 0.23 (2 Dec): packs fit the 228.1 s sample limit, leaving out unused samples; 0.24 (2 Dec): a kept layout keeps a note repeated on several micro-steps of one step (see help.html).
+
+## Circuit2Circuit
+See `circuit2circuit/help.html` (Versions).
+- **0.1** (2 Dec 2026): first test version: Circuit Tracks → Circuit Rhythm (layout and mix kept, drums with the pack's own samples, synth patches rendered in the browser with TracksDECK's engine and played Gated, coverage per octave / patch / pitch, mono line with Tune locks, sample-limit fitting).
 
 ## Circuit2MIDI
 - **0.8** (27 Nov 2026): menu's Patch Editors group renamed Decks & Makers (TracksDECK, was PatchWorker; TracksMAKER, RhythmDECK, RhythmMAKER coming soon). Tool unchanged.

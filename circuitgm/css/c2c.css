@@ -1,0 +1,15 @@
+/* Circuit2Circuit: on top of app.css and m2r.css (same layout as MIDI2Rhythm). */
+.c2c-direction { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.c2c-direction .dir { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-weight: 600; background: var(--soft); }
+.c2c-direction .dir.on { border-color: var(--accent); }
+.c2c-direction .dir.off { opacity: 0.55; cursor: not-allowed; }
+.c2c-direction .dir small { font-weight: 400; color: var(--muted); }
+.c2c-check { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.c2c-meter { margin: 6px 0 12px; }
+.c2c-meter .bar { display: flex; height: 12px; border-radius: 6px; background: var(--soft); border: 1px solid var(--line); overflow: hidden; }
+.c2c-meter .bar span { display: block; height: 100%; }
+.c2c-meter .own { background: var(--dr, #888); }
+.c2c-meter .ren { background: var(--accent); }
+.c2c-meter.over .bar { border-color: #c0392b; }
+.c2c-meter .status { margin-top: 6px; }
+.c2c-renders td, .c2c-renders th { vertical-align: middle; }
