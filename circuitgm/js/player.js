@@ -11,7 +11,7 @@
 // set 7), and the two synth tracks can play their patches on TracksDECK's browser synth.
 import { Mixer } from './pw/mixer.js?v=20261125f';
 import { projectMix, drumRate, drumDecaySeconds } from './pw/mixlaws.js?v=20261125f';
-import { PatchSynth } from './pw/engine.js?v=20261124j';
+import { PatchSynth } from './pw/engine.js?v=20261202ch';
 
 const LOOKAHEAD = 0.15;
 const TICK_MS = 25;

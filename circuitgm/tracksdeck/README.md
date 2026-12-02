@@ -1,4 +1,4 @@
-# TracksDECK: Circuit Tracks player and editor (CircuitGM), for testing, v0.30
+# TracksDECK: Circuit Tracks player and editor (CircuitGM), for testing, v0.31
 
 *Called PatchWorker up to v0.29; renamed 27 Nov 2026. Live editing over USB is planned as a separate page, TracksMAKER.*
 

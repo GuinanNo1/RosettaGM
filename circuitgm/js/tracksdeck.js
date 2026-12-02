@@ -5,7 +5,7 @@ import { P, PATCH_SIZE, OSC_WAVES, FILTER_TYPES, DRIVE_TYPES, LFO_WAVES, POLY_MO
   FADE_MODES, CATEGORIES, GENRES, MOD_SOURCES, MOD_DESTS, MACRO_DESTS, MOD_SLOTS, FMT, modAddr,
   macroPosAddr, macroAddr, macroRows, initPatch, getName, setName, parseSyx, toSyx, sanitise,
   cutoffHz, eqDb, eqHz, syncName } from './pw/params.js?v=20261114s';
-import { PatchSynth, waveTable, lfoShape, envelopePoints } from './pw/engine.js?v=20261124j';
+import { PatchSynth, waveTable, lfoShape, envelopePoints } from './pw/engine.js?v=20261202ch';
 import { TracksLink, VIEW_CODES } from './pw/midi.js?v=20261114s';
 import { openPack, buildPack, bankSyx, slotEdited, slotBlank, editedSlots, projectsFollowing, download,
   fileSafe, session, PATCH_SLOTS } from './pw/packio.js?v=20261127g';

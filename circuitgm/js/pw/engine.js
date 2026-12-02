@@ -364,6 +364,36 @@ const BP12_RES_DB = [[0, 0], [70, -0.1], [90, -2.1], [127, -3]];
 const BP12_LOW_DB = [[0, -1], [65, -1], [80, 0], [127, 0]];
 
 const chorusHz = (v) => Math.max(0.02, 0.0013 * v * v);          // measured on the phaser: 40 -> 2 Hz, 100 -> 12.7 Hz
+// The chorus, measured with calibration set 8 (2026-12-02; sine and saw at C3 and C5, Flow 8 stereo):
+// - wet level against the dry (which stays put): -9.5 dB at Level 32, -5.3 at 64, -2.1 at 96,
+//   +0.2 at 127, close to (level / 127) ^ 0.82 in amplitude;
+// - the LFO is a triangle, 0.82 Hz at Rate 51 and 3.17 Hz at 100: about 0.000317 x rate^2 Hz,
+//   a quarter of the phaser's rate law (Rate 10 was too slow to measure in one note);
+// - Depth sets the sweep: 4.9, 9.6 and 18.5 ms peak to peak at 27, 64 and 127 (none at 0);
+// - the two sides sweep in antiphase (left/right delay correlation -0.97 to -0.99), which makes a
+//   chorused patch wide (left/right correlation about 0.5 at Level 127);
+// - mean delay about 9.5 ms at Delay 64 and 14 ms at 127; at 0 and 29 it sat at half the sweep
+//   (4.8 ms), so the delay never goes below zero; below 64 the curve is a guess;
+// - Feedback 64 = none; 0 and 127 made the patch 3-4 dB louder, which fits about 0.85 of feedback
+//   at the ends (an estimate: the echoes made the sweep hard to measure).
+export const chorusLfoHz = (v) => Math.max(0.02, 0.000317 * v * v);
+const CHORUS_MEAN_MS = [[0, 2.0], [29, 4.5], [64, 9.5], [127, 14.1]];
+export function chorusShape(level, depth, delay, feedback, rate) {
+  const swingMs = depth > 0 ? (0.1365 * depth + 1.2) / 2 : 0;          // half the peak-to-peak sweep
+  let meanMs = CHORUS_MEAN_MS[CHORUS_MEAN_MS.length - 1][1];
+  for (let i = 1; i < CHORUS_MEAN_MS.length; i++) {
+    const [x0, y0] = CHORUS_MEAN_MS[i - 1], [x1, y1] = CHORUS_MEAN_MS[i];
+    if (delay <= x1) { meanMs = y0 + (y1 - y0) * (delay - x0) / (x1 - x0); break; }
+  }
+  meanMs = Math.max(meanMs, swingMs + 0.3);
+  return {
+    wet: level > 0 ? (level / 127) ** 0.82 : 0,
+    rate,
+    mean: meanMs / 1000,
+    swing: swingMs / 1000,
+    feedback: clamp((feedback - 64) / 64, -1, 1) * 0.85,
+  };
+}
 // LFO delay and envelope 3 delay share one measured law: 40 -> 0.09 s, 70 -> 0.44 s, 100 -> 2.3 s.
 const delaySeconds = (v) => (v <= 0 ? 0 : 0.148 * 10 ** ((v - 50) / 42.4));
 
@@ -398,14 +428,23 @@ export class PatchSynth {
     this.modLfo.start();
     this.fxSum = c.createGain();
     this.distSum.connect(this.fxSum);
-    this.chorusDelay = c.createDelay(0.1);
-    this.chorusDepth = c.createGain();
-    this.chorusFb = c.createGain();
-    this.chorusWet = c.createGain();
-    this.modLfo.connect(this.chorusDepth).connect(this.chorusDelay.delayTime);
-    this.distSum.connect(this.chorusDelay);
-    this.chorusDelay.connect(this.chorusFb).connect(this.chorusDelay);
-    this.chorusDelay.connect(this.chorusWet).connect(this.fxSum);
+    // Chorus (calibration set 8, 2026-12-02): a stereo pair of delay lines swept in antiphase by
+    // one triangle LFO, each with its own feedback, added to the dry signal (the dry level does not
+    // change with the chorus level). The two wet signals go to the left and right outputs, so
+    // from here on the chain is stereo.
+    this.chorusLfo = c.createOscillator();
+    this.chorusLfo.type = 'triangle';
+    this.chorusLfo.start();
+    this.chorusMerge = c.createChannelMerger(2);
+    this.chorusLines = [1, -1].map((sign, ch) => {
+      const delay = c.createDelay(0.1), depth = c.createGain(), fb = c.createGain(), wet = c.createGain();
+      this.chorusLfo.connect(depth).connect(delay.delayTime);
+      this.distSum.connect(delay);
+      delay.connect(fb).connect(delay);
+      delay.connect(wet).connect(this.chorusMerge, 0, ch);
+      return { sign, delay, depth, fb, wet };
+    });
+    this.chorusMerge.connect(this.fxSum);
     this.phaserWet = c.createGain();
     this.phaserDepth = c.createGain();
     this.modLfo.connect(this.phaserDepth);
@@ -532,10 +571,16 @@ export class PatchSynth {
     const depth = this.val('chorus_depth') / 127;
     const delay = 0.003 + (this.val('chorus_delay') / 127) * 0.027;
     set(this.modLfo.frequency, Math.min(rate, 40));
-    set(this.chorusDelay.delayTime, delay);
-    set(this.chorusDepth.gain, depth * Math.min(delay * 0.8, 0.006));
-    set(this.chorusFb.gain, isChorus ? ((this.val('chorus_feedback') - 64) / 64) * 0.75 : 0);
-    set(this.chorusWet.gain, isChorus ? level * 0.8 : 0);
+    // Chorus, measured (calibration set 8): see chorusShape().
+    const ch = chorusShape(this.val('chorus_level'), this.val('chorus_depth'), this.val('chorus_delay'),
+      this.val('chorus_feedback'), csync > 0 ? rate : chorusLfoHz(this.val('chorus_rate')));
+    set(this.chorusLfo.frequency, Math.min(ch.rate, 40));
+    for (const line of this.chorusLines) {
+      set(line.delay.delayTime, ch.mean);
+      set(line.depth.gain, line.sign * ch.swing);
+      set(line.fb.gain, isChorus ? ch.feedback : 0);
+      set(line.wet.gain, isChorus ? ch.wet : 0);
+    }
     set(this.phaserWet.gain, isChorus ? 0 : level * 0.9);
     // Phaser sweep, fitted to calibration set 4 (level wobble and pitch smearing of a saw): the
     // hardware's notches move gently, about 1 to 10 semitones each way by Depth.
