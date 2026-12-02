@@ -42,7 +42,7 @@ See `midi2rhythm/help.html` (Versions). 0.1–0.6 on 14 Nov 2026; 0.7 (15 Nov): 
 
 ## Circuit2Circuit
 See `circuit2circuit/help.html` (Versions).
-- **0.2** (2 Dec 2026): Project colour list names the colours (Red … Pink) instead of numbers 1–14.
+- **0.2** (2 Dec 2026): chorused patches are mixed to mono as dry + both chorus voices at full strength (L + R − dry, from a second render with Chorus Level 0), chosen by Ian's A/B on the Rhythm; v0.1's (L + R) / 2 halved the chorus. Project colour list names the colours (Red … Pink) instead of numbers 1–14.
 - **0.1** (2 Dec 2026): first test version: Circuit Tracks → Circuit Rhythm (layout and mix kept, drums with the pack's own samples, synth patches rendered in the browser with TracksDECK's engine and played Gated, coverage per octave / patch / pitch, mono line with Tune locks, sample-limit fitting).
 
 ## Circuit2MIDI

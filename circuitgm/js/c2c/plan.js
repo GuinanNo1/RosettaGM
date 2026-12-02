@@ -19,15 +19,15 @@
 //      the step's gate, as the Tracks' note would (with its release tail in the render).
 //   6. The pack holds the renders and the pack's own samples, no GM samples.
 import { packSong, projectChoices } from '../packsong.js';
-import { layoutPlan, layoutSamples, stepTicksOf } from '../m2r/layout.js?v=20261202c2c1';
+import { layoutPlan, layoutSamples, stepTicksOf } from '../m2r/layout.js?v=20261202c2c2';
 import { ownSamples, rootFromName } from '../m2r/engine.js';
 import { sourceMix } from '../m2r/mix.js';
 import { buildLayoutProject, buildRhythmPack, wavSeconds, SAMPLE_LIMIT } from '../m2r/build.js?v=20261202micro';
 import { PPQ, ampEnvelope } from '../song.js';
 import { getName } from '../pw/params.js';
-import { chooseRoots, noteName, WIDER } from './coverage.js?v=20261202c2c1';
-import { monoLine, writeTuneLocks } from './mono.js?v=20261202c2c1';
-import { tailSeconds, MAX_SAMPLE_SECONDS } from './render.js?v=20261202c2c1';
+import { chooseRoots, noteName, WIDER } from './coverage.js?v=20261202c2c2';
+import { monoLine, writeTuneLocks } from './mono.js?v=20261202c2c2';
+import { tailSeconds, MAX_SAMPLE_SECONDS } from './render.js?v=20261202c2c2';
 
 export { projectChoices };
 export const DIRECTIONS = {

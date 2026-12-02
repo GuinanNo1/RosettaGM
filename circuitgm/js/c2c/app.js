@@ -6,11 +6,11 @@ import { setupMode } from '../mode.js';
 import { Player } from '../player.js';
 import { loadPack, PRODUCTS } from '../pack.js';
 import { openPack, fetchBuf, shortName, wavSeconds, SAMPLE_LIMIT } from '../m2r/build.js?v=20261202micro';
-import { renderLayout, layoutSamples } from '../m2r/layout.js?v=20261202c2c1';
+import { renderLayout, layoutSamples } from '../m2r/layout.js?v=20261202c2c2';
 import { sceneOrder, defaultOrderKind, PPQ } from '../song.js';
-import { planTracksToRhythm, convertTracksToRhythm, buildTracksToRhythm, projectChoices } from './plan.js?v=20261202c2c1';
-import { renderJobs } from './render.js?v=20261202c2c1';
-import { COVERAGE, noteName } from './coverage.js?v=20261202c2c1';
+import { planTracksToRhythm, convertTracksToRhythm, buildTracksToRhythm, projectChoices } from './plan.js?v=20261202c2c2';
+import { renderJobs } from './render.js?v=20261202c2c2';
+import { COVERAGE, noteName } from './coverage.js?v=20261202c2c2';
 
 // Shown next to "For testing" (from the code actually running). Bump it, with a line in
 // help.html's version list, on every change.
@@ -437,7 +437,7 @@ function renderWarnings() {
   if (prep.warnings.tooMany) out.push(`${prep.warnings.tooMany} render${prep.warnings.tooMany > 1 ? 's' : ''} found no free sample slot; their notes are left out. Try fewer renders.`);
   if (prep.own.dropped.length) out.push(`The project plays more than 48 samples; the ${prep.own.dropped.length} least used are not in the pack.`);
   if (plan.tempoClamped) out.push(`The tempo is outside the Rhythm's 40–240 BPM, so it is set to ${plan.tempo}.`);
-  out.push('Each render keeps the patch as the project leaves it: macro automation and slow LFO sweeps are frozen into the sample, and the chorus\'s stereo width folds to mono.');
+  out.push('Each render keeps the patch as the project leaves it: macro automation and slow LFO sweeps are frozen into the sample, and a chorused patch keeps its chorus but not its stereo width (Rhythm samples are mono).');
   $('#warnings').innerHTML = out.map((x) => `<li>${esc(x)}</li>`).join('');
   const note = $('#warn-note');
   const n = out.length - 1;

@@ -12,7 +12,7 @@
 // After a locked step, the next step with a hit gets Tune 64 on its first micro-step, so the
 // locks don't carry on (carry-over not checked on the hardware; writing it is harmless).
 
-import { noteHits } from '../m2r/layout.js?v=20261202c2c1';
+import { noteHits } from '../m2r/layout.js?v=20261202c2c2';
 
 const BLOCK_BASE = 0x2e4, BLOCK_SIZE = 2600, AUTO = 296, LANE_TUNE = 0;
 export const tuneFor = (semis) => Math.max(0, Math.min(127, 64 + 5 * semis));

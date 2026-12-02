@@ -2,10 +2,18 @@
 // with TracksDECK's engine (js/pw/engine.js PatchSynth) and an OfflineAudioContext.
 //
 // Each job is one note of one patch: held for `hold` seconds, then left to ring for `tail`
-// seconds (its release). The stereo output is mixed to mono ((L + R) / 2, as Rhythm samples
-// are mono), trimmed where it falls below -66 dB (+20 ms, then a 10 ms fade), normalised with
-// one gain per patch (to 0.89 peak, so a patch's renders keep their relative levels), and
-// written as 48 kHz 16-bit WAV.
+// seconds (its release). The stereo output is mixed to mono (Rhythm samples are mono), trimmed
+// where it falls below -66 dB (+20 ms, then a 10 ms fade), normalised with one gain per patch
+// (to 0.89 peak, so a patch's renders keep their relative levels), and written as 48 kHz 16-bit
+// WAV.
+//
+// The mono mix. The Tracks' chorus adds two delay lines, swept in antiphase, one to each side,
+// to a dry signal in both. (L + R) / 2 would halve both chorus voices against the dry, so a
+// chorused patch sounds thin (Juno strings, 2 Dec 2026). A patch with its chorus on is rendered
+// twice, normally and with Chorus Level 0 (dry), and mixed as L + R - dry: the dry sound plus
+// both chorus voices at full strength. Ian's A/B on the Rhythm (Juno AB pack, 2 Dec 2026): this
+// "ensemble" mix sounded most like the Tracks, ahead of left only and (L + R) / 2. Patches with
+// the phaser or no chorus are mixed (L + R) / 2 (the same thing for them).
 //
 // The post-processing (trimTail, patchGain, wavBytes) is plain JavaScript, so node tests can
 // use it on any Float32Array.
@@ -24,19 +32,35 @@ export function tailSeconds(env) {
   return Math.max(2, Math.min(8, r * 4 + 1));
 }
 
-// One job -> mono Float32Array (untrimmed). job: { patch (340 bytes), note, vel, hold, tail,
-// bpm }. engine: the js/pw/engine.js module (passed in, so this file loads in node too).
-export async function renderNote(engine, job) {
+// Patch bytes (js/pw/params.js P): chorus type (1 = chorus, 0 = phaser) and chorus level.
+const CHORUS_TYPE = 118, CHORUS_LEVEL = 102;
+export const chorusOn = (patch) => patch[CHORUS_TYPE] === 1 && patch[CHORUS_LEVEL] > 0;
+
+async function renderStereo(engine, job, patch) {
   const len = Math.ceil((job.hold + job.tail) * RATE);
   const ctx = new OfflineAudioContext(2, len, RATE);
   const synth = new engine.PatchSynth(ctx, ctx.destination);
   synth.bpm = job.bpm ?? 120;
-  synth.setPatch(Uint8Array.from(job.patch));
+  synth.setPatch(patch);
   synth.noteOn(job.note, job.vel, 0.01, job.hold);
   const buf = await ctx.startRendering();
-  const l = buf.getChannelData(0), r = buf.getChannelData(1);
-  const m = new Float32Array(len);
-  for (let i = 0; i < len; i++) m[i] = (l[i] + r[i]) / 2;
+  return [buf.getChannelData(0), buf.getChannelData(1)];
+}
+
+// One job -> mono Float32Array (untrimmed). job: { patch (340 bytes), note, vel, hold, tail,
+// bpm }. engine: the js/pw/engine.js module (passed in, so this file loads in node too).
+export async function renderNote(engine, job) {
+  const patch = Uint8Array.from(job.patch);
+  const [l, r] = await renderStereo(engine, job, patch);
+  const m = new Float32Array(l.length);
+  if (chorusOn(patch)) {
+    const dryPatch = patch.slice();
+    dryPatch[CHORUS_LEVEL] = 0;
+    const [d] = await renderStereo(engine, job, dryPatch);
+    for (let i = 0; i < m.length; i++) m[i] = l[i] + r[i] - d[i];
+  } else {
+    for (let i = 0; i < m.length; i++) m[i] = (l[i] + r[i]) / 2;
+  }
   return m;
 }
 

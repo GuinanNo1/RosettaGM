@@ -93,7 +93,7 @@
   <section class="panel">
     <h2>Rendering the synths</h2>
     <p>Each synth patch is played through TracksDECK's synth in your browser and recorded as Rhythm samples (mono, 48 kHz, 16-bit). The patch is the project's own copy, with its macro knobs where the project leaves them. Each render is held only as long as the longest note the song plays with it, plus the patch's release, so a sound that changes when held longer (Voodoo Lead falls in pitch) sounds as it does in the song. The Rhythm plays a render faster for higher notes, so notes above the render's own count as longer.</p>
-    <p>The renders are trimmed when they fall silent and normalised, one level per patch, so the notes of a patch keep their relative loudness.</p>
+    <p>The renders are mixed to mono (a patch with its chorus on keeps both chorus voices at full strength), trimmed when they fall silent and normalised, one level per patch, so the notes of a patch keep their relative loudness.</p>
   </section>
 
   <section class="panel">
@@ -126,7 +126,7 @@
   <section class="panel">
     <h2>What is lost</h2>
     <ul>
-      <li><b>Stereo width:</b> Rhythm samples are mono, so a chorused pad loses its width (the left and right channels are mixed, about 1 dB quieter).</li>
+      <li><b>Stereo width:</b> Rhythm samples are mono, so a chorused pad loses its width. Its chorus is kept: the Tracks' chorus puts one delayed voice on each side, and the render keeps the dry sound with both voices at full strength.</li>
       <li><b>Macro automation and LFO sweeps:</b> a render freezes the patch as the project leaves it. Recorded macro moves and slow LFO sweeps across bars don't come across.</li>
       <li><b>Per-note dynamics:</b> each render is recorded at the average velocity of the notes it serves; the Rhythm then scales the level with each step's velocity. Filter and envelope changes with velocity are those of the recorded note.</li>
       <li><b>Chords beyond the tracks:</b> when a synth has fewer tracks than notes, the outer notes of bigger chords are kept and the inner ones dropped.</li>
@@ -138,7 +138,7 @@
     <h2>Versions</h2>
     <p>The version is shown next to "For testing" at the top of the page. If it's older than the newest one here, refresh the page (Shift-reload); GitHub Pages can take about 10 minutes to serve a new version.</p>
     <ul>
-      <li><b>v0.2</b> (2 Dec 2026): the Project colour list (Advanced) names the colours, as in MIDI2Rhythm, instead of numbering them. Conversions are unchanged.</li>
+      <li><b>v0.2</b> (2 Dec 2026): chorused patches keep their chorus: a patch with its chorus on is mixed to mono as the dry sound plus both chorus voices at full strength (the Tracks puts one on each side). v0.1 averaged left and right, which halved the chorus and made chorused pads such as Juno strings thin. On the Rhythm this mix sounded most like the Tracks, of three tried. Also: the Project colour list (Advanced) names the colours, as in MIDI2Rhythm.</li>
       <li><b>v0.1</b> (2 Dec 2026): first test version. Circuit Tracks → Circuit Rhythm: the project's layout and mix, drums with the pack's own samples (One Shot), synth patches rendered in the browser with TracksDECK's engine and played Gated, render coverage per octave (default), per patch or per pitch, mono line with Tune locks, sample-limit fitting. Circuit Rhythm → Circuit Tracks is planned.</li>
     </ul>
   </section>
