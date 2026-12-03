@@ -23,7 +23,7 @@ import {
   padFile, patternFile, scenesFile, settingsFile, fxFile, epWav, readWav,
 } from './epproject.js';
 
-export const VERSION = '0.4';
+export const VERSION = '0.5';
 const MAX_PADS = GROUPS.length * PADS_PER_GROUP;
 const UNPITCHED = 60;
 
@@ -40,17 +40,25 @@ export async function loadTemplate(buffer) {
   return { meta, settings: files.get('settings'), scenes: files.get('scenes'), fx: files.get('fx_settings') ?? null };
 }
 
-// The sound slots in use on a device, from any EP backup saved from it (a full .pak lists every
-// sound; a project .ppak only its own). Pass the result as opts.usedSlots so new samples go to
-// free slots: the sample tool puts a sample whose slot is taken in some other free slot, which
-// can be a low (factory) number.
-export function usedSlots(buffer) {
-  const used = new Set();
-  for (const name of readZip(buffer).keys()) {
+// The sounds on a device, from backups saved from it (a full .pak lists every sound; a project
+// .ppak only its own): Map slot -> fingerprint of the sample data. Pass it as opts.deviceSounds:
+// samples already on the device (in a slot from firstSlot up) reuse their slot, and new ones go
+// only into free slots. Otherwise the sample tool puts a sample whose slot is taken by a
+// different sound in some other free slot, which can be a factory slot below 900.
+export async function deviceSounds(buffer) {
+  const out = new Map();
+  const zip = readZip(buffer);
+  for (const [name, get] of zip) {
     const m = name.match(/^\/?sounds\/(\d{1,4})[ .]/);
-    if (m) used.add(Number(m[1]));
+    if (!m) continue;
+    try { out.set(Number(m[1]), fingerprint(readWav(new Uint8Array(await get())).pcm)); } catch { out.set(Number(m[1]), null); }
   }
-  return used;
+  return out;
+}
+function fingerprint(pcm) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < pcm.length; i++) h = Math.imul(h ^ pcm[i], 0x01000193);
+  return `${pcm.length}:${(h >>> 0).toString(16)}`;
 }
 
 const safeName = (s) => (s || 'sample').toLowerCase().replace(/[^a-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24) || 'sample';
@@ -60,7 +68,8 @@ const safeName = (s) => (s || 'sample').toLowerCase().replace(/[^a-z0-9 ._-]+/g,
 export async function rhythmToEP(pack, entry, template, opts = {}) {
   if (pack.product !== 'circuit-rhythm') throw new Error('Rhythm2EP converts Circuit Rhythm packs.');
   const firstSlot = opts.firstSlot ?? 900;
-  const taken = opts.usedSlots ?? new Set();
+  const device = opts.deviceSounds ?? new Map();
+  let cursor = firstSlot;
   const song = songOf(pack, entry);
   const order = opts.order ?? sceneOrder(song, defaultOrderKind(song));
   const r = renderSong(song, { order });
@@ -99,11 +108,17 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
     const s = pack.samples[p.sample];
     const wav = readWav(new Uint8Array(await pack.zip.get(s.url)()));
     if (wav.format !== 1 || wav.bits !== 16) throw new Error(`${s.name}: only 16-bit PCM samples are supported.`);
-    let slot = sounds.length ? sounds[sounds.length - 1].slot + 1 : firstSlot;
-    while (taken.has(slot)) slot++;
-    if (slot > 999) throw new Error(`Not enough free sound slots from ${firstSlot} to 999.`);
+    const fp = fingerprint(wav.pcm);
+    const ours = new Set(sounds.map((x) => x.slot));
+    let slot = [...device].find(([k, f]) => k >= firstSlot && f === fp && !ours.has(k))?.[0];
+    const reused = slot != null;
+    if (!reused) {
+      while (device.has(cursor) || ours.has(cursor)) cursor++;
+      if (cursor > 999) throw new Error(`Not enough free sound slots from ${firstSlot} to 999.`);
+      slot = cursor++;
+    }
     slotOf.set(p.sample, slot);
-    sounds.push({ slot, name: safeName(s.name), wav, frames: wav.pcm.length / (2 * wav.channels) });
+    sounds.push({ slot, reused, name: safeName(s.name), wav, frames: wav.pcm.length / (2 * wav.channels) });
   }
   const soundBySlot = new Map(sounds.map((s) => [s.slot, s]));
 
@@ -229,8 +244,9 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
     pad: `${GROUPS[p.group].toUpperCase()}${p.pad + 1}`, track: p.track + 1,
     sample: pack.samples[p.sample].name, slot: slotOf.get(p.sample), mode: modeOf(p),
   }));
-  report.sampleBytes = sounds.reduce((n, s) => n + s.wav.pcm.length, 0);   // sample memory the upload needs
+  report.sampleBytes = sounds.reduce((n, s) => n + (s.reused ? 0 : s.wav.pcm.length), 0);
+  report.reused = sounds.filter((s) => s.reused).length;   // sample memory the upload needs
   report.slots = sounds.length ? [sounds[0].slot, sounds[sounds.length - 1].slot] : [];
-  if (!opts.usedSlots && sounds.length) report.warnings.push(`No device backup given: check that sound slots ${report.slots.join('-')} are empty, or the sample tool may put these samples in other free slots, including factory ones below 900.`);
+  if (!opts.deviceSounds && sounds.length) report.warnings.push(`No device backup given: check that sound slots ${report.slots.join('-')} are empty, or the sample tool may put these samples in other free slots, including factory ones below 900.`);
   return { blob: await writeZipDeflate(entries), report };
 }

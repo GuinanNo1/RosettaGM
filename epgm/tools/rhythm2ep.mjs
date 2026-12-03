@@ -5,7 +5,7 @@
 // settings, scenes and effect files are used as a base.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { loadPack } from '../../circuitgm/js/pack.js';
-import { loadTemplate, rhythmToEP, usedSlots } from '../js/rhythm2ep.js';
+import { loadTemplate, rhythmToEP, deviceSounds } from '../js/rhythm2ep.js';
 
 const args = process.argv.slice(2);
 const slotArg = args.indexOf('--slot');
@@ -24,12 +24,13 @@ const pack = await loadPack(ab(packPath), packPath);
 const entry = projArg ? pack.projects[Number(projArg) - 1] : pack.projects.find((e) => !e.empty);
 if (!entry || entry.empty) { console.error('That project is empty.'); process.exit(1); }
 const template = await loadTemplate(ab(tpl));
-const used = devices.length ? new Set(devices.flatMap((d) => [...usedSlots(ab(d))])) : undefined;
-const { blob, report } = await rhythmToEP(pack, entry, template, { firstSlot, tempo, usedSlots: used });
+let device;
+for (const d of devices) for (const [k, v] of await deviceSounds(ab(d))) (device ??= new Map()).set(k, v);
+const { blob, report } = await rhythmToEP(pack, entry, template, { firstSlot, tempo, deviceSounds: device });
 const out = outArg ?? `${report.name.replace(/[^\w.-]+/g, '_')}_EP-40.ppak`;
 writeFileSync(out, new Uint8Array(await blob.arrayBuffer()));
 console.log(`${out}: ${report.name}, ${report.tempo} BPM, ${report.scenes} scenes (${report.bars} bars), song ${report.song.join(' ')}, ${report.notes} notes`);
-console.log(`needs ${(report.sampleBytes / 1e6).toFixed(1)} MB of free sample memory (less if some of these sounds are already on the device)`);
+console.log(`needs ${(report.sampleBytes / 1e6).toFixed(1)} MB of free sample memory${report.reused ? ` (${report.reused} sounds are already on the device)` : ''}`);
 console.log(`sound slots ${[...new Set(report.pads.map((p) => p.slot))].sort((a, b) => a - b).join(' ')}`);
 for (const p of report.pads) console.log(`  ${p.pad.padEnd(3)} track ${p.track}  ${p.mode.padEnd(7)} ${p.slot} ${p.sample}`);
 for (const w of report.warnings) console.log(`warning: ${w}`);
