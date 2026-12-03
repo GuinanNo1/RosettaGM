@@ -8,7 +8,7 @@ import { loadPack } from '../js/pack.js';
 import { packSong, projectChoices } from '../js/packsong.js';
 import { songOf, sceneOrder, defaultOrderKind } from '../js/song.js';
 import { ownSamples } from '../js/m2r/engine.js';
-import { layoutPlan, layoutSamples, renderLayout } from '../js/m2r/layout.js';
+import { layoutPlan, layoutSamples, renderLayout, noteHits } from '../js/m2r/layout.js';
 import { buildLayoutProject, buildRhythmPack, openPack } from '../js/m2r/build.js';
 import { sourceMix } from '../js/m2r/mix.js';
 
@@ -91,9 +91,14 @@ for (const arg of files) {
             hits += want.length;
             if (new Set(want.map((h) => h.micro)).size !== got.length) bad++;
             else if (want.length && got[0].vel !== want[0].vel) bad++;
-          } else if (want.length > tr.voice) {
+          } else {
+            // synth voices (MIDI2Rhythm 0.24): a note repeated on several micro-steps is one voice,
+            // written as one Rhythm step with a micro-step mask
+            const groups = noteHits(want);
+            if (groups.length <= tr.voice) continue;
             hits++;
-            if (got.length !== 1) bad++;
+            const mask = got.reduce((mk, h) => mk | (1 << h.micro), 0);
+            if (!got.length || new Set(got.map((h) => h.note)).size !== 1 || !groups.some((g) => g.mask === mask)) bad++;
           }
         }
       }
