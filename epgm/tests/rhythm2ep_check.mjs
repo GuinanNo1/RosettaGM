@@ -43,7 +43,11 @@ for (const [gi, row] of pads.entries()) for (const [i, p] of row.entries()) {
 // Notes: rebuild the expected events from the render and compare with what was written.
 const { scenes, song: order } = readScenes(tar.get('scenes'));
 const r = renderSong(song, { order: sceneOrder(song, defaultOrderKind(song)) });
-check(order.length === r.sceneStarts.length, 'song length');
+check(order.length === r.sceneStarts.length + 1, 'song length (plus the silent tail scene)');
+{
+  const tail = scenes[order[order.length - 1] - 1];
+  check(GROUPS.every((g, gi) => readPattern(tar.get(`patterns/${g}${String(tail[gi]).padStart(2, '0')}`)).notes.length === 0), 'tail scene is silent');
+}
 const padOf = new Map(report.pads.map((p) => [`${p.track - 1}:${p.slot}`, p]));
 const slotOfSample = new Map(report.pads.map((p) => [p.sample, p.slot]));
 let expected = 0, found = 0;

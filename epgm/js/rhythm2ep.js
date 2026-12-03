@@ -6,6 +6,7 @@
 //   order (48 pads at most). Pads play one-shot unless their hits are transposed or must be
 //   cut short (each Rhythm track is monophonic), when they play in key mode.
 // - Each track's Length macro and level carry over as the pad's trim and volume.
+// - Song mode ends with a two-bar silent scene, so the last notes ring out.
 // - Each Circuit scene the song uses becomes an EP scene, with one pattern per group as long
 //   as the scene (rounded up to whole bars, 99 at most). The scene order becomes the EP's
 //   song mode, so pressing play in song mode plays the whole song.
@@ -22,7 +23,7 @@ import {
   padFile, patternFile, scenesFile, settingsFile, fxFile, epWav, readWav,
 } from './epproject.js';
 
-export const VERSION = '0.2';
+export const VERSION = '0.3';
 const MAX_PADS = GROUPS.length * PADS_PER_GROUP;
 const UNPITCHED = 60;
 
@@ -93,13 +94,14 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
 
   // How long each hit sounds. A Circuit Rhythm track is monophonic: a new hit cuts the one
   // before it. A one-shot track (Slope at or left of centre) plays the sample to its end, as
-  // shortened by the Length macro; a gated track (Slope right of centre) stops with the gate.
+  // shortened by the Length macro. (Gated playback is a per-sample setting we haven't found in
+  // the project file yet, so every track is treated as one-shot; Slope is an envelope, not the mode.)
   // EP pads overlap freely, so a pad whose hits must be cut short plays in key mode, which
   // stops each note at its length (with a short release).
   const rows = entry.project?.mix?.rows ?? [];
   const trackOf = (t) => {
     const row = rows[t];
-    return { length: row ? row[12] : 127, gated: row ? row[13] > 64 : false, level: row ? row[26] : 100 };
+    return { length: row ? row[12] : 127, level: row ? row[26] : 100 };
   };
   const ticksPerSecond = (PPQ * bpm) / 60;
   const durOf = new Map();
@@ -115,8 +117,7 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
       const sampleTicks = ((snd.frames * tr.length) / 127 / snd.wav.rate / shift) * ticksPerSecond;
       const next = hs.slice(i + 1).find((n) => n.tick > h.tick);
       const cut = next ? next.tick - h.tick : Infinity;
-      const plays = tr.gated ? h.dur : sampleTicks;
-      const dur = Math.min(plays, cut);
+      const dur = Math.min(sampleTicks, cut);
       if (dur < sampleTicks - PPQ / 16) p.gated = true;
       durOf.set(h, dur);
     });
@@ -152,14 +153,23 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
   }
   const songList = r.sceneStarts.map((s) => sceneNo.get(s.scene)).filter(Boolean);
   if (songList.length > MAX_SONG) { report.warnings.push('Song longer than 99 positions: cut to 99.'); songList.length = MAX_SONG; }
+  // A short silent scene at the end, so the last notes ring out instead of stopping dead when
+  // song mode reaches its end.
+  const tailBars = opts.tailBars ?? 2;
+  if (tailBars > 0 && sceneParts.length < MAX_SCENES && songList.length < MAX_SONG) {
+    sceneParts.push({ start: -1, length: 0, bars: tailBars, events: GROUPS.map(() => []), tail: true });
+    songList.push(sceneParts.length);
+  }
 
   // Pad settings: the track's Length macro becomes the pad's trim, its level the pad's volume
+  // on a gentle curve (127 = 100, the EP's default; 76 = 73), which matched the Rhythm better by
+  // ear than a straight line,
   // (127 = 100, the EP's default), and key-mode pads get a short release.
   const padSettings = (p, snd) => {
     const tr = trackOf(p.track);
     return {
       sound: snd.slot, frames: snd.frames, trim: Math.max(1, Math.round((snd.frames * tr.length) / 127)), bpm,
-      mode: modeOf(p), volume: Math.round((Math.min(127, tr.level) * 100) / 127), release: modeOf(p) === 'key' ? 15 : 255,
+      mode: modeOf(p), volume: Math.round(100 * (Math.min(127, tr.level) / 127) ** 0.6), release: modeOf(p) === 'key' ? 15 : 255,
     };
   };
 
