@@ -1,19 +1,22 @@
 // Rhythm2EP from the command line (Node 18+):
-//   node epgm/tools/rhythm2ep.mjs <pack.circuitrhythmpack>[@project] <ep40-template.ppak> [out.ppak] [--slot 900] [--tempo bpm]
+//   node epgm/tools/rhythm2ep.mjs <pack.circuitrhythmpack>[@project] <ep40-template.ppak> [out.ppak] [--slot 900] [--tempo bpm] [--device backup.pak ...]
 // project is the pack's project slot (1-64); without it, the first project with notes.
 // The template is any project backup saved from an EP-40 with the EP sample tool: only its
 // settings, scenes and effect files are used as a base.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { loadPack } from '../../circuitgm/js/pack.js';
-import { loadTemplate, rhythmToEP } from '../js/rhythm2ep.js';
+import { loadTemplate, rhythmToEP, usedSlots } from '../js/rhythm2ep.js';
 
 const args = process.argv.slice(2);
 const slotArg = args.indexOf('--slot');
 const firstSlot = slotArg >= 0 ? Number(args.splice(slotArg, 2)[1]) : 900;
 const tempoArg = args.indexOf('--tempo');
 const tempo = tempoArg >= 0 ? Number(args.splice(tempoArg, 2)[1]) : undefined;
+// --device: a backup saved from the EP (a full .pak is best); its sounds' slots are kept clear.
+const devices = [];
+for (let i; (i = args.indexOf('--device')) >= 0;) devices.push(args.splice(i, 2)[1]);
 const [src, tpl, outArg] = args;
-if (!src || !tpl) { console.error('usage: rhythm2ep.mjs <pack>[@project] <template.ppak> [out.ppak] [--slot 900] [--tempo bpm]'); process.exit(1); }
+if (!src || !tpl) { console.error('usage: rhythm2ep.mjs <pack>[@project] <template.ppak> [out.ppak] [--slot 900] [--tempo bpm] [--device backup.pak ...]'); process.exit(1); }
 const [packPath, projArg] = src.split(/@(?=\d+$)/);
 const ab = (p) => { const b = readFileSync(p); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 
@@ -21,10 +24,12 @@ const pack = await loadPack(ab(packPath), packPath);
 const entry = projArg ? pack.projects[Number(projArg) - 1] : pack.projects.find((e) => !e.empty);
 if (!entry || entry.empty) { console.error('That project is empty.'); process.exit(1); }
 const template = await loadTemplate(ab(tpl));
-const { blob, report } = await rhythmToEP(pack, entry, template, { firstSlot, tempo });
+const used = devices.length ? new Set(devices.flatMap((d) => [...usedSlots(ab(d))])) : undefined;
+const { blob, report } = await rhythmToEP(pack, entry, template, { firstSlot, tempo, usedSlots: used });
 const out = outArg ?? `${report.name.replace(/[^\w.-]+/g, '_')}_EP-40.ppak`;
 writeFileSync(out, new Uint8Array(await blob.arrayBuffer()));
 console.log(`${out}: ${report.name}, ${report.tempo} BPM, ${report.scenes} scenes (${report.bars} bars), song ${report.song.join(' ')}, ${report.notes} notes`);
-console.log(`sound slots ${report.slots.join('-')}`);
+console.log(`needs ${(report.sampleBytes / 1e6).toFixed(1)} MB of free sample memory (less if some of these sounds are already on the device)`);
+console.log(`sound slots ${[...new Set(report.pads.map((p) => p.slot))].sort((a, b) => a - b).join(' ')}`);
 for (const p of report.pads) console.log(`  ${p.pad.padEnd(3)} track ${p.track}  ${p.mode.padEnd(7)} ${p.slot} ${p.sample}`);
 for (const w of report.warnings) console.log(`warning: ${w}`);

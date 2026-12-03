@@ -23,7 +23,7 @@ import {
   padFile, patternFile, scenesFile, settingsFile, fxFile, epWav, readWav,
 } from './epproject.js';
 
-export const VERSION = '0.3';
+export const VERSION = '0.4';
 const MAX_PADS = GROUPS.length * PADS_PER_GROUP;
 const UNPITCHED = 60;
 
@@ -40,6 +40,19 @@ export async function loadTemplate(buffer) {
   return { meta, settings: files.get('settings'), scenes: files.get('scenes'), fx: files.get('fx_settings') ?? null };
 }
 
+// The sound slots in use on a device, from any EP backup saved from it (a full .pak lists every
+// sound; a project .ppak only its own). Pass the result as opts.usedSlots so new samples go to
+// free slots: the sample tool puts a sample whose slot is taken in some other free slot, which
+// can be a low (factory) number.
+export function usedSlots(buffer) {
+  const used = new Set();
+  for (const name of readZip(buffer).keys()) {
+    const m = name.match(/^\/?sounds\/(\d{1,4})[ .]/);
+    if (m) used.add(Number(m[1]));
+  }
+  return used;
+}
+
 const safeName = (s) => (s || 'sample').toLowerCase().replace(/[^a-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24) || 'sample';
 
 // pack: from circuitgm/js/pack.js loadPack; entry: one of pack.projects.
@@ -47,6 +60,7 @@ const safeName = (s) => (s || 'sample').toLowerCase().replace(/[^a-z0-9 ._-]+/g,
 export async function rhythmToEP(pack, entry, template, opts = {}) {
   if (pack.product !== 'circuit-rhythm') throw new Error('Rhythm2EP converts Circuit Rhythm packs.');
   const firstSlot = opts.firstSlot ?? 900;
+  const taken = opts.usedSlots ?? new Set();
   const song = songOf(pack, entry);
   const order = opts.order ?? sceneOrder(song, defaultOrderKind(song));
   const r = renderSong(song, { order });
@@ -85,8 +99,9 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
     const s = pack.samples[p.sample];
     const wav = readWav(new Uint8Array(await pack.zip.get(s.url)()));
     if (wav.format !== 1 || wav.bits !== 16) throw new Error(`${s.name}: only 16-bit PCM samples are supported.`);
-    const slot = firstSlot + sounds.length;
-    if (slot > 999) throw new Error('Not enough sound slots above the first slot.');
+    let slot = sounds.length ? sounds[sounds.length - 1].slot + 1 : firstSlot;
+    while (taken.has(slot)) slot++;
+    if (slot > 999) throw new Error(`Not enough free sound slots from ${firstSlot} to 999.`);
     slotOf.set(p.sample, slot);
     sounds.push({ slot, name: safeName(s.name), wav, frames: wav.pcm.length / (2 * wav.channels) });
   }
@@ -214,6 +229,8 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
     pad: `${GROUPS[p.group].toUpperCase()}${p.pad + 1}`, track: p.track + 1,
     sample: pack.samples[p.sample].name, slot: slotOf.get(p.sample), mode: modeOf(p),
   }));
+  report.sampleBytes = sounds.reduce((n, s) => n + s.wav.pcm.length, 0);   // sample memory the upload needs
   report.slots = sounds.length ? [sounds[0].slot, sounds[sounds.length - 1].slot] : [];
+  if (!opts.usedSlots && sounds.length) report.warnings.push(`No device backup given: check that sound slots ${report.slots.join('-')} are empty, or the sample tool may put these samples in other free slots, including factory ones below 900.`);
   return { blob: await writeZipDeflate(entries), report };
 }

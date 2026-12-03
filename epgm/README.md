@@ -35,3 +35,8 @@ What it does:
 | `docs/ep-file-formats.md` | Format notes and hardware test results. |
 
 Not affiliated with Teenage Engineering. "EP-40", "EP-133", "K.O. II" and "Riddim" are Teenage Engineering's trademarks.
+
+### Before uploading
+
+- **Sample memory:** the tool prints how much free sample memory the file needs. If the EP runs out mid-upload, the sample tool waits ("awaiting free space on device") or stalls; cancel, delete sounds you don't need, and upload again.
+- **Sound slots:** pass `--device` with a full backup (`.pak`) saved from the EP, and the new samples go only into free slots from 900 up. Without it, check that the printed slots are empty: when a slot is taken by a different sound, the sample tool puts the new one in another free slot, which can be a factory slot below 900. Sounds already on the device are not uploaded again.
