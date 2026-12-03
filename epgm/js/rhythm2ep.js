@@ -5,7 +5,9 @@
 // - Every (track, sample) pair the song plays becomes one EP pad, filled group A to D in
 //   order (48 pads at most). Pads play one-shot unless their hits are transposed or must be
 //   cut short (each Rhythm track is monophonic), when they play in key mode.
-// - Each track's Length macro and level carry over as the pad's trim and volume.
+// - Each track's Length macro, level and pan carry over as the pad's trim, volume and pan.
+// - The reverb or the delay, whichever the song sends more to, becomes the EP's master effect;
+//   tracks are grouped by how much they send to it, and each group's FX send is set to match.
 // - Song mode ends with a two-bar silent scene, so the last notes ring out.
 // - With Mute Recall on, each scene's muted tracks are left out of its patterns.
 // - Each Circuit scene the song uses becomes an EP scene, with one pattern per group as long
@@ -21,10 +23,10 @@ import { readZip, writeZipDeflate } from '../../circuitgm/js/vendor/zip.js';
 import { readTar, writeTar } from './eptar.js';
 import {
   TICKS_PER_BEAT, TICKS_PER_BAR, GROUPS, PADS_PER_GROUP, MAX_BARS, MAX_SCENES, MAX_SONG,
-  padFile, patternFile, scenesFile, settingsFile, fxFile, epWav, readWav,
+  padFile, patternFile, scenesFile, settingsFile, fxFile, epWav, readWav, FX, PAN_RANGE,
 } from './epproject.js';
 
-export const VERSION = '0.7';
+export const VERSION = '0.8';
 const MAX_PADS = GROUPS.length * PADS_PER_GROUP;
 const UNPITCHED = 60;
 
@@ -82,28 +84,107 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
   const bpm = opts.tempo ?? song.tempo;   // a tempo override, e.g. when the song was synced to another device
   const report = { name: song.name, tempo: bpm, warnings: [], pads: [], scenes: 0, song: [] };
 
-  // Pads: one per (track, sample), in order of track then first use.
+  // The mix. The Rhythm sends each track to a reverb and a delay; the EP has one master effect,
+  // fed by a send per pad group. The effect the song leans on more (sum of send x level over
+  // the tracks that play) becomes the master effect, and tracks with similar sends to it share
+  // a group, so each group's send is close to its tracks' own.
+  const mix = entry.project?.mix;
+  const rows = mix?.rows ?? [];
+  const trackOf = (t) => {
+    const row = rows[t];
+    return { length: row ? row[12] : 127, level: row ? row[26] : 100, pan: row ? row[27] : 64, reverb: row ? row[28] : 0, delay: row ? row[29] : 0 };
+  };
+  const playing = [...new Set(r.hits.filter((h) => h.sample != null && pack.samples[h.sample]?.present).map((h) => h.track))].sort((a, b) => a - b);
+  const weight = (k) => playing.reduce((n, t) => n + trackOf(t)[k] * trackOf(t).level, 0);
+  let fx = opts.fx ?? (mix?.fxOff ? 'none' : weight('reverb') >= weight('delay') ? 'reverb' : 'delay');
+  if (fx !== 'none' && !weight(fx) && opts.fx == null) fx = 'none';
+  const sendOf = (t) => (fx === 'none' ? 0 : trackOf(t)[fx]);
+  report.fx = { effect: fx, reverb: Math.round(weight('reverb') / 127), delay: Math.round(weight('delay') / 127) };
+
+  // Pads: one per (track, sample), in order of first use within each track.
   const keyOf = (h) => `${h.track}:${h.sample}`;
-  const pads = new Map();
+  const keysByTrack = new Map();
   for (const h of [...r.hits].sort((a, b) => a.track - b.track || a.tick - b.tick)) {
     if (h.sample == null || !pack.samples[h.sample]?.present) continue;
-    let p = pads.get(keyOf(h));
-    if (!p) {
+    const ks = keysByTrack.get(h.track) ?? keysByTrack.set(h.track, []).get(h.track);
+    if (!ks.some((k) => k.key === keyOf(h))) ks.push({ key: keyOf(h), track: h.track, sample: h.sample });
+  }
+  const total = [...keysByTrack.values()].reduce((n, ks) => n + ks.length, 0);
+  // Which group each pad goes in: tracks sorted by send (a track with more than 12 pads in
+  // runs of 12), cut into at most four groups of up to 12 pads, choosing the cuts that keep
+  // sends closest to their group's (least squares over pads). With more than 48 pads, or no
+  // effect, tracks simply fill the groups in order.
+  const pads = new Map();
+  let grouped = false;
+  if (fx !== 'none' && total <= MAX_PADS) {
+    const units = [];
+    for (const t of [...keysByTrack.keys()].sort((a, b) => sendOf(a) - sendOf(b) || a - b)) {
+      const ks = keysByTrack.get(t);
+      for (let i = 0; i < ks.length; i += PADS_PER_GROUP) units.push({ send: sendOf(t), keys: ks.slice(i, i + PADS_PER_GROUP) });
+    }
+    const n = units.length;
+    const cost = (i, j) => {             // units[i..j-1] in one group
+      let pads = 0, sum = 0, e = 0;
+      for (let k = i; k < j; k++) { pads += units[k].keys.length; sum += units[k].keys.length * units[k].send; }
+      if (pads > PADS_PER_GROUP) return Infinity;
+      for (let k = i; k < j; k++) e += units[k].keys.length * (units[k].send - sum / pads) ** 2;
+      return e;
+    };
+    // best[g][j]: least error putting the first j units into g groups.
+    const best = Array.from({ length: GROUPS.length + 1 }, () => Array(n + 1).fill(Infinity));
+    const cut = Array.from({ length: GROUPS.length + 1 }, () => Array(n + 1).fill(0));
+    best[0][0] = 0;
+    for (let g = 1; g <= GROUPS.length; g++) for (let j = 1; j <= n; j++) for (let i = g - 1; i < j; i++) {
+      const v = best[g - 1][i] + cost(i, j);
+      if (v < best[g][j] - 1e-9) { best[g][j] = v; cut[g][j] = i; }
+    }
+    const least = Math.min(...best.map((x) => x[n]));
+    if (Number.isFinite(least)) {
+      // Fewest groups that reach the least error, so tracks with equal sends stay together;
+      // the driest tracks (usually the drums) in group A.
+      let g = best.findIndex((x) => x[n] <= least + 1e-9);
+      const groupOf = new Map();
+      for (let j = n; g > 0; g--) { const i = cut[g][j]; for (let k = i; k < j; k++) groupOf.set(units[k], g - 1); j = i; }
+      const used = GROUPS.map(() => 0);
+      // Within a group, pads in track order.
+      for (const u of [...units].sort((x, y) => groupOf.get(x) - groupOf.get(y) || x.keys[0].track - y.keys[0].track)) {
+        const gi = groupOf.get(u);
+        for (const k of u.keys) {
+          const i = gi * PADS_PER_GROUP + used[gi]++;
+          pads.set(k.key, { index: i, group: gi, pad: i % PADS_PER_GROUP, track: k.track, sample: k.sample, pitched: false });
+        }
+      }
+      grouped = true;
+    }
+  }
+  if (!grouped) {
+    for (const ks of keysByTrack.values()) for (const k of ks) {
       if (pads.size >= MAX_PADS) {
         // Out of pads: play the same sample from another track's pad if there is one.
-        const same = [...pads.values()].find((q) => q.sample === h.sample);
-        if (same) { pads.set(keyOf(h), same); same.merged = true; continue; }
-        report.warnings.push(`Track ${h.track + 1}, ${pack.samples[h.sample].name}: no pad left (48 used), dropped.`);
-        pads.set(keyOf(h), null);
+        const same = [...pads.values()].find((q) => q && q.sample === k.sample);
+        if (same) { pads.set(k.key, same); same.merged = true; continue; }
+        report.warnings.push(`Track ${k.track + 1}, ${pack.samples[k.sample].name}: no pad left (48 used), dropped.`);
+        pads.set(k.key, null);
         continue;
       }
-      const i = new Set(pads.values()).size;
-      p = { index: i, group: Math.floor(i / PADS_PER_GROUP), pad: i % PADS_PER_GROUP, track: h.track, sample: h.sample, pitched: false };
-      pads.set(keyOf(h), p);
+      const i = new Set([...pads.values()].filter(Boolean)).size;
+      pads.set(k.key, { index: i, group: Math.floor(i / PADS_PER_GROUP), pad: i % PADS_PER_GROUP, track: k.track, sample: k.sample, pitched: false });
     }
+  }
+  for (const h of r.hits) {
+    const p = pads.get(keyOf(h));
     if (p && h.note != null && h.note !== UNPITCHED) p.pitched = true;
   }
   const padList = [...new Set(pads.values())].filter(Boolean);
+  // Each group's send: the pad-weighted mean of its tracks' sends, 0-127 -> 0-1.
+  const fxSends = GROUPS.map((_, g) => {
+    const ps = padList.filter((p) => p.group === g);
+    return fx === 'none' || !ps.length ? 0 : ps.reduce((n, p) => n + sendOf(p.track), 0) / ps.length / 127;
+  });
+  report.fx.groups = GROUPS.map((g, gi) => ({
+    group: g.toUpperCase(), send: Math.round(fxSends[gi] * 127),
+    tracks: [...new Set(padList.filter((p) => p.group === gi).map((p) => p.track))].map((t) => ({ track: t + 1, send: sendOf(t) })),
+  })).filter((x) => x.tracks.length);
 
   // Samples: one sound slot per distinct sample.
   const slotOf = new Map();
@@ -133,11 +214,6 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
   // the project file yet, so every track is treated as one-shot; Slope is an envelope, not the mode.)
   // EP pads overlap freely, so a pad whose hits must be cut short plays in key mode, which
   // stops each note at its length (with a short release).
-  const rows = entry.project?.mix?.rows ?? [];
-  const trackOf = (t) => {
-    const row = rows[t];
-    return { length: row ? row[12] : 127, level: row ? row[26] : 100 };
-  };
   const ticksPerSecond = (PPQ * bpm) / 60;
   const durOf = new Map();
   const byTrack = new Map();
@@ -205,12 +281,15 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
     return {
       sound: snd.slot, frames: snd.frames, trim: Math.max(1, Math.round((snd.frames * tr.length) / 127)), bpm,
       mode: modeOf(p), volume: Math.round(100 * (Math.min(127, tr.level) / 127) ** 0.4), release: modeOf(p) === 'key' ? 15 : 255,
+      // Rhythm pan 0-127 (64 = centre) onto the EP's signed pan, scaled to PAN_RANGE.
+      pan: Math.round(((Math.min(127, tr.pan) - 64) / (tr.pan > 64 ? 63 : 64)) * PAN_RANGE),
     };
   };
 
   // Project files, in the order the device writes them.
   const files = [];
-  if (template.fx) files.push({ name: 'fx_settings', data: fxFile(template.fx, 0) });
+  if (template.fx) files.push({ name: 'fx_settings', data: fxFile(template.fx, FX[fx]) });
+  else if (fx !== 'none') report.warnings.push('The template has no fx_settings file, so the master effect was not set.');
   files.push({ name: 'pads' });
   for (let g = 0; g < GROUPS.length; g++) {
     files.push({ name: `pads/${GROUPS[g]}` });
@@ -231,7 +310,7 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
   });
   const sceneRecords = sceneParts.map((_, k) => [k + 1, k + 1, k + 1, k + 1]);
   files.push({ name: 'scenes', data: scenesFile(template.scenes, sceneRecords, songList) });
-  files.push({ name: 'settings', data: settingsFile(template.settings, bpm) });
+  files.push({ name: 'settings', data: settingsFile(template.settings, bpm, { fxSends }) });
 
   const tar = writeTar(files);
   const meta = { ...template.meta, pak_type: 'project', generated_at: new Date().toISOString(), author: 'computer' };
@@ -248,6 +327,7 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
   report.pads = padList.map((p) => ({
     pad: `${GROUPS[p.group].toUpperCase()}${p.pad + 1}`, track: p.track + 1,
     sample: pack.samples[p.sample].name, slot: slotOf.get(p.sample), mode: modeOf(p),
+    pan: padSettings(p, soundBySlot.get(slotOf.get(p.sample))).pan,
   }));
   report.sampleBytes = sounds.reduce((n, s) => n + (s.reused ? 0 : s.wav.pcm.length), 0);
   report.reused = sounds.filter((s) => s.reused).length;   // sample memory the upload needs
