@@ -41,6 +41,8 @@ the menu's Devices group on every page.
 - Naming (3 Dec 2026, Ian): the family and its GM sound pack are **EP_GM** in text
   (folder, URLs and file names stay lower case: `epgm/`). Tools: Rhythm2EP,
   MIDI2EP, EP2MIDI, Deck2EP, EP2Makers.
+- `epgm/docs/rhythm2ep-status.md` is the Rhythm2EP handoff: what's verified on the
+  EP-40, open issues and next steps. Start there.
 - `epgm/docs/ep-file-formats.md` has the format notes and hardware test results;
   read it before changing `epgm/js/`. Ian owns an EP-40 only, so EP-133 and
   EP-1320 writing is untested.

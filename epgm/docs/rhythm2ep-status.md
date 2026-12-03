@@ -1,0 +1,59 @@
+# Rhythm2EP: status and next steps
+
+Handoff written 3 Dec 2026, at the end of the first evening of hardware tests on Ian's EP-40
+(OS 2.5.1). Format details are in [ep-file-formats.md](ep-file-formats.md).
+
+## Where it is
+
+- Branch `ep40-rhythm2ep`, PR GuinanNo1/RosettaGM#1 (open). The tool is command line only:
+  `epgm/tools/rhythm2ep.mjs`. There is no web page or site menu entry yet.
+- Version 0.7. Round-trip check `epgm/tests/rhythm2ep_check.mjs` passes on TEARDROP,
+  TOUR DE FRANCE (projects 1 and 32) and Voodoo People.
+- Naming agreed with Ian: the family and its GM pack are **EP_GM** (folder `epgm/`); planned tools
+  are Rhythm2EP, MIDI2EP, EP2MIDI, Deck2EP and EP2Makers.
+
+## Verified on the EP-40 by ear
+
+| What | Version | Result |
+|---|---|---|
+| Upload of a generated `.ppak` with new samples | 0.1 | loads; patterns come back byte for byte |
+| Notes, timing, pitch, song mode (Main + Play) | 0.2 | TEARDROP "very, very close to the Rhythm"; plays all 10 scenes |
+| Monophonic tracks (cut at next hit), Length as trim | 0.2 | fixed the chaos of 0.1 |
+| Track level as pad volume | 0.3 | better; quiet tracks still too quiet (lead, choir) |
+| Silent 2-bar tail scene | 0.3 | added for the abrupt ending; not yet commented on |
+| Scene mutes (Mute Recall) | 0.6 | confirmed on Voodoo People |
+| Level curve 0.4 | 0.7 | built (VOODOO PEOPLE v0.7) after Ian heard the Voodoo lead (level 40) about 50% too quiet at 0.6; not yet heard |
+
+## Open issues
+
+- **Levels:** the level → volume curve is tuned by ear on two songs; check VOODOO PEOPLE v0.7.
+  The Rhythm's reverb/delay sends make send-heavy tracks sound louder there.
+- **FX and pan (next session):** not carried. Rhythm stores per-track reverb/delay sends, pan,
+  and the reverb/delay presets and values (circuitgm/docs/circuit-rhythm-format.md, tail). On the EP
+  we know the master effect type (fx_settings byte 4) but not the per-pad FX send or pan byte
+  scale (pad byte 18 is pan, range unknown). Needs a small hardware test: change one pad's pan and
+  FX send on the EP, back up, diff.
+- **Sample slots:** the EP sample tool matches sounds by content and reuses a copy anywhere on the
+  device; when the requested slot holds a different sound it picks another free slot, which can be
+  a factory slot below 900. `--device <backup>` keeps new samples in free slots from 900 up and
+  reuses matching sounds at 900+. Ian wants user samples at 900+ only. On his device, VOODOO PEOPLE's
+  sounds are at 057–068 and 912–913 from an earlier upload: delete those before loading v0.7 if
+  they should move to 940–953.
+- **Sample memory:** the EP-40 fills quickly (TEARDROP needs about 17 MB). The tool prints what a
+  file needs; the sample tool stalls when memory runs out.
+- **Gated playback:** the Rhythm's per-sample playback mode (One Shot / Gated / Loop) hasn't been
+  found in the project file; every track is treated as One Shot. Probably the tail's 128 × 4-byte
+  per-sample block (+440).
+- **Tempo:** a Rhythm synced to a Circuit Tracks stores its own tempo, not the one heard; `--tempo`
+  overrides it.
+- Pad bytes 27–28 are written as 0 for new sounds; the device accepted that.
+
+## Next steps
+
+1. Ian's results for TEARDROP v0.6 and VOODOO PEOPLE v0.7 (levels, tail scene).
+2. Pan and FX sends: hardware diff test, then map Rhythm sends/presets onto the EP's master FX.
+3. A web page for Rhythm2EP (`epgm/rhythm2ep/`), version badge, menu entries on every page.
+4. Then the other EP_GM tools (EP2MIDI first, per the feasibility doc).
+
+Test files live on Ian's Mac in `~/Documents/Claude/TeenEngine/RosettaGM tests/Rhythm2EP/`; device
+backups carry the unit serial in their names, so they stay out of the repo.
