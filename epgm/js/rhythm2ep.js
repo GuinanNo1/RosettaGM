@@ -50,7 +50,7 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
   const order = opts.order ?? sceneOrder(song, defaultOrderKind(song));
   const r = renderSong(song, { order });
   const scale = PPQ / TICKS_PER_BEAT;                 // 1440 -> 96: 15
-  const bpm = song.tempo;
+  const bpm = opts.tempo ?? song.tempo;   // a tempo override, e.g. when the song was synced to another device
   const report = { name: song.name, tempo: bpm, warnings: [], pads: [], scenes: 0, song: [] };
 
   // Pads: one per (track, sample), in order of track then first use.

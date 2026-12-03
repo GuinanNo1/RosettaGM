@@ -11,7 +11,7 @@ Format notes: [`docs/ep-file-formats.md`](docs/ep-file-formats.md).
 ## Rhythm2EP
 
 ```sh
-node epgm/tools/rhythm2ep.mjs "path/to/pack.circuitrhythmpack"[@project] path/to/ep40-project-backup.ppak [out.ppak] [--slot 900]
+node epgm/tools/rhythm2ep.mjs "path/to/pack.circuitrhythmpack"[@project] path/to/ep40-project-backup.ppak [out.ppak] [--slot 900] [--tempo bpm]
 node epgm/tests/rhythm2ep_check.mjs "path/to/pack.circuitrhythmpack"[@project] path/to/ep40-project-backup.ppak   # every hit read back
 ```
 
