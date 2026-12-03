@@ -62,7 +62,7 @@
 <header class="masthead">
   <div class="wrap">
     <p class="crumbs"><a href="./">← Back to Circuit2Circuit</a></p>
-    <h1>Circuit2Circuit user guide <span>CircuitGM Circuit Tracks ⇄ Circuit Rhythm converter</span> <em class="badge">For testing · v0.4</em></h1>
+    <h1>Circuit2Circuit user guide <span>CircuitGM Circuit Tracks ⇄ Circuit Rhythm converter</span> <em class="badge">For testing · v0.5</em></h1>
     <p class="lede">How Circuit2Circuit turns a Circuit Tracks project into a Circuit Rhythm pack, or a Circuit Rhythm project into a Circuit Tracks pack, and what changes on the way. <a href="#r2t">Rhythm → Tracks</a> is further down.</p>
   </div>
 </header>
@@ -94,6 +94,7 @@
     <h2>Rendering the synths</h2>
     <p>Each synth patch is played through TracksDECK's synth in your browser and recorded as Rhythm samples (mono, 48 kHz, 16-bit). The patch is the project's own copy, with its macro knobs where the project leaves them. Each render is held only as long as the longest note the song plays with it, plus the patch's release, so a sound that changes when held longer (Voodoo Lead falls in pitch) sounds as it does in the song. The Rhythm plays a render faster for higher notes, so notes above the render's own count as longer.</p>
     <p>The renders are mixed to mono (a patch with its chorus on keeps both chorus voices at full strength), trimmed when they fall silent and normalised, one level per patch, so the notes of a patch keep their relative loudness.</p>
+      <p><b>A RhythmInstGM sample instead</b> (Advanced): under the renders, each synth can play one of RhythmInstGM's General MIDI samples rather than renders of its patch. Choose a family (Piano … Ethnic, programs 1–112), then the instrument; the first one offered is the one the patch's name suggests, when it is in that family. Useful for a smaller pack, or when a GeneralUser GS sample suits the part better than the render.</p>
   </section>
 
   <section class="panel">
@@ -184,6 +185,7 @@
     <h2>Versions</h2>
     <p>The version is shown next to "For testing" at the top of the page. If it's older than the newest one here, refresh the page (Shift-reload); GitHub Pages can take about 10 minutes to serve a new version.</p>
     <ul>
+      <li><b>v0.5</b> (3 Dec 2026): Tracks → Rhythm, step 3 (Advanced): each synth can play a RhythmInstGM sample instead of renders of its patch: choose a family, then the instrument (with a ▶ to hear it). The sample plays at every note the synth plays, Gated, and counts towards the sample limit.</li>
       <li><b>v0.4</b> (3 Dec 2026): <b>Circuit Rhythm → Circuit Tracks.</b> Drop a Rhythm pack: choose where each Rhythm track goes (Synth 1/2, MIDI 1/2, Drum 1–4 or left out; several can share a track), pick the synth patches from TracksGM or a pack of your own (with a preview), hear the project as the Tracks will play it, and download a Circuit Tracks pack. Layout, mix, drum samples and automation are kept; the Rhythm's macros become the Tracks' drum knobs (measured on both devices). See <a href="#r2t">Rhythm → Tracks</a>.</li>
       <li><b>v0.3</b> (3 Dec 2026): a drum track's Pitch reaches the Rhythm track's Tune at the same pitch (measured on both devices: Pitch 32 is 8 semitones down, now Tune 23 rather than 32). The preview plays drums with their Pitch and Decay as measured.</li>
       <li><b>v0.2</b> (2 Dec 2026): chorused patches keep their chorus: a patch with its chorus on is mixed to mono as the dry sound plus both chorus voices at full strength (the Tracks puts one on each side). v0.1 averaged left and right, which halved the chorus and made chorused pads such as Juno strings thin. On the Rhythm this mix sounded most like the Tracks, of three tried. Also: the Project colour list (Advanced) names the colours, as in MIDI2Rhythm.</li>

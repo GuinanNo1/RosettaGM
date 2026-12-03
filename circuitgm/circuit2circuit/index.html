@@ -64,7 +64,7 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>Circuit2Circuit <span>Circuit Tracks ⇄ Circuit Rhythm converter</span> <em class="badge" title="Version of the Circuit2Circuit code running in this page">For testing · <span id="version">v0.4</span></em></h1>
+    <h1>Circuit2Circuit <span>Circuit Tracks ⇄ Circuit Rhythm converter</span> <em class="badge" title="Version of the Circuit2Circuit code running in this page">For testing · <span id="version">v0.5</span></em></h1>
     <p class="helplinks"><a href="help.html">How it works</a></p>
     <p class="lede">Turn a project from a Circuit Tracks pack into a Circuit Rhythm pack, or the other way round. The project's scenes, chains and patterns stay as they were. Going to the Rhythm, each synth patch is played through TracksDECK's synth and recorded as Rhythm samples, so the melodies stay notes you can edit. Going to the Tracks, melodic tracks become notes for a synth patch you choose, and drum tracks keep their samples. Drums keep the pack's own samples either way.</p>
     <p class="alpha">For testing. The Rhythm project format was worked out by testing, so keep a backup of your packs, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
@@ -129,7 +129,7 @@
 
   <section class="panel t2r" id="step-renders" hidden>
     <h2><span class="num">3</span> Render the synths</h2>
-    <p class="hint">Each synth patch is played through TracksDECK's synth and recorded, only as long as the longest note the song plays with it, plus its release. The Rhythm plays each recording at the notes around it, Gated, so a note stops at its step's gate as on the Tracks.</p>
+    <p class="hint">Circuit2Circuit will convert Tracks patches to samples. Each synth patch is played through TracksDECK's synth and recorded, only as long as the longest note the song plays with it, plus its release. The Rhythm plays each recording at the notes around it, Gated, so a note stops at its step's gate as on the Tracks.</p>
     <div class="options adv">
       <div class="field"><label for="coverage">Render coverage</label>
         <select id="coverage"><option value="octave" selected>One render per octave (default)</option><option value="patch">One render per patch: lower fidelity, smaller pack</option><option value="pitch">One render per pitch: higher fidelity, bigger pack</option></select></div>
@@ -143,6 +143,11 @@
       </table>
     </div>
     <p class="status" id="render-status"></p>
+    <div class="adv c2c-gm" id="gm-choice">
+      <h3 class="m2r-sub">Or play a RhythmInstGM sample</h3>
+      <p class="hint">Instead of a render, a synth can play one of RhythmInstGM's General MIDI samples (from the GeneralUser GS set): choose a family, then the instrument. The Rhythm plays it at every note the synth plays, Gated, as it does a render. Families 15–16 (Percussive, Sound Effects) aren't offered: those slots hold the drum kit.</p>
+      <div id="gm-rows"></div>
+    </div>
   </section>
 
   <section class="panel t2r" id="step-arrange" hidden>
@@ -232,6 +237,6 @@
   <p>Synth renders: TracksDECK's synth engine, in your browser. Not affiliated with Novation or Focusrite; "Circuit Tracks", "Circuit Rhythm" and "Components" are their trademarks.</p>
 </footer>
 
-<script type="module" src="../js/c2c/app.js?v=20261203r2t"></script>
+<script type="module" src="../js/c2c/app.js?v=20261203gm"></script>
 </body>
 </html>

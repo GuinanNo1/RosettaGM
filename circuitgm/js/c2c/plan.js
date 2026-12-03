@@ -58,10 +58,12 @@ export function synthPatches(src, project) {
 //   parts: Map(source id -> { on, voices }) from the page,
 //   mono: Set(source id) of synth parts to play as a mono line on one track,
 //   mutes: Set(Rhythm track) left silent (preview and pack),
+//   gm: [slot | null, slot | null] per synth (Synth 1, 2): play this RhythmInstGM sample (slots
+//     0-111, GM programs 1-112) instead of rendering the patch (Advanced, v0.5),
 // }
 // Returns the plan with every synth step pointed at its render, plus what to render.
 export function planTracksToRhythm(src, entry, opts) {
-  const { instNames, kit, coverage = 'octave', parts = new Map(), mono = new Set(), mutes = new Set() } = opts;
+  const { instNames, kit, coverage = 'octave', parts = new Map(), mono = new Set(), mutes = new Set(), gm = [null, null] } = opts;
   const m = packSong(src, entry);
   const project = entry.project;
   const own = ownSamples(m, new Map(), src.samples.map((s) => s.name));
@@ -99,11 +101,14 @@ export function planTracksToRhythm(src, entry, opts) {
 
   // Renders, in the slots from 1 up that the pack's own samples don't take.
   const taken = new Set(own.slotOf.values());
+  // A synth playing a RhythmInstGM sample keeps that sample in its GM slot, so renders skip it.
+  for (const g of gm) if (g != null) taken.add(g);
   const free = [];
   for (let s = 0; s < MAX_SLOTS; s++) if (!taken.has(s)) free.push(s);
   const renders = [];
   const warnings = { tooMany: 0, longCut: 0 };
   for (const p of patches) {
+    if (gm[p.index] != null) continue;
     for (const g of chooseRoots(uses[p.index], coverage)) {
       const slot = free.shift();
       if (slot == null) { warnings.tooMany++; continue; }
@@ -118,6 +123,12 @@ export function planTracksToRhythm(src, entry, opts) {
   }
   // Point each step at its render; the note byte plays it at the step's pitch.
   for (const p of patches) {
+    const gs = gm[p.index];
+    if (gs != null) {
+      const root = rootFromName(names[gs]);
+      for (const u of uses[p.index]) { u.st.sample = gs; u.st.byte = Math.max(0, Math.min(127, 72 + u.pitch - root)); }
+      continue;
+    }
     for (const u of uses[p.index]) {
       const r = renders.find((x) => x.patchIndex === p.index && x.pitches.has(u.pitch));
       if (!r) { u.st.sample = null; continue; }
@@ -141,7 +152,7 @@ export function planTracksToRhythm(src, entry, opts) {
   }
 
   return {
-    direction: 'tracks-rhythm', coverage, m, plan, own, names, patches, renders, synthTracks,
+    direction: 'tracks-rhythm', coverage, m, plan, own, names, patches, renders, synthTracks, gm,
     monoTracks, locks: monoRes.locks, monoStats: monoRes.stats, warnings,
     midiParts: m.sources.filter((s) => s.kind === 'midi'),
     usesCount: uses[0].length + uses[1].length,
@@ -160,9 +171,10 @@ export async function ownReplace(src, own) {
 }
 
 // Total seconds of the samples the pack will hold: the pack's own (used) plus the renders.
-export function packSeconds(plan, ownRep, wavs, renders) {
+export function packSeconds(plan, ownRep, wavs, renders, gmBytes = null) {
   const used = layoutSamples(plan);
   let total = 0;
+  for (const [slot, bytes] of gmBytes ?? []) if (used.has(slot)) total += wavSeconds(bytes);
   for (const [slot, r] of ownRep) if (used.has(slot)) total += wavSeconds(r.bytes);
   for (const r of renders) if (wavs.has(r.id)) total += wavSeconds(wavs.get(r.id));
   return total;
@@ -180,7 +192,7 @@ export async function convertTracksToRhythm(src, entry, opts, render) {
     tried.push(mode);
     const prep = planTracksToRhythm(src, entry, { ...opts, coverage: mode });
     const wavs = await render(prep.renders, prep);
-    const seconds = packSeconds(prep.plan, ownRep, wavs, prep.renders);
+    const seconds = packSeconds(prep.plan, ownRep, wavs, prep.renders, opts.gmBytes);
     const fits = seconds <= SAMPLE_LIMIT - HEADROOM;
     if (fits || !WIDER[mode]) return { prep, wavs, ownRep, seconds, widened: tried.slice(0, -1), over: !fits };
     mode = WIDER[mode];

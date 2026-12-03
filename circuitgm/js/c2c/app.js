@@ -8,15 +8,15 @@ import { Player } from '../player.js?v=20261203drum';
 import { loadPack, PRODUCTS } from '../pack.js';
 import { openPack, fetchBuf, shortName, wavSeconds, SAMPLE_LIMIT } from '../m2r/build.js?v=20261202micro';
 import { renderLayout, layoutSamples } from '../m2r/layout.js?v=20261203tune';
-import { sceneOrder, defaultOrderKind, PPQ } from '../song.js';
-import { planTracksToRhythm, convertTracksToRhythm, buildTracksToRhythm, projectChoices } from './plan.js?v=20261203tune';
+import { sceneOrder, defaultOrderKind, PPQ, guessProgram } from '../song.js';
+import { planTracksToRhythm, convertTracksToRhythm, buildTracksToRhythm, projectChoices } from './plan.js?v=20261203gm';
 import { renderJobs } from './render.js?v=20261202c2c2';
 import { COVERAGE, noteName } from './coverage.js?v=20261202c2c2';
 import * as r2t from './r2tapp.js?v=20261203r2t';
 
 // Shown next to "For testing" (from the code actually running). Bump it, with a line in
 // help.html's version list, on every change.
-export const VERSION = '0.4';
+export const VERSION = '0.5';
 export const VERSION_DATE = '3 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
@@ -38,6 +38,8 @@ const state = {
   cache: new Map(),          // renders already made (render.js jobKey -> samples)
   solo: -1, playingPart: null, playingRender: null,
   sampleBytes: new Map(), sampleKey: '',
+  gm: [null, null],          // RhythmInstGM slot per synth instead of renders (Advanced), or null
+  gmBytes: new Map(),        // their WAV bytes (slot -> bytes), for the sample budget
   packTouched: false,
 };
 const player = new Player();
@@ -160,6 +162,8 @@ function selectProject(slot) {
   state.parts = new Map();
   state.mono = new Set();
   state.mutes = new Set();
+  state.gm = [null, null];
+  state.gmBytes = new Map();
   state.res = null;
   let prep;
   try {
@@ -192,8 +196,60 @@ function selectProject(slot) {
 
 const opts = () => ({
   instNames: state.base.instNames, kit: state.base.kit, coverage: $('#coverage').value,
-  parts: state.parts, mono: state.mono, mutes: state.mutes,
+  parts: state.parts, mono: state.mono, mutes: state.mutes, gm: state.gm, gmBytes: state.gmBytes,
 });
+
+// ---------- RhythmInstGM samples instead of renders (Advanced) ----------
+// The General MIDI families of programs 1-112 (RhythmInstGM slots 113-128 hold the drum kit).
+const GM_FAMILIES = ['Piano', 'Chromatic Percussion', 'Organ', 'Guitar', 'Bass', 'Strings', 'Ensemble', 'Brass', 'Reed', 'Pipe', 'Synth Lead', 'Synth Pad', 'Synth Effects', 'Ethnic'];
+function renderGmChoice() {
+  const box = $('#gm-rows');
+  const { m, patches } = state.prep;
+  const synths = [0, 1].filter((k) => m.sources.some((s) => s.kind === 'synth' && s.track === k && state.parts.get(s.id)?.on !== false));
+  if (!synths.length) { box.innerHTML = '<p class="psub">No synth part is on.</p>'; return; }
+  const names = state.base.instNames;
+  box.innerHTML = synths.map((k) => {
+    const slot = state.gm[k];
+    const fam = slot == null ? '' : String(Math.floor(slot / 8));
+    const famOpts = `<option value=""${fam === '' ? ' selected' : ''}>Rendered from the patch (default)</option>` + GM_FAMILIES.map((f, i) => `<option value="${i}"${String(i) === fam ? ' selected' : ''}>${i + 1}. ${f}</option>`).join('');
+    const inst = slot == null ? '' : `<select data-gm-inst="${k}" aria-label="Synth ${k + 1} RhythmInstGM instrument">${names.slice(Number(fam) * 8, Number(fam) * 8 + 8).map((n, j) => `<option value="${Number(fam) * 8 + j}"${Number(fam) * 8 + j === slot ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      <button class="playbtn" type="button" data-gm-play="${k}" aria-label="Hear ${esc(names[slot])}" title="Hear this sample">${PLAY_ICON}</button>`;
+    return `<div class="c2c-synth"><span class="tracktag"><span class="sw" style="background:var(--t${k})"></span>Synth ${k + 1}</span><span class="pname">${esc(patches[k].name)}</span>
+      <select data-gm-fam="${k}" aria-label="Synth ${k + 1}: rendered, or a RhythmInstGM family">${famOpts}</select>${inst}</div>`;
+  }).join('');
+  box.querySelectorAll('[data-gm-fam]').forEach((el) => el.addEventListener('change', () => {
+    const k = Number(el.dataset.gmFam);
+    if (el.value === '') { setGm(k, null); return; }
+    // the instrument the patch's name suggests when it is in this family, else the family's first
+    const f = Number(el.value), guess = guessProgram(patches[k].name, -1);
+    setGm(k, guess >= f * 8 && guess < f * 8 + 8 ? guess : f * 8);
+  }));
+  box.querySelectorAll('[data-gm-inst]').forEach((el) => el.addEventListener('change', () => setGm(Number(el.dataset.gmInst), Number(el.value))));
+  box.querySelectorAll('[data-gm-play]').forEach((b) => b.addEventListener('click', () => auditionGm(Number(b.dataset.gmPlay), b)));
+}
+async function gmSample(slot) {
+  if (!state.gmBytes.has(slot)) {
+    const e = state.base.inst.index.samples[slot];
+    state.gmBytes.set(slot, new Uint8Array(await state.base.inst.zip.get(e.url)()));
+  }
+  return state.gmBytes.get(slot);
+}
+async function setGm(k, slot) {
+  state.gm[k] = slot;
+  if (slot != null) await gmSample(slot);
+  for (const s of [...state.gmBytes.keys()]) if (!state.gm.includes(s)) state.gmBytes.delete(s);
+  state.mutes.clear();
+  recompute();
+}
+async function auditionGm(k, btn) {
+  const id = `gm${k}`;
+  if (state.playingRender === id) { player.stop(); setRenderButton(null); return; }
+  stopAll();
+  const bytes = await gmSample(state.gm[k]);
+  state.playingRender = id;
+  btn.classList.add('on'); btn.innerHTML = STOP_ICON;
+  await player.audition(`gm:${state.gm[k]}`, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), () => { btn.classList.remove('on'); btn.innerHTML = PLAY_ICON; state.playingRender = null; });
+}
 const entryOf = () => state.src.projects[state.slot];
 
 // ---------- the conversion ----------
@@ -209,6 +265,7 @@ async function recompute() {
   renderBudget();
   renderArrangement(state.prep);
   renderRenders(null);
+  renderGmChoice();
   $('#build').disabled = true;
   $('#play').disabled = true;
   const status = $('#render-status');
@@ -274,7 +331,10 @@ function renderParts() {
     else if (synth) {
       const p = patches[s.track];
       const n = renders.filter((x) => x.patchIndex === s.track).length;
-      sound = `<div class="pname">${esc(p.name)}</div><div class="psub">${n} render${n === 1 ? '' : 's'}</div>`;
+      const g = state.gm[s.track];
+      sound = g != null
+        ? `<div class="pname">${esc(state.base.instNames[g])}</div><div class="psub">RhythmInstGM sample (instead of ${esc(p.name)})</div>`
+        : `<div class="pname">${esc(p.name)}</div><div class="psub">${n} render${n === 1 ? '' : 's'}</div>`;
     } else sound = '<span class="psub">–</span>';
     let track;
     if (midi) track = '<span class="psub">Left out</span>';
@@ -343,10 +403,14 @@ function renderRenders(res) {
   meter.querySelector('.own').style.width = `${Math.min(100, (own / SAMPLE_LIMIT) * 100)}%`;
   meter.querySelector('.ren').style.width = `${Math.min(100 - (own / SAMPLE_LIMIT) * 100, (ren / SAMPLE_LIMIT) * 100)}%`;
   meter.classList.toggle('over', res.over);
-  $('#meter-text').innerHTML = `Pack samples: <b>${res.seconds.toFixed(1)} s</b> of the Circuit Rhythm's ${SAMPLE_LIMIT} s (the pack's own samples ${own.toFixed(1)} s, renders ${ren.toFixed(1)} s).`;
+  let gmSec = 0;
+  for (const [slot, b] of state.gmBytes) if (used.has(slot)) gmSec += wavSeconds(b);
+  $('#meter-text').innerHTML = `Pack samples: <b>${res.seconds.toFixed(1)} s</b> of the Circuit Rhythm's ${SAMPLE_LIMIT} s (the pack's own samples ${own.toFixed(1)} s, renders ${(ren - gmSec).toFixed(1)} s${gmSec ? `, RhythmInstGM ${gmSec.toFixed(1)} s` : ''}).`;
   const bits = [];
   if (res.widened.length) bits.push(`${COVERAGE[res.widened[0]].split(':')[0].replace(' (default)', '')} didn't fit the sample limit, so the renders are ${COVERAGE[prep.coverage].split(':')[0].replace(' (default)', '').toLowerCase()}.`);
   if (res.over) bits.push('The renders and the pack\'s own samples are still over the limit with one render per patch. Leave out a part, or mute a track below, to make room.');
+  const gmUsed = state.gm.map((g, k) => (g != null ? `Synth ${k + 1} plays ${state.base.instNames[g]}` : null)).filter(Boolean);
+  if (gmUsed.length) bits.push(`${gmUsed.join('; ')} (RhythmInstGM), not a render.`);
   status.textContent = bits.join(' ') || `${prep.renders.length} render${prep.renders.length === 1 ? '' : 's'} ready.`;
   status.classList.toggle('error', res.over);
 }
