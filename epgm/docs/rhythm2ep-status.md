@@ -31,6 +31,29 @@ written, but only 19 of 32 sounds on the device. Pads A2–B2 (slots 906–911 a
 TDP vocal chops) point at sounds that never arrived, probably because sample memory ran out mid-upload.
 Pad A1 points at the old 808 copy in slot 056 (content match), not 932. Re-upload after freeing memory.
 
+## How pads are laid out (0.9)
+
+- One pad for every (track, sample) pair the song plays. A sample used on two tracks gets a pad per
+  track, because each Rhythm track is monophonic and has its own level, pan and Length.
+- Groups follow the master effect's send: tracks are sorted by their send and split into up to
+  four groups so each group's FX amount fits its tracks; the driest tracks (usually drums) go in A.
+  Within a group, pads run in track order, then in order of first use.
+- Pads fill in printed order: 1-9, then 0, then the dot, then ENTER (files p07, p08, p09, p04, …).
+  The tool's report uses the printed labels.
+- With no effect, or more than 48 pads, tracks fill A to D in order instead.
+
+## EP sample features not used yet
+
+- **Loop** play mode (pad byte 23 = 3): loops run in the background from the first beat, can't be
+  sequenced, and start from a "loop startup sequence". Rhythm loops are triggered by steps, so
+  Rhythm2EP plays them one-shot (or key mode when cut).
+- **Multisamples:** the EP-40 can hold multisampled sounds (Ian, 3 Dec 2026; `sample.mode` in a
+  WAV's TNGE JSON is `single` for ours). The format isn't decoded yet; Ian has a
+  `Multisample_pack1` folder in `~/Documents/Claude/TeenEngine/` to start from. Matters for:
+  Rhythm2EP (a pitched track with several pitched samples, e.g. Voodoo's juno strings D4/E5/F6,
+  could become one multisample pad), Circuit2EP (Tracks synth parts) and the EP_GM pack (one
+  multisampled pad per GM instrument).
+
 ## Open issues
 
 - **Levels:** the level → volume curve is tuned by ear on two songs; check VOODOO PEOPLE v0.7.
