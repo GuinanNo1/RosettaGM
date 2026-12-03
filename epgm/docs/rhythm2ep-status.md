@@ -36,8 +36,7 @@ Pad A1 points at the old 808 copy in slot 056 (content match), not 932. Re-uploa
 - **Levels:** the level → volume curve is tuned by ear on two songs; check VOODOO PEOPLE v0.7.
   The Rhythm's reverb/delay sends make send-heavy tracks sound louder there.
 - **FX and pan (0.8–0.9):** the EP has one master effect and a send per pad group (group
-  fader parameter 5 in `settings`, read from factory projects; the harp's full send was heard,
-  a dry group not yet checked). Rhythm2EP picks the reverb or the delay, whichever the song sends
+  fader parameter 5 in `settings`, confirmed: fader 50 = 0.499). Rhythm2EP picks the reverb or the delay, whichever the song sends
   more to (send × level over the tracks that play; `--fx reverb|delay|none` overrides), sorts
   tracks by their send to it and cuts them into up to four groups (least squares, 12 pads a
   group), and sets each group's send to its tracks' mean (0–127 → 0–1). The other Rhythm effect is
