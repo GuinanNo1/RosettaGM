@@ -1,7 +1,7 @@
 // Arrangement -> .ncs projects -> .circuittrackspack (the base pack's patches and samples,
 // TracksGM_v1 by default, plus the new projects).
 import { fitName, numbered, setPackColour } from './names.js';
-import { parseNCS, serializeNCS } from './vendor/ncs.js';
+import { parseNCS, serializeNCS } from './vendor/ncs.js?v=20261203pos';
 import { readZip, writeZip } from './vendor/zip.js';
 import { KIT_PARTS, MAX_NOTES, MICRO } from './convert.js';
 import { TRACKS_DELAY_PRESETS as DELAY_PRESETS, REVERB_PRESETS, SIDECHAIN_PRESETS } from './fx.js';

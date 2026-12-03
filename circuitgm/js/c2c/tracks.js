@@ -23,7 +23,7 @@
 // sample (the first hit's) and become the step's micro-step mask, as on the hardware.
 //
 // settings: { title, color (0-13), mix (js/m2r/mix.js sourceMix of the source project) }
-import { parseNCS, serializeNCS } from '../vendor/ncs.js';
+import { parseNCS, serializeNCS } from '../vendor/ncs.js?v=20261203pos';
 import { applyMix } from '../build.js';
 import { fitName } from '../names.js';
 

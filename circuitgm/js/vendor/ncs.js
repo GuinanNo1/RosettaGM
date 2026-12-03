@@ -17,6 +17,7 @@ const DRUM_BLOCK_END = 48;
 const AUTOMATION_REGION_SIZE = 2304;
 export const DRUM_AUTOMATION_REGION_SIZE = 1520; // 8 lanes would need 1536: the pan lane is cut short
 export const LANE_POSITIONS = 192; // 6 micro ticks × 32 steps per automation lane
+export const POSITIONS_PER_STEP = 6; // in every pattern, whatever its length (see parseLocks)
 
 const METADATA_OFFSETS = [
   0x664, 0x130c, 0x1fb4, 0x2c5c, 0x3904, 0x45ac, 0x5254, 0x5efc,
@@ -83,8 +84,12 @@ function parseLocks(preData, slots, numSteps) {
   // Automation region: lane-major, 192 positions per slot (6 micro × 32).
   // Locks are keyed by fractional step position (e.g. 3, 3.5, 3.833) so
   // smooth knob recordings keep their full micro resolution.
+  // Position = step x 6 + micro-step in every pattern, whatever its length (confirmed on the
+  // Circuit Tracks 3 Dec 2026: a 16-step drum pattern with Pitch locks at step x 6 rose on every
+  // step, locks at step x 12 moved every second step; Apricots' hardware save has its 16-step Pitch
+  // locks at 0, 6, 12, 24 on hit steps 1, 2, 3, 5). Earlier versions used floor(192 / length).
   const total = LANE_POSITIONS;
-  const perStep = numSteps > 0 ? Math.floor(total / numSteps) : 6;
+  const perStep = POSITIONS_PER_STEP;
   const out = {};
   for (const [slot, key] of slots) {
     const base = slot * total;
@@ -278,7 +283,7 @@ function writeChainEntry(d, off, e) {
 // back to their micro positions).
 function writeLocks(d, regionStart, regionSize, slots, paramLocks, numSteps) {
   const total = LANE_POSITIONS;
-  const perStep = numSteps > 0 ? Math.floor(total / numSteps) : 6;
+  const perStep = POSITIONS_PER_STEP;   // see parseLocks
   for (const [slot, key] of slots) {
     const base = slot * total;
     if (base >= regionSize) break;

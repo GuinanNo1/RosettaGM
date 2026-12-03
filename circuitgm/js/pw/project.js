@@ -9,7 +9,7 @@
 import { readProject, isEmpty } from '../pack.js?v=20261122b';
 import { songOf, renderSong, STEP_TICKS, PPQ } from '../song.js?v=20261124b';
 import { Player } from '../player.js?v=20261203drum';
-import { serializeNCS } from '../vendor/ncs.js';
+import { serializeNCS } from '../vendor/ncs.js?v=20261203pos';
 import { snapToScale, CHROMATIC } from '../scales.js';
 import { macroPosAddr, P } from './params.js?v=20261114s';
 import { projectMix, sidechainShape } from './mixlaws.js?v=20261203drum';
@@ -678,10 +678,11 @@ export class ProjectPlayer {
 
   // ---- recorded automation (0.20): a pattern's paramLocks, { key: { position: value } }, where a
   // position is a step with its fraction (3, 3.5, 3.833: the micro positions of a knob recording).
-  // Each lane has 192 positions, so a step has floor(192 / steps) of them (12 in a 16-step pattern).
+  // Each lane has 192 positions, 6 a step (one per micro-step) in every pattern whatever its length
+  // (confirmed on the Tracks, 3 Dec 2026; up to 0.31 this assumed floor(192 / steps)).
   // Keys: macro1-8, level, pan, reverb_send, delay_send (synth and MIDI tracks); pitch, decay,
   // distortion, eq, reverb_send, delay_send, level, pan (drum tracks). A value holds until the next.
-  lanePositions(t, p) { return Math.max(1, Math.floor(192 / ((this.raw(t, p).settings.playbackEnd ?? 15) + 1))); }
+  lanePositions() { return 6; }
   // [[position, value], ...] sorted, or [] when the lane has nothing recorded.
   laneLocks(t, p, key) {
     const locks = this.raw(t, p).paramLocks?.[key];

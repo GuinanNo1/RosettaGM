@@ -5,7 +5,7 @@
 // its index.json entry with a blank name, and its file is left out of the zip. That is how
 // Components itself stores an empty slot.
 import { readZip, writeZipDeflate } from './vendor/zip.js';
-import { parseNCS, NCS_FILE_SIZE } from './vendor/ncs.js';
+import { parseNCS, NCS_FILE_SIZE } from './vendor/ncs.js?v=20261203pos';
 import { parseRhythm, rhythmSampleRefs, RHYTHM_FILE_SIZE } from './rhythm.js';
 
 const TRACKS_PATCH_SLOTS = [0xcd64, 0xcd6c];   // Synth 1 / Synth 2 patch slot
