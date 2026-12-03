@@ -46,7 +46,7 @@ Block index = track × 8 + pattern (track 0-7, pattern 0-7). Each block:
 |---|---|---|
 | 0 | 32 × 8 | Steps |
 | 256 | 40 | Settings: `[end step, start step, sync rate, direction, 0…]` |
-| 296 | 2304 | Automation (parameter locks); 0xFF = no lock. Not decoded. |
+| 296 | 2304 | Automation: 12 lanes × 192 positions; 0xFF = no lock (see below) |
 
 A step is 8 bytes:
 
@@ -60,6 +60,20 @@ A step is 8 bytes:
 | 5 | Sample slot for this step (sample flip); 0xFF = the track's default sample | 0xFF |
 | 6-7 | 0 | 0 |
 
+### Automation (block +296, 12 × 192 bytes; confirmed 3 Dec 2026)
+
+Found from Ian's MACRO_TESTedit2 save (a project we built with no automation; he recorded each macro on its own step of track 1 with Record on, and level, pan, reverb send and delay send live on tracks 2-5). Same layout as a Circuit Tracks synth track's automation (`js/vendor/ncs.js`): lane l at block + 296 + 192 × l, position = step × 6 + micro-step (6 per step whatever the pattern length; a 16-step pattern uses 0-95). A lock recorded on a held step sits on micro-step 0.
+
+| Lane | Control |
+|---|---|
+| 0-7 | Macros 1-8: Tune, Start, Length, Slope, Distortion, HP Filter, LP Filter, Resonance |
+| 8 | Reverb send |
+| 9 | Delay send |
+| 10 | Level |
+| 11 | Pan |
+
+Values are the controls' own 0-127 values. Turning a control with Record on also leaves its last value as the track's setting (tail row, below); with Record off only the setting changes.
+
 Sync rates seen: 3 (1/16), 5 (1/8), 7 (1/4), with the same meaning as on the Tracks. Values 0-2, 4 and 6 are assumed to be 1/32T, 1/32, 1/16T, 1/8T and 1/4T, which is not yet confirmed. Direction is as on the Tracks: 0 forward, 1 reverse, 2 ping-pong, 3 random.
 
 ### Tail (0x28CE4)
@@ -72,7 +86,7 @@ Sync rates seen: 3 (1/16), 5 (1/8), 7 (1/4), with the same meaning as on the Tra
 | +32 | **Delay preset**, 0-15 (Delay 1-16 on the Rhythm's two rows). Found 2026-11-15 from Ian's saves (Delay 1 = 0, Delay 5 = 4, Delay 16 = 15). | yes |
 | +33 | **Reverb preset**, 0-7 (Reverb 1-8). Reverb 1 = 0, Reverb 3 = 2, Reverb 8 = 7. | yes |
 | +42 | 8 bytes: each track's **sidechain preset**, 0 = off, 1-7 (found 2026-11-16, Ian's Ian_SC_test save; `tests/m2r_sidechain.mjs`). | yes |
-| +50 + 41 × track | **Each track's settings**, 8 × 41 bytes from +50 to +377 (pinned 2026-11-16 by Ian's orinflow_FXtest2 save, one change per project; earlier notes put the start at +44, so old "row byte n" = new byte n − 6). Byte 0 = the track's default sample again. Byte 10 = **Tune** (macro 1), 64 = centre (track 1 at +60; CHILDREN project 0 has track 4 at 55, TEARDROP tracks 1-2 at 65). Bytes 10-17 look like the eight macros in order (Tune, Start, Length, Slope, Distortion, HP, LP, Resonance), only Tune confirmed. Byte 26 = **level** (fresh 100; track 1 at +76, track 8 at +363). Byte 27 = **pan** (64 = centre, 0 = left, 127 = right; +77 / +364). Byte 28 = **reverb send**, byte 29 = **delay send** (0-127; delay send confirmed on the hardware 2026-11-16). Bytes 32-36 = **sidechain**: source (0-7 = track 1-8), attack, hold, decay, depth (tail +82 + 41 × track); presets 1-7 store the same values as on the Circuit Tracks (`js/fx.js` `SIDECHAIN_PRESETS`), an off track stores 0,0,0,0; the Side Chain view's trigger pads change only the track whose preset was pressed last. | yes (2026-11-16) |
+| +50 + 41 × track | **Each track's settings**, 8 × 41 bytes from +50 to +377 (pinned 2026-11-16 by Ian's orinflow_FXtest2 save, one change per project; earlier notes put the start at +44, so old "row byte n" = new byte n − 6). Byte 0 = the track's default sample again. Byte 10 = **Tune** (macro 1), 64 = centre (track 1 at +60; CHILDREN project 0 has track 4 at 55, TEARDROP tracks 1-2 at 65). Bytes 10-17 = the eight macros in order (Tune, Start, Length, Slope, Distortion, HP, LP, Resonance; **confirmed 3 Dec 2026**, MACRO_TEST saves); fresh values 64, 0, 127, 64, 0, 0, 127, 0. Bytes 18-19 (fresh 0, 127) changed with Start and Length: 127/0 with Start at 127, 0/0 with Start at 90 and Length moved; probably Start and Length fine resolution (Shift), not confirmed. Byte 26 = **level** (fresh 100; track 1 at +76, track 8 at +363). Byte 27 = **pan** (64 = centre, 0 = left, 127 = right; +77 / +364). Byte 28 = **reverb send**, byte 29 = **delay send** (0-127; delay send confirmed on the hardware 2026-11-16). Bytes 32-36 = **sidechain**: source (0-7 = track 1-8), attack, hold, decay, depth (tail +82 + 41 × track); presets 1-7 store the same values as on the Circuit Tracks (`js/fx.js` `SIDECHAIN_PRESETS`), an off track stores 0,0,0,0; the Side Chain view's trigger pads change only the track whose preset was pressed last. | yes (2026-11-16) |
 | +440 | 128 × 4 bytes `[0xFF, 3, 0, n]`: probably per-sample settings | not decoded |
 | +378 | 3 bytes: the **reverb's values** — **type** (0-5: Chamber, Small Room, Large Room, Small Hall, Large Hall, Great Hall), **decay**, **damping** (0-127), names and ranges from the Circuit Tracks Programmer's Reference (its defaults 2,64,64 are exactly what a fresh Rhythm project stores) — written when a preset is picked. Reverb 1 = 0,80,120; Reverb 3 = 2,80,80; Reverb 4 = 2,100,110 (CHILDREN template); Reverb 8 = 5,120,115. | values yes, meaning no |
 | +386 | 6 bytes: the **delay's values** — **time** (0-127), **time sync** (0-35), **feedback** (0-127), **width** (0-127), **left-right ratio** (0-12: 1:1, 4:3, 3:4, 3:2, 2:3, 2:1, 1:2, 3:1, 1:3, 4:1, 1:4, 1:OFF, OFF:1), **slew rate** (0-127), from the Programmer's Reference (defaults 64,20,64,127,4,5 = a fresh project's values) — written when a preset is picked. Delay 1 = 3,0,100,115,5,115; Delay 5 = 0,5,59,15,5,39; Delay 13 = 0,10,33,127,3,33 (template); Delay 16 = 0,12,50,115,5,111. **The Rhythm plays these stored values, not the preset number** (tested 2026-11-15: preset 16 with Delay 1's values sounds like Delay 1, and a save keeps the values). All 16 delay and 8 reverb presets' values are in `js/m2r/build.js` (`DELAY_PRESETS`, `REVERB_PRESETS`), from Ian's save of every preset. A fresh project has preset 1 selected but values 64,20,64,127,4,5 (delay) and 2,64,64 (reverb), which no preset uses. | values yes, meaning no |

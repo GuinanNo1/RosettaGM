@@ -14,7 +14,7 @@
 //   0x2E4 64 pattern blocks of 2600 bytes, block = track * 8 + pattern:
 //         32 steps x 8 bytes [note, gate, micro mask, velocity, probability, sample, 0, 0],
 //         then 40 bytes of settings [end, start, sync rate, direction, ...],
-//         then 2304 bytes of automation (0xFF = no lock).
+//         then 2304 bytes of automation: 12 lanes x 192 (step x 6 + micro-step), 0xFF = no lock.
 //   0x28CE4 tail: +8..15 default sample slot per track; mixer and FX read into proj.mix.
 
 export const RHYTHM_FILE_SIZE = 169092;
@@ -91,11 +91,34 @@ export function parseRhythm(buffer) {
         kind: 'sample',
         steps,
         settings: { playbackEnd: d[st], playbackStart: d[st + 1], syncRate: d[st + 2], direction: d[st + 3] },
+        paramLocks: readLocks(d, o + AUTOMATION),
       });
     }
     proj.patterns.push(pats);
   }
   return proj;
+}
+
+// Automation (confirmed 3 Dec 2026, Ian's MACRO_TESTedit2 save; docs/circuit-rhythm-format.md):
+// 12 lanes x 192 positions after the settings, position = step x 6 + micro-step, 0xFF = no lock.
+// Returned as { lane name: { position: value } } with fractional step keys (3, 3.5, 3.833), as
+// js/vendor/ncs.js does for the Tracks, or null when nothing is recorded.
+export const RHYTHM_LANES = ['tune', 'start', 'length', 'slope', 'distortion', 'hp', 'lp', 'resonance',
+  'reverb_send', 'delay_send', 'level', 'pan'];
+const AUTOMATION = STEPS * STEP_SIZE + 40;   // block +296
+const LANE = 192;
+function readLocks(d, at) {
+  let out = null;
+  RHYTHM_LANES.forEach((key, l) => {
+    for (let pos = 0; pos < LANE; pos++) {
+      const v = d[at + l * LANE + pos];
+      if (v === 0xff) continue;
+      const step = Math.floor(pos / 6), micro = pos % 6;
+      out ??= {};
+      (out[key] ??= {})[micro ? Math.round((step + micro / 6) * 1000) / 1000 : step] = v;
+    }
+  });
+  return out;
 }
 
 // Every sample slot a project refers to: each track's default sample and every step's own sample.
