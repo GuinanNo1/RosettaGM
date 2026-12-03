@@ -193,6 +193,9 @@ export function planRhythmToTracks(src, entry, opts = {}) {
       const lost = MACROS.filter((x) => x !== 'tune' && macros[x] !== DEFAULTS[x] && !(x === 'resonance' && macros.lp === 127));
       if (lost.length) counts.lostMacros.set(d, lost);
     }
+    const rowOf = (t) => project.mix?.rows?.[t] ?? [];
+    const modes = [[2, 'Reverse'], [3, 'Choke'], [4, 'Slice']].filter(([b]) => g.some((t) => rowOf(t)[b])).map(([, n]) => n);
+    if (modes.length) warnings.push(`${DEST_LABELS[d]}: ${modes.join(', ')} ${modes.length > 1 ? 'have' : 'has'} no Circuit Tracks equivalent and ${modes.length > 1 ? 'are' : 'is'} left out.`);
     if (g.some((t) => (project.mix?.rows?.[t]?.[ROW.mode] ?? 0) === 2)) warnings.push(`${DEST_LABELS[d]}: Loop playback has no Circuit Tracks equivalent; the sample plays once${drum ? '' : ' (as a note)'}.`);
 
     for (let p = 0; p < 8; p++) {
