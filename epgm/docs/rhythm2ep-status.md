@@ -41,7 +41,8 @@ Pad A1 points at the old 808 copy in slot 056 (content match), not 932. Re-uploa
   tracks by their send to it and cuts them into up to four groups (least squares, 12 pads a
   group), and sets each group's send to its tracks' mean (0–127 → 0–1). The other Rhythm effect is
   dropped. Pan: pad byte 18, ±16 (confirmed). Effect knobs (0.9): delay feedback and reverb length
-  come from the Rhythm (linear, untuned); delay time and reverb colour stay at the template's,
+  are written from the Rhythm, but the EP-40 ignores the knob values in an uploaded project (they
+  look device-wide), so the tool also prints them to set by hand; delay time and reverb colour stay at the template's,
   because the Rhythm's time sync steps and the EP's time knob aren't matched yet.
 - **Pad labels:** pad files run from the keypad's top left (7 8 9 / 4 5 6 / 1 2 3 / . 0 ENTER).
   Up to 0.8, "A1" in the report meant file `p01`, the pad printed 7. From 0.9 pads fill in printed

@@ -36,7 +36,7 @@ writeFileSync(out, new Uint8Array(await blob.arrayBuffer()));
 console.log(`${out}: ${report.name}, ${report.tempo} BPM, ${report.scenes} scenes (${report.bars} bars), song ${report.song.join(' ')}, ${report.notes} notes`);
 console.log(`needs ${(report.sampleBytes / 1e6).toFixed(1)} MB of free sample memory${report.reused ? ` (${report.reused} sounds are already on the device)` : ''}`);
 console.log(`sound slots ${[...new Set(report.pads.map((p) => p.slot))].sort((a, b) => a - b).join(' ')}`);
-console.log(`master effect: ${report.fx.effect} (sends x level: reverb ${report.fx.reverb}, delay ${report.fx.delay})`);
+console.log(`master effect: ${report.fx.effect} (sends x level: reverb ${report.fx.reverb}, delay ${report.fx.delay})${report.fx.knobs ? `; set ${report.fx.knobs} on the EP` : ''}`);
 for (const g of report.fx.groups) console.log(`  group ${g.group}: FX send ${g.send}/127  (track sends ${g.tracks.map((t) => `${t.track}:${t.send}`).join(' ')})`);
 for (const p of report.pads) console.log(`  ${p.pad.padEnd(3)} track ${p.track}  ${p.mode.padEnd(7)} ${p.slot} pan ${String(p.pan).padStart(3)}  ${p.sample}`);
 for (const w of report.warnings) console.log(`warning: ${w}`);

@@ -293,8 +293,10 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
     // feedback, reverb decay as its length. The delay time stays at the template's: the
     // Rhythm's time sync steps and the EP's time knob haven't been matched up yet.
     let data = fxFile(template.fx, FX[fx]);
-    if (fx === 'delay' && mix?.delayValues) data = fxKnobs(data, FX.delay, null, mix.delayValues[2] / 127);
-    if (fx === 'reverb' && mix?.reverbValues) data = fxKnobs(data, FX.reverb, mix.reverbValues[1] / 127, null);
+    // On OS 2.5.1 the device seems to keep its own knob values when a project is loaded (Ian's
+    // test, 3 Dec 2026), so the report also lists them for setting by hand.
+    if (fx === 'delay' && mix?.delayValues) { data = fxKnobs(data, FX.delay, null, mix.delayValues[2] / 127); report.fx.knobs = `feedback (knob Y) ${Math.round(mix.delayValues[2] / 1.27)}%`; }
+    if (fx === 'reverb' && mix?.reverbValues) { data = fxKnobs(data, FX.reverb, mix.reverbValues[1] / 127, null); report.fx.knobs = `length (knob X) ${Math.round(mix.reverbValues[1] / 1.27)}%`; }
     files.push({ name: 'fx_settings', data });
   }
   else if (fx !== 'none') report.warnings.push('The template has no fx_settings file, so the master effect was not set.');
