@@ -59,10 +59,12 @@ export function defaultRouting(m, nameOf = (s) => m.pack?.samples?.[s]?.name) {
   const routing = new Map();
   // Melodic tracks, then any track playing a sample a melodic track plays (a chord voice that
   // happens to keep one pitch).
-  const melSet = new Set(m.sources.filter((s) => isMelodic(m.song, s.track, nameOf)).map((s) => s.track));
+  // A sliced track's notes pick slices, not pitches: it stays a drum track (keeping its sample).
+  const sliced = (t) => !!m.entry?.project?.mix?.rows?.[t]?.[4];
+  const melSet = new Set(m.sources.filter((s) => !sliced(s.track) && isMelodic(m.song, s.track, nameOf)).map((s) => s.track));
   const samplesOf = (t) => new Set(m.song.tracks[t].patterns.flatMap((p) => p.steps.flatMap((st) => st.hits.map((h) => h.sample))));
   const melSamples = new Set([...melSet].flatMap((t) => [...samplesOf(t)]));
-  for (const s of m.sources) if ([...samplesOf(s.track)].some((x) => melSamples.has(x) && NOTE_NAME.test(nameOf(x) || ''))) melSet.add(s.track);
+  for (const s of m.sources) if (!sliced(s.track) && [...samplesOf(s.track)].some((x) => melSamples.has(x) && NOTE_NAME.test(nameOf(x) || ''))) melSet.add(s.track);
   const mel = (s) => melSet.has(s.track);
   const drums = m.sources.filter((s) => !mel(s)).sort((a, b) => b.notes.length - a.notes.length || a.track - b.track);
   const lanes = new Set();
@@ -195,7 +197,7 @@ export function planRhythmToTracks(src, entry, opts = {}) {
     }
     const rowOf = (t) => project.mix?.rows?.[t] ?? [];
     const modes = [[2, 'Reverse'], [3, 'Choke'], [4, 'Slice']].filter(([b]) => g.some((t) => rowOf(t)[b])).map(([, n]) => n);
-    if (modes.length) warnings.push(`${DEST_LABELS[d]}: ${modes.join(', ')} ${modes.length > 1 ? 'have' : 'has'} no Circuit Tracks equivalent and ${modes.length > 1 ? 'are' : 'is'} left out.`);
+    if (modes.length) warnings.push(`${DEST_LABELS[d]}: ${modes.join(', ')} ${modes.length > 1 ? 'have' : 'has'} no Circuit Tracks equivalent and ${modes.length > 1 ? 'are' : 'is'} left out${modes.includes('Slice') ? (drum ? ': every hit plays the whole sample' : ': the notes picked slices, here they are pitches') : ''}.`);
     if (g.some((t) => (project.mix?.rows?.[t]?.[ROW.mode] ?? 0) === 2)) warnings.push(`${DEST_LABELS[d]}: Loop playback has no Circuit Tracks equivalent; the sample plays once${drum ? '' : ' (as a note)'}.`);
 
     for (let p = 0; p < 8; p++) {
