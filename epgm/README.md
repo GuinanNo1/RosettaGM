@@ -1,4 +1,4 @@
-# EPGM (in progress)
+# EP_GM (in progress)
 
 Teenage Engineering EP series support for RosettaGM, starting with the EP-40 Riddim. Part of [RosettaGM](../README.md).
 
