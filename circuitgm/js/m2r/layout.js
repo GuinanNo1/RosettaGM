@@ -11,6 +11,7 @@
 // Circuit Rhythm: track for track.
 import { STEP_TICKS, renderSong } from '../song.js';
 import { sampleForProgram, rootFromName, KIT_FIRST, octaveShift, drumMap, isUnpitched } from './engine.js';
+import { pitchToTune } from '../c2c/macros.js';
 
 const MAX_GATE = 96;          // 16 steps of 6 micro-steps
 const MAX_VOICES = 6;
@@ -75,9 +76,12 @@ function canShare(song, aTracks, b, tuneOf) {
 export function layoutPlan(song, sources, opts) {
   const o = { parts: new Map(), range: 0, combine: false, mutes: new Set(), ...opts };
   const rhythm = song.product === 'circuit-rhythm';
-  // Each source track's tuning, carried to the Rhythm track's Tune (64 = centre): a Tracks drum
-  // track's Pitch, or a Rhythm track's Tune. (Same 0-127 scale assumed: to check by ear.)
-  const tuneOf = (t) => (rhythm ? o.project?.trackTunes?.[t] : t >= 4 ? o.project?.drumConfigs?.[t - 4]?.pitch : 64) ?? 64;
+  // Each source track's tuning, carried to the Rhythm track's Tune (64 = centre): a Rhythm track's
+  // Tune as it is, or a Tracks drum track's Pitch converted by semitones (js/c2c/macros.js,
+  // calibration set 9: Tracks Pitch is a playback rate 0.25 + 0.75 x value / 64, the Rhythm's Tune
+  // 0.2 semitone per step; below -12 semitones, Pitch < 21, stays at -12).
+  const tuneOf = (t) => (rhythm ? o.project?.trackTunes?.[t] ?? 64
+    : t >= 4 ? pitchToTune(o.project?.drumConfigs?.[t - 4]?.pitch ?? 64).value : 64);
   const byTrack = new Map(sources.map((s) => [s.track, s]));
   const cfgOf = (s) => o.parts.get(s.id) ?? {};
   const on = (s) => s && cfgOf(s).on !== false;

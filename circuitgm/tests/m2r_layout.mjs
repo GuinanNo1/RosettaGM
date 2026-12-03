@@ -11,6 +11,7 @@ import { ownSamples } from '../js/m2r/engine.js';
 import { layoutPlan, layoutSamples, renderLayout, noteHits } from '../js/m2r/layout.js';
 import { buildLayoutProject, buildRhythmPack, openPack } from '../js/m2r/build.js';
 import { sourceMix } from '../js/m2r/mix.js';
+import { pitchToTune } from '../js/c2c/macros.js';
 
 const args = process.argv.slice(2);
 const combine = args.includes('--combine');
@@ -62,12 +63,12 @@ for (const arg of files) {
       if (trig < 0) { ok(bm.scPresets[t] === 0, `${label}: track ${t + 1} sidechain off (trigger left out)`); return; }
       ok(bm.scPresets[t] === w.sc.preset && plan.tracks[row[32]]?.src.includes(w.sc.source) && [...row.subarray(33, 37)].join() === w.sc.values.join(), `${label}: track ${t + 1} sidechain`);
     });
-    // each Rhythm drum track's Tune carries its Tracks drum track's Pitch (Rhythm: its Tune)
+    // each Rhythm drum track's Tune carries its Tracks drum track's Pitch by semitones (Rhythm: its Tune)
     const tunes = back.projects[0].project.trackTunes;
     plan.tracks.forEach((tr, t) => {
       if (!tr || tr.kind === 'timing') return;
       const want = tr.kind !== 'drum' && m.song.product !== 'circuit-rhythm' ? 64
-        : m.song.product === 'circuit-rhythm' ? entry.project.trackTunes[tr.src[0]] : entry.project.drumConfigs[tr.src[0] - 4].pitch;
+        : m.song.product === 'circuit-rhythm' ? entry.project.trackTunes[tr.src[0]] : pitchToTune(entry.project.drumConfigs[tr.src[0] - 4].pitch).value;
       ok(tunes[t] === want, `${label}: track ${t + 1} tune ${tunes[t]} vs ${want}`);
     });
     // scenes: same used scenes, chains follow each Rhythm track's source track

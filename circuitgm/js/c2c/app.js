@@ -3,19 +3,19 @@
 // (js/m2r/app.js) with its "keep the project's layout" route. The conversion itself is in
 // js/c2c/plan.js; renders in js/c2c/render.js.
 import { setupMode } from '../mode.js';
-import { Player } from '../player.js';
+import { Player } from '../player.js?v=20261203drum';
 import { loadPack, PRODUCTS } from '../pack.js';
 import { openPack, fetchBuf, shortName, wavSeconds, SAMPLE_LIMIT } from '../m2r/build.js?v=20261202micro';
-import { renderLayout, layoutSamples } from '../m2r/layout.js?v=20261202c2c2';
+import { renderLayout, layoutSamples } from '../m2r/layout.js?v=20261203tune';
 import { sceneOrder, defaultOrderKind, PPQ } from '../song.js';
-import { planTracksToRhythm, convertTracksToRhythm, buildTracksToRhythm, projectChoices } from './plan.js?v=20261202c2c2';
+import { planTracksToRhythm, convertTracksToRhythm, buildTracksToRhythm, projectChoices } from './plan.js?v=20261203tune';
 import { renderJobs } from './render.js?v=20261202c2c2';
 import { COVERAGE, noteName } from './coverage.js?v=20261202c2c2';
 
 // Shown next to "For testing" (from the code actually running). Bump it, with a line in
 // help.html's version list, on every change.
-export const VERSION = '0.2';
-export const VERSION_DATE = '2 Dec 2026';
+export const VERSION = '0.3';
+export const VERSION_DATE = '3 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
 const NAME_MAX = 16;

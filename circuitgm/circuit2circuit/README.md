@@ -1,4 +1,4 @@
-# CircuitGM Circuit2Circuit, for testing v0.2
+# CircuitGM Circuit2Circuit, for testing v0.3
 
 **Try it:** https://guinanno1.github.io/RosettaGM/circuitgm/circuit2circuit/
 
