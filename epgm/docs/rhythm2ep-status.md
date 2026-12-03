@@ -24,6 +24,11 @@ Handoff written 3 Dec 2026, at the end of the first evening of hardware tests on
 | Scene mutes (Mute Recall) | 0.6 | confirmed on Voodoo People |
 | Level curve 0.4 | 0.7 | built (VOODOO PEOPLE v0.7) after Ian heard the Voodoo lead (level 40) about 50% too quiet at 0.6; not yet heard |
 
+Last backup of TEARDROP v0.6 (project 4, 3 Dec, late): patterns, scenes and mutes exactly as
+written, but only 19 of 32 sounds on the device. Pads A2–B2 (slots 906–911 and 914–920, mostly the
+TDP vocal chops) point at sounds that never arrived, probably because sample memory ran out mid-upload.
+Pad A1 points at the old 808 copy in slot 056 (content match), not 932. Re-upload after freeing memory.
+
 ## Open issues
 
 - **Levels:** the level → volume curve is tuned by ear on two songs; check VOODOO PEOPLE v0.7.
