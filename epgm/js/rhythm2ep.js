@@ -23,10 +23,10 @@ import { readZip, writeZipDeflate } from '../../circuitgm/js/vendor/zip.js';
 import { readTar, writeTar } from './eptar.js';
 import {
   TICKS_PER_BEAT, TICKS_PER_BAR, GROUPS, PADS_PER_GROUP, MAX_BARS, MAX_SCENES, MAX_SONG,
-  padFile, patternFile, scenesFile, settingsFile, fxFile, epWav, readWav, FX, PAN_RANGE,
+  padFile, patternFile, scenesFile, settingsFile, fxFile, epWav, readWav, FX, PAN_RANGE, PAD_ORDER, PAD_LABEL, fxKnobs,
 } from './epproject.js';
 
-export const VERSION = '0.8';
+export const VERSION = '0.9';
 const MAX_PADS = GROUPS.length * PADS_PER_GROUP;
 const UNPITCHED = 60;
 
@@ -151,7 +151,7 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
         const gi = groupOf.get(u);
         for (const k of u.keys) {
           const i = gi * PADS_PER_GROUP + used[gi]++;
-          pads.set(k.key, { index: i, group: gi, pad: i % PADS_PER_GROUP, track: k.track, sample: k.sample, pitched: false });
+          pads.set(k.key, { index: i, group: gi, pad: PAD_ORDER[i % PADS_PER_GROUP], track: k.track, sample: k.sample, pitched: false });
         }
       }
       grouped = true;
@@ -168,7 +168,7 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
         continue;
       }
       const i = new Set([...pads.values()].filter(Boolean)).size;
-      pads.set(k.key, { index: i, group: Math.floor(i / PADS_PER_GROUP), pad: i % PADS_PER_GROUP, track: k.track, sample: k.sample, pitched: false });
+      pads.set(k.key, { index: i, group: Math.floor(i / PADS_PER_GROUP), pad: PAD_ORDER[i % PADS_PER_GROUP], track: k.track, sample: k.sample, pitched: false });
     }
   }
   for (const h of r.hits) {
@@ -288,7 +288,15 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
 
   // Project files, in the order the device writes them.
   const files = [];
-  if (template.fx) files.push({ name: 'fx_settings', data: fxFile(template.fx, FX[fx]) });
+  if (template.fx) {
+    // The effect's knobs from the Rhythm's values: delay feedback (0-127) as the delay's
+    // feedback, reverb decay as its length. The delay time stays at the template's: the
+    // Rhythm's time sync steps and the EP's time knob haven't been matched up yet.
+    let data = fxFile(template.fx, FX[fx]);
+    if (fx === 'delay' && mix?.delayValues) data = fxKnobs(data, FX.delay, null, mix.delayValues[2] / 127);
+    if (fx === 'reverb' && mix?.reverbValues) data = fxKnobs(data, FX.reverb, mix.reverbValues[1] / 127, null);
+    files.push({ name: 'fx_settings', data });
+  }
   else if (fx !== 'none') report.warnings.push('The template has no fx_settings file, so the master effect was not set.');
   files.push({ name: 'pads' });
   for (let g = 0; g < GROUPS.length; g++) {
@@ -325,7 +333,7 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
   report.bars = sceneParts.reduce((n, s) => n + s.bars, 0);
   report.notes = sceneParts.reduce((n, s) => n + s.events.reduce((m, e) => m + e.length, 0), 0);
   report.pads = padList.map((p) => ({
-    pad: `${GROUPS[p.group].toUpperCase()}${p.pad + 1}`, track: p.track + 1,
+    pad: `${GROUPS[p.group].toUpperCase()}${PAD_LABEL[p.pad]}`, file: `${GROUPS[p.group]}/p${String(p.pad + 1).padStart(2, '0')}`, track: p.track + 1,
     sample: pack.samples[p.sample].name, slot: slotOf.get(p.sample), mode: modeOf(p),
     pan: padSettings(p, soundBySlot.get(slotOf.get(p.sample))).pan,
   }));

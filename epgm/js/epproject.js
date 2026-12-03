@@ -7,13 +7,17 @@ export const TICKS_PER_BEAT = 96;            // EP sequencer resolution (manual:
 export const TICKS_PER_BAR = TICKS_PER_BEAT * 4;
 export const GROUPS = ['a', 'b', 'c', 'd'];
 export const PADS_PER_GROUP = 12;
+// Pad files run p01-p12 from the top left of the keypad (7 8 9 / 4 5 6 / 1 2 3 / . 0 ENTER), so
+// the pad printed "1" is p07 (confirmed 3 Dec 2026: Ian panned pads 1 and 3 and p07 and p09
+// changed). PAD_LABEL[i] is the printed label of file pad i; PAD_ORDER lists file pads in the
+// order a person counts them: 1-9, 0, ., ENTER.
+export const PAD_LABEL = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '.', '0', 'ENT'];
+export const PAD_ORDER = [6, 7, 8, 3, 4, 5, 0, 1, 2, 10, 9, 11];
 export const MAX_BARS = 99;
 export const MAX_SCENES = 99;
 export const MAX_SONG = 99;
-// Pad pan (byte 18) is signed with 0 = centre; the only non-zero value seen in a device-saved
-// file is -5 (an EP-133 project). The full scale is still to be read off the hardware, so
-// Rhythm2EP writes at most +-PAN_RANGE: a guess on the small side, so a wrong guess pans too
-// little rather than too hard.
+// Pad pan (byte 18) is signed: -16 fully left, 0 centre, +16 fully right (confirmed on Ian's
+// EP-40, 3 Dec 2026; the EP shows pan on a 4-segment meter, not as a number).
 export const PAN_RANGE = 16;
 export const PLAY_MODE = { oneshot: 0, key: 1, legato: 2, loop: 3 };
 
@@ -30,7 +34,7 @@ const getF32 = (b, o) => new DataView(b.buffer, b.byteOffset + o, 4).getFloat32(
 // sound: slot 1-999 (0 = empty pad); frames: the sample's length; bpm: project tempo.
 // trim: frames to play from the start (default: all); release 0-255 (255 on factory drum pads,
 // 15 on many factory melodic sounds).
-// pan: signed, 0 = centre; the full scale isn't known yet (see PAN_RANGE).
+// pan: -16 (left) to 16 (right).
 export function padFile({ sound = 0, frames = 0, trim = frames, bpm = 120, mode = 'oneshot', volume = 100, root = 60, release = 255, pan = 0 } = {}) {
   const p = new Uint8Array(29);
   p[1] = sound & 0xff; p[2] = sound >> 8;
@@ -142,6 +146,17 @@ export function settingsFile(template, bpm, { fxSends = null } = {}) {
 export const readGroupParam = (settings, g, k) => getF32(settings, GROUP_PARAM_BASE + (g * GROUP_PARAMS + k) * 4);
 export const readTempo = (settings) => getF32(settings, 4);
 
+// fx_settings floats (from byte 8, 0-1): knob X of effect e at float e and knob Y at float
+// 16 + e (confirmed for the delay, 3 Dec 2026: time = float 1, feedback = float 17; an EP-133
+// reverb project fits, with floats 2 and 18 set). The manual names the knobs: delay X time,
+// Y feedback; reverb X length, Y colour.
+export function fxKnobs(fx, effect, x, y) {
+  const out = new Uint8Array(fx);
+  if (x != null) out.set(f32(x), 8 + effect * 4);
+  if (y != null) out.set(f32(y), 8 + (16 + effect) * 4);
+  return out;
+}
+export const readFxKnobs = (fx, effect) => [getF32(fx, 8 + effect * 4), getF32(fx, 8 + (16 + effect) * 4)];
 // fx_settings: byte 4 is the master effect (0 none, 1 delay, 2 reverb, 3 distortion,
 // 4 chorus, 5 filter, 6 compressor); the rest is copied from the template.
 export const FX = { none: 0, delay: 1, reverb: 2, distortion: 3, chorus: 4, filter: 5, compressor: 6 };

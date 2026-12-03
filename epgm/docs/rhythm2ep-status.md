@@ -7,7 +7,7 @@ Handoff written 3 Dec 2026, at the end of the first evening of hardware tests on
 
 - Branch `ep40-rhythm2ep`, PR GuinanNo1/RosettaGM#1 (open). The tool is command line only:
   `epgm/tools/rhythm2ep.mjs`. There is no web page or site menu entry yet.
-- Version 0.8 (FX and pan, 3 Dec 2026 late). Round-trip check `epgm/tests/rhythm2ep_check.mjs` passes on TEARDROP,
+- Version 0.9 (FX and pan, 3 Dec 2026 late). Round-trip check `epgm/tests/rhythm2ep_check.mjs` passes on TEARDROP,
   TOUR DE FRANCE (projects 1 and 32) and Voodoo People.
 - Naming agreed with Ian: the family and its GM pack are **EP_GM** (folder `epgm/`); planned tools
   are Rhythm2EP, MIDI2EP, EP2MIDI, Deck2EP and EP2Makers.
@@ -23,7 +23,8 @@ Handoff written 3 Dec 2026, at the end of the first evening of hardware tests on
 | Silent 2-bar tail scene | 0.3 | added for the abrupt ending; not yet commented on |
 | Scene mutes (Mute Recall) | 0.6 | confirmed on Voodoo People |
 | Level curve 0.4 | 0.7 | built (VOODOO PEOPLE v0.7) after Ian heard the Voodoo lead (level 40) about 50% too quiet at 0.6; not yet heard |
-| Master effect, group FX sends, pad pan | 0.8 | built (TOUR DE FRANCE, VOODOO PEOPLE, TEARDROP v0.8); not yet heard |
+| Master effect, group FX sends, pad pan | 0.8 | TOUR DE FRANCE: delay heard on the harp (group B, send full) but short; pan range read off the device: ±16, as written |
+| Pads in printed order, delay feedback, reverb length | 0.9 | pads now fill 1-9, 0, ., ENTER as printed; built TOUR DE FRANCE and VOODOO PEOPLE v0.9; not yet heard |
 
 Last backup of TEARDROP v0.6 (project 4, 3 Dec, late): patterns, scenes and mutes exactly as
 written, but only 19 of 32 sounds on the device. Pads A2–B2 (slots 906–911 and 914–920, mostly the
@@ -34,16 +35,18 @@ Pad A1 points at the old 808 copy in slot 056 (content match), not 932. Re-uploa
 
 - **Levels:** the level → volume curve is tuned by ear on two songs; check VOODOO PEOPLE v0.7.
   The Rhythm's reverb/delay sends make send-heavy tracks sound louder there.
-- **FX and pan (0.8, untested):** the EP has one master effect and a send per pad group (group
-  fader parameter 5 in `settings`, read from factory projects, not yet written on the device).
-  Rhythm2EP picks the reverb or the delay, whichever the song sends more to (send × level, over the
-  tracks that play; `--fx reverb|delay|none` overrides), sorts tracks by their send to it and cuts
-  them into up to four groups (least squares, 12 pads a group), and sets each group's send to its
-  tracks' mean (0–127 → 0–1). The other Rhythm effect is dropped. The effect's own settings stay
-  at the template's (the Rhythm's reverb and delay values are not mapped; the `fx_settings`
-  float layout is unknown). Pan goes to pad byte 18, scaled to ±16: the real range is unknown.
-  To check: the pan number the EP shows for a panned pad, and the largest number it shows when
-  turned fully right; whether the group FX amounts match.
+- **FX and pan (0.8–0.9):** the EP has one master effect and a send per pad group (group
+  fader parameter 5 in `settings`, read from factory projects; the harp's full send was heard,
+  a dry group not yet checked). Rhythm2EP picks the reverb or the delay, whichever the song sends
+  more to (send × level over the tracks that play; `--fx reverb|delay|none` overrides), sorts
+  tracks by their send to it and cuts them into up to four groups (least squares, 12 pads a
+  group), and sets each group's send to its tracks' mean (0–127 → 0–1). The other Rhythm effect is
+  dropped. Pan: pad byte 18, ±16 (confirmed). Effect knobs (0.9): delay feedback and reverb length
+  come from the Rhythm (linear, untuned); delay time and reverb colour stay at the template's,
+  because the Rhythm's time sync steps and the EP's time knob aren't matched yet.
+- **Pad labels:** pad files run from the keypad's top left (7 8 9 / 4 5 6 / 1 2 3 / . 0 ENTER).
+  Up to 0.8, "A1" in the report meant file `p01`, the pad printed 7. From 0.9 pads fill in printed
+  order and the report uses the printed labels.
 - **Sample slots:** the EP sample tool matches sounds by content and reuses a copy anywhere on the
   device; when the requested slot holds a different sound it picks another free slot, which can be
   a factory slot below 900. `--device <backup>` keeps new samples in free slots from 900 up and

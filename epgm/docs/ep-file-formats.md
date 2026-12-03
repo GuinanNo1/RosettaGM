@@ -29,6 +29,9 @@ File lengths follow the OS version, not the model:
 
 ### Pad (EP-40, 29 bytes)
 
+Pad files `p01`–`p12` run from the top left of the keypad: `p01`–`p03` are the pads printed 7 8 9, `p04`–`p06` 4 5 6, `p07`–`p09` 1 2 3, `p10`–`p12` `.` 0 ENTER (**confirmed** 3 Dec 2026: Ian panned the pads printed 1 and 3, and `p07` and `p09` changed). A pattern event's pad number is the file index (0 = `p01`).
+
+
 | Bytes | Meaning | Status |
 |---|---|---|
 | 1–2 | sound slot, little-endian (0 = empty pad) | confirmed |
@@ -37,7 +40,7 @@ File lengths follow the OS version, not the model:
 | 12–15 | time-stretch tempo, float | seen |
 | 16 | volume (100 default) | seen |
 | 17 | pitch, signed semitones | seen |
-| 18 | pan, signed, 0 = centre. Full scale unknown: the only non-zero value in a device-saved file is −5 (an EP-133 project). Rhythm2EP 0.8 writes ±16 at most until it is read off the hardware | seen |
+| 18 | pan, signed: −16 fully left, 0 centre, +16 fully right (the EP shows it on a 4-segment meter, no number) | confirmed |
 | 19, 20 | attack, release (255 default) | seen |
 | 21 | time-stretch mode | seen |
 | 22 | in the group's mute (choke) group: 0 or 1; the manual describes one mute group per pad group | seen |
@@ -71,10 +74,10 @@ Group fader parameters (**seen**, from Ian's factory and saved projects, 3 Dec 2
 | Parameter | Meaning |
 |---|---|
 | 0 | group level: the fader's default job (assignment 0, and the manual says the fader controls group level by default); values 0.50–1.00 |
-| 5 | group send to the master effect: the groups whose fader is assigned to 5 carry values here (0.08–0.95), matching the manual's "move the fader to adjust the amount of fx on the current group". Rhythm2EP 0.8 writes it; not yet confirmed by ear |
+| 5 | group send to the master effect: the groups whose fader is assigned to 5 carry values here (0.08–0.95), matching the manual's "move the fader to adjust the amount of fx on the current group". Rhythm2EP 0.8 writes it; the harp's group (send 1.0) had an audible delay on TOUR DE FRANCE v0.8, the dry group (send 0) is not yet checked |
 | 3, 4 | 1.00 and 0.00 in the 2.5.1 projects (0.55 once): probably a filter pair; unknown |
 
-`fx_settings` (160 bytes): master effect at byte 4 (0 none, 1 delay, 2 reverb, 3 distortion, 4 chorus, 5 filter, 6 compressor), then 38 floats (copied). Most are 0.5; an EP-133 project with reverb has floats 2–3 at 0.95 / 0.56, so each effect may keep its two knob values in a pair (delay 0–1, reverb 2–3, …), but that is a guess.
+`fx_settings` (160 bytes): master effect at byte 4 (0 none, 1 delay, 2 reverb, 3 distortion, 4 chorus, 5 filter, 6 compressor), then 38 floats (0–1). Knob X of effect *e* is float *e* and knob Y is float 16 + *e*: **confirmed** for the delay (Ian turned time fully right and feedback fully left: float 1 became 1.0, float 17 became 0.0); an EP-133 reverb project fits (floats 2 and 18 set). Knobs per the manual: delay X time, Y feedback; reverb X length, Y colour. Ian's template has delay feedback at 0.016, which is why the delay sounded short in 0.8. The other floats are unknown (mostly 0.5).
 
 There is one master effect, fed by a send per group (not per pad): each group can send to the chosen effect, and the whole mix goes through a master compressor.
 
