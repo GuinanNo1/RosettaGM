@@ -78,4 +78,7 @@ Two converted songs (version 0.1) loaded, with their new samples, into projects 
 - When the slots a backup's samples ask for are taken, the sample tool puts them in other free slots and changes the pads to match (TEARDROP's 900–904 went to 056–060 because TOUR DE FRANCE was already in 900–904).
 - Loading needs free sample memory; the tool waits ("awaiting free space on device") until there is room.
 - Version 0.1 sounded chaotic: EP pads overlap freely, while each Circuit Rhythm track is monophonic and its Length macro and level shorten or quieten the sample. Version 0.2 cuts each hit at the track's next hit (key mode, release 15), and carries Length as the pad's trim and the level as the pad's volume.
+- The sample tool matches sounds by content: a sample already on the device, in any slot, is not uploaded again and the pads point at the existing copy (VOODOO PEOPLE built for slots 940+ kept using copies an earlier upload had put in 057–068). To move sounds, delete the old copies first.
+- Mute Recall scene mutes (Rhythm scene mask, bit set = track muted) confirmed by ear on VOODOO PEOPLE, version 0.6.
+- Track level to pad volume: a straight line and then a 0.6 power curve left quiet tracks too quiet; version 0.7 uses 0.4 (level 40 → 63, 76 → 81, 127 → 100). FX sends and pan are not carried yet.
 

@@ -24,7 +24,7 @@ import {
   padFile, patternFile, scenesFile, settingsFile, fxFile, epWav, readWav,
 } from './epproject.js';
 
-export const VERSION = '0.6';
+export const VERSION = '0.7';
 const MAX_PADS = GROUPS.length * PADS_PER_GROUP;
 const UNPITCHED = 60;
 
@@ -197,14 +197,14 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
   }
 
   // Pad settings: the track's Length macro becomes the pad's trim, its level the pad's volume
-  // on a gentle curve (127 = 100, the EP's default; 76 = 73), which matched the Rhythm better by
-  // ear than a straight line,
+  // on a gentle curve (127 = 100, the EP's default; 76 = 81, 40 = 63), tuned by ear on Ian's
+  // EP-40 against the Rhythm (3 Dec 2026, without FX, which make sends sound louder there),
   // (127 = 100, the EP's default), and key-mode pads get a short release.
   const padSettings = (p, snd) => {
     const tr = trackOf(p.track);
     return {
       sound: snd.slot, frames: snd.frames, trim: Math.max(1, Math.round((snd.frames * tr.length) / 127)), bpm,
-      mode: modeOf(p), volume: Math.round(100 * (Math.min(127, tr.level) / 127) ** 0.6), release: modeOf(p) === 'key' ? 15 : 255,
+      mode: modeOf(p), volume: Math.round(100 * (Math.min(127, tr.level) / 127) ** 0.4), release: modeOf(p) === 'key' ? 15 : 255,
     };
   };
 
