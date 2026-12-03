@@ -19,9 +19,9 @@ const fs = require('fs');
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('http://localhost:8765/circuitgm/circuit2circuit/index.html');
   await page.waitForFunction(() => document.querySelector('#base-status').textContent.startsWith('Ready'), null, { timeout: 30000 });
-  ok((await page.textContent('#version')) === 'v0.3', `version ${await page.textContent('#version')}`);
+  ok((await page.textContent('#version')) === 'v0.4', `version ${await page.textContent('#version')}`);
   ok(await page.evaluate(() => document.documentElement.classList.contains('simple')), 'starts in simple mode');
-  ok(await page.isDisabled('input[name=direction][value=rhythm-tracks]'), 'Rhythm → Tracks shown, disabled');
+  ok(await page.isEnabled('input[name=direction][value=rhythm-tracks]') && await page.isChecked('input[name=direction][value=tracks-rhythm]'), 'Rhythm → Tracks offered, Tracks → Rhythm selected');
 
   const ready = async () => page.waitForFunction(() => /ready\.|didn't fit|still over/.test(document.querySelector('#render-status').textContent) && !document.querySelector('#meter').hidden, null, { timeout: 240000 });
   const totals = async () => {

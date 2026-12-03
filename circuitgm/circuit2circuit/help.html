@@ -62,14 +62,14 @@
 <header class="masthead">
   <div class="wrap">
     <p class="crumbs"><a href="./">← Back to Circuit2Circuit</a></p>
-    <h1>Circuit2Circuit user guide <span>CircuitGM Circuit Tracks to Circuit Rhythm converter</span> <em class="badge">For testing · v0.3</em></h1>
-    <p class="lede">How Circuit2Circuit turns a Circuit Tracks project into a Circuit Rhythm pack, and what changes on the way.</p>
+    <h1>Circuit2Circuit user guide <span>CircuitGM Circuit Tracks ⇄ Circuit Rhythm converter</span> <em class="badge">For testing · v0.4</em></h1>
+    <p class="lede">How Circuit2Circuit turns a Circuit Tracks project into a Circuit Rhythm pack, or a Circuit Rhythm project into a Circuit Tracks pack, and what changes on the way. <a href="#r2t">Rhythm → Tracks</a> is further down.</p>
   </div>
 </header>
 
 <main class="wrap doc">
   <section class="panel">
-    <h2>Quick start</h2>
+    <h2>Quick start: Tracks → Rhythm</h2>
     <ol class="steps">
       <li>Drop a Circuit Tracks pack (<code>.circuittrackspack</code>, saved from Novation Components) on step 1 and pick one of its projects.</li>
       <li>Check step 2: each part shows the Rhythm tracks it lands on. Drum 1–4 go to tracks 5–8, Synth 1 and Synth 2 share tracks 1–4.</li>
@@ -134,10 +134,57 @@
     </ul>
   </section>
 
+
+  <section class="panel" id="r2t">
+    <h2>Quick start: Rhythm → Tracks</h2>
+    <ol class="steps">
+      <li>Drop a Circuit Rhythm pack (<code>.circuitrhythmpack</code>) on step 1: the page switches to <b>Circuit Rhythm → Circuit Tracks</b>. Pick one of its projects.</li>
+      <li>In step 2, check where each Rhythm track goes. ▶ plays a track as the Rhythm does. Change <b>Goes to</b> if you like.</li>
+      <li>Pick a patch for Synth 1 and Synth 2 (from TracksGM, or from a Circuit Tracks pack of your own with <b>Use another Circuit Tracks pack…</b>). ▶ next to a synth plays its notes with the patch.</li>
+      <li>Press <b>Play preview</b> in step 3 to hear the project as the Circuit Tracks will play it. The bar shows how much of the Tracks' 196.6 s of sample memory the drum samples use.</li>
+      <li>Name the project and pack in step 4, then <b>Download pack</b>. Open it in Components and send it to the Circuit Tracks.</li>
+    </ol>
+    <p>Simple mode shows everything you choose (where tracks go, the patches); <b>Advanced</b> adds the project colour and the notes about what changes on the way.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Rhythm → Tracks: where each track goes</h2>
+    <p>The project keeps its layout (scenes, scene chain, pattern chains, each pattern's length, start, step rate and direction, scene mutes) and its mix (reverb and delay, and each track's level, pan, sends and sidechain), following each Rhythm track to the Tracks track it goes to.</p>
+    <ul>
+      <li><b>Melodic tracks</b> (played at different pitches, or with samples named with different notes, such as Circuit2Circuit's own renders "Voodoo Lead G#2" or RhythmGM's "001 Grand Piano C4") go to <b>Synth 1</b>, <b>Synth 2</b>, then <b>MIDI 1</b> and <b>MIDI 2</b>, busiest first. Each note plays at the sample's pitch: the note from its name (C4 when it has none), moved by the track's Tune and by any Tune automation on its micro-step, so a Circuit2Circuit mono line comes back as notes.</li>
+      <li><b>Drum tracks</b> go to <b>Drum 1–4</b>, busiest first, with their own samples, sample flips included. A sliced track goes to a drum track too: its notes pick slices, which the Tracks can't do, so every hit plays the whole sample.</li>
+      <li><b>Sharing:</b> several Rhythm tracks can go to one Tracks track if their scenes play matching patterns (same pattern numbers, length, rate and direction). A chord part split over several Rhythm tracks (by MIDI2Rhythm or Circuit2Circuit) goes back onto one synth by default. Notes merge into chords of up to 6; two drum hits on the same step clash and the first track's is kept. A track that can't share is left out, with a note.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Rhythm → Tracks: macros and automation</h2>
+    <p>The Rhythm's eight macros shape a sample; a Circuit Tracks drum has four knobs. Both devices were measured playing the same test sounds, so each macro becomes the knob value that sounds closest, for the track's settings and for every recorded knob movement:</p>
+    <ul>
+      <li><b>Tune → Pitch</b>, by semitones. The Tracks' Pitch reaches 9.5 semitones up and 24 down; higher Tune plays at the highest Pitch.</li>
+      <li><b>Slope</b> turned anticlockwise (a fade) <b>→ Decay</b>, by how long the sound takes to fade.</li>
+      <li><b>Distortion → Distortion</b>, the same value (it measured as the same effect on both).</li>
+      <li><b>HP and LP filter → EQ</b>, the closest tilt. The Tracks' EQ is gentle: an LP filter below 104 or an HP filter above 48 is darker or thinner than it can follow.</li>
+      <li>Level, pan, reverb send and delay send automation is carried as it is, on every track.</li>
+    </ul>
+    <p>On a synth or MIDI track only Tune and the mixer automation apply: the other macros shape the Rhythm's sample, and a synth plays its patch instead.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Rhythm → Tracks: what is lost</h2>
+    <ul>
+      <li><b>The melodic samples' sound:</b> on a synth track the notes play the patch you choose, not the sample.</li>
+      <li><b>Start, Length, Resonance, Slope clockwise</b> (an attack), <b>Reverse, Choke, Slice</b> and <b>Loop</b> playback: no Circuit Tracks equivalent.</li>
+      <li><b>Fine Tune:</b> a synth plays whole semitones; Tune between them is rounded.</li>
+      <li><b>Grid FX</b> (Circuit Rhythm 2.0).</li>
+    </ul>
+  </section>
+
   <section class="panel">
     <h2>Versions</h2>
     <p>The version is shown next to "For testing" at the top of the page. If it's older than the newest one here, refresh the page (Shift-reload); GitHub Pages can take about 10 minutes to serve a new version.</p>
     <ul>
+      <li><b>v0.4</b> (3 Dec 2026): <b>Circuit Rhythm → Circuit Tracks.</b> Drop a Rhythm pack: choose where each Rhythm track goes (Synth 1/2, MIDI 1/2, Drum 1–4 or left out; several can share a track), pick the synth patches from TracksGM or a pack of your own (with a preview), hear the project as the Tracks will play it, and download a Circuit Tracks pack. Layout, mix, drum samples and automation are kept; the Rhythm's macros become the Tracks' drum knobs (measured on both devices). See <a href="#r2t">Rhythm → Tracks</a>.</li>
       <li><b>v0.3</b> (3 Dec 2026): a drum track's Pitch reaches the Rhythm track's Tune at the same pitch (measured on both devices: Pitch 32 is 8 semitones down, now Tune 23 rather than 32). The preview plays drums with their Pitch and Decay as measured.</li>
       <li><b>v0.2</b> (2 Dec 2026): chorused patches keep their chorus: a patch with its chorus on is mixed to mono as the dry sound plus both chorus voices at full strength (the Tracks puts one on each side). v0.1 averaged left and right, which halved the chorus and made chorused pads such as Juno strings thin. On the Rhythm this mix sounded most like the Tracks, of three tried. Also: the Project colour list (Advanced) names the colours, as in MIDI2Rhythm.</li>
       <li><b>v0.1</b> (2 Dec 2026): first test version. Circuit Tracks → Circuit Rhythm: the project's layout and mix, drums with the pack's own samples (One Shot), synth patches rendered in the browser with TracksDECK's engine and played Gated, render coverage per octave (default), per patch or per pitch, mono line with Tune locks, sample-limit fitting. Circuit Rhythm → Circuit Tracks is planned.</li>
@@ -145,11 +192,12 @@
   </section>
 
   <section class="panel">
-    <h2>Still to check on a Circuit Rhythm</h2>
+    <h2>Still to check on the hardware</h2>
     <ul>
       <li>Packs from this page load in Components and play (the prototype's test packs did, for Voodoo DL and Golden).</li>
       <li>Whether a Tune lock carries on to the following steps. Circuit2Circuit writes Tune 64 on the next step with a note after each locked step, to be safe.</li>
       <li>Velocity is counted twice (in the render and by the step); whether rendering at a fixed velocity sounds closer.</li>
+      <li>Rhythm → Tracks: more Rhythm projects on the Circuit Tracks (TEARDROP and a Voodoo DL round trip sounded close, 3 Dec 2026).</li>
       <li>The Rhythm seemed to play test sines about 9 cents sharp; whether that holds in general (it would matter with a Rhythm and a Tracks playing together).</li>
     </ul>
   </section>

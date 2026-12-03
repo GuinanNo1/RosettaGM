@@ -42,6 +42,7 @@ export function setupMode(page) {
     for (const num of document.querySelectorAll('main > .panel > h2 > .num')) {
       const panel = num.closest('.panel');
       if (root.classList.contains('simple') && panel.classList.contains('adv')) continue;
+      if (panel.hasAttribute('data-nonum')) continue;   // a page's other route (Circuit2Circuit's other direction)
       num.textContent = String(n++);
     }
   };
@@ -70,5 +71,5 @@ export function setupMode(page) {
   box?.addEventListener('change', () => { remember(page, box.checked); apply(box.checked); });
   document.addEventListener('change', refresh);
   apply(readAdvanced(page));
-  return { refresh, isAdvanced: () => !root.classList.contains('simple') };
+  return { refresh, renumber, isAdvanced: () => !root.classList.contains('simple') };
 }

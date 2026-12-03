@@ -11,7 +11,7 @@ Each tool page shows its version next to its status badge, so you can tell which
 | MIDI2Circuit | 0.18 | alpha 0.18 |
 | MIDI2Rhythm | 0.25 | For testing · v0.25 |
 | Circuit2MIDI | 0.9 | alpha 0.9 |
-| Circuit2Circuit | 0.3 | For testing · v0.3 |
+| Circuit2Circuit | 0.4 | For testing · v0.4 |
 | CircuitTrim | 0.6 | alpha 0.6 |
 | TracksDECK (was PatchWorker) | 0.32 | For testing · v0.32 (title line under the menu) |
 | TracksMAKER, RhythmDECK, RhythmMAKER | – | Coming soon (placeholder pages) |
@@ -43,6 +43,7 @@ See `midi2rhythm/help.html` (Versions). 0.1–0.6 on 14 Nov 2026; 0.7 (15 Nov): 
 
 ## Circuit2Circuit
 See `circuit2circuit/help.html` (Versions).
+- **0.4** (3 Dec 2026): Circuit Rhythm → Circuit Tracks (`js/c2c/r2t.js`, `tracks.js`, `macros.js`, page `r2tapp.js`): routing per Rhythm track with sharing, patch pickers (TracksGM or a loaded Tracks pack) with previews, preview of the Tracks project as built, 196.6 s budget, warnings, download. The loaded pack picks the direction. `js/mode.js` skips panels marked `data-nonum` when numbering steps (no change for other pages).
 - **0.3** (3 Dec 2026): drum Pitch → Rhythm Tune by semitones (`pitchToTune`; was copied 1:1, so Pitch 32 gave −6.4 semitones instead of −8.1); preview drum Pitch/Decay as measured (set 9).
 - **0.2** (2 Dec 2026): chorused patches are mixed to mono as dry + both chorus voices at full strength (L + R − dry, from a second render with Chorus Level 0), chosen by Ian's A/B on the Rhythm; v0.1's (L + R) / 2 halved the chorus. Project colour list names the colours (Red … Pink) instead of numbers 1–14.
 - **0.1** (2 Dec 2026): first test version: Circuit Tracks → Circuit Rhythm (layout and mix kept, drums with the pack's own samples, synth patches rendered in the browser with TracksDECK's engine and played Gated, coverage per octave / patch / pitch, mono line with Tune locks, sample-limit fitting).

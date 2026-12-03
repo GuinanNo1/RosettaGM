@@ -1,8 +1,9 @@
 // Circuit2Circuit page: load a Circuit Tracks pack, pick a project, check the parts, render the
 // synth patches, hear the result, build a Circuit Rhythm pack. Laid out as MIDI2Rhythm's page
 // (js/m2r/app.js) with its "keep the project's layout" route. The conversion itself is in
-// js/c2c/plan.js; renders in js/c2c/render.js.
-import { setupMode } from '../mode.js';
+// js/c2c/plan.js; renders in js/c2c/render.js. A Circuit Rhythm pack goes to the Rhythm -> Tracks
+// direction, whose page logic is js/c2c/r2tapp.js.
+import { setupMode } from '../mode.js?v=20261203r2t';
 import { Player } from '../player.js?v=20261203drum';
 import { loadPack, PRODUCTS } from '../pack.js';
 import { openPack, fetchBuf, shortName, wavSeconds, SAMPLE_LIMIT } from '../m2r/build.js?v=20261202micro';
@@ -11,10 +12,11 @@ import { sceneOrder, defaultOrderKind, PPQ } from '../song.js';
 import { planTracksToRhythm, convertTracksToRhythm, buildTracksToRhythm, projectChoices } from './plan.js?v=20261203tune';
 import { renderJobs } from './render.js?v=20261202c2c2';
 import { COVERAGE, noteName } from './coverage.js?v=20261202c2c2';
+import * as r2t from './r2tapp.js?v=20261203r2t';
 
 // Shown next to "For testing" (from the code actually running). Bump it, with a line in
 // help.html's version list, on every change.
-export const VERSION = '0.3';
+export const VERSION = '0.4';
 export const VERSION_DATE = '3 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
@@ -47,6 +49,8 @@ async function init() {
   const v = $('#version');
   if (v) { v.textContent = `v${VERSION}`; v.parentElement.title = `Circuit2Circuit v${VERSION}, ${VERSION_DATE}`; }
   wireLoad();
+  r2t.initR2T({ player, esc, mmss, loadError, stopOthers: () => { player.stop(); if (player.ctx) player.stopAudition(); setPlayButton(false); setPartButton(null); setRenderButton(null); } });
+  for (const r of document.querySelectorAll('input[name="direction"]')) r.addEventListener('change', () => setDirection(r.value));
   $('#coverage').addEventListener('change', recompute);
   $('#play').addEventListener('click', togglePlay);
   $('#build').addEventListener('click', build);
@@ -66,7 +70,7 @@ async function init() {
     ]);
     state.base = { inst, drums, template, kit: meta.samples.slice(16, 32), instNames: inst.index.samples.map((s) => s.name) };
     status.textContent = 'Ready.';
-    if (state.src) selectProject(state.slot);
+    if (state.src && state.src.product !== 'circuit-rhythm') selectProject(state.slot);
   } catch (e) {
     status.textContent = `The Rhythm template could not be loaded: ${e.message}`;
     status.classList.add('error');
@@ -78,7 +82,7 @@ function wireLoad() {
   const drop = $('#drop');
   const input = $('#file');
   input.addEventListener('change', () => { if (input.files[0]) loadSrc(input.files[0]); input.value = ''; });
-  $('#project').addEventListener('change', (e) => selectProject(Number(e.target.value)));
+  $('#project').addEventListener('change', (e) => (state.dir === 'rhythm-tracks' ? r2t.selectProject(Number(e.target.value)) : selectProject(Number(e.target.value))));
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
   drop.addEventListener('drop', (e) => {
@@ -93,6 +97,32 @@ function loadError(msg) {
   info.hidden = false;
   info.innerHTML = `<span class="status error">${esc(msg)}</span>`;
   for (const id of STEPS) $(id).hidden = true;
+  r2t.clear();
+}
+
+// The direction: Tracks -> Rhythm (this file) or Rhythm -> Tracks (js/c2c/r2tapp.js). The pack
+// loaded decides it; the switch itself changes what the drop box asks for.
+const DROP = {
+  'tracks-rhythm': ['Drop a Circuit Tracks pack here, or <u>choose one</u>', 'A <code>.circuittrackspack</code> saved from Novation Components. You pick one of its projects; it becomes one Circuit Rhythm project. A Circuit Rhythm pack switches to Rhythm → Tracks. Nothing is uploaded; everything runs in your browser.'],
+  'rhythm-tracks': ['Drop a Circuit Rhythm pack here, or <u>choose one</u>', 'A <code>.circuitrhythmpack</code> saved from Novation Components. You pick one of its projects; it becomes one Circuit Tracks project. A Circuit Tracks pack switches to Tracks → Rhythm. Nothing is uploaded; everything runs in your browser.'],
+};
+function setDirection(dir) {
+  state.dir = dir;
+  for (const r of document.querySelectorAll('input[name="direction"]')) { r.checked = r.value === dir; r.parentElement.classList.toggle('on', r.checked); }
+  const r2tOn = dir === 'rhythm-tracks';
+  for (const el of document.querySelectorAll('.t2r:not(section)')) el.hidden = r2tOn;
+  for (const el of document.querySelectorAll('.r2t:not(section)')) el.hidden = !r2tOn;
+  $('#drop-main').innerHTML = DROP[dir][0];
+  $('#drop-sub').innerHTML = DROP[dir][1];
+  const loaded = state.src && (state.src.product === 'circuit-rhythm') === r2tOn;
+  for (const id of STEPS) $(id).hidden = r2tOn || !loaded;
+  for (const id of ['#r2t-parts', '#r2t-project', '#r2t-build']) $(id).hidden = !r2tOn || !loaded;
+  for (const p of document.querySelectorAll('section.t2r')) p.toggleAttribute('data-nonum', r2tOn);
+  for (const p of document.querySelectorAll('section.r2t')) p.toggleAttribute('data-nonum', !r2tOn);
+  mode.renumber?.();
+  $('#projpick').hidden = !loaded;
+  $('#fileinfo').hidden = !loaded;
+  document.querySelector('h1 span').textContent = r2tOn ? 'Circuit Rhythm to Circuit Tracks converter' : 'Circuit Tracks to Circuit Rhythm converter';
 }
 
 async function loadSrc(file) {
@@ -100,7 +130,6 @@ async function loadSrc(file) {
   let pack;
   try {
     pack = await loadPack(await file.arrayBuffer(), file.name);
-    if (pack.product === 'circuit-rhythm') throw new Error('This is a Circuit Rhythm pack. Circuit Rhythm → Circuit Tracks is coming later; for now, MIDI2Circuit converts Rhythm projects to Circuit Tracks packs.');
     if (!projectChoices(pack).length) throw new Error(`${file.name} has no saved projects with notes to convert.`);
   } catch (e) {
     $('#projpick').hidden = true;
@@ -108,14 +137,18 @@ async function loadSrc(file) {
     return;
   }
   state.src = pack;
-  state.srcName = file.name.replace(/\.(circuittrackspack|zip)$/i, '');
+  state.srcName = file.name.replace(/\.(circuittrackspack|circuitrhythmpack|zip)$/i, '');
+  const rhythm = pack.product === 'circuit-rhythm';
+  r2t.clear();
+  if (rhythm) r2t.load(pack, file.name);
+  setDirection(rhythm ? 'rhythm-tracks' : 'tracks-rhythm');
   const choices = projectChoices(pack);
   $('#project').innerHTML = choices.map((p) => `<option value="${p.slot}">${p.slot + 1}. ${esc(p.name || `Project ${p.slot + 1}`)}</option>`).join('');
   $('#projpick').hidden = false;
   $('#project-hint').textContent = choices.length > 1
-    ? `${choices.length} projects in this pack have notes. Each conversion makes one Rhythm pack from one project; changing the project starts the parts again.`
+    ? `${choices.length} projects in this pack have notes. Each conversion makes one ${rhythm ? 'Circuit Tracks' : 'Rhythm'} pack from one project; changing the project starts the parts again.`
     : 'This pack has one project with notes.';
-  selectProject(choices[0].slot);
+  if (rhythm) { $('#project').value = String(choices[0].slot); r2t.selectProject(choices[0].slot); } else selectProject(choices[0].slot);
 }
 
 function selectProject(slot) {
@@ -527,6 +560,7 @@ function setPlayButton(on) {
 }
 
 function stopAll() {
+  r2t.stop();
   player.stop();
   if (player.ctx) player.stopAudition();
   setPlayButton(false);

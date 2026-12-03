@@ -25,8 +25,8 @@ import { packSong } from '../packsong.js';
 import { songOf, guessProgram } from '../song.js';
 import { sourceMix } from '../m2r/mix.js';
 import { rootFromName } from '../m2r/engine.js';
-import { composePack, buildPack } from '../build.js';
-import { buildTracksLayoutProject } from './tracks.js';
+import { composePack, buildPack } from '../build.js?v=20261203r2t';
+import { buildTracksLayoutProject } from './tracks.js?v=20261203r2t';
 import { DEFAULTS, drumKnobs, tuneToPitch, slopeToDecay, filtersToEq, rhythmTuneSemis } from './macros.js';
 
 export const DESTS = ['S1', 'S2', 'M1', 'M2', 'D1', 'D2', 'D3', 'D4'];
@@ -290,27 +290,47 @@ export function planRhythmToTracks(src, entry, opts = {}) {
   return { plan, routing, groups, drumSlots: [...drumSlots].sort((a, b) => a - b), programs, warnings, counts, sources: m.sources, song };
 }
 
+// The drum samples a plan plays, as a Tracks pack would hold them (js/build.js composePack:
+// 48 kHz mono, renumbered from slot 1, only these). Returns composePack's result
+// ({ base, sampleMap, seconds, warnings, errors }).
+export function packSamples(src, base, drumSlots, keepPatches = null) {
+  return composePack(base, src, { slots: drumSlots, shrink: true, keepPatches });
+}
+
+// The plan's drum hits pointed at the pack's slots (sampleMap: Rhythm slot -> Tracks slot).
+export function mapDrumSamples(plan, sampleMap) {
+  const mapSlot = (s) => sampleMap.get(s) ?? null;
+  for (const tr of plan.tracks) {
+    if (tr?.kind !== 'drum') continue;
+    tr.defaultSample = mapSlot(tr.defaultSample) ?? [...sampleMap.values()][0] ?? 0;
+    for (const pat of tr.patterns) for (const st of pat.steps) {
+      st.hits = st.hits.map((h) => ({ ...h, sample: mapSlot(h.sample) })).filter((h) => h.sample != null);
+    }
+  }
+  return plan;
+}
+
+// The project as the Tracks will play it, for a preview: written and read back (js/pack.js
+// readProject), with the drum hits still on the Rhythm pack's slots. Returns the parsed project.
+export function previewProject(src, entry, r, template, readProject) {
+  const mix = sourceMix(entry.project, 'circuit-rhythm');
+  const out = buildTracksLayoutProject(r.plan, template, { title: r.plan.name, color: r.plan.color, mix });
+  return readProject('circuit-tracks', out.bytes.buffer.slice(out.bytes.byteOffset, out.bytes.byteOffset + out.bytes.byteLength));
+}
+
 // The plan as a Circuit Tracks pack. base: js/build.js loadBase (patches + template).
 // Synth patches: opts.patches as in planRhythmToTracks, else the base pack's patch for each
-// synth's default GM program. Returns { blob, warnings, errors, seconds }.
+// synth's default GM program. Returns { blob, plan, routing, warnings, errors, seconds, sampleMap }.
 export async function buildRhythmToTracks(src, entry, base, opts = {}) {
   let r = planRhythmToTracks(src, entry, opts);
   if (!opts.patches) {
     const patches = r.programs.map((p) => (p == null ? null : { slot: p, data: base.patches[p]?.data }));
     r = planRhythmToTracks(src, entry, { ...opts, routing: r.routing, patches });
   }
-  const comp = await composePack(base, src, { slots: r.drumSlots, shrink: true, keepPatches: opts.keepPatches ?? null });
-  const map = comp.sampleMap;
-  const mapSlot = (s) => map.get(s) ?? null;
-  for (const tr of r.plan.tracks) {
-    if (tr?.kind !== 'drum') continue;
-    tr.defaultSample = mapSlot(tr.defaultSample) ?? [...map.values()][0] ?? 0;
-    for (const pat of tr.patterns) for (const st of pat.steps) {
-      st.hits = st.hits.map((h) => ({ ...h, sample: mapSlot(h.sample) })).filter((h) => h.sample != null);
-    }
-  }
+  const comp = await packSamples(src, base, r.drumSlots, opts.keepPatches ?? null);
+  mapDrumSamples(r.plan, comp.sampleMap);
   const mix = sourceMix(entry.project, 'circuit-rhythm');
   const project = buildTracksLayoutProject(r.plan, base.template, { title: opts.title ?? r.plan.name, color: opts.color ?? r.plan.color, mix });
   const blob = await buildPack(comp.base, [project], { name: opts.packName ?? opts.title ?? r.plan.name, color: opts.packColor ?? 'blue' });
-  return { blob, plan: r.plan, routing: r.routing, warnings: [...r.warnings, ...comp.warnings], errors: comp.errors, seconds: comp.seconds, sampleMap: map };
+  return { blob, plan: r.plan, routing: r.routing, warnings: [...r.warnings, ...comp.warnings], errors: comp.errors, seconds: comp.seconds, sampleMap: comp.sampleMap };
 }

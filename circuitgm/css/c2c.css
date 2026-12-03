@@ -13,3 +13,10 @@
 .c2c-meter.over .bar { border-color: #c0392b; }
 .c2c-meter .status { margin-top: 6px; }
 .c2c-renders td, .c2c-renders th { vertical-align: middle; }
+/* Rhythm -> Tracks: synth patch rows */
+.c2c-synths { display: grid; gap: 8px; margin: 0 0 14px; }
+.c2c-synth { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--soft); }
+.c2c-synth.off { opacity: 0.6; }
+.c2c-synth select { min-width: 14rem; max-width: 100%; }
+.c2c-synth .psub { flex-basis: 100%; }
+.c2c-parts .small-note.warn { color: var(--warn, #b45309); }
