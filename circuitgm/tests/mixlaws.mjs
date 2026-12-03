@@ -68,10 +68,11 @@ near('depth 0 off', L.sidechainShape({ depth: 0 }) === null ? 1 : 0, 1, 0);
 near('source 4 off', L.sidechainShape({ source: 4, depth: 127 }) === null ? 1 : 0, 1, 0);
 
 // Drums
-near('drum pitch 32 (semis)', L.drumPitchSemis(32), -12, 0);
-near('drum pitch 0 (semis)', L.drumPitchSemis(0), -24, 0);
-near('drum decay 0 (s)', L.drumDecaySeconds(0), 0.05, 0.001);
-near('drum decay 64 (s)', L.drumDecaySeconds(64), 0.18, 0.001);
+near('drum pitch 32 (semis, set 9)', L.drumPitchSemis(32), -8.12, 0.02);
+near('drum pitch 127 (semis, set 9)', L.drumPitchSemis(127), 9.55, 0.03);
+near('drum pitch 0 (semis)', L.drumPitchSemis(0), -24, 0.001);
+near('drum decay 0 (s, set 9)', L.drumDecaySeconds(0), 0.062, 0.001);
+near('drum decay 64 (s, set 9)', L.drumDecaySeconds(64), 0.61, 0.001);
 near('drum decay 127 none', L.drumDecaySeconds(127) === null ? 1 : 0, 1, 0);
 near('drum EQ 64 flat', Math.abs(L.drumTilt(64).lowDb) + Math.abs(L.drumTilt(64).highDb), 0, 0);
 

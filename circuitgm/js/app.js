@@ -7,7 +7,7 @@ import { packSong, projectChoices, setLane } from './packsong.js';
 import { takeHandoff, putHandoff } from './handoff.js';
 import { setupMode } from './mode.js';
 import { fitName, numbered } from './names.js';
-import { Player } from './player.js';
+import { Player } from './player.js?v=20261203drum';
 
 const $ = (s) => document.querySelector(s);
 const ROLES = ['S1', 'S2', 'M1', 'M2', 'DR'];

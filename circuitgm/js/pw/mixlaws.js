@@ -141,16 +141,21 @@ export function sidechainShape({ source = 0, attack = 0, hold = 50, decay = 70, 
 }
 
 // ------------------------------------------------------------------ drums
-// Pitch: a playback-rate change, 64 = original. Measured spectral shift: -1 octave at 32,
-// -2 at 0, +0.5 at 96, +0.65 at 127 (the upward amount may be limited by the measurement).
-export const drumPitchSemis = (v) => interp([[0, -24], [32, -12], [64, 0], [96, 6], [127, 7.8]], v);
-export const drumRate = (v) => 2 ** (drumPitchSemis(v) / 12);
-// Decay shortens the sample. Measured 30 dB lengths of the default kick: 0.05 / 0.10 / 0.18 /
-// 0.23 / 0.24 s at 0 / 32 / 64 / 96 / 127 (96 and 127 are the sample's own length). Returns the
-// time for a fade to -30 dB, or null for no fade (127). 96 is extrapolated.
+// Pitch: a playback-rate change, linear in the value: rate = 0.25 + 0.75 x value / 64 (measured
+// to 0.1% at 0, 8, ... 127 on a C4 sine, calibration set 9, 3 Dec 2026): -24 semitones at 0, -8.1
+// at 32, 0 at 64, +5.5 at 96, +9.55 at 127. (Set 7's estimate, -12 at 32 and +7.8 at 127, came from
+// spectral shifts of the kick.)
+export const drumRate = (v) => 0.25 + 0.75 * clamp(v, 0, 127) / 64;
+export const drumPitchSemis = (v) => 12 * Math.log2(drumRate(v));
+// Decay fades the sample. Measured on a 1.8 s sine (set 9), the time to fall 30 dB: 0.062 s at 0,
+// 0.106 at 16, 0.188 at 32, 0.337 at 48, 0.61 at 64, 0.78 at 72, 1.08 at 80, 1.38 at 88; from 96 up
+// no fade within the 1.8 s, so 96-126 continue the trend (assumed, about x1.3 per 8 steps). Returns
+// the time for a fade to -30 dB, or null for no fade (127). (Set 7's figures were measured on the
+// default kick, which fades by itself.)
 export function drumDecaySeconds(v) {
   if (v >= 127) return null;
-  return interp([[0, 0.05], [32, 0.1], [64, 0.18], [96, 0.33], [126, 0.6]], v, true);
+  return interp([[0, 0.062], [8, 0.083], [16, 0.106], [24, 0.148], [32, 0.188], [40, 0.257], [48, 0.337],
+    [56, 0.444], [64, 0.61], [72, 0.778], [80, 1.078], [88, 1.381], [96, 1.8], [126, 4.9]], v, true);
 }
 // Distortion: 64 adds about +4 dB RMS and brightens, 127 about +13 dB (measured). Drive into
 // tanh with no make-up gain; this curve gives about +4 and +13 dB on a kick-like test signal.

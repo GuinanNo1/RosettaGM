@@ -8,17 +8,18 @@ Each tool page shows its version next to its status badge, so you can tell which
 
 | Tool | Current | Shown as |
 |---|---|---|
-| MIDI2Circuit | 0.17 | alpha 0.17 |
-| MIDI2Rhythm | 0.24 | For testing · v0.24 |
-| Circuit2MIDI | 0.8 | alpha 0.8 |
-| Circuit2Circuit | 0.2 | For testing · v0.2 |
+| MIDI2Circuit | 0.18 | alpha 0.18 |
+| MIDI2Rhythm | 0.25 | For testing · v0.25 |
+| Circuit2MIDI | 0.9 | alpha 0.9 |
+| Circuit2Circuit | 0.3 | For testing · v0.3 |
 | CircuitTrim | 0.6 | alpha 0.6 |
-| TracksDECK (was PatchWorker) | 0.31 | For testing · v0.31 (title line under the menu) |
+| TracksDECK (was PatchWorker) | 0.32 | For testing · v0.32 (title line under the menu) |
 | TracksMAKER, RhythmDECK, RhythmMAKER | – | Coming soon (placeholder pages) |
 
 Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 
 ## MIDI2Circuit
+- **0.18** (3 Dec 2026): the preview (a Circuit Tracks pack as the song): Circuit Tracks drums play with their Pitch and Decay as measured in calibration set 9 (3 Dec 2026): Pitch is a playback speed of 0.25 + 0.75 × value / 64 (−24 to +9.55 semitones; the old curve put −12 at 32, the real figure is −8.1), Decay the measured fade times on a sine (the old figures came from a kick that fades by itself). `js/pw/mixlaws.js` `drumRate`, `drumDecaySeconds`.
 - **0.17** (27 Nov 2026): menu's Patch Editors group renamed Decks & Makers (TracksDECK, was PatchWorker; TracksMAKER, RhythmDECK, RhythmMAKER coming soon). Tool unchanged.
 - **0.16** (21 Nov 2026): menu lists the Ableton Move tools (Devices › Ableton Move, MoveGM, MIDI2Move). Tool unchanged.
 - **0.15** (21 Nov 2026): CircuitGM moved into RosettaGM (now guinanno1.github.io/RosettaGM/circuitgm/); menu brand RosettaGM, new Devices group, "Circuit MIDI Converters" renamed "MIDI Converters". Tool unchanged.
@@ -38,14 +39,16 @@ Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 - 0.1 (6 Nov 2026): first public alpha.
 
 ## MIDI2Rhythm
-See `midi2rhythm/help.html` (Versions). 0.1–0.6 on 14 Nov 2026; 0.7 (15 Nov): Circuit packs as the song; 0.8: pack projects keep their layout; 0.9: drum Pitch to Tune, project colours; 0.10: scale-root fix for Tracks notes, scene mute recall copied; 0.11: pack colour names (wrong guess); 0.12: Components' real colour names; 0.13: Pack colour setting removed; 0.14: effects (presets and sends); 0.15: preset names; 0.16: preset tables shared with MIDI2Circuit (`js/fx.js`), packs unchanged; 0.17: Effects as step 5 with send sliders; 0.18: sidechain for all 8 tracks; 0.19: a kept layout keeps the source project's mix (FX, levels, pans, sends, sidechain); 0.20 (21 Nov): moved into RosettaGM, menu changes only; 0.21: Move tools in the menu; 0.22 (27 Nov): Decks & Makers in the menu; 0.23 (2 Dec): packs fit the 228.1 s sample limit, leaving out unused samples; 0.24 (2 Dec): a kept layout keeps a note repeated on several micro-steps of one step (see help.html).
+See `midi2rhythm/help.html` (Versions). 0.1–0.6 on 14 Nov 2026; 0.7 (15 Nov): Circuit packs as the song; 0.8: pack projects keep their layout; 0.9: drum Pitch to Tune, project colours; 0.10: scale-root fix for Tracks notes, scene mute recall copied; 0.11: pack colour names (wrong guess); 0.12: Components' real colour names; 0.13: Pack colour setting removed; 0.14: effects (presets and sends); 0.15: preset names; 0.16: preset tables shared with MIDI2Circuit (`js/fx.js`), packs unchanged; 0.17: Effects as step 5 with send sliders; 0.18: sidechain for all 8 tracks; 0.19: a kept layout keeps the source project's mix (FX, levels, pans, sends, sidechain); 0.20 (21 Nov): moved into RosettaGM, menu changes only; 0.21: Move tools in the menu; 0.22 (27 Nov): Decks & Makers in the menu; 0.23 (2 Dec): packs fit the 228.1 s sample limit, leaving out unused samples; 0.24 (2 Dec): a kept layout keeps a note repeated on several micro-steps of one step; 0.25 (3 Dec): a Tracks drum's Pitch reaches the Rhythm's Tune by semitones (`js/c2c/macros.js` `pitchToTune`), preview drum Pitch/Decay as measured (see help.html).
 
 ## Circuit2Circuit
 See `circuit2circuit/help.html` (Versions).
+- **0.3** (3 Dec 2026): drum Pitch → Rhythm Tune by semitones (`pitchToTune`; was copied 1:1, so Pitch 32 gave −6.4 semitones instead of −8.1); preview drum Pitch/Decay as measured (set 9).
 - **0.2** (2 Dec 2026): chorused patches are mixed to mono as dry + both chorus voices at full strength (L + R − dry, from a second render with Chorus Level 0), chosen by Ian's A/B on the Rhythm; v0.1's (L + R) / 2 halved the chorus. Project colour list names the colours (Red … Pink) instead of numbers 1–14.
 - **0.1** (2 Dec 2026): first test version: Circuit Tracks → Circuit Rhythm (layout and mix kept, drums with the pack's own samples, synth patches rendered in the browser with TracksDECK's engine and played Gated, coverage per octave / patch / pitch, mono line with Tune locks, sample-limit fitting).
 
 ## Circuit2MIDI
+- **0.9** (3 Dec 2026): the preview: Circuit Tracks drums play with their Pitch and Decay as measured in calibration set 9 (3 Dec 2026): Pitch is a playback speed of 0.25 + 0.75 × value / 64 (−24 to +9.55 semitones; the old curve put −12 at 32, the real figure is −8.1), Decay the measured fade times on a sine (the old figures came from a kick that fades by itself). `js/pw/mixlaws.js` `drumRate`, `drumDecaySeconds`. The MIDI file is unchanged.
 - **0.8** (27 Nov 2026): menu's Patch Editors group renamed Decks & Makers (TracksDECK, was PatchWorker; TracksMAKER, RhythmDECK, RhythmMAKER coming soon). Tool unchanged.
 - **0.7** (21 Nov 2026): menu lists the Ableton Move tools (Devices › Ableton Move, MoveGM, MIDI2Move). Tool unchanged.
 - **0.6** (21 Nov 2026): CircuitGM moved into RosettaGM (now guinanno1.github.io/RosettaGM/circuitgm/); menu brand RosettaGM, new Devices group, "Circuit MIDI Converters" renamed "MIDI Converters". Tool unchanged.
@@ -65,6 +68,7 @@ See `circuit2circuit/help.html` (Versions).
 
 ## TracksDECK (was PatchWorker)
 Called PatchWorker up to 0.29; the entries below 0.30 use the old name and paths (`patchworker/`, `js/patchworker.js`, `css/patchworker.css`).
+- **0.32** (3 Dec 2026): Circuit Tracks drums play with their Pitch and Decay as measured in calibration set 9 (3 Dec 2026): Pitch is a playback speed of 0.25 + 0.75 × value / 64 (−24 to +9.55 semitones; the old curve put −12 at 32, the real figure is −8.1), Decay the measured fade times on a sine (the old figures came from a kick that fades by itself). `js/pw/mixlaws.js` `drumRate`, `drumDecaySeconds`. Drum Distortion and EQ also measured differently from set 7's estimates (docs/circuit-tracks-file-formats.md); not changed yet.
 - **0.31** (2 Dec 2026): the synth's chorus rebuilt from calibration set 8 (Ian's hardware recordings): a stereo pair of delay lines swept in antiphase by one triangle LFO and added to the dry signal, so chorused patches are wide as on the Tracks (left/right correlation about 0.5 at full level). Measured: wet level against Level, LFO rate (about 0.000317 × Rate² Hz, a quarter of the phaser law), sweep against Depth, mean delay at Delay 64 and 127. Delay below 64 and Feedback (about 0.85 at the ends) are estimates. The old chorus was one delay line swept about four times too fast, which made pads pulse like a flanger. `js/pw/engine.js` `chorusShape()`, `chorusLfoHz()`.
 - **0.30** (27 Nov 2026): renamed TracksDECK, the offline module of the Decks & Makers family (`<Device>DECK` offline player and editor, `<Device>MAKER` live editor over USB). Page at `tracksdeck/` (`js/tracksdeck.js`, `css/tracksdeck.css`, test `tests/ui_tracksdeck.cjs`); no redirect from `patchworker/` (the address was never shared). Browser data moves once to the new names (`js/pw/packio.js`: localStorage keys `circuitgm-patchworker*` to `circuitgm-tracksdeck*`, the IndexedDB session `circuitgm-patchworker` to `circuitgm-tracksdeck`), so an open session and settings survive. The menu's Patch Editors group is now Decks & Makers, with TracksMAKER, RhythmDECK and RhythmMAKER as Coming soon placeholder pages (`tracksmaker/`, `rhythmdeck/`, `rhythmmaker/`). Title, help, README and overview card describe it as a player and editor. Test `tests/ui_migrate.cjs`. Nothing else changed in the tool.
 - **0.29** (27 Nov 2026): Save keeps the scene chain (0x2C0) and the pattern chains each track plays (0x2C4); loading brings them back. The hardware saves the scene playing at the time (6 of 21 projects in Ian's packs were saved partway through their chain), so saved pattern chains that match any scene leave the chain playing from its first scene; only chains that match no scene (chosen by hand) load as chosen. Choosing scenes or patterns isn't an unsaved edit by itself. Test `tests/ui_selsave.cjs`.
