@@ -216,7 +216,7 @@ export function planRhythmToTracks(src, entry, opts = {}) {
             if (step.hits.length) { counts.drumClash++; continue; }
             step.prob = s.prob;
             for (const h of s.hits) { step.hits.push({ micro: h.micro, vel: h.vel, sample: h.sample }); drumSlots.add(h.sample); }
-            if (s.hits.some((h) => h.note !== UNPITCHED)) counts.pitchesLost++;
+            if (!project.mix?.rows?.[t]?.[4] && s.hits.some((h) => h.note !== UNPITCHED)) counts.pitchesLost++;   // (a sliced track's notes pick slices)
           } else {
             step.prob = Math.min(step.prob, s.prob);
             for (const h of s.hits) {
