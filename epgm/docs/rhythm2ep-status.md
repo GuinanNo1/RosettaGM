@@ -35,8 +35,13 @@ Pad A1 points at the old 808 copy in slot 056 (content match), not 932. Re-uploa
 
 - One pad for every (track, sample) pair the song plays. A sample used on two tracks gets a pad per
   track, because each Rhythm track is monophonic and has its own level, pan and Length.
-- Groups follow the master effect's send: tracks are sorted by their send and split into up to
-  four groups so each group's FX amount fits its tracks; the driest tracks (usually drums) go in A.
+- Groups follow wetness (0.10): a track's send to the EP's one effect is the bigger of its Rhythm
+  reverb and delay sends. Tracks are sorted by it and split into up to four groups so each group's
+  FX amount fits its tracks; the driest tracks (usually drums and loops) go in A. Before 0.10 only
+  the chosen effect's send counted, which put Voodoo's juno strings (delay 14, reverb 0) in the dry
+  group.
+- Planned for Circuit2EP (Ian agreed, 3 Dec 2026): A = Synth 1, B = Synth 2, C = dry drums,
+  D = wet drums.
   Within a group, pads run in track order, then in order of first use.
 - Pads fill in printed order: 1-9, then 0, then the dot, then ENTER (files p07, p08, p09, p04, …).
   The tool's report uses the printed labels.

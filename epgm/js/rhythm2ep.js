@@ -7,7 +7,8 @@
 //   cut short (each Rhythm track is monophonic), when they play in key mode.
 // - Each track's Length macro, level and pan carry over as the pad's trim, volume and pan.
 // - The reverb or the delay, whichever the song sends more to, becomes the EP's master effect;
-//   tracks are grouped by how much they send to it, and each group's FX send is set to match.
+//   tracks are grouped by wetness (the bigger of their reverb and delay sends), and each group's
+//   FX send is set to match.
 // - Song mode ends with a two-bar silent scene, so the last notes ring out.
 // - With Mute Recall on, each scene's muted tracks are left out of its patterns.
 // - Each Circuit scene the song uses becomes an EP scene, with one pattern per group as long
@@ -26,7 +27,7 @@ import {
   padFile, patternFile, scenesFile, settingsFile, fxFile, epWav, readWav, FX, PAN_RANGE, PAD_ORDER, PAD_LABEL,
 } from './epproject.js';
 
-export const VERSION = '0.9';
+export const VERSION = '0.10';
 const MAX_PADS = GROUPS.length * PADS_PER_GROUP;
 const UNPITCHED = 60;
 
@@ -98,7 +99,9 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
   const weight = (k) => playing.reduce((n, t) => n + trackOf(t)[k] * trackOf(t).level, 0);
   let fx = opts.fx ?? (mix?.fxOff ? 'none' : weight('reverb') >= weight('delay') ? 'reverb' : 'delay');
   if (fx !== 'none' && !weight(fx) && opts.fx == null) fx = 'none';
-  const sendOf = (t) => (fx === 'none' ? 0 : trackOf(t)[fx]);
+  // A track's send to the EP's one effect is its wetness: the bigger of its two Rhythm sends, so
+  // a track that only echoes still gets some of the reverb (and the other way round).
+  const sendOf = (t) => (fx === 'none' ? 0 : Math.max(trackOf(t).reverb, trackOf(t).delay));
   report.fx = { effect: fx, reverb: Math.round(weight('reverb') / 127), delay: Math.round(weight('delay') / 127) };
 
   // Pads: one per (track, sample), in order of first use within each track.
