@@ -40,10 +40,11 @@ Pad A1 points at the old 808 copy in slot 056 (content match), not 932. Re-uploa
   more to (send × level over the tracks that play; `--fx reverb|delay|none` overrides), sorts
   tracks by their send to it and cuts them into up to four groups (least squares, 12 pads a
   group), and sets each group's send to its tracks' mean (0–127 → 0–1). The other Rhythm effect is
-  dropped. Pan: pad byte 18, ±16 (confirmed). Effect knobs (0.9): delay feedback and reverb length
-  are written from the Rhythm, but the EP-40 ignores the knob values in an uploaded project (they
-  look device-wide), so the tool also prints them to set by hand; delay time and reverb colour stay at the template's,
-  because the Rhythm's time sync steps and the EP's time knob aren't matched yet.
+  dropped. Pan: pad byte 18, ±16 (confirmed). Effect knobs: **device-wide on the EP-40** (confirmed by Ian
+  on the device, 3 Dec 2026): a project upload doesn't set them and every backup records the
+  device's current values. Each effect defaults to 50% / 50% on X and Y. Rhythm2EP sets only the
+  effect type and the group sends, and the report reminds the user to adjust the knobs to taste
+  (Ian's choice: no per-song knob advice). The Rhythm's reverb/delay values are not mapped.
 - **Pad labels:** pad files run from the keypad's top left (7 8 9 / 4 5 6 / 1 2 3 / . 0 ENTER).
   Up to 0.8, "A1" in the report meant file `p01`, the pad printed 7. From 0.9 pads fill in printed
   order and the report uses the printed labels.
@@ -65,7 +66,7 @@ Pad A1 points at the old 808 copy in slot 056 (content match), not 932. Re-uploa
 ## Next steps
 
 1. Ian's results for TEARDROP v0.6 and VOODOO PEOPLE v0.7 (levels, tail scene).
-2. Ian's results for the v0.8 files (FX and pan); fix the pan scale; map the Rhythm's reverb/delay values onto the EP effect's knobs once the `fx_settings` floats are known.
+2. FX and pan done (0.9): effect type, group sends and pad pan load with the project; knobs are left to the user.
 3. A web page for Rhythm2EP (`epgm/rhythm2ep/`), version badge, menu entries on every page.
 4. Then the other EP_GM tools (EP2MIDI first, per the feasibility doc).
 
