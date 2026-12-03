@@ -7,6 +7,7 @@
 //   cut short (each Rhythm track is monophonic), when they play in key mode.
 // - Each track's Length macro and level carry over as the pad's trim and volume.
 // - Song mode ends with a two-bar silent scene, so the last notes ring out.
+// - With Mute Recall on, each scene's muted tracks are left out of its patterns.
 // - Each Circuit scene the song uses becomes an EP scene, with one pattern per group as long
 //   as the scene (rounded up to whole bars, 99 at most). The scene order becomes the EP's
 //   song mode, so pressing play in song mode plays the whole song.
@@ -23,7 +24,7 @@ import {
   padFile, patternFile, scenesFile, settingsFile, fxFile, epWav, readWav,
 } from './epproject.js';
 
-export const VERSION = '0.5';
+export const VERSION = '0.6';
 const MAX_PADS = GROUPS.length * PADS_PER_GROUP;
 const UNPITCHED = 60;
 
@@ -72,7 +73,11 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
   let cursor = firstSlot;
   const song = songOf(pack, entry);
   const order = opts.order ?? sceneOrder(song, defaultOrderKind(song));
-  const r = renderSong(song, { order });
+  // Scene mutes: with Mute Recall on, each Rhythm scene stores which tracks it mutes (bit t of
+  // the scene's mask = track t+1 muted). Every EP scene has its own patterns, so a muted track's
+  // notes are simply left out of that scene.
+  const sceneMutes = opts.sceneMutes ?? entry.project?.muteRecall === 1;
+  const r = renderSong(song, { order, sceneMutes });
   const scale = PPQ / TICKS_PER_BEAT;                 // 1440 -> 96: 15
   const bpm = opts.tempo ?? song.tempo;   // a tempo override, e.g. when the song was synced to another device
   const report = { name: song.name, tempo: bpm, warnings: [], pads: [], scenes: 0, song: [] };

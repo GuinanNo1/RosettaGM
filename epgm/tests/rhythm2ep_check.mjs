@@ -42,7 +42,7 @@ for (const [gi, row] of pads.entries()) for (const [i, p] of row.entries()) {
 
 // Notes: rebuild the expected events from the render and compare with what was written.
 const { scenes, song: order } = readScenes(tar.get('scenes'));
-const r = renderSong(song, { order: sceneOrder(song, defaultOrderKind(song)) });
+const r = renderSong(song, { order: sceneOrder(song, defaultOrderKind(song)), sceneMutes: entry.project?.muteRecall === 1 });
 check(order.length === r.sceneStarts.length + 1, 'song length (plus the silent tail scene)');
 {
   const tail = scenes[order[order.length - 1] - 1];
