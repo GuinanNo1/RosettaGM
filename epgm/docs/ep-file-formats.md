@@ -40,7 +40,7 @@ File lengths follow the OS version, not the model:
 | 18 | pan, signed | seen |
 | 19, 20 | attack, release (255 default) | seen |
 | 21 | time-stretch mode | seen |
-| 22 | choke group | seen |
+| 22 | in the group's mute (choke) group: 0 or 1; the manual describes one mute group per pad group | seen |
 | 23 | play mode: 0 one-shot, 1 key, 2 legato (3 probably loop) | seen |
 | 24 | root note (60) | seen |
 | 25 | time-stretch bars | seen |
@@ -60,7 +60,7 @@ Then `count` events of 8 bytes: position (16-bit, 96 ticks a beat, 384 a bar), p
 
 ### Scenes
 
-Seven header bytes, then 99 records of 6 bytes: the pattern number for groups A–D and the time signature (4, 4). Byte 604 is probably the selected scene (the device rewrites it). Byte 612 is the number of song-mode positions and the next bytes are their scene numbers (**seen** on an EP-133 song and an EP-40 project).
+Seven header bytes, then 99 records of 6 bytes: the pattern number for groups A–D and the time signature (4, 4). Byte 604 is the project slot the backup came from (3 and 4 in backups of projects 3 and 4; the device rewrites it on restore). Byte 612 is the number of song-mode positions and the next bytes are their scene numbers (**seen** on an EP-133 song and an EP-40 project).
 
 ### Settings and effects
 
@@ -70,3 +70,12 @@ Seven header bytes, then 99 records of 6 bytes: the pattern number for groups A�
 
 1. A copy of a project with only the tempo changed: loaded, played at the new tempo, and came back byte for byte apart from the device's tidying (built-in pad trim fields, an added empty pad file, byte 604, extra `TNGE` keys).
 2. The same with one note added to a pattern (count 13 → 14): loaded, played, came back unchanged.
+
+### Rhythm2EP on the hardware (3 Dec 2026, EP-40 OS 2.5.1)
+
+Two converted songs (version 0.1) loaded, with their new samples, into projects 3 and 4, and came back with every pattern unchanged. Findings:
+
+- When the slots a backup's samples ask for are taken, the sample tool puts them in other free slots and changes the pads to match (TEARDROP's 900–904 went to 056–060 because TOUR DE FRANCE was already in 900–904).
+- Loading needs free sample memory; the tool waits ("awaiting free space on device") until there is room.
+- Version 0.1 sounded chaotic: EP pads overlap freely, while each Circuit Rhythm track is monophonic and its Length macro and level shorten or quieten the sample. Version 0.2 cuts each hit at the track's next hit (key mode, release 15), and carries Length as the pad's trim and the level as the pad's volume.
+

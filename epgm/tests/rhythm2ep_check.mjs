@@ -27,7 +27,7 @@ check(meta.device_sku === 'TE032AS006' && meta.pak_type === 'project', 'meta.jso
 const song = songOf(pack, entry);
 check(Math.abs(readTempo(tar.get('settings')) - song.tempo) < 1e-3, 'tempo');
 
-// Every pad's sound is in the .ppak and is a readable WAV of the stated length.
+// Every pad's sound is in the .ppak and is a readable WAV at least as long as the pad's trim.
 const sounds = new Map();
 for (const name of zip.keys()) {
   const m = name.match(/^\/sounds\/(\d{3}) /);
@@ -37,7 +37,7 @@ const pads = GROUPS.map((g) => Array.from({ length: 12 }, (_, i) => readPad(tar.
 for (const [gi, row] of pads.entries()) for (const [i, p] of row.entries()) {
   if (!p.sound) continue;
   const w = sounds.get(p.sound);
-  check(w && w.pcm.length / (2 * w.channels) === p.frames, `pad ${GROUPS[gi]}${i + 1} sound ${p.sound}`);
+  check(w && p.frames >= 1 && p.frames <= w.pcm.length / (2 * w.channels), `pad ${GROUPS[gi]}${i + 1} sound ${p.sound} trim`);
 }
 
 // Notes: rebuild the expected events from the render and compare with what was written.

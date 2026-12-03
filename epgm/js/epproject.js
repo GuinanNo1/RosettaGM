@@ -23,14 +23,16 @@ const getF32 = (b, o) => new DataView(b.buffer, b.byteOffset + o, 4).getFloat32(
 // ---------- Pads (EP-40: 29 bytes) ----------
 
 // sound: slot 1-999 (0 = empty pad); frames: the sample's length; bpm: project tempo.
-export function padFile({ sound = 0, frames = 0, bpm = 120, mode = 'oneshot', volume = 100, root = 60 } = {}) {
+// trim: frames to play from the start (default: all); release 0-255 (255 on factory drum pads,
+// 15 on many factory melodic sounds).
+export function padFile({ sound = 0, frames = 0, trim = frames, bpm = 120, mode = 'oneshot', volume = 100, root = 60, release = 255 } = {}) {
   const p = new Uint8Array(29);
   p[1] = sound & 0xff; p[2] = sound >> 8;
   // 4-7 trim start (0), 8-11 trim length in frames
-  p[8] = frames & 0xff; p[9] = (frames >> 8) & 0xff; p[10] = (frames >> 16) & 0xff; p[11] = (frames >>> 24) & 0xff;
+  p[8] = trim & 0xff; p[9] = (trim >> 8) & 0xff; p[10] = (trim >> 16) & 0xff; p[11] = (trim >>> 24) & 0xff;
   p.set(f32(bpm), 12);
   p[16] = volume;
-  p[20] = 255;                 // release, as on every factory pad
+  p[20] = release;
   p[23] = PLAY_MODE[mode] ?? 0;
   p[24] = root;
   // 27-28: a per-pad value whose meaning is unknown; 0 for pads we create.
@@ -41,6 +43,7 @@ export function readPad(p) {
   return {
     sound: p[1] | (p[2] << 8),
     volume: p[16],
+    release: p[20],
     mode: Object.keys(PLAY_MODE).find((k) => PLAY_MODE[k] === p[23]) ?? p[23],
     root: p[24],
     frames: p[8] | (p[9] << 8) | (p[10] << 16),

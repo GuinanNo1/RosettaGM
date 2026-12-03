@@ -3,8 +3,9 @@
 //
 // How the song is laid out:
 // - Every (track, sample) pair the song plays becomes one EP pad, filled group A to D in
-//   order (48 pads at most). Pads whose hits are all unpitched play one-shot; pads with
-//   transposed hits play in key mode, so the notes keep their pitch.
+//   order (48 pads at most). Pads play one-shot unless their hits are transposed or must be
+//   cut short (each Rhythm track is monophonic), when they play in key mode.
+// - Each track's Length macro and level carry over as the pad's trim and volume.
 // - Each Circuit scene the song uses becomes an EP scene, with one pattern per group as long
 //   as the scene (rounded up to whole bars, 99 at most). The scene order becomes the EP's
 //   song mode, so pressing play in song mode plays the whole song.
@@ -21,7 +22,7 @@ import {
   padFile, patternFile, scenesFile, settingsFile, fxFile, epWav, readWav,
 } from './epproject.js';
 
-export const VERSION = '0.1';
+export const VERSION = '0.2';
 const MAX_PADS = GROUPS.length * PADS_PER_GROUP;
 const UNPITCHED = 60;
 
@@ -90,6 +91,38 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
   }
   const soundBySlot = new Map(sounds.map((s) => [s.slot, s]));
 
+  // How long each hit sounds. A Circuit Rhythm track is monophonic: a new hit cuts the one
+  // before it. A one-shot track (Slope at or left of centre) plays the sample to its end, as
+  // shortened by the Length macro; a gated track (Slope right of centre) stops with the gate.
+  // EP pads overlap freely, so a pad whose hits must be cut short plays in key mode, which
+  // stops each note at its length (with a short release).
+  const rows = entry.project?.mix?.rows ?? [];
+  const trackOf = (t) => {
+    const row = rows[t];
+    return { length: row ? row[12] : 127, gated: row ? row[13] > 64 : false, level: row ? row[26] : 100 };
+  };
+  const ticksPerSecond = (PPQ * bpm) / 60;
+  const durOf = new Map();
+  const byTrack = new Map();
+  for (const h of r.hits) if (pads.get(keyOf(h))) (byTrack.get(h.track) ?? byTrack.set(h.track, []).get(h.track)).push(h);
+  for (const [t, hs] of byTrack) {
+    const tr = trackOf(t);
+    hs.sort((a, b) => a.tick - b.tick);
+    hs.forEach((h, i) => {
+      const p = pads.get(keyOf(h));
+      const snd = soundBySlot.get(slotOf.get(p.sample));
+      const shift = p.pitched ? 2 ** (((h.note ?? UNPITCHED) - UNPITCHED) / 12) : 1;
+      const sampleTicks = ((snd.frames * tr.length) / 127 / snd.wav.rate / shift) * ticksPerSecond;
+      const next = hs.slice(i + 1).find((n) => n.tick > h.tick);
+      const cut = next ? next.tick - h.tick : Infinity;
+      const plays = tr.gated ? h.dur : sampleTicks;
+      const dur = Math.min(plays, cut);
+      if (dur < sampleTicks - PPQ / 16) p.gated = true;
+      durOf.set(h, dur);
+    });
+  }
+  const modeOf = (p) => (p.pitched || p.gated ? 'key' : 'oneshot');
+
   // Scenes: each Circuit scene used, in order of first appearance.
   const sceneNo = new Map();
   const sceneParts = [];
@@ -114,11 +147,21 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
     first.events[p.group].push({
       pos, pad: p.pad,
       note: p.pitched ? Math.max(0, Math.min(127, h.note ?? UNPITCHED)) : UNPITCHED,
-      vel: h.vel, dur: Math.max(1, Math.min(0xffff, Math.round(h.dur / scale))),
+      vel: h.vel, dur: Math.max(1, Math.min(0xffff, Math.round(durOf.get(h) / scale))),
     });
   }
   const songList = r.sceneStarts.map((s) => sceneNo.get(s.scene)).filter(Boolean);
   if (songList.length > MAX_SONG) { report.warnings.push('Song longer than 99 positions: cut to 99.'); songList.length = MAX_SONG; }
+
+  // Pad settings: the track's Length macro becomes the pad's trim, its level the pad's volume
+  // (127 = 100, the EP's default), and key-mode pads get a short release.
+  const padSettings = (p, snd) => {
+    const tr = trackOf(p.track);
+    return {
+      sound: snd.slot, frames: snd.frames, trim: Math.max(1, Math.round((snd.frames * tr.length) / 127)), bpm,
+      mode: modeOf(p), volume: Math.round((Math.min(127, tr.level) * 100) / 127), release: modeOf(p) === 'key' ? 15 : 255,
+    };
+  };
 
   // Project files, in the order the device writes them.
   const files = [];
@@ -131,7 +174,7 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
       const snd = p && soundBySlot.get(slotOf.get(p.sample));
       files.push({
         name: `pads/${GROUPS[g]}/p${String(i + 1).padStart(2, '0')}`,
-        data: padFile(snd ? { sound: snd.slot, frames: snd.frames, bpm, mode: p.pitched ? 'key' : 'oneshot' } : { bpm }),
+        data: padFile(snd ? padSettings(p, snd) : { bpm }),
       });
     }
   }
@@ -159,7 +202,7 @@ export async function rhythmToEP(pack, entry, template, opts = {}) {
   report.notes = sceneParts.reduce((n, s) => n + s.events.reduce((m, e) => m + e.length, 0), 0);
   report.pads = padList.map((p) => ({
     pad: `${GROUPS[p.group].toUpperCase()}${p.pad + 1}`, track: p.track + 1,
-    sample: pack.samples[p.sample].name, slot: slotOf.get(p.sample), mode: p.pitched ? 'key' : 'oneshot',
+    sample: pack.samples[p.sample].name, slot: slotOf.get(p.sample), mode: modeOf(p),
   }));
   report.slots = sounds.length ? [sounds[0].slot, sounds[sounds.length - 1].slot] : [];
   return { blob: await writeZipDeflate(entries), report };
