@@ -159,7 +159,7 @@ export function fxKnobs(fx, effect, x, y) {
 export const readFxKnobs = (fx, effect) => [getF32(fx, 8 + effect * 4), getF32(fx, 8 + (16 + effect) * 4)];
 // fx_settings: byte 4 is the master effect (0 none, 1 delay, 2 reverb, 3 distortion,
 // 4 chorus, 5 filter, 6 compressor); the rest is copied from the template.
-export const FX = { none: 0, delay: 1, reverb: 2, distortion: 3, chorus: 4, filter: 5, compressor: 6 };
+export const FX = { none: 0, delay: 1, reverb: 2, distortion: 3, chorus: 4, filter: 5, compressor: 6 };   // the manual also lists a phaser (probably 7, not seen)
 export const readFx = (fx) => fx[4];
 export function fxFile(template, effect = 0) {
   const out = new Uint8Array(template);
