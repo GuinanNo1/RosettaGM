@@ -67,6 +67,7 @@ node tests/compact_only.mjs [save-two-project-pack]  # CircuitTrim: Keep only pr
 node tests/c2c_build.mjs <Voodoo DL pack> <Golden HuntrixDL pack> [--out dir]  # Circuit2Circuit: plan, coverage, mono line, pack (stand-in renders)
 node tests/c2c_macros.mjs                            # Rhythm macros <-> Tracks drum knobs (calibration set 9)
 node tests/c2c_r2t.mjs <rhythm pack[@n]>... [--macro MACRO_TESTedit2] [--out dir]  # Circuit2Circuit Rhythm -> Tracks: plan, pack, every routed hit, automation mapping
+node tests/c2c_roundtrip.mjs <tracks pack> <n> <rhythm pack>...   # Tracks -> Rhythm (c2c_build --out) -> Tracks: no notes added, drums kept, voices back on their synth
 node tests/c2c_tracks_layout.mjs <pack[@n]>... [--out dir]  # Circuit2Circuit Rhythm -> Tracks writer: Tracks projects round trip exactly, Rhythm projects with a test routing
 ```
 

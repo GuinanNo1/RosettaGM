@@ -37,12 +37,55 @@ const ROW = { mode: 1, macros: 10 };                                  // track r
 const UNPITCHED = 60;
 const MAX_NOTES = 6;
 
-// The default routing: Map(Rhythm track 0-7 -> 'S1' ... 'D4') for tracks with notes.
-export function defaultRouting(m) {
+// Is a Rhythm track melodic? It plays samples at other pitches than their own, or samples whose
+// names carry different notes (Circuit2Circuit's renders, "Voodoo Lead G#2", one per pitch or
+// octave; RhythmInstGM's "001 Grand Piano C4").
+const NOTE_NAME = /(^|\s)[A-G][#b]?-?\d\s*$/;   // a note after a space: "Voodoo Lead G#2", not "TdF1"
+export function isMelodic(song, t, nameOf) {
+  const roots = new Set();
+  for (const p of song.tracks[t].patterns) for (const st of p.steps) for (const h of st.hits) {
+    if (h.note !== UNPITCHED) return true;
+    const n = nameOf(h.sample);
+    if (NOTE_NAME.test(n || '')) roots.add(rootFromName(n));
+  }
+  return roots.size > 1;
+}
+
+// The default routing: Map(Rhythm track 0-7 -> 'S1' ... 'D4') for tracks with notes. Drum-like
+// tracks to Drum 1-4, busiest first (a fifth or later onto the drum track it shares with best,
+// js/packsong.js's choice when it agrees); melodic tracks by note count to Synth 1, Synth 2,
+// MIDI 1, MIDI 2, then MIDI 1 / MIDI 2 in turn.
+export function defaultRouting(m, nameOf = (s) => m.pack?.samples?.[s]?.name) {
   const routing = new Map();
-  for (const s of m.sources.filter((x) => x.isDrum)) routing.set(s.track, `D${(s.lane ?? 0) + 1}`);
-  const mel = m.sources.filter((x) => !x.isDrum).sort((a, b) => b.notes.length - a.notes.length || a.track - b.track);
-  mel.forEach((s, i) => routing.set(s.track, i < 4 ? ['S1', 'S2', 'M1', 'M2'][i] : (i % 2 ? 'M2' : 'M1')));
+  // Melodic tracks, then any track playing a sample a melodic track plays (a chord voice that
+  // happens to keep one pitch).
+  const melSet = new Set(m.sources.filter((s) => isMelodic(m.song, s.track, nameOf)).map((s) => s.track));
+  const samplesOf = (t) => new Set(m.song.tracks[t].patterns.flatMap((p) => p.steps.flatMap((st) => st.hits.map((h) => h.sample))));
+  const melSamples = new Set([...melSet].flatMap((t) => [...samplesOf(t)]));
+  for (const s of m.sources) if ([...samplesOf(s.track)].some((x) => melSamples.has(x) && NOTE_NAME.test(nameOf(x) || ''))) melSet.add(s.track);
+  const mel = (s) => melSet.has(s.track);
+  const drums = m.sources.filter((s) => !mel(s)).sort((a, b) => b.notes.length - a.notes.length || a.track - b.track);
+  const lanes = new Set();
+  drums.forEach((s, i) => {
+    let lane = i < 4 ? i : (s.isDrum && s.lane != null ? s.lane : 3);
+    if (i < 4) lanes.add(lane);
+    routing.set(s.track, `D${lane + 1}`);
+  });
+  // Voices of one part (MIDI2Rhythm / Circuit2Circuit split a chord part over several tracks)
+  // go back onto one track: tracks whose samples share a name apart from the note ("Voodoo Lead
+  // G#2", "Voodoo Lead A3") and whose scenes play matching patterns.
+  const stem = (t) => {
+    const names = [...samplesOf(t)].map((x) => (nameOf(x) || '').replace(NOTE_NAME, '').trim()).filter(Boolean);
+    return names.length && names.every((n) => n === names[0]) && [...samplesOf(t)].some((x) => NOTE_NAME.test(nameOf(x) || '')) ? names[0] : null;
+  };
+  const parts = [];
+  for (const s of m.sources.filter(mel).sort((a, b) => a.track - b.track)) {
+    const st = stem(s.track);
+    const part = st && parts.find((g) => g.stem === st && canShare(m.song, g.tracks, s.track));
+    if (part) { part.tracks.push(s.track); part.notes += s.notes.length; } else parts.push({ stem: st, tracks: [s.track], notes: s.notes.length });
+  }
+  parts.sort((a, b) => b.notes - a.notes || a.tracks[0] - b.tracks[0]);
+  parts.forEach((g, i) => { for (const t of g.tracks) routing.set(t, i < 4 ? ['S1', 'S2', 'M1', 'M2'][i] : (i % 2 ? 'M2' : 'M1')); });
   return routing;
 }
 
@@ -100,7 +143,7 @@ export function planRhythmToTracks(src, entry, opts = {}) {
   const m = packSong(src, entry);
   const song = m.song;
   const project = entry.project;
-  const routing = new Map(opts.routing ?? defaultRouting(m));
+  const routing = new Map(opts.routing ?? defaultRouting(m, (x) => src.samples[x]?.name));
   const warnings = [];
   const counts = { notesOver: 0, drumClash: 0, tuneOver: 0, pitchesLost: 0, lostMacros: new Map(), notShared: [] };
   const named = (t) => `track ${t + 1}${song.tracks[t].sound ? ` (${song.tracks[t].sound})` : ''}`;
