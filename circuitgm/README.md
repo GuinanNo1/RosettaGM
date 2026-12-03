@@ -65,6 +65,7 @@ node tests/m2c_mix.mjs <tracks pack[@n]>...          # MIDI2Circuit: a Tracks pa
 node tests/pack_compare.mjs <pack> [track|auto|16|8|4] # any pack: convert each project, play it back, account for every hit
 node tests/compact_only.mjs [save-two-project-pack]  # CircuitTrim: Keep only project N
 node tests/c2c_build.mjs <Voodoo DL pack> <Golden HuntrixDL pack> [--out dir]  # Circuit2Circuit: plan, coverage, mono line, pack (stand-in renders)
+node tests/c2c_macros.mjs                            # Rhythm macros <-> Tracks drum knobs (calibration set 9)
 node tests/c2c_tracks_layout.mjs <pack[@n]>... [--out dir]  # Circuit2Circuit Rhythm -> Tracks writer: Tracks projects round trip exactly, Rhythm projects with a test routing
 ```
 

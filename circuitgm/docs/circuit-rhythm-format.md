@@ -72,7 +72,18 @@ Found from Ian's MACRO_TESTedit2 save (a project we built with no automation; he
 | 10 | Level |
 | 11 | Pan |
 
-Values are the controls' own 0-127 values. Turning a control with Record on also leaves its last value as the track's setting (tail row, below); with Record off only the setting changes.
+Values are the controls' own 0-127 values.
+
+### What the macros do (calibration set 9, 3 Dec 2026)
+
+Recorded on Ian's Flow 8 (inputs 5/6, 0 dB) from the SWEEPS project: 1.8 s test samples (a C4 sine at -6 dBFS and white noise), one hit every 2 s at 60 BPM with one automation value per hit (0, 8, ... 112, 127), the other macros at their defaults. The Circuit Tracks' drum knobs were recorded the same way (docs/circuit-tracks-file-formats.md). Conversions: `js/c2c/macros.js`, checked by `tests/c2c_macros.mjs`.
+
+- **Tune:** semitones = 0.2 × (Tune − 64), ±12 (measured 2 Dec 2026).
+- **Slope, anticlockwise (One Shot):** a fade; the time to fall 30 dB doubles every 8 steps: 0.031 s at 0, 0.092 at 8, 0.163 at 16, 0.314 at 24, 0.643 at 32, 1.34 at 40; no fade within 1.8 s from 48 to 64. **Clockwise:** an attack, to within 3 dB of full at 0.011 s (72), 0.034 (88), 0.058 (96), 0.104 (104), 0.179 (112), 0.50 (127). Gated playback adds a release after the gate.
+- **Distortion:** harmonics (sum of harmonics against the fundamental, on the sine) −39.5 dB at 8, −24.4 at 32, −14.5 at 64, −8.6 at 96, −6.7 at 127; level +2.1 dB at 64, +3.9 dB at 127.
+- **HP filter (noise):** −3 dB point 117 Hz at 32, 281 at 48, 715 at 64, 1.9 kHz at 80, 5.3 kHz at 96, 15.9 kHz at 112; about ×1.6 per 8 steps; 127 closes it (−45 dB).
+- **LP filter (noise):** −3 dB point 59 Hz at 32, 152 at 48, 410 at 64, 1.1 kHz at 80, 3.3 kHz at 96, 5.8 kHz at 104, 10.9 kHz at 112; open at 127. No resonant peak at the default Resonance (0).
+- Start, Length and Resonance were not measured (no Circuit Tracks equivalent). Turning a control with Record on also leaves its last value as the track's setting (tail row, below); with Record off only the setting changes.
 
 Sync rates seen: 3 (1/16), 5 (1/8), 7 (1/4), with the same meaning as on the Tracks. Values 0-2, 4 and 6 are assumed to be 1/32T, 1/32, 1/16T, 1/8T and 1/4T, which is not yet confirmed. Direction is as on the Tracks: 0 forward, 1 reverse, 2 ping-pong, 3 random.
 
