@@ -1,0 +1,175 @@
+// EP-40 project files: read and write the pads, patterns, scenes and settings inside a
+// project archive, and the WAV samples that travel with it in a .ppak. Layouts are our own
+// reading of device backups and two hardware write tests (3 Dec 2026); see
+// epgm/docs/ep-file-formats.md. Offsets marked "unknown" are copied, never guessed.
+
+export const TICKS_PER_BEAT = 96;            // EP sequencer resolution (manual: 96 ppqn)
+export const TICKS_PER_BAR = TICKS_PER_BEAT * 4;
+export const GROUPS = ['a', 'b', 'c', 'd'];
+export const PADS_PER_GROUP = 12;
+export const MAX_BARS = 99;
+export const MAX_SCENES = 99;
+export const MAX_SONG = 99;
+export const PLAY_MODE = { oneshot: 0, key: 1, legato: 2, loop: 3 };
+
+const SCENE_BASE = 7;        // scenes file: scene n (1-99) record at 7 + (n - 1) * 6
+const SCENE_SIZE = 6;        // [pattern A, B, C, D, time signature 4, 4]
+const SONG_LENGTH = 612;     // number of song positions, then one scene number per position
+const SELECTED_SCENE = 604;  // probably the selected scene (the device rewrites it)
+
+const f32 = (v) => { const b = new Uint8Array(4); new DataView(b.buffer).setFloat32(0, v, true); return b; };
+const getF32 = (b, o) => new DataView(b.buffer, b.byteOffset + o, 4).getFloat32(0, true);
+
+// ---------- Pads (EP-40: 29 bytes) ----------
+
+// sound: slot 1-999 (0 = empty pad); frames: the sample's length; bpm: project tempo.
+export function padFile({ sound = 0, frames = 0, bpm = 120, mode = 'oneshot', volume = 100, root = 60 } = {}) {
+  const p = new Uint8Array(29);
+  p[1] = sound & 0xff; p[2] = sound >> 8;
+  // 4-7 trim start (0), 8-11 trim length in frames
+  p[8] = frames & 0xff; p[9] = (frames >> 8) & 0xff; p[10] = (frames >> 16) & 0xff; p[11] = (frames >>> 24) & 0xff;
+  p.set(f32(bpm), 12);
+  p[16] = volume;
+  p[20] = 255;                 // release, as on every factory pad
+  p[23] = PLAY_MODE[mode] ?? 0;
+  p[24] = root;
+  // 27-28: a per-pad value whose meaning is unknown; 0 for pads we create.
+  return p;
+}
+
+export function readPad(p) {
+  return {
+    sound: p[1] | (p[2] << 8),
+    volume: p[16],
+    mode: Object.keys(PLAY_MODE).find((k) => PLAY_MODE[k] === p[23]) ?? p[23],
+    root: p[24],
+    frames: p[8] | (p[9] << 8) | (p[10] << 16),
+  };
+}
+
+// ---------- Patterns ----------
+
+// events: [{ pos, pad (0-11), note, vel, dur }] in EP ticks. Written with the 4-byte header
+// (byte 0 = 0, byte 1 = bars, bytes 2-3 = event count), which the device accepted unchanged.
+export function patternFile(bars, events) {
+  const ev = [...events].sort((a, b) => a.pos - b.pos || a.pad - b.pad);
+  const out = new Uint8Array(4 + ev.length * 8);
+  out[1] = bars; out[2] = ev.length & 0xff; out[3] = ev.length >> 8;
+  ev.forEach((e, i) => {
+    const o = 4 + i * 8;
+    out[o] = e.pos & 0xff; out[o + 1] = e.pos >> 8;
+    out[o + 2] = e.pad * 8;
+    out[o + 3] = e.note;
+    out[o + 4] = e.vel;
+    out[o + 5] = e.dur & 0xff; out[o + 6] = e.dur >> 8;
+  });
+  return out;
+}
+
+// Both header layouts: byte 0 = 0 (4 bytes, count at 2-3) or 1 (6 bytes: 1, bars, FF FF,
+// count at 4-5). Events whose pad byte isn't a multiple of 8 are automation, kept apart.
+export function readPattern(b) {
+  const v1 = b[0] === 1;
+  const count = v1 ? b[4] | (b[5] << 8) : b[2] | (b[3] << 8);
+  const start = v1 ? 6 : 4;
+  const notes = [], other = [];
+  for (let i = 0; i < count && start + i * 8 + 8 <= b.length; i++) {
+    const o = start + i * 8;
+    const e = { pos: b[o] | (b[o + 1] << 8), note: b[o + 3], vel: b[o + 4], dur: b[o + 5] | (b[o + 6] << 8), flags: b[o + 7] };
+    if (b[o + 2] % 8 === 0) notes.push({ ...e, pad: b[o + 2] / 8 });
+    else other.push({ ...e, kind: b[o + 2] });
+  }
+  return { bars: b[1], notes, other };
+}
+
+// ---------- Scenes and song ----------
+
+// template: the scenes file of a device-saved project (header and tail bytes are copied).
+// scenes: [[patA, patB, patC, patD], ...] for scenes 1..n; song: scene numbers (1-based).
+export function scenesFile(template, scenes, song) {
+  const out = new Uint8Array(template);
+  for (let n = 0; n < MAX_SCENES; n++) {
+    const o = SCENE_BASE + n * SCENE_SIZE;
+    const s = scenes[n] ?? [0, 0, 0, 0];
+    out.set(s, o);
+    out[o + 4] = 4; out[o + 5] = 4;
+  }
+  out[SELECTED_SCENE] = 1;
+  out.fill(0, SONG_LENGTH, Math.min(out.length, SONG_LENGTH + 1 + MAX_SONG));
+  out[SONG_LENGTH] = song.length;
+  song.forEach((s, i) => { out[SONG_LENGTH + 1 + i] = s; });
+  return out;
+}
+
+export function readScenes(b) {
+  const scenes = [];
+  for (let n = 0; n < MAX_SCENES; n++) {
+    const o = SCENE_BASE + n * SCENE_SIZE;
+    scenes.push(Array.from(b.subarray(o, o + 4)));
+  }
+  const len = b.length > SONG_LENGTH ? b[SONG_LENGTH] : 0;
+  return { scenes, song: Array.from(b.subarray(SONG_LENGTH + 1, SONG_LENGTH + 1 + len)) };
+}
+
+// ---------- Settings ----------
+
+export function settingsFile(template, bpm) {
+  const out = new Uint8Array(template);
+  out.set(f32(bpm), 4);
+  return out;
+}
+export const readTempo = (settings) => getF32(settings, 4);
+
+// fx_settings: byte 4 is the master effect (0 none, 1 delay, 2 reverb, 3 distortion,
+// 4 chorus, 5 filter, 6 compressor); the rest is copied from the template.
+export function fxFile(template, effect = 0) {
+  const out = new Uint8Array(template);
+  out[4] = effect;
+  return out;
+}
+
+// ---------- Samples ----------
+
+// A 16-bit PCM WAV with the chunks the EP sample tool writes: fmt, smpl (root note), and a
+// LIST/INFO 'TNGE' chunk holding the sound's settings as JSON.
+export function epWav({ channels, rate, pcm, playmode = 'oneshot', root = 60 }) {
+  const json = JSON.stringify({
+    'sound.playmode': playmode, 'sound.rootnote': root, 'sound.pitch': 0, 'sound.pan': 0,
+    'sound.amplitude': 100, 'envelope.attack': 0, 'envelope.release': 255, 'time.mode': 'off',
+    'sample.mode': 'single',
+  });
+  const jb = new TextEncoder().encode(json);
+  const tngeLen = jb.length + 4 - (jb.length % 4);      // NUL padded, as the device does
+  const listLen = 4 + 8 + tngeLen;
+  const size = 4 + (8 + 16) + (8 + 36) + (8 + listLen) + (8 + pcm.length + (pcm.length & 1));
+  const out = new Uint8Array(8 + size);
+  const dv = new DataView(out.buffer);
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) out[o + i] = s.charCodeAt(i); };
+  let o = 0;
+  str(o, 'RIFF'); dv.setUint32(4, size, true); str(8, 'WAVE'); o = 12;
+  str(o, 'fmt '); dv.setUint32(o + 4, 16, true);
+  dv.setUint16(o + 8, 1, true); dv.setUint16(o + 10, channels, true); dv.setUint32(o + 12, rate, true);
+  dv.setUint32(o + 16, rate * channels * 2, true); dv.setUint16(o + 20, channels * 2, true); dv.setUint16(o + 22, 16, true);
+  o += 24;
+  str(o, 'smpl'); dv.setUint32(o + 4, 36, true); dv.setUint32(o + 8 + 12, root, true); o += 44;
+  str(o, 'LIST'); dv.setUint32(o + 4, listLen, true); str(o + 8, 'INFO'); str(o + 12, 'TNGE');
+  dv.setUint32(o + 16, tngeLen, true); out.set(jb, o + 20); o += 8 + listLen;
+  str(o, 'data'); dv.setUint32(o + 4, pcm.length, true); out.set(pcm, o + 8);
+  return out;
+}
+
+// Read a PCM WAV's format and sample data (any chunk order).
+export function readWav(bytes) {
+  const d = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const dv = new DataView(d.buffer, d.byteOffset, d.byteLength);
+  let o = 12, fmt = null, pcm = null;
+  while (o + 8 <= d.length) {
+    const id = String.fromCharCode(d[o], d[o + 1], d[o + 2], d[o + 3]);
+    const len = dv.getUint32(o + 4, true);
+    if (id === 'fmt ') fmt = { format: dv.getUint16(o + 8, true), channels: dv.getUint16(o + 10, true), rate: dv.getUint32(o + 12, true), bits: dv.getUint16(o + 22, true) };
+    if (id === 'data') pcm = d.subarray(o + 8, o + 8 + Math.min(len, d.length - o - 8));
+    o += 8 + len + (len & 1);
+  }
+  if (!fmt || !pcm) throw new Error('Not a PCM WAV file.');
+  return { ...fmt, pcm };
+}

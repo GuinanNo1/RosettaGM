@@ -1,0 +1,72 @@
+# EP series file formats
+
+What we know about the files Teenage Engineering's EP sample tool saves for the EP-133 K.O. II and EP-40 Riddim (the EP-1320 is assumed to match but has not been checked). Teenage Engineering documents none of this. Everything here comes from reading device backups and from hardware tests on Ian's EP-40, written in our own words. The open-source tool ep133-export-to-daw (phones24, AGPL-3.0) was read for orientation; none of its code is used here.
+
+Status words: **confirmed** = checked against a device-written file and, where it says so, by a hardware write test; **seen** = consistent across the files we have, not tested; **unknown** = copied from a template, never invented.
+
+## Backups
+
+| File | What it is |
+|---|---|
+| `.pak` | System backup: a zip of `/meta.json`, `/projects/P01.tar` … `P09.tar` and `/sounds/NNN name.wav` (every sound). |
+| `.ppak` | Project backup: the same layout with one project tar and the sounds its pads use. **Confirmed**: EP-40 project backups carry their samples. |
+
+`meta.json` holds `device_name`, `device_sku` (EP-133 `TE032AS001`, EP-1320 `TE032AS005`, EP-40 `TE032AS006`), `device_version` (the OS), `pak_type` (`user` or `project`) and `generated_at`. The sample tool ignores the project number inside a `.ppak`: a `P09.tar` uploaded to project 3 lands in project 3 (**confirmed** 3 Dec 2026).
+
+Sounds are named by slot (001–999) and keep the rate they were uploaded at (44.1, 46.875 and 48 kHz all seen, mono or stereo, 16-bit). Each WAV carries a `smpl` chunk (root note at byte 12) and a `LIST`/`INFO` chunk with a `TNGE` sub-chunk: the sound's settings as NUL-padded JSON (`sound.playmode`, `sound.rootnote`, `sound.pitch`, `sound.pan`, `sound.amplitude`, `envelope.attack`, `envelope.release`, `time.mode`, and on newer OSes `sample.mode`, `sample.start`, `sample.end`).
+
+## Project tar
+
+Old-style tar headers (no `ustar` magic, zero owner and times, unpadded octal size), folders before their files: `fx_settings`, `pads/`, `pads/a/` … `pads/d/p12`, `patterns/`, `patterns/a01` …, `scenes`, `settings`. Artist projects 1–8 on the EP-40 also hold a 48-byte `live` file and no patterns.
+
+File lengths follow the OS version, not the model:
+
+| File | EP-133 OS 1.2–2.0 | EP-133 OS 2.0.5 | EP-40 OS 1.0.5–2.5.1 |
+|---|---|---|---|
+| pad | 26 | 27 | 29 |
+| `settings` | 220 | 222 | 222 |
+| `scenes` | 612 | 712 | 712 |
+
+### Pad (EP-40, 29 bytes)
+
+| Bytes | Meaning | Status |
+|---|---|---|
+| 1–2 | sound slot, little-endian (0 = empty pad) | confirmed |
+| 3 | MIDI channel | seen |
+| 4–7, 8–11 | trim start and trim length, in sample frames | seen |
+| 12–15 | time-stretch tempo, float | seen |
+| 16 | volume (100 default) | seen |
+| 17 | pitch, signed semitones | seen |
+| 18 | pan, signed | seen |
+| 19, 20 | attack, release (255 default) | seen |
+| 21 | time-stretch mode | seen |
+| 22 | choke group | seen |
+| 23 | play mode: 0 one-shot, 1 key, 2 legato (3 probably loop) | seen |
+| 24 | root note (60) | seen |
+| 25 | time-stretch bars | seen |
+| 26 | fine pitch | seen |
+| 27–28 | changes with the pad's sound and between projects; not a checksum of the pad | unknown |
+
+Built-in sounds have slot numbers above 999 (1005, 1006 seen) and no WAV in the backup. OS 2.5.1 rewrites their trim fields from FF to 00 on load.
+
+### Pattern (`patterns/<group><nn>`)
+
+Two header layouts, both on the same OS and sometimes in one project (**confirmed**):
+
+- byte 0 = 0: `[0, bars, count lo, count hi]` (4 bytes). Written by Rhythm2EP and accepted unchanged.
+- byte 0 = 1: `[1, bars, FF, FF, count lo, count hi]` (6 bytes). An empty pattern is just this header.
+
+Then `count` events of 8 bytes: position (16-bit, 96 ticks a beat, 384 a bar), pad × 8 (pad 0–11 within the group), note, velocity, duration (16-bit ticks), and a flags byte (0, 6, 8, 16 seen; 0 accepted). Events whose pad byte is 1 (not a multiple of 8) look like recorded fader or knob movement, with a 15-bit value in the duration field.
+
+### Scenes
+
+Seven header bytes, then 99 records of 6 bytes: the pattern number for groups A–D and the time signature (4, 4). Byte 604 is probably the selected scene (the device rewrites it). Byte 612 is the number of song-mode positions and the next bytes are their scene numbers (**seen** on an EP-133 song and an EP-40 project).
+
+### Settings and effects
+
+`settings`: tempo as a float at byte 4; 48 group fader parameters as floats from byte 24; fader assignment per group at 216–219 (others copied). `fx_settings`: master effect at byte 4 (0 none, 1 delay, 2 reverb, 3 distortion, 4 chorus, 5 filter, 6 compressor), parameters as floats (copied).
+
+## Hardware tests (Ian's EP-40, OS 2.5.1, 3 Dec 2026)
+
+1. A copy of a project with only the tempo changed: loaded, played at the new tempo, and came back byte for byte apart from the device's tidying (built-in pad trim fields, an added empty pad file, byte 604, extra `TNGE` keys).
+2. The same with one note added to a pattern (count 13 → 14): loaded, played, came back unchanged.

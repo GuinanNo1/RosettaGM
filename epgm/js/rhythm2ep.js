@@ -1,0 +1,166 @@
+// Rhythm2EP: a Circuit Rhythm project -> an EP-40 project backup (.ppak) with its samples,
+// ready to upload to any project slot with the EP sample tool.
+//
+// How the song is laid out:
+// - Every (track, sample) pair the song plays becomes one EP pad, filled group A to D in
+//   order (48 pads at most). Pads whose hits are all unpitched play one-shot; pads with
+//   transposed hits play in key mode, so the notes keep their pitch.
+// - Each Circuit scene the song uses becomes an EP scene, with one pattern per group as long
+//   as the scene (rounded up to whole bars, 99 at most). The scene order becomes the EP's
+//   song mode, so pressing play in song mode plays the whole song.
+// - Samples go into the .ppak at sound slots from `firstSlot` (default 900) up, so they don't
+//   replace sounds already on the device; check those slots are free first.
+//
+// Reuses circuitgm's Rhythm reader and song renderer, so timing, swing, chains and micro-steps
+// come out as Circuit2MIDI hears them.
+import { songOf, renderSong, sceneOrder, defaultOrderKind, PPQ } from '../../circuitgm/js/song.js';
+import { readZip, writeZipDeflate } from '../../circuitgm/js/vendor/zip.js';
+import { readTar, writeTar } from './eptar.js';
+import {
+  TICKS_PER_BEAT, TICKS_PER_BAR, GROUPS, PADS_PER_GROUP, MAX_BARS, MAX_SCENES, MAX_SONG,
+  padFile, patternFile, scenesFile, settingsFile, fxFile, epWav, readWav,
+} from './epproject.js';
+
+export const VERSION = '0.1';
+const MAX_PADS = GROUPS.length * PADS_PER_GROUP;
+const UNPITCHED = 60;
+
+// The parts of a device-saved EP-40 project backup that we copy rather than invent.
+export async function loadTemplate(buffer) {
+  const zip = readZip(buffer);
+  const metaGet = zip.get('/meta.json') ?? zip.get('meta.json');
+  const tarName = [...zip.keys()].find((n) => /projects\/P\d\d\.tar$/.test(n));
+  if (!metaGet || !tarName) throw new Error('The template is not an EP project backup (.ppak).');
+  const meta = JSON.parse(new TextDecoder().decode(await metaGet()));
+  if (meta.device_sku !== 'TE032AS006') throw new Error(`The template is from ${meta.device_name ?? 'another device'}; Rhythm2EP writes EP-40 projects.`);
+  const files = new Map(readTar(new Uint8Array(await zip.get(tarName)())).map((e) => [e.name, e.data]));
+  for (const need of ['settings', 'scenes']) if (!files.get(need)?.length) throw new Error(`The template has no ${need} file; save it from a project with at least one scene.`);
+  return { meta, settings: files.get('settings'), scenes: files.get('scenes'), fx: files.get('fx_settings') ?? null };
+}
+
+const safeName = (s) => (s || 'sample').toLowerCase().replace(/[^a-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24) || 'sample';
+
+// pack: from circuitgm/js/pack.js loadPack; entry: one of pack.projects.
+// Returns { blob, report } where report lists what was kept, merged or dropped.
+export async function rhythmToEP(pack, entry, template, opts = {}) {
+  if (pack.product !== 'circuit-rhythm') throw new Error('Rhythm2EP converts Circuit Rhythm packs.');
+  const firstSlot = opts.firstSlot ?? 900;
+  const song = songOf(pack, entry);
+  const order = opts.order ?? sceneOrder(song, defaultOrderKind(song));
+  const r = renderSong(song, { order });
+  const scale = PPQ / TICKS_PER_BEAT;                 // 1440 -> 96: 15
+  const bpm = song.tempo;
+  const report = { name: song.name, tempo: bpm, warnings: [], pads: [], scenes: 0, song: [] };
+
+  // Pads: one per (track, sample), in order of track then first use.
+  const keyOf = (h) => `${h.track}:${h.sample}`;
+  const pads = new Map();
+  for (const h of [...r.hits].sort((a, b) => a.track - b.track || a.tick - b.tick)) {
+    if (h.sample == null || !pack.samples[h.sample]?.present) continue;
+    let p = pads.get(keyOf(h));
+    if (!p) {
+      if (pads.size >= MAX_PADS) {
+        // Out of pads: play the same sample from another track's pad if there is one.
+        const same = [...pads.values()].find((q) => q.sample === h.sample);
+        if (same) { pads.set(keyOf(h), same); same.merged = true; continue; }
+        report.warnings.push(`Track ${h.track + 1}, ${pack.samples[h.sample].name}: no pad left (48 used), dropped.`);
+        pads.set(keyOf(h), null);
+        continue;
+      }
+      const i = new Set(pads.values()).size;
+      p = { index: i, group: Math.floor(i / PADS_PER_GROUP), pad: i % PADS_PER_GROUP, track: h.track, sample: h.sample, pitched: false };
+      pads.set(keyOf(h), p);
+    }
+    if (p && h.note != null && h.note !== UNPITCHED) p.pitched = true;
+  }
+  const padList = [...new Set(pads.values())].filter(Boolean);
+
+  // Samples: one sound slot per distinct sample.
+  const slotOf = new Map();
+  const sounds = [];
+  for (const p of padList) {
+    if (slotOf.has(p.sample)) continue;
+    const s = pack.samples[p.sample];
+    const wav = readWav(new Uint8Array(await pack.zip.get(s.url)()));
+    if (wav.format !== 1 || wav.bits !== 16) throw new Error(`${s.name}: only 16-bit PCM samples are supported.`);
+    const slot = firstSlot + sounds.length;
+    if (slot > 999) throw new Error('Not enough sound slots above the first slot.');
+    slotOf.set(p.sample, slot);
+    sounds.push({ slot, name: safeName(s.name), wav, frames: wav.pcm.length / (2 * wav.channels) });
+  }
+  const soundBySlot = new Map(sounds.map((s) => [s.slot, s]));
+
+  // Scenes: each Circuit scene used, in order of first appearance.
+  const sceneNo = new Map();
+  const sceneParts = [];
+  for (const st of r.sceneStarts) {
+    if (sceneNo.has(st.scene)) continue;
+    if (sceneNo.size >= MAX_SCENES) { report.warnings.push('More than 99 scenes: the rest were left out.'); break; }
+    sceneNo.set(st.scene, sceneNo.size + 1);
+    let bars = Math.ceil(st.length / scale / TICKS_PER_BAR);
+    if (st.length / scale % TICKS_PER_BAR) report.warnings.push(`Circuit scene ${st.scene + 1} is not a whole number of bars; its EP patterns are rounded up to ${bars}.`);
+    if (bars > MAX_BARS) { report.warnings.push(`Circuit scene ${st.scene + 1} is longer than 99 bars and was cut.`); bars = MAX_BARS; }
+    sceneParts.push({ start: st.tick, length: st.length, bars, events: GROUPS.map(() => []) });
+  }
+  for (const h of r.hits) {
+    const p = pads.get(keyOf(h));
+    if (!p) continue;
+    const sc = r.sceneStarts.find((s) => h.tick >= s.tick && h.tick < s.tick + s.length);
+    // Only the scene's first appearance is written; later repeats reuse its patterns.
+    const first = sc && sceneParts[sceneNo.get(sc.scene) - 1];
+    if (!first || first.start !== sc.tick) continue;
+    const pos = Math.round((h.tick - sc.tick) / scale);
+    if (pos >= first.bars * TICKS_PER_BAR) continue;
+    first.events[p.group].push({
+      pos, pad: p.pad,
+      note: p.pitched ? Math.max(0, Math.min(127, h.note ?? UNPITCHED)) : UNPITCHED,
+      vel: h.vel, dur: Math.max(1, Math.min(0xffff, Math.round(h.dur / scale))),
+    });
+  }
+  const songList = r.sceneStarts.map((s) => sceneNo.get(s.scene)).filter(Boolean);
+  if (songList.length > MAX_SONG) { report.warnings.push('Song longer than 99 positions: cut to 99.'); songList.length = MAX_SONG; }
+
+  // Project files, in the order the device writes them.
+  const files = [];
+  if (template.fx) files.push({ name: 'fx_settings', data: fxFile(template.fx, 0) });
+  files.push({ name: 'pads' });
+  for (let g = 0; g < GROUPS.length; g++) {
+    files.push({ name: `pads/${GROUPS[g]}` });
+    for (let i = 0; i < PADS_PER_GROUP; i++) {
+      const p = padList.find((q) => q.group === g && q.pad === i);
+      const snd = p && soundBySlot.get(slotOf.get(p.sample));
+      files.push({
+        name: `pads/${GROUPS[g]}/p${String(i + 1).padStart(2, '0')}`,
+        data: padFile(snd ? { sound: snd.slot, frames: snd.frames, bpm, mode: p.pitched ? 'key' : 'oneshot' } : { bpm }),
+      });
+    }
+  }
+  files.push({ name: 'patterns' });
+  sceneParts.forEach((sc, k) => {
+    GROUPS.forEach((g, gi) => {
+      files.push({ name: `patterns/${g}${String(k + 1).padStart(2, '0')}`, data: patternFile(sc.bars, sc.events[gi]) });
+    });
+  });
+  const sceneRecords = sceneParts.map((_, k) => [k + 1, k + 1, k + 1, k + 1]);
+  files.push({ name: 'scenes', data: scenesFile(template.scenes, sceneRecords, songList) });
+  files.push({ name: 'settings', data: settingsFile(template.settings, bpm) });
+
+  const tar = writeTar(files);
+  const meta = { ...template.meta, pak_type: 'project', generated_at: new Date().toISOString(), author: 'computer' };
+  const entries = [{ name: '/projects/P01.tar', data: tar }];
+  for (const s of sounds) {
+    entries.push({ name: `/sounds/${s.slot} ${s.name}.wav`, data: epWav({ channels: s.wav.channels, rate: s.wav.rate, pcm: s.wav.pcm }) });
+  }
+  entries.push({ name: '/meta.json', data: new TextEncoder().encode(JSON.stringify(meta)) });
+
+  report.scenes = sceneParts.length;
+  report.song = songList;
+  report.bars = sceneParts.reduce((n, s) => n + s.bars, 0);
+  report.notes = sceneParts.reduce((n, s) => n + s.events.reduce((m, e) => m + e.length, 0), 0);
+  report.pads = padList.map((p) => ({
+    pad: `${GROUPS[p.group].toUpperCase()}${p.pad + 1}`, track: p.track + 1,
+    sample: pack.samples[p.sample].name, slot: slotOf.get(p.sample), mode: p.pitched ? 'key' : 'oneshot',
+  }));
+  report.slots = sounds.length ? [sounds[0].slot, sounds[sounds.length - 1].slot] : [];
+  return { blob: await writeZipDeflate(entries), report };
+}

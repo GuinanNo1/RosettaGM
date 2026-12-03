@@ -36,6 +36,15 @@ the menu's Devices group on every page.
 - Moving large files from Ian's Mac into this container is slow; ask him to
   attach big binaries to a GitHub release instead.
 
+## EP series (Teenage Engineering): where things are
+
+- `epgm/docs/ep-file-formats.md` has the format notes and hardware test results;
+  read it before changing `epgm/js/`. Ian owns an EP-40 only, so EP-133 and
+  EP-1320 writing is untested.
+- Never copy code from ep133-export-to-daw (AGPL-3.0); RosettaGM is MPL-2.0.
+- Ian's EP test files and the EP-40 manual are in `~/Documents/Claude/TeenEngine/`
+  on his Mac. Backup file names carry the unit's serial: keep them out of the repo.
+
 ## Circuit: check the official guides before reverse-engineering
 
 
