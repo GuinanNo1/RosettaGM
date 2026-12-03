@@ -60,7 +60,7 @@ Then `count` events of 8 bytes: position (16-bit, 96 ticks a beat, 384 a bar), p
 
 ### Scenes
 
-Seven header bytes, then 99 records of 6 bytes: the pattern number for groups A–D and the time signature (4, 4). Byte 604 is the project slot the backup came from (3 and 4 in backups of projects 3 and 4; the device rewrites it on restore). Byte 612 is the number of song-mode positions and the next bytes are their scene numbers (**seen** on an EP-133 song and an EP-40 project).
+Seven header bytes, then 99 records of 6 bytes: the pattern number for groups A–D and the time signature (4, 4). Byte 604 is unknown: the device rewrites it (values 1, 3, 4, 6, 9 seen; close to, but not always, the project slot). Byte 612 is the number of song-mode positions and the next bytes are their scene numbers (**seen** on an EP-133 song and an EP-40 project).
 
 ### Settings and effects
 
