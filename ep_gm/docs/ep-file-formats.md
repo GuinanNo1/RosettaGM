@@ -73,6 +73,36 @@ That sound's pad byte 24 (root) is 36, matching `sound.rootnote` 36 in its WAV, 
 says `"sample.mode": "multi"`: the factory clavinet is a multisample, a starting point for decoding
 the multisample format.
 
+### Multisamples and loops (EP-40)
+
+Read from the EP-40's factory sounds and a sound Ian made on his EP-40 (4 Dec 2026). A
+multisampled sound is still one mono WAV: its key ranges sit one after another in the data, and
+its TNGE JSON has `"sample.mode": "multi"` and a `regions` list, one entry per key range:
+
+| Key | Meaning |
+|---|---|
+| `sample.start`, `sample.end` | the range's frames in the WAV's data (end exclusive) |
+| `sample.lokey`, `sample.hikey` | the MIDI notes it plays (inclusive) |
+| `sound.rootnote` | the note at which it plays at its own pitch |
+| `sound.loopstart`, `sound.loopend` | its sustain loop in frames of the whole WAV, or -1 for none |
+
+The factory multisamples have 5 to 8 regions, some looped (hammond, melodica, opti organ) and
+some not; the sound's own `sound.rootnote` stays 60 and the pad plays it in key mode, each
+note taking the region its key falls in. A looped region repeats its loop while the note is held,
+then releases. Sustain loops only appear inside regions: a single sound has no loop keys.
+EP-133 sound files on OS 2.0.5 have no `sample.mode` key at all, so multisamples and loops are
+taken to be EP-40 only there (Ian found no sample loops on the EP-133, 4 Dec 2026). The EP-1320
+has them: Teenage Engineering's product page (https://teenage.engineering/products/ep-1320) says
+many of its sounds are multisamples. Also, ten Medieval sounds Ian has ("Medieval-DBT": flute, gittern, hurdy gurdy,
+bagpipe, gregorian vox and others; 46875 Hz mono), made by a YouTuber who demos them on an EP-40
+and says they play on the EP-1320 (not confirmed here), are multis in the same layout, 5 to 8 regions, loops on the sustained
+instruments, `sound.pitch` -12 and `sound.playmode` key or legato. An Elektronauts user (EP-1320 Medieval thread, 4 Dec 2026, via Ian) says the
+EP-1320's factory multisamples loop and hold up to 8 samples over about two octaves; the DBT set
+has 3 to 8. EP_GM's 8-region cap fits. Neighbouring regions there
+share their boundary key (one's `hikey` is the next one's `lokey`). The writer (`js/epwriter.js`)
+writes multisamples for the EP-40 and EP-1320 and gives the EP-133 one region, its loop written
+out. EP_GM's multisamples in a `.ppak` written this way loaded and played on Ian's EP-40 (EP_GM demo, 4 Dec 2026: "plays perfectly. Sounds very good").
+
 ### Scenes
 
 Seven header bytes, then 99 records of 6 bytes: the pattern number for groups A–D and the time signature (4, 4). Byte 604 is unknown: the device rewrites it (values 1, 3, 4, 6, 9 seen; close to, but not always, the project slot). Byte 612 is the number of song-mode positions and the next bytes are their scene numbers (**seen** on an EP-133 song and an EP-40 project).

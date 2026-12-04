@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../css/app.css?v=20261116fx4">
-<link rel="stylesheet" href="../css/r2e.css?v=20261204l">
+<link rel="stylesheet" href="../css/r2e.css?v=20261204n">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-t2e')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 </head>
 <body data-source="tracks">
@@ -68,7 +68,7 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>Tracks2EP <span>Circuit Tracks → EP converter</span> <em class="badge" title="Version of the Tracks2EP code running in this page">Experimental · <span id="version">v0.7</span></em></h1>
+    <h1>Tracks2EP <span>Circuit Tracks → EP converter</span> <em class="badge" title="Version of the Tracks2EP code running in this page">Experimental · <span id="version">v0.8</span></em></h1>
     <p class="lede">Turn a project from a Circuit Tracks pack into an EP-40 project (or, experimentally, an EP-133 or EP-1320 project). Synth 1 and Synth 2 are each rendered to one sample in your browser, so each synth part is one pad that plays all its notes, and their notes and chords play them in key mode; the drum tracks play the pack's samples. Each Tracks scene becomes an EP scene and the scene order becomes song mode. Each track's level, pan and effect sends come across, and the reverb or delay becomes the EP's master effect.</p>
     <p class="alpha">New and not yet tried on an EP-40: built on Rhythm2EP's writer, which is tested on an EP-40 with OS 2.5.1. Back up your EP projects with the EP sample tool first, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
   </div>
@@ -107,7 +107,7 @@
 
   <section class="panel" id="step-layout" hidden>
     <h2><span class="num">2</span> Check the layout</h2>
-    <p class="hint">Each track goes to one of the EP's four groups, A to D (in Advanced mode, click a letter to move it). The ▶ next to a track plays it on its own. Each sample a track plays gets its own EP pad in that group, filling the pads in the order printed on them: 1–9, 0, the dot, then ENTER. A synth's renders are named after the note they were rendered at; each plays the notes around it in key mode. MIDI 1 and 2 play external gear, so they have no sound to bring across. The EP has one master effect and an FX amount per group, set from the Tracks' reverb and delay sends.</p>
+    <p class="hint">Each track goes to one of the EP's four groups, A to D (in Advanced mode, click a letter to move it). The ▶ next to a track plays it on its own. Each sample a track plays gets its own EP pad in that group, filling the pads in the order printed on them: 1–9, 0, the dot, then ENTER. A synth's renders are named after the note they were rendered at; each plays the notes around it in key mode. MIDI 1 and 2 play external gear on the Tracks, so each gets an instrument from the EP_GM sound set instead: a guess to start with (a bass for a low part, an electric piano otherwise); choose another, or leave the track out. The EP has one master effect and an FX amount per group, set from the Tracks' reverb and delay sends.</p>
     <div class="tablewrap">
       <table class="tracks r2e-tracks" id="tracks">
         <thead><tr><th>Track</th><th class="c-play" aria-label="Play the track"></th><th>EP group</th><th>Samples (click to hear)</th><th class="c-num">Level</th><th class="c-num">Pan</th><th class="c-num">Reverb</th><th class="c-num">Delay</th></tr></thead>
@@ -193,9 +193,9 @@
 </main>
 
 <footer class="wrap sitefoot">
-  <p>The EP file format was worked out from device backups and hardware tests. The synths are rendered with TracksDECK's synth engine, an approximation of the Circuit Tracks' own. Not affiliated with Teenage Engineering, Novation or Focusrite; "EP-40" and "Riddim" are Teenage Engineering's trademarks, "Circuit Tracks" and "Components" Focusrite's. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+  <p>The EP file format was worked out from device backups and hardware tests. The synths are rendered with TracksDECK's synth engine, an approximation of the Circuit Tracks' own; MIDI 1 and 2 play EP_GM instruments made from <a href="https://schristiancollins.com/generaluser.php">GeneralUser GS</a> by S. Christian Collins. Not affiliated with Teenage Engineering, Novation or Focusrite; "EP-40" and "Riddim" are Teenage Engineering's trademarks, "Circuit Tracks" and "Components" Focusrite's. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
 
-<script type="module" src="../js/r2e/app.js?v=20261204l"></script>
+<script type="module" src="../js/r2e/app.js?v=20261204n"></script>
 </body>
 </html>

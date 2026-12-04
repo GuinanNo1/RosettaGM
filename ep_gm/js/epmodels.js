@@ -19,6 +19,9 @@
 export const MODELS = {
   ep40: {
     label: 'EP-40 Riddim', short: 'EP-40', tested: true, sku: 'TE032AS006', padBytes: 29, fxBytes: 160, settingsBytes: 222,
+    // Multisampled sounds (key-range regions with sustain loops): the EP-40's own factory sounds
+    // use them; EP-133 OS 2.0.5 sound files have no sample.mode at all.
+    multi: true,
     note: '',
     // From a backup Ian saved on his EP-40 (OS 2.5.1, 3 Dec 2026).
     meta: { pak_release: '1.2.3', device_name: 'EP-40', device_sku: 'TE032AS006', device_version: '2.5.1' },
@@ -33,6 +36,10 @@ export const MODELS = {
   ep1320: {
     label: 'EP-1320 Medieval', short: 'EP-1320', tested: false, sku: 'TE032AS005', padBytes: 27, fxBytes: 144, settingsBytes: 220,
     note: 'The EP-1320 has 32 MB of memory for your own samples.',
+    // TE's product page says many EP-1320 sounds are multisamples. A user-made Medieval set (Ian's "Medieval-DBT", 4 Dec 2026), multisamples with sustain loops
+    // in the EP-40's layout, is said by its maker to play on the EP-1320 (demoed on an EP-40), so
+    // EP_GM's multisamples are written as they are. Unconfirmed on a real EP-1320.
+    multi: true,
     // No EP-1320 backup seen yet, so no meta.json is written (its OS version is unknown). EP
     // PatchStudio's .ppak exports carry no meta.json for any model (4 Dec 2026).
     meta: null,

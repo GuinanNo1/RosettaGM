@@ -8,7 +8,9 @@
 //   repitched. A render's own pitch is written as note 60 (the writer's unpitched note), so a
 //   note n semitones above the render's root is note 60 + n. Poly patches play chords as several
 //   notes at one position on one key-mode pad; Mono and Auto-Glide patches cut the last note. Each note lasts as long as its gate.
-// - MIDI 1 and 2 play external gear and have no sound of their own: left out.
+// - MIDI 1 and 2 play external gear and have no sound of their own. Each can play an EP_GM
+//   instrument (ep_gm/data/epgm-manifest.json): one sample, one key-mode pad, a guessed program
+//   by default (midiPrograms). Without opts.gm they are left out.
 // - Drum 1-4 play the pack's samples, unpitched; like the Rhythm's tracks, each drum track is
 //   taken as monophonic (a new hit cuts the last). Recorded pitch and decay knob movements are
 //   not carried (the EP has no per-hit pitch for one-shot pads; reported as a warning).
@@ -92,8 +94,24 @@ export function planTracksSong(pack, entry, opts = {}) {
     load: async () => new Uint8Array(await pack.zip.get(s.url)()),
   }));
   const hits = [];
-  const midi = r.hits.filter((h) => cs.tracks[h.track].kind === 'midi').length;
-  if (midi) warnings.push(`MIDI 1 and 2 play external gear and have no sound of their own, so their ${midi} notes were left out.`);
+  // MIDI 1 and 2: each plays one EP_GM instrument (opts.gm: the manifest's instruments and a
+  // loader; opts.midi[i]: a GM program 1-128, or null to leave the track out), one pad per track
+  // in key mode. A note n semitones above the instrument's root is note 60 + n.
+  const midiTracks = cs.tracks.filter((tr) => tr.kind === 'midi');
+  const programs = midiPrograms(r.hits, midiTracks, opts.midi);
+  let left = 0;
+  midiTracks.forEach((tr, i) => {
+    const notes = r.hits.filter((h) => h.track === tr.index && h.note != null);
+    if (!notes.length) return;
+    const inst = opts.gm?.instruments?.find((x) => x.program === programs[i]);
+    if (!inst) { left += notes.length; return; }
+    const sound = sounds.length;
+    sounds.push({ name: `EP_GM ${String(inst.program).padStart(3, '0')} ${inst.name}`, gm: inst.program, load: () => opts.gm.load(inst) });
+    for (const h of notes) hits.push({ track: h.track, sound, tick: h.tick, note: UNPITCHED + h.note - inst.root, vel: h.vel, dur: h.dur });
+    tracks[tr.index].name = `${tr.label}: ${inst.name} (EP_GM)`;
+    tracks[tr.index].program = inst.program;
+  });
+  if (left) warnings.push(`MIDI 1 and 2 play external gear and have no sound of their own; ${left} of their notes were left out (choose an EP_GM instrument for them to bring them across).`);
   let locked = 0;
   for (const h of r.hits) {
     if (cs.tracks[h.track].kind !== 'drum') continue;
@@ -147,7 +165,8 @@ export function planTracksSong(pack, entry, opts = {}) {
   hits.sort((a, b) => a.tick - b.tick || a.track - b.track);
   const sections = r.sceneStarts.map((s) => ({ id: s.scene, label: `Circuit scene ${s.scene + 1}`, tick: s.tick, length: s.length }));
   const song = { name: cs.name, tempo: cs.tempo, ppq: PPQ, tracks, sounds, hits, sections, fxOff: mix?.fxOff ?? false };
-  return { song, jobs, warnings, patches };
+  const midi = midiTracks.map((tr, i) => ({ track: tr.index, program: programs[i], notes: r.hits.filter((h) => h.track === tr.index && h.note != null).length }));
+  return { song, jobs, warnings, patches, midi };
 }
 
 // chooseRoots (circuitgm/js/c2c/coverage.js) with windows of ±n semitones: n = 0 is one render
@@ -171,6 +190,19 @@ export function windowRoots(uses, n) {
     g.vel = Math.round(us.reduce((a, u) => a + u.vel, 0) / us.length);
   }
   return groups;
+}
+
+// The GM program each MIDI track plays: the one asked for (null = off), else a guess from its
+// notes, since a Tracks project stores no program for its MIDI tracks: a part that sits low
+// (median note below C3) is Synth Bass 1 (39), anything else Electric Piano 1 (5).
+export const MIDI_BASS = 39, MIDI_OTHER = 5;
+export function midiPrograms(hits, midiTracks, asked = []) {
+  return midiTracks.map((tr, i) => {
+    if (asked?.[i] !== undefined) return asked[i];
+    const ns = hits.filter((h) => h.track === tr.index && h.note != null).map((h) => h.note).sort((a, b) => a - b);
+    if (!ns.length) return null;
+    return ns[ns.length >> 1] < 48 ? MIDI_BASS : MIDI_OTHER;
+  });
 }
 
 // Step 2: give the song its renders. wavs: Map(job id -> WAV bytes), from

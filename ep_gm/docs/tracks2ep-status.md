@@ -1,6 +1,6 @@
 # Tracks2EP: status and next steps
 
-Handoff written 4 Dec 2026, updated for version **0.3**. Format notes:
+Handoff written 4 Dec 2026, updated for version **0.8**. Format notes:
 [ep-file-formats.md](ep-file-formats.md). The shared writer and its layout: [rhythm2ep-status.md](rhythm2ep-status.md).
 
 ## Where it is
@@ -28,7 +28,10 @@ Handoff written 4 Dec 2026, updated for version **0.3**. Format notes:
   optional `dur` per hit), with the pad's release 15. A render holds 8 s at most (`MAX_HOLD`), to save sample memory.
 - **Drum 1-4:** the pack's samples, unpitched, monophonic (a new hit cuts the last; assumed, as on
   the Rhythm). Recorded pitch changes aren't carried (warned).
-- **MIDI 1, 2:** left out (warned).
+- **MIDI 1, 2:** each plays one EP_GM instrument ([epgm-status.md](epgm-status.md)), picked per
+  track in step 2 (`opts.midi`; default `midiPrograms`: median note below 48 gives 39 Synth Bass 1,
+  otherwise 5 E.Piano 1; null leaves the track out). One pad per track, key mode, each hit at its
+  real note (EP_GM sounds have root 60) and as long as its gate. Not yet tried on an EP-40.
 - **Groups:** A = Synth 1, B = Synth 2, C = dry drums, D = wet drums (drums with any reverb or delay
   send); if all four drums are alike, Drum 1-2 go to C and 3-4 to D (`tracksGroups`).
 - Level, pan, reverb/delay sends, master effect, scenes, Mute Recall and song mode come through the
