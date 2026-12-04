@@ -54,7 +54,9 @@ shorter key-mode release (pad byte 20) for Mono patches.
 
 I FEEL LOVE one sample (0.6): "sounds good", but the bass timing drifted: the renders began with
 ~17 ms of silence, which a key-mode pad repitches with the note (53 ms late two octaves down).
-0.7 cuts it (`trimLead`). **Circuit2Circuit's Rhythm renders have the same lead-in** (render.js
+0.7 cuts it (`trimLead`). **Confirmed** on the EP-40 (0.7, Ian): timing fixed, and it "sounds better
+than the every-note-rendered option". Decision: keep one render per synth; offer per-octave
+renders again only if a sample sounds wrong far from its root. **Circuit2Circuit's Rhythm renders have the same lead-in** (render.js
 starts the note at 10 ms and trims only the tail); worth fixing there too.
 
 ## Still to check
