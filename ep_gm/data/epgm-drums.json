@@ -1,0 +1,950 @@
+{
+ "pack": "EP_GM drums",
+ "source": "GeneralUser GS by S. Christian Collins (via RhythmDrumGM)",
+ "kits": [
+  {
+   "name": "Std",
+   "gs_program": 0,
+   "sounds": [
+    {
+     "role": "Kick",
+     "hit": "Kick",
+     "note": 36,
+     "file": "drums/001 Std Kick.wav",
+     "seconds": 0.14
+    },
+    {
+     "role": "Snare",
+     "hit": "Snare",
+     "note": 38,
+     "file": "drums/002 Std Snare.wav",
+     "seconds": 0.71
+    },
+    {
+     "role": "Rim/clap",
+     "hit": "Clap",
+     "note": 39,
+     "file": "drums/003 Std Clap.wav",
+     "seconds": 0.255
+    },
+    {
+     "role": "Closed hat",
+     "hit": "CH",
+     "note": 42,
+     "file": "drums/004 Std CH.wav",
+     "seconds": 0.19
+    },
+    {
+     "role": "Open hat",
+     "hit": "OH",
+     "note": 46,
+     "file": "drums/005 Std OH.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Tom",
+     "hit": "Tom",
+     "note": 47,
+     "file": "drums/006 Std Tom.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Cymbal",
+     "hit": "Crash",
+     "note": 49,
+     "file": "drums/007 Std Crash.wav",
+     "seconds": 3.73
+    },
+    {
+     "role": "Perc",
+     "hit": "Tamb",
+     "note": 54,
+     "file": "drums/008 Std Tamb.wav",
+     "seconds": 0.99
+    },
+    {
+     "role": "Kick 2",
+     "hit": "Kick2",
+     "note": 35,
+     "file": "drums/009 Std Kick2.wav",
+     "seconds": 0.18
+    },
+    {
+     "role": "Snare 2",
+     "hit": "Snare2",
+     "note": 40,
+     "file": "drums/010 Std Snare2.wav",
+     "seconds": 0.57
+    },
+    {
+     "role": "Rim/clap 2",
+     "hit": "Rim",
+     "note": 37,
+     "file": "drums/011 Std Rim.wav",
+     "seconds": 0.17
+    },
+    {
+     "role": "Closed hat 2",
+     "hit": "PedalHH",
+     "note": 44,
+     "file": "drums/012 Std PedalHH.wav",
+     "seconds": 0.1
+    },
+    {
+     "role": "Open hat 2",
+     "hit": "Ride",
+     "note": 51,
+     "file": "drums/013 Std Ride.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Tom 2",
+     "hit": "TomLo",
+     "note": 41,
+     "file": "drums/014 Std TomLo.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Cymbal 2",
+     "hit": "Crash2",
+     "note": 57,
+     "file": "drums/015 Std Crash2.wav",
+     "seconds": 3.14
+    },
+    {
+     "role": "Perc 2",
+     "hit": "Cowbell",
+     "note": 56,
+     "file": "drums/016 Std Cowbell.wav",
+     "seconds": 0.165
+    }
+   ]
+  },
+  {
+   "name": "Room",
+   "gs_program": 8,
+   "sounds": [
+    {
+     "role": "Kick",
+     "hit": "Kick",
+     "note": 36,
+     "file": "drums/017 Room Kick.wav",
+     "seconds": 0.28
+    },
+    {
+     "role": "Snare",
+     "hit": "Snare",
+     "note": 38,
+     "file": "drums/018 Room Snare.wav",
+     "seconds": 0.375
+    },
+    {
+     "role": "Rim/clap",
+     "hit": "Stick",
+     "note": 37,
+     "file": "drums/019 Room Stick.wav",
+     "seconds": 0.175
+    },
+    {
+     "role": "Closed hat",
+     "hit": "CH",
+     "note": 42,
+     "file": "drums/020 Room CH.wav",
+     "seconds": 0.2
+    },
+    {
+     "role": "Open hat",
+     "hit": "OH",
+     "note": 46,
+     "file": "drums/021 Room OH.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Tom",
+     "hit": "Tom",
+     "note": 45,
+     "file": "drums/022 Room Tom.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Cymbal",
+     "hit": "China",
+     "note": 52,
+     "file": "drums/023 Room China.wav",
+     "seconds": 3.055
+    },
+    {
+     "role": "Perc",
+     "hit": "Conga",
+     "note": 63,
+     "file": "drums/024 Room Conga.wav",
+     "seconds": 0.225
+    },
+    {
+     "role": "Kick 2",
+     "hit": "Kick2",
+     "note": 35,
+     "file": "drums/025 Room Kick2.wav",
+     "seconds": 0.18
+    },
+    {
+     "role": "Snare 2",
+     "hit": "Snare2",
+     "note": 40,
+     "file": "drums/026 Room Snare2.wav",
+     "seconds": 0.57
+    },
+    {
+     "role": "Rim/clap 2",
+     "hit": "Clap",
+     "note": 39,
+     "file": "drums/027 Room Clap.wav",
+     "seconds": 0.255
+    },
+    {
+     "role": "Closed hat 2",
+     "hit": "PedalHH",
+     "note": 44,
+     "file": "drums/028 Room PedalHH.wav",
+     "seconds": 0.12
+    },
+    {
+     "role": "Open hat 2",
+     "hit": "Ride",
+     "note": 51,
+     "file": "drums/029 Room Ride.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Tom 2",
+     "hit": "TomHi",
+     "note": 50,
+     "file": "drums/030 Room TomHi.wav",
+     "seconds": 1.275
+    },
+    {
+     "role": "Cymbal 2",
+     "hit": "Crash",
+     "note": 49,
+     "file": "drums/031 Room Crash.wav",
+     "seconds": 3.73
+    },
+    {
+     "role": "Perc 2",
+     "hit": "CongaLo",
+     "note": 64,
+     "file": "drums/032 Room CongaLo.wav",
+     "seconds": 0.145
+    }
+   ]
+  },
+  {
+   "name": "Power",
+   "gs_program": 16,
+   "sounds": [
+    {
+     "role": "Kick",
+     "hit": "Kick",
+     "note": 36,
+     "file": "drums/033 Power Kick.wav",
+     "seconds": 0.38
+    },
+    {
+     "role": "Snare",
+     "hit": "Snare",
+     "note": 38,
+     "file": "drums/034 Power Snare.wav",
+     "seconds": 0.71
+    },
+    {
+     "role": "Rim/clap",
+     "hit": "Snare2",
+     "note": 40,
+     "file": "drums/035 Power Snare2.wav",
+     "seconds": 0.565
+    },
+    {
+     "role": "Closed hat",
+     "hit": "CH",
+     "note": 42,
+     "file": "drums/036 Power CH.wav",
+     "seconds": 0.205
+    },
+    {
+     "role": "Open hat",
+     "hit": "OH",
+     "note": 46,
+     "file": "drums/037 Power OH.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Tom",
+     "hit": "Tom",
+     "note": 43,
+     "file": "drums/038 Power Tom.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Cymbal",
+     "hit": "Crash2",
+     "note": 57,
+     "file": "drums/039 Power Crash2.wav",
+     "seconds": 3.325
+    },
+    {
+     "role": "Perc",
+     "hit": "Cowbell",
+     "note": 56,
+     "file": "drums/040 Power Cowbell.wav",
+     "seconds": 0.165
+    },
+    {
+     "role": "Kick 2",
+     "hit": "Kick2",
+     "note": 35,
+     "file": "drums/041 Power Kick2.wav",
+     "seconds": 0.38
+    },
+    {
+     "role": "Snare 2",
+     "hit": "Clap",
+     "note": 39,
+     "file": "drums/042 Power Clap.wav",
+     "seconds": 0.255
+    },
+    {
+     "role": "Rim/clap 2",
+     "hit": "Rim",
+     "note": 37,
+     "file": "drums/043 Power Rim.wav",
+     "seconds": 0.165
+    },
+    {
+     "role": "Closed hat 2",
+     "hit": "PedalHH",
+     "note": 44,
+     "file": "drums/044 Power PedalHH.wav",
+     "seconds": 0.11
+    },
+    {
+     "role": "Open hat 2",
+     "hit": "Ride",
+     "note": 51,
+     "file": "drums/045 Power Ride.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Tom 2",
+     "hit": "TomHi",
+     "note": 48,
+     "file": "drums/046 Power TomHi.wav",
+     "seconds": 1.575
+    },
+    {
+     "role": "Cymbal 2",
+     "hit": "Crash",
+     "note": 49,
+     "file": "drums/047 Power Crash.wav",
+     "seconds": 3.955
+    },
+    {
+     "role": "Perc 2",
+     "hit": "Tamb",
+     "note": 54,
+     "file": "drums/048 Power Tamb.wav",
+     "seconds": 0.99
+    }
+   ]
+  },
+  {
+   "name": "Elec",
+   "gs_program": 26,
+   "sounds": [
+    {
+     "role": "Kick",
+     "hit": "Kick",
+     "note": 35,
+     "file": "drums/049 Elec Kick.wav",
+     "seconds": 0.18
+    },
+    {
+     "role": "Snare",
+     "hit": "Snare",
+     "note": 40,
+     "file": "drums/050 Elec Snare.wav",
+     "seconds": 0.29
+    },
+    {
+     "role": "Rim/clap",
+     "hit": "Clap",
+     "note": 39,
+     "file": "drums/051 Elec Clap.wav",
+     "seconds": 0.285
+    },
+    {
+     "role": "Closed hat",
+     "hit": "Closed HH",
+     "note": 42,
+     "file": "drums/052 Elec Closed HH.wav",
+     "seconds": 0.165
+    },
+    {
+     "role": "Open hat",
+     "hit": "Open HH",
+     "note": 46,
+     "file": "drums/053 Elec Open HH.wav",
+     "seconds": 0.86
+    },
+    {
+     "role": "Tom",
+     "hit": "Tom",
+     "note": 48,
+     "file": "drums/054 Elec Tom.wav",
+     "seconds": 0.24
+    },
+    {
+     "role": "Cymbal",
+     "hit": "RevCym",
+     "note": 52,
+     "file": "drums/055 Elec RevCym.wav",
+     "seconds": 1.405
+    },
+    {
+     "role": "Perc",
+     "hit": "GateSD",
+     "note": 40,
+     "file": "drums/056 Elec GateSD.wav",
+     "seconds": 0.435
+    },
+    {
+     "role": "Kick 2",
+     "hit": "Kick2",
+     "note": 36,
+     "file": "drums/057 Elec Kick2.wav",
+     "seconds": 0.3
+    },
+    {
+     "role": "Snare 2",
+     "hit": "Snare2",
+     "note": 38,
+     "file": "drums/058 Elec Snare2.wav",
+     "seconds": 0.3
+    },
+    {
+     "role": "Rim/clap 2",
+     "hit": "Rim",
+     "note": 37,
+     "file": "drums/059 Elec Rim.wav",
+     "seconds": 0.17
+    },
+    {
+     "role": "Closed hat 2",
+     "hit": "PedalHH",
+     "note": 44,
+     "file": "drums/060 Elec PedalHH.wav",
+     "seconds": 0.095
+    },
+    {
+     "role": "Open hat 2",
+     "hit": "Ride",
+     "note": 51,
+     "file": "drums/061 Elec Ride.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Tom 2",
+     "hit": "TomLo",
+     "note": 41,
+     "file": "drums/062 Elec TomLo.wav",
+     "seconds": 0.47
+    },
+    {
+     "role": "Cymbal 2",
+     "hit": "Crash",
+     "note": 49,
+     "file": "drums/063 Elec Crash.wav",
+     "seconds": 3.73
+    },
+    {
+     "role": "Perc 2",
+     "hit": "Maracas",
+     "note": 70,
+     "file": "drums/064 Elec Maracas.wav",
+     "seconds": 0.18
+    }
+   ]
+  },
+  {
+   "name": "808",
+   "gs_program": 25,
+   "sounds": [
+    {
+     "role": "Kick",
+     "hit": "Kick",
+     "note": 35,
+     "file": "drums/065 808 Kick.wav",
+     "seconds": 1.5
+    },
+    {
+     "role": "Snare",
+     "hit": "Snare",
+     "note": 38,
+     "file": "drums/066 808 Snare.wav",
+     "seconds": 0.16
+    },
+    {
+     "role": "Rim/clap",
+     "hit": "Rim",
+     "note": 37,
+     "file": "drums/067 808 Rim.wav",
+     "seconds": 0.025
+    },
+    {
+     "role": "Closed hat",
+     "hit": "CH",
+     "note": 42,
+     "file": "drums/068 808 CH.wav",
+     "seconds": 0.075
+    },
+    {
+     "role": "Open hat",
+     "hit": "OH",
+     "note": 46,
+     "file": "drums/069 808 OH.wav",
+     "seconds": 0.625
+    },
+    {
+     "role": "Tom",
+     "hit": "Tom",
+     "note": 43,
+     "file": "drums/070 808 Tom.wav",
+     "seconds": 0.315
+    },
+    {
+     "role": "Cymbal",
+     "hit": "Cymbal",
+     "note": 49,
+     "file": "drums/071 808 Cymbal.wav",
+     "seconds": 0.915
+    },
+    {
+     "role": "Perc",
+     "hit": "Cowbell",
+     "note": 56,
+     "file": "drums/072 808 Cowbell.wav",
+     "seconds": 0.67
+    },
+    {
+     "role": "Kick 2",
+     "hit": "Kick2",
+     "note": 36,
+     "file": "drums/073 808 Kick2.wav",
+     "seconds": 0.26
+    },
+    {
+     "role": "Snare 2",
+     "hit": "Snare2",
+     "note": 40,
+     "file": "drums/074 808 Snare2.wav",
+     "seconds": 0.29
+    },
+    {
+     "role": "Rim/clap 2",
+     "hit": "Clap",
+     "note": 39,
+     "file": "drums/075 808 Clap.wav",
+     "seconds": 0.11
+    },
+    {
+     "role": "Closed hat 2",
+     "hit": "PedalHH",
+     "note": 44,
+     "file": "drums/076 808 PedalHH.wav",
+     "seconds": 0.07
+    },
+    {
+     "role": "Open hat 2",
+     "hit": "Ride",
+     "note": 51,
+     "file": "drums/077 808 Ride.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Tom 2",
+     "hit": "TomHi",
+     "note": 50,
+     "file": "drums/078 808 TomHi.wav",
+     "seconds": 0.32
+    },
+    {
+     "role": "Cymbal 2",
+     "hit": "Crash",
+     "note": 49,
+     "file": "drums/079 808 Crash.wav",
+     "seconds": 3.73
+    },
+    {
+     "role": "Perc 2",
+     "hit": "Claves",
+     "note": 75,
+     "file": "drums/080 808 Claves.wav",
+     "seconds": 0.055
+    }
+   ]
+  },
+  {
+   "name": "Jazz",
+   "gs_program": 32,
+   "sounds": [
+    {
+     "role": "Kick",
+     "hit": "Kick",
+     "note": 36,
+     "file": "drums/081 Jazz Kick.wav",
+     "seconds": 0.585
+    },
+    {
+     "role": "Snare",
+     "hit": "Snare",
+     "note": 38,
+     "file": "drums/082 Jazz Snare.wav",
+     "seconds": 0.385
+    },
+    {
+     "role": "Rim/clap",
+     "hit": "Stick",
+     "note": 37,
+     "file": "drums/083 Jazz Stick.wav",
+     "seconds": 0.17
+    },
+    {
+     "role": "Closed hat",
+     "hit": "PedalHH",
+     "note": 44,
+     "file": "drums/084 Jazz PedalHH.wav",
+     "seconds": 0.1
+    },
+    {
+     "role": "Open hat",
+     "hit": "Shaker",
+     "note": 82,
+     "file": "drums/085 Jazz Shaker.wav",
+     "seconds": 0.165
+    },
+    {
+     "role": "Tom",
+     "hit": "Tom",
+     "note": 50,
+     "file": "drums/086 Jazz Tom.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Cymbal",
+     "hit": "Ride",
+     "note": 51,
+     "file": "drums/087 Jazz Ride.wav",
+     "seconds": 4.0
+    },
+    {
+     "role": "Perc",
+     "hit": "Bell",
+     "note": 53,
+     "file": "drums/088 Jazz Bell.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Kick 2",
+     "hit": "Kick2",
+     "note": 35,
+     "file": "drums/089 Jazz Kick2.wav",
+     "seconds": 0.18
+    },
+    {
+     "role": "Snare 2",
+     "hit": "Snare2",
+     "note": 40,
+     "file": "drums/090 Jazz Snare2.wav",
+     "seconds": 0.52
+    },
+    {
+     "role": "Rim/clap 2",
+     "hit": "Clap",
+     "note": 39,
+     "file": "drums/091 Jazz Clap.wav",
+     "seconds": 0.255
+    },
+    {
+     "role": "Closed hat 2",
+     "hit": "CH",
+     "note": 42,
+     "file": "drums/092 Jazz CH.wav",
+     "seconds": 0.19
+    },
+    {
+     "role": "Open hat 2",
+     "hit": "OH",
+     "note": 46,
+     "file": "drums/093 Jazz OH.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Tom 2",
+     "hit": "TomLo",
+     "note": 41,
+     "file": "drums/094 Jazz TomLo.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Cymbal 2",
+     "hit": "Crash",
+     "note": 49,
+     "file": "drums/095 Jazz Crash.wav",
+     "seconds": 3.73
+    },
+    {
+     "role": "Perc 2",
+     "hit": "Tamb",
+     "note": 54,
+     "file": "drums/096 Jazz Tamb.wav",
+     "seconds": 0.99
+    }
+   ]
+  },
+  {
+   "name": "Brush",
+   "gs_program": 40,
+   "sounds": [
+    {
+     "role": "Kick",
+     "hit": "Kick",
+     "note": 36,
+     "file": "drums/097 Brush Kick.wav",
+     "seconds": 0.585
+    },
+    {
+     "role": "Snare",
+     "hit": "Tap",
+     "note": 38,
+     "file": "drums/098 Brush Tap.wav",
+     "seconds": 0.16
+    },
+    {
+     "role": "Rim/clap",
+     "hit": "Slap",
+     "note": 39,
+     "file": "drums/099 Brush Slap.wav",
+     "seconds": 0.52
+    },
+    {
+     "role": "Closed hat",
+     "hit": "Swirl",
+     "note": 40,
+     "file": "drums/100 Brush Swirl.wav",
+     "seconds": 0.79
+    },
+    {
+     "role": "Open hat",
+     "hit": "Cabasa",
+     "note": 69,
+     "file": "drums/101 Brush Cabasa.wav",
+     "seconds": 0.09
+    },
+    {
+     "role": "Tom",
+     "hit": "Tom",
+     "note": 41,
+     "file": "drums/102 Brush Tom.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Cymbal",
+     "hit": "Ride2",
+     "note": 59,
+     "file": "drums/103 Brush Ride2.wav",
+     "seconds": 3.92
+    },
+    {
+     "role": "Perc",
+     "hit": "Splash",
+     "note": 55,
+     "file": "drums/104 Brush Splash.wav",
+     "seconds": 1.595
+    },
+    {
+     "role": "Kick 2",
+     "hit": "Kick2",
+     "note": 35,
+     "file": "drums/105 Brush Kick2.wav",
+     "seconds": 0.18
+    },
+    {
+     "role": "Snare 2",
+     "hit": "Snare2",
+     "note": 38,
+     "file": "drums/106 Brush Snare2.wav",
+     "seconds": 0.385
+    },
+    {
+     "role": "Rim/clap 2",
+     "hit": "Rim",
+     "note": 37,
+     "file": "drums/107 Brush Rim.wav",
+     "seconds": 0.17
+    },
+    {
+     "role": "Closed hat 2",
+     "hit": "CH",
+     "note": 42,
+     "file": "drums/108 Brush CH.wav",
+     "seconds": 0.19
+    },
+    {
+     "role": "Open hat 2",
+     "hit": "OH",
+     "note": 46,
+     "file": "drums/109 Brush OH.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Tom 2",
+     "hit": "TomHi",
+     "note": 50,
+     "file": "drums/110 Brush TomHi.wav",
+     "seconds": 1.61
+    },
+    {
+     "role": "Cymbal 2",
+     "hit": "Crash",
+     "note": 49,
+     "file": "drums/111 Brush Crash.wav",
+     "seconds": 3.73
+    },
+    {
+     "role": "Perc 2",
+     "hit": "Tamb",
+     "note": 54,
+     "file": "drums/112 Brush Tamb.wav",
+     "seconds": 0.99
+    }
+   ]
+  },
+  {
+   "name": "Orch",
+   "gs_program": 48,
+   "sounds": [
+    {
+     "role": "Kick",
+     "hit": "Kick",
+     "note": 35,
+     "file": "drums/113 Orch Kick.wav",
+     "seconds": 1.39
+    },
+    {
+     "role": "Snare",
+     "hit": "Snare",
+     "note": 38,
+     "file": "drums/114 Orch Snare.wav",
+     "seconds": 0.415
+    },
+    {
+     "role": "Rim/clap",
+     "hit": "Castanet",
+     "note": 39,
+     "file": "drums/115 Orch Castanet.wav",
+     "seconds": 0.04
+    },
+    {
+     "role": "Closed hat",
+     "hit": "WoodBlk",
+     "note": 76,
+     "file": "drums/116 Orch WoodBlk.wav",
+     "seconds": 0.11
+    },
+    {
+     "role": "Open hat",
+     "hit": "Triangle",
+     "note": 81,
+     "file": "drums/117 Orch Triangle.wav",
+     "seconds": 1.775
+    },
+    {
+     "role": "Tom",
+     "hit": "TimpLo",
+     "note": 41,
+     "file": "drums/118 Orch TimpLo.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Cymbal",
+     "hit": "Cymbal",
+     "note": 59,
+     "file": "drums/119 Orch Cymbal.wav",
+     "seconds": 2.26
+    },
+    {
+     "role": "Perc",
+     "hit": "TimpHi",
+     "note": 45,
+     "file": "drums/120 Orch TimpHi.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Kick 2",
+     "hit": "Kick2",
+     "note": 36,
+     "file": "drums/121 Orch Kick2.wav",
+     "seconds": 1.5
+    },
+    {
+     "role": "Snare 2",
+     "hit": "Snare2",
+     "note": 40,
+     "file": "drums/122 Orch Snare2.wav",
+     "seconds": 0.565
+    },
+    {
+     "role": "Rim/clap 2",
+     "hit": "Clap",
+     "note": 39,
+     "file": "drums/123 Orch Clap.wav",
+     "seconds": 0.255
+    },
+    {
+     "role": "Closed hat 2",
+     "hit": "CH",
+     "note": 27,
+     "file": "drums/124 Orch CH.wav",
+     "seconds": 0.19
+    },
+    {
+     "role": "Open hat 2",
+     "hit": "OH",
+     "note": 29,
+     "file": "drums/125 Orch OH.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Tom 2",
+     "hit": "TimpMid",
+     "note": 43,
+     "file": "drums/126 Orch TimpMid.wav",
+     "seconds": 2.0
+    },
+    {
+     "role": "Cymbal 2",
+     "hit": "Crash",
+     "note": 57,
+     "file": "drums/127 Orch Crash.wav",
+     "seconds": 3.52
+    },
+    {
+     "role": "Perc 2",
+     "hit": "Tamb",
+     "note": 54,
+     "file": "drums/128 Orch Tamb.wav",
+     "seconds": 0.99
+    }
+   ]
+  }
+ ]
+}

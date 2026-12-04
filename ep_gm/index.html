@@ -42,6 +42,7 @@
           <li><a href="../movegm/midi2move/">MIDI2Move</a></li>
           <li><a href="../ep_gm/rhythm2ep/">Rhythm2EP</a></li>
           <li><a href="../ep_gm/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../ep_gm/midi2ep/">MIDI2EP</a></li>
           <li><a href="../ep_gm/ep2ep/">EP2EP</a></li>
         </ul>
       </li>
@@ -67,7 +68,7 @@
 <header class="masthead">
   <div class="wrap">
     <h1>EP_GM <span>Teenage Engineering EP series</span></h1>
-    <p class="lede">Converters for Teenage Engineering's EP series of grooveboxes, starting with the EP-40 Riddim. Songs come across as EP projects with their samples, ready to load with TE's EP sample tool. EP_GM, a General MIDI sound set from GeneralUser GS (S. Christian Collins), gives MIDI parts their sounds; MIDI2EP will follow. Part of RosettaGM, which uses General MIDI as a common language between grooveboxes.</p>
+    <p class="lede">Converters for Teenage Engineering's EP series of grooveboxes, starting with the EP-40 Riddim. Songs come across as EP projects with their samples, ready to load with TE's EP sample tool. EP_GM, a General MIDI sound set from GeneralUser GS (S. Christian Collins), gives MIDI parts their sounds, in Tracks2EP and MIDI2EP. Part of RosettaGM, which uses General MIDI as a common language between grooveboxes.</p>
     <p class="alpha">For testing. Tested on an EP-40 (OS 2.5.1); the EP-133 and EP-1320 haven't been tried. Back up your EP projects with the EP sample tool before loading anything.</p>
   </div>
 </header>
@@ -76,13 +77,13 @@
   <p class="section-title">Converters</p>
   <div class="cards">
     <section class="panel card">
-      <h2><a href="rhythm2ep/">Rhythm2EP</a> <span class="status-tag alpha">For testing · v0.21</span></h2>
+      <h2><a href="rhythm2ep/">Rhythm2EP</a> <span class="status-tag alpha">For testing · v0.22</span></h2>
       <p class="kind">Circuit Rhythm project → EP-40 project (.ppak); EP-133 and EP-1320 experimental</p>
       <p>Turns a project from a Circuit Rhythm pack into an EP-40 project backup with its samples: scenes and song mode, scene mutes, each track's level, pan and Length, and the reverb or delay as the EP's master effect.</p>
       <p class="links"><a href="rhythm2ep/">Open</a></p>
     </section>
     <section class="panel card">
-      <h2><a href="tracks2ep/">Tracks2EP</a> <span class="status-tag alpha">Experimental · v0.10</span></h2>
+      <h2><a href="tracks2ep/">Tracks2EP</a> <span class="status-tag alpha">Experimental · v0.11</span></h2>
       <p class="kind">Circuit Tracks project → EP-40 project (.ppak); EP-133 and EP-1320 experimental</p>
       <p>Turns a project from a Circuit Tracks pack into an EP-40 project backup: Synth 1 and 2 rendered to samples in your browser and played in key mode (chords too), MIDI 1 and 2 on EP_GM General MIDI instruments (multisamples with sustain loops on the EP-40 and EP-1320), the drum tracks with the pack's samples, scenes and song mode, and each track's level, pan and effect sends.</p>
       <p class="links"><a href="tracks2ep/">Open</a></p>
@@ -94,7 +95,13 @@
       <p class="links"><a href="ep2ep/">Open</a></p>
     </section>
     <section class="panel card">
-      <h2>MIDI2EP, EP2MIDI <span class="status-tag">Planned</span></h2>
+      <h2><a href="midi2ep/">MIDI2EP</a> <span class="status-tag alpha">Experimental · v0.2</span></h2>
+      <p class="kind">MIDI file → EP-40 project (.ppak); EP-133 and EP-1320 experimental</p>
+      <p>Turns a General MIDI file into an EP project: each part plays an EP_GM instrument on one pad (multisamples with sustain loops on the EP-40 and EP-1320), the drums an EP_GM kit with one pad per sound, in 8-bar scenes played in song mode, with each part's volume, pan and reverb send.</p>
+      <p class="links"><a href="midi2ep/">Open</a></p>
+    </section>
+    <section class="panel card">
+      <h2>EP2MIDI <span class="status-tag">Planned</span></h2>
       <p class="kind">More converters</p>
       <p>All of them will share Rhythm2EP's EP writer, so each one only needs a reader for its own file type, and each can save for any EP model.</p>
     </section>
