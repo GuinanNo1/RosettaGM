@@ -2,10 +2,10 @@
 // browser. The conversion is ep_gm/js/rhythm2ep.js (the same code as the command line tool).
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { loadPack } from '../../../circuitgm/js/pack.js';
-import { templateFromData, deviceSounds, VERSION } from '../rhythm2ep.js?v=20261204c';
-import { rhythmSong } from '../sources/rhythm.js?v=20261204c';
-import { pairedGroups, songToEP } from '../epwriter.js?v=20261204c';
-import { MODELS } from '../epmodels.js?v=20261204c';
+import { templateFromData, deviceSounds, VERSION } from '../rhythm2ep.js?v=20261204d';
+import { rhythmSong } from '../sources/rhythm.js?v=20261204d';
+import { pairedGroups, songToEP } from '../epwriter.js?v=20261204d';
+import { MODELS } from '../epmodels.js?v=20261204d';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -82,7 +82,9 @@ function renderTracks() {
     const full = perGroup[g] > 12 ? `<span class="r2e-over" title="More than 12 sounds in this group: the rest go to the group with most room">${perGroup[g]}/12</span>` : '';
     const btns = GROUPS.map((n, i) => `<button type="button" class="role r2e-g" data-track="${t}" data-group="${i}" style="--c:var(--g${n})" aria-pressed="${i === g}" title="${i === g ? `Track ${t + 1} is in group ${n}` : `Move track ${t + 1} to group ${n}`}">${n}</button>`).join('');
     const chips = sounds[t].map((k) => `<span class="r2e-chip"><button type="button" class="playbtn" data-sound="${k}" aria-label="Play ${esc(s.sounds[k].name)}">${PLAY_ICON}</button>${esc(s.sounds[k].name)}</span>`).join('') || '<span class="hint">no notes</span>';
-    return `<tr class="${sounds[t].length ? '' : 'r2e-empty'}" style="--c:var(--g${GROUPS[g]})"><td class="r2e-tname">${esc(tr.name)}</td>
+    const on = song?.solo === t;
+    const solo = sounds[t].length ? `<button type="button" class="playbtn${on ? ' on' : ''}" data-solo="${t}" aria-label="Play ${esc(tr.name)} on its own" title="Play ${esc(tr.name)} on its own">${on ? STOP_ICON : PLAY_ICON}</button>` : '';
+    return `<tr class="${sounds[t].length ? '' : 'r2e-empty'}" style="--c:var(--g${GROUPS[g]})"><td class="r2e-tname">${esc(tr.name)}</td><td class="c-play">${solo}</td>
       <td><div class="roles r2e-groups">${btns}</div>${full}</td>
       <td><div class="r2e-chips">${chips}</div></td>
       <td class="c-num">${tr.level}</td><td class="c-num">${panText(tr.pan)}</td>
@@ -95,6 +97,12 @@ $('#tracks').addEventListener('click', (ev) => {
     if (document.documentElement.classList.contains('simple')) return;   // simple mode keeps the pairs
     state.groups[Number(g.dataset.track)] = Number(g.dataset.group);
     renderTracks(); renderSong(); clearResult();
+    return;
+  }
+  const p = ev.target.closest('[data-solo]');
+  if (p) {
+    const t = Number(p.dataset.solo);
+    if (song?.solo === t) stopSong(); else startSong(t);
     return;
   }
   const b = ev.target.closest('[data-sound]');
@@ -250,9 +258,16 @@ $('#grid').addEventListener('click', (ev) => {
 // The preview: the hits as the EP plays them, scheduled a little ahead of time.
 let song = null;                    // { t0, list, idx, horizon, timer, voices, end }
 let nowCol = -1;
-function playList() {
+// solo: a track number to hear that track on its own (its scene mutes still apply, a
+// whole-track mute doesn't), or null for the whole song.
+function soloPlaying(h, t) {
+  if (h.track !== t) return false;
+  const sc = sectionAt(h.tick);
+  return !(sc && state.mutes.has(`${sc.id}:${t}`));
+}
+function playList(solo = null) {
   const s = state.song;
-  const list = s.hits.filter(playing).sort((a, b) => a.tick - b.tick);
+  const list = s.hits.filter((h) => (solo == null ? playing(h) : soloPlaying(h, solo))).sort((a, b) => a.tick - b.tick);
   const next = new Map();
   const out = [];
   for (let i = list.length - 1; i >= 0; i--) {
@@ -266,7 +281,7 @@ function playList() {
 }
 function refreshPlayList() {
   if (!song) return;
-  song.list = playList();
+  song.list = playList(song.solo);
   song.idx = song.list.findIndex((x) => x.at >= song.horizon);
   if (song.idx < 0) song.idx = song.list.length;
 }
@@ -319,18 +334,29 @@ function markNow(pos) {
   cols.forEach((c) => c.classList.remove('now'));
   cols[i]?.classList.add('now');
 }
-async function startSong() {
+async function startSong(solo = null) {
+  stopSong();
   stopAudition();
   const ac = audio();
-  const list = playList();
-  $('#play').textContent = 'Loading samples…';
+  const list = playList(solo);
+  if (!list.length) return;
+  const btn = () => (solo == null ? $('#play') : $(`[data-solo="${solo}"]`));
+  if (solo == null) btn().textContent = 'Loading samples…'; else btn().classList.add('on');
   await Promise.all([...new Set(list.map((x) => x.h.sound))].map(bufferOf));
   const s = state.song;
-  const end = s.sections.length ? secs(Math.max(...s.sections.map((x) => x.tick + x.length))) : 0;
-  song = { t0: ac.currentTime + 0.15, list, idx: 0, horizon: 0, voices: new Set(), end: end + 0.5 };
+  let start = 0;
+  let end = s.sections.length ? secs(Math.max(...s.sections.map((x) => x.tick + x.length))) : 0;
+  if (solo != null) {
+    // A track on its own: from the start of the scene it first plays in to the end of the
+    // scene it last plays in, so a part that comes in late doesn't start with silence.
+    const first = sectionAt(list[0].h.tick);
+    const last = sectionAt(list[list.length - 1].h.tick);
+    start = first ? secs(first.tick) : list[0].at;
+    end = last ? secs(last.tick + last.length) : list[list.length - 1].at + 2;
+  }
+  song = { t0: ac.currentTime + 0.15 - start, list, idx: 0, horizon: start, voices: new Set(), end: end + 0.5, solo };
   song.timer = setInterval(tick, 50);
-  $('#play').textContent = 'Stop';
-  $('#play').classList.add('on');
+  if (solo == null) { btn().textContent = 'Stop'; btn().classList.add('on'); } else btn().innerHTML = STOP_ICON;
 }
 function stopSong() {
   if (!song) return;
@@ -339,10 +365,11 @@ function stopSong() {
   song = null;
   $('#play').textContent = 'Play preview';
   $('#play').classList.remove('on');
+  for (const b of document.querySelectorAll('[data-solo].on')) { b.classList.remove('on'); b.innerHTML = PLAY_ICON; }
   $('#grid').querySelectorAll('.col.now').forEach((c) => c.classList.remove('now'));
   nowCol = -1;
 }
-$('#play').addEventListener('click', () => { if (song) stopSong(); else startSong(); });
+$('#play').addEventListener('click', () => { if (song?.solo === null) stopSong(); else startSong(); });
 $('#tempo').addEventListener('change', () => { stopSong(); renderSong(); });
 
 // ---------- Step 4: build ----------
