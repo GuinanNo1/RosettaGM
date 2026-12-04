@@ -1,0 +1,43 @@
+# EP_GM (in progress)
+
+Teenage Engineering EP series support for RosettaGM, starting with the EP-40 Riddim. Part of [RosettaGM](../README.md).
+
+| | What it is | Status |
+|---|---|---|
+| **Rhythm2EP** | A Circuit Rhythm project to an EP-40 project backup (`.ppak`) with its samples, to upload with the EP sample tool | For testing, v0.12: web page [`rhythm2ep/`](rhythm2ep/) and command line |
+
+Format notes: [`docs/ep-file-formats.md`](docs/ep-file-formats.md). Status and handoff: [`docs/rhythm2ep-status.md`](docs/rhythm2ep-status.md). Versions: [`docs/versions.md`](docs/versions.md).
+
+## Rhythm2EP
+
+The page (`epgm/rhythm2ep/`, served from the repo root) and the command line share `js/rhythm2ep.js`.
+
+```sh
+node epgm/tools/rhythm2ep.mjs "path/to/pack.circuitrhythmpack"[@project] path/to/ep40-project-backup.ppak [out.ppak] \
+  [--slot 900] [--tempo bpm] [--fx reverb|delay|none] [--groups AABBCCDD] [--no-pan] [--device backup.pak ...]
+node epgm/tests/rhythm2ep_check.mjs "path/to/pack.circuitrhythmpack"[@project] path/to/ep40-project-backup.ppak   # every hit, effect, send and pan read back
+```
+
+The command line takes any EP-40 project backup as its template (settings, scenes and effect files only); the page uses `data/ep40-template.json`. The layout (pads, groups, FX, pan, scenes) is described at the top of `js/epwriter.js` and in the status doc.
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `js/epwriter.js` | The EP writer: a source-neutral song (tracks, sounds, hits, sections) to an EP-40 `.ppak`. Shared by every converter to the EP. |
+| `js/sources/rhythm.js` | Circuit Rhythm project to the writer's song model. |
+| `js/r2e/app.js`, `rhythm2ep/`, `css/r2e.css` | The Rhythm2EP page. |
+| `data/ep40-template.json` | Built-in EP-40 project template (settings, scenes, effect files). |
+| `js/eptar.js` | Tar reader and writer in the EP sample tool's style. |
+| `js/epproject.js` | EP-40 pad, pattern, scenes, settings and WAV readers and writers. |
+| `js/rhythm2ep.js` | The Circuit Rhythm to EP-40 conversion. |
+| `tools/rhythm2ep.mjs` | Command line. |
+| `tests/rhythm2ep_check.mjs` | Converts a project and accounts for every hit in the result. |
+| `docs/ep-file-formats.md` | Format notes and hardware test results. |
+
+Not affiliated with Teenage Engineering. "EP-40", "EP-133", "K.O. II" and "Riddim" are Teenage Engineering's trademarks.
+
+### Before uploading
+
+- **Sample memory:** the tool prints how much free sample memory the file needs. If the EP runs out mid-upload, the sample tool waits ("awaiting free space on device") or stalls; cancel, delete sounds you don't need, and upload again.
+- **Sound slots:** pass `--device` with a full backup (`.pak`) saved from the EP, and samples already on the device keep their slots while new ones go only into free slots from 900 up (a project backup works too, for the sounds it holds). Without it, check that the printed slots are empty: when a slot is taken by a different sound, the sample tool puts the new one in another free slot, which can be a factory slot below 900. Sounds already on the device are not uploaded again.

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EP_GM: Teenage Engineering EP series tools (RosettaGM)</title>
+<meta name="description" content="Converters for the Teenage Engineering EP series (EP-40 Riddim, EP-133 K.O. II): Rhythm2EP turns Circuit Rhythm songs into EP-40 projects.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/app.css?v=20261116fx4">
+</head>
+<body>
+<nav class="sitenav" aria-label="RosettaGM">
+  <div class="wrap">
+    <a class="brand" href="../" title="RosettaGM home: all devices, packs and tools">Rosetta<b>GM</b></a>
+    <ul class="navgroups">
+      <li class="navgroup current">
+        <button type="button" aria-haspopup="true">Devices</button>
+        <ul>
+          <li><a href="../circuitgm/">Novation Circuit (CircuitGM)</a></li>
+          <li><a href="../movegm/">Ableton Move (MoveGM)</a></li>
+          <li><a href="./" aria-current="page">Teenage Engineering EP (EP_GM)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">General MIDI Packs</button>
+        <ul>
+          <li><a href="../circuitgm/tracksgm/">TracksGM</a></li>
+          <li><a href="../circuitgm/rhythmgm/">RhythmGM</a></li>
+          <li><a href="../movegm/pack/">MoveGM</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">MIDI Converters</button>
+        <ul>
+          <li><a href="../circuitgm/midi2circuit/">MIDI2Circuit</a></li>
+          <li><a href="../circuitgm/midi2rhythm/">MIDI2Rhythm</a></li>
+          <li><a href="../circuitgm/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../circuitgm/circuit2circuit/">Circuit2Circuit</a></li>
+          <li><a href="../movegm/midi2move/">MIDI2Move</a></li>
+          <li><a href="../epgm/rhythm2ep/">Rhythm2EP</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+        <ul>
+          <li><a href="../circuitgm/tracksdeck/">TracksDECK</a></li>
+          <li><a href="../circuitgm/tracksmaker/">TracksMAKER (soon)</a></li>
+          <li><a href="../circuitgm/rhythmdeck/">RhythmDECK (soon)</a></li>
+          <li><a href="../circuitgm/rhythmmaker/">RhythmMAKER (soon)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Pack Trimming</button>
+        <ul>
+          <li><a href="../circuitgm/circuittrim/">CircuitTrim</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>EP_GM <span>Teenage Engineering EP series</span></h1>
+    <p class="lede">Converters for Teenage Engineering's EP series of grooveboxes, starting with the EP-40 Riddim. Songs come across as EP projects with their samples, ready to load with TE's EP sample tool. An EP_GM General MIDI sound pack and MIDI2EP will follow. Part of RosettaGM, which uses General MIDI as a common language between grooveboxes.</p>
+    <p class="alpha">For testing. Tested on an EP-40 (OS 2.5.1); the EP-133 and EP-1320 haven't been tried. Back up your EP projects with the EP sample tool before loading anything.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="section-title">Converters</p>
+  <div class="cards">
+    <section class="panel card">
+      <h2><a href="rhythm2ep/">Rhythm2EP</a> <span class="status-tag alpha">For testing · v0.12</span></h2>
+      <p class="kind">Circuit Rhythm project → EP-40 project (.ppak)</p>
+      <p>Turns a project from a Circuit Rhythm pack into an EP-40 project backup with its samples: scenes and song mode, scene mutes, each track's level, pan and Length, and the reverb or delay as the EP's master effect.</p>
+      <p class="links"><a href="rhythm2ep/">Open</a></p>
+    </section>
+    <section class="panel card">
+      <h2>MIDI2EP, EP2MIDI, Tracks2EP <span class="status-tag">Planned</span></h2>
+      <p class="kind">More converters, and the EP_GM sound pack</p>
+      <p>All of them will share Rhythm2EP's EP writer, so each one only needs a reader for its own file type.</p>
+    </section>
+  </div>
+</main>
+<footer class="wrap sitefoot">
+  <p>The EP file format was worked out from device backups and hardware tests. Not affiliated with Teenage Engineering; "EP-40", "EP-133", "Riddim" and "K.O. II" are their trademarks. Not affiliated with Novation or Focusrite either. Part of <a href="../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+</footer>
+</body>
+</html>
