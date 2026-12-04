@@ -41,3 +41,18 @@ root. Ian checked (4 Dec 2026): the EP-133 has no sample loops.
 2. Next: Tracks2EP's I Feel Love with MIDI 1/2 on EP_GM.
 3. Pack page `ep_gm/pack/` (0.1, 4 Dec 2026; General MIDI Packs menu): lists, previews, single WAVs and a zip of everything, and a starter project (.ppak) builder, the route known to keep the multisamples. Checked by Ian on his EP-40 (4 Dec 2026): a single EP_GM WAV dropped onto a sound slot in TE's EP sample tool keeps its key ranges and loops (049 Strings: "perfect"), and the starter .ppak is "all good".
 4. Done in Tracks2EP 0.9: looped synth renders (one-range multisamples) for the EP-40 and EP-1320.
+
+## Full EP-40 backup (4 Dec 2026, Ian asked)
+
+`node ep_gm/tools/make_epgm_backup.mjs "EP_GM full backup EP-40.pak"` writes an EP-40 system backup
+(`.pak`, `pak_type` "user") holding only EP_GM: GM programs 1-128 in sound slots 001-128
+("001 Grand Piano" ... "128 Gunshot") and the eight drum kits, all 16 sounds each, in slots 129-256
+(Std 129-144, Room 145-160, Power 161-176, Elec 177-192, 808 193-208, Jazz 209-224, Brush 225-240,
+Orch 241-256). About 63 MB of WAVs, well inside the EP-40's sample memory (Ian's factory backup holds
+90 MB). Projects P01-P09 are starter layouts built by the EP writer with every pad pointing at those
+slots (band, orchestra, all eight kits, keys, guitars and basses, synths, world, one empty); demo
+songs are meant to replace them. Some kits share identical samples (the 808 kit borrows Std sounds,
+as in GeneralUser GS), so their pads point at the first copy.
+
+Restoring a `.pak` replaces every user sound and project on the device: back up first. Not yet
+tested on the hardware.
