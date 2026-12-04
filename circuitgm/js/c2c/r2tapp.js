@@ -7,7 +7,7 @@
 import { readProject } from '../pack.js';
 import { loadBaseFromBuffers, SAMPLE_CAP_S } from '../build.js?v=20261203r2t';
 import { songOf, renderSong, sceneOrder, defaultOrderKind, PPQ } from '../song.js';
-import { planRhythmToTracks, buildRhythmToTracks, packSamples, previewProject, DESTS, DEST_LABELS } from './r2t.js?v=20261203r2t';
+import { planRhythmToTracks, buildRhythmToTracks, packSamples, previewProject, DESTS, DEST_LABELS } from './r2t.js?v=20261204scene';
 
 const $ = (s) => document.querySelector(s);
 const NAME_MAX = 16;

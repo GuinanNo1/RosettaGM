@@ -12,7 +12,7 @@ import { sceneOrder, defaultOrderKind, PPQ, guessProgram } from '../song.js';
 import { planTracksToRhythm, convertTracksToRhythm, buildTracksToRhythm, projectChoices } from './plan.js?v=20261204lead';
 import { renderJobs } from './render.js?v=20261204lead';
 import { COVERAGE, noteName } from './coverage.js?v=20261202c2c2';
-import * as r2t from './r2tapp.js?v=20261203r2t';
+import * as r2t from './r2tapp.js?v=20261204scene';
 
 // Shown next to "For testing" (from the code actually running). Bump it, with a line in
 // help.html's version list, on every change.

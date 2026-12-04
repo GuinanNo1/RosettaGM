@@ -3,13 +3,15 @@
 //     velocity, sample by name; notes: pitch = note at the sample's root + Tune), the mix;
 //   - MACRO_TESTedit2 (Ian's save: macros on steps 1-8 of track 1, level/pan/sends on 2-5) routed
 //     to drums: each macro lock becomes the matching Tracks drum lock (js/c2c/macros.js);
-//   - sharing: two copies of one track merge onto one synth.
+//   - sharing: two copies of one track merge onto one synth;
+//   - scene lengths: every used scene lasts as long as on the Rhythm (default routing, and with
+//     only the track with notes and the shortest chains kept).
 // Run from circuitgm/: node tests/c2c_r2t.mjs <rhythm pack[@n]>... [--macro MACRO_TESTedit2] [--out dir]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { loadPack, findUsage } from '../js/pack.js';
 import { projectChoices } from '../js/packsong.js';
-import { songOf } from '../js/song.js';
+import { songOf, sceneTicks } from '../js/song.js';
 import { loadBaseFromBuffers } from '../js/build.js';
 import { planRhythmToTracks, buildRhythmToTracks, defaultRouting, DESTS } from '../js/c2c/r2t.js';
 import { rootFromName } from '../js/m2r/engine.js';
@@ -34,6 +36,15 @@ async function build(src, entry, opts, label) {
   ok(v.length === 0, `${label}: validator ${v.slice(0, 3)}`);
   if (outDir) writeFileSync(`${outDir}/${label.replace(/[@ ]/g, '_')}.circuittrackspack`, u8);
   return { out, back, be, song: songOf(back, be) };
+}
+
+// Every used scene as long as on the Rhythm.
+function sameLengths(rs, song, label) {
+  for (const sc of rs.scenes) {
+    if (!sc.used) continue;
+    const a = sceneTicks(rs, sc.index), b = sceneTicks(song, sc.index);
+    ok(a === b, `${label}: scene ${sc.index + 1} lasts ${b} ticks, ${a} on the Rhythm`);
+  }
 }
 
 // ---- 1. default routing, every hit
@@ -78,6 +89,7 @@ for (const arg of args) {
       }
     });
     ok(bad === 0, `${label}: ${bad} hits differ`);
+    sameLengths(rs, song, label);
     const routing = [...out.routing].map(([t, d]) => `${t + 1}→${d}`).join(' ');
     console.log(`${label}: ${routing}; ${notes} notes, ${drums} drum hits, ${back.samples.filter((s) => s.present).length} samples ${out.seconds.toFixed(1)} s; ${out.warnings.length} warnings${out.warnings.length ? ': ' + out.warnings.map((w) => w.slice(0, 70)).join(' | ') : ''}`);
   }
@@ -114,6 +126,24 @@ if (macroPack) {
   ok(r.counts.drumClash === 16, `tracks 1+4 on Drum 1 clash on all 16 steps (${r.counts.drumClash})`);
   const st = r.plan.tracks[0].patterns[0].steps[0].hits;
   ok(st.length === 1, `same note from two tracks is one note (${st.length})`);
+}
+
+// ---- 4. scene lengths with one track kept: the one with notes and the shortest chains, so left-out
+// tracks set every scene's length and the free Tracks tracks must keep it
+for (const arg of args) {
+  const [f, at] = arg.split('@');
+  const src = await loadPack(ab(readFileSync(f)), f);
+  for (const entry of at ? [src.projects[Number(at) - 1]] : projectChoices(src)) {
+    const label = `${basename(f).replace(/\.circuit\w+pack$/, '')}@${entry.slot + 1} one track`;
+    const rs = songOf(src, entry);
+    const total = (t) => rs.scenes.filter((sc) => sc.used).reduce((n, sc) => { let m = 0; for (let p = sc.chains[t].start; p <= sc.chains[t].end; p++) m += rs.tracks[t].patterns[p].end - rs.tracks[t].patterns[p].start + 1; return n + m; }, 0);
+    const hits = (t) => rs.tracks[t].patterns.some((p) => p.steps.some((x) => x.hits.length));
+    const t = [...Array(8).keys()].filter(hits).sort((a, b) => total(a) - total(b))[0];
+    if (t == null) continue;
+    const { out, song } = await build(src, entry, { routing: new Map([[t, 'D1']]) }, label);
+    sameLengths(rs, song, label);
+    console.log(`${label}: kept track ${t + 1}; free tracks copy ${out.plan.free.map((x) => (x ? x.from + 1 : '-')).join(' ')}`);
+  }
 }
 
 console.log(fails ? `${fails} failed` : 'all passed');

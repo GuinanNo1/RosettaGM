@@ -18,6 +18,8 @@
 //     patterns: 8 x null | { start, end, rate, dir, paramLocks?, steps: 32 x null | {
 //       prob, hits: [{ micro 0-5, note (MIDI), vel, gate (micro-steps), tie, sample }] } }
 //   }
+//   free: 8 x null | { from, patterns: 8 x { start, end, rate, dir } }: a free track's pattern
+//     layout (no notes), so the scenes keep their lengths (r2t.js freeLayouts)
 // Synth and MIDI hits are notes (up to 6 per step; a gate over 16 steps is tied into a note
 // 16 steps later, as MIDI2Circuit writes it). Drum hits on one step share one velocity and
 // sample (the first hit's) and become the step's micro-step mask, as on the hardware.
@@ -63,8 +65,9 @@ export function buildTracksLayoutProject(plan, template, settings = {}) {
     const drum = t >= 4;
     for (let p = 0; p < 8; p++) {
       const pat = tr?.patterns?.[p];
-      const settingsBlock = pat
-        ? { playbackEnd: pat.end, playbackStart: pat.start, syncRate: pat.rate, direction: pat.dir }
+      const lay = pat ?? plan.free?.[t]?.patterns?.[p];
+      const settingsBlock = lay
+        ? { playbackEnd: lay.end, playbackStart: lay.start, syncRate: lay.rate, direction: lay.dir }
         : { playbackEnd: 15, playbackStart: 0, syncRate: 3, direction: 0 };
       proj.patterns[t][p] = drum
         ? { kind: 'drum', steps: drumSteps(pat, tr?.defaultSample), settings: settingsBlock, paramLocks: pat?.paramLocks ?? null }
