@@ -140,7 +140,13 @@ const GROUP_PARAM_BASE = 24;
 export function settingsFile(template, bpm, { fxSends = null } = {}) {
   const out = new Uint8Array(template);
   out.set(f32(bpm), 4);
-  if (fxSends) fxSends.forEach((v, g) => { if (v != null) out.set(f32(v), GROUP_PARAM_BASE + (g * GROUP_PARAMS + GROUP_PARAM.fxSend) * 4); });
+  // Every other group parameter back to -1 (never moved), so nothing carries over from the
+  // template project: Ian's had group C's parameter 3 at 0.55, which muffled that group
+  // (VOODOO PEOPLE v0.11, 4 Dec 2026), so parameter 3 is probably a low-pass filter.
+  if (fxSends) for (let g = 0; g < 4; g++) for (let k = 0; k < GROUP_PARAMS; k++) {
+    const v = k === GROUP_PARAM.fxSend ? fxSends[g] ?? -1 : -1;
+    out.set(f32(v), GROUP_PARAM_BASE + (g * GROUP_PARAMS + k) * 4);
+  }
   return out;
 }
 export const readGroupParam = (settings, g, k) => getF32(settings, GROUP_PARAM_BASE + (g * GROUP_PARAMS + k) * 4);

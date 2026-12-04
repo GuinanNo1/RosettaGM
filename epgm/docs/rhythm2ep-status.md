@@ -7,7 +7,7 @@ Handoff written 3 Dec 2026, at the end of the first evening of hardware tests on
 
 - Branch `ep40-rhythm2ep`, PR GuinanNo1/RosettaGM#1 (open). The tool is command line only:
   `epgm/tools/rhythm2ep.mjs`. There is no web page or site menu entry yet.
-- Version 0.11 (FX, pan, track-pair groups, shared EP writer; 4 Dec 2026). Round-trip check `epgm/tests/rhythm2ep_check.mjs` passes on TEARDROP,
+- Version 0.12 (FX, pan, track-pair groups, shared EP writer; group filters reset; 4 Dec 2026). Round-trip check `epgm/tests/rhythm2ep_check.mjs` passes on TEARDROP,
   TOUR DE FRANCE (projects 1 and 32) and Voodoo People.
 - Naming agreed with Ian: the family and its GM pack are **EP_GM** (folder `epgm/`); planned tools
   are Rhythm2EP, MIDI2EP, EP2MIDI, Deck2EP and EP2Makers.
