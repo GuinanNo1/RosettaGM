@@ -20,7 +20,7 @@ This file is the only copy of the pack in the repository: MIDI2Circuit loads it 
 |---|---|
 | `TracksGM_v1.circuittrackspack` | The TracksGM pack. Load it in Novation Components. |
 | `tracksgm_patches.json` | The 128 patches as data: slot, name and the 340 patch bytes (hex), plus the 64 sample names. |
-| `drums/` | The 64 drum WAVs exactly as stored in the pack, named by slot. |
+| `drums/` | The 64 drum WAVs exactly as stored in the pack, named by slot, 01-64 (`01 Std Kick.wav` … `64 Orch TimpHi.wav`). |
 | `tools/ctpatch.py` | Patch builder: the 340-byte patch map, parameter names, and calibrated helpers that work in real units (`cutoff(hz)`, `env_time(seconds)`, `eq_level(db, band)`, `lfo_rate(hz)`, `vib_depth(cents)` …). |
 | `tools/gm_patches.py` | Generates the 128 GM patches, including every filter, EQ and loudness adjustment from the hardware tests. |
 | `tools/revoice_tracksgm_wt.py` | Second pass: wavetable re-voice, vibrato macro depth and the loudness trims measured after it. |

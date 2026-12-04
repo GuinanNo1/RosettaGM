@@ -14,7 +14,7 @@
    "note": 36,
    "slot": 0,
    "file": "001 Std Kick.wav",
-   "source": "tracksgm/drums/00 Std Kick.wav",
+   "source": "tracksgm/drums/01 Std Kick.wav",
    "seconds": 0.14
   },
   {
@@ -27,7 +27,7 @@
    "note": 38,
    "slot": 1,
    "file": "002 Std Snare.wav",
-   "source": "tracksgm/drums/01 Std Snare.wav",
+   "source": "tracksgm/drums/02 Std Snare.wav",
    "seconds": 0.71
   },
   {
@@ -222,7 +222,7 @@
    "note": 36,
    "slot": 16,
    "file": "017 Room Kick.wav",
-   "source": "tracksgm/drums/08 Room Kick.wav",
+   "source": "tracksgm/drums/09 Room Kick.wav",
    "seconds": 0.28
   },
   {
@@ -235,7 +235,7 @@
    "note": 38,
    "slot": 17,
    "file": "018 Room Snare.wav",
-   "source": "tracksgm/drums/09 Room Snare.wav",
+   "source": "tracksgm/drums/10 Room Snare.wav",
    "seconds": 0.375
   },
   {
@@ -430,7 +430,7 @@
    "note": 36,
    "slot": 32,
    "file": "033 Power Kick.wav",
-   "source": "tracksgm/drums/16 Power Kick.wav",
+   "source": "tracksgm/drums/17 Power Kick.wav",
    "seconds": 0.38
   },
   {
@@ -443,7 +443,7 @@
    "note": 38,
    "slot": 33,
    "file": "034 Power Snare.wav",
-   "source": "tracksgm/drums/17 Power Snare.wav",
+   "source": "tracksgm/drums/18 Power Snare.wav",
    "seconds": 0.71
   },
   {
@@ -521,7 +521,7 @@
    "note": 56,
    "slot": 39,
    "file": "040 Power Cowbell.wav",
-   "source": "tracksgm/drums/23 Power Cowbell.wav",
+   "source": "tracksgm/drums/24 Power Cowbell.wav",
    "seconds": 0.165
   },
   {
@@ -638,7 +638,7 @@
    "note": 35,
    "slot": 48,
    "file": "049 Elec Kick.wav",
-   "source": "tracksgm/drums/24 Elec Kick.wav",
+   "source": "tracksgm/drums/25 Elec Kick.wav",
    "seconds": 0.18
   },
   {
@@ -651,7 +651,7 @@
    "note": 40,
    "slot": 49,
    "file": "050 Elec Snare.wav",
-   "source": "tracksgm/drums/25 Elec Snare.wav",
+   "source": "tracksgm/drums/26 Elec Snare.wav",
    "seconds": 0.29
   },
   {
@@ -846,7 +846,7 @@
    "note": 35,
    "slot": 64,
    "file": "065 808 Kick.wav",
-   "source": "tracksgm/drums/32 808 Kick.wav",
+   "source": "tracksgm/drums/33 808 Kick.wav",
    "seconds": 1.5
   },
   {
@@ -859,7 +859,7 @@
    "note": 38,
    "slot": 65,
    "file": "066 808 Snare.wav",
-   "source": "tracksgm/drums/33 808 Snare.wav",
+   "source": "tracksgm/drums/34 808 Snare.wav",
    "seconds": 0.16
   },
   {
@@ -937,7 +937,7 @@
    "note": 56,
    "slot": 71,
    "file": "072 808 Cowbell.wav",
-   "source": "tracksgm/drums/39 808 Cowbell.wav",
+   "source": "tracksgm/drums/40 808 Cowbell.wav",
    "seconds": 0.67
   },
   {
@@ -1262,7 +1262,7 @@
    "note": 36,
    "slot": 96,
    "file": "097 Jazz Kick.wav",
-   "source": "tracksgm/drums/40 Jazz Kick.wav",
+   "source": "tracksgm/drums/41 Jazz Kick.wav",
    "seconds": 0.585
   },
   {
@@ -1275,7 +1275,7 @@
    "note": 38,
    "slot": 97,
    "file": "098 Jazz Snare.wav",
-   "source": "tracksgm/drums/41 Jazz Snare.wav",
+   "source": "tracksgm/drums/42 Jazz Snare.wav",
    "seconds": 0.385
   },
   {
@@ -1405,7 +1405,7 @@
    "note": 82,
    "slot": 107,
    "file": "108 Jazz Shaker.wav",
-   "source": "tracksgm/drums/44 Jazz Shaker.wav",
+   "source": "tracksgm/drums/45 Jazz Shaker.wav",
    "seconds": 0.165
   },
   {
@@ -1470,7 +1470,7 @@
    "note": 36,
    "slot": 112,
    "file": "113 Brush Kick.wav",
-   "source": "tracksgm/drums/48 Brush Kick.wav",
+   "source": "tracksgm/drums/49 Brush Kick.wav",
    "seconds": 0.585
   },
   {
@@ -1483,7 +1483,7 @@
    "note": 38,
    "slot": 113,
    "file": "114 Brush Snare.wav",
-   "source": "tracksgm/drums/49 Brush Tap.wav",
+   "source": "tracksgm/drums/50 Brush Tap.wav",
    "seconds": 0.16
   },
   {
@@ -1600,7 +1600,7 @@
    "note": 69,
    "slot": 122,
    "file": "123 Brush Cabasa.wav",
-   "source": "tracksgm/drums/52 Brush Cabasa.wav",
+   "source": "tracksgm/drums/53 Brush Cabasa.wav",
    "seconds": 0.09
   },
   {

@@ -128,7 +128,7 @@ if __name__ == "__main__":
         for slot, note, name in zip(SLOTS, notes, names):
             p, nt = note if isinstance(note, tuple) else (prog, note)
             x = tidy(hit(syn, sfid, p, nt), MAX_S.get(slot, DEFAULT_MAX))
-            fn = f"{i:02d} {kit} {name}.wav"
+            fn = f"{i + 1:02d} {kit} {name}.wav"
             save(os.path.join(OUT, fn), x)
             total += len(x) / SR
             print(f"{fn:28s} {len(x) / SR:5.2f} s")

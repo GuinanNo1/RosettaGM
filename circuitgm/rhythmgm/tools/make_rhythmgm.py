@@ -171,7 +171,7 @@ if __name__ == "__main__":
     drum_files = sorted(f for f in os.listdir(DRUMS) if f.endswith(".wav"))
     assert len(drum_files) == 64, len(drum_files)
     for i, f in enumerate(drum_files):
-        name = f[3:-4]                                          # "00 Std Kick.wav" -> "Std Kick"
+        name = f[3:-4]                                          # "01 Std Kick.wav" -> "Std Kick"
         slots.append({"slot": i, "name": name, "kind": "drum", "source": f"tracksgm/drums/{f}"})
 
     syn, sfid = make_synth(sf2)
