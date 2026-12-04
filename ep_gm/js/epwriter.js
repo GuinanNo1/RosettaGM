@@ -1,5 +1,6 @@
-// EP writer: a source-neutral song -> an EP-40 project backup (.ppak) with its samples, ready
-// to upload to any project slot with the EP sample tool. Every converter to the EP (Rhythm2EP
+// EP writer: a source-neutral song -> an EP project backup (.ppak) with its samples, ready
+// to upload to any project slot with the EP sample tool. It writes for the EP-40 by default;
+// opts.model ('ep40', 'ep133', 'ep1320'; see epmodels.js) saves for another model. Every converter to the EP (Rhythm2EP
 // now; Tracks2EP, MIDI2EP later) reads its own format into the song model below and hands it
 // here, so the EP side is written once.
 //
@@ -34,6 +35,7 @@ import {
   TICKS_PER_BEAT, TICKS_PER_BAR, GROUPS, PADS_PER_GROUP, MAX_BARS, MAX_SCENES, MAX_SONG,
   padFile, patternFile, scenesFile, settingsFile, fxFile, epWav, readWav, FX, PAN_RANGE, PAD_ORDER, PAD_LABEL,
 } from './epproject.js';
+import { getModel, fitPad, metaFor } from './epmodels.js';
 
 const MAX_PADS = GROUPS.length * PADS_PER_GROUP;
 const UNPITCHED = 60;
@@ -49,7 +51,7 @@ const safeName = (s) => (s || 'sample').toLowerCase().replace(/[^a-z0-9 ._-]+/g,
 export const pairedGroups = (n) => Array.from({ length: n }, (_, t) => Math.min(GROUPS.length - 1, t >> 1));
 
 // opts: groups (track -> 0-3), fx ('reverb' | 'delay' | 'none'), pan (false = all centre),
-// tempo (override), firstSlot, deviceSounds, tailBars.
+// tempo (override), firstSlot, deviceSounds, tailBars, model (default 'ep40').
 export async function songToEP(song, template, opts = {}) {
   const firstSlot = opts.firstSlot ?? 900;
   const device = opts.deviceSounds ?? new Map();
@@ -57,7 +59,8 @@ export async function songToEP(song, template, opts = {}) {
   const PPQ = song.ppq;
   const scale = PPQ / TICKS_PER_BEAT;
   const bpm = opts.tempo ?? song.tempo;
-  const report = { name: song.name, tempo: bpm, warnings: [], pads: [], scenes: 0, song: [] };
+  const model = getModel(opts.model);
+  const report = { name: song.name, tempo: bpm, model: model.short, tested: model.tested, warnings: [], pads: [], scenes: 0, song: [] };
   const trackOf = (t) => ({ length: 127, level: 100, pan: 64, reverb: 0, delay: 0, mono: false, ...song.tracks[t] });
 
   // The master effect: the one the song leans on more (send x level over the tracks that play).
@@ -235,7 +238,7 @@ export async function songToEP(song, template, opts = {}) {
       const snd = p && soundBySlot.get(slotOf.get(p.sample));
       files.push({
         name: `pads/${GROUPS[g]}/p${String(i + 1).padStart(2, '0')}`,
-        data: padFile(snd ? padSettings(p, snd) : { bpm }),
+        data: fitPad(padFile(snd ? padSettings(p, snd) : { bpm }), model),
       });
     }
   }
@@ -250,7 +253,7 @@ export async function songToEP(song, template, opts = {}) {
   files.push({ name: 'settings', data: settingsFile(template.settings, bpm, { fxSends }) });
 
   const tar = writeTar(files);
-  const meta = { ...template.meta, pak_type: 'project', generated_at: new Date().toISOString(), author: 'computer' };
+  const meta = metaFor(model);
   const entries = [{ name: '/projects/P01.tar', data: tar }];
   for (const s of sounds) {
     entries.push({ name: `/sounds/${s.slot} ${s.name}.wav`, data: epWav({ channels: s.wav.channels, rate: s.wav.rate, pcm: s.wav.pcm }) });

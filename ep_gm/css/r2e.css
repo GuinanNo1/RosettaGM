@@ -11,3 +11,4 @@
 .r2e-steps { padding-left: 1.3em; }
 .r2e-steps li { margin: .3em 0; }
 @media (max-width: 560px) { .r2e-summary { grid-template-columns: 1fr; } .r2e-summary dd { margin-bottom: .4rem; } }
+.r2e-experimental { border-left: 3px solid currentColor; padding-left: .8em; }

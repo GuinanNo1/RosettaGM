@@ -1,5 +1,5 @@
 // Rhythm2EP from the command line (Node 18+):
-//   node ep_gm/tools/rhythm2ep.mjs <pack.circuitrhythmpack>[@project] <ep40-template.ppak> [out.ppak] [--slot 900] [--tempo bpm] [--fx reverb|delay|none] [--groups AABBCCDD] [--no-pan] [--device backup.pak ...]
+//   node ep_gm/tools/rhythm2ep.mjs <pack.circuitrhythmpack>[@project] <ep40-template.ppak> [out.ppak] [--slot 900] [--tempo bpm] [--fx reverb|delay|none] [--groups AABBCCDD] [--no-pan] [--device backup.pak ...] [--model ep40|ep133|ep1320]
 // project is the pack's project slot (1-64); without it, the first project with notes.
 // The template is any project backup saved from an EP-40 with the EP sample tool: only its
 // settings, scenes and effect files are used as a base.
@@ -20,6 +20,9 @@ const groupsArg = args.indexOf('--groups');
 const groupsStr = groupsArg >= 0 ? args.splice(groupsArg, 2)[1].toUpperCase() : null;
 if (groupsStr && !/^[A-D]{1,8}$/.test(groupsStr)) { console.error('--groups takes one letter A-D per track, e.g. AABBCCDD'); process.exit(1); }
 const groups = groupsStr ? [...groupsStr.padEnd(8, groupsStr.at(-1))].map((c) => 'ABCD'.indexOf(c)) : undefined;
+// --model: the EP model to save for (default ep40; ep133 and ep1320 are experimental).
+const modelArg = args.indexOf('--model');
+const model = modelArg >= 0 ? args.splice(modelArg, 2)[1] : undefined;
 const noPan = args.indexOf('--no-pan');
 const pan = noPan >= 0 ? (args.splice(noPan, 1), false) : undefined;
 if (fx && !['reverb', 'delay', 'none'].includes(fx)) { console.error('--fx takes reverb, delay or none'); process.exit(1); }
@@ -37,8 +40,8 @@ if (!entry || entry.empty) { console.error('That project is empty.'); process.ex
 const template = await loadTemplate(ab(tpl));
 let device;
 for (const d of devices) for (const [k, v] of await deviceSounds(ab(d))) (device ??= new Map()).set(k, v);
-const { blob, report } = await rhythmToEP(pack, entry, template, { firstSlot, tempo, fx, groups, pan, deviceSounds: device });
-const out = outArg ?? `${report.name.replace(/[^\w.-]+/g, '_')}_EP-40.ppak`;
+const { blob, report } = await rhythmToEP(pack, entry, template, { firstSlot, tempo, fx, groups, pan, deviceSounds: device, model });
+const out = outArg ?? `${report.name.replace(/[^\w.-]+/g, '_')}_${report.model}.ppak`;
 writeFileSync(out, new Uint8Array(await blob.arrayBuffer()));
 console.log(`${out}: ${report.name}, ${report.tempo} BPM, ${report.scenes} scenes (${report.bars} bars), song ${report.song.join(' ')}, ${report.notes} notes`);
 console.log(`needs ${(report.sampleBytes / 1e6).toFixed(1)} MB of free sample memory${report.reused ? ` (${report.reused} sounds are already on the device)` : ''}`);
@@ -46,4 +49,5 @@ console.log(`sound slots ${[...new Set(report.pads.map((p) => p.slot))].sort((a,
 console.log(`master effect: ${report.fx.effect} (sends x level: reverb ${report.fx.reverb}, delay ${report.fx.delay})${report.fx.effect !== 'none' ? '; its knobs are device-wide on the EP, so adjust them to taste' : ''}`);
 for (const g of report.fx.groups) console.log(`  group ${g.group}: FX send ${g.send}/127  (track sends ${g.tracks.map((t) => `${t.track}:${t.send}`).join(' ')})`);
 for (const p of report.pads) console.log(`  ${p.pad.padEnd(3)} track ${p.track}  ${p.mode.padEnd(7)} ${p.slot} pan ${String(p.pan).padStart(3)}  ${p.sample}`);
+if (!report.tested) console.log(`experimental: saving for the ${report.model} has not been tried on hardware; please report back`);
 for (const w of report.warnings) console.log(`warning: ${w}`);
