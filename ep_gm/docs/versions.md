@@ -6,10 +6,11 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 
 | Tool | Current | Shown as |
 |---|---|---|
-| Rhythm2EP | 0.13 | For testing · v0.13 |
+| Rhythm2EP | 0.14 | For testing · v0.14 |
 | EP2EP | 0.1 | Experimental · v0.1 |
 
 ## Rhythm2EP
+- **0.14** (4 Dec 2026): group picker as A–D buttons with a colour per group (always lettered); each track's samples listed with a ▶ to hear them; new step 3 "Check the song": a scene grid with per-scene and per-track mutes (applied to the .ppak too) and a Play preview; stat tiles for the song and the build report. Build is now step 4.
 - **0.13** (4 Dec 2026): "Save for" choice in step 3 (EP-40; EP-133 and EP-1320 experimental), from the shared `js/epmodels.js`.
 - **0.12** (4 Dec 2026): first web page (`ep_gm/rhythm2ep/`), with a built-in EP-40 template (`data/ep40-template.json`), Advanced mode (group per track, effect, pan, tempo, first slot, device backups). Group parameters reset (the template's group C low-pass muffled it).
 - **0.11** (4 Dec 2026): one EP writer (`js/epwriter.js`) behind per-source readers (`js/sources/rhythm.js`); tracks in pairs by default (1-2 A, 3-4 B, 5-6 C, 7-8 D).

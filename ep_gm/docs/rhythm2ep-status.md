@@ -117,7 +117,7 @@ LP/HP/Distortion macros could only come across per group (future idea).
 
 1. Ian's results for TEARDROP v0.6 and VOODOO PEOPLE v0.7 (levels, tail scene).
 2. FX and pan done (0.9): effect type, group sends and pad pan load with the project; knobs are left to the user.
-3. Web page done (0.12). Next on it: per-group level and FX amount in the picker; a pad map you can print.
+3. Web page done (0.12); 0.14 added group buttons and colours, sample previews and a song step with mutes and a preview player (`ep_gm/js/r2e/app.js` filters the muted hits from the song model, then calls `songToEP`). Next on it: per-group level and FX amount in the picker; a pad map you can print.
 4. Then the other EP_GM tools (EP2MIDI first, per the feasibility doc).
 
 Test files live on Ian's Mac in `~/Documents/Claude/TeenEngine/RosettaGM tests/Rhythm2EP/`; device
