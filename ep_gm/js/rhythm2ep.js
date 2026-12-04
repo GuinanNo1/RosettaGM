@@ -7,7 +7,7 @@ import { readWav } from './epproject.js';
 import { songToEP, fingerprint } from './epwriter.js';
 import { rhythmSong } from './sources/rhythm.js';
 
-export const VERSION = '0.17';
+export const VERSION = '0.18';
 
 // The parts of a device-saved EP-40 project backup that we copy rather than invent.
 export async function loadTemplate(buffer) {

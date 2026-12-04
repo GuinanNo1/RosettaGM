@@ -15,7 +15,7 @@ export function rhythmSong(pack, entry, opts = {}) {
   const r = renderSong(song, { order, sceneMutes });
   const mix = entry.project?.mix;
   // Each track's settings row (tail, 41 bytes; circuitgm/docs/circuit-rhythm-format.md):
-  // Length macro 12, level 26, pan 27, reverb send 28, delay send 29. Every Rhythm track is
+  // Length macro 12, HP 15, LP 16, level 26, pan 27, reverb send 28, delay send 29. Every Rhythm track is
   // monophonic. (Gated playback is a per-sample setting not yet found in the file, so every
   // track plays one-shot; Slope is an envelope, not the mode.)
   const tracks = Array.from({ length: 8 }, (_, t) => {
@@ -24,6 +24,8 @@ export function rhythmSong(pack, entry, opts = {}) {
       name: `Track ${t + 1}`, mono: true,
       length: row ? row[12] : 127, level: row ? row[26] : 100, pan: row ? row[27] : 64,
       reverb: row ? row[28] : 0, delay: row ? row[29] : 0,
+      // Macros 6 and 7: HP filter (0 = open) and LP filter (127 = open).
+      hp: row ? row[15] : 0, lp: row ? row[16] : 127,
     };
   });
   const sounds = pack.samples.map((s) => ({ name: s.name, present: s.present, load: async () => new Uint8Array(await pack.zip.get(s.url)()) }));

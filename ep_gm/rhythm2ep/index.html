@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../css/app.css?v=20261116fx4">
-<link rel="stylesheet" href="../css/r2e.css?v=20261204t">
+<link rel="stylesheet" href="../css/r2e.css?v=20261204g">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-r2e')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 </head>
 <body data-source="rhythm">
@@ -68,7 +68,7 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>Rhythm2EP <span>Circuit Rhythm → EP converter</span> <em class="badge" title="Version of the Rhythm2EP code running in this page">For testing · <span id="version">v0.17</span></em></h1>
+    <h1>Rhythm2EP <span>Circuit Rhythm → EP converter</span> <em class="badge" title="Version of the Rhythm2EP code running in this page">For testing · <span id="version">v0.18</span></em></h1>
     <p class="lede">Turn a project from a Circuit Rhythm pack into an EP-40 project with its samples (or, experimentally, an EP-133 or EP-1320 project). Each Rhythm scene becomes an EP scene and the scene order becomes song mode, so pressing play in song mode plays the whole song. Each track's level, pan and Length come across, and the reverb or delay becomes the EP's master effect.</p>
     <p class="alpha">For testing, on an EP-40 with OS 2.5.1. Back up your EP projects with the EP sample tool first, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
   </div>
@@ -107,6 +107,16 @@
         <tbody></tbody>
       </table>
     </div>
+    <h3 class="r2e-sub">Groups</h3>
+    <div class="tablewrap">
+      <table class="tracks r2e-grouptable" id="groups">
+        <thead><tr><th>Group</th><th class="c-num">Pads</th><th>Tracks</th><th class="c-num">FX amount</th><th class="c-num">Level</th><th class="c-num r2e-filt">Low-pass</th><th class="c-num r2e-filt">High-pass</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="hint">FX amount and level are the group fader's values, 0–100, as the EP shows them. The FX amount comes from the Rhythm's reverb and delay sends; the level is left as the EP has it.<span class="adv"> Type a number to set your own (clear the box to go back to the automatic value).</span></p>
+    <div class="field adv r2e-filters"><label class="check"><input type="checkbox" id="filters"> Group filters from the Rhythm's LP and HP macros <b>(experimental)</b></label>
+      <span class="hint inline">The EP filters a whole group on its fader, not a single pad, so each group gets the average of its tracks' filters. Not yet heard on an EP.</span></div>
     <div class="options adv">
       <div class="field"><label for="fx">Master effect</label>
         <select id="fx"><option value="auto" selected>As the song sends most (reverb or delay)</option><option value="reverb">Reverb</option><option value="delay">Delay</option><option value="none">None</option></select></div>
@@ -163,6 +173,11 @@
       </table>
     </div>
     <ul class="warnings" id="warnings"></ul>
+    <div class="r2e-padmap-wrap" id="padmap-wrap" hidden>
+      <h3 class="r2e-sub">Pad map<span id="padmap-name"></span> <button class="btn" id="print-padmap" type="button">Print pad map</button></h3>
+      <p class="hint">The four groups as the EP's keypad lays them out, with each pad's sample and track. Print it to keep next to the EP.</p>
+      <div class="r2e-padmap" id="padmap"></div>
+    </div>
     <h3 class="r2e-sub">Loading it onto the EP</h3>
     <ol class="hint r2e-steps">
       <li>Open TE's EP sample tool with the EP connected, and back up the project slot you'll use.</li>
@@ -176,6 +191,6 @@
   <p>The EP file format was worked out from device backups and hardware tests. Not affiliated with Teenage Engineering, Novation or Focusrite; "EP-40" and "Riddim" are Teenage Engineering's trademarks, "Circuit Rhythm" and "Components" Focusrite's. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
 
-<script type="module" src="../js/r2e/app.js?v=20261204t"></script>
+<script type="module" src="../js/r2e/app.js?v=20261204g"></script>
 </body>
 </html>
