@@ -27,7 +27,7 @@ import { PPQ, ampEnvelope } from '../song.js';
 import { getName } from '../pw/params.js';
 import { chooseRoots, noteName, WIDER } from './coverage.js?v=20261202c2c2';
 import { monoLine, writeTuneLocks } from './mono.js?v=20261203tune';
-import { tailSeconds, MAX_SAMPLE_SECONDS } from './render.js?v=20261202c2c2';
+import { tailSeconds, MAX_SAMPLE_SECONDS } from './render.js?v=20261204lead';
 
 export { projectChoices };
 export const DIRECTIONS = {

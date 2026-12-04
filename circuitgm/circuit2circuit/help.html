@@ -66,7 +66,7 @@
 <header class="masthead">
   <div class="wrap">
     <p class="crumbs"><a href="./">← Back to Circuit2Circuit</a></p>
-    <h1>Circuit2Circuit user guide <span>CircuitGM Circuit Tracks ⇄ Circuit Rhythm converter</span> <em class="badge">For testing · v0.5</em></h1>
+    <h1>Circuit2Circuit user guide <span>CircuitGM Circuit Tracks ⇄ Circuit Rhythm converter</span> <em class="badge">For testing · v0.6</em></h1>
     <p class="lede">How Circuit2Circuit turns a Circuit Tracks project into a Circuit Rhythm pack, or a Circuit Rhythm project into a Circuit Tracks pack, and what changes on the way. <a href="#r2t">Rhythm → Tracks</a> is further down.</p>
   </div>
 </header>
@@ -189,6 +189,7 @@
     <h2>Versions</h2>
     <p>The version is shown next to "For testing" at the top of the page. If it's older than the newest one here, refresh the page (Shift-reload); GitHub Pages can take about 10 minutes to serve a new version.</p>
     <ul>
+      <li><b>v0.6</b> (4 Dec 2026): Tracks → Rhythm: each rendered sample now starts right where the sound starts. Renders began with a short silence that the Rhythm stretched when it played a note lower than the render, so fast lines drifted out of time.</li>
       <li><b>v0.5</b> (3 Dec 2026): Tracks → Rhythm, step 3 (Advanced): each synth can play a RhythmInstGM sample instead of renders of its patch: choose a family, then the instrument (with a ▶ to hear it). The sample plays at every note the synth plays, Gated, and counts towards the sample limit.</li>
       <li><b>v0.4</b> (3 Dec 2026): <b>Circuit Rhythm → Circuit Tracks.</b> Drop a Rhythm pack: choose where each Rhythm track goes (Synth 1/2, MIDI 1/2, Drum 1–4 or left out; several can share a track), pick the synth patches from TracksGM or a pack of your own (with a preview), hear the project as the Tracks will play it, and download a Circuit Tracks pack. Layout, mix, drum samples and automation are kept; the Rhythm's macros become the Tracks' drum knobs (measured on both devices). See <a href="#r2t">Rhythm → Tracks</a>.</li>
       <li><b>v0.3</b> (3 Dec 2026): a drum track's Pitch reaches the Rhythm track's Tune at the same pitch (measured on both devices: Pitch 32 is 8 semitones down, now Tune 23 rather than 32). The preview plays drums with their Pitch and Decay as measured.</li>

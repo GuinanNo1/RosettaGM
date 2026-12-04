@@ -9,15 +9,15 @@ import { loadPack, PRODUCTS } from '../pack.js';
 import { openPack, fetchBuf, shortName, wavSeconds, SAMPLE_LIMIT } from '../m2r/build.js?v=20261202micro';
 import { renderLayout, layoutSamples } from '../m2r/layout.js?v=20261203tune';
 import { sceneOrder, defaultOrderKind, PPQ, guessProgram } from '../song.js';
-import { planTracksToRhythm, convertTracksToRhythm, buildTracksToRhythm, projectChoices } from './plan.js?v=20261203gm';
-import { renderJobs } from './render.js?v=20261202c2c2';
+import { planTracksToRhythm, convertTracksToRhythm, buildTracksToRhythm, projectChoices } from './plan.js?v=20261204lead';
+import { renderJobs } from './render.js?v=20261204lead';
 import { COVERAGE, noteName } from './coverage.js?v=20261202c2c2';
 import * as r2t from './r2tapp.js?v=20261203r2t';
 
 // Shown next to "For testing" (from the code actually running). Bump it, with a line in
 // help.html's version list, on every change.
-export const VERSION = '0.5';
-export const VERSION_DATE = '3 Dec 2026';
+export const VERSION = '0.6';
+export const VERSION_DATE = '4 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
 const NAME_MAX = 16;

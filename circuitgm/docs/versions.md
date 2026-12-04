@@ -11,7 +11,7 @@ Each tool page shows its version next to its status badge, so you can tell which
 | MIDI2Circuit | 0.18 | alpha 0.18 |
 | MIDI2Rhythm | 0.25 | For testing · v0.25 |
 | Circuit2MIDI | 0.9 | alpha 0.9 |
-| Circuit2Circuit | 0.5 | For testing · v0.5 |
+| Circuit2Circuit | 0.6 | For testing · v0.6 |
 | CircuitTrim | 0.6 | alpha 0.6 |
 | TracksDECK (was PatchWorker) | 0.32 | For testing · v0.32 (title line under the menu) |
 | TracksMAKER, RhythmDECK, RhythmMAKER | – | Coming soon (placeholder pages) |
@@ -43,6 +43,7 @@ See `midi2rhythm/help.html` (Versions). 0.1–0.6 on 14 Nov 2026; 0.7 (15 Nov): 
 
 ## Circuit2Circuit
 See `circuit2circuit/help.html` (Versions).
+- **0.6** (4 Dec 2026): Tracks → Rhythm renders start 1 ms before the sound (first sample above −60 dB; `render.js` `trimLead`, the same cut as Tracks2EP 0.7). Each render began with about 17 ms of silence (the note starts 10 ms in, plus the synth's onset), which the Rhythm stretched or shrank with the pitch (about 50 ms late two octaves down), so fast lines drifted.
 - **0.5** (3 Dec 2026): Tracks → Rhythm step 3 (Advanced): per synth, a RhythmInstGM sample (family, then instrument, programs 1–112) instead of renders (`plan.js` opts `gm`, `gmBytes` for the sample limit). Step 3's text starts "Circuit2Circuit will convert Tracks patches to samples." (Ian's wording).
 - **0.4** (3 Dec 2026): Circuit Rhythm → Circuit Tracks (`js/c2c/r2t.js`, `tracks.js`, `macros.js`, page `r2tapp.js`): routing per Rhythm track with sharing, patch pickers (TracksGM or a loaded Tracks pack) with previews, preview of the Tracks project as built, 196.6 s budget, warnings, download. The loaded pack picks the direction. `js/mode.js` skips panels marked `data-nonum` when numbering steps (no change for other pages).
 - **0.3** (3 Dec 2026): drum Pitch → Rhythm Tune by semitones (`pitchToTune`; was copied 1:1, so Pitch 32 gave −6.4 semitones instead of −8.1); preview drum Pitch/Decay as measured (set 9).

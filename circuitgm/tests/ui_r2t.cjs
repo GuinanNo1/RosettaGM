@@ -16,7 +16,7 @@ const fs = require('fs');
     page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_/.test(m.text())) errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('http://localhost:8765/circuitgm/circuit2circuit/index.html');
-    ok((await page.textContent('#version')) === 'v0.5', `${name}: version ${await page.textContent('#version')}`);
+    ok((await page.textContent('#version')) === 'v0.6', `${name}: version ${await page.textContent('#version')}`);
     await page.waitForFunction(() => document.querySelector('#r2t-base-status').textContent.startsWith('Ready'), null, { timeout: 30000 });
     await page.setInputFiles('#file', pack);
     await page.waitForSelector('#r2t-parts:not([hidden]) #r2t-table tbody tr');
