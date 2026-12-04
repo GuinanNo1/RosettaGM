@@ -6,9 +6,11 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 
 | Tool | Current | Shown as |
 |---|---|---|
-| Rhythm2EP | 0.12 | For testing · v0.12 |
+| Rhythm2EP | 0.13 | For testing · v0.13 |
+| EP2EP | 0.1 | Experimental · v0.1 |
 
 ## Rhythm2EP
+- **0.13** (4 Dec 2026): "Save for" choice in step 3 (EP-40; EP-133 and EP-1320 experimental), from the shared `js/epmodels.js`.
 - **0.12** (4 Dec 2026): first web page (`ep_gm/rhythm2ep/`), with a built-in EP-40 template (`data/ep40-template.json`), Advanced mode (group per track, effect, pan, tempo, first slot, device backups). Group parameters reset (the template's group C low-pass muffled it).
 - **0.11** (4 Dec 2026): one EP writer (`js/epwriter.js`) behind per-source readers (`js/sources/rhythm.js`); tracks in pairs by default (1-2 A, 3-4 B, 5-6 C, 7-8 D).
 - **0.10**: groups by wetness (dropped in 0.11).
@@ -16,5 +18,6 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 - **0.8** (3 Dec 2026): master effect, group FX amounts, pad pan.
 - **0.1–0.7** (3 Dec 2026): command line only; notes, scenes, song mode, monophonic tracks, Length, levels, scene mutes, sound slots from 900.
 
-## EP2EP (working name, command line only)
-- **0.1** (4 Dec 2026): EP-133 OS 2.0.5 project backup to EP-40 (`tools/ep2ep.mjs`, `js/ep2ep.js`). Untested on hardware.
+## EP2EP
+Takes its badge from `VERSION` in `js/ep2ep.js`.
+- **0.1** (4 Dec 2026): web page (`ep_gm/ep2ep/`) and command line (`tools/ep2ep.mjs`, `--model ep40|ep133|ep1320`): an EP project backup saved for another model. EP-133 OS 2.0.5 to EP-40 confirmed on Ian's EP-40 ("HSI - Eye" loaded and played perfectly).

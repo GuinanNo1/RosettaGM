@@ -4,7 +4,8 @@ Teenage Engineering EP series support for RosettaGM, starting with the EP-40 Rid
 
 | | What it is | Status |
 |---|---|---|
-| **Rhythm2EP** | A Circuit Rhythm project to an EP-40 project backup (`.ppak`) with its samples, to upload with the EP sample tool | For testing, v0.12: web page [`rhythm2ep/`](rhythm2ep/) and command line |
+| **Rhythm2EP** | A Circuit Rhythm project to an EP-40 project backup (`.ppak`) with its samples, to upload with the EP sample tool (Save for EP-133 / EP-1320: experimental) | For testing, v0.13: web page [`rhythm2ep/`](rhythm2ep/) and command line |
+| **EP2EP** | An EP-133, EP-1320 or EP-40 project backup saved for another EP model (EP-133 to EP-40 confirmed on hardware; the rest experimental) | Experimental, v0.1: web page [`ep2ep/`](ep2ep/) and `tools/ep2ep.mjs` |
 
 Format notes: [`docs/ep-file-formats.md`](docs/ep-file-formats.md). Status and handoff: [`docs/rhythm2ep-status.md`](docs/rhythm2ep-status.md). Versions: [`docs/versions.md`](docs/versions.md).
 
@@ -24,7 +25,9 @@ The command line takes any EP-40 project backup as its template (settings, scene
 
 | Path | What it is |
 |---|---|
-| `js/epwriter.js` | The EP writer: a source-neutral song (tracks, sounds, hits, sections) to an EP-40 `.ppak`. Shared by every converter to the EP. |
+| `js/epwriter.js` | The EP writer: a source-neutral song (tracks, sounds, hits, sections) to an EP `.ppak`. Shared by every converter to the EP. |
+| `js/epmodels.js` | The models a backup can be saved for (EP-40, EP-133, EP-1320): meta.json and pad length. |
+| `js/ep2ep.js` | An EP project backup moved to another model (samples to slots 900+). |
 | `js/sources/rhythm.js` | Circuit Rhythm project to the writer's song model. |
 | `js/r2e/app.js`, `rhythm2ep/`, `css/r2e.css` | The Rhythm2EP page. |
 | `data/ep40-template.json` | Built-in EP-40 project template (settings, scenes, effect files). |

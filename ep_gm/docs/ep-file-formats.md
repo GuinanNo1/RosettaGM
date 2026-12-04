@@ -99,7 +99,7 @@ Two converted songs (version 0.1) loaded, with their new samples, into projects 
 - Version 0.8: the Rhythm effect (reverb or delay) the song sends more to becomes the master effect; tracks are grouped by their send to it so each group's send (parameter 5) is close to its tracks' own; pan goes to pad byte 18, scaled to ±16 until the real range is known. Not yet heard.
 
 
-## EP-133 projects on the EP-40 (EP2EP, 4 Dec 2026)
+## Saving for another model (4 Dec 2026)
 
 The sample tool refuses a `.ppak` whose `meta.json` names another model ("SKUS does not match"). Compared on "HSI - Eye" (EP-133 OS 2.0.5) against EP-40 OS 2.5.1 backups:
 
@@ -108,4 +108,4 @@ The sample tool refuses a `.ppak` whose `meta.json` names another model ("SKUS d
 - `settings` (222), `scenes` (712), `fx_settings` (160) and patterns have the same sizes and layout. Settings byte 221 is 4 in Eye and 1–3 on the EP-40 (meaning unknown, copied).
 - WAVs carry the same `TNGE` JSON (the EP-40 adds `sample.mode`).
 
-`ep_gm/tools/ep2ep.mjs` copies the target's `meta.json`, pads pads to the target length with zeros, moves samples to free slots from 900 and copies everything else unchanged. Not yet tried on the hardware.
+`js/epmodels.js` holds each model's `meta.json` and pad length; the EP writer and `tools/ep2ep.mjs` both use it. `ep2ep` writes the target's `meta.json`, pads or trims pad files to the target length (zeros in EP-40 bytes 27–28), moves samples to free slots from 900 and copies everything else unchanged. **Confirmed** 4 Dec 2026: "HSI - Eye" converted this way loaded and played perfectly on Ian's EP-40 (OS 2.5.1), time-stretch and legato pads included. Saving for the EP-133 or EP-1320 is untested (no device here); the EP-1320's `device_version` is a placeholder, as no EP-1320 backup has been seen.

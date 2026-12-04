@@ -46,6 +46,9 @@ the menu's Devices group on every page.
 - `ep_gm/docs/ep-file-formats.md` has the format notes and hardware test results;
   read it before changing `ep_gm/js/`. Ian owns an EP-40 only, so EP-133 and
   EP-1320 writing is untested.
+- Saving for another EP model: `ep_gm/js/epmodels.js` (meta.json and pad length per model) is
+  used by the shared writer (Rhythm2EP's "Save for") and by EP2EP (`ep_gm/ep2ep/`). Only
+  EP-133 to EP-40 is hardware-tested (4 Dec 2026); label every other direction experimental.
 - Never copy code from ep133-export-to-daw (AGPL-3.0); RosettaGM is MPL-2.0.
 - Ian's EP test files and the EP-40 manual are in `~/Documents/Claude/TeenEngine/`
   on his Mac. Backup file names carry the unit's serial: keep them out of the repo.

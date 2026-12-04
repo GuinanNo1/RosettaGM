@@ -1,10 +1,11 @@
-// Rhythm2EP page: a Circuit Rhythm pack project -> an EP-40 project backup (.ppak), in the
+// Rhythm2EP page: a Circuit Rhythm pack project -> an EP project backup (.ppak; EP-40 by default), in the
 // browser. The conversion is ep_gm/js/rhythm2ep.js (the same code as the command line tool).
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { loadPack } from '../../../circuitgm/js/pack.js';
-import { rhythmToEP, templateFromData, deviceSounds, VERSION } from '../rhythm2ep.js?v=20261204a';
-import { rhythmSong } from '../sources/rhythm.js?v=20261204a';
-import { pairedGroups } from '../epwriter.js?v=20261204a';
+import { rhythmToEP, templateFromData, deviceSounds, VERSION } from '../rhythm2ep.js?v=20261204b';
+import { rhythmSong } from '../sources/rhythm.js?v=20261204b';
+import { pairedGroups } from '../epwriter.js?v=20261204b';
+import { MODELS } from '../epmodels.js?v=20261204b';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -79,6 +80,18 @@ $('#tracks').addEventListener('change', (ev) => {
 });
 ['#fx', '#pan', '#tempo', '#slot'].forEach((s) => $(s).addEventListener('change', clearResult));
 
+// Save for: the EP-40 is tested; other models are experimental.
+function showModel() {
+  const m = MODELS[$('#model').value];
+  $('#model-note').hidden = m.tested;
+  $('#model-name').textContent = m.short;
+  $('#model-memory').textContent = m.note;
+  try { localStorage.setItem('circuitgm-r2e-model', $('#model').value); } catch { /* storage unavailable */ }
+}
+try { const k = localStorage.getItem('circuitgm-r2e-model'); if (k && MODELS[k]) $('#model').value = k; } catch { /* storage unavailable */ }
+$('#model').addEventListener('change', () => { showModel(); clearResult(); });
+showModel();
+
 // Optional device backups: the sounds already on the EP.
 $('#devfile').addEventListener('change', async (ev) => {
   const files = [...ev.target.files];
@@ -112,12 +125,13 @@ $('#build').addEventListener('click', async () => {
       tempo: tempo && Math.abs(tempo - state.song.tempo) > 1e-6 ? tempo : undefined,
       firstSlot: Number($('#slot').value) || 900,
       deviceSounds: state.device ?? undefined,
+      model: $('#model').value,
     });
-    const name = `${(state.entry.name || state.srcName || 'Rhythm').replace(/[^\w .-]+/g, '_').trim()} EP-40.ppak`;
+    const name = `${(state.entry.name || state.srcName || 'Rhythm').replace(/[^\w .-]+/g, '_').trim()} ${report.model}.ppak`;
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    $('#build-status').textContent = `Downloaded ${name}.`;
+    $('#build-status').textContent = `Downloaded ${name}.${report.tested ? '' : ` Saving for the ${report.model} is experimental: please report back whether it loads.`}`;
     showReport(report);
   } catch (e) {
     $('#build-status').textContent = `Could not build: ${e.message}`;
@@ -129,6 +143,7 @@ function showReport(r) {
   const fxName = { reverb: 'Reverb', delay: 'Delay', none: 'None' }[r.fx.effect];
   const groups = r.fx.groups.map((g) => `${g.group}: ${Math.round((g.send / 127) * 100)}`).join(' · ');
   const rows = [
+    ['Saved for', `${esc(r.model)}${r.tested ? '' : ' (experimental)'}`],
     ['Song', `${esc(r.name)}, ${r.tempo} BPM`],
     ['Scenes', `${r.scenes} (${r.bars} bars), song mode ${r.song.join(' ')}`],
     ['Notes', r.notes],
