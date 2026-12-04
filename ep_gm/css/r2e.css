@@ -31,3 +31,34 @@ html.simple .role.r2e-g[aria-pressed="false"] { opacity: .45; }
 #summary.r2e-stats { margin-top: 14px; }
 .r2e-notes { list-style: none; padding: 0; margin: 0 0 12px; }
 .r2e-notes:empty { display: none; }
+
+/* Groups table (step 2). */
+.r2e-grouptable td.r2e-gname { border-left: 4px solid var(--c); white-space: nowrap; font-weight: 600; }
+.r2e-grouptable input { width: 4.5em; text-align: right; }
+.r2e-grouptable .r2e-auto { color: var(--muted, #888); font-size: .85em; margin-left: .3em; }
+.r2e-grouptable:not(.filters) .r2e-filt { display: none; }
+.r2e-filters { margin-top: .6rem; }
+.r2e-filters .check { display: inline-flex; gap: .4em; align-items: center; }
+
+/* Pad map (step 4): each group as the keypad, 7 8 9 / 4 5 6 / 1 2 3 / . 0 ENTER. */
+.r2e-sub .btn { margin-left: .8em; font-size: .85rem; vertical-align: middle; }
+.r2e-padmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.r2e-pmgroup { border: 1px solid var(--line, #ccc); border-top: 5px solid var(--c); border-radius: 8px; padding: 8px; break-inside: avoid; }
+.r2e-pmgroup h4 { margin: 0 0 6px; display: flex; gap: .5em; align-items: center; font: 600 1rem var(--head); }
+.r2e-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.r2e-key { border: 1px solid var(--line, #ccc); border-radius: 5px; padding: 3px 5px; min-height: 3.6em; font-size: .75rem; line-height: 1.25; overflow-wrap: anywhere; }
+.r2e-key b { display: block; font: 700 .8rem var(--head); }
+.r2e-key.empty { opacity: .4; }
+.r2e-key .t { color: var(--muted, #888); }
+
+/* Printing the pad map: only the map, in black on white, with the group letters. */
+@media print {
+  html.print-padmap body > *:not(main), html.print-padmap main > section:not(#step-build),
+  html.print-padmap #step-build > *:not(#padmap-wrap), html.print-padmap #print-padmap,
+  html.print-padmap #padmap-wrap > .hint { display: none !important; }
+  html.print-padmap, html.print-padmap body { background: #fff !important; }
+  html.print-padmap #step-build { border: 0; box-shadow: none; padding: 0; }
+  html.print-padmap .r2e-padmap { grid-template-columns: 1fr 1fr; }
+  html.print-padmap .r2e-key, html.print-padmap .r2e-pmgroup { border-color: #000; color: #000; }
+  html.print-padmap .r2e-gtag { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

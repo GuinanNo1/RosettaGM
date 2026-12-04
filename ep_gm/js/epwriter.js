@@ -8,9 +8,10 @@
 //   { name, tempo, ppq,
 //     tracks:   [{ name, level, pan, reverb, delay, length, mono, role }]   0-127 each, pan 64 = centre,
 //                 length = how much of each sample plays (127 = all), mono = a new hit cuts the last,
-//                 role = 'drum' | 'melodic' (optional; for layouts)
+//                 role = 'drum' | 'melodic' (optional; for layouts), gain = extra pad volume factor (optional, 1)
 //     sounds:   [{ name, load: async () => WAV bytes }]                    indexed by hits' `sound`
-//     hits:     [{ track, sound, tick, note, vel }]                         note null = unpitched
+//     hits:     [{ track, sound, tick, note, vel, dur }]                    note null = unpitched;
+//                 dur (optional) = how long the note is held (a synth note's gate), else the sample plays out
 //     sections: [{ id, label, tick, length }]                               in playing order; a repeated
 //                 id replays the first one's patterns (EP scenes)
 //     fxOff }
@@ -34,6 +35,7 @@ import { writeTar } from './eptar.js';
 import {
   TICKS_PER_BEAT, TICKS_PER_BAR, GROUPS, PADS_PER_GROUP, MAX_BARS, MAX_SCENES, MAX_SONG,
   padFile, patternFile, scenesFile, settingsFile, fxFile, epWav, readWav, FX, PAN_RANGE, PAD_ORDER, PAD_LABEL,
+  GROUP_PARAMS, GROUP_PARAM,
 } from './epproject.js';
 import { getModel, fitPad, fitFx, fitSettings, metaFor } from './epmodels.js';
 
@@ -50,17 +52,11 @@ const safeName = (s) => (s || 'sample').toLowerCase().replace(/[^a-z0-9 ._-]+/g,
 // The default layout: two tracks per group, in track order.
 export const pairedGroups = (n) => Array.from({ length: n }, (_, t) => Math.min(GROUPS.length - 1, t >> 1));
 
-// opts: groups (track -> 0-3), fx ('reverb' | 'delay' | 'none'), pan (false = all centre),
-// tempo (override), firstSlot, deviceSounds, tailBars, model (default 'ep40').
-export async function songToEP(song, template, opts = {}) {
-  const firstSlot = opts.firstSlot ?? 900;
-  const device = opts.deviceSounds ?? new Map();
-  let cursor = firstSlot;
-  const PPQ = song.ppq;
-  const scale = PPQ / TICKS_PER_BEAT;
-  const bpm = opts.tempo ?? song.tempo;
-  const model = getModel(opts.model);
-  const report = { name: song.name, tempo: bpm, model: model.short, tested: model.tested, warnings: [], pads: [], scenes: 0, song: [] };
+// The pads, groups and effect, without the samples: what songToEP will lay out, so a page can
+// show each group's pads and FX amount before building. opts as songToEP's.
+// Returns { fx, pads (Map hit key -> pad), padList, fxSends, groupParams, report (partial) }.
+export function layoutSong(song, opts = {}) {
+  const report = { warnings: [] };
   const trackOf = (t) => ({ length: 127, level: 100, pan: 64, reverb: 0, delay: 0, mono: false, ...song.tracks[t] });
 
   // The master effect: the one the song leans on more (send x level over the tracks that play).
@@ -118,10 +114,50 @@ export async function songToEP(song, template, opts = {}) {
     const ps = padList.filter((p) => p.group === g);
     return fx === 'none' || !ps.length ? 0 : ps.reduce((n, p) => n + sendOf(p.track), 0) / ps.length / 127;
   });
+  // Overrides from the page (each 0-1, or null for the automatic value).
+  if (fx !== 'none') opts.groupFx?.forEach((v, g) => { if (v != null) fxSends[g] = Math.max(0, Math.min(1, v)); });
   report.fx.groups = GROUPS.map((g, gi) => ({
-    group: g.toUpperCase(), send: Math.round(fxSends[gi] * 127),
+    group: g.toUpperCase(), send: Math.round(fxSends[gi] * 127), auto: opts.groupFx?.[gi] == null,
+    pads: padList.filter((p) => p.group === gi).length,
     tracks: [...new Set(padList.filter((p) => p.group === gi).map((p) => p.track))].map((t) => ({ track: t + 1, send: sendOf(t) })),
   })).filter((x) => x.tracks.length);
+
+  // Other group fader parameters (-1 = never moved, as a fresh project): the group level, if
+  // given, and with opts.groupFilters the low-pass (parameter 3) and high-pass (4) from the
+  // source tracks' filters (track lp/hp 0-127; lp 127 and hp 0 are open), the pad-weighted mean
+  // of the group's tracks. Parameters 3 and 4 as filters are likely but not confirmed
+  // (ep-file-formats.md), and the EP's filter curve is not known: experimental.
+  const groupParams = GROUPS.map(() => Array(GROUP_PARAMS).fill(-1));
+  GROUPS.forEach((_, g) => {
+    groupParams[g][GROUP_PARAM.fxSend] = fxSends[g];
+    const lv = opts.groupLevels?.[g];
+    if (lv != null) groupParams[g][GROUP_PARAM.level] = Math.max(0, Math.min(1, lv));
+    const ps = padList.filter((p) => p.group === g);
+    if (!opts.groupFilters || !ps.length) return;
+    const mean = (k, open) => ps.reduce((n, p) => n + (trackOf(p.track)[k] ?? open), 0) / ps.length;
+    const lp = mean('lp', 127), hp = mean('hp', 0);
+    if (lp < 127) groupParams[g][GROUP_PARAM.lowPass] = lp / 127;
+    if (hp > 0) groupParams[g][GROUP_PARAM.highPass] = hp / 127;
+  });
+  report.groupParams = groupParams;
+  return { fx, pads, padList, fxSends, groupParams, report, trackOf, keyOf };
+}
+
+// opts: groups (track -> 0-3), fx ('reverb' | 'delay' | 'none'), pan (false = all centre),
+// tempo (override), firstSlot, deviceSounds, tailBars, model (default 'ep40'),
+// groupFx / groupLevels (4 x 0-1 or null: a group's FX amount or level instead of the automatic
+// one), groupFilters (true: group low/high-pass from the tracks' filters; experimental).
+export async function songToEP(song, template, opts = {}) {
+  const firstSlot = opts.firstSlot ?? 900;
+  const device = opts.deviceSounds ?? new Map();
+  let cursor = firstSlot;
+  const PPQ = song.ppq;
+  const scale = PPQ / TICKS_PER_BEAT;
+  const bpm = opts.tempo ?? song.tempo;
+  const model = getModel(opts.model);
+  const lay = layoutSong(song, opts);
+  const { fx, pads, padList, groupParams, trackOf, keyOf } = lay;
+  const report = { name: song.name, tempo: bpm, model: model.short, tested: model.tested, pads: [], scenes: 0, song: [], ...lay.report };
 
   // Samples: one sound slot per distinct sample.
   const slotOf = new Map();
@@ -146,8 +182,8 @@ export async function songToEP(song, template, opts = {}) {
   const soundBySlot = new Map(sounds.map((s) => [s.slot, s]));
 
   // How long each hit sounds. On a monophonic track (every Circuit Rhythm track) a new hit cuts
-  // the one before it; otherwise a hit plays the sample to its end, as shortened by the track's
-  // length (the Rhythm's Length macro). EP pads overlap freely, so a pad whose hits must be cut
+  // the one before it; a hit with a `dur` (a synth note) stops when its note ends; otherwise a
+  // hit plays the sample to its end, as shortened by the track's length (the Rhythm's Length macro). EP pads overlap freely, so a pad whose hits must be cut
   // short plays in key mode, which stops each note at its length (with a short release).
   const ticksPerSecond = (PPQ * bpm) / 60;
   const durOf = new Map();
@@ -162,7 +198,7 @@ export async function songToEP(song, template, opts = {}) {
       const shift = p.pitched ? 2 ** (((h.note ?? UNPITCHED) - UNPITCHED) / 12) : 1;   // key mode repitches
       const sampleTicks = ((snd.frames * tr.length) / 127 / snd.wav.rate / shift) * ticksPerSecond;
       const next = tr.mono ? hs.slice(i + 1).find((n) => n.tick > h.tick) : null;
-      const cut = next ? next.tick - h.tick : Infinity;
+      const cut = Math.min(next ? next.tick - h.tick : Infinity, h.dur ?? Infinity);
       const dur = Math.min(sampleTicks, cut);
       if (dur < sampleTicks - PPQ / 16) p.gated = true;
       durOf.set(h, dur);
@@ -214,7 +250,7 @@ export async function songToEP(song, template, opts = {}) {
     const tr = trackOf(p.track);
     return {
       sound: snd.slot, frames: snd.frames, trim: Math.max(1, Math.round((snd.frames * tr.length) / 127)), bpm,
-      mode: modeOf(p), volume: Math.round(100 * (Math.min(127, tr.level) / 127) ** 0.4), release: modeOf(p) === 'key' ? 15 : 255,
+      mode: modeOf(p), volume: Math.round(100 * (tr.gain ?? 1) * (Math.min(127, tr.level) / 127) ** 0.4), release: modeOf(p) === 'key' ? 15 : 255,
       // Pan 0-127 (64 = centre) onto the EP's -16..16.
       pan: opts.pan === false ? 0 : Math.round(((Math.min(127, tr.pan) - 64) / (tr.pan > 64 ? 63 : 64)) * PAN_RANGE),
     };
@@ -250,7 +286,7 @@ export async function songToEP(song, template, opts = {}) {
   });
   const sceneRecords = sceneParts.map((_, k) => [k + 1, k + 1, k + 1, k + 1]);
   files.push({ name: 'scenes', data: scenesFile(template.scenes, sceneRecords, songList) });
-  files.push({ name: 'settings', data: fitSettings(settingsFile(template.settings, bpm, { fxSends }), model) });
+  files.push({ name: 'settings', data: fitSettings(settingsFile(template.settings, bpm, { params: groupParams }), model) });
 
   const tar = writeTar(files);
   const meta = metaFor(model);
@@ -266,7 +302,7 @@ export async function songToEP(song, template, opts = {}) {
   report.notes = sceneParts.reduce((n, s) => n + s.events.reduce((m, e) => m + e.length, 0), 0);
   report.pads = padList.map((p) => ({
     pad: `${GROUPS[p.group].toUpperCase()}${PAD_LABEL[p.pad]}`, file: `${GROUPS[p.group]}/p${String(p.pad + 1).padStart(2, '0')}`, track: p.track + 1, trackName: song.tracks[p.track]?.name,
-    sample: song.sounds[p.sample].name, slot: slotOf.get(p.sample), mode: modeOf(p),
+    sample: song.sounds[p.sample].name, sound: p.sample, slot: slotOf.get(p.sample), mode: modeOf(p),
     pan: padSettings(p, soundBySlot.get(slotOf.get(p.sample))).pan,
   }));
   report.sampleBytes = sounds.reduce((n, s) => n + (s.reused ? 0 : s.wav.pcm.length), 0);

@@ -1,19 +1,60 @@
-// Rhythm2EP page: a Circuit Rhythm pack project -> an EP project backup (.ppak; EP-40 by default), in the
-// browser. The conversion is ep_gm/js/rhythm2ep.js (the same code as the command line tool).
+// Rhythm2EP and Tracks2EP pages: a Circuit Rhythm or Circuit Tracks pack project -> an EP
+// project backup (.ppak; EP-40 by default), in the browser. The page's <body data-source>
+// picks the source ('rhythm' or 'tracks'). The conversion is ep_gm/js/rhythm2ep.js and
+// sources/rhythm.js (the same code as the command line tool), or sources/tracks.js, which
+// renders the Tracks' synth patches in the page with Circuit2Circuit's renderer.
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { loadPack } from '../../../circuitgm/js/pack.js';
-import { templateFromData, deviceSounds, VERSION } from '../rhythm2ep.js?v=20261204e';
-import { rhythmSong } from '../sources/rhythm.js?v=20261204e';
-import { pairedGroups, songToEP } from '../epwriter.js?v=20261204e';
-import { MODELS } from '../epmodels.js?v=20261204e';
+import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204l';
+import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204l';
+import { rhythmSong } from '../sources/rhythm.js?v=20261204l';
+import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204l';
+import { renderJobs } from '../../../circuitgm/js/c2c/render.js?v=20261202c2c2';
+import { pairedGroups, songToEP, layoutSong } from '../epwriter.js?v=20261204l';
+import { MODELS } from '../epmodels.js?v=20261204l';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const GROUPS = ['A', 'B', 'C', 'D'];
-const state = { pack: null, entry: null, song: null, groups: pairedGroups(8), template: null, device: null, srcName: '', mutes: new Set(), trackOff: new Set() };
+const state = { pack: null, entry: null, song: null, groups: pairedGroups(8), template: null, device: null, srcName: '', mutes: new Set(), trackOff: new Set(), plan: null, groupFx: [null, null, null, null], groupLevels: [null, null, null, null] };
 
-$('#version').textContent = `v${VERSION}`;
-setupMode('r2e');
+// What differs between the two pages.
+const SOURCES = {
+  rhythm: {
+    page: 'r2e', version: R2E_VERSION, product: 'circuit-rhythm', label: 'Rhythm', ext: /\.(circuitrhythmpack|zip)$/i,
+    wrong: (f) => `${f} is a Circuit Tracks pack. Rhythm2EP converts Circuit Rhythm packs; try Tracks2EP.`,
+    song: async (pack, entry) => rhythmSong(pack, entry),
+    groups: () => pairedGroups(8),
+  },
+  tracks: {
+    page: 't2e', version: T2E_VERSION, product: 'circuit-tracks', label: 'Tracks', ext: /\.(circuittrackspack|zip)$/i,
+    wrong: (f) => `${f} is a Circuit Rhythm pack. Tracks2EP converts Circuit Tracks packs; try Rhythm2EP.`,
+    song: tracksPageSong,
+    groups: (song) => tracksGroups(song),
+  },
+};
+const SRC = SOURCES[document.body.dataset.source] ?? SOURCES.rhythm;
+
+$('#version').textContent = `v${SRC.version}`;
+setupMode(SRC.page);
+
+// Tracks: plan the song, then render each synth patch's notes in the page (TracksDECK's engine
+// in an OfflineAudioContext). Renders already made are kept for the next project or coverage.
+const renderCache = new Map();
+let engine = null;
+async function tracksPageSong(pack, entry) {
+  const plan = planTracksSong(pack, entry, { coverage: $('#coverage')?.value || 'patch' });
+  state.plan = plan;
+  if (!plan.jobs.length) return withRenders(plan, new Map());
+  const status = $('#load-status');
+  status.textContent = `Rendering ${plan.jobs.length} synth sample${plan.jobs.length > 1 ? 's' : ''}…`;
+  engine ??= await import('../../../circuitgm/js/pw/engine.js?v=20261202ch');
+  const wavs = await renderJobs(plan.jobs, {
+    engine, cache: renderCache,
+    onProgress: (done, total) => { status.textContent = `Rendering synth samples: ${done} of ${total}…`; },
+  });
+  return withRenders(plan, wavs);
+}
 
 fetch('../data/ep40-template.json').then((r) => r.json()).then((j) => { state.template = templateFromData(j); })
   .catch(() => { $('#load-status').textContent = 'The EP-40 project template could not be loaded; reload the page.'; });
@@ -29,28 +70,42 @@ async function loadFile(file) {
   $('#load-status').textContent = `Reading ${file.name}…`;
   try {
     const pack = await loadPack(await file.arrayBuffer(), file.name);
-    if (pack.product !== 'circuit-rhythm') throw new Error(`${file.name} is a Circuit Tracks pack. Rhythm2EP converts Circuit Rhythm packs.`);
+    if (pack.product !== SRC.product) throw new Error(SRC.wrong(file.name));
     const choices = pack.projects.filter((p) => !p.empty && !p.error);
     if (!choices.length) throw new Error(`${file.name} has no saved projects with notes to convert.`);
     state.pack = pack;
-    state.srcName = file.name.replace(/\.(circuitrhythmpack|zip)$/i, '');
+    state.srcName = file.name.replace(SRC.ext, '');
     $('#project').innerHTML = choices.map((p) => `<option value="${p.slot}">${p.slot + 1}. ${esc(p.name || `Project ${p.slot + 1}`)}</option>`).join('');
     $('#projpick').hidden = false;
-    $('#load-status').textContent = `${file.name}: ${choices.length} project${choices.length > 1 ? 's' : ''} with notes.`;
-    chooseProject();
+    const found = `${file.name}: ${choices.length} project${choices.length > 1 ? 's' : ''} with notes.`;
+    $('#load-status').textContent = found;
+    await chooseProject();
+    $('#load-status').textContent = found;
   } catch (e) {
     $('#load-status').textContent = e.message;
     $('#projpick').hidden = true; $('#step-layout').hidden = true; $('#step-song').hidden = true; $('#step-build').hidden = true;
   }
 }
-$('#project').addEventListener('change', chooseProject);
+const rechoose = (keep) => chooseProject(keep).then(() => { $('#load-status').textContent = ''; }, () => { /* reported in the status line */ });
+$('#project').addEventListener('change', () => rechoose(false));
+$('#coverage')?.addEventListener('change', () => rechoose(true));
 
-function chooseProject() {
-  state.entry = state.pack.projects[Number($('#project').value)];
-  state.song = rhythmSong(state.pack, state.entry);
-  state.groups = pairedGroups(8);
-  state.mutes = new Set(); state.trackOff = new Set();
-  stopSong(); stopAudition(); decoded.clear();
+// keep: keep the groups and mutes (a new render coverage for the same project).
+let choosing = 0;
+async function chooseProject(keep = false) {
+  const n = ++choosing;
+  const entry = state.pack.projects[Number($('#project').value)];
+  stopSong(); stopAudition();
+  let song;
+  try { song = await SRC.song(state.pack, entry); } catch (e) {
+    if (n === choosing) $('#load-status').textContent = `This project could not be read: ${e.message}`;
+    throw e;
+  }
+  if (n !== choosing) return;                       // another project was picked meanwhile
+  decoded.clear();
+  state.entry = entry;
+  state.song = song;
+  if (!keep) { state.groups = SRC.groups(song); state.mutes = new Set(); state.trackOff = new Set(); state.groupFx = [null, null, null, null]; state.groupLevels = [null, null, null, null]; }
   $('#tempo').value = state.song.tempo;
   $('#outname').value = defaultName();
   renderTracks();
@@ -82,7 +137,7 @@ function renderTracks() {
     const g = state.groups[t];
     const full = perGroup[g] > 12 ? `<span class="r2e-over" title="More than 12 sounds in this group: the rest go to the group with most room">${perGroup[g]}/12</span>` : '';
     const btns = GROUPS.map((n, i) => `<button type="button" class="role r2e-g" data-track="${t}" data-group="${i}" style="--c:var(--g${n})" aria-pressed="${i === g}" title="${i === g ? `Track ${t + 1} is in group ${n}` : `Move track ${t + 1} to group ${n}`}">${n}</button>`).join('');
-    const chips = sounds[t].map((k) => `<span class="r2e-chip"><button type="button" class="playbtn" data-sound="${k}" aria-label="Play ${esc(s.sounds[k].name)}">${PLAY_ICON}</button>${esc(s.sounds[k].name)}</span>`).join('') || '<span class="hint">no notes</span>';
+    const chips = sounds[t].map((k) => `<span class="r2e-chip"><button type="button" class="playbtn" data-sound="${k}" aria-label="Play ${esc(s.sounds[k].name)}">${PLAY_ICON}</button>${esc(s.sounds[k].name)}</span>`).join('') || `<span class="hint">${tr.kind === 'midi' ? 'MIDI track: plays external gear, left out' : 'no notes'}</span>`;
     const on = song?.solo === t;
     const solo = sounds[t].length ? `<button type="button" class="playbtn${on ? ' on' : ''}" data-solo="${t}" aria-label="Play ${esc(tr.name)} on its own" title="Play ${esc(tr.name)} on its own">${on ? STOP_ICON : PLAY_ICON}</button>` : '';
     return `<tr class="${sounds[t].length ? '' : 'r2e-empty'}" style="--c:var(--g${GROUPS[g]})"><td class="r2e-tname">${esc(tr.name)}</td><td class="c-play">${solo}</td>
@@ -91,7 +146,61 @@ function renderTracks() {
       <td class="c-num">${tr.level}</td><td class="c-num">${panText(tr.pan)}</td>
       <td class="c-num">${tr.reverb}</td><td class="c-num">${tr.delay}</td></tr>`;
   }).join('');
+  renderGroups();
 }
+
+// ---------- The groups: pads, FX amount, level, filters ----------
+// The writer's own layout (layoutSong), so the numbers are the ones the .ppak will get.
+const pct = (v) => Math.round(v * 100);
+function buildOpts() {
+  const fx = $('#fx').value;
+  const tempo = Number($('#tempo').value);
+  return {
+    groups: state.groups,
+    fx: fx === 'auto' ? undefined : fx,
+    pan: $('#pan').value === 'off' ? false : undefined,
+    tempo: tempo && Math.abs(tempo - state.song.tempo) > 1e-6 ? tempo : undefined,
+    firstSlot: Number($('#slot').value) || 900,
+    deviceSounds: state.device ?? undefined,
+    model: $('#model').value,
+    groupFx: state.groupFx,
+    groupLevels: state.groupLevels,
+    groupFilters: !!$('#filters')?.checked,
+  };
+}
+function renderGroups() {
+  if (!state.song) return;
+  const lay = layoutSong(filteredSong(), buildOpts());
+  const off = lay.fx === 'none';
+  const filters = !!$('#filters')?.checked;
+  $('#groups').classList.toggle('filters', filters);
+  const nameOf = (t) => esc(state.song.tracks[t - 1]?.short ?? state.song.tracks[t - 1]?.name ?? `Track ${t}`);
+  $('#groups tbody').innerHTML = GROUPS.map((n, g) => {
+    const info = lay.report.fx.groups.find((x) => x.group === n);
+    const pads = info?.pads ?? 0;
+    const autoFx = info ? pct(lay.fxSends[g]) : 0;
+    const userFx = state.groupFx[g];
+    const lv = state.groupLevels[g];
+    const p = lay.groupParams[g];
+    const filt = (v, open) => (v < 0 ? `<span class="r2e-auto">${open}</span>` : pct(v));
+    const fxCell = off ? '<span class="r2e-auto">no effect</span>'
+      : `<span class="simple-only">${userFx == null ? autoFx : pct(userFx)}</span><input class="adv" type="number" min="0" max="100" step="1" data-gfx="${g}" value="${userFx == null ? '' : pct(userFx)}" placeholder="${autoFx}" aria-label="Group ${n} FX amount (automatic: ${autoFx})">${userFx == null ? '<span class="r2e-auto adv">auto</span>' : ''}`;
+    const lvCell = `<span class="simple-only">${lv == null ? '<span class="r2e-auto">as is</span>' : pct(lv)}</span><input class="adv" type="number" min="0" max="100" step="1" data-glv="${g}" value="${lv == null ? '' : pct(lv)}" placeholder="as is" aria-label="Group ${n} level (empty: as the EP has it)">`;
+    return `<tr class="${pads ? '' : 'r2e-empty'}" style="--c:var(--g${n})"><td class="r2e-gname">${gtag(g)} Group ${n}</td>
+      <td class="c-num">${pads}/12</td><td>${info ? info.tracks.map((t) => nameOf(t.track)).join(', ') : '<span class="hint">empty</span>'}</td>
+      <td class="c-num">${pads ? fxCell : ''}</td><td class="c-num">${pads ? lvCell : ''}</td>
+      <td class="c-num r2e-filt">${pads ? filt(p[3], 'open') : ''}</td><td class="c-num r2e-filt">${pads ? filt(p[4], 'open') : ''}</td></tr>`;
+  }).join('');
+}
+$('#groups').addEventListener('change', (ev) => {
+  const el = ev.target;
+  const g = Number(el.dataset.gfx ?? el.dataset.glv);
+  if (Number.isNaN(g)) return;
+  const v = el.value.trim() === '' ? null : Math.max(0, Math.min(100, Number(el.value))) / 100;
+  if (el.dataset.gfx != null) state.groupFx[g] = v; else state.groupLevels[g] = v;
+  renderGroups(); clearResult();
+});
+$('#filters')?.addEventListener('change', () => { renderGroups(); clearResult(); });
 $('#tracks').addEventListener('click', (ev) => {
   const g = ev.target.closest('[data-group]');
   if (g) {
@@ -148,7 +257,7 @@ async function auditionSound(k, btn) {
   audition = { src, btn };
   src.onended = () => { if (audition?.src === src) stopAudition(); };
 }
-['#fx', '#pan', '#tempo', '#slot'].forEach((s) => $(s).addEventListener('change', clearResult));
+['#fx', '#pan', '#tempo', '#slot'].forEach((s) => $(s).addEventListener('change', () => { renderGroups(); clearResult(); }));
 
 // Save for: the EP-40 is tested; other models are experimental.
 function showModel() {
@@ -156,9 +265,9 @@ function showModel() {
   $('#model-note').hidden = m.tested;
   $('#model-name').textContent = m.short;
   $('#model-memory').textContent = m.note;
-  try { localStorage.setItem('circuitgm-r2e-model', $('#model').value); } catch { /* storage unavailable */ }
+  try { localStorage.setItem(`circuitgm-${SRC.page}-model`, $('#model').value); } catch { /* storage unavailable */ }
 }
-try { const k = localStorage.getItem('circuitgm-r2e-model'); if (k && MODELS[k]) $('#model').value = k; } catch { /* storage unavailable */ }
+try { const k = localStorage.getItem(`circuitgm-${SRC.page}-model`); if (k && MODELS[k]) $('#model').value = k; } catch { /* storage unavailable */ }
 $('#model').addEventListener('change', () => { showModel(); clearResult(); });
 showModel();
 
@@ -253,7 +362,7 @@ $('#grid').addEventListener('click', (ev) => {
     if (state.trackOff.has(t)) return;
     if (state.mutes.has(key)) state.mutes.delete(key); else state.mutes.add(key);
   } else return;
-  renderSong(); clearResult(); refreshPlayList();
+  renderSong(); renderGroups(); clearResult(); refreshPlayList();
 });
 
 // The preview: the hits as the EP plays them, scheduled a little ahead of time.
@@ -274,7 +383,7 @@ function playList(solo = null) {
   for (let i = list.length - 1; i >= 0; i--) {
     const h = list[i];
     const tr = s.tracks[h.track];
-    const cut = tr.mono && next.has(h.track) ? secs(next.get(h.track) - h.tick) : Infinity;
+    const cut = Math.min(tr.mono && next.has(h.track) ? secs(next.get(h.track) - h.tick) : Infinity, h.dur != null ? secs(h.dur) : Infinity);
     next.set(h.track, h.tick);
     out.push({ h, at: secs(h.tick), cut });
   }
@@ -299,7 +408,7 @@ function voice(x) {
     const src = ac.createBufferSource();
     src.buffer = buf; src.playbackRate.value = rate;
     const gain = ac.createGain();
-    gain.gain.value = ((tr.level ?? 100) / 127) ** 0.4 * ((x.h.vel ?? 100) / 127);
+    gain.gain.value = (tr.gain ?? 1) * ((tr.level ?? 100) / 127) ** 0.4 * ((x.h.vel ?? 100) / 127);
     let node = gain;
     if (ac.createStereoPanner && $('#pan').value !== 'off') {
       const p = ac.createStereoPanner();
@@ -378,11 +487,12 @@ $('#tempo').addEventListener('change', () => { stopSong(); renderSong(); });
 // project number (the EP itself numbers projects and stores no name).
 function defaultName() {
   const n = (state.entry.name || '').trim();
-  return n || `${state.srcName || 'Rhythm'} P${state.entry.slot + 1}`;
+  return n || `${state.srcName || SRC.label} P${state.entry.slot + 1}`;
 }
 const fileSafe = (s) => s.replace(/[\\/:*?"<>|\x00-\x1f]+/g, '_').replace(/\s+/g, ' ').trim();
 function clearResult() {
   $('#summary').innerHTML = ''; $('#report-notes').innerHTML = ''; $('#pads').hidden = true; $('#warnings').innerHTML = ''; $('#build-status').textContent = '';
+  $('#padmap-wrap').hidden = true; $('#padmap').innerHTML = '';
 }
 
 $('#build').addEventListener('click', async () => {
@@ -390,23 +500,14 @@ $('#build').addEventListener('click', async () => {
   $('#build').disabled = true;
   $('#build-status').textContent = 'Building…';
   try {
-    const fx = $('#fx').value;
-    const tempo = Number($('#tempo').value);
-    const { blob, report } = await songToEP({ ...filteredSong(), name: fileSafe($('#outname').value) || defaultName() }, state.template, {
-      groups: state.groups,
-      fx: fx === 'auto' ? undefined : fx,
-      pan: $('#pan').value === 'off' ? false : undefined,
-      tempo: tempo && Math.abs(tempo - state.song.tempo) > 1e-6 ? tempo : undefined,
-      firstSlot: Number($('#slot').value) || 900,
-      deviceSounds: state.device ?? undefined,
-      model: $('#model').value,
-    });
-    const base = fileSafe($('#outname').value) || fileSafe(defaultName()) || 'Rhythm';
+    const { blob, report } = await songToEP({ ...filteredSong(), name: fileSafe($('#outname').value) || defaultName() }, state.template, buildOpts());
+    const base = fileSafe($('#outname').value) || fileSafe(defaultName()) || SRC.label;
     const name = `${base} ${report.model}.ppak`;
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     $('#build-status').textContent = `Downloaded ${name}.${report.tested ? '' : ` Saving for the ${report.model} is experimental: please report back whether it loads.`}`;
+    if (state.plan && SRC.product === 'circuit-tracks') report.warnings.unshift(...state.plan.warnings);
     showReport(report);
   } catch (e) {
     $('#build-status').textContent = `Could not build: ${e.message}`;
@@ -434,4 +535,32 @@ function showReport(r) {
   $('#pads tbody').innerHTML = pads.map((p) => `<tr><td>${gtag(GROUPS.indexOf(p.pad[0]))} <b>${esc(p.pad.slice(1))}</b></td><td>${p.track}</td><td>${esc(p.sample)}</td><td class="c-num">${p.slot}</td><td>${p.mode === 'key' ? 'key (cut or repitched)' : 'one-shot'}</td><td class="c-num">${p.pan ? (p.pan < 0 ? `L${-p.pan}` : `R${p.pan}`) : 'C'}</td></tr>`).join('');
   $('#pads').hidden = false;
   $('#warnings').innerHTML = r.warnings.map((w) => `<li>${esc(w)}</li>`).join('');
+  showPadMap(r);
 }
+
+// The pad map: each group as the keypad (7 8 9 / 4 5 6 / 1 2 3 / . 0 ENTER), printable.
+const KEYPAD = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '.', '0', 'ENT'];
+function showPadMap(r) {
+  const s = state.song;
+  const html = GROUPS.map((n, g) => {
+    const mine = r.pads.filter((p) => p.pad[0] === n);
+    if (!mine.length) return '';
+    const keys = KEYPAD.map((k) => {
+      const p = mine.find((q) => q.pad.slice(1) === k);
+      if (!p) return `<div class="r2e-key empty"><b>${k}</b></div>`;
+      const tr = s.tracks[p.track - 1];
+      return `<div class="r2e-key"><b>${k}</b>${esc(p.sample)}<br><span class="t">${esc(tr?.short ?? `Track ${p.track}`)}${p.mode === 'key' ? ' · key' : ''}</span></div>`;
+    }).join('');
+    return `<div class="r2e-pmgroup" style="--c:var(--g${n})"><h4>${gtag(g)} Group ${n}</h4><div class="r2e-keys">${keys}</div></div>`;
+  }).join('');
+  $('#padmap').innerHTML = html;
+  $('#padmap-name').textContent = `: ${r.name}, ${r.tempo} BPM, ${r.model}`;
+  $('#padmap-wrap').hidden = !html;
+}
+$('#print-padmap').addEventListener('click', () => {
+  const root = document.documentElement;
+  root.classList.add('print-padmap');
+  const done = () => { root.classList.remove('print-padmap'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+});

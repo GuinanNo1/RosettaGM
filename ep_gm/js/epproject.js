@@ -134,17 +134,19 @@ export function readScenes(b) {
 // the amount of fx on the current group"). Seen in Ian's factory and saved projects, where the
 // groups whose fader is assigned to 5 carry values there; not yet confirmed by a write test.
 export const GROUP_PARAMS = 12;
-export const GROUP_PARAM = { level: 0, fxSend: 5 };
+// lowPass and highPass are likely, not confirmed (ep-file-formats.md, group fader parameters).
+export const GROUP_PARAM = { level: 0, lowPass: 3, highPass: 4, fxSend: 5 };
 const GROUP_PARAM_BASE = 24;
-// fxSends: one value 0-1 per group, or null to keep the template's.
-export function settingsFile(template, bpm, { fxSends = null } = {}) {
+// fxSends: one value 0-1 per group (every other parameter -1); or params: 4 x 12 values
+// (-1 = never moved). Neither keeps the template's.
+export function settingsFile(template, bpm, { fxSends = null, params = null } = {}) {
   const out = new Uint8Array(template);
   out.set(f32(bpm), 4);
-  // Every other group parameter back to -1 (never moved), so nothing carries over from the
-  // template project: Ian's had group C's parameter 3 at 0.55, which muffled that group
-  // (VOODOO PEOPLE v0.11, 4 Dec 2026), so parameter 3 is probably a low-pass filter.
-  if (fxSends) for (let g = 0; g < 4; g++) for (let k = 0; k < GROUP_PARAMS; k++) {
-    const v = k === GROUP_PARAM.fxSend ? fxSends[g] ?? -1 : -1;
+  // Every group parameter not given goes back to -1 (never moved), so nothing carries over
+  // from the template project: Ian's had group C's parameter 3 at 0.55, which muffled that
+  // group (VOODOO PEOPLE v0.11, 4 Dec 2026), so parameter 3 is probably a low-pass filter.
+  if (fxSends || params) for (let g = 0; g < 4; g++) for (let k = 0; k < GROUP_PARAMS; k++) {
+    const v = params ? params[g]?.[k] ?? -1 : k === GROUP_PARAM.fxSend ? fxSends[g] ?? -1 : -1;
     out.set(f32(v), GROUP_PARAM_BASE + (g * GROUP_PARAMS + k) * 4);
   }
   return out;

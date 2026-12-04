@@ -41,6 +41,7 @@
           <li><a href="../circuitgm/circuit2circuit/">Circuit2Circuit</a></li>
           <li><a href="../movegm/midi2move/">MIDI2Move</a></li>
           <li><a href="../ep_gm/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="../ep_gm/tracks2ep/">Tracks2EP</a></li>
           <li><a href="../ep_gm/ep2ep/">EP2EP</a></li>
         </ul>
       </li>
@@ -75,10 +76,16 @@
   <p class="section-title">Converters</p>
   <div class="cards">
     <section class="panel card">
-      <h2><a href="rhythm2ep/">Rhythm2EP</a> <span class="status-tag alpha">For testing · v0.13</span></h2>
+      <h2><a href="rhythm2ep/">Rhythm2EP</a> <span class="status-tag alpha">For testing · v0.18</span></h2>
       <p class="kind">Circuit Rhythm project → EP-40 project (.ppak); EP-133 and EP-1320 experimental</p>
       <p>Turns a project from a Circuit Rhythm pack into an EP-40 project backup with its samples: scenes and song mode, scene mutes, each track's level, pan and Length, and the reverb or delay as the EP's master effect.</p>
       <p class="links"><a href="rhythm2ep/">Open</a></p>
+    </section>
+    <section class="panel card">
+      <h2><a href="tracks2ep/">Tracks2EP</a> <span class="status-tag alpha">Experimental · v0.7</span></h2>
+      <p class="kind">Circuit Tracks project → EP-40 project (.ppak); EP-133 and EP-1320 experimental</p>
+      <p>Turns a project from a Circuit Tracks pack into an EP-40 project backup: Synth 1 and 2 rendered to samples in your browser and played in key mode (chords too), the drum tracks with the pack's samples, scenes and song mode, and each track's level, pan and effect sends.</p>
+      <p class="links"><a href="tracks2ep/">Open</a></p>
     </section>
     <section class="panel card">
       <h2><a href="ep2ep/">EP2EP</a> <span class="status-tag alpha">Experimental · v0.2</span></h2>
@@ -87,7 +94,7 @@
       <p class="links"><a href="ep2ep/">Open</a></p>
     </section>
     <section class="panel card">
-      <h2>MIDI2EP, EP2MIDI, Tracks2EP <span class="status-tag">Planned</span></h2>
+      <h2>MIDI2EP, EP2MIDI <span class="status-tag">Planned</span></h2>
       <p class="kind">More converters, and the EP_GM sound pack</p>
       <p>All of them will share Rhythm2EP's EP writer, so each one only needs a reader for its own file type, and each can save for any EP model.</p>
     </section>

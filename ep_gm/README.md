@@ -4,7 +4,8 @@ Teenage Engineering EP series support for RosettaGM, starting with the EP-40 Rid
 
 | | What it is | Status |
 |---|---|---|
-| **Rhythm2EP** | A Circuit Rhythm project to an EP-40 project backup (`.ppak`) with its samples, to upload with the EP sample tool (Save for EP-133 / EP-1320: experimental) | For testing, v0.13: web page [`rhythm2ep/`](rhythm2ep/) and command line |
+| **Rhythm2EP** | A Circuit Rhythm project to an EP-40 project backup (`.ppak`) with its samples, to upload with the EP sample tool (Save for EP-133 / EP-1320: experimental) | For testing, v0.18: web page [`rhythm2ep/`](rhythm2ep/) and command line |
+| **Tracks2EP** | A Circuit Tracks project to an EP-40 project backup, with Synth 1 and 2 rendered to samples in the browser | Experimental, v0.7: web page [`tracks2ep/`](tracks2ep/); handoff [`docs/tracks2ep-status.md`](docs/tracks2ep-status.md) |
 | **EP2EP** | An EP-133, EP-1320 or EP-40 project backup saved for another EP model (EP-133 to EP-40 confirmed on hardware; the rest experimental) | Experimental, v0.1: web page [`ep2ep/`](ep2ep/) and `tools/ep2ep.mjs` |
 
 Format notes: [`docs/ep-file-formats.md`](docs/ep-file-formats.md). Status and handoff: [`docs/rhythm2ep-status.md`](docs/rhythm2ep-status.md). Versions: [`docs/versions.md`](docs/versions.md).
@@ -29,13 +30,15 @@ The command line takes any EP-40 project backup as its template (settings, scene
 | `js/epmodels.js` | The models a backup can be saved for (EP-40, EP-133, EP-1320): meta.json and pad length. |
 | `js/ep2ep.js` | An EP project backup moved to another model (samples to slots 900+). |
 | `js/sources/rhythm.js` | Circuit Rhythm project to the writer's song model. |
-| `js/r2e/app.js`, `rhythm2ep/`, `css/r2e.css` | The Rhythm2EP page. |
+| `js/sources/tracks.js`, `js/tracks2ep.js` | Circuit Tracks project to the song model (synth renders planned here, rendered by `circuitgm/js/c2c/render.js`). |
+| `js/r2e/app.js`, `rhythm2ep/`, `tracks2ep/`, `css/r2e.css` | The Rhythm2EP and Tracks2EP pages (one script; `<body data-source>` picks the source). |
 | `data/ep40-template.json` | Built-in EP-40 project template (settings, scenes, effect files). |
 | `js/eptar.js` | Tar reader and writer in the EP sample tool's style. |
 | `js/epproject.js` | EP-40 pad, pattern, scenes, settings and WAV readers and writers. |
 | `js/rhythm2ep.js` | The Circuit Rhythm to EP-40 conversion. |
 | `tools/rhythm2ep.mjs` | Command line. |
 | `tests/rhythm2ep_check.mjs` | Converts a project and accounts for every hit in the result. |
+| `tests/tracks2ep_check.mjs` | The same for a Circuit Tracks project (synths as test tones). |
 | `docs/ep-file-formats.md` | Format notes and hardware test results. |
 
 Not affiliated with Teenage Engineering. "EP-40", "EP-133", "K.O. II" and "Riddim" are Teenage Engineering's trademarks.

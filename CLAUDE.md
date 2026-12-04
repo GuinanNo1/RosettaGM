@@ -50,6 +50,8 @@ the menu's Devices group on every page.
   used by the shared writer (Rhythm2EP's "Save for") and by EP2EP (`ep_gm/ep2ep/`). Only
   EP-133 to EP-40 is hardware-tested (4 Dec 2026); label every other direction experimental.
   EP2EP handoff: `ep_gm/docs/ep2ep-status.md`.
+- Tracks2EP (`ep_gm/tracks2ep/`, 4 Dec 2026) shares Rhythm2EP's page script and writer; its
+  handoff is `ep_gm/docs/tracks2ep-status.md`.
 - Never copy code from ep133-export-to-daw (AGPL-3.0); RosettaGM is MPL-2.0.
 - Ian's EP test files and the EP-40 manual are in `~/Documents/Claude/TeenEngine/`
   on his Mac. Backup file names carry the unit's serial: keep them out of the repo.

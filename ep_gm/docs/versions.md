@@ -6,10 +6,13 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 
 | Tool | Current | Shown as |
 |---|---|---|
-| Rhythm2EP | 0.16 | For testing · v0.16 |
+| Rhythm2EP | 0.18 | For testing · v0.18 |
+| Tracks2EP | 0.7 | Experimental · v0.7 |
 | EP2EP | 0.2 | Experimental · v0.2 |
 
 ## Rhythm2EP
+- **0.18** (4 Dec 2026): a Groups table in step 2 with each group's pads, tracks, FX amount and level (0-100, as the EP shows them; Advanced: type your own, empty = automatic / as the EP has it); experimental group low-pass and high-pass from the Rhythm's LP and HP macros (Advanced, off by default; group fader parameters 3 and 4, likely but unconfirmed); a printable pad map (the keypad per group) in step 4. The writer's pad layout is now `layoutSong`, used by the page and by `songToEP`; output unchanged when the new options are left alone.
+- **0.17** (4 Dec 2026): the page code is shared with Tracks2EP (`js/r2e/app.js`, picked by `<body data-source>`); the writer takes an optional note length per hit (`dur`, for synth notes). No change to what Rhythm2EP writes.
 - **0.16** (4 Dec 2026): a File name box in the build step, filled with the Rhythm project's name (or the pack's name and project number for an unnamed project) and editable.
 - **0.15** (4 Dec 2026): a ▶ button on each track in step 2 plays that track on its own (from the scene it first plays in to the scene it last plays in; its scene mutes apply), to help choose its group.
 - **0.14** (4 Dec 2026): group picker as A–D buttons with a colour per group (always lettered); each track's samples listed with a ▶ to hear them; new step 3 "Check the song": a scene grid with per-scene and per-track mutes (applied to the .ppak too) and a Play preview; stat tiles for the song and the build report. Build is now step 4.
@@ -20,6 +23,16 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 - **0.9** (3 Dec 2026): pads in printed order (1-9, 0, ., ENTER); pan range ±16 confirmed.
 - **0.8** (3 Dec 2026): master effect, group FX amounts, pad pan.
 - **0.1–0.7** (3 Dec 2026): command line only; notes, scenes, song mode, monophonic tracks, Length, levels, scene mutes, sound slots from 900.
+
+## Tracks2EP
+Takes its badge from `VERSION` in `js/tracks2ep.js`; the page is `tracks2ep/index.html` with Rhythm2EP's page code.
+- **0.7** (4 Dec 2026): the silence before each render's sound (about 17 ms) is cut. Repitched on a key-mode pad it made low notes start up to 53 ms late and high ones 5 ms late, so I Feel Love's bass (one render over 40 semitones) drifted in and out of time on Ian's EP-40.
+- **0.6** (4 Dec 2026): one render per synth by default (Ian: several samples on several pads make the EP project hard to edit; an understandable file matters more than fidelity to the Tracks). The per-note-for-short-sounds choice from 0.5 stays in Advanced.
+- **0.5** (4 Dec 2026): synth renders "Automatic" by default: one render per note for a patch whose notes are all 1 s or shorter (basses, plucks, leads; per 2–3 neighbouring notes if that is what fits its group's 12 pads), one per octave for the rest (pads, strings). Ian heard I Feel Love's Moroder Bass rendered per note as "much better" than per octave.
+- **0.4** (4 Dec 2026): Mono and Auto-Glide synth patches (voice mode, patch byte 32) play one note at a time on the EP: a new note cuts the last.
+- **0.3** (4 Dec 2026): a loud synth patch is turned down: if its loudest render is above −7.7 dB RMS (`LOUD_RMS`) its pads' volume comes down to match (the writer's new optional track `gain`). After Ian's EP-40 test of Blue Monday (0.1): in tune, on time, whole song correct, the Synth 1 bass about 10% too loud, the pad right. Blue Monday's bass now plays at 0.90, I Feel Love's at 0.91; pads, strings and leads are unchanged.
+- **0.2** (4 Dec 2026): Rhythm2EP 0.18's Groups table (FX amount and level per group) and printable pad map.
+- **0.1** (4 Dec 2026): first version. A Circuit Tracks project read by `js/sources/tracks.js` into the writer's song model: Synth 1 and 2 rendered in the page (Circuit2Circuit's renderer, one render per octave by default; Advanced: per synth or per note), notes and chords in key mode with each note as long as its gate (renders hold 8 s at most); Drum 1-4 with the pack's samples, monophonic; MIDI 1 and 2 left out. Groups: A = Synth 1, B = Synth 2, C = dry drums, D = wet drums. Not yet tried on an EP-40.
 
 ## EP2EP
 Takes its badge from `VERSION` in `js/ep2ep.js`.
