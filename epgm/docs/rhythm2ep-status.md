@@ -7,7 +7,7 @@ Handoff written 3 Dec 2026, at the end of the first evening of hardware tests on
 
 - Branch `ep40-rhythm2ep`, PR GuinanNo1/RosettaGM#1 (open). The tool is command line only:
   `epgm/tools/rhythm2ep.mjs`. There is no web page or site menu entry yet.
-- Version 0.9 (FX and pan, 3 Dec 2026 late). Round-trip check `epgm/tests/rhythm2ep_check.mjs` passes on TEARDROP,
+- Version 0.11 (FX, pan, track-pair groups, shared EP writer; 4 Dec 2026). Round-trip check `epgm/tests/rhythm2ep_check.mjs` passes on TEARDROP,
   TOUR DE FRANCE (projects 1 and 32) and Voodoo People.
 - Naming agreed with Ian: the family and its GM pack are **EP_GM** (folder `epgm/`); planned tools
   are Rhythm2EP, MIDI2EP, EP2MIDI, Deck2EP and EP2Makers.
@@ -31,21 +31,33 @@ written, but only 19 of 32 sounds on the device. Pads A2–B2 (slots 906–911 a
 TDP vocal chops) point at sounds that never arrived, probably because sample memory ran out mid-upload.
 Pad A1 points at the old 808 copy in slot 056 (content match), not 932. Re-upload after freeing memory.
 
-## How pads are laid out (0.9)
+## Code layout (0.11)
 
-- One pad for every (track, sample) pair the song plays. A sample used on two tracks gets a pad per
-  track, because each Rhythm track is monophonic and has its own level, pan and Length.
-- Groups follow wetness (0.10): a track's send to the EP's one effect is the bigger of its Rhythm
-  reverb and delay sends. Tracks are sorted by it and split into up to four groups so each group's
-  FX amount fits its tracks; the driest tracks (usually drums and loops) go in A. Before 0.10 only
-  the chosen effect's send counted, which put Voodoo's juno strings (delay 14, reverb 0) in the dry
-  group.
-- Planned for Circuit2EP (Ian agreed, 3 Dec 2026): A = Synth 1, B = Synth 2, C = dry drums,
-  D = wet drums.
-  Within a group, pads run in track order, then in order of first use.
-- Pads fill in printed order: 1-9, then 0, then the dot, then ENTER (files p07, p08, p09, p04, …).
-  The tool's report uses the printed labels.
-- With no effect, or more than 48 pads, tracks fill A to D in order instead.
+One EP writer, many sources (Ian, 4 Dec 2026: build Rhythm2EP first as the trial, but keep an
+architecture that can become an any-to-EP converter, and maybe later unify other converters):
+
+- `epgm/js/epwriter.js`: `songToEP(song, template, opts)`, the EP side (pads, groups, FX,
+  scenes, samples, `.ppak`). Its header documents the source-neutral song model: tracks (level,
+  pan, reverb/delay sends, length, mono, role), sounds, hits, sections.
+- `epgm/js/sources/rhythm.js`: `rhythmSong(pack, entry)`, a Circuit Rhythm project -> song model.
+  Next sources: `tracks.js` (Circuit Tracks: synths as multisampled or rendered pads, drums),
+  `midi.js` (MIDI + EP_GM pack).
+- `epgm/js/rhythm2ep.js`: template/device-backup helpers and the `rhythmToEP` wrapper.
+
+## How pads are laid out (0.11)
+
+- Default (Ian, 4 Dec 2026): by track, two per group: tracks 1-2 in A, 3-4 in B, 5-6 in C, 7-8 in
+  D (`--groups AABBCCDD` changes it, one letter per track; a page picker will do the same).
+- One pad for every (track, sample) pair. A sample used on two tracks gets a pad per track,
+  because each Rhythm track is monophonic and has its own level, pan and Length.
+- A group over 12 pads: every track first fills its own group, then the rest go, track by track,
+  to the group with most room (the report says where). Over 48: tracks that share a sample share
+  its pad, else the sound is dropped with a warning.
+- Pads fill in printed order: 1-9, then 0, then the dot, then ENTER.
+- Pans carried (`--no-pan` for all centre). FX: the effect the song sends more to becomes the
+  master effect; each group's FX amount is the mean wetness (bigger of reverb and delay send) of
+  its tracks. 0.10 grouped by wetness instead; dropped for the predictable track layout.
+- Planned for Circuit2EP: A = Synth 1, B = Synth 2, C = dry drums, D = wet drums.
 
 ## EP sample features not used yet
 

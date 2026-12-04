@@ -1,5 +1,5 @@
 // Rhythm2EP from the command line (Node 18+):
-//   node epgm/tools/rhythm2ep.mjs <pack.circuitrhythmpack>[@project] <ep40-template.ppak> [out.ppak] [--slot 900] [--tempo bpm] [--fx reverb|delay|none] [--device backup.pak ...]
+//   node epgm/tools/rhythm2ep.mjs <pack.circuitrhythmpack>[@project] <ep40-template.ppak> [out.ppak] [--slot 900] [--tempo bpm] [--fx reverb|delay|none] [--groups AABBCCDD] [--no-pan] [--device backup.pak ...]
 // project is the pack's project slot (1-64); without it, the first project with notes.
 // The template is any project backup saved from an EP-40 with the EP sample tool: only its
 // settings, scenes and effect files are used as a base.
@@ -15,12 +15,19 @@ const tempo = tempoArg >= 0 ? Number(args.splice(tempoArg, 2)[1]) : undefined;
 // --fx: the master effect (default: the Rhythm effect the song sends more to).
 const fxArg = args.indexOf('--fx');
 const fx = fxArg >= 0 ? args.splice(fxArg, 2)[1] : undefined;
+// --groups: each track's group, one letter per track (default AABBCCDD: two tracks a group).
+const groupsArg = args.indexOf('--groups');
+const groupsStr = groupsArg >= 0 ? args.splice(groupsArg, 2)[1].toUpperCase() : null;
+if (groupsStr && !/^[A-D]{1,8}$/.test(groupsStr)) { console.error('--groups takes one letter A-D per track, e.g. AABBCCDD'); process.exit(1); }
+const groups = groupsStr ? [...groupsStr.padEnd(8, groupsStr.at(-1))].map((c) => 'ABCD'.indexOf(c)) : undefined;
+const noPan = args.indexOf('--no-pan');
+const pan = noPan >= 0 ? (args.splice(noPan, 1), false) : undefined;
 if (fx && !['reverb', 'delay', 'none'].includes(fx)) { console.error('--fx takes reverb, delay or none'); process.exit(1); }
 // --device: a backup saved from the EP (a full .pak is best); its sounds' slots are kept clear.
 const devices = [];
 for (let i; (i = args.indexOf('--device')) >= 0;) devices.push(args.splice(i, 2)[1]);
 const [src, tpl, outArg] = args;
-if (!src || !tpl) { console.error('usage: rhythm2ep.mjs <pack>[@project] <template.ppak> [out.ppak] [--slot 900] [--tempo bpm] [--fx reverb|delay|none] [--device backup.pak ...]'); process.exit(1); }
+if (!src || !tpl) { console.error('usage: rhythm2ep.mjs <pack>[@project] <template.ppak> [out.ppak] [--slot 900] [--tempo bpm] [--fx reverb|delay|none] [--groups AABBCCDD] [--no-pan] [--device backup.pak ...]'); process.exit(1); }
 const [packPath, projArg] = src.split(/@(?=\d+$)/);
 const ab = (p) => { const b = readFileSync(p); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 
@@ -30,7 +37,7 @@ if (!entry || entry.empty) { console.error('That project is empty.'); process.ex
 const template = await loadTemplate(ab(tpl));
 let device;
 for (const d of devices) for (const [k, v] of await deviceSounds(ab(d))) (device ??= new Map()).set(k, v);
-const { blob, report } = await rhythmToEP(pack, entry, template, { firstSlot, tempo, fx, deviceSounds: device });
+const { blob, report } = await rhythmToEP(pack, entry, template, { firstSlot, tempo, fx, groups, pan, deviceSounds: device });
 const out = outArg ?? `${report.name.replace(/[^\w.-]+/g, '_')}_EP-40.ppak`;
 writeFileSync(out, new Uint8Array(await blob.arrayBuffer()));
 console.log(`${out}: ${report.name}, ${report.tempo} BPM, ${report.scenes} scenes (${report.bars} bars), song ${report.song.join(' ')}, ${report.notes} notes`);
