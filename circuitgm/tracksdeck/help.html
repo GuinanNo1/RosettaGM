@@ -21,18 +21,18 @@
     <li class="navgroup">
       <button type="button" aria-haspopup="true">Devices</button>
       <ul>
-        <li><a href="../">Novation Circuit (CircuitGM)</a></li>
-        <li><a href="../../movegm/">Ableton Move (MoveGM)</a></li>
-        <li><a href="../../ep_gm/">Teenage Engineering EP (EP_GM)</a></li>
+        <li><a href="../">Novation Circuit (Circuit<span class="gm">GM</span>)</a></li>
+        <li><a href="../../movegm/">Ableton Move (Move<span class="gm">GM</span>)</a></li>
+        <li><a href="../../ep_gm/">Teenage Engineering EP (EP_<span class="gm">GM</span>)</a></li>
       </ul>
     </li>
     <li class="navgroup">
       <button type="button" aria-haspopup="true">General MIDI Packs</button>
       <ul>
-        <li><a href="../tracksgm/">TracksGM</a></li>
-        <li><a href="../rhythmgm/">RhythmGM</a></li>
-        <li><a href="../../movegm/pack/">MoveGM</a></li>
-        <li><a href="../../ep_gm/pack/">EP_GM</a></li>
+        <li><a href="../tracksgm/">Tracks<span class="gm">GM</span></a></li>
+        <li><a href="../rhythmgm/">Rhythm<span class="gm">GM</span></a></li>
+        <li><a href="../../movegm/pack/">Move<span class="gm">GM</span></a></li>
+        <li><a href="../../ep_gm/pack/">EP_<span class="gm">GM</span></a></li>
       </ul>
     </li>
     <li class="navgroup">
@@ -69,7 +69,7 @@
 <main class="docwrap">
   <p><a href="./">← Back to TracksDECK</a></p>
   <h1>TracksDECK help</h1>
-  <p>TracksDECK plays and edits Novation Circuit Tracks packs, with no hardware needed: the page plays the projects and synth patches itself. It opens with the <a href="../tracksgm/">TracksGM</a> pack, plays the projects in a pack so you can hear patches in context, and what you make goes out as <code>.syx</code> patches or a whole <code>.circuittrackspack</code> to load with Novation Components. Nothing is uploaded: files stay on your computer.</p>
+  <p>TracksDECK plays and edits Novation Circuit Tracks packs, with no hardware needed: the page plays the projects and synth patches itself. It opens with the <a href="../tracksgm/">Tracks<span class="gm">GM</span></a> pack, plays the projects in a pack so you can hear patches in context, and what you make goes out as <code>.syx</code> patches or a whole <code>.circuittrackspack</code> to load with Novation Components. Nothing is uploaded: files stay on your computer.</p>
   <p>TracksDECK was called PatchWorker up to v0.29 (renamed 27 Nov 2026, when it had grown well beyond patch editing). Sessions saved under the old name open as before.</p>
   <p>Since v0.9 TracksDECK works offline only: the browser is the synth, and a MIDI keyboard (a Circuit Tracks too) just plays it. Editing a Circuit Tracks directly over USB, as Components does, is planned as a separate page, <a href="../tracksmaker/">TracksMAKER</a> (coming soon).</p>
 
@@ -87,7 +87,7 @@
   <p>The tag under the patch name says <b>Saved</b> or <b>Edited · not saved</b>. A patch is unsaved when you have changed it and not downloaded it since, as part of the pack (<b>Download pack</b>), a bank (<b>Bank .syx</b>) or its own <code>.syx</code>. While it is unsaved, <b>Save .syx</b> and <b>Download pack</b> sit beside the tag.</p>
   <p>Every unsaved patch is listed under <b>Unsaved edits</b> on the left (the number is how many), newest first, with where it came from and when you changed it. Each has <b>Open</b>, <b>.syx</b> (download just that patch) and <b>Discard</b> (put it back as it was last saved; open it and press Undo to bring your edit back). <b>Save all as .syx bank</b> downloads them all in one file, which you can open here again or load with Components.</p>
   <p>Saving is your decision. When you choose another patch while the one you are on has unsaved changes, TracksDECK asks once: <b>Save .syx</b>, <b>Download pack</b>, <b>Not now</b> (it stays in Unsaved edits) or <b>Stay on this patch</b>. It doesn't ask again about the same patch until you change it again. Tick <b>Don't ask again</b> to stop the question; the box <b>Ask to save when I leave a changed patch</b> in the Unsaved edits tray turns it back on.</p>
-  <p>Duplicating onto a slot, starting from the Initial Patch and reverting don't ask: Undo brings back what was there. The other question is before <b>Open pack…</b> or <b>Load TracksGM</b> would replace unsaved edits: it says how many, and offers to save them as a <code>.syx</code> bank first.</p>
+  <p>Duplicating onto a slot, starting from the Initial Patch and reverting don't ask: Undo brings back what was there. The other question is before <b>Open pack…</b> or <b>Load Tracks<span class="gm">GM</span></b> would replace unsaved edits: it says how many, and offers to save them as a <code>.syx</code> bank first.</p>
 
   <h2 id="midikeys">Playing from a MIDI keyboard or a Circuit Tracks</h2>
   <ol>
@@ -111,7 +111,7 @@
   <p>The <b>TRACKS / EDITOR</b> switch at the left of the patch bar swaps the editor's pages for a panel laid out like the Circuit Tracks' top panel (User Guide page 15): Master Volume, the eight macro knobs and Master Filter along the top; Scales, ▼ ▲, 1-16/17-32, Tempo/Swing, Clear, Duplicate, Save, Projects and Shift above the pads; Preset, the eight track buttons and Patterns; Note, Velocity, Gate and Pattern Settings down the left; Mixer, FX, Record and <b>Play at the bottom right</b>. The patch bar and status line stay; a strip under the pads names the view (the Circuit Tracks has no display). Buttons for parts not built yet are dimmed or say so.</p>
   <p><b>More room:</b> the <b>‹</b> button at the top of the pack column (or the <b>\</b> key) hides the column to a thin strip; <b>›</b> or \ shows it again, and the page remembers your choice. With the column hidden the panel sits in the middle of the space and, on a big enough window, grows: the pads, piano roll and lane get bigger as far as the window's height lets the pads fit (on a 1440 × 900 laptop it stays the same size).</p>
   <p><b>Second legends</b> work as on the hardware. A secondary view opens with Shift + the button, or by pressing the button again while in its view: Gate → Micro Step, Pattern Settings → Probability, FX → Side Chain (Note → Expand and Projects → Packs come later). Shift + Tempo/Swing taps the tempo. Shift is your computer's Shift key, or click <b>Shift</b> to arm it for the next button or pad. <b>▼ ▲</b> turn pages in Preset, Projects and Patterns views and change the octave in Note view. <b>Master Filter</b> filters the project playing (left low-pass, right high-pass, double-click for off); <b>Master Volume</b> is the page volume.</p>
-  <p>To hear your patches in a song, open a pack that has projects (TracksGM has none). The quickest way: choose a project under <b>Project</b> in the bottom bar (next to Loop) and press its ▶. In the TRACKS panel you can also go to <b>Projects</b>, press a project, then ▶ or <code>Space</code>. It loops until you stop it (▶ again, <code>Space</code> or <code>Esc</code>), and keeps playing if you switch between TRACKS and EDITOR. Once a project is loaded, <code>Space</code> plays and stops it instead of the editor's loop (the Loop ▶ still works). Synth 1 and Synth 2 play the pack's patches as you edit them, so every change is heard in the song. The editor opens the patch the chosen synth plays; choosing Synth 1 / Synth 2 (the patch bar, the track buttons, or a MIDI keyboard on channel 3 / 4) switches to that synth's patch. Choosing another patch, in the list or in Preset view, gives that synth the new patch to play, as the Circuit Tracks' Preset view does.</p>
+  <p>To hear your patches in a song, open a pack that has projects (Tracks<span class="gm">GM</span> has none). The quickest way: choose a project under <b>Project</b> in the bottom bar (next to Loop) and press its ▶. In the TRACKS panel you can also go to <b>Projects</b>, press a project, then ▶ or <code>Space</code>. It loops until you stop it (▶ again, <code>Space</code> or <code>Esc</code>), and keeps playing if you switch between TRACKS and EDITOR. Once a project is loaded, <code>Space</code> plays and stops it instead of the editor's loop (the Loop ▶ still works). Synth 1 and Synth 2 play the pack's patches as you edit them, so every change is heard in the song. The editor opens the patch the chosen synth plays; choosing Synth 1 / Synth 2 (the patch bar, the track buttons, or a MIDI keyboard on channel 3 / 4) switches to that synth's patch. Choosing another patch, in the list or in Preset view, gives that synth the new patch to play, as the Circuit Tracks' Preset view does.</p>
   <h3 id="editing">Editing steps and saving projects</h3>
   <p>The step views work as in the Circuit Tracks User Guide (pages 38 to 55 and 75). The top two rows are the steps of the pattern the track plays (while playing, the pattern under the play head); a number on each pad gives the step. Edits are heard straight away. The status strip says <b>edited, not saved</b> until you save, and <b>Revert project</b> under the pads drops the edits.</p>
   <ul>
@@ -178,11 +178,11 @@
     <tr><th>Open .syx…</th><td>Loads one patch, or a bank of many, into the slots you choose. Patches from the original Circuit load too. You can also drop <code>.syx</code> and pack files anywhere on the page.</td></tr>
     <tr><th>Download .syx</th><td>The current patch as a 350-byte SysEx file (also <b>Save .syx</b> beside the status tag).</td></tr>
     <tr><th>Bank .syx</th><td>All 128 patches in one file.</td></tr>
-    <tr><th>Load TracksGM</th><td>Clears the session and starts again from the TracksGM pack (after a warning if you have unsaved edits).</td></tr>
+    <tr><th>Load Tracks<span class="gm">GM</span></th><td>Clears the session and starts again from the Tracks<span class="gm">GM</span> pack (after a warning if you have unsaved edits).</td></tr>
   </table>
 
   <h2 id="sound">How close is the browser sound?</h2>
-  <p>The browser synth is an approximation, built on the Web Audio synth from <a href="https://github.com/namirsab/circuit-tracks-tools">circuit-tracks-tools</a> by Namir Sayed-Ahmad Baraza, with its parameter curves replaced by CircuitGM's measurements of a real Circuit Tracks (filter cutoff and resonance, envelope times, velocity response, oscillator, noise and ring-modulation levels, LFO rate, modulation depth to pitch and filter, EQ, and Pre / Post FX level). It is good for shaping a sound; the hardware has the last word. Known differences:</p>
+  <p>The browser synth is an approximation, built on the Web Audio synth from <a href="https://github.com/namirsab/circuit-tracks-tools">circuit-tracks-tools</a> by Namir Sayed-Ahmad Baraza, with its parameter curves replaced by Circuit<span class="gm">GM</span>'s measurements of a real Circuit Tracks (filter cutoff and resonance, envelope times, velocity response, oscillator, noise and ring-modulation levels, LFO rate, modulation depth to pitch and filter, EQ, and Pre / Post FX level). It is good for shaping a sound; the hardware has the last word. Known differences:</p>
   <ul>
     <li>The wavetable waves (Sine Table to Random Collection) are stand-in shapes. The Sine Table and the pulse and blend tables follow the measured behaviour; the vocal and random tables only resemble it.</li>
     <li>When both oscillators play exactly the same pitch (same Semitones and Cents, no Density), the Circuit Tracks lets them sit at whatever point in their cycles earlier notes left them, so the same patch can come out louder or quieter, fuller or thinner, from one time to the next. The browser always uses the middle case.</li>

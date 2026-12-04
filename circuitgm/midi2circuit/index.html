@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../../css/app.css?v=20261204logo3">
+<link rel="stylesheet" href="../../css/app.css?v=20261204logo4">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-m2c')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 </head>
 <body>
@@ -23,18 +23,18 @@
       <li class="navgroup">
         <button type="button" aria-haspopup="true">Devices</button>
         <ul>
-          <li><a href="../">Novation Circuit (CircuitGM)</a></li>
-          <li><a href="../../movegm/">Ableton Move (MoveGM)</a></li>
-          <li><a href="../../ep_gm/">Teenage Engineering EP (EP_GM)</a></li>
+          <li><a href="../">Novation Circuit (Circuit<span class="gm">GM</span>)</a></li>
+          <li><a href="../../movegm/">Ableton Move (Move<span class="gm">GM</span>)</a></li>
+          <li><a href="../../ep_gm/">Teenage Engineering EP (EP_<span class="gm">GM</span>)</a></li>
         </ul>
       </li>
       <li class="navgroup">
         <button type="button" aria-haspopup="true">General MIDI Packs</button>
         <ul>
-          <li><a href="../tracksgm/">TracksGM</a></li>
-          <li><a href="../rhythmgm/">RhythmGM</a></li>
-          <li><a href="../../movegm/pack/">MoveGM</a></li>
-          <li><a href="../../ep_gm/pack/">EP_GM</a></li>
+          <li><a href="../tracksgm/">Tracks<span class="gm">GM</span></a></li>
+          <li><a href="../rhythmgm/">Rhythm<span class="gm">GM</span></a></li>
+          <li><a href="../../movegm/pack/">Move<span class="gm">GM</span></a></li>
+          <li><a href="../../ep_gm/pack/">EP_<span class="gm">GM</span></a></li>
         </ul>
       </li>
       <li class="navgroup current">
@@ -73,7 +73,7 @@
   <div class="wrap">
     <h1>MIDI2Circuit <span>MIDI to Circuit Tracks converter</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.18</em></h1>
     <p class="helplinks"><a href="help.html#quickstart">Quickstart</a> · <a href="help.html">User guide</a></p>
-    <p class="lede">Turn a General MIDI file, or a project from a Circuit Tracks or Circuit Rhythm pack, into a Novation Circuit Tracks pack. Pick the parts you want, hear how they'll play, and download a <code>.circuittrackspack</code> for Novation Components, built on the <a href="../tracksgm/">TracksGM pack</a> or a pack of your own.</p>
+    <p class="lede">Turn a General MIDI file, or a project from a Circuit Tracks or Circuit Rhythm pack, into a Novation Circuit Tracks pack. Pick the parts you want, hear how they'll play, and download a <code>.circuittrackspack</code> for Novation Components, built on the <a href="../tracksgm/">Tracks<span class="gm">GM</span> pack</a> or a pack of your own.</p>
     <p class="alpha">Alpha 0.18, for testing. Packs load and play on the Circuit Tracks, but the project format is reverse-engineered: keep a backup of your packs, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
   </div>
 </header>
@@ -95,7 +95,7 @@
       <div class="bp-info">
         <span class="k">Base pack</span>
         <b id="base-name">TracksGM_v1</b>
-        <span class="status" id="base-status">Loading the TracksGM pack…</span>
+        <span class="status" id="base-status">Loading the Tracks<span class="gm">GM</span> pack…</span>
       </div>
       <div class="bp-actions">
         <label class="btn small filebtn">Use another pack…<input type="file" id="base-file" accept=".circuittrackspack,.zip"></label>
@@ -254,12 +254,12 @@
       <button class="btn primary big" id="build" type="button">Download pack</button>
       <span class="status" id="build-status"></span>
     </div>
-    <p class="hint">Open the pack in Novation Components and send it to your Circuit Tracks. It holds the whole base pack (<span id="base-summary">TracksGM pack: 128 patches, 64 drum samples</span>) plus the new projects in project slots 1 onwards, so it replaces whatever pack you send it over. In each project, scenes 1 onwards hold the song's sections in order and are saved as one scene chain. Components doesn't take a pack's colour from the file, so set it there after importing.</p>
+    <p class="hint">Open the pack in Novation Components and send it to your Circuit Tracks. It holds the whole base pack (<span id="base-summary">Tracks<span class="gm">GM</span> pack: 128 patches, 64 drum samples</span>) plus the new projects in project slots 1 onwards, so it replaces whatever pack you send it over. In each project, scenes 1 onwards hold the song's sections in order and are saved as one scene chain. Components doesn't take a pack's colour from the file, so set it there after importing.</p>
   </section>
 </main>
 
 <footer class="wrap foot">
-  <p>Patches: TracksGM by Ian Guinan. Drum samples: <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins (<a href="../tracksgm/LICENSE-GeneralUser-GS.txt">licence</a>). Project format code from <a href="https://github.com/namirsab/circuit-tracks-tools">circuit-tracks-tools</a> by Namir Sayed-Ahmad Baraza (MIT). Not affiliated with Novation or Focusrite; "Circuit Tracks" and "Components" are their trademarks.</p>
+  <p>Patches: Tracks<span class="gm">GM</span> by Ian Guinan. Drum samples: <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins (<a href="../tracksgm/LICENSE-GeneralUser-GS.txt">licence</a>). Project format code from <a href="https://github.com/namirsab/circuit-tracks-tools">circuit-tracks-tools</a> by Namir Sayed-Ahmad Baraza (MIT). Not affiliated with Novation or Focusrite; "Circuit Tracks" and "Components" are their trademarks.</p>
 </footer>
 
 <script type="module" src="../js/app.js?v=20261203drum"></script>

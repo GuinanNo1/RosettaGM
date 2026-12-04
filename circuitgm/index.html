@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../css/app.css?v=20261204logo3">
+<link rel="stylesheet" href="../css/app.css?v=20261204logo4">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -22,18 +22,18 @@
       <li class="navgroup current">
         <button type="button" aria-haspopup="true">Devices</button>
         <ul>
-          <li><a href="./" aria-current="page">Novation Circuit (CircuitGM)</a></li>
-          <li><a href="../movegm/">Ableton Move (MoveGM)</a></li>
-          <li><a href="../ep_gm/">Teenage Engineering EP (EP_GM)</a></li>
+          <li><a href="./" aria-current="page">Novation Circuit (Circuit<span class="gm">GM</span>)</a></li>
+          <li><a href="../movegm/">Ableton Move (Move<span class="gm">GM</span>)</a></li>
+          <li><a href="../ep_gm/">Teenage Engineering EP (EP_<span class="gm">GM</span>)</a></li>
         </ul>
       </li>
       <li class="navgroup">
         <button type="button" aria-haspopup="true">General MIDI Packs</button>
         <ul>
-          <li><a href="tracksgm/">TracksGM</a></li>
-          <li><a href="rhythmgm/">RhythmGM</a></li>
-          <li><a href="../movegm/pack/">MoveGM</a></li>
-          <li><a href="../ep_gm/pack/">EP_GM</a></li>
+          <li><a href="tracksgm/">Tracks<span class="gm">GM</span></a></li>
+          <li><a href="rhythmgm/">Rhythm<span class="gm">GM</span></a></li>
+          <li><a href="../movegm/pack/">Move<span class="gm">GM</span></a></li>
+          <li><a href="../ep_gm/pack/">EP_<span class="gm">GM</span></a></li>
         </ul>
       </li>
       <li class="navgroup">
@@ -71,7 +71,7 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>CircuitGM <span>General MIDI for the Novation Circuit</span></h1>
+    <h1>Circuit<span class="gm">GM</span> <span>General MIDI for the Novation Circuit</span></h1>
     <p class="lede">Sound packs and browser tools that bring General MIDI songs to the Novation Circuit Tracks and Circuit Rhythm, and take your Circuit projects back out as MIDI. Everything runs in your browser: nothing is uploaded.</p>
   </div>
 </header>
@@ -80,16 +80,16 @@
   <p class="section-title">Sound packs</p>
   <div class="cards">
     <section class="panel card">
-      <h2><a href="tracksgm/">TracksGM</a> <span class="status-tag ready">Ready</span></h2>
+      <h2><a href="tracksgm/">Tracks<span class="gm">GM</span></a> <span class="status-tag ready">Ready</span></h2>
       <p class="kind">Circuit Tracks pack</p>
       <p>The General MIDI sound set for the Circuit Tracks: 128 synth patches in GM order, voiced and loudness-matched on the hardware, plus 64 drum samples in 8 kits. Use it on its own, or as the sounds MIDI2Circuit builds on.</p>
       <p class="links"><a href="tracksgm/">About and patch list</a> · <a href="tracksgm/TracksGM_v1.circuittrackspack" download>Download</a> · <a href="https://github.com/GuinanNo1/RosettaGM/tree/main/circuitgm/tracksgm">Code</a></p>
     </section>
     <section class="panel card">
-      <h2><a href="rhythmgm/">RhythmGM</a> <span class="status-tag alpha">beta</span></h2>
+      <h2><a href="rhythmgm/">Rhythm<span class="gm">GM</span></a> <span class="status-tag alpha">beta</span></h2>
       <p class="kind">Circuit Rhythm packs</p>
-      <p>General MIDI for the Circuit Rhythm in two packs from GeneralUser GS: RhythmInstGM, all 128 GM instruments in GM order, and RhythmDrumGM, eight drum kits of 16 hits in the same order. Use them on their own, or as the sounds MIDI2Rhythm builds on.</p>
-      <p class="links"><a href="rhythmgm/">About and sample lists</a> · Download <a href="rhythmgm/RhythmInstGM.circuitrhythmpack" download>RhythmInstGM</a> · <a href="rhythmgm/RhythmDrumGM.circuitrhythmpack" download>RhythmDrumGM</a> · <a href="https://github.com/GuinanNo1/RosettaGM/tree/main/circuitgm/rhythmgm">Code</a></p>
+      <p>General MIDI for the Circuit Rhythm in two packs from GeneralUser GS: RhythmInst<span class="gm">GM</span>, all 128 GM instruments in GM order, and RhythmDrum<span class="gm">GM</span>, eight drum kits of 16 hits in the same order. Use them on their own, or as the sounds MIDI2Rhythm builds on.</p>
+      <p class="links"><a href="rhythmgm/">About and sample lists</a> · Download <a href="rhythmgm/RhythmInstGM.circuitrhythmpack" download>RhythmInst<span class="gm">GM</span></a> · <a href="rhythmgm/RhythmDrumGM.circuitrhythmpack" download>RhythmDrum<span class="gm">GM</span></a> · <a href="https://github.com/GuinanNo1/RosettaGM/tree/main/circuitgm/rhythmgm">Code</a></p>
     </section>
   </div>
 
@@ -104,7 +104,7 @@
     <section class="panel card">
       <h2><a href="midi2rhythm/">MIDI2Rhythm</a> <span class="status-tag alpha">For testing · v0.25</span></h2>
       <p class="kind">MIDI → Circuit Rhythm</p>
-      <p>Turns a Standard MIDI file, or a project from a Circuit pack, into a Circuit Rhythm pack on RhythmInstGM and a RhythmDrumGM kit. Picks the drums, bass, melody and busiest parts for the eight one-note tracks, and turns chords into a single line.</p>
+      <p>Turns a Standard MIDI file, or a project from a Circuit pack, into a Circuit Rhythm pack on RhythmInst<span class="gm">GM</span> and a RhythmDrum<span class="gm">GM</span> kit. Picks the drums, bass, melody and busiest parts for the eight one-note tracks, and turns chords into a single line.</p>
       <p class="links"><a href="midi2rhythm/">Open</a> · <a href="midi2rhythm/help.html">Help</a> · <a href="https://github.com/GuinanNo1/RosettaGM/tree/main/circuitgm/midi2rhythm">Code</a></p>
     </section>
     <section class="panel card">
@@ -122,7 +122,7 @@
     <section class="panel card">
       <h2><a href="tracksdeck/">TracksDECK</a> <span class="status-tag alpha">For testing · v0.32</span></h2>
       <p class="kind">Circuit Tracks player and editor, offline</p>
-      <p>Opens a Circuit Tracks pack in the browser, with no hardware needed: play its projects (scenes, patterns, mixer, FX), edit and record steps, edit the synth patches and hear them in context, then save <code>.syx</code> patches or the whole pack. Opens with TracksGM. Was called PatchWorker.</p>
+      <p>Opens a Circuit Tracks pack in the browser, with no hardware needed: play its projects (scenes, patterns, mixer, FX), edit and record steps, edit the synth patches and hear them in context, then save <code>.syx</code> patches or the whole pack. Opens with Tracks<span class="gm">GM</span>. Was called PatchWorker.</p>
       <p class="links"><a href="tracksdeck/">Open</a> · <a href="tracksdeck/help.html">Help</a> · <a href="https://github.com/GuinanNo1/RosettaGM/tree/main/circuitgm/tracksdeck">Code</a></p>
     </section>
     <section class="panel card">

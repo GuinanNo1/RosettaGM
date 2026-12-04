@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../../css/app.css?v=20261204logo3">
+<link rel="stylesheet" href="../../css/app.css?v=20261204logo4">
 <link rel="stylesheet" href="../css/m2r.css?v=20261116m2r20">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-m2r')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 </head>
@@ -24,18 +24,18 @@
       <li class="navgroup">
         <button type="button" aria-haspopup="true">Devices</button>
         <ul>
-          <li><a href="../">Novation Circuit (CircuitGM)</a></li>
-          <li><a href="../../movegm/">Ableton Move (MoveGM)</a></li>
-          <li><a href="../../ep_gm/">Teenage Engineering EP (EP_GM)</a></li>
+          <li><a href="../">Novation Circuit (Circuit<span class="gm">GM</span>)</a></li>
+          <li><a href="../../movegm/">Ableton Move (Move<span class="gm">GM</span>)</a></li>
+          <li><a href="../../ep_gm/">Teenage Engineering EP (EP_<span class="gm">GM</span>)</a></li>
         </ul>
       </li>
       <li class="navgroup">
         <button type="button" aria-haspopup="true">General MIDI Packs</button>
         <ul>
-          <li><a href="../tracksgm/">TracksGM</a></li>
-          <li><a href="../rhythmgm/">RhythmGM</a></li>
-          <li><a href="../../movegm/pack/">MoveGM</a></li>
-          <li><a href="../../ep_gm/pack/">EP_GM</a></li>
+          <li><a href="../tracksgm/">Tracks<span class="gm">GM</span></a></li>
+          <li><a href="../rhythmgm/">Rhythm<span class="gm">GM</span></a></li>
+          <li><a href="../../movegm/pack/">Move<span class="gm">GM</span></a></li>
+          <li><a href="../../ep_gm/pack/">EP_<span class="gm">GM</span></a></li>
         </ul>
       </li>
       <li class="navgroup current">
@@ -74,7 +74,7 @@
   <div class="wrap">
     <h1>MIDI2Rhythm <span>MIDI to Circuit Rhythm converter</span> <em class="badge" title="Version of the MIDI2Rhythm code running in this page">For testing · <span id="version">v0.25</span></em></h1>
     <p class="helplinks"><a href="help.html">How it works</a></p>
-    <p class="lede">Turn a General MIDI file, or a project from a Circuit Tracks or Circuit Rhythm pack, into a Novation Circuit Rhythm pack. Every Rhythm track plays one note at a time, so MIDI2Rhythm picks the parts that matter most (drums, bass, melody, then the busiest), turns chords into a single line, and builds a <code>.circuitrhythmpack</code> on <a href="../rhythmgm/">RhythmInstGM</a> with a RhythmDrumGM kit in slots 113–128.</p>
+    <p class="lede">Turn a General MIDI file, or a project from a Circuit Tracks or Circuit Rhythm pack, into a Novation Circuit Rhythm pack. Every Rhythm track plays one note at a time, so MIDI2Rhythm picks the parts that matter most (drums, bass, melody, then the busiest), turns chords into a single line, and builds a <code>.circuitrhythmpack</code> on <a href="../rhythmgm/">RhythmInst<span class="gm">GM</span></a> with a RhythmDrum<span class="gm">GM</span> kit in slots 113–128.</p>
     <p class="alpha">For testing: not yet tried on a Circuit Rhythm. The project format is reverse-engineered, so keep a backup of your packs, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
   </div>
 </header>
@@ -95,8 +95,8 @@
     <div class="basepack">
       <div class="bp-info">
         <span class="k">Base packs</span>
-        <b>RhythmInstGM + RhythmDrumGM</b>
-        <span class="status" id="base-status">Loading the RhythmGM packs…</span>
+        <b>RhythmInst<span class="gm">GM</span> + RhythmDrum<span class="gm">GM</span></b>
+        <span class="status" id="base-status">Loading the Rhythm<span class="gm">GM</span> packs…</span>
       </div>
     </div>
     <label class="drop" id="drop">
@@ -146,7 +146,7 @@
       <div class="field adv arr-only"><label for="arp-rate">Arpeggio speed</label>
         <select id="arp-rate"><option value="0.125">1/32</option><option value="0.25" selected>1/16</option><option value="0.5">1/8</option></select></div>
     </div>
-    <p class="hint small">Each RhythmInstGM sample is one recording at one pitch (its note is in its name, e.g. "001 Grand Piano C4"). Played far from that note it speeds up or slows down and can stop sounding like the instrument. Notes play at their written pitch by default; in Advanced, <b>Keep lines near the sample's note</b> moves each part by whole octaves towards it and folds stray notes an octave towards it, for songs that need it. RhythmInstGM's GM programs 113–128 make way for the drum kit: Tinkle Bell, Agogo, Steel Drums, Woodblock, Taiko, Melodic Tom and Synth Drum play on a similar instrument; the sound effects are left out.</p>
+    <p class="hint small">Each RhythmInst<span class="gm">GM</span> sample is one recording at one pitch (its note is in its name, e.g. "001 Grand Piano C4"). Played far from that note it speeds up or slows down and can stop sounding like the instrument. Notes play at their written pitch by default; in Advanced, <b>Keep lines near the sample's note</b> moves each part by whole octaves towards it and folds stray notes an octave towards it, for songs that need it. RhythmInst<span class="gm">GM</span>'s GM programs 113–128 make way for the drum kit: Tinkle Bell, Agogo, Steel Drums, Woodblock, Taiko, Melodic Tom and Synth Drum play on a similar instrument; the sound effects are left out.</p>
   </section>
 
   <section class="panel" id="step-arrange" hidden>
@@ -167,7 +167,7 @@
     <div class="transport">
       <button class="btn primary" id="play" type="button" disabled>Play preview</button>
       <span class="time" id="time">0:00</span>
-      <span class="hint inline">The preview plays the RhythmGM samples as the Rhythm will: one note per step per track, each new note cutting off the last.</span>
+      <span class="hint inline">The preview plays the Rhythm<span class="gm">GM</span> samples as the Rhythm will: one note per step per track, each new note cutting off the last.</span>
     </div>
     <p class="hint lay-only">Each column is a scene, in the order the project plays them; the numbers are the patterns each Rhythm track chains in it, as in the project. Click a coloured dot to mute or unmute a track (preview and pack). S solos a track in the preview only.</p>
     <p class="hint arr-only">Click a coloured dot to mute or unmute a whole track, or a box to mute or unmute those bars; mutes change the preview and the pack. The numbers are the pattern each Rhythm track plays; the rows under it are the MIDI parts feeding it (their dot leaves the part out, so its track goes to another part). S solos a track in the preview only.</p>
@@ -276,7 +276,7 @@
       <button class="btn primary big" id="build" type="button">Download pack</button>
       <span class="status" id="build-status"></span>
     </div>
-    <p class="hint">Open the pack in Novation Components and send it to your Circuit Rhythm. It holds RhythmInstGM's instruments in slots 1–112, the chosen drum kit in 113–128, and the song in project slots 1 onwards, so it replaces whatever pack you send it over. In each project, scenes 1 onwards hold the song's sections in order and are saved as one scene chain. Components doesn't take a pack's colour from the file, so set it there after importing.</p>
+    <p class="hint">Open the pack in Novation Components and send it to your Circuit Rhythm. It holds RhythmInst<span class="gm">GM</span>'s instruments in slots 1–112, the chosen drum kit in 113–128, and the song in project slots 1 onwards, so it replaces whatever pack you send it over. In each project, scenes 1 onwards hold the song's sections in order and are saved as one scene chain. Components doesn't take a pack's colour from the file, so set it there after importing.</p>
   </section>
 </main>
 
