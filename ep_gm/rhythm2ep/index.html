@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../css/app.css?v=20261116fx4">
-<link rel="stylesheet" href="../css/r2e.css?v=20261204d">
+<link rel="stylesheet" href="../css/r2e.css?v=20261204e">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-r2e')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 </head>
 <body>
@@ -67,7 +67,7 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>Rhythm2EP <span>Circuit Rhythm → EP converter</span> <em class="badge" title="Version of the Rhythm2EP code running in this page">For testing · <span id="version">v0.15</span></em></h1>
+    <h1>Rhythm2EP <span>Circuit Rhythm → EP converter</span> <em class="badge" title="Version of the Rhythm2EP code running in this page">For testing · <span id="version">v0.16</span></em></h1>
     <p class="lede">Turn a project from a Circuit Rhythm pack into an EP-40 project with its samples (or, experimentally, an EP-133 or EP-1320 project). Each Rhythm scene becomes an EP scene and the scene order becomes song mode, so pressing play in song mode plays the whole song. Each track's level, pan and Length come across, and the reverb or delay becomes the EP's master effect.</p>
     <p class="alpha">For testing, on an EP-40 with OS 2.5.1. Back up your EP projects with the EP sample tool first, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
   </div>
@@ -139,6 +139,8 @@
   <section class="panel" id="step-build" hidden>
     <h2><span class="num">4</span> Build the EP project</h2>
     <div class="options">
+      <div class="field grow"><label for="outname">File name</label>
+        <input id="outname" type="text" maxlength="60" spellcheck="false" title="The .ppak's file name. The EP itself numbers its projects and doesn't store a name"></div>
       <div class="field"><label for="model">Save for</label>
         <select id="model">
           <option value="ep40" selected>EP-40 Riddim</option>
@@ -173,6 +175,6 @@
   <p>The EP file format was worked out from device backups and hardware tests. Not affiliated with Teenage Engineering, Novation or Focusrite; "EP-40" and "Riddim" are Teenage Engineering's trademarks, "Circuit Rhythm" and "Components" Focusrite's. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
 
-<script type="module" src="../js/r2e/app.js?v=20261204d"></script>
+<script type="module" src="../js/r2e/app.js?v=20261204e"></script>
 </body>
 </html>

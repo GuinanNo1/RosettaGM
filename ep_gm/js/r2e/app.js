@@ -2,10 +2,10 @@
 // browser. The conversion is ep_gm/js/rhythm2ep.js (the same code as the command line tool).
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { loadPack } from '../../../circuitgm/js/pack.js';
-import { templateFromData, deviceSounds, VERSION } from '../rhythm2ep.js?v=20261204d';
-import { rhythmSong } from '../sources/rhythm.js?v=20261204d';
-import { pairedGroups, songToEP } from '../epwriter.js?v=20261204d';
-import { MODELS } from '../epmodels.js?v=20261204d';
+import { templateFromData, deviceSounds, VERSION } from '../rhythm2ep.js?v=20261204e';
+import { rhythmSong } from '../sources/rhythm.js?v=20261204e';
+import { pairedGroups, songToEP } from '../epwriter.js?v=20261204e';
+import { MODELS } from '../epmodels.js?v=20261204e';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -52,6 +52,7 @@ function chooseProject() {
   state.mutes = new Set(); state.trackOff = new Set();
   stopSong(); stopAudition(); decoded.clear();
   $('#tempo').value = state.song.tempo;
+  $('#outname').value = defaultName();
   renderTracks();
   renderSong();
   $('#step-layout').hidden = false;
@@ -373,6 +374,13 @@ $('#play').addEventListener('click', () => { if (song?.solo === null) stopSong()
 $('#tempo').addEventListener('change', () => { stopSong(); renderSong(); });
 
 // ---------- Step 4: build ----------
+// The file name: the Rhythm project's name, or for an unnamed project the pack's name and the
+// project number (the EP itself numbers projects and stores no name).
+function defaultName() {
+  const n = (state.entry.name || '').trim();
+  return n || `${state.srcName || 'Rhythm'} P${state.entry.slot + 1}`;
+}
+const fileSafe = (s) => s.replace(/[\\/:*?"<>|\x00-\x1f]+/g, '_').replace(/\s+/g, ' ').trim();
 function clearResult() {
   $('#summary').innerHTML = ''; $('#report-notes').innerHTML = ''; $('#pads').hidden = true; $('#warnings').innerHTML = ''; $('#build-status').textContent = '';
 }
@@ -384,7 +392,7 @@ $('#build').addEventListener('click', async () => {
   try {
     const fx = $('#fx').value;
     const tempo = Number($('#tempo').value);
-    const { blob, report } = await songToEP(filteredSong(), state.template, {
+    const { blob, report } = await songToEP({ ...filteredSong(), name: fileSafe($('#outname').value) || defaultName() }, state.template, {
       groups: state.groups,
       fx: fx === 'auto' ? undefined : fx,
       pan: $('#pan').value === 'off' ? false : undefined,
@@ -393,7 +401,8 @@ $('#build').addEventListener('click', async () => {
       deviceSounds: state.device ?? undefined,
       model: $('#model').value,
     });
-    const name = `${(state.entry.name || state.srcName || 'Rhythm').replace(/[^\w .-]+/g, '_').trim()} ${report.model}.ppak`;
+    const base = fileSafe($('#outname').value) || fileSafe(defaultName()) || 'Rhythm';
+    const name = `${base} ${report.model}.ppak`;
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
