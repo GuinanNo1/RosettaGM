@@ -31,7 +31,7 @@ Handoff written 4 Dec 2026, updated for version **0.9**. Format notes:
   `loopedWav` finds a loop ending just before the note-off: about 1 s, a whole number of periods,
   best correlation within a period, crossfaded 50 ms; refused if the level changes by more than 3 dB
   across it. The render becomes a one-range multisample (EP-40, EP-1320 hold it; the writer writes
-  the loop out for the EP-133). Not yet heard on an EP-40.
+  the loop out for the EP-133). I Feel Love built in the page with 0.9 (looped strings, MIDI 1/2 on EP_GM) on Ian's EP-40, 4 Dec 2026: "sounds great. No problems I could hear on first listen".
 - **Drum 1-4:** the pack's samples, unpitched, monophonic (a new hit cuts the last; assumed, as on
   the Rhythm). Recorded pitch changes aren't carried (warned).
 - **MIDI 1, 2:** each plays one EP_GM instrument ([epgm-status.md](epgm-status.md)), picked per
