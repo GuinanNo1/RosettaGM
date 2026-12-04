@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CircuitGM Circuit Tracks to Circuit Rhythm Converter (Circuit2Circuit)</title>
 <meta name="description" content="Convert a Novation Circuit Tracks project into a Circuit Rhythm pack: the synth patches are rendered as samples, the drums keep their own samples, and the layout stays as it was.">
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="manifest" href="../../site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../../css/app.css?v=20261116fx4">
+<link rel="stylesheet" href="../../css/app.css?v=20261204logo4">
 <link rel="stylesheet" href="../css/m2r.css?v=20261116m2r20">
 <link rel="stylesheet" href="../css/c2c.css?v=20261203r2t">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-c2c')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
@@ -17,7 +20,7 @@
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
   <div class="wrap">
-    <a class="brand" href="../../" title="RosettaGM home: all devices, packs and tools">Rosetta<b>GM</b></a>
+    <a class="brand" href="../../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../../img/brand/rosetta-gm-stone.svg" alt="" width="22" height="22">rosetta<b>GM</b></a>
     <ul class="navgroups">
       <li class="navgroup">
         <button type="button" aria-haspopup="true">Devices</button>
@@ -150,7 +153,7 @@
     </div>
     <p class="status" id="render-status"></p>
     <div class="adv c2c-gm" id="gm-choice">
-      <h3 class="m2r-sub">Or play a RhythmInstGM sample</h3>
+      <h3 class="m2r-sub">Or play a RhythmInst<span class="gm">GM</span> sample</h3>
       <p class="hint">Instead of a render, a synth can play one of RhythmInstGM's General MIDI samples (from the GeneralUser GS set): choose a family, then the instrument. The Rhythm plays it at every note the synth plays, Gated, as it does a render. Families 15–16 (Percussive, Sound Effects) aren't offered: those slots hold the drum kit.</p>
       <div id="gm-rows"></div>
     </div>

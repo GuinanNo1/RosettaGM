@@ -5,16 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RosettaGM</title>
 <meta name="description" content="RosettaGM: General MIDI as a common language between grooveboxes. Sound packs and browser tools for the Novation Circuit Tracks and Circuit Rhythm (CircuitGM) and the Ableton Move (MoveGM).">
+<link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261116fx4">
+<link rel="stylesheet" href="css/app.css?v=20261204logo4">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
   <div class="wrap">
-    <a class="brand" href="./" aria-current="page" title="RosettaGM home: all devices, packs and tools">Rosetta<b>GM</b></a>
+    <a class="brand" href="./" aria-current="page" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="img/brand/rosetta-gm-stone.svg" alt="" width="22" height="22">rosetta<b>GM</b></a>
     <ul class="navgroups">
       <li class="navgroup">
         <button type="button" aria-haspopup="true">Devices</button>
@@ -68,7 +71,7 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>RosettaGM <span>General MIDI as a common language for grooveboxes</span></h1>
+    <h1 class="logo-h1"><img class="site-logo light" src="img/brand/rosetta-gm-horizontal.svg" alt="RosettaGM" width="232" height="120"><img class="site-logo dark" src="img/brand/rosetta-gm-horizontal-dark.svg" alt="RosettaGM" width="232" height="120"> <span>General MIDI as a common language for grooveboxes</span></h1>
     <p class="lede">Like the Rosetta Stone, these tools use one shared language, General MIDI, so that songs and sounds can move between devices that otherwise can't read each other's files. Each device gets a General MIDI sound pack and converters to and from MIDI. Everything runs in your browser: nothing is uploaded.</p>
   </div>
 </header>
@@ -77,7 +80,7 @@
   <p class="section-title">Devices</p>
   <div class="cards">
     <section class="panel card">
-      <h2><a href="circuitgm/">CircuitGM</a> <span class="status-tag ready">Ready</span></h2>
+      <h2><a href="circuitgm/">Circuit<span class="gm">GM</span></a> <span class="status-tag ready">Ready</span></h2>
       <p class="kind">Novation Circuit Tracks and Circuit Rhythm</p>
       <p>General MIDI sound packs for both Circuits, converters from MIDI files to Circuit packs and back, a player and editor for Circuit Tracks packs (TracksDECK), and a pack trimmer.</p>
       <p class="links"><a href="circuitgm/">All CircuitGM packs and tools</a></p>
@@ -86,7 +89,7 @@
         Players/Editors: <a href="circuitgm/tracksdeck/">TracksDECK</a> · <a href="circuitgm/tracksmaker/">TracksMAKER</a> (soon) · <a href="circuitgm/rhythmdeck/">RhythmDECK</a> (soon) · <a href="circuitgm/rhythmmaker/">RhythmMAKER</a> (soon)</p>
     </section>
     <section class="panel card">
-      <h2><a href="movegm/">MoveGM</a> <span class="status-tag alpha">For testing</span></h2>
+      <h2><a href="movegm/">Move<span class="gm">GM</span></a> <span class="status-tag alpha">For testing</span></h2>
       <p class="kind">Ableton Move</p>
       <p>A General MIDI sound pack for the Ableton Move (128 instruments, 12 drum kits and 23 Drift synths), and MIDI2Move, which turns a MIDI file into a Move Set. Both open and play in Ableton Live 12; Move hardware tests are still to come.</p>
       <p class="links"><a href="movegm/">All MoveGM packs and tools</a></p>
@@ -94,7 +97,7 @@
         Tools: <a href="movegm/midi2move/">MIDI2Move</a></p>
     </section>
     <section class="panel card">
-      <h2><a href="ep_gm/">EP_GM</a> <span class="status-tag alpha">For testing</span></h2>
+      <h2><a href="ep_gm/">EP_<span class="gm">GM</span></a> <span class="status-tag alpha">For testing</span></h2>
       <p class="kind">Teenage Engineering EP-40 Riddim (EP series)</p>
       <p>Rhythm2EP, Tracks2EP and MIDI2EP turn Circuit Rhythm and Circuit Tracks projects and MIDI files into EP-40 projects with their samples, ready for TE's EP sample tool. The EP_GM sound set gives MIDI parts General MIDI instruments as multisamples with sustain loops. Tested on an EP-40.</p>
       <p class="links"><a href="ep_gm/">All EP_GM tools</a></p>

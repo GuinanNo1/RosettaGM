@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" width="280" height="280" role="img" aria-label="rosetta GM favicon">
+  <defs>
+    <style>
+      .stone-fill { fill: #262522; }
+      .stone-shade { fill: #191816; }
+      .stone-highlight { fill: #D4CFC5; }
+      .stone-outline { fill: none; stroke: #0F0E0D; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+      .stone-crack { fill: none; stroke: #0F0E0D; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+  <g transform="translate(20, 0)">
+    <path class="stone-fill" d="M 52,58 C 72,30 112,18 148,18 C 172,18 188,26 196,42 C 204,64 212,115 212,175 C 212,218 202,242 180,254 C 154,266 95,268 58,262 C 36,258 28,242 28,212 C 28,165 32,102 38,76 Z" />
+    <path class="stone-shade" d="M 192,46 C 201,72 208,122 208,175 C 208,215 198,238 178,250 C 152,262 96,264 60,258 C 46,256 38,248 34,236 C 68,248 135,244 166,222 C 192,202 194,125 186,44 Z" />
+    <path class="stone-highlight" d="M 52,58 C 72,30 112,18 148,18 L 138,29 C 106,30 74,42 56,66 Z" />
+    <path class="stone-highlight" d="M 152,18 C 172,19 186,26 195,40 L 180,48 C 172,36 160,30 146,28 Z" />
+    <path class="stone-highlight" d="M 38,76 L 47,86 C 42,115 39,158 39,198 L 30,206 C 29,162 32,108 38,76 Z" />
+    <path class="stone-highlight" d="M 30,214 L 39,206 C 40,224 44,238 52,248 L 42,254 C 33,244 30,228 30,214 Z" />
+    <path class="stone-crack" d="M 148,18 L 138,31 M 52,58 L 62,67 M 38,76 L 49,88 M 30,208 L 41,198 M 136,263 L 146,249 L 158,258 M 188,54 L 178,61 M 185,58 C 192,102 195,165 191,218" />
+    <path class="stone-outline" d="M 52,58 C 72,30 112,18 148,18 C 172,18 188,26 196,42 C 204,64 212,115 212,175 C 212,218 202,242 180,254 C 154,266 95,268 58,262 C 36,258 28,242 28,212 C 28,165 32,102 38,76 Z" />
+  </g>
+</svg>
