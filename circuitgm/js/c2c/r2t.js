@@ -18,15 +18,21 @@
 //     both the track's settings and its automation; level, pan and sends automation is carried
 //     as it is on every destination.
 //   - The mix (FX, levels, pans, sends, sidechain) follows each Tracks track's first source.
+//   - Scene lengths are kept. A scene lasts as long as its longest chain, on both devices, and
+//     a free Tracks track still plays an empty pattern (16 steps of 1/16 in a fresh project).
+//     So each free Tracks track gets the layout of one Rhythm track (pattern lengths, starts,
+//     rates, directions and scene chains, no notes): first a left-out track that was the longest
+//     in a scene no kept track fills, then the track that sets the most scenes' lengths. There
+//     is always a free track for each left-out one. (plan.free; js/c2c/tracks.js)
 // buildRhythmToTracks: the plan as a Circuit Tracks pack on a base pack (TracksGM by default):
 //   the base pack's patches, the drum samples the project plays (js/build.js composePack:
 //   converted to 48 kHz mono, renumbered from slot 1, 196.6 s limit), one project.
 import { packSong } from '../packsong.js';
-import { songOf, guessProgram } from '../song.js';
+import { songOf, guessProgram, patternTicks } from '../song.js';
 import { sourceMix } from '../m2r/mix.js';
 import { rootFromName } from '../m2r/engine.js';
 import { composePack, buildPack } from '../build.js?v=20261203r2t';
-import { buildTracksLayoutProject } from './tracks.js?v=20261203r2t';
+import { buildTracksLayoutProject } from './tracks.js?v=20261204scene';
 import { DEFAULTS, drumKnobs, tuneToPitch, slopeToDecay, filtersToEq, rhythmTuneSemis } from './macros.js';
 
 export const DESTS = ['S1', 'S2', 'M1', 'M2', 'D1', 'D2', 'D3', 'D4'];
@@ -120,6 +126,55 @@ function canShare(song, group, b) {
     }
   }
   return true;
+}
+
+// Grid FX pads (17-32) changed from the Rhythm's own layout. Every hardware-saved project so far
+// stores this layout (js/rhythm.js gridFx: type, then parameters); a slot Components writes has
+// all zeros, taken as the same. Returns pad numbers.
+const GRID_FX_DEFAULT = [
+  '00070000000000', '00050000000000', '00030000000000', '00010000000000',
+  '00040000000000', '00020000000000', '01030000000000', '01010000000000',
+  '02070000000000', '02050000000000', '02030000000000', '02010000000000',
+  '050a4b503f0000', '050852722b0000', '063f5041410000', '06697f7f7f0000',
+];
+const hex = (a) => a.map((x) => x.toString(16).padStart(2, '0')).join('');
+export function editedGridFx(project) {
+  const pads = project?.gridFx;
+  if (!pads || pads.every((r) => r.every((x) => x === 0))) return [];
+  return pads.map((r, i) => (hex(r) === GRID_FX_DEFAULT[i] ? null : 17 + i)).filter((x) => x != null);
+}
+
+// How long Rhythm track t's chain plays in scene sc (ticks).
+function chainTicks(song, sc, t) {
+  let n = 0;
+  for (let p = sc.chains[t].start; p <= sc.chains[t].end; p++) n += patternTicks(song.tracks[t].patterns[p]);
+  return n;
+}
+
+// Layouts for the free Tracks tracks, so every used scene lasts as long as on the Rhythm.
+// tracks: the plan's 8 Tracks tracks (null = free). Returns 8 x null | { from (Rhythm track),
+// patterns: 8 x { start, end, rate, dir } }. There is always a free Tracks track for each
+// left-out Rhythm track (at most 8 - n tracks are routed when n are left out), so every scene a
+// left-out track sets the length of is kept.
+function freeLayouts(song, tracks) {
+  const out = new Array(8).fill(null);
+  const kept = [...new Set(tracks.filter(Boolean).map((tr) => tr.src[0]))];
+  if (!kept.length) return out;
+  const used = song.scenes.filter((sc) => sc.used);
+  const len = new Map(used.map((sc) => [sc, Math.max(...song.tracks.map((_, t) => chainTicks(song, sc, t)))]));
+  const sets = (t, scs) => scs.filter((sc) => chainTicks(song, sc, t) === len.get(sc));
+  const leftOut = [...Array(8).keys()].filter((t) => !kept.includes(t));
+  let short = used.filter((sc) => Math.max(...kept.map((t) => chainTicks(song, sc, t))) < len.get(sc));
+  // The track that sets the most scenes' lengths (any Rhythm track's layout is never longer).
+  const setter = [...Array(8).keys()].map((t) => [t, sets(t, used).length]).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+  tracks.forEach((tr, k) => {
+    if (tr) return;
+    let best = setter, fixes = [];
+    for (const t of leftOut) { const f = sets(t, short); if (f.length > fixes.length) { best = t; fixes = f; } }
+    out[k] = { from: best, patterns: song.tracks[best].patterns.map((p) => ({ start: p.start, end: p.end, rate: p.rate, dir: p.dir })) };
+    short = short.filter((sc) => !fixes.includes(sc));
+  });
+  return out;
 }
 
 // A Rhythm track's macro settings (track row bytes 10-17).
@@ -261,14 +316,19 @@ export function planRhythmToTracks(src, entry, opts = {}) {
     return tr;
   });
 
+  // Free Tracks tracks keep the scenes' lengths (see the top of this file).
+  const free = freeLayouts(song, tracks);
+
   // Scene mutes: a Tracks track is muted in a scene when all its sources are.
   const scenes = song.scenes.map((sc) => {
-    const chains = tracks.map((tr) => (tr ? { ...sc.chains[tr.src[0]] } : { start: 0, end: 0 }));
+    const chains = tracks.map((tr, k) => (tr ? { ...sc.chains[tr.src[0]] } : free[k] ? { ...sc.chains[free[k].from] } : { start: 0, end: 0 }));
     let mask = 0;
     tracks.forEach((tr, k) => { if (tr && tr.src.every((t) => (sc.mask >> t) & 1)) mask |= 1 << k; });
     return { used: sc.used, mask, chains };
   });
 
+  const gfx = editedGridFx(project);
+  if (gfx.length) warnings.push(`Grid FX pad${gfx.length > 1 ? 's' : ''} ${gfx.length > 1 ? `${gfx.slice(0, -1).join(', ')} and ${gfx[gfx.length - 1]}` : gfx[0]} ${gfx.length > 1 ? 'were' : 'was'} changed on the Rhythm. The Circuit Tracks has no Grid FX, so they are not carried over.`);
   if (counts.notesOver) warnings.push(`${counts.notesOver} note${counts.notesOver > 1 ? 's were' : ' was'} left out: a Circuit Tracks step holds 6 notes.`);
   if (counts.pitchesLost) warnings.push(`${counts.pitchesLost} drum step${counts.pitchesLost > 1 ? 's' : ''} played a sample at another pitch; a Circuit Tracks drum step can't, so ${counts.pitchesLost > 1 ? 'they play' : 'it plays'} at the track's Pitch. Send a melodic track to a synth or MIDI track instead.`);
   if (counts.drumClash) warnings.push(`${counts.drumClash} drum step${counts.drumClash > 1 ? 's' : ''} clashed on a shared drum track; the first track's hit was kept.`);
@@ -286,6 +346,7 @@ export function planRhythmToTracks(src, entry, opts = {}) {
   const plan = {
     tempo: song.tempo, swing: song.swing, swingRate: song.swingRate, muteRecall: project.muteRecall ? 1 : 0,
     scenes, sceneChain: song.sceneChain, tracks, name: m.song.name, color: project.color,
+    free,
   };
   return { plan, routing, groups, drumSlots: [...drumSlots].sort((a, b) => a - b), programs, warnings, counts, sources: m.sources, song };
 }

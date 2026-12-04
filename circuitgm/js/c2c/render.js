@@ -2,8 +2,8 @@
 // with TracksDECK's engine (js/pw/engine.js PatchSynth) and an OfflineAudioContext.
 //
 // Each job is one note of one patch: held for `hold` seconds, then left to ring for `tail`
-// seconds (its release). The stereo output is mixed to mono (Rhythm samples are mono), trimmed
-// where it falls below -66 dB (+20 ms, then a 10 ms fade), normalised with one gain per patch
+// seconds (its release). The stereo output is mixed to mono (Rhythm samples are mono), cut to
+// 1 ms before the sound starts (trimLead), trimmed where it falls below -66 dB (+20 ms, then a 10 ms fade), normalised with one gain per patch
 // (to 0.89 peak, so a patch's renders keep their relative levels), and written as 48 kHz 16-bit
 // WAV.
 //
@@ -15,7 +15,7 @@
 // "ensemble" mix sounded most like the Tracks, ahead of left only and (L + R) / 2. Patches with
 // the phaser or no chorus are mixed (L + R) / 2 (the same thing for them).
 //
-// The post-processing (trimTail, patchGain, wavBytes) is plain JavaScript, so node tests can
+// The post-processing (trimLead, trimTail, patchGain, wavBytes) is plain JavaScript, so node tests can
 // use it on any Float32Array.
 
 export const RATE = 48000;
@@ -62,6 +62,23 @@ export async function renderNote(engine, job) {
     for (let i = 0; i < m.length; i++) m[i] = (l[i] + r[i]) / 2;
   }
   return m;
+}
+
+// Cut the silence before the sound starts. A render starts its note 10 ms in, and the synth's
+// onset adds a few ms more (about 17 ms in all). The Rhythm repitches a sample with its speed,
+// so that silence stretches with the pitch: a note two octaves below the render starts about
+// 50 ms late, so a fast line drifts in and out of time. Tracks2EP 0.7 made the same cut
+// (ep_gm/js/sources/tracks.js trimLead), which fixed the drift on Ian's EP-40 (4 Dec 2026).
+// The sample starts 1 ms before the first sample above -60 dB.
+const LEAD_DB = -60;
+const LEAD_PAD = 0.001;
+export function trimLead(x) {
+  const thr = 10 ** (LEAD_DB / 20);
+  let i = 0;
+  while (i < x.length && Math.abs(x[i]) < thr) i++;
+  if (i >= x.length) return x;    // silent: left to trimTail
+  const cut = Math.max(0, i - Math.round(LEAD_PAD * RATE));
+  return cut > 0 ? x.slice(cut) : x;
 }
 
 // Cut the silence after the sound: the last sample above -66 dB, plus 20 ms, then a 10 ms fade.
@@ -112,7 +129,7 @@ export async function renderJobs(jobs, { engine, render = null, cache = new Map(
   let done = 0;
   for (const j of jobs) {
     const k = jobKey(j);
-    if (!cache.has(k)) cache.set(k, trimTail(await run(j)));
+    if (!cache.has(k)) cache.set(k, trimTail(trimLead(await run(j))));
     raw.set(j.id, cache.get(k));
     onProgress?.(++done, jobs.length);
   }
