@@ -6,10 +6,11 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 
 | Tool | Current | Shown as |
 |---|---|---|
-| Rhythm2EP | 0.15 | For testing · v0.15 |
+| Rhythm2EP | 0.16 | For testing · v0.16 |
 | EP2EP | 0.1 | Experimental · v0.1 |
 
 ## Rhythm2EP
+- **0.16** (4 Dec 2026): a File name box in the build step, filled with the Rhythm project's name (or the pack's name and project number for an unnamed project) and editable.
 - **0.15** (4 Dec 2026): a ▶ button on each track in step 2 plays that track on its own (from the scene it first plays in to the scene it last plays in; its scene mutes apply), to help choose its group.
 - **0.14** (4 Dec 2026): group picker as A–D buttons with a colour per group (always lettered); each track's samples listed with a ▶ to hear them; new step 3 "Check the song": a scene grid with per-scene and per-track mutes (applied to the .ppak too) and a Play preview; stat tiles for the song and the build report. Build is now step 4.
 - **0.13** (4 Dec 2026): "Save for" choice in step 3 (EP-40; EP-133 and EP-1320 experimental), from the shared `js/epmodels.js`.
