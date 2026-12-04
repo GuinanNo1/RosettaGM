@@ -52,6 +52,11 @@ better", so 0.5 renders short-note patches per note by default (`coverage: 'auto
 every patch isn't a general answer (13.9 MB for I Feel Love, mostly its 8 s strings). Still to try: Advanced "One per note played" for that bass, and a
 shorter key-mode release (pad byte 20) for Mono patches.
 
+I FEEL LOVE one sample (0.6): "sounds good", but the bass timing drifted: the renders began with
+~17 ms of silence, which a key-mode pad repitches with the note (53 ms late two octaves down).
+0.7 cuts it (`trimLead`). **Circuit2Circuit's Rhythm renders have the same lead-in** (render.js
+starts the note at 10 ms and trims only the tail); worth fixing there too.
+
 ## Still to check
 
 1. The synth levels on another song (I FEEL LOVE t2e v0.3 is on Ian's Mac: its bass is turned down

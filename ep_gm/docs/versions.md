@@ -7,7 +7,7 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 | Tool | Current | Shown as |
 |---|---|---|
 | Rhythm2EP | 0.18 | For testing · v0.18 |
-| Tracks2EP | 0.6 | Experimental · v0.6 |
+| Tracks2EP | 0.7 | Experimental · v0.7 |
 | EP2EP | 0.2 | Experimental · v0.2 |
 
 ## Rhythm2EP
@@ -26,6 +26,7 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 
 ## Tracks2EP
 Takes its badge from `VERSION` in `js/tracks2ep.js`; the page is `tracks2ep/index.html` with Rhythm2EP's page code.
+- **0.7** (4 Dec 2026): the silence before each render's sound (about 17 ms) is cut. Repitched on a key-mode pad it made low notes start up to 53 ms late and high ones 5 ms late, so I Feel Love's bass (one render over 40 semitones) drifted in and out of time on Ian's EP-40.
 - **0.6** (4 Dec 2026): one render per synth by default (Ian: several samples on several pads make the EP project hard to edit; an understandable file matters more than fidelity to the Tracks). The per-note-for-short-sounds choice from 0.5 stays in Advanced.
 - **0.5** (4 Dec 2026): synth renders "Automatic" by default: one render per note for a patch whose notes are all 1 s or shorter (basses, plucks, leads; per 2–3 neighbouring notes if that is what fits its group's 12 pads), one per octave for the rest (pads, strings). Ian heard I Feel Love's Moroder Bass rendered per note as "much better" than per octave.
 - **0.4** (4 Dec 2026): Mono and Auto-Glide synth patches (voice mode, patch byte 32) play one note at a time on the EP: a new note cuts the last.

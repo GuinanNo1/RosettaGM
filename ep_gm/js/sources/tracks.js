@@ -175,7 +175,8 @@ export function windowRoots(uses, n) {
 
 // Step 2: give the song its renders. wavs: Map(job id -> WAV bytes), from
 // circuitgm/js/c2c/render.js renderJobs (or any renderer, e.g. a test tone in node).
-export function withRenders(plan, wavs) {
+export function withRenders(plan, rawWavs) {
+  const wavs = new Map([...rawWavs].map(([id, w]) => [id, trimLead(w)]));
   const sounds = plan.song.sounds.map((s) => (s.render && wavs.has(s.render) ? { ...s, load: async () => wavs.get(s.render) } : s));
   const tracks = plan.song.tracks.map((t) => ({ ...t }));
   for (const synth of SYNTHS) {
@@ -186,6 +187,28 @@ export function withRenders(plan, wavs) {
     tracks[synth].rms = loudest;
   }
   return { ...plan.song, tracks, sounds };
+}
+
+// Cut the silence before the sound starts. A render starts its note 10 ms in, and the synth's
+// onset adds a few ms more (about 17 ms in all). On a key-mode pad that silence is repitched with
+// the note: a note 20 semitones below the render starts 53 ms late, one 20 above 5 ms late, so
+// a fast line with one render drifts in and out of time (I Feel Love's bass, Ian's EP-40,
+// 4 Dec 2026). The WAV starts 1 ms before the first sample above -60 dB.
+export function trimLead(wav) {
+  const v = new DataView(wav.buffer, wav.byteOffset + 44);
+  const n = (wav.length - 44) >> 1;
+  const thr = 32768 * 10 ** (-60 / 20);
+  let i = 0;
+  while (i < n && Math.abs(v.getInt16(i * 2, true)) < thr) i++;
+  const cut = Math.max(0, Math.min(i, n - 1) - 48);
+  if (cut <= 0) return wav;
+  const out = new Uint8Array(wav.length - cut * 2);
+  out.set(wav.subarray(0, 44));
+  out.set(wav.subarray(44 + cut * 2), 44);
+  const dv = new DataView(out.buffer);
+  dv.setUint32(4, out.length - 8, true);
+  dv.setUint32(40, out.length - 44, true);
+  return out;
 }
 
 // dB RMS of a 16-bit mono WAV (render.js wavBytes: data from byte 44) over its held note
