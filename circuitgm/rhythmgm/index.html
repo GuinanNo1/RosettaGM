@@ -22,18 +22,18 @@
       <li class="navgroup">
         <button type="button" aria-haspopup="true">Devices</button>
         <ul>
-          <li><a href="../">Novation Circuit (Circuit<span class="gm">GM</span>)</a></li>
-          <li><a href="../../movegm/">Ableton Move (Move<span class="gm">GM</span>)</a></li>
-          <li><a href="../../ep_gm/">Teenage Engineering EP (EP_<span class="gm">GM</span>)</a></li>
+          <li><a href="../">Novation Circuit (CircuitGM)</a></li>
+          <li><a href="../../movegm/">Ableton Move (MoveGM)</a></li>
+          <li><a href="../../ep_gm/">Teenage Engineering EP (EP_GM)</a></li>
         </ul>
       </li>
       <li class="navgroup current">
         <button type="button" aria-haspopup="true">General MIDI Packs</button>
         <ul>
-          <li><a href="../tracksgm/">Tracks<span class="gm">GM</span></a></li>
-          <li><a href="./" aria-current="page">Rhythm<span class="gm">GM</span></a></li>
-          <li><a href="../../movegm/pack/">Move<span class="gm">GM</span></a></li>
-          <li><a href="../../ep_gm/pack/">EP_<span class="gm">GM</span></a></li>
+          <li><a href="../tracksgm/">TracksGM</a></li>
+          <li><a href="./" aria-current="page">RhythmGM</a></li>
+          <li><a href="../../movegm/pack/">MoveGM</a></li>
+          <li><a href="../../ep_gm/pack/">EP_GM</a></li>
         </ul>
       </li>
       <li class="navgroup">
@@ -72,7 +72,7 @@
 <header class="masthead">
   <div class="wrap">
     <h1>Rhythm<span class="gm">GM</span> <span>General MIDI packs for the Circuit Rhythm</span> <em class="badge">beta</em></h1>
-    <p class="lede">Three Novation Components packs for the Circuit Rhythm, each filling all <b>128 sample slots</b> from GeneralUser GS. <b>RhythmInst<span class="gm">GM</span></b> holds all 128 General MIDI instruments in GM order: slot 1 is Grand Piano and slot 128 is Gunshot, just as on any GM sound list. <b>RhythmDrum<span class="gm">GM</span></b> holds the eight GS drum kits, 16 hits each: the Tracks<span class="gm">GM</span> kit in the first eight, second sounds in the next eight, and <b>RhythmLatin<span class="gm">GM</span></b> eight Latin percussion kits in the same sixteen slots.</p>
+    <p class="lede">Three Novation Components packs for the Circuit Rhythm, each filling all <b>128 sample slots</b> from GeneralUser GS. <b>RhythmInstGM</b> holds all 128 General MIDI instruments in GM order: slot 1 is Grand Piano and slot 128 is Gunshot, just as on any GM sound list. <b>RhythmDrumGM</b> holds the eight GS drum kits, 16 hits each: the TracksGM kit in the first eight, second sounds in the next eight, and <b>RhythmLatinGM</b> eight Latin percussion kits in the same sixteen slots.</p>
     <p class="alpha">Beta: built and checked in software, not yet loaded on a Circuit Rhythm. Keep a backup of your packs, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
   </div>
 </header>
@@ -83,9 +83,9 @@
     <ol>
       <li><a href="#get">Download and install</a></li>
       <li><a href="#layout">How the slots are laid out</a></li>
-      <li><a href="#kits">RhythmDrum<span class="gm">GM</span> kits</a></li>
-      <li><a href="#latin">RhythmLatin<span class="gm">GM</span> kits</a></li>
-      <li><a href="#instruments">RhythmInst<span class="gm">GM</span> instruments</a></li>
+      <li><a href="#kits">RhythmDrumGM kits</a></li>
+      <li><a href="#latin">RhythmLatinGM kits</a></li>
+      <li><a href="#instruments">RhythmInstGM instruments</a></li>
       <li><a href="#made">How they were made</a></li>
       <li><a href="#credits">Credits and licences</a></li>
     </ol>
@@ -94,15 +94,15 @@
   <section class="panel" id="get">
     <h2>Download and install</h2>
     <div class="btnrow">
-      <a class="btn primary big" href="RhythmInstGM.circuitrhythmpack" download>Download RhythmInst<span class="gm">GM</span></a>
+      <a class="btn primary big" href="RhythmInstGM.circuitrhythmpack" download>Download RhythmInstGM</a>
       <span class="hint inline"><code>RhythmInstGM.circuitrhythmpack</code> · 128 instruments · <span data-inst-total>211.0</span> s of the 228.1 s sample limit</span>
     </div>
     <div class="btnrow">
-      <a class="btn primary big" href="RhythmDrumGM.circuitrhythmpack" download>Download RhythmDrum<span class="gm">GM</span></a>
+      <a class="btn primary big" href="RhythmDrumGM.circuitrhythmpack" download>Download RhythmDrumGM</a>
       <span class="hint inline"><code>RhythmDrumGM.circuitrhythmpack</code> · 8 kits × 16 hits · <span data-drum-total>135.1</span> s of 228.1 s</span>
     </div>
     <div class="btnrow">
-      <a class="btn primary big" href="RhythmLatinGM.circuitrhythmpack" download>Download RhythmLatin<span class="gm">GM</span></a>
+      <a class="btn primary big" href="RhythmLatinGM.circuitrhythmpack" download>Download RhythmLatinGM</a>
       <span class="hint inline"><code>RhythmLatinGM.circuitrhythmpack</code> · 8 Latin kits × 16 hits · <span data-latin-total>40.2</span> s of 228.1 s</span>
     </div>
     <h3>With Novation Components</h3>
@@ -118,17 +118,17 @@
   <section class="panel" id="layout">
     <h2>How the slots are laid out</h2>
     <ul>
-      <li><b>RhythmInst<span class="gm">GM</span>: slot = GM program.</b> Slot 1 is Grand Piano, slot 41 Violin, slot 128 Gunshot: the numbering anyone who knows General MIDI expects. Each instrument is one note, up to two seconds long, with its natural attack and release.</li>
-      <li><b>RhythmDrum<span class="gm">GM</span>: eight kits of sixteen.</b> Std, Room, Power, Elec, 808, Jazz, Brush and Orch. The first eight hits of each kit are its Tracks<span class="gm">GM</span> kit (kick, snare, rim or clap, closed hat, open hat, tom, cymbal, percussion); the second eight are a second sound for each of those roles, in the same order. A pattern keeps working when you swap kits, and converting between Tracks<span class="gm">GM</span> and Rhythm<span class="gm">GM</span> maps drum for drum.</li>
-      <li><b>Instruments plus drums.</b> Slots 113–128 of RhythmInst<span class="gm">GM</span> are GM's Percussive and Sound Effects families, the ones a song can most easily do without. When <a href="../midi2rhythm/">MIDI2Rhythm</a> builds a Circuit Rhythm pack, it puts the RhythmDrum<span class="gm">GM</span> or RhythmLatin<span class="gm">GM</span> kit you choose into those sixteen slots, so slots 1–112 keep their GM numbers. Every combination fits the sample limit.</li>
+      <li><b>RhythmInstGM: slot = GM program.</b> Slot 1 is Grand Piano, slot 41 Violin, slot 128 Gunshot: the numbering anyone who knows General MIDI expects. Each instrument is one note, up to two seconds long, with its natural attack and release.</li>
+      <li><b>RhythmDrumGM: eight kits of sixteen.</b> Std, Room, Power, Elec, 808, Jazz, Brush and Orch. The first eight hits of each kit are its TracksGM kit (kick, snare, rim or clap, closed hat, open hat, tom, cymbal, percussion); the second eight are a second sound for each of those roles, in the same order. A pattern keeps working when you swap kits, and converting between TracksGM and RhythmGM maps drum for drum.</li>
+      <li><b>Instruments plus drums.</b> Slots 113–128 of RhythmInstGM are GM's Percussive and Sound Effects families, the ones a song can most easily do without. When <a href="../midi2rhythm/">MIDI2Rhythm</a> builds a Circuit Rhythm pack, it puts the RhythmDrumGM or RhythmLatinGM kit you choose into those sixteen slots, so slots 1–112 keep their GM numbers. Every combination fits the sample limit.</li>
       <li><b>Pitch.</b> Each instrument's name starts with its GM program number and ends with its root note (for example <i>001 Grand Piano C4</i>, <i>034 Finger Bass C2</i>). Play that note and the sample sounds at its own pitch; other notes pitch it up or down. Basses are rooted low and bells high, so their useful range needs the least stretching.</li>
-      <li><b>Levels.</b> Drums peak at −0.5 dBFS, as in Tracks<span class="gm">GM</span>. Instruments are matched by loudness over their first second, never peaking above −0.5 dBFS.</li>
+      <li><b>Levels.</b> Drums peak at −0.5 dBFS, as in TracksGM. Instruments are matched by loudness over their first second, never peaking above −0.5 dBFS.</li>
     </ul>
   </section>
 
   <section class="panel" id="kits">
     <h2>RhythmDrum<span class="gm">GM</span> kits</h2>
-    <p>Each kit is two rows of eight. Row 1 (positions 1–8) is the Tracks<span class="gm">GM</span> kit exactly, same hits in the same order, so a Tracks<span class="gm">GM</span> kit maps one-to-one onto a RhythmDrum<span class="gm">GM</span> kit and fills one pad row on the Rhythm. Row 2 (9–16) has a second sound for each of the same eight roles. Where GS has no kit-specific sound, a kit borrows the Standard kit’s, as GS hardware does; the Orchestra kit’s toms are timpani.</p>
+    <p>Each kit is two rows of eight. Row 1 (positions 1–8) is the TracksGM kit exactly, same hits in the same order, so a TracksGM kit maps one-to-one onto a RhythmDrumGM kit and fills one pad row on the Rhythm. Row 2 (9–16) has a second sound for each of the same eight roles. Where GS has no kit-specific sound, a kit borrows the Standard kit’s, as GS hardware does; the Orchestra kit’s toms are timpani.</p>
     <!-- kits:start (generated by tools/make_site_lists.py) -->
     <table>
       <thead><tr><th>Pos.</th><th>Role</th><th>Std<br><span class="hint inline">1–16</span></th><th>Room<br><span class="hint inline">17–32</span></th><th>Power<br><span class="hint inline">33–48</span></th><th>Elec<br><span class="hint inline">49–64</span></th><th>808<br><span class="hint inline">65–80</span></th><th>Jazz<br><span class="hint inline">81–96</span></th><th>Brush<br><span class="hint inline">97–112</span></th><th>Orch<br><span class="hint inline">113–128</span></th></tr></thead>
@@ -156,11 +156,11 @@
   <section class="panel" id="latin">
     <h2>RhythmLatin<span class="gm">GM</span> kits</h2>
     <p><b>Want something more exotic for your percussion? Why not try drum sets with a more latin flavour!</b></p>
-    <p>GS has no Latin kit, so these eight are built from the GM Latin percussion every GS kit carries. Each takes its kick and snare from a root kit (Std, Room, Dance or Brush); kit 1 of each root has a conga set and kit 2 a bongo set. The Latin sounds sit where they best stand in for RhythmDrum<span class="gm">GM</span>'s roles, so any of these kits drops into the same sixteen slots. Kits: <!-- latinkits:start (generated by tools/make_site_lists.py) -->
+    <p>GS has no Latin kit, so these eight are built from the GM Latin percussion every GS kit carries. Each takes its kick and snare from a root kit (Std, Room, Dance or Brush); kit 1 of each root has a conga set and kit 2 a bongo set. The Latin sounds sit where they best stand in for RhythmDrumGM's roles, so any of these kits drops into the same sixteen slots. Kits: <!-- latinkits:start (generated by tools/make_site_lists.py) -->
     <b>LatinStd</b> 1–16, <b>LatinRoom</b> 17–32, <b>LatinPower</b> 33–48, <b>LatinElec</b> 49–64, <b>Latin808</b> 65–80, <b>LatinDance</b> 81–96, <b>LatinJazz</b> 97–112, <b>LatinBrush</b> 113–128.    <!-- latinkits:end --></p>
     <!-- latin:start (generated by tools/make_site_lists.py) -->
     <table>
-      <thead><tr><th>Pos.</th><th>RhythmDrum<span class="gm">GM</span> role</th><th>Kits …1 (congas)</th><th>Kits …2 (bongos)</th></tr></thead>
+      <thead><tr><th>Pos.</th><th>RhythmDrumGM role</th><th>Kits …1 (congas)</th><th>Kits …2 (bongos)</th></tr></thead>
       <tbody>
         <tr><td>1</td><td>Kick</td><td>Kick</td><td>Kick</td></tr>
         <tr><td>2</td><td>Snare</td><td>Snare</td><td>Snare</td></tr>
@@ -384,7 +384,7 @@
 
   <section class="panel" id="made">
     <h2>How they were made</h2>
-    <p>Every sample was rendered from GeneralUser GS through FluidSynth (the synth it is voiced for), with reverb and chorus off, summed to mono at 48 kHz and 16 bits, the format the Circuit Rhythm stores. Instruments play at velocity 100; sustained sounds are held for 1.4 seconds and keep their release, and every instrument is capped at two seconds so all 128 fit. Drums play at velocity 110 with the same length caps as Tracks<span class="gm">GM</span> (cymbals four seconds; open hats, toms and percussion two). The packs' project files and Grid FX are laid out exactly as Components saves a pack with empty projects and default Grid FX.</p>
+    <p>Every sample was rendered from GeneralUser GS through FluidSynth (the synth it is voiced for), with reverb and chorus off, summed to mono at 48 kHz and 16 bits, the format the Circuit Rhythm stores. Instruments play at velocity 100; sustained sounds are held for 1.4 seconds and keep their release, and every instrument is capped at two seconds so all 128 fit. Drums play at velocity 110 with the same length caps as TracksGM (cymbals four seconds; open hats, toms and percussion two). The packs' project files and Grid FX are laid out exactly as Components saves a pack with empty projects and default Grid FX.</p>
     <p>The scripts rebuild the packs exactly: <a href="https://github.com/GuinanNo1/RosettaGM/blob/main/circuitgm/rhythmgm/tools/make_rhythminstgm.py"><code>make_rhythminstgm.py</code></a> (names and root notes are a list at its top) and <a href="https://github.com/GuinanNo1/RosettaGM/blob/main/circuitgm/rhythmgm/tools/make_rhythmdrumgm.py"><code>make_rhythmdrumgm.py</code></a> (the roles and each kit's picks) and <a href="https://github.com/GuinanNo1/RosettaGM/blob/main/circuitgm/rhythmgm/tools/make_rhythmlatingm.py"><code>make_rhythmlatingm.py</code></a> (the Latin layout).</p>
   </section>
 
@@ -392,7 +392,7 @@
     <h2>Credits and licences</h2>
     <ul>
       <li>Samples: <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins (<a href="LICENSE-GeneralUser-GS.txt">licence</a>). If you share the pack, keep the licence with it and credit "Samples: GeneralUser GS by S. Christian Collins".</li>
-      <li>Pack layout and rendering: RhythmInst<span class="gm">GM</span>, RhythmDrum<span class="gm">GM</span> and RhythmLatin<span class="gm">GM</span> by Ian Guinan.</li>
+      <li>Pack layout and rendering: RhythmInstGM, RhythmDrumGM and RhythmLatinGM by Ian Guinan.</li>
     </ul>
   </section>
 </main>

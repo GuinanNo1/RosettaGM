@@ -49,18 +49,18 @@
       <li class="navgroup">
         <button type="button" aria-haspopup="true">Devices</button>
         <ul>
-          <li><a href="../../circuitgm/">Novation Circuit (Circuit<span class="gm">GM</span>)</a></li>
-          <li><a href="../../movegm/">Ableton Move (Move<span class="gm">GM</span>)</a></li>
-          <li><a href="../../ep_gm/">Teenage Engineering EP (EP_<span class="gm">GM</span>)</a></li>
+          <li><a href="../../circuitgm/">Novation Circuit (CircuitGM)</a></li>
+          <li><a href="../../movegm/">Ableton Move (MoveGM)</a></li>
+          <li><a href="../../ep_gm/">Teenage Engineering EP (EP_GM)</a></li>
         </ul>
       </li>
       <li class="navgroup current">
         <button type="button" aria-haspopup="true">General MIDI Packs</button>
         <ul>
-          <li><a href="../../circuitgm/tracksgm/">Tracks<span class="gm">GM</span></a></li>
-          <li><a href="../../circuitgm/rhythmgm/">Rhythm<span class="gm">GM</span></a></li>
-          <li><a href="../../movegm/pack/">Move<span class="gm">GM</span></a></li>
-          <li><a href="./" aria-current="page">EP_<span class="gm">GM</span></a></li>
+          <li><a href="../../circuitgm/tracksgm/">TracksGM</a></li>
+          <li><a href="../../circuitgm/rhythmgm/">RhythmGM</a></li>
+          <li><a href="../../movegm/pack/">MoveGM</a></li>
+          <li><a href="./" aria-current="page">EP_GM</a></li>
         </ul>
       </li>
       <li class="navgroup">
@@ -100,12 +100,12 @@
   <div class="wrap">
     <h1>EP_<span class="gm">GM</span> <span>General MIDI sound set for the Teenage Engineering EP series</span> <em class="badge">v0.2</em></h1>
     <p class="lede">All 128 General MIDI instruments as EP multisamples, each with its key ranges and the sustain loops from GeneralUser GS, plus 8 drum kits of 16 sounds. It's the sound set behind <a href="../midi2ep/">MIDI2EP</a> and the MIDI parts in <a href="../tracks2ep/">Tracks2EP</a>, and you can play it on the EP like any other sounds.</p>
-    <p class="alpha">For testing. On an EP-40 (OS 2.5.1), single EP_<span class="gm">GM</span> WAVs and the starter project both load with their key ranges and loops and play as they should. The EP-1320 should play the multisamples too but hasn't been tried; the EP-133 has no multisamples or loops, so it gets one key range per instrument. Back up your EP with the EP sample tool first.</p>
+    <p class="alpha">For testing. On an EP-40 (OS 2.5.1), single EP_GM WAVs and the starter project both load with their key ranges and loops and play as they should. The EP-1320 should play the multisamples too but hasn't been tried; the EP-133 has no multisamples or loops, so it gets one key range per instrument. Back up your EP with the EP sample tool first.</p>
   </div>
 </header>
 
 <main class="wrap">
-  <p class="status" id="list-status">Loading the EP_<span class="gm">GM</span> lists…</p>
+  <p class="status" id="list-status">Loading the EP_GM lists…</p>
 
   <section class="panel" id="starter-project">
     <h2>Get it onto your EP: a starter project</h2>
@@ -142,13 +142,13 @@
 
   <section class="panel">
     <h2>Drum kits</h2>
-    <p>8 kits from GeneralUser GS's General MIDI and GS kits, 16 sounds each (as in Rhythm<span class="gm">GM</span>'s drum set). MIDI2EP picks the kit a song's drum channel asks for; a drum note a kit doesn't have plays the nearest sound of its kind.</p>
+    <p>8 kits from GeneralUser GS's General MIDI and GS kits, 16 sounds each (as in RhythmGM's drum set). MIDI2EP picks the kit a song's drum channel asks for; a drum note a kit doesn't have plays the nearest sound of its kind.</p>
     <div class="presets" id="kits"></div>
   </section>
 
   <section class="panel" id="download">
     <h2>Download the files</h2>
-    <p><button class="btn" id="zip" type="button">Download all as a zip</button> <span class="hint" id="zip-status">About 63 MB: 128 instruments (WAV), 128 drum sounds and the licence, in an <b>EP_<span class="gm">GM</span></b> folder. Built in your browser.</span></p>
+    <p><button class="btn" id="zip" type="button">Download all as a zip</button> <span class="hint" id="zip-status">About 63 MB: 128 instruments (WAV), 128 drum sounds and the licence, in an <b>EP_GM</b> folder. Built in your browser.</span></p>
     <p>Single files: <b>↓</b> next to each sound. The instruments' key ranges and loops are stored in the WAV itself, in the same metadata the EP's own sounds use. Drag a WAV onto a sound slot in TE's EP sample tool and it keeps them (checked on an EP-40); put it on a pad in key mode to play it.</p>
   </section>
 
@@ -165,12 +165,12 @@
 
   <section class="panel">
     <h2>Licence and credits</h2>
-    <p>The samples come from <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins. Its licence allows free use and changes, including in other software, with credit; the set may not be sold. The licence is in the download as <a href="EP_GM/LICENSE-GeneralUser-GS.txt">LICENSE-GeneralUser-GS.txt</a>. EP_<span class="gm">GM</span> is free and isn't affiliated with Teenage Engineering.</p>
+    <p>The samples come from <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins. Its licence allows free use and changes, including in other software, with credit; the set may not be sold. The licence is in the download as <a href="EP_GM/LICENSE-GeneralUser-GS.txt">LICENSE-GeneralUser-GS.txt</a>. EP_GM is free and isn't affiliated with Teenage Engineering.</p>
   </section>
 </main>
 <footer class="wrap sitefoot">
   <p>Sounds built from <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins, under its licence (free to use and modify, credit required, not for sale). The EP file format was worked out from device backups and hardware tests.</p>
-  <p>Not affiliated with Teenage Engineering; "EP-40", "EP-133", "EP-1320", "Riddim", "K.O. II" and "Medieval" are their trademarks. Part of <a href="../../">Rosetta<span class="gm">GM</span></a>. EP_<span class="gm">GM</span> pack page v0.2. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+  <p>Not affiliated with Teenage Engineering; "EP-40", "EP-133", "EP-1320", "Riddim", "K.O. II" and "Medieval" are their trademarks. Part of <a href="../../">RosettaGM</a>. EP_GM pack page v0.2. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
 <script type="module" src="../js/epgm-pack.js?v=20261204t"></script>
 </body>

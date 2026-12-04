@@ -24,18 +24,18 @@
       <li class="navgroup">
         <button type="button" aria-haspopup="true">Devices</button>
         <ul>
-          <li><a href="../../circuitgm/">Novation Circuit (Circuit<span class="gm">GM</span>)</a></li>
-          <li><a href="../../movegm/">Ableton Move (Move<span class="gm">GM</span>)</a></li>
-          <li><a href="../../ep_gm/">Teenage Engineering EP (EP_<span class="gm">GM</span>)</a></li>
+          <li><a href="../../circuitgm/">Novation Circuit (CircuitGM)</a></li>
+          <li><a href="../../movegm/">Ableton Move (MoveGM)</a></li>
+          <li><a href="../../ep_gm/">Teenage Engineering EP (EP_GM)</a></li>
         </ul>
       </li>
       <li class="navgroup">
         <button type="button" aria-haspopup="true">General MIDI Packs</button>
         <ul>
-          <li><a href="../../circuitgm/tracksgm/">Tracks<span class="gm">GM</span></a></li>
-          <li><a href="../../circuitgm/rhythmgm/">Rhythm<span class="gm">GM</span></a></li>
-          <li><a href="../../movegm/pack/">Move<span class="gm">GM</span></a></li>
-          <li><a href="../pack/">EP_<span class="gm">GM</span></a></li>
+          <li><a href="../../circuitgm/tracksgm/">TracksGM</a></li>
+          <li><a href="../../circuitgm/rhythmgm/">RhythmGM</a></li>
+          <li><a href="../../movegm/pack/">MoveGM</a></li>
+          <li><a href="../pack/">EP_GM</a></li>
         </ul>
       </li>
       <li class="navgroup current">
@@ -74,7 +74,7 @@
 <header class="masthead">
   <div class="wrap">
     <h1>MIDI2EP <span>MIDI file → EP converter</span> <em class="badge" title="Version of the MIDI2EP code running in this page">Experimental · <span id="version">v0.2</span></em></h1>
-    <p class="lede">Turn a General MIDI file into an EP-40 project (or, experimentally, an EP-133 or EP-1320 project). Each part plays one instrument from the EP_<span class="gm">GM</span> sound set on one pad, in key mode at its real notes; the drum channel plays an EP_<span class="gm">GM</span> drum kit, one pad per drum sound. The song is cut into scenes of 8 bars (identical ones are shared) and played in song mode. Each part's volume, pan and reverb send come across.</p>
+    <p class="lede">Turn a General MIDI file into an EP-40 project (or, experimentally, an EP-133 or EP-1320 project). Each part plays one instrument from the EP_GM sound set on one pad, in key mode at its real notes; the drum channel plays an EP_GM drum kit, one pad per drum sound. The song is cut into scenes of 8 bars (identical ones are shared) and played in song mode. Each part's volume, pan and reverb send come across.</p>
     <p class="alpha">New and not yet tried on an EP-40: built on the writer Rhythm2EP and Tracks2EP share, which is tested on an EP-40 with OS 2.5.1. Back up your EP projects with the EP sample tool first, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
   </div>
 </header>
@@ -110,7 +110,7 @@
 
   <section class="panel" id="step-layout" hidden>
     <h2><span class="num">2</span> Check the layout</h2>
-    <p class="hint">Each part goes to one of the EP's four groups, A to D (in Advanced mode, click a letter to move it). The ▶ next to a part plays it on its own. Each part plays one EP_<span class="gm">GM</span> instrument on one pad, chosen from its MIDI program; pick another, or leave the part out. The drums play one EP_<span class="gm">GM</span> kit (chosen from the drum channel's program), one pad per drum sound, filling the pads in the order printed on them: 1–9, 0, the dot, then ENTER. The EP has one master effect and an FX amount per group, set from the parts' reverb sends.</p>
+    <p class="hint">Each part goes to one of the EP's four groups, A to D (in Advanced mode, click a letter to move it). The ▶ next to a part plays it on its own. Each part plays one EP_GM instrument on one pad, chosen from its MIDI program; pick another, or leave the part out. The drums play one EP_GM kit (chosen from the drum channel's program), one pad per drum sound, filling the pads in the order printed on them: 1–9, 0, the dot, then ENTER. The EP has one master effect and an FX amount per group, set from the parts' reverb sends.</p>
     <div class="tablewrap">
       <table class="tracks r2e-tracks" id="tracks">
         <thead><tr><th>Part</th><th class="c-play" aria-label="Play the part"></th><th>EP group</th><th>Instrument (click to hear)</th><th class="c-num">Level</th><th class="c-num">Pan</th><th class="c-num">Reverb</th><th class="c-num">Delay</th></tr></thead>
@@ -196,7 +196,7 @@
 </main>
 
 <footer class="wrap sitefoot">
-  <p>The EP file format was worked out from device backups and hardware tests. The instruments and drum kits are EP_<span class="gm">GM</span>, made from <a href="https://schristiancollins.com/generaluser.php">GeneralUser GS</a> by S. Christian Collins. Not affiliated with Teenage Engineering; "EP-40", "EP-133", "EP-1320" and "Riddim" are Teenage Engineering's trademarks. Part of <a href="../../">Rosetta<span class="gm">GM</span></a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+  <p>The EP file format was worked out from device backups and hardware tests. The instruments and drum kits are EP_GM, made from <a href="https://schristiancollins.com/generaluser.php">GeneralUser GS</a> by S. Christian Collins. Not affiliated with Teenage Engineering; "EP-40", "EP-133", "EP-1320" and "Riddim" are Teenage Engineering's trademarks. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
 
 <script type="module" src="../js/r2e/app.js?v=20261204s"></script>
