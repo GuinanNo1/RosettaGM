@@ -24,7 +24,7 @@
 // - Pads play one-shot unless their hits are transposed or cut short, then in key mode.
 // - Track length, level and pan become the pad's trim, volume and pan.
 // - The effect the song sends more to (reverb or delay; send x level) becomes the EP's master
-//   effect; each group's FX amount is the mean wetness (bigger of the two sends) of its pads'
+//   effect; each group's FX amount is the mean wetness (both sends together) of its pads'
 //   tracks. The effect's knobs are device-wide on the EP and are left alone.
 // - Each section becomes an EP scene with one pattern per group, rounded up to whole bars
 //   (99 at most); the section order becomes song mode, ending with a short silent scene.
@@ -40,6 +40,10 @@ import {
 import { getModel, fitPad, fitFx, fitSettings, metaFor } from './epmodels.js';
 
 const MAX_PADS = GROUPS.length * PADS_PER_GROUP;
+// Track level (0-127) to pad volume (0-100): 100 x (level / 127) ^ LEVEL_CURVE. 0.4 from 0.7
+// (3 Dec 2026); 0.32 after Ian's EP-40 listen to VOODOO PEOPLE (Rhythm2EP 0.20, 4 Dec 2026):
+// levels good, its level-40 tracks (group A) about 10% too quiet (63 -> 69; 100 -> 93).
+export const LEVEL_CURVE = 0.32;
 const UNPITCHED = 60;
 
 export function fingerprint(pcm) {
@@ -85,9 +89,11 @@ export function layoutSong(song, opts = {}) {
   const weight = (k) => playing.reduce((n, t) => n + trackOf(t)[k] * trackOf(t).level, 0);
   let fx = opts.fx ?? (song.fxOff ? 'none' : weight('reverb') >= weight('delay') ? 'reverb' : 'delay');
   if (fx !== 'none' && !weight(fx) && opts.fx == null) fx = 'none';
-  // A track's send to the EP's one effect is its wetness: the bigger of its two sends, so a
-  // track that only echoes still gets some of the reverb (and the other way round).
-  const sendOf = (t) => (fx === 'none' ? 0 : Math.max(trackOf(t).reverb, trackOf(t).delay));
+  // A track's send to the EP's one effect is its wetness: its two sends together, so a track
+  // that only echoes still gets some of the reverb (and the other way round).
+  // A track that sends to both counts both (capped at 127): VOODOO PEOPLE's Track 1 (reverb 16,
+  // delay 30) sounded too dry on Ian's EP-40 at its bigger send alone (Rhythm2EP 0.20, 4 Dec 2026).
+  const sendOf = (t) => (fx === 'none' ? 0 : Math.min(127, trackOf(t).reverb + trackOf(t).delay));
   report.fx = { effect: fx, reverb: Math.round(weight('reverb') / 127), delay: Math.round(weight('delay') / 127) };
 
   // Pads: one per (track, sound), in order of first use within each track, in the track's group.
@@ -133,7 +139,9 @@ export function layoutSong(song, opts = {}) {
   // Each group's FX amount: the pad-weighted mean of its tracks' wetness, 0-127 -> 0-1.
   const fxSends = GROUPS.map((_, g) => {
     const ps = padList.filter((p) => p.group === g);
-    return fx === 'none' || !ps.length ? 0 : ps.reduce((n, p) => n + sendOf(p.track), 0) / ps.length / 127;
+    // On a square-root curve: VOODOO PEOPLE 0.20 on Ian's EP-40 (4 Dec 2026, linear: A 0.17, B
+    // 0.11, D 0.20) had no audible reverb on B and D, and A needed 0.53. Now A 0.49, B 0.33, D 0.47.
+    return fx === 'none' || !ps.length ? 0 : Math.sqrt(ps.reduce((n, p) => n + sendOf(p.track), 0) / ps.length / 127);
   });
   // Overrides from the page (each 0-1, or null for the automatic value).
   if (fx !== 'none') opts.groupFx?.forEach((v, g) => { if (v != null) fxSends[g] = Math.max(0, Math.min(1, v)); });
@@ -219,7 +227,8 @@ export async function songToEP(song, template, opts = {}) {
       snd.wav = { ...wav, pcm, tnge: null };
       snd.frames = pcm.length / (2 * wav.channels);
       snd.shift = UNPITCHED - r['sound.rootnote'];
-      report.warnings.push(`${s.name}: the ${model.short} has no multisamples, so one of its key ranges (root ${noteName(r['sound.rootnote'])}) plays all its notes${r['sound.loopstart'] >= 0 ? ', its loop written out to the longest note' : ''}.`);
+      if (multi.length > 1) report.warnings.push(`${s.name}: the ${model.short} has no multisamples, so one of its key ranges (root ${noteName(r['sound.rootnote'])}) plays all its notes${r['sound.loopstart'] >= 0 ? ', its loop written out to the longest note' : ''}.`);
+      else if (r['sound.loopstart'] >= 0) report.warnings.push(`${s.name}: the ${model.short} has no sample loops, so its loop is written out to its longest note (${longest.toFixed(1)} s).`);
     }
     sounds.push(snd);
   }
@@ -295,13 +304,13 @@ export async function songToEP(song, template, opts = {}) {
   }
 
   // Pad settings: the track's length becomes the pad's trim, its level the pad's volume on a
-  // gentle curve (127 = 100, the EP's default; 76 = 81, 40 = 63; tuned by ear on Ian's EP-40
+  // gentle curve (LEVEL_CURVE: 127 = 100, the EP's default; 76 = 85, 40 = 69; tuned by ear on Ian's EP-40
   // against the Rhythm, 3 Dec 2026), its pan the pad's pan; key-mode pads get a short release.
   const padSettings = (p, snd) => {
     const tr = trackOf(p.track);
     return {
       sound: snd.slot, frames: snd.frames, trim: snd.tnge ? snd.frames : Math.max(1, Math.round((snd.frames * tr.length) / 127)), bpm,
-      mode: modeOf(p), volume: Math.round(100 * (tr.gain ?? 1) * (Math.min(127, tr.level) / 127) ** 0.4), release: modeOf(p) === 'key' ? 15 : 255,
+      mode: modeOf(p), volume: Math.round(100 * (tr.gain ?? 1) * (Math.min(127, tr.level) / 127) ** LEVEL_CURVE), release: modeOf(p) === 'key' ? 15 : 255,
       // Pan 0-127 (64 = centre) onto the EP's -16..16.
       pan: opts.pan === false ? 0 : Math.round(((Math.min(127, tr.pan) - 64) / (tr.pan > 64 ? 63 : 64)) * PAN_RANGE),
     };

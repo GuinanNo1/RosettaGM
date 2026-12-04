@@ -1,6 +1,6 @@
 # Tracks2EP: status and next steps
 
-Handoff written 4 Dec 2026, updated for version **0.8**. Format notes:
+Handoff written 4 Dec 2026, updated for version **0.9**. Format notes:
 [ep-file-formats.md](ep-file-formats.md). The shared writer and its layout: [rhythm2ep-status.md](rhythm2ep-status.md).
 
 ## Where it is
@@ -25,7 +25,13 @@ Handoff written 4 Dec 2026, updated for version **0.8**. Format notes:
   `chooseRoots`). Every note plays the nearest render in key mode. The render's own pitch is
   written as note 60, so a note n semitones above it is 60 + n. Poly patches play chords (`mono: false`); Mono and Auto-Glide patches are `mono: true`. Chords
   are several events at one position on one pad. Each note lasts its gate (the writer's new
-  optional `dur` per hit), with the pad's release 15. A render holds 8 s at most (`MAX_HOLD`), to save sample memory.
+  optional `dur` per hit), with the pad's release 15. A render holds 8 s at most (`MAX_HOLD`), to save sample memory. Since 0.9 a sustaining patch
+  (amp sustain at least `LOOP_SUSTAIN` 0.1) whose notes outlast its settling time (attack, plus 3x
+  decay unless sustain is near full) is rendered only that long (at least `LOOP_HOLD` 1.5 s) and
+  `loopedWav` finds a loop ending just before the note-off: about 1 s, a whole number of periods,
+  best correlation within a period, crossfaded 50 ms; refused if the level changes by more than 3 dB
+  across it. The render becomes a one-range multisample (EP-40, EP-1320 hold it; the writer writes
+  the loop out for the EP-133). I Feel Love built in the page with 0.9 (looped strings, MIDI 1/2 on EP_GM) on Ian's EP-40, 4 Dec 2026: "sounds great. No problems I could hear on first listen".
 - **Drum 1-4:** the pack's samples, unpitched, monophonic (a new hit cuts the last; assumed, as on
   the Rhythm). Recorded pitch changes aren't carried (warned).
 - **MIDI 1, 2:** each plays one EP_GM instrument ([epgm-status.md](epgm-status.md)), picked per

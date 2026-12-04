@@ -40,5 +40,4 @@ root. Ian checked (4 Dec 2026): the EP-133 has no sample loops.
    pad, single-cycle Synth Bass 1) on Ian's EP-40, 4 Dec 2026: "plays perfectly. Sounds very good".
 2. Next: Tracks2EP's I Feel Love with MIDI 1/2 on EP_GM.
 3. An EP_GM pack page and download (General MIDI Packs menu), once it's proven on the hardware.
-4. Looped synth renders in Tracks2EP for the EP-40 (a loop found in each render instead of 8 s
-   holds), and whatever the EP-133 answer allows.
+4. Done in Tracks2EP 0.9: looped synth renders (one-range multisamples) for the EP-40 and EP-1320.

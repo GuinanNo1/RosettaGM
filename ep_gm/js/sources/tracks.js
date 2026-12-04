@@ -21,11 +21,20 @@ import { sourceMix } from '../../../circuitgm/js/m2r/mix.js';
 import { getName } from '../../../circuitgm/js/pw/params.js';
 import { chooseRoots, noteName } from '../../../circuitgm/js/c2c/coverage.js';
 import { tailSeconds } from '../../../circuitgm/js/c2c/render.js';
+import { epWav } from '../epproject.js';
 
 const UNPITCHED = 60;
 // The longest note a render holds. The EP-40's sample memory is small; a longer note still
 // plays, but stops when its render ends.
 export const MAX_HOLD = 8;
+// Looped renders (opts.loop, on by default): a patch that sustains (amp envelope sustain at least
+// LOOP_SUSTAIN) and has notes longer than its render needs to reach that sustain is rendered for
+// that long only (at least LOOP_HOLD s), with a sustain loop found in the held part. The render is
+// written as a one-range multisample, which the EP-40 and EP-1320 hold for as long as the note
+// (as their own looped sounds do); the writer writes the loop out (to the longest note, 8 s at
+// most) for the EP-133, which has no loops.
+export const LOOP_HOLD = 1.5;
+export const LOOP_SUSTAIN = 0.1;
 // Renders are normalised to the same peak (0.89), which makes a dense patch (a bass) louder
 // than it is in the Tracks mix: Blue Monday's Synth 1 bass was about 10% too loud on Ian's
 // EP-40 and its pad was right (Tracks2EP 0.2, 4 Dec 2026). So a patch whose loudest render is
@@ -139,14 +148,22 @@ export function planTracksSong(pack, entry, opts = {}) {
       for (let n = 0; n <= 6 && !(roots?.length <= PADS); n++) roots = windowRoots(uses, n);
     }
     p.coverage = mode;
+    // How long a looped render of this patch must hold: until its amp envelope has settled.
+    const env = ampEnvelope(p.bytes);
+    // (A decay to a sustain near full level changes nothing, so then only the attack counts.)
+    const settle = env ? env.attack + (env.sustain >= 0.95 ? 0 : 3 * env.decay) : 0;
+    const loopHold = opts.loop !== false && env && env.sustain >= LOOP_SUSTAIN ? Math.max(LOOP_HOLD, settle + 0.6) : Infinity;
     for (const g of roots) {
       let hold = g.hold;
-      if (hold > MAX_HOLD) { hold = MAX_HOLD; longCut++; }
+      const loop = hold > loopHold && loopHold < MAX_HOLD;
+      if (loop) hold = loopHold;
+      else if (hold > MAX_HOLD) { hold = MAX_HOLD; longCut++; }
       const sound = sounds.length;
       const name = `${p.name} ${noteName(g.root)}`;
       const job = {
         id: `S${p.index + 1}_${g.root}`, group: `S${p.index + 1}`, patch: p.bytes, note: g.root, vel: g.vel,
         hold: Math.max(0.05, hold), tail: p.tail, bpm: cs.tempo, name, pitches: g.pitches, root: g.root, sound, synth: p.index,
+        loop, settle,
       };
       jobs.push(job);
       sounds.push({ name, render: job.id, load: async () => { throw new Error(`${name} has not been rendered yet.`); } });
@@ -209,7 +226,6 @@ export function midiPrograms(hits, midiTracks, asked = []) {
 // circuitgm/js/c2c/render.js renderJobs (or any renderer, e.g. a test tone in node).
 export function withRenders(plan, rawWavs) {
   const wavs = new Map([...rawWavs].map(([id, w]) => [id, trimLead(w)]));
-  const sounds = plan.song.sounds.map((s) => (s.render && wavs.has(s.render) ? { ...s, load: async () => wavs.get(s.render) } : s));
   const tracks = plan.song.tracks.map((t) => ({ ...t }));
   for (const synth of SYNTHS) {
     const rms = plan.jobs.filter((j) => j.synth === synth && wavs.has(j.id)).map((j) => heldRms(wavs.get(j.id), j.hold));
@@ -218,6 +234,15 @@ export function withRenders(plan, rawWavs) {
     tracks[synth].gain = Math.min(1, 10 ** ((LOUD_RMS - loudest) / 20));
     tracks[synth].rms = loudest;
   }
+  // Looped renders: a sustain loop in the held part, written as a one-range multisample.
+  let unlooped = 0;
+  for (const j of plan.jobs) {
+    if (!j.loop || !wavs.has(j.id)) continue;
+    const w = loopedWav(wavs.get(j.id), j);
+    if (w) { wavs.set(j.id, w); j.looped = true; } else unlooped++;
+  }
+  if (unlooped && !plan.warnings.some((w) => w.includes('no steady part to loop'))) plan.warnings.push(`${unlooped} synth renders had no steady part to loop; their notes stop when the render ends (${LOOP_HOLD} s or more).`);
+  const sounds = plan.song.sounds.map((s) => (s.render && wavs.has(s.render) ? { ...s, load: async () => wavs.get(s.render) } : s));
   return { ...plan.song, tracks, sounds };
 }
 
@@ -241,6 +266,58 @@ export function trimLead(wav) {
   dv.setUint32(4, out.length - 8, true);
   dv.setUint32(40, out.length - 44, true);
   return out;
+}
+
+// A sustain loop in a render (16-bit mono WAV from render.js, data from byte 44, trimmed by
+// trimLead, its note held for job.hold s): the loop ends just before the note is let go and is
+// about a second long (a whole number of the note's periods, then the best match by correlation
+// within one period either way), with a crossfade into its end so the jump back is seamless.
+// Returns the WAV as a one-range multisample (root 60, all keys), or null when the held part
+// isn't steady (its level changes by more than 3 dB across the loop) or is too short.
+export function loopedWav(wav, job, rate = 48000) {
+  const n = (wav.length - 44) >> 1;
+  const v = new DataView(wav.buffer, wav.byteOffset + 44);
+  const x = new Float32Array(n);
+  for (let i = 0; i < n; i++) x[i] = v.getInt16(i * 2, true) / 32768;
+  const end = Math.min(n, Math.round((job.hold - 0.03) * rate));
+  const start = Math.round(Math.max(0.05, job.settle ?? 0) * rate);
+  const P = rate / (440 * 2 ** ((job.root - 69) / 12));
+  const W = Math.max(256, Math.round(2 * P));
+  const C0 = Math.round(0.05 * rate);
+  const room = end - start;
+  if (room < 0.3 * rate) return null;
+  const target = Math.min(rate, room - C0 - W);
+  const k = Math.max(1, Math.floor(target / P));
+  const rms = (a, b) => { let s = 0; for (let i = a; i < b; i++) s += x[i] * x[i]; return Math.sqrt(s / Math.max(1, b - a)); };
+  let best = null;
+  for (let L = Math.round((k - 1) * P); L <= Math.round((k + 1) * P); L++) {
+    if (L < 4 || end - L - W < start) continue;
+    let xy = 0, xx = 0, yy = 0;
+    for (let i = 1; i <= W; i++) { const a = x[end - i], b = x[end - L - i]; xy += a * b; xx += a * a; yy += b * b; }
+    const c = xy / Math.sqrt(xx * yy || 1);
+    if (!best || c > best.c) best = { L, c };
+  }
+  if (!best) return null;
+  const ls = end - best.L;
+  const half = Math.round(best.L / 2);
+  const a = rms(ls, ls + half), b = rms(end - half, end);
+  if (!(a > 1e-4 && b > 1e-4) || Math.abs(20 * Math.log10(a / b)) > 3) return null;
+  // Crossfade: the loop's last C samples turn into the C samples before its start, so that its
+  // end runs on into its start. Linear when the two match well, equal power when they don't.
+  const C = Math.min(C0, ls, Math.floor(best.L / 4));
+  const y = x.slice(0, n);
+  for (let i = 0; i < C; i++) {
+    const t = (i + 1) / C;
+    const [ga, gb] = best.c > 0.7 ? [1 - t, t] : [Math.cos((t * Math.PI) / 2), Math.sin((t * Math.PI) / 2)];
+    y[end - C + i] = ga * x[end - C + i] + gb * x[ls - C + i];
+  }
+  const pcm = new Uint8Array(n * 2);
+  const o = new DataView(pcm.buffer);
+  for (let i = 0; i < n; i++) o.setInt16(i * 2, Math.round(Math.max(-1, Math.min(1, y[i])) * 32767), true);
+  return epWav({
+    channels: 1, rate, pcm, playmode: 'key', root: 60,
+    tnge: { 'sample.mode': 'multi', regions: [{ 'sample.start': 0, 'sample.end': n, 'sample.lokey': 0, 'sample.hikey': 127, 'sound.rootnote': 60, 'sound.loopstart': ls, 'sound.loopend': end }] },
+  });
 }
 
 // dB RMS of a 16-bit mono WAV (render.js wavBytes: data from byte 44) over its held note

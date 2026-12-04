@@ -49,11 +49,12 @@ Its own handoff: [ep2ep-status.md](ep2ep-status.md).
 | Notes, timing, pitch, song mode (Main + Play) | 0.2 | TEARDROP "very, very close to the Rhythm"; plays all 10 scenes |
 | Monophonic tracks (cut at next hit), Length as trim | 0.2 | fixed the chaos of 0.1 |
 | Track level as pad volume | 0.3 | better; quiet tracks still too quiet (lead, choir) |
-| Silent 2-bar tail scene | 0.3 | added for the abrupt ending; not yet commented on |
+| Silent 2-bar tail scene | 0.3 | not commented on in the 0.20 listen (VOODOO PEOPLE, 4 Dec 2026) |
 | Scene mutes (Mute Recall) | 0.6 | confirmed on Voodoo People |
-| Level curve 0.4 | 0.7 | built (VOODOO PEOPLE v0.7) after Ian heard the Voodoo lead (level 40) about 50% too quiet at 0.6; not yet heard |
+| Level curve 0.4 | 0.7 | VOODOO PEOPLE 0.20 (4 Dec 2026): "levels are good", group A (level 40) maybe 10% louder: curve 0.32 in 0.21, confirmed right |
 | Master effect, group FX sends, pad pan | 0.8 | TOUR DE FRANCE: delay heard on the harp (group B, send full) but short; pan range read off the device: ±16, as written |
-| Pads in printed order, delay feedback, reverb length | 0.9 | pads now fill 1-9, 0, ., ENTER as printed; built TOUR DE FRANCE and VOODOO PEOPLE v0.9; not yet heard |
+| Pads in printed order, delay feedback, reverb length | 0.9 | pad order good (VOODOO PEOPLE 0.20, 4 Dec 2026) |
+| Group FX amounts | 0.20 | VOODOO PEOPLE: sounds very good; group A (reverb chosen; Track 1 reverb 16 + delay 30, Track 2 delay 14) too dry at 17, Ian set 53; no reverb heard on B (0.11) and D (0.20). 0.21: both sends count, square-root curve: A 0.49, B 0.33, D 0.47; Ian on 0.21: "That works now. I can hear the right levels" |
 
 Last backup of TEARDROP v0.6 (project 4, 3 Dec, late): patterns, scenes and mutes exactly as
 written, but only 19 of 32 sounds on the device. Pads A2–B2 (slots 906–911 and 914–920, mostly the
@@ -143,7 +144,7 @@ LP/HP/Distortion macros could only come across per group (future idea).
 
 ## Next steps
 
-1. Ian's ear on the open items above (levels at curve 0.4, the silent tail scene).
+1. Done (4 Dec 2026, VOODOO PEOPLE 0.21): levels, FX amounts and pad order confirmed by ear. The silent tail scene drew no complaint.
 2. Rhythm2EP page ideas: **done in 0.18** (4 Dec 2026): a Groups table with each group's FX amount
    and level (editable in Advanced), a printable pad map, and experimental group low-pass/high-pass
    from the Rhythm's LP/HP macros (Advanced, off by default; group fader parameters 3 and 4 are
