@@ -1,7 +1,7 @@
 // EP-40 project files: read and write the pads, patterns, scenes and settings inside a
 // project archive, and the WAV samples that travel with it in a .ppak. Layouts are our own
 // reading of device backups and two hardware write tests (3 Dec 2026); see
-// epgm/docs/ep-file-formats.md. Offsets marked "unknown" are copied, never guessed.
+// ep_gm/docs/ep-file-formats.md. Offsets marked "unknown" are copied, never guessed.
 
 export const TICKS_PER_BEAT = 96;            // EP sequencer resolution (manual: 96 ppqn)
 export const TICKS_PER_BAR = TICKS_PER_BEAT * 4;

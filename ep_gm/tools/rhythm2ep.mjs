@@ -1,5 +1,5 @@
 // Rhythm2EP from the command line (Node 18+):
-//   node epgm/tools/rhythm2ep.mjs <pack.circuitrhythmpack>[@project] <ep40-template.ppak> [out.ppak] [--slot 900] [--tempo bpm] [--fx reverb|delay|none] [--groups AABBCCDD] [--no-pan] [--device backup.pak ...]
+//   node ep_gm/tools/rhythm2ep.mjs <pack.circuitrhythmpack>[@project] <ep40-template.ppak> [out.ppak] [--slot 900] [--tempo bpm] [--fx reverb|delay|none] [--groups AABBCCDD] [--no-pan] [--device backup.pak ...]
 // project is the pack's project slot (1-64); without it, the first project with notes.
 // The template is any project backup saved from an EP-40 with the EP sample tool: only its
 // settings, scenes and effect files are used as a base.

@@ -1,6 +1,6 @@
 // Rhythm2EP check: convert a Circuit Rhythm project, read the .ppak back with the EP reader,
 // and account for every hit of each scene's first appearance (time, pad, pitch, velocity).
-//   node epgm/tests/rhythm2ep_check.mjs <pack>[@project] <ep40-template.ppak> [out.ppak]
+//   node ep_gm/tests/rhythm2ep_check.mjs <pack>[@project] <ep40-template.ppak> [out.ppak]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { loadPack } from '../../circuitgm/js/pack.js';
 import { songOf, renderSong, sceneOrder, defaultOrderKind } from '../../circuitgm/js/song.js';

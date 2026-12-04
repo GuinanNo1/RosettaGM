@@ -22,7 +22,7 @@ export async function loadTemplate(buffer) {
   return { meta, settings: files.get('settings'), scenes: files.get('scenes'), fx: files.get('fx_settings') ?? null };
 }
 
-// The built-in template (epgm/data/ep40-template.json), so no EP-40 backup is needed.
+// The built-in template (ep_gm/data/ep40-template.json), so no EP-40 backup is needed.
 export function templateFromData(json) {
   const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
   return { meta: json.meta, settings: bytes(json.settings), scenes: bytes(json.scenes), fx: bytes(json.fx_settings) };
