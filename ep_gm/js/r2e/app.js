@@ -5,13 +5,13 @@
 // renders the Tracks' synth patches in the page with Circuit2Circuit's renderer.
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { loadPack } from '../../../circuitgm/js/pack.js';
-import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204g';
-import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204g';
-import { rhythmSong } from '../sources/rhythm.js?v=20261204g';
-import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204g';
+import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204h';
+import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204h';
+import { rhythmSong } from '../sources/rhythm.js?v=20261204h';
+import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204h';
 import { renderJobs } from '../../../circuitgm/js/c2c/render.js?v=20261202c2c2';
-import { pairedGroups, songToEP, layoutSong } from '../epwriter.js?v=20261204g';
-import { MODELS } from '../epmodels.js?v=20261204g';
+import { pairedGroups, songToEP, layoutSong } from '../epwriter.js?v=20261204h';
+import { MODELS } from '../epmodels.js?v=20261204h';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -408,7 +408,7 @@ function voice(x) {
     const src = ac.createBufferSource();
     src.buffer = buf; src.playbackRate.value = rate;
     const gain = ac.createGain();
-    gain.gain.value = ((tr.level ?? 100) / 127) ** 0.4 * ((x.h.vel ?? 100) / 127);
+    gain.gain.value = (tr.gain ?? 1) * ((tr.level ?? 100) / 127) ** 0.4 * ((x.h.vel ?? 100) / 127);
     let node = gain;
     if (ac.createStereoPanner && $('#pan').value !== 'off') {
       const p = ac.createStereoPanner();

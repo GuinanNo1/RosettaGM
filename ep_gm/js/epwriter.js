@@ -8,7 +8,7 @@
 //   { name, tempo, ppq,
 //     tracks:   [{ name, level, pan, reverb, delay, length, mono, role }]   0-127 each, pan 64 = centre,
 //                 length = how much of each sample plays (127 = all), mono = a new hit cuts the last,
-//                 role = 'drum' | 'melodic' (optional; for layouts)
+//                 role = 'drum' | 'melodic' (optional; for layouts), gain = extra pad volume factor (optional, 1)
 //     sounds:   [{ name, load: async () => WAV bytes }]                    indexed by hits' `sound`
 //     hits:     [{ track, sound, tick, note, vel, dur }]                    note null = unpitched;
 //                 dur (optional) = how long the note is held (a synth note's gate), else the sample plays out
@@ -250,7 +250,7 @@ export async function songToEP(song, template, opts = {}) {
     const tr = trackOf(p.track);
     return {
       sound: snd.slot, frames: snd.frames, trim: Math.max(1, Math.round((snd.frames * tr.length) / 127)), bpm,
-      mode: modeOf(p), volume: Math.round(100 * (Math.min(127, tr.level) / 127) ** 0.4), release: modeOf(p) === 'key' ? 15 : 255,
+      mode: modeOf(p), volume: Math.round(100 * (tr.gain ?? 1) * (Math.min(127, tr.level) / 127) ** 0.4), release: modeOf(p) === 'key' ? 15 : 255,
       // Pan 0-127 (64 = centre) onto the EP's -16..16.
       pan: opts.pan === false ? 0 : Math.round(((Math.min(127, tr.pan) - 64) / (tr.pan > 64 ? 63 : 64)) * PAN_RANGE),
     };

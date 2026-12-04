@@ -1,6 +1,6 @@
 # Tracks2EP: status and next steps
 
-Handoff written 4 Dec 2026, for version **0.1** (not yet tried on an EP-40). Format notes:
+Handoff written 4 Dec 2026, updated for version **0.3**. Format notes:
 [ep-file-formats.md](ep-file-formats.md). The shared writer and its layout: [rhythm2ep-status.md](rhythm2ep-status.md).
 
 ## Where it is
@@ -32,10 +32,16 @@ Handoff written 4 Dec 2026, for version **0.1** (not yet tried on an EP-40). For
 - Level, pan, reverb/delay sends, master effect, scenes, Mute Recall and song mode come through the
   shared writer exactly as for Rhythm2EP.
 
-## To check on the EP-40
+## Verified on the EP-40
 
-1. Does a Tracks2EP `.ppak` load and play in song mode? (Try Blue Monday or I Feel Love.)
-2. Synth pitch: are the synth notes in tune with the drums and with each other (render root as note 60)?
+Blue Monday (0.1, 4 Dec 2026, Ian): "worked great": loaded, in tune, on time, the whole song played
+correctly. Synth 1 (the bass) was about 10% too loud, so 0.3 plays synth pads at 0.9 volume
+(`SYNTH_GAIN`).
+
+## Still to check
+
+1. The synth level at 0.9 on another song (I Feel Love, Voodoo).
+2. Synth pitch on a project with a scale root other than C.
 3. Note lengths and release: does release 15 cut synth notes too abruptly for pads? If so, map the
    patch's amp release onto pad byte 20 (its scale is unknown).
 4. Levels: Synth levels use the Rhythm2EP curve; renders are normalised per patch (0.89 peak).
@@ -43,6 +49,10 @@ Handoff written 4 Dec 2026, for version **0.1** (not yet tried on an EP-40). For
 ## Ideas
 
 - Map the drum tracks' pitch knob onto key mode (needs the Tracks pitch knob's semitone scale).
-- MIDI 1/2 with an EP_GM sound once the pack exists.
+- **MIDI 1/2 (Ian, 4 Dec 2026: wanted, designed in, built once the EP_GM pack exists).** Each MIDI
+  track would get an EP_GM sound picked per track (by GM program, or a guess from the project; MIDI
+  notes carry no program), played as a pitched key-mode pad (or a multisample once decoded). In the
+  default layout they would share A and B with the synths (MIDI 1 with Synth 1, MIDI 2 with Synth 2),
+  which `tracksGroups` already does. Until then they stay out with a warning.
 - Multisampled pads for the synths once the EP multisample format is decoded.
 - A command line that renders through Playwright.

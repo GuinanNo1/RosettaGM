@@ -24,6 +24,9 @@ const UNPITCHED = 60;
 // The longest note a render holds. The EP-40's sample memory is small; a longer note still
 // plays, but stops when its render ends.
 export const MAX_HOLD = 8;
+// Renders are normalised (0.89 peak), so synth pads come out louder than the Tracks mix:
+// Blue Monday's Synth 1 bass was about 10% too loud on Ian's EP-40 (Tracks2EP 0.2, 4 Dec 2026).
+export const SYNTH_GAIN = 0.9;
 export const SYNTHS = [0, 1];
 export const DRUMS = [4, 5, 6, 7];
 
@@ -107,6 +110,7 @@ export function planTracksSong(pack, entry, opts = {}) {
       hits.push({ track: h.track, sound: job.sound, tick: h.tick, note: UNPITCHED + h.note - job.root, vel: h.vel, dur: h.dur });
     }
     tracks[p.index].name = `${cs.tracks[p.index].label}: ${p.name}`;
+    tracks[p.index].gain = SYNTH_GAIN;
   }
   if (longCut) warnings.push(`Some synth notes are longer than ${MAX_HOLD} s; their renders hold ${MAX_HOLD} s to save sample memory, so those notes end early.`);
 
