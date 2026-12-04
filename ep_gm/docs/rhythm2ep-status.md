@@ -39,6 +39,7 @@ Page code: `ep_gm/rhythm2ep/index.html`, `ep_gm/js/r2e/app.js`, `ep_gm/css/r2e.c
 `ep_gm/ep2ep/` (0.2, merged in PR 8) converts an EP project backup between models. It uses the
 shared `ep_gm/js/epmodels.js` (meta.json and file lengths per model), which Rhythm2EP's "Save for"
 also uses. Only EP-133 to EP-40 is hardware-tested; every other direction is labelled experimental.
+Its own handoff: [ep2ep-status.md](ep2ep-status.md).
 
 ## Verified on the EP-40 by ear
 
