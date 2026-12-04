@@ -29,6 +29,9 @@ File lengths follow the OS version, not the model:
 
 ### Pad (EP-40, 29 bytes)
 
+Pad files `p01`–`p12` run from the top left of the keypad: `p01`–`p03` are the pads printed 7 8 9, `p04`–`p06` 4 5 6, `p07`–`p09` 1 2 3, `p10`–`p12` `.` 0 ENTER (**confirmed** 3 Dec 2026: Ian panned the pads printed 1 and 3, and `p07` and `p09` changed). A pattern event's pad number is the file index (0 = `p01`).
+
+
 | Bytes | Meaning | Status |
 |---|---|---|
 | 1–2 | sound slot, little-endian (0 = empty pad) | confirmed |
@@ -37,7 +40,7 @@ File lengths follow the OS version, not the model:
 | 12–15 | time-stretch tempo, float | seen |
 | 16 | volume (100 default) | seen |
 | 17 | pitch, signed semitones | seen |
-| 18 | pan, signed | seen |
+| 18 | pan, signed: −16 fully left, 0 centre, +16 fully right (the EP shows it on a 4-segment meter, no number) | confirmed |
 | 19, 20 | attack, release (255 default) | seen |
 | 21 | time-stretch mode | seen |
 | 22 | in the group's mute (choke) group: 0 or 1; the manual describes one mute group per pad group | seen |
@@ -64,7 +67,19 @@ Seven header bytes, then 99 records of 6 bytes: the pattern number for groups A�
 
 ### Settings and effects
 
-`settings`: tempo as a float at byte 4; 48 group fader parameters as floats from byte 24; fader assignment per group at 216–219 (others copied). `fx_settings`: master effect at byte 4 (0 none, 1 delay, 2 reverb, 3 distortion, 4 chorus, 5 filter, 6 compressor), parameters as floats (copied).
+`settings`: tempo as a float at byte 4; 48 group fader parameters as floats from byte 24 (12 per group, group A first; −1 = never moved, values 0–1); the fader assignment per group at 216–219 (others copied).
+
+Group fader parameters (from Ian's factory and saved projects and a hardware test, 3 Dec 2026):
+
+| Parameter | Meaning |
+|---|---|
+| 0 | group level: the fader's default job (assignment 0, and the manual says the fader controls group level by default); values 0.50–1.00 |
+| 5 | group send to the master effect: the groups whose fader is assigned to 5 carry values here (0.08–0.95), matching the manual's "move the fader to adjust the amount of fx on the current group". **Confirmed** 3 Dec 2026: Ian set group A's FX fader to 50 (the fader shows 0–100) and parameter 5 of group A went from 0 to 0.499; the harp's group (1.0) had an audible delay |
+| 3, 4 | 1.00 and 0.00 in the 2.5.1 projects: probably low-pass and high-pass filters. Group C's 0.55 at parameter 3 in Ian's template made that group sound muffled (VOODOO PEOPLE v0.11), so 3 is very likely the low-pass. Rhythm2EP 0.12 sets every group parameter except the FX send to −1 (never moved) |
+
+`fx_settings` (160 bytes): master effect at byte 4 (0 none, 1 delay, 2 reverb, 3 distortion, 4 chorus, 5 filter, 6 compressor; the manual also lists a phaser, probably 7, not seen), then 38 floats (0–1). Knob X of effect *e* is float *e* and knob Y is float 16 + *e*: **confirmed** for the delay (Ian turned time fully right and feedback fully left: float 1 became 1.0, float 17 became 0.0); an EP-133 reverb project fits (floats 2 and 18 set). Knobs per the manual: delay X time, Y feedback; reverb X length, Y colour. Ian's template has delay feedback at 0.016, which is why the delay sounded short in 0.8. **But the knobs don't load from a project** (OS 2.5.1, 3 Dec 2026): TOUR DE FRANCE v0.9 wrote time 0.21 / feedback 0.65, yet after loading it (and switching projects away and back) the EP kept the 1.0 / 0.0 Ian had set before, and every 2.5.1 backup we have carries the same knob values, so they are device-wide (Ian confirmed on the device: changing them in one project changes them in all; the other effects default to 50 / 50): backups record them, uploads don't set them. The effect type (byte 4) does load per project. Ian set about 50/50 and the next backup read 0.543 / 0.508. The other floats are unknown (mostly 0.5).
+
+There is one master effect, fed by a send per group (not per pad): each group can send to the chosen effect, and the whole mix goes through a master compressor.
 
 ## Hardware tests (Ian's EP-40, OS 2.5.1, 3 Dec 2026)
 
@@ -80,5 +95,6 @@ Two converted songs (version 0.1) loaded, with their new samples, into projects 
 - Version 0.1 sounded chaotic: EP pads overlap freely, while each Circuit Rhythm track is monophonic and its Length macro and level shorten or quieten the sample. Version 0.2 cuts each hit at the track's next hit (key mode, release 15), and carries Length as the pad's trim and the level as the pad's volume.
 - The sample tool matches sounds by content: a sample already on the device, in any slot, is not uploaded again and the pads point at the existing copy (VOODOO PEOPLE built for slots 940+ kept using copies an earlier upload had put in 057–068). To move sounds, delete the old copies first.
 - Mute Recall scene mutes (Rhythm scene mask, bit set = track muted) confirmed by ear on VOODOO PEOPLE, version 0.6.
-- Track level to pad volume: a straight line and then a 0.6 power curve left quiet tracks too quiet; version 0.7 uses 0.4 (level 40 → 63, 76 → 81, 127 → 100). FX sends and pan are not carried yet.
+- Track level to pad volume: a straight line and then a 0.6 power curve left quiet tracks too quiet; version 0.7 uses 0.4 (level 40 → 63, 76 → 81, 127 → 100). FX sends and pan are carried from version 0.8 (below).
+- Version 0.8: the Rhythm effect (reverb or delay) the song sends more to becomes the master effect; tracks are grouped by their send to it so each group's send (parameter 5) is close to its tracks' own; pan goes to pad byte 18, scaled to ±16 until the real range is known. Not yet heard.
 

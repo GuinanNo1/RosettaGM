@@ -7,7 +7,7 @@ import { songOf, renderSong, sceneOrder, defaultOrderKind } from '../../circuitg
 import { readZip } from '../../circuitgm/js/vendor/zip.js';
 import { loadTemplate, rhythmToEP } from '../js/rhythm2ep.js';
 import { readTar } from '../js/eptar.js';
-import { readPad, readPattern, readScenes, readTempo, readWav, GROUPS } from '../js/epproject.js';
+import { readPad, readPattern, readScenes, readTempo, readWav, readGroupParam, readFx, GROUPS, GROUP_PARAM, FX } from '../js/epproject.js';
 
 const [src, tpl, out] = process.argv.slice(2);
 const [packPath, projArg] = src.split(/@(?=\d+$)/);
@@ -62,7 +62,7 @@ for (const [pos, st] of r.sceneStarts.entries()) {
     const p = padOf.get(`${h.track}:${slotOfSample.get(pack.samples[h.sample].name)}`);
     if (!p) continue;
     expected++;
-    const gi = 'ABCD'.indexOf(p.pad[0]), pad = Number(p.pad.slice(1)) - 1;
+    const gi = 'abcd'.indexOf(p.file[0]), pad = Number(p.file.slice(-2)) - 1;
     const t = Math.round((h.tick - st.tick) / 15);
     const note = p.mode === 'key' ? h.note : 60;
     const hit = written[gi].notes.find((n) => !n.used && n.pad === pad && n.pos === t && n.note === note && n.vel === h.vel);
@@ -71,5 +71,9 @@ for (const [pos, st] of r.sceneStarts.entries()) {
   const extra = written.reduce((n, w) => n + w.notes.filter((x) => !x.used).length, 0);
   check(extra === 0, `scene ${epScene}: ${extra} extra notes`);
 }
-console.log(`${report.name}: ${found}/${expected} hits found, ${report.scenes} scenes, song ${order.join(' ')}, ${sounds.size} sounds, ${fail ? fail + ' failures' : 'OK'}`);
+// The mix: master effect, each group's FX send, each pad's pan.
+if (tar.get('fx_settings')) check(readFx(tar.get('fx_settings')) === FX[report.fx.effect], 'master effect');
+for (const g of report.fx.groups) check(Math.abs(readGroupParam(tar.get('settings'), 'ABCD'.indexOf(g.group), GROUP_PARAM.fxSend) * 127 - g.send) < 0.51, `group ${g.group} FX send`);
+for (const p of report.pads) check(pads['abcd'.indexOf(p.file[0])][Number(p.file.slice(-2)) - 1].pan === p.pan, `pad ${p.pad} pan`);
+console.log(`${report.name}: ${found}/${expected} hits found, ${report.scenes} scenes, song ${order.join(' ')}, ${sounds.size} sounds, ${report.fx.effect}, ${fail ? fail + ' failures' : 'OK'}`);
 process.exit(fail ? 1 : 0);
