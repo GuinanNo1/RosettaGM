@@ -55,6 +55,11 @@ export function parseRhythm(buffer) {
     // Scene mute recall (tail +950, 1 = on): found 2026-11-15 by diffing a project before and
     // after switching it on on the hardware.
     muteRecall: d[TAIL + 950],
+    // The 16 Grid FX pads (pads 17-32, Rhythm 2.0), 7 bytes each from tail +952: effect type
+    // (0-6: Beat Repeat, Reverser, Gater, Auto Filter, Digitise, Phaser, Vinyl Sim), then its
+    // parameters. Found 4 Dec 2026 from Ian's VoodooFX save (pad 25 set to Phaser, pad 26's
+    // rate changed); docs/circuit-rhythm-format.md.
+    gridFx: Array.from({ length: 16 }, (_, i) => Array.from(d.subarray(TAIL + 952 + 7 * i, TAIL + 959 + 7 * i))),
     // The mix (docs/circuit-rhythm-format.md, tail): FX presets and values, FX off, each
     // track's 41 settings bytes (level +26, pan +27, sends +28/+29, sidechain +32..+36) and
     // sidechain presets. Read for MIDI2Rhythm's kept layout (js/m2r/mix.js).

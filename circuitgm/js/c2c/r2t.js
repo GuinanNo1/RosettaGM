@@ -128,13 +128,20 @@ function canShare(song, group, b) {
   return true;
 }
 
-// Has the pack Grid FX of its own? index.json lists 16 Grid FX pads, each with an effectType;
-// every pack saved so far (Components and the hardware, Rhythm 2.0) has 127 on all 16, so
-// anything else is taken as Grid FX set up on the Rhythm. Not yet checked against a pack saved
-// after editing Grid FX (Edit on).
-const GRID_FX_NONE = 127;
-export function gridFxSet(src) {
-  return (src.index?.gridEffects ?? []).some((g) => g && g.effectType != null && g.effectType !== GRID_FX_NONE);
+// Grid FX pads (17-32) changed from the Rhythm's own layout. Every hardware-saved project so far
+// stores this layout (js/rhythm.js gridFx: type, then parameters); a slot Components writes has
+// all zeros, taken as the same. Returns pad numbers.
+const GRID_FX_DEFAULT = [
+  '00070000000000', '00050000000000', '00030000000000', '00010000000000',
+  '00040000000000', '00020000000000', '01030000000000', '01010000000000',
+  '02070000000000', '02050000000000', '02030000000000', '02010000000000',
+  '050a4b503f0000', '050852722b0000', '063f5041410000', '06697f7f7f0000',
+];
+const hex = (a) => a.map((x) => x.toString(16).padStart(2, '0')).join('');
+export function editedGridFx(project) {
+  const pads = project?.gridFx;
+  if (!pads || pads.every((r) => r.every((x) => x === 0))) return [];
+  return pads.map((r, i) => (hex(r) === GRID_FX_DEFAULT[i] ? null : 17 + i)).filter((x) => x != null);
 }
 
 // How long Rhythm track t's chain plays in scene sc (ticks).
@@ -320,7 +327,8 @@ export function planRhythmToTracks(src, entry, opts = {}) {
     return { used: sc.used, mask, chains };
   });
 
-  if (gridFxSet(src)) warnings.push('This pack has its own Grid FX set up (Circuit Rhythm 2.0). The Circuit Tracks has no Grid FX, so they are not carried over.');
+  const gfx = editedGridFx(project);
+  if (gfx.length) warnings.push(`Grid FX pad${gfx.length > 1 ? 's' : ''} ${gfx.length > 1 ? `${gfx.slice(0, -1).join(', ')} and ${gfx[gfx.length - 1]}` : gfx[0]} ${gfx.length > 1 ? 'were' : 'was'} changed on the Rhythm. The Circuit Tracks has no Grid FX, so they are not carried over.`);
   if (counts.notesOver) warnings.push(`${counts.notesOver} note${counts.notesOver > 1 ? 's were' : ' was'} left out: a Circuit Tracks step holds 6 notes.`);
   if (counts.pitchesLost) warnings.push(`${counts.pitchesLost} drum step${counts.pitchesLost > 1 ? 's' : ''} played a sample at another pitch; a Circuit Tracks drum step can't, so ${counts.pitchesLost > 1 ? 'they play' : 'it plays'} at the track's Pitch. Send a melodic track to a synth or MIDI track instead.`);
   if (counts.drumClash) warnings.push(`${counts.drumClash} drum step${counts.drumClash > 1 ? 's' : ''} clashed on a shared drum track; the first track's hit was kept.`);

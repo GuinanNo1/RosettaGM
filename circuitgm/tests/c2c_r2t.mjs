@@ -6,22 +6,23 @@
 //   - sharing: two copies of one track merge onto one synth;
 //   - scene lengths: every used scene lasts as long as on the Rhythm (default routing, and with
 //     only the track with notes and the shortest chains kept);
-//   - Grid FX: no warning for the packs given (all effectType 127), a warning when one is set.
-// Run from circuitgm/: node tests/c2c_r2t.mjs <rhythm pack[@n]>... [--macro MACRO_TESTedit2] [--out dir]
+//   - Grid FX: a warning naming the changed pads (--gridfx VoodooFX: pads 25 and 26), none for
+//     projects with the Rhythm's own layout.
+// Run from circuitgm/: node tests/c2c_r2t.mjs <rhythm pack[@n]>... [--macro MACRO_TESTedit2] [--gridfx VoodooFX] [--out dir]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { loadPack, findUsage } from '../js/pack.js';
 import { projectChoices } from '../js/packsong.js';
 import { songOf, sceneTicks } from '../js/song.js';
 import { loadBaseFromBuffers } from '../js/build.js';
-import { planRhythmToTracks, buildRhythmToTracks, defaultRouting, DESTS, gridFxSet } from '../js/c2c/r2t.js';
+import { planRhythmToTracks, buildRhythmToTracks, defaultRouting, DESTS, editedGridFx } from '../js/c2c/r2t.js';
 import { rootFromName } from '../js/m2r/engine.js';
 import { tuneToPitch, slopeToDecay, filtersToEq, rhythmTuneSemis } from '../js/c2c/macros.js';
 import { validate } from './validate.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; };
-const outDir = opt('--out'), macroPack = opt('--macro');
+const outDir = opt('--out'), macroPack = opt('--macro'), gridPack = opt('--gridfx');
 const ab = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
 const base = await loadBaseFromBuffers(ab(readFileSync('tracksgm/TracksGM_v1.circuittrackspack')), ab(readFileSync('data/Empty.ncs')));
 let fails = 0;
@@ -148,15 +149,19 @@ for (const arg of args) {
 }
 
 // ---- 5. Grid FX warning
+const gfxWarn = (r) => r.warnings.find((w) => w.startsWith('Grid FX'));
 for (const arg of args) {
   const [f] = arg.split('@');
   const src = await loadPack(ab(readFileSync(f)), f);
+  for (const entry of projectChoices(src)) ok(!gfxWarn(planRhythmToTracks(src, entry)), `${basename(f)}@${entry.slot + 1}: no Grid FX warning (${editedGridFx(entry.project)})`);
+}
+if (gridPack) {
+  const src = await loadPack(ab(readFileSync(gridPack)), gridPack);
   const entry = projectChoices(src)[0];
-  if (!entry) continue;
-  const has = (r) => r.warnings.some((w) => w.includes('Grid FX'));
-  ok(!gridFxSet(src) && !has(planRhythmToTracks(src, entry)), `${basename(f)}: no Grid FX warning`);
-  const edited = { ...src, index: { ...src.index, gridEffects: src.index.gridEffects.map((g, i) => (i === 3 ? { ...g, effectType: 2 } : g)) } };
-  ok(has(planRhythmToTracks(edited, entry)), `${basename(f)}: Grid FX warning when pad 4 has effect type 2`);
+  ok(editedGridFx(entry.project).join() === '25,26', `VoodooFX: pads ${editedGridFx(entry.project)} changed (want 25, 26)`);
+  const w = gfxWarn(planRhythmToTracks(src, entry));
+  ok(w?.includes('pads 25 and 26'), `VoodooFX warning: ${w}`);
+  console.log(`VoodooFX: ${w}`);
 }
 
 console.log(fails ? `${fails} failed` : 'all passed');
