@@ -7,7 +7,7 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 | Tool | Current | Shown as |
 |---|---|---|
 | Rhythm2EP | 0.18 | For testing · v0.18 |
-| Tracks2EP | 0.4 | Experimental · v0.4 |
+| Tracks2EP | 0.5 | Experimental · v0.5 |
 | EP2EP | 0.2 | Experimental · v0.2 |
 
 ## Rhythm2EP
@@ -26,6 +26,7 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 
 ## Tracks2EP
 Takes its badge from `VERSION` in `js/tracks2ep.js`; the page is `tracks2ep/index.html` with Rhythm2EP's page code.
+- **0.5** (4 Dec 2026): synth renders "Automatic" by default: one render per note for a patch whose notes are all 1 s or shorter (basses, plucks, leads; per 2–3 neighbouring notes if that is what fits its group's 12 pads), one per octave for the rest (pads, strings). Ian heard I Feel Love's Moroder Bass rendered per note as "much better" than per octave.
 - **0.4** (4 Dec 2026): Mono and Auto-Glide synth patches (voice mode, patch byte 32) play one note at a time on the EP: a new note cuts the last.
 - **0.3** (4 Dec 2026): a loud synth patch is turned down: if its loudest render is above −7.7 dB RMS (`LOUD_RMS`) its pads' volume comes down to match (the writer's new optional track `gain`). After Ian's EP-40 test of Blue Monday (0.1): in tune, on time, whole song correct, the Synth 1 bass about 10% too loud, the pad right. Blue Monday's bass now plays at 0.90, I Feel Love's at 0.91; pads, strings and leads are unchanged.
 - **0.2** (4 Dec 2026): Rhythm2EP 0.18's Groups table (FX amount and level per group) and printable pad map.

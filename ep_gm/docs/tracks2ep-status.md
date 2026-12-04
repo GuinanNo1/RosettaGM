@@ -19,9 +19,10 @@ Handoff written 4 Dec 2026, updated for version **0.3**. Format notes:
 
 - **Synth 1, Synth 2:** each patch (the project's own copy) is rendered in the page with
   Circuit2Circuit's renderer (`circuitgm/js/c2c/render.js`, TracksDECK's engine, ensemble mono
-  mix), one render per octave by default (`coverage.js` `chooseRoots`; Advanced: one per synth or
+  mix), by default one render per note for short-note patches and per octave for the rest
+  (`coverage: 'auto'`, `coverage.js` `chooseRoots`; Advanced: per octave, per synth or
   one per note). Every note plays the nearest render in key mode. The render's own pitch is
-  written as note 60, so a note n semitones above it is 60 + n. Tracks are polyphonic (`mono: false`): chords
+  written as note 60, so a note n semitones above it is 60 + n. Poly patches play chords (`mono: false`); Mono and Auto-Glide patches are `mono: true`. Chords
   are several events at one position on one pad. Each note lasts its gate (the writer's new
   optional `dur` per hit), with the pad's release 15. A render holds 8 s at most (`MAX_HOLD`), to save sample memory.
 - **Drum 1-4:** the pack's samples, unpitched, monophonic (a new hit cuts the last; assumed, as on
@@ -45,7 +46,9 @@ I FEEL LOVE (0.3, 4 Dec 2026, Ian): works, levels good. The Moroder Bass (a Mono
 sounds "muddy and ill defined, not a sharp enough attack, merges with the next note", though the
 original patch is an odd one; "close enough". Its notes don't overlap by gate, so the merging is
 probably the EP's key-mode release (15) and the render played up to 6 semitones away from its root.
-0.4 makes Mono patches monophonic. To try: Advanced "One per note played" for that bass, and a
+0.4 makes Mono patches monophonic. The per-note version (I FEEL LOVE t2e v0.4 per note) was "much
+better", so 0.5 renders short-note patches per note by default (`coverage: 'auto'`); per note for
+every patch isn't a general answer (13.9 MB for I Feel Love, mostly its 8 s strings). Still to try: Advanced "One per note played" for that bass, and a
 shorter key-mode release (pad byte 20) for Mono patches.
 
 ## Still to check
@@ -65,5 +68,7 @@ shorter key-mode release (pad byte 20) for Mono patches.
   notes carry no program), played as a pitched key-mode pad (or a multisample once decoded). In the
   default layout they would share A and B with the synths (MIDI 1 with Synth 1, MIDI 2 with Synth 2),
   which `tracksGroups` already does. Until then they stay out with a warning.
-- Multisampled pads for the synths once the EP multisample format is decoded.
+- Multisampled pads for the synths once the EP multisample format is decoded. Known on the EP-40
+  (Ian's `Multisample_pack1`); not known whether the EP-133 / EP-1320 OS plays them (their WAVs
+  carry the same `sample.mode` field). Single renders stay the fallback for other models.
 - A command line that renders through Playwright.

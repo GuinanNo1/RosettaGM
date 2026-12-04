@@ -5,13 +5,13 @@
 // renders the Tracks' synth patches in the page with Circuit2Circuit's renderer.
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { loadPack } from '../../../circuitgm/js/pack.js';
-import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204i';
-import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204i';
-import { rhythmSong } from '../sources/rhythm.js?v=20261204i';
-import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204i';
+import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204j';
+import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204j';
+import { rhythmSong } from '../sources/rhythm.js?v=20261204j';
+import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204j';
 import { renderJobs } from '../../../circuitgm/js/c2c/render.js?v=20261202c2c2';
-import { pairedGroups, songToEP, layoutSong } from '../epwriter.js?v=20261204i';
-import { MODELS } from '../epmodels.js?v=20261204i';
+import { pairedGroups, songToEP, layoutSong } from '../epwriter.js?v=20261204j';
+import { MODELS } from '../epmodels.js?v=20261204j';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -43,7 +43,7 @@ setupMode(SRC.page);
 const renderCache = new Map();
 let engine = null;
 async function tracksPageSong(pack, entry) {
-  const plan = planTracksSong(pack, entry, { coverage: $('#coverage')?.value || 'octave' });
+  const plan = planTracksSong(pack, entry, { coverage: $('#coverage')?.value || 'auto' });
   state.plan = plan;
   if (!plan.jobs.length) return withRenders(plan, new Map());
   const status = $('#load-status');

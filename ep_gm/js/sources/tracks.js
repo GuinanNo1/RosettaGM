@@ -32,6 +32,8 @@ export const MAX_HOLD = 8;
 // and the Voodoo lead (-8.4) are left alone.
 export const LOUD_RMS = -7.7;
 export const SYNTHS = [0, 1];
+export const AUTO_SHORT = 1;          // seconds: the longest note of a patch rendered per note
+const PADS = 12;                      // pads in a group
 const POLY_MODE = 32;
 export const DRUMS = [4, 5, 6, 7];
 
@@ -47,7 +49,14 @@ export function synthPatches(pack, project) {
 
 // Step 1, no audio yet: the song's arrangement, the track settings and the render jobs.
 // opts: order (scene order), sceneMutes (default: the project's Mute Recall),
-// coverage ('octave' | 'patch' | 'pitch').
+// coverage ('auto' (default) | 'octave' | 'patch' | 'pitch').
+//
+// 'auto' picks per patch: a patch whose notes are all short (at most AUTO_SHORT seconds, as
+// basses, plucks and leads usually are) gets one render per note it plays (or per 2, 3 ...
+// neighbouring notes, if that is what it takes to fit its group's 12 pads), since short renders
+// cost little memory and repitching smears a short sound most (I Feel Love's Moroder Bass on
+// Ian's EP-40, 4 Dec 2026: muddy at one render per octave, much better per note); a patch with
+// long notes (pads, strings) gets one render per octave.
 // Returns { song (sounds for the renders still to load), jobs: [{ id, group, patch, note, vel,
 // hold, tail, bpm, name, pitches, sound }], warnings }.
 export function planTracksSong(pack, entry, opts = {}) {
@@ -98,7 +107,17 @@ export function planTracksSong(pack, entry, opts = {}) {
     const notes = r.hits.filter((h) => h.track === p.index && h.note != null);
     if (!notes.length) continue;
     const uses = notes.map((h) => ({ pitch: h.note, seconds: secs(h.dur), vel: h.vel }));
-    for (const g of chooseRoots(uses, opts.coverage ?? 'octave')) {
+    const mode = opts.coverage ?? 'auto';
+    let roots;
+    if (mode !== 'auto') roots = chooseRoots(uses, mode);
+    else if (Math.max(...uses.map((u) => u.seconds)) > AUTO_SHORT) roots = chooseRoots(uses, 'octave');
+    else {
+      // Short notes: the narrowest windows (every note, then ±1, ±2 ... semitones) whose
+      // renders fit the patch's group (12 pads).
+      for (let n = 0; n <= 6 && !(roots?.length <= PADS); n++) roots = windowRoots(uses, n);
+    }
+    p.coverage = mode;
+    for (const g of roots) {
       let hold = g.hold;
       if (hold > MAX_HOLD) { hold = MAX_HOLD; longCut++; }
       const sound = sounds.length;
@@ -125,6 +144,29 @@ export function planTracksSong(pack, entry, opts = {}) {
   const sections = r.sceneStarts.map((s) => ({ id: s.scene, label: `Circuit scene ${s.scene + 1}`, tick: s.tick, length: s.length }));
   const song = { name: cs.name, tempo: cs.tempo, ppq: PPQ, tracks, sounds, hits, sections, fxOff: mix?.fxOff ?? false };
   return { song, jobs, warnings, patches };
+}
+
+// chooseRoots (circuitgm/js/c2c/coverage.js) with windows of ±n semitones: n = 0 is one render
+// per pitch, n = 6 one per octave. Returns [{ root, pitches, hold, vel }], lowest root first.
+export function windowRoots(uses, n) {
+  if (n === 0) return chooseRoots(uses, 'pitch');
+  if (n === 6) return chooseRoots(uses, 'octave');
+  const ps = [...new Set(uses.map((u) => u.pitch))].sort((a, b) => a - b);
+  const groups = [];
+  for (let i = 0; i < ps.length;) {
+    const lo = ps[i];
+    const win = ps.filter((x) => x >= lo && x <= lo + 2 * n);
+    const root = Math.min(lo + n, win[win.length - 1]);
+    const served = ps.filter((x) => x >= lo && x <= root + n);
+    groups.push({ root, pitches: new Set(served) });
+    i += served.length;
+  }
+  for (const g of groups) {
+    const us = uses.filter((u) => g.pitches.has(u.pitch));
+    g.hold = Math.max(...us.map((u) => u.seconds * 2 ** ((u.pitch - g.root) / 12)));
+    g.vel = Math.round(us.reduce((a, u) => a + u.vel, 0) / us.length);
+  }
+  return groups;
 }
 
 // Step 2: give the song its renders. wavs: Map(job id -> WAV bytes), from
