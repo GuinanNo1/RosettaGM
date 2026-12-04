@@ -2,7 +2,7 @@
 
 Handoff for the Native Instruments Maschine workstream (Maschine Mk3, Maschine+ and the Maschine 2 software). Started 4 Dec 2026. Format notes: `maschine-file-format.md`.
 
-**Status: parked by Ian on 4 Dec 2026.** The research is done and merged as notes plus a read-only dumper (PR 13, GuinanNo1/RosettaGM). No converter code or tool page exists. Ian has not yet chosen which converter comes first; ask him before writing any converter code.
+**Status: parked by Ian on 4 Dec 2026.** The research is written up as notes plus a read-only dumper in PR 13 (GuinanNo1/RosettaGM, open for Ian to review and merge). No converter code or tool page exists. Ian has not yet chosen which converter comes first; ask him before writing any converter code.
 
 ## Resuming
 
