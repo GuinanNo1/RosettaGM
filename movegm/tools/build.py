@@ -117,7 +117,7 @@ def main(sf_path, out):
             if res is None:
                 rows.append(dict(pad=pad_note, gm=gm_note, file=None))
                 continue
-            fname = f"MGM_K{prog:03d}_{gm_note:02d}_{slug(gm.DRUM_NAMES.get(gm_note, 'Drum'))}.wav"
+            fname = f"MGM_K{prog + 1:03d}_{gm_note:02d}_{slug(gm.DRUM_NAMES.get(gm_note, 'Drum'))}.wav"
             audio, gain_db = norm(res['audio'])
             path = os.path.join(stage, fname)
             if not os.path.exists(path):

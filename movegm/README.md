@@ -5,8 +5,8 @@ General MIDI for the Ableton Move: a sound pack, and MIDI2Move, which turns MIDI
 
 | | What it is | Status | Links |
 |---|---|---|---|
-| **MoveGM** | 128 General MIDI instruments (Melodic Sampler), 12 drum kits and 23 Drift synths as Move presets, built from GeneralUser GS | v0.2, for testing | [Pack page](https://guinanno1.github.io/RosettaGM/movegm/pack/) · [Audition](https://guinanno1.github.io/RosettaGM/movegm/pack/audition.html) |
-| **MIDI2Move** | A General MIDI file to a Move Set (`.ablbundle`), using the MoveGM sounds | Alpha 0.7 | [Open](https://guinanno1.github.io/RosettaGM/movegm/midi2move/) · [Help](https://guinanno1.github.io/RosettaGM/movegm/midi2move/help.html) |
+| **MoveGM** | 128 General MIDI instruments (Melodic Sampler), 12 drum kits and 23 Drift synths as Move presets, built from GeneralUser GS | v0.3, for testing | [Pack page](https://guinanno1.github.io/RosettaGM/movegm/pack/) · [Audition](https://guinanno1.github.io/RosettaGM/movegm/pack/audition.html) |
+| **MIDI2Move** | A General MIDI file to a Move Set (`.ablbundle`), using the MoveGM sounds | Alpha 0.8 | [Open](https://guinanno1.github.io/RosettaGM/movegm/midi2move/) · [Help](https://guinanno1.github.io/RosettaGM/movegm/midi2move/help.html) |
 
 Both open and play in Ableton Live 12 (including Lite). Neither has been tested on Move hardware yet.
 
@@ -32,7 +32,7 @@ Paths are relative to this folder. The menu and shared styles (`../css/app.css`)
 | `docs/` | `Move-File-Format-Notes.md`, `Move-Effects-Reference.md`, `MoveGM-build-notes.md`, `MIDI2Move-design.md`, `versions.md`. |
 | `tests/` | `test.js`, `test_pads.js` (Node builds of test songs), `uitest*.py` (Playwright), `alstest.py`. They still point at the paths used in the Ableton Move Lab (`/home/claude/out` for the built pack); set those before running. |
 
-The pack is in two places: unzipped in `pack/MoveGM/`, where MIDI2Move fetches each preset as it needs it, and zipped as `MoveGM-v0.2.zip` on the GitHub release [`movegm-v0.2`](https://github.com/GuinanNo1/RosettaGM/releases/tag/movegm-v0.2), for the download button. Update both together when the pack changes.
+The pack is in two places: unzipped in `pack/MoveGM/`, where MIDI2Move fetches each preset as it needs it, and zipped as `MoveGM-v0.3.zip` on the GitHub release [`movegm-v0.3`](https://github.com/GuinanNo1/RosettaGM/releases/tag/movegm-v0.3), for the download button. Update both together when the pack changes.
 
 ## Rebuilding the pack
 

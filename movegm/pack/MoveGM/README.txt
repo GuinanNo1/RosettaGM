@@ -1,4 +1,4 @@
-MoveGM v0.2 - General MIDI preset pack for Ableton Move
+MoveGM v0.3 - General MIDI preset pack for Ableton Move
 =========================================================
 
 128 GM programs (Melodic Sampler) + 12 drum kits (Drum Rack) + 23 Drift synths, one folder per GM family.
@@ -34,6 +34,10 @@ HOW THE SAMPLES WERE MADE
   - Levels follow GeneralUser's balance via each preset's Volume.
   - Sample files are prefixed MGM_ because Move stores all preset samples in one shared
     folder (UserLibrary/Samples/Preset Samples).
+  - Sample names use 1-based numbers like the presets: MGM_001_... for GM program 1,
+    MGM_K001_... for GS drum kit 1 (Standard), MGM_K026_... for kit 26 (808).
+    v0.3 renamed the drum samples from 0-based (MGM_K000_...); if you installed v0.2,
+    its old drum samples stay in Preset Samples until you delete them.
 
 STATUS
   Not yet tested on Move hardware. Structures follow Ableton's own preset and Set files,
