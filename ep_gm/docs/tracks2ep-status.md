@@ -19,9 +19,10 @@ Handoff written 4 Dec 2026, updated for version **0.3**. Format notes:
 
 - **Synth 1, Synth 2:** each patch (the project's own copy) is rendered in the page with
   Circuit2Circuit's renderer (`circuitgm/js/c2c/render.js`, TracksDECK's engine, ensemble mono
-  mix), by default one render per note for short-note patches and per octave for the rest
-  (`coverage: 'auto'`, `coverage.js` `chooseRoots`; Advanced: per octave, per synth or
-  one per note). Every note plays the nearest render in key mode. The render's own pitch is
+  mix), by default **one render per synth** (`coverage: 'patch'`, Ian's choice, 4 Dec 2026: one pad
+  per synth part keeps the EP project easy to edit, which matters more than fidelity); Advanced
+  offers per note for short-note patches (`'auto'`), per octave and per note (`coverage.js`
+  `chooseRoots`). Every note plays the nearest render in key mode. The render's own pitch is
   written as note 60, so a note n semitones above it is 60 + n. Poly patches play chords (`mono: false`); Mono and Auto-Glide patches are `mono: true`. Chords
   are several events at one position on one pad. Each note lasts its gate (the writer's new
   optional `dur` per hit), with the pad's release 15. A render holds 8 s at most (`MAX_HOLD`), to save sample memory.

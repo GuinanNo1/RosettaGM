@@ -49,7 +49,11 @@ export function synthPatches(pack, project) {
 
 // Step 1, no audio yet: the song's arrangement, the track settings and the render jobs.
 // opts: order (scene order), sceneMutes (default: the project's Mute Recall),
-// coverage ('auto' (default) | 'octave' | 'patch' | 'pitch').
+// coverage ('patch' (default) | 'auto' | 'octave' | 'pitch').
+//
+// 'patch' (the default, Ian, 4 Dec 2026): one render per synth, so each synth part is one pad
+// that plays every note, an EP project that is easy to understand and edit, at some cost in
+// fidelity to the Tracks.
 //
 // 'auto' picks per patch: a patch whose notes are all short (at most AUTO_SHORT seconds, as
 // basses, plucks and leads usually are) gets one render per note it plays (or per 2, 3 ...
@@ -107,7 +111,7 @@ export function planTracksSong(pack, entry, opts = {}) {
     const notes = r.hits.filter((h) => h.track === p.index && h.note != null);
     if (!notes.length) continue;
     const uses = notes.map((h) => ({ pitch: h.note, seconds: secs(h.dur), vel: h.vel }));
-    const mode = opts.coverage ?? 'auto';
+    const mode = opts.coverage ?? 'patch';
     let roots;
     if (mode !== 'auto') roots = chooseRoots(uses, mode);
     else if (Math.max(...uses.map((u) => u.seconds)) > AUTO_SHORT) roots = chooseRoots(uses, 'octave');

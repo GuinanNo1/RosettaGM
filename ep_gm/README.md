@@ -5,7 +5,7 @@ Teenage Engineering EP series support for RosettaGM, starting with the EP-40 Rid
 | | What it is | Status |
 |---|---|---|
 | **Rhythm2EP** | A Circuit Rhythm project to an EP-40 project backup (`.ppak`) with its samples, to upload with the EP sample tool (Save for EP-133 / EP-1320: experimental) | For testing, v0.18: web page [`rhythm2ep/`](rhythm2ep/) and command line |
-| **Tracks2EP** | A Circuit Tracks project to an EP-40 project backup, with Synth 1 and 2 rendered to samples in the browser | Experimental, v0.5: web page [`tracks2ep/`](tracks2ep/); handoff [`docs/tracks2ep-status.md`](docs/tracks2ep-status.md) |
+| **Tracks2EP** | A Circuit Tracks project to an EP-40 project backup, with Synth 1 and 2 rendered to samples in the browser | Experimental, v0.6: web page [`tracks2ep/`](tracks2ep/); handoff [`docs/tracks2ep-status.md`](docs/tracks2ep-status.md) |
 | **EP2EP** | An EP-133, EP-1320 or EP-40 project backup saved for another EP model (EP-133 to EP-40 confirmed on hardware; the rest experimental) | Experimental, v0.1: web page [`ep2ep/`](ep2ep/) and `tools/ep2ep.mjs` |
 
 Format notes: [`docs/ep-file-formats.md`](docs/ep-file-formats.md). Status and handoff: [`docs/rhythm2ep-status.md`](docs/rhythm2ep-status.md). Versions: [`docs/versions.md`](docs/versions.md).
