@@ -5,17 +5,17 @@
 // renders the Tracks' synth patches in the page with Circuit2Circuit's renderer.
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { loadPack } from '../../../circuitgm/js/pack.js';
-import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204r';
-import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204r';
-import { VERSION as M2E_VERSION } from '../midi2ep.js?v=20261204r';
-import { midiSong, midiGroups } from '../sources/midi.js?v=20261204r';
-import { parseMidi } from '../../../circuitgm/js/midifile.js?v=20261204r';
-import { rhythmSong } from '../sources/rhythm.js?v=20261204r';
-import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204r';
+import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204s';
+import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204s';
+import { VERSION as M2E_VERSION } from '../midi2ep.js?v=20261204s';
+import { midiSong, midiGroups } from '../sources/midi.js?v=20261204s';
+import { parseMidi } from '../../../circuitgm/js/midifile.js?v=20261204s';
+import { rhythmSong } from '../sources/rhythm.js?v=20261204s';
+import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204s';
 import { renderJobs } from '../../../circuitgm/js/c2c/render.js?v=20261202c2c2';
-import { pairedGroups, songToEP, layoutSong, LEVEL_CURVE } from '../epwriter.js?v=20261204r';
-import { MODELS } from '../epmodels.js?v=20261204r';
-import { readWav } from '../epproject.js?v=20261204r';
+import { pairedGroups, songToEP, layoutSong, LEVEL_CURVE } from '../epwriter.js?v=20261204s';
+import { MODELS } from '../epmodels.js?v=20261204s';
+import { readWav } from '../epproject.js?v=20261204s';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -57,7 +57,7 @@ let engine = null;
 let gmPromise = null;
 const gmFiles = new Map();
 function epgm() {
-  gmPromise ??= fetch('../data/epgm-manifest.json?v=20261204r').then((r) => r.json()).then((m) => ({
+  gmPromise ??= fetch('../data/epgm-manifest.json?v=20261204s').then((r) => r.json()).then((m) => ({
     instruments: m.instruments,
     load: (inst) => {
       if (!gmFiles.has(inst.file)) gmFiles.set(inst.file, fetch(`../pack/EP_GM/${encodeURI(inst.file)}`).then((r) => { if (!r.ok) throw new Error(`EP_GM ${inst.name} could not be loaded.`); return r.arrayBuffer(); }).then((b) => new Uint8Array(b)));
@@ -69,7 +69,7 @@ function epgm() {
 // EP_GM drum kits (ep_gm/data/epgm-drums.json): the kits MIDI2EP's drum channel can play.
 let drumsPromise = null;
 function epgmDrums() {
-  drumsPromise ??= fetch('../data/epgm-drums.json?v=20261204r').then((r) => r.json()).then((m) => ({
+  drumsPromise ??= fetch('../data/epgm-drums.json?v=20261204s').then((r) => r.json()).then((m) => ({
     kits: m.kits,
     load: (snd) => {
       if (!gmFiles.has(snd.file)) gmFiles.set(snd.file, fetch(`../pack/EP_GM/${encodeURI(snd.file)}`).then((r) => { if (!r.ok) throw new Error(`EP_GM ${snd.file} could not be loaded.`); return r.arrayBuffer(); }).then((b) => new Uint8Array(b)));

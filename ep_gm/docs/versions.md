@@ -8,7 +8,7 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 |---|---|---|
 | Rhythm2EP | 0.22 | For testing · v0.22 |
 | Tracks2EP | 0.11 | Experimental · v0.11 |
-| MIDI2EP | 0.1 | Experimental · v0.1 |
+| MIDI2EP | 0.2 | Experimental · v0.2 |
 | EP2EP | 0.2 | Experimental · v0.2 |
 
 ## Rhythm2EP
@@ -45,6 +45,7 @@ Takes its badge from `VERSION` in `js/tracks2ep.js`; the page is `tracks2ep/inde
 
 ## MIDI2EP
 Takes its badge from `VERSION` in `js/midi2ep.js`; the page is `midi2ep/index.html` with Rhythm2EP's page code (`<body data-source="midi">`).
+- **0.2** (4 Dec 2026): reverb sends at 0.36 of controller 91 instead of half (group FX amounts about 15% lower), after Ian heard Le Freak and Genius of Love (0.1) on his EP-40: "They sound fantastic", reverb a bit high.
 - **0.1** (4 Dec 2026): first version. A MIDI file read by `js/sources/midi.js` into the writer's song model: each melodic part on one EP_GM instrument (its own GM program, or one picked in step 2, or left out), one key-mode pad; the drum channel (all tracks using it) on one EP_GM drum kit (`data/epgm-drums.json`, RhythmDrumGM's eight kits; picked from the drum program or in step 2), one pad per kit sound; level, pan and reverb from controllers 7 x 11, 10 and 91 (91 at half); 8-bar scenes (Advanced: 4-32), identical ones shared, in song mode. Not yet tried on an EP-40.
 
 ## EP2EP

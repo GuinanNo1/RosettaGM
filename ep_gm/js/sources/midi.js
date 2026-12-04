@@ -18,8 +18,10 @@ import { drumMap } from '../../../circuitgm/js/m2r/engine.js';
 
 export const DEFAULT_REVERB = 40;
 // GM files often send 127 to the reverb, which a GS synth plays as a moderate wash, not the
-// soaked sound a full Circuit send gives on the EP: so controller 91 counts half (untested by ear).
-export const REVERB_SCALE = 0.5;
+// soaked sound a full Circuit send gives on the EP. At half, Le Freak and Genius of Love on Ian's
+// EP-40 (4 Dec 2026) wanted about 15% less reverb; the group FX amount goes with the square root
+// of the send, so 0.5 x 0.85^2 = 0.36.
+export const REVERB_SCALE = 0.36;
 const SECTION_CHOICES = [8, 16, 32];        // 8 bars by default: fewer, longer scenes are easier to edit on the EP
 const MAX_POSITIONS = 98;            // song positions, leaving one for the writer's silent tail
 

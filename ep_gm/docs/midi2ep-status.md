@@ -25,7 +25,7 @@ the shared writer: [rhythm2ep-status.md](rhythm2ep-status.md); the sounds: [epgm
   each note as long as in the file; EP_GM multisamples sustain on the EP-40 and EP-1320.
 - Drums: every drum-channel part on one track, one kit, one one-shot pad per kit sound used.
 - Groups: parts alternate A and B, drums in C; a group over 12 pads passes the rest on (writer).
-- Mix: level = CC7 x CC11 (default 100), pan = CC10, reverb send = CC91 x 0.5 (default 40), all as
+- Mix: level = CC7 x CC11 (default 100), pan = CC10, reverb send = CC91 x 0.36 (default 40; 0.5 in 0.1), all as
   they are at the part's first note; later changes aren't followed. The writer's level curve and
   group FX curve then apply (tuned on Circuit songs).
 - Time: the first tempo only (warned when it changes); the song starts at its first note's bar and
@@ -34,8 +34,7 @@ the shared writer: [rhythm2ep-status.md](rhythm2ep-status.md); the sounds: [epgm
 
 ## Open
 
-- Not heard on an EP yet. To listen for: instrument levels against each other, the reverb at CC91
-  x 0.5, drum kit levels against the instruments, note lengths, and whether 8-bar scenes are a good
-  size to edit.
+- Heard on Ian's EP-40 (0.1, Le Freak and Genius of Love, 4 Dec 2026): "They sound fantastic";
+  reverb about 15% too much (0.2 lowers it). Still to hear: whether 8-bar scenes are a good size to edit.
 - Many parts make many pads: songs with more than 24 melodic parts share pads (writer warns).
 - Tempo above the EP's range (Don't You Want Me is 234 BPM) is written as it is.

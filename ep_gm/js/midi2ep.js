@@ -5,7 +5,7 @@ import { parseMidi } from '../../circuitgm/js/midifile.js';
 import { songToEP } from './epwriter.js';
 import { midiSong, midiGroups } from './sources/midi.js';
 
-export const VERSION = '0.1';
+export const VERSION = '0.2';
 
 // bytes: the MIDI file. opts as midiSong's (gm, drums, programs, kit, sectionBars, name) and
 // songToEP's. Returns { blob, report, parts }.
