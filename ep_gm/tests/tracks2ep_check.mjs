@@ -98,6 +98,6 @@ for (const [pos, st] of song.sections.entries()) {
   check(extra === 0, `scene ${epScene}: ${extra} extra notes`);
 }
 const midiNotes = song.hits.filter((h) => song.tracks[h.track].kind === 'midi').length;
-console.log(`${report.name}: ${found}/${expected} hits found (MIDI ${midiNotes}, ${plan.midi.map((m) => m.program ?? '-').join('/')}), ${chords} chords, ${plan.jobs.length} renders, ${report.pads.length} pads, ${report.scenes} scenes, song ${order.join(' ')}, ${(report.sampleBytes / 1e6).toFixed(1)} MB, ${report.fx.effect}, ${fail ? fail + ' failures' : 'OK'}`);
+console.log(`${report.name}: ${plan.jobs.filter((j) => j.looped).length}/${plan.jobs.filter((j) => j.loop).length} renders looped, ${found}/${expected} hits found (MIDI ${midiNotes}, ${plan.midi.map((m) => m.program ?? '-').join('/')}), ${chords} chords, ${plan.jobs.length} renders, ${report.pads.length} pads, ${report.scenes} scenes, song ${order.join(' ')}, ${(report.sampleBytes / 1e6).toFixed(1)} MB, ${report.fx.effect}, ${fail ? fail + ' failures' : 'OK'}`);
 for (const w of [...plan.warnings, ...report.warnings]) console.log(`  warning: ${w}`);
 process.exit(fail ? 1 : 0);

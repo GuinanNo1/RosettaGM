@@ -5,14 +5,14 @@
 // renders the Tracks' synth patches in the page with Circuit2Circuit's renderer.
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { loadPack } from '../../../circuitgm/js/pack.js';
-import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204n';
-import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204n';
-import { rhythmSong } from '../sources/rhythm.js?v=20261204n';
-import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204n';
+import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204p';
+import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204p';
+import { rhythmSong } from '../sources/rhythm.js?v=20261204p';
+import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204p';
 import { renderJobs } from '../../../circuitgm/js/c2c/render.js?v=20261202c2c2';
-import { pairedGroups, songToEP, layoutSong } from '../epwriter.js?v=20261204n';
-import { MODELS } from '../epmodels.js?v=20261204n';
-import { readWav } from '../epproject.js?v=20261204n';
+import { pairedGroups, songToEP, layoutSong } from '../epwriter.js?v=20261204p';
+import { MODELS } from '../epmodels.js?v=20261204p';
+import { readWav } from '../epproject.js?v=20261204p';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -47,7 +47,7 @@ let engine = null;
 let gmPromise = null;
 const gmFiles = new Map();
 function epgm() {
-  gmPromise ??= fetch('../data/epgm-manifest.json?v=20261204n').then((r) => r.json()).then((m) => ({
+  gmPromise ??= fetch('../data/epgm-manifest.json?v=20261204p').then((r) => r.json()).then((m) => ({
     instruments: m.instruments,
     load: (inst) => {
       if (!gmFiles.has(inst.file)) gmFiles.set(inst.file, fetch(`../pack/EP_GM/${encodeURI(inst.file)}`).then((r) => { if (!r.ok) throw new Error(`EP_GM ${inst.name} could not be loaded.`); return r.arrayBuffer(); }).then((b) => new Uint8Array(b)));

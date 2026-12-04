@@ -219,7 +219,8 @@ export async function songToEP(song, template, opts = {}) {
       snd.wav = { ...wav, pcm, tnge: null };
       snd.frames = pcm.length / (2 * wav.channels);
       snd.shift = UNPITCHED - r['sound.rootnote'];
-      report.warnings.push(`${s.name}: the ${model.short} has no multisamples, so one of its key ranges (root ${noteName(r['sound.rootnote'])}) plays all its notes${r['sound.loopstart'] >= 0 ? ', its loop written out to the longest note' : ''}.`);
+      if (multi.length > 1) report.warnings.push(`${s.name}: the ${model.short} has no multisamples, so one of its key ranges (root ${noteName(r['sound.rootnote'])}) plays all its notes${r['sound.loopstart'] >= 0 ? ', its loop written out to the longest note' : ''}.`);
+      else if (r['sound.loopstart'] >= 0) report.warnings.push(`${s.name}: the ${model.short} has no sample loops, so its loop is written out to its longest note (${longest.toFixed(1)} s).`);
     }
     sounds.push(snd);
   }
