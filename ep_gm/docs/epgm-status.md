@@ -39,5 +39,5 @@ root. Ian checked (4 Dec 2026): the EP-133 has no sample loops.
 1. Done: `EP_GM demo` (`node ep_gm/tests/epgm_demo.mjs out.ppak`: piano run, held strings, organ,
    pad, single-cycle Synth Bass 1) on Ian's EP-40, 4 Dec 2026: "plays perfectly. Sounds very good".
 2. Next: Tracks2EP's I Feel Love with MIDI 1/2 on EP_GM.
-3. An EP_GM pack page and download (General MIDI Packs menu), once it's proven on the hardware.
+3. Pack page `ep_gm/pack/` (0.1, 4 Dec 2026; General MIDI Packs menu): lists, previews, single WAVs and a zip of everything, and a starter project (.ppak) builder, the route known to keep the multisamples. Checked by Ian on his EP-40 (4 Dec 2026): a single EP_GM WAV dropped onto a sound slot in TE's EP sample tool keeps its key ranges and loops (049 Strings: "perfect"), and the starter .ppak is "all good".
 4. Done in Tracks2EP 0.9: looped synth renders (one-range multisamples) for the EP-40 and EP-1320.
