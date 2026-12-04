@@ -28,7 +28,7 @@ MIDI 1 and 2 (0.8); MIDI2EP will use them for every MIDI channel.
 
 ## On other EP models
 
-A user-made Medieval set of multisamples with loops in the same layout is said by its maker to play
+TE's product page says many EP-1320 sounds are multisamples, and a user-made Medieval set of multisamples with loops in the same layout is said by its maker to play
 on the EP-1320, so EP_GM goes to it as it is (unconfirmed: nobody here has one). The EP-133 has none (its OS 2.0.5 sound files have
 no `sample.mode`), so for it the writer plays one region (the one nearest the middle of the part's notes), its
 loop written out to the part's longest note (8 s at most), and moves the notes to that region's

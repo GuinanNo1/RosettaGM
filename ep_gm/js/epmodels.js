@@ -36,7 +36,7 @@ export const MODELS = {
   ep1320: {
     label: 'EP-1320 Medieval', short: 'EP-1320', tested: false, sku: 'TE032AS005', padBytes: 27, fxBytes: 144, settingsBytes: 220,
     note: 'The EP-1320 has 32 MB of memory for your own samples.',
-    // A user-made Medieval set (Ian's "Medieval-DBT", 4 Dec 2026), multisamples with sustain loops
+    // TE's product page says many EP-1320 sounds are multisamples. A user-made Medieval set (Ian's "Medieval-DBT", 4 Dec 2026), multisamples with sustain loops
     // in the EP-40's layout, is said by its maker to play on the EP-1320 (demoed on an EP-40), so
     // EP_GM's multisamples are written as they are. Unconfirmed on a real EP-1320.
     multi: true,

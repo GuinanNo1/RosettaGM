@@ -92,7 +92,8 @@ note taking the region its key falls in. A looped region repeats its loop while 
 then releases. Sustain loops only appear inside regions: a single sound has no loop keys.
 EP-133 sound files on OS 2.0.5 have no `sample.mode` key at all, so multisamples and loops are
 taken to be EP-40 only there (Ian found no sample loops on the EP-133, 4 Dec 2026). The EP-1320
-probably has them: ten Medieval sounds Ian has ("Medieval-DBT": flute, gittern, hurdy gurdy,
+has them: Teenage Engineering's product page (https://teenage.engineering/products/ep-1320) says
+many of its sounds are multisamples. Also, ten Medieval sounds Ian has ("Medieval-DBT": flute, gittern, hurdy gurdy,
 bagpipe, gregorian vox and others; 46875 Hz mono), made by a YouTuber who demos them on an EP-40
 and says they play on the EP-1320 (not confirmed here), are multis in the same layout, 5 to 8 regions, loops on the sustained
 instruments, `sound.pitch` -12 and `sound.playmode` key or legato. Neighbouring regions there
