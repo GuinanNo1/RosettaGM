@@ -9,6 +9,7 @@ import { readZip } from '../../circuitgm/js/vendor/zip.js';
 import { templateFromData } from '../js/rhythm2ep.js';
 import { songToEP } from '../js/epwriter.js';
 import { readWav } from '../js/epproject.js';
+import { getModel } from '../js/epmodels.js';
 
 const [out, model = 'ep40'] = process.argv.slice(2);
 const manifest = JSON.parse(readFileSync(new URL('../data/epgm-manifest.json', import.meta.url)));
@@ -42,7 +43,7 @@ for (const name of zip.keys()) {
   if (!name.startsWith('/sounds/')) continue;
   const w = readWav(new Uint8Array(await zip.get(name)()));
   const multi = w.tnge?.['sample.mode'] === 'multi';
-  if (model === 'ep40' ? !multi : multi) { fail++; console.log('FAIL', name, 'sample.mode', w.tnge?.['sample.mode']); }
+  if (getModel(model).multi ? !multi : multi) { fail++; console.log('FAIL', name, 'sample.mode', w.tnge?.['sample.mode']); }
 }
 for (const p of report.pads) if (p.mode !== 'key') { fail++; console.log('FAIL pad', p.pad, p.mode); }
 if (out) writeFileSync(out, new Uint8Array(bytes));

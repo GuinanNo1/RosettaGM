@@ -91,8 +91,13 @@ some not; the sound's own `sound.rootnote` stays 60 and the pad plays it in key 
 note taking the region its key falls in. A looped region repeats its loop while the note is held,
 then releases. Sustain loops only appear inside regions: a single sound has no loop keys.
 EP-133 sound files on OS 2.0.5 have no `sample.mode` key at all, so multisamples and loops are
-taken to be EP-40 only; the writer (`js/epwriter.js`) gives other models one region, its loop
-written out. Not yet tested: EP_GM's multisamples loaded from a `.ppak` onto the EP-40.
+taken to be EP-40 only there (Ian found no sample loops on the EP-133, 4 Dec 2026). The EP-1320
+has them: ten Medieval sounds Ian has (flute, gittern, hurdy gurdy, bagpipe, gregorian vox and
+others; 46875 Hz mono) are multis in the same layout, 5 to 8 regions, loops on the sustained
+instruments, `sound.pitch` -12 and `sound.playmode` key or legato. Neighbouring regions there
+share their boundary key (one's `hikey` is the next one's `lokey`). The writer (`js/epwriter.js`)
+writes multisamples for the EP-40 and EP-1320 and gives the EP-133 one region, its loop written
+out. Not yet tested: EP_GM's multisamples loaded from a `.ppak` onto the EP-40.
 
 ### Scenes
 
