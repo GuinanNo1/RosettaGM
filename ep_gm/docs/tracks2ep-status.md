@@ -35,12 +35,16 @@ Handoff written 4 Dec 2026, updated for version **0.3**. Format notes:
 ## Verified on the EP-40
 
 Blue Monday (0.1, 4 Dec 2026, Ian): "worked great": loaded, in tune, on time, the whole song played
-correctly. Synth 1 (the bass) was about 10% too loud, so 0.3 plays synth pads at 0.9 volume
-(`SYNTH_GAIN`).
+correctly. Synth 1 (the bass) was about 10% too loud; Synth 2 (the pad) was right. Renders are
+normalised to one peak, so a dense patch comes out loud: 0.3 measures each patch's loudest render
+(dB RMS over the held note) and turns a patch above −7.7 dB down to it (`LOUD_RMS`, `withRenders`).
+Measured: basses −6.8 to −6.9 dB (turned down about 10%), the Voodoo lead −8.4, pads and strings
+−11 to −16 (unchanged).
 
 ## Still to check
 
-1. The synth level at 0.9 on another song (I Feel Love, Voodoo).
+1. The synth levels on another song (I FEEL LOVE t2e v0.3 is on Ian's Mac: its bass is turned down
+   about 10%, its strings are not).
 2. Synth pitch on a project with a scale root other than C.
 3. Note lengths and release: does release 15 cut synth notes too abruptly for pads? If so, map the
    patch's amp release onto pad byte 20 (its scale is unknown).

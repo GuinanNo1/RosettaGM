@@ -24,9 +24,13 @@ const UNPITCHED = 60;
 // The longest note a render holds. The EP-40's sample memory is small; a longer note still
 // plays, but stops when its render ends.
 export const MAX_HOLD = 8;
-// Renders are normalised (0.89 peak), so synth pads come out louder than the Tracks mix:
-// Blue Monday's Synth 1 bass was about 10% too loud on Ian's EP-40 (Tracks2EP 0.2, 4 Dec 2026).
-export const SYNTH_GAIN = 0.9;
+// Renders are normalised to the same peak (0.89), which makes a dense patch (a bass) louder
+// than it is in the Tracks mix: Blue Monday's Synth 1 bass was about 10% too loud on Ian's
+// EP-40 and its pad was right (Tracks2EP 0.2, 4 Dec 2026). So a patch whose loudest render is
+// louder than LOUD_RMS (dB RMS over the held note) is turned down to it: Blue Monday's bass
+// (-6.8 dB) by about 10%, I Feel Love's bass (-6.9) likewise; pads and strings (-11 to -16 dB)
+// and the Voodoo lead (-8.4) are left alone.
+export const LOUD_RMS = -7.7;
 export const SYNTHS = [0, 1];
 export const DRUMS = [4, 5, 6, 7];
 
@@ -110,7 +114,6 @@ export function planTracksSong(pack, entry, opts = {}) {
       hits.push({ track: h.track, sound: job.sound, tick: h.tick, note: UNPITCHED + h.note - job.root, vel: h.vel, dur: h.dur });
     }
     tracks[p.index].name = `${cs.tracks[p.index].label}: ${p.name}`;
-    tracks[p.index].gain = SYNTH_GAIN;
   }
   if (longCut) warnings.push(`Some synth notes are longer than ${MAX_HOLD} s; their renders hold ${MAX_HOLD} s to save sample memory, so those notes end early.`);
 
@@ -124,7 +127,25 @@ export function planTracksSong(pack, entry, opts = {}) {
 // circuitgm/js/c2c/render.js renderJobs (or any renderer, e.g. a test tone in node).
 export function withRenders(plan, wavs) {
   const sounds = plan.song.sounds.map((s) => (s.render && wavs.has(s.render) ? { ...s, load: async () => wavs.get(s.render) } : s));
-  return { ...plan.song, sounds };
+  const tracks = plan.song.tracks.map((t) => ({ ...t }));
+  for (const synth of SYNTHS) {
+    const rms = plan.jobs.filter((j) => j.synth === synth && wavs.has(j.id)).map((j) => heldRms(wavs.get(j.id), j.hold));
+    if (!rms.length) continue;
+    const loudest = Math.max(...rms);
+    tracks[synth].gain = Math.min(1, 10 ** ((LOUD_RMS - loudest) / 20));
+    tracks[synth].rms = loudest;
+  }
+  return { ...plan.song, tracks, sounds };
+}
+
+// dB RMS of a 16-bit mono WAV (render.js wavBytes: data from byte 44) over its held note
+// (at least 0.1 s).
+export function heldRms(wav, hold) {
+  const v = new DataView(wav.buffer, wav.byteOffset + 44);
+  const n = Math.min((wav.length - 44) >> 1, Math.max(4800, Math.round(hold * 48000)));
+  let sum = 0;
+  for (let i = 0; i < n; i++) { const x = v.getInt16(i * 2, true) / 32768; sum += x * x; }
+  return n && sum ? 10 * Math.log10(sum / n) : -120;
 }
 
 // Both steps. render: async (jobs) -> Map(job id -> WAV bytes).

@@ -26,7 +26,7 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 
 ## Tracks2EP
 Takes its badge from `VERSION` in `js/tracks2ep.js`; the page is `tracks2ep/index.html` with Rhythm2EP's page code.
-- **0.3** (4 Dec 2026): synth pads 10% quieter (`SYNTH_GAIN` 0.9; the writer's new optional track `gain`), after Ian's EP-40 test of Blue Monday (0.1): in tune, on time, whole song correct, Synth 1 bass about 10% too loud.
+- **0.3** (4 Dec 2026): a loud synth patch is turned down: if its loudest render is above −7.7 dB RMS (`LOUD_RMS`) its pads' volume comes down to match (the writer's new optional track `gain`). After Ian's EP-40 test of Blue Monday (0.1): in tune, on time, whole song correct, the Synth 1 bass about 10% too loud, the pad right. Blue Monday's bass now plays at 0.90, I Feel Love's at 0.91; pads, strings and leads are unchanged.
 - **0.2** (4 Dec 2026): Rhythm2EP 0.18's Groups table (FX amount and level per group) and printable pad map.
 - **0.1** (4 Dec 2026): first version. A Circuit Tracks project read by `js/sources/tracks.js` into the writer's song model: Synth 1 and 2 rendered in the page (Circuit2Circuit's renderer, one render per octave by default; Advanced: per synth or per note), notes and chords in key mode with each note as long as its gate (renders hold 8 s at most); Drum 1-4 with the pack's samples, monophonic; MIDI 1 and 2 left out. Groups: A = Synth 1, B = Synth 2, C = dry drums, D = wet drums. Not yet tried on an EP-40.
 
