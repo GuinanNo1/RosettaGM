@@ -6,8 +6,8 @@
 // - Synth 1 and Synth 2: each patch is rendered to a few samples, one per octave by default
 //   (circuitgm/js/c2c/coverage.js chooseRoots), and every note plays the render nearest to it,
 //   repitched. A render's own pitch is written as note 60 (the writer's unpitched note), so a
-//   note n semitones above the render's root is note 60 + n. Synth tracks are polyphonic: chords
-//   become several notes at one position on one key-mode pad. Each note lasts as long as its gate.
+//   note n semitones above the render's root is note 60 + n. Poly patches play chords as several
+//   notes at one position on one key-mode pad; Mono and Auto-Glide patches cut the last note. Each note lasts as long as its gate.
 // - MIDI 1 and 2 play external gear and have no sound of their own: left out.
 // - Drum 1-4 play the pack's samples, unpitched; like the Rhythm's tracks, each drum track is
 //   taken as monophonic (a new hit cuts the last). Recorded pitch and decay knob movements are
@@ -32,6 +32,7 @@ export const MAX_HOLD = 8;
 // and the Voodoo lead (-8.4) are left alone.
 export const LOUD_RMS = -7.7;
 export const SYNTHS = [0, 1];
+const POLY_MODE = 32;
 export const DRUMS = [4, 5, 6, 7];
 
 // The project's two synth patches (its own copies, with macro positions).
@@ -114,6 +115,9 @@ export function planTracksSong(pack, entry, opts = {}) {
       hits.push({ track: h.track, sound: job.sound, tick: h.tick, note: UNPITCHED + h.note - job.root, vel: h.vel, dur: h.dur });
     }
     tracks[p.index].name = `${cs.tracks[p.index].label}: ${p.name}`;
+    // A Mono or Auto-Glide patch (voice mode, patch byte 32: 0 Mono, 1 Auto-Glide, 2 Poly) plays
+    // one note at a time: a new note cuts the last, as on the Tracks.
+    tracks[p.index].mono = p.bytes[POLY_MODE] < 2;
   }
   if (longCut) warnings.push(`Some synth notes are longer than ${MAX_HOLD} s; their renders hold ${MAX_HOLD} s to save sample memory, so those notes end early.`);
 

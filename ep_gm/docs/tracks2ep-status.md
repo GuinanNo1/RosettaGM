@@ -41,6 +41,13 @@ normalised to one peak, so a dense patch comes out loud: 0.3 measures each patch
 Measured: basses −6.8 to −6.9 dB (turned down about 10%), the Voodoo lead −8.4, pads and strings
 −11 to −16 (unchanged).
 
+I FEEL LOVE (0.3, 4 Dec 2026, Ian): works, levels good. The Moroder Bass (a Mono patch, attack 0)
+sounds "muddy and ill defined, not a sharp enough attack, merges with the next note", though the
+original patch is an odd one; "close enough". Its notes don't overlap by gate, so the merging is
+probably the EP's key-mode release (15) and the render played up to 6 semitones away from its root.
+0.4 makes Mono patches monophonic. To try: Advanced "One per note played" for that bass, and a
+shorter key-mode release (pad byte 20) for Mono patches.
+
 ## Still to check
 
 1. The synth levels on another song (I FEEL LOVE t2e v0.3 is on Ian's Mac: its bass is turned down
