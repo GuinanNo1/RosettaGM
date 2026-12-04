@@ -1,10 +1,10 @@
 // EP2EP page: an EP project backup (.ppak) from any EP model -> the same project saved for
 // another model, in the browser. The conversion is ep_gm/js/ep2ep.js (the same code as the
 // command line tool ep_gm/tools/ep2ep.mjs).
-import { readPpak, convertPpak, VERSION, TESTED } from '../ep2ep.js?v=20261204b';
-import { MODELS, modelBySku } from '../epmodels.js?v=20261204b';
-import { readScenes, readTempo } from '../epproject.js?v=20261204b';
-import { deviceSounds } from '../rhythm2ep.js?v=20261204b';
+import { readPpak, convertPpak, VERSION, TESTED } from '../ep2ep.js?v=20261204c';
+import { MODELS } from '../epmodels.js?v=20261204c';
+import { readScenes, readTempo } from '../epproject.js?v=20261204c';
+import { deviceSounds } from '../rhythm2ep.js?v=20261204c';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -25,8 +25,8 @@ async function loadFile(file) {
   try {
     const buffer = await file.arrayBuffer();
     const src = await readPpak(buffer);
-    const from = modelBySku(src.meta.device_sku);
-    if (!from) throw new Error(`${file.name} comes from ${src.meta.device_name || 'an unknown device'} (${src.meta.device_sku}), which EP2EP doesn't know.`);
+    const from = src.model;
+    if (!from) throw new Error(src.meta ? `${file.name} comes from ${src.meta.device_name || 'an unknown device'} (${src.meta.device_sku}), which EP2EP doesn't know.` : `${file.name} has no meta.json and its pad files are not a known length, so its EP model is unknown.`);
     const files = new Map(src.entries.map((e) => [e.name, e.data]));
     const pads = src.entries.filter((e) => /^pads\/[a-d]\/p\d\d$/.test(e.name) && e.data.length > 2 && (e.data[1] | e.data[2])).length;
     const sc = files.get('scenes') ? readScenes(files.get('scenes')) : null;
@@ -34,7 +34,7 @@ async function loadFile(file) {
     const bytes = src.sounds.reduce((n, s) => n + s.data.length, 0);
     state.buffer = buffer; state.from = from; state.name = file.name.replace(/\.ppak$/i, '');
     const rows = [
-      ['Saved from', `${esc(src.meta.device_name)}, OS ${esc(src.meta.device_version)}`],
+      ['Saved from', src.meta ? `${esc(src.meta.device_name)}, OS ${esc(src.meta.device_version)}` : `${esc(MODELS[from].short)} (worked out from its file sizes: it has no meta.json, as EP PatchStudio exports don't)`],
       ['Tempo', tempo ? `${Math.round(tempo * 100) / 100} BPM` : '–'],
       ['Pads with sounds', pads],
       ['Samples', `${src.sounds.length} (${(bytes / 1e6).toFixed(1)} MB)`],
@@ -62,7 +62,7 @@ function showModel() {
   if (TESTED.has(`${state.from}>${to}`)) {
     note.innerHTML = `<b>Tested:</b> an ${esc(MODELS[state.from].short)} project saved for the ${esc(m.short)} loaded and played perfectly on an EP-40 with OS 2.5.1.`;
   } else {
-    note.innerHTML = `<b>Experimental:</b> ${esc(MODELS[state.from].short)} to ${esc(m.short)} hasn't been tried on hardware. ${esc(m.note)} Back up first, and please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a> whether it loads and plays.`;
+    note.innerHTML = `<b>Experimental:</b> ${esc(MODELS[state.from].short)} to ${esc(m.short)} hasn't been tried on hardware here, though the file matches what the commercial EP PatchStudio writes for the same move. ${esc(m.note)} Back up first, and please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a> whether it loads and plays.`;
   }
 }
 $('#model').addEventListener('change', () => { showModel(); clearResult(); });
