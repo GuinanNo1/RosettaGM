@@ -1,19 +1,60 @@
-// Rhythm2EP page: a Circuit Rhythm pack project -> an EP project backup (.ppak; EP-40 by default), in the
-// browser. The conversion is ep_gm/js/rhythm2ep.js (the same code as the command line tool).
+// Rhythm2EP and Tracks2EP pages: a Circuit Rhythm or Circuit Tracks pack project -> an EP
+// project backup (.ppak; EP-40 by default), in the browser. The page's <body data-source>
+// picks the source ('rhythm' or 'tracks'). The conversion is ep_gm/js/rhythm2ep.js and
+// sources/rhythm.js (the same code as the command line tool), or sources/tracks.js, which
+// renders the Tracks' synth patches in the page with Circuit2Circuit's renderer.
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { loadPack } from '../../../circuitgm/js/pack.js';
-import { templateFromData, deviceSounds, VERSION } from '../rhythm2ep.js?v=20261204e';
-import { rhythmSong } from '../sources/rhythm.js?v=20261204e';
-import { pairedGroups, songToEP } from '../epwriter.js?v=20261204e';
-import { MODELS } from '../epmodels.js?v=20261204e';
+import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204t';
+import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204t';
+import { rhythmSong } from '../sources/rhythm.js?v=20261204t';
+import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204t';
+import { renderJobs } from '../../../circuitgm/js/c2c/render.js?v=20261202c2c2';
+import { pairedGroups, songToEP } from '../epwriter.js?v=20261204t';
+import { MODELS } from '../epmodels.js?v=20261204t';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const GROUPS = ['A', 'B', 'C', 'D'];
-const state = { pack: null, entry: null, song: null, groups: pairedGroups(8), template: null, device: null, srcName: '', mutes: new Set(), trackOff: new Set() };
+const state = { pack: null, entry: null, song: null, groups: pairedGroups(8), template: null, device: null, srcName: '', mutes: new Set(), trackOff: new Set(), plan: null };
 
-$('#version').textContent = `v${VERSION}`;
-setupMode('r2e');
+// What differs between the two pages.
+const SOURCES = {
+  rhythm: {
+    page: 'r2e', version: R2E_VERSION, product: 'circuit-rhythm', label: 'Rhythm', ext: /\.(circuitrhythmpack|zip)$/i,
+    wrong: (f) => `${f} is a Circuit Tracks pack. Rhythm2EP converts Circuit Rhythm packs; try Tracks2EP.`,
+    song: async (pack, entry) => rhythmSong(pack, entry),
+    groups: () => pairedGroups(8),
+  },
+  tracks: {
+    page: 't2e', version: T2E_VERSION, product: 'circuit-tracks', label: 'Tracks', ext: /\.(circuittrackspack|zip)$/i,
+    wrong: (f) => `${f} is a Circuit Rhythm pack. Tracks2EP converts Circuit Tracks packs; try Rhythm2EP.`,
+    song: tracksPageSong,
+    groups: (song) => tracksGroups(song),
+  },
+};
+const SRC = SOURCES[document.body.dataset.source] ?? SOURCES.rhythm;
+
+$('#version').textContent = `v${SRC.version}`;
+setupMode(SRC.page);
+
+// Tracks: plan the song, then render each synth patch's notes in the page (TracksDECK's engine
+// in an OfflineAudioContext). Renders already made are kept for the next project or coverage.
+const renderCache = new Map();
+let engine = null;
+async function tracksPageSong(pack, entry) {
+  const plan = planTracksSong(pack, entry, { coverage: $('#coverage')?.value || 'octave' });
+  state.plan = plan;
+  if (!plan.jobs.length) return withRenders(plan, new Map());
+  const status = $('#load-status');
+  status.textContent = `Rendering ${plan.jobs.length} synth sample${plan.jobs.length > 1 ? 's' : ''}…`;
+  engine ??= await import('../../../circuitgm/js/pw/engine.js?v=20261202ch');
+  const wavs = await renderJobs(plan.jobs, {
+    engine, cache: renderCache,
+    onProgress: (done, total) => { status.textContent = `Rendering synth samples: ${done} of ${total}…`; },
+  });
+  return withRenders(plan, wavs);
+}
 
 fetch('../data/ep40-template.json').then((r) => r.json()).then((j) => { state.template = templateFromData(j); })
   .catch(() => { $('#load-status').textContent = 'The EP-40 project template could not be loaded; reload the page.'; });
@@ -29,28 +70,42 @@ async function loadFile(file) {
   $('#load-status').textContent = `Reading ${file.name}…`;
   try {
     const pack = await loadPack(await file.arrayBuffer(), file.name);
-    if (pack.product !== 'circuit-rhythm') throw new Error(`${file.name} is a Circuit Tracks pack. Rhythm2EP converts Circuit Rhythm packs.`);
+    if (pack.product !== SRC.product) throw new Error(SRC.wrong(file.name));
     const choices = pack.projects.filter((p) => !p.empty && !p.error);
     if (!choices.length) throw new Error(`${file.name} has no saved projects with notes to convert.`);
     state.pack = pack;
-    state.srcName = file.name.replace(/\.(circuitrhythmpack|zip)$/i, '');
+    state.srcName = file.name.replace(SRC.ext, '');
     $('#project').innerHTML = choices.map((p) => `<option value="${p.slot}">${p.slot + 1}. ${esc(p.name || `Project ${p.slot + 1}`)}</option>`).join('');
     $('#projpick').hidden = false;
-    $('#load-status').textContent = `${file.name}: ${choices.length} project${choices.length > 1 ? 's' : ''} with notes.`;
-    chooseProject();
+    const found = `${file.name}: ${choices.length} project${choices.length > 1 ? 's' : ''} with notes.`;
+    $('#load-status').textContent = found;
+    await chooseProject();
+    $('#load-status').textContent = found;
   } catch (e) {
     $('#load-status').textContent = e.message;
     $('#projpick').hidden = true; $('#step-layout').hidden = true; $('#step-song').hidden = true; $('#step-build').hidden = true;
   }
 }
-$('#project').addEventListener('change', chooseProject);
+const rechoose = (keep) => chooseProject(keep).then(() => { $('#load-status').textContent = ''; }, () => { /* reported in the status line */ });
+$('#project').addEventListener('change', () => rechoose(false));
+$('#coverage')?.addEventListener('change', () => rechoose(true));
 
-function chooseProject() {
-  state.entry = state.pack.projects[Number($('#project').value)];
-  state.song = rhythmSong(state.pack, state.entry);
-  state.groups = pairedGroups(8);
-  state.mutes = new Set(); state.trackOff = new Set();
-  stopSong(); stopAudition(); decoded.clear();
+// keep: keep the groups and mutes (a new render coverage for the same project).
+let choosing = 0;
+async function chooseProject(keep = false) {
+  const n = ++choosing;
+  const entry = state.pack.projects[Number($('#project').value)];
+  stopSong(); stopAudition();
+  let song;
+  try { song = await SRC.song(state.pack, entry); } catch (e) {
+    if (n === choosing) $('#load-status').textContent = `This project could not be read: ${e.message}`;
+    throw e;
+  }
+  if (n !== choosing) return;                       // another project was picked meanwhile
+  decoded.clear();
+  state.entry = entry;
+  state.song = song;
+  if (!keep) { state.groups = SRC.groups(song); state.mutes = new Set(); state.trackOff = new Set(); }
   $('#tempo').value = state.song.tempo;
   $('#outname').value = defaultName();
   renderTracks();
@@ -82,7 +137,7 @@ function renderTracks() {
     const g = state.groups[t];
     const full = perGroup[g] > 12 ? `<span class="r2e-over" title="More than 12 sounds in this group: the rest go to the group with most room">${perGroup[g]}/12</span>` : '';
     const btns = GROUPS.map((n, i) => `<button type="button" class="role r2e-g" data-track="${t}" data-group="${i}" style="--c:var(--g${n})" aria-pressed="${i === g}" title="${i === g ? `Track ${t + 1} is in group ${n}` : `Move track ${t + 1} to group ${n}`}">${n}</button>`).join('');
-    const chips = sounds[t].map((k) => `<span class="r2e-chip"><button type="button" class="playbtn" data-sound="${k}" aria-label="Play ${esc(s.sounds[k].name)}">${PLAY_ICON}</button>${esc(s.sounds[k].name)}</span>`).join('') || '<span class="hint">no notes</span>';
+    const chips = sounds[t].map((k) => `<span class="r2e-chip"><button type="button" class="playbtn" data-sound="${k}" aria-label="Play ${esc(s.sounds[k].name)}">${PLAY_ICON}</button>${esc(s.sounds[k].name)}</span>`).join('') || `<span class="hint">${tr.kind === 'midi' ? 'MIDI track: plays external gear, left out' : 'no notes'}</span>`;
     const on = song?.solo === t;
     const solo = sounds[t].length ? `<button type="button" class="playbtn${on ? ' on' : ''}" data-solo="${t}" aria-label="Play ${esc(tr.name)} on its own" title="Play ${esc(tr.name)} on its own">${on ? STOP_ICON : PLAY_ICON}</button>` : '';
     return `<tr class="${sounds[t].length ? '' : 'r2e-empty'}" style="--c:var(--g${GROUPS[g]})"><td class="r2e-tname">${esc(tr.name)}</td><td class="c-play">${solo}</td>
@@ -156,9 +211,9 @@ function showModel() {
   $('#model-note').hidden = m.tested;
   $('#model-name').textContent = m.short;
   $('#model-memory').textContent = m.note;
-  try { localStorage.setItem('circuitgm-r2e-model', $('#model').value); } catch { /* storage unavailable */ }
+  try { localStorage.setItem(`circuitgm-${SRC.page}-model`, $('#model').value); } catch { /* storage unavailable */ }
 }
-try { const k = localStorage.getItem('circuitgm-r2e-model'); if (k && MODELS[k]) $('#model').value = k; } catch { /* storage unavailable */ }
+try { const k = localStorage.getItem(`circuitgm-${SRC.page}-model`); if (k && MODELS[k]) $('#model').value = k; } catch { /* storage unavailable */ }
 $('#model').addEventListener('change', () => { showModel(); clearResult(); });
 showModel();
 
@@ -274,7 +329,7 @@ function playList(solo = null) {
   for (let i = list.length - 1; i >= 0; i--) {
     const h = list[i];
     const tr = s.tracks[h.track];
-    const cut = tr.mono && next.has(h.track) ? secs(next.get(h.track) - h.tick) : Infinity;
+    const cut = Math.min(tr.mono && next.has(h.track) ? secs(next.get(h.track) - h.tick) : Infinity, h.dur != null ? secs(h.dur) : Infinity);
     next.set(h.track, h.tick);
     out.push({ h, at: secs(h.tick), cut });
   }
@@ -378,7 +433,7 @@ $('#tempo').addEventListener('change', () => { stopSong(); renderSong(); });
 // project number (the EP itself numbers projects and stores no name).
 function defaultName() {
   const n = (state.entry.name || '').trim();
-  return n || `${state.srcName || 'Rhythm'} P${state.entry.slot + 1}`;
+  return n || `${state.srcName || SRC.label} P${state.entry.slot + 1}`;
 }
 const fileSafe = (s) => s.replace(/[\\/:*?"<>|\x00-\x1f]+/g, '_').replace(/\s+/g, ' ').trim();
 function clearResult() {
@@ -401,12 +456,13 @@ $('#build').addEventListener('click', async () => {
       deviceSounds: state.device ?? undefined,
       model: $('#model').value,
     });
-    const base = fileSafe($('#outname').value) || fileSafe(defaultName()) || 'Rhythm';
+    const base = fileSafe($('#outname').value) || fileSafe(defaultName()) || SRC.label;
     const name = `${base} ${report.model}.ppak`;
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     $('#build-status').textContent = `Downloaded ${name}.${report.tested ? '' : ` Saving for the ${report.model} is experimental: please report back whether it loads.`}`;
+    if (state.plan && SRC.product === 'circuit-tracks') report.warnings.unshift(...state.plan.warnings);
     showReport(report);
   } catch (e) {
     $('#build-status').textContent = `Could not build: ${e.message}`;

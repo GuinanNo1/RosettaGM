@@ -10,7 +10,8 @@
 //                 length = how much of each sample plays (127 = all), mono = a new hit cuts the last,
 //                 role = 'drum' | 'melodic' (optional; for layouts)
 //     sounds:   [{ name, load: async () => WAV bytes }]                    indexed by hits' `sound`
-//     hits:     [{ track, sound, tick, note, vel }]                         note null = unpitched
+//     hits:     [{ track, sound, tick, note, vel, dur }]                    note null = unpitched;
+//                 dur (optional) = how long the note is held (a synth note's gate), else the sample plays out
 //     sections: [{ id, label, tick, length }]                               in playing order; a repeated
 //                 id replays the first one's patterns (EP scenes)
 //     fxOff }
@@ -146,8 +147,8 @@ export async function songToEP(song, template, opts = {}) {
   const soundBySlot = new Map(sounds.map((s) => [s.slot, s]));
 
   // How long each hit sounds. On a monophonic track (every Circuit Rhythm track) a new hit cuts
-  // the one before it; otherwise a hit plays the sample to its end, as shortened by the track's
-  // length (the Rhythm's Length macro). EP pads overlap freely, so a pad whose hits must be cut
+  // the one before it; a hit with a `dur` (a synth note) stops when its note ends; otherwise a
+  // hit plays the sample to its end, as shortened by the track's length (the Rhythm's Length macro). EP pads overlap freely, so a pad whose hits must be cut
   // short plays in key mode, which stops each note at its length (with a short release).
   const ticksPerSecond = (PPQ * bpm) / 60;
   const durOf = new Map();
@@ -162,7 +163,7 @@ export async function songToEP(song, template, opts = {}) {
       const shift = p.pitched ? 2 ** (((h.note ?? UNPITCHED) - UNPITCHED) / 12) : 1;   // key mode repitches
       const sampleTicks = ((snd.frames * tr.length) / 127 / snd.wav.rate / shift) * ticksPerSecond;
       const next = tr.mono ? hs.slice(i + 1).find((n) => n.tick > h.tick) : null;
-      const cut = next ? next.tick - h.tick : Infinity;
+      const cut = Math.min(next ? next.tick - h.tick : Infinity, h.dur ?? Infinity);
       const dur = Math.min(sampleTicks, cut);
       if (dur < sampleTicks - PPQ / 16) p.gated = true;
       durOf.set(h, dur);
@@ -266,7 +267,7 @@ export async function songToEP(song, template, opts = {}) {
   report.notes = sceneParts.reduce((n, s) => n + s.events.reduce((m, e) => m + e.length, 0), 0);
   report.pads = padList.map((p) => ({
     pad: `${GROUPS[p.group].toUpperCase()}${PAD_LABEL[p.pad]}`, file: `${GROUPS[p.group]}/p${String(p.pad + 1).padStart(2, '0')}`, track: p.track + 1, trackName: song.tracks[p.track]?.name,
-    sample: song.sounds[p.sample].name, slot: slotOf.get(p.sample), mode: modeOf(p),
+    sample: song.sounds[p.sample].name, sound: p.sample, slot: slotOf.get(p.sample), mode: modeOf(p),
     pan: padSettings(p, soundBySlot.get(slotOf.get(p.sample))).pan,
   }));
   report.sampleBytes = sounds.reduce((n, s) => n + (s.reused ? 0 : s.wav.pcm.length), 0);

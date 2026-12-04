@@ -6,10 +6,12 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 
 | Tool | Current | Shown as |
 |---|---|---|
-| Rhythm2EP | 0.16 | For testing · v0.16 |
+| Rhythm2EP | 0.17 | For testing · v0.17 |
+| Tracks2EP | 0.1 | Experimental · v0.1 |
 | EP2EP | 0.2 | Experimental · v0.2 |
 
 ## Rhythm2EP
+- **0.17** (4 Dec 2026): the page code is shared with Tracks2EP (`js/r2e/app.js`, picked by `<body data-source>`); the writer takes an optional note length per hit (`dur`, for synth notes). No change to what Rhythm2EP writes.
 - **0.16** (4 Dec 2026): a File name box in the build step, filled with the Rhythm project's name (or the pack's name and project number for an unnamed project) and editable.
 - **0.15** (4 Dec 2026): a ▶ button on each track in step 2 plays that track on its own (from the scene it first plays in to the scene it last plays in; its scene mutes apply), to help choose its group.
 - **0.14** (4 Dec 2026): group picker as A–D buttons with a colour per group (always lettered); each track's samples listed with a ▶ to hear them; new step 3 "Check the song": a scene grid with per-scene and per-track mutes (applied to the .ppak too) and a Play preview; stat tiles for the song and the build report. Build is now step 4.
@@ -20,6 +22,10 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 - **0.9** (3 Dec 2026): pads in printed order (1-9, 0, ., ENTER); pan range ±16 confirmed.
 - **0.8** (3 Dec 2026): master effect, group FX amounts, pad pan.
 - **0.1–0.7** (3 Dec 2026): command line only; notes, scenes, song mode, monophonic tracks, Length, levels, scene mutes, sound slots from 900.
+
+## Tracks2EP
+Takes its badge from `VERSION` in `js/tracks2ep.js`; the page is `tracks2ep/index.html` with Rhythm2EP's page code.
+- **0.1** (4 Dec 2026): first version. A Circuit Tracks project read by `js/sources/tracks.js` into the writer's song model: Synth 1 and 2 rendered in the page (Circuit2Circuit's renderer, one render per octave by default; Advanced: per synth or per note), notes and chords in key mode with each note as long as its gate (renders hold 8 s at most); Drum 1-4 with the pack's samples, monophonic; MIDI 1 and 2 left out. Groups: A = Synth 1, B = Synth 2, C = dry drums, D = wet drums. Not yet tried on an EP-40.
 
 ## EP2EP
 Takes its badge from `VERSION` in `js/ep2ep.js`.

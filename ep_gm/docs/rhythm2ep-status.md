@@ -146,7 +146,7 @@ LP/HP/Distortion macros could only come across per group (future idea).
 1. Ian's ear on the open items above (levels at curve 0.4, the silent tail scene).
 2. Rhythm2EP page ideas: per-group level and FX amount in the picker; a printable pad map;
    per-group filter from the Rhythm's LP/HP macros (group fader params).
-3. **Next tool: Tracks2EP** (recommended, and Ian's lean). Most parts already exist:
+3. **Tracks2EP: 0.1 built (4 Dec 2026), see [tracks2ep-status.md](tracks2ep-status.md).** The plan it followed:
    - Reader: `circuitgm/js/song.js` (`songOf`, `renderSong`) already reads Circuit Tracks
      projects for Circuit2MIDI. Add `ep_gm/js/sources/tracks.js` returning the same song model.
    - Synth sounds: Circuit2Circuit renders Tracks synth patches to samples in the page

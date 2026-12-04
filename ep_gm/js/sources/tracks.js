@@ -1,0 +1,141 @@
+// Circuit Tracks source for the EP writer: a Circuit Tracks project -> the song model in
+// epwriter.js. Reuses circuitgm's Tracks reader and song renderer (as Circuit2MIDI hears the
+// project) and Circuit2Circuit's synth renders (TracksDECK's engine, the ensemble mono mix).
+//
+// Tracks:
+// - Synth 1 and Synth 2: each patch is rendered to a few samples, one per octave by default
+//   (circuitgm/js/c2c/coverage.js chooseRoots), and every note plays the render nearest to it,
+//   repitched. A render's own pitch is written as note 60 (the writer's unpitched note), so a
+//   note n semitones above the render's root is note 60 + n. Synth tracks are polyphonic: chords
+//   become several notes at one position on one key-mode pad. Each note lasts as long as its gate.
+// - MIDI 1 and 2 play external gear and have no sound of their own: left out.
+// - Drum 1-4 play the pack's samples, unpitched; like the Rhythm's tracks, each drum track is
+//   taken as monophonic (a new hit cuts the last). Recorded pitch and decay knob movements are
+//   not carried (the EP has no per-hit pitch for one-shot pads; reported as a warning).
+//
+// The default layout (tracksGroups): A = Synth 1, B = Synth 2, C = dry drums, D = wet drums.
+import { songOf, renderSong, sceneOrder, defaultOrderKind, ampEnvelope, PPQ } from '../../../circuitgm/js/song.js';
+import { sourceMix } from '../../../circuitgm/js/m2r/mix.js';
+import { getName } from '../../../circuitgm/js/pw/params.js';
+import { chooseRoots, noteName } from '../../../circuitgm/js/c2c/coverage.js';
+import { tailSeconds } from '../../../circuitgm/js/c2c/render.js';
+
+const UNPITCHED = 60;
+// The longest note a render holds. The EP-40's sample memory is small; a longer note still
+// plays, but stops when its render ends.
+export const MAX_HOLD = 8;
+export const SYNTHS = [0, 1];
+export const DRUMS = [4, 5, 6, 7];
+
+// The project's two synth patches (its own copies, with macro positions).
+export function synthPatches(pack, project) {
+  return SYNTHS.map((i) => {
+    const bytes = Uint8Array.from(i ? project.synth2Patch : project.synth1Patch);
+    const slot = project.patchSlots?.[i] ?? null;
+    const name = (getName(bytes) || pack.patches?.[slot]?.name || `Synth ${i + 1}`).trim();
+    return { index: i, slot, name, bytes, tail: tailSeconds(ampEnvelope(bytes)) };
+  });
+}
+
+// Step 1, no audio yet: the song's arrangement, the track settings and the render jobs.
+// opts: order (scene order), sceneMutes (default: the project's Mute Recall),
+// coverage ('octave' | 'patch' | 'pitch').
+// Returns { song (sounds for the renders still to load), jobs: [{ id, group, patch, note, vel,
+// hold, tail, bpm, name, pitches, sound }], warnings }.
+export function planTracksSong(pack, entry, opts = {}) {
+  if (pack.product !== 'circuit-tracks') throw new Error('Tracks2EP converts Circuit Tracks packs.');
+  const project = entry.project;
+  const cs = songOf(pack, entry);
+  const order = opts.order ?? sceneOrder(cs, defaultOrderKind(cs));
+  const sceneMutes = opts.sceneMutes ?? cs.muteRecall === 1;
+  const r = renderSong(cs, { order, sceneMutes });
+  const mix = sourceMix(project, 'circuit-tracks');
+  const warnings = [];
+  const secs = (ticks) => (ticks / PPQ) * 60 / cs.tempo;
+
+  const tracks = cs.tracks.map((tr, t) => {
+    const m = mix?.tracks[t];
+    return {
+      name: tr.label + (tr.sound ? `: ${tr.sound}` : ''), short: tr.label, kind: tr.kind,
+      role: tr.kind === 'drum' ? 'drum' : 'melodic', mono: tr.kind === 'drum', length: 127,
+      level: m?.level ?? 100, pan: m?.pan ?? 64, reverb: m?.rsend ?? 0, delay: m?.dsend ?? 0,
+    };
+  });
+
+  // The pack's samples first (indexed as the pack has them), then the renders.
+  // Two samples with one name (packs often have several "PCM"s) get their slot number added.
+  const count = new Map();
+  for (const s of pack.samples) count.set(s.name, (count.get(s.name) ?? 0) + 1);
+  const sounds = pack.samples.map((s, i) => ({
+    name: count.get(s.name) > 1 ? `${s.name} (${i + 1})` : s.name, present: s.present,
+    load: async () => new Uint8Array(await pack.zip.get(s.url)()),
+  }));
+  const hits = [];
+  const midi = r.hits.filter((h) => cs.tracks[h.track].kind === 'midi').length;
+  if (midi) warnings.push(`MIDI 1 and 2 play external gear and have no sound of their own, so their ${midi} notes were left out.`);
+  let locked = 0;
+  for (const h of r.hits) {
+    if (cs.tracks[h.track].kind !== 'drum') continue;
+    if (h.sample == null || !pack.samples[h.sample]?.present) continue;
+    if (h.auto && (h.auto.pitch != null && h.auto.pitch !== 64)) locked++;
+    hits.push({ track: h.track, sound: h.sample, tick: h.tick, note: null, vel: h.vel });
+  }
+  if (locked) warnings.push(`${locked} drum hits have a recorded pitch change, which the EP's one-shot pads can't play; they play at the sample's own pitch.`);
+
+  // Synths: which notes to render, and which render each note plays.
+  const patches = synthPatches(pack, project);
+  const jobs = [];
+  let longCut = 0;
+  for (const p of patches) {
+    const notes = r.hits.filter((h) => h.track === p.index && h.note != null);
+    if (!notes.length) continue;
+    const uses = notes.map((h) => ({ pitch: h.note, seconds: secs(h.dur), vel: h.vel }));
+    for (const g of chooseRoots(uses, opts.coverage ?? 'octave')) {
+      let hold = g.hold;
+      if (hold > MAX_HOLD) { hold = MAX_HOLD; longCut++; }
+      const sound = sounds.length;
+      const name = `${p.name} ${noteName(g.root)}`;
+      const job = {
+        id: `S${p.index + 1}_${g.root}`, group: `S${p.index + 1}`, patch: p.bytes, note: g.root, vel: g.vel,
+        hold: Math.max(0.05, hold), tail: p.tail, bpm: cs.tempo, name, pitches: g.pitches, root: g.root, sound, synth: p.index,
+      };
+      jobs.push(job);
+      sounds.push({ name, render: job.id, load: async () => { throw new Error(`${name} has not been rendered yet.`); } });
+    }
+    for (const h of notes) {
+      const job = jobs.find((j) => j.synth === p.index && j.pitches.has(h.note));
+      hits.push({ track: h.track, sound: job.sound, tick: h.tick, note: UNPITCHED + h.note - job.root, vel: h.vel, dur: h.dur });
+    }
+    tracks[p.index].name = `${cs.tracks[p.index].label}: ${p.name}`;
+  }
+  if (longCut) warnings.push(`Some synth notes are longer than ${MAX_HOLD} s; their renders hold ${MAX_HOLD} s to save sample memory, so those notes end early.`);
+
+  hits.sort((a, b) => a.tick - b.tick || a.track - b.track);
+  const sections = r.sceneStarts.map((s) => ({ id: s.scene, label: `Circuit scene ${s.scene + 1}`, tick: s.tick, length: s.length }));
+  const song = { name: cs.name, tempo: cs.tempo, ppq: PPQ, tracks, sounds, hits, sections, fxOff: mix?.fxOff ?? false };
+  return { song, jobs, warnings, patches };
+}
+
+// Step 2: give the song its renders. wavs: Map(job id -> WAV bytes), from
+// circuitgm/js/c2c/render.js renderJobs (or any renderer, e.g. a test tone in node).
+export function withRenders(plan, wavs) {
+  const sounds = plan.song.sounds.map((s) => (s.render && wavs.has(s.render) ? { ...s, load: async () => wavs.get(s.render) } : s));
+  return { ...plan.song, sounds };
+}
+
+// Both steps. render: async (jobs) -> Map(job id -> WAV bytes).
+export async function tracksSong(pack, entry, render, opts = {}) {
+  const plan = planTracksSong(pack, entry, opts);
+  const wavs = plan.jobs.length ? await render(plan.jobs) : new Map();
+  return { song: withRenders(plan, wavs), plan };
+}
+
+// The default groups: A = Synth 1, B = Synth 2 (MIDI 1 and 2, which play nothing, with them),
+// C = dry drums, D = wet drums. A drum track is wet when it sends to the reverb or delay; when
+// all four are alike (all dry or all wet), Drum 1-2 go to C and Drum 3-4 to D.
+export function tracksGroups(song) {
+  const groups = [0, 1, 0, 1, 2, 2, 3, 3];
+  const wet = DRUMS.map((t) => Math.max(song.tracks[t]?.reverb ?? 0, song.tracks[t]?.delay ?? 0) > 0);
+  if (wet.some(Boolean) && !wet.every(Boolean)) DRUMS.forEach((t, i) => { groups[t] = wet[i] ? 3 : 2; });
+  return groups;
+}
