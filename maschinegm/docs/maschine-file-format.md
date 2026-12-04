@@ -1,0 +1,92 @@
+# Maschine project file format
+
+What we know about the project files Native Instruments' Maschine software saves: `.mxprj` (Maschine 2, also used by the Maschine Mk3 and Maschine+) and, briefly, `.mprj` (Maschine 1). Native Instruments documents none of this. Everything here comes from reading Ian's own projects (23 `.mxprj` files saved by Maschine 2.1.1 to 2.17.4, and 12 `.mprj` files), written in our own words.
+
+Two public projects were read for orientation and no code was copied from either: ConvertWithMoss (Jürgen Moßgraber, LGPL-3.0), which reads and writes Maschine sound files (`.mxsnd`) and the NI container they share with Kontakt; and the ni-file README (MIT), which describes the same container. RosettaGM is MPL-2.0. Our own reader is `../tools/mxprj_dump.py`.
+
+Status words: **confirmed** = checked by loading a file we wrote into Maschine (nothing yet); **seen** = consistent across all the files we have; **guess** = fits the files but could be wrong; **unknown** = not decoded.
+
+## Layers
+
+A `.mxprj` is three layers deep:
+
+1. An **NI container** (the `hsin` / `DSIN` format Kontakt, Battery, Massive and the Maschine sound and group files also use).
+2. Inside it, a **preset chunk** holding one **Boost serialization archive**: the whole project as a C++ object graph.
+3. Inside that, Maschine's own objects: project, groups, sounds, devices, patterns, scenes.
+
+None of Ian's files is compressed or encrypted (**seen**), so a reader needs no decompressor.
+
+## 1. NI container
+
+All integers little-endian. **Seen** in all 23 files.
+
+**Item**: `u64 size` (the whole item, so the first item's size is the file size), `u32 1`, `"hsin"`, `u32 1`, `u32 0`, a 16-byte id (random per item), a chunk stack, `u32 version` (1), `u32 child count`, then the children. Each child is `u32 index`, a four-character domain (stored reversed: the bytes `2SAM` mean `MAS2`), `u32 type`, then an item.
+
+**Chunk stack**: each chunk is `u64 size`, `"DSIN"`, `u32 type`, `u32 1`, then (unless the type is 1, the terminator) the next chunk, then this chunk's own data. The stack is therefore read outside-in, and its data comes out last chunk first.
+
+Chunk types seen in projects:
+
+| Type | Name | Contents |
+|---|---|---|
+| 1 | Terminator | `u32 1` |
+| 101 | Authoring application | `u32 1`, `u8 0`, `u32 app` (5 = Maschine), `u32 1`, `u32 n`, n UTF-16 chars of the version: `2.13.0.874` |
+| 106 | Authorization | 28 or 8 bytes; no serial numbers in projects |
+| 108 | Soundinfo | name, author, tags (empty in projects) |
+| 109 | Preset chunk | `u32 1`, `u32 1`, `u32 1`, `u64 n+4`, `u32 n`, then the n-byte Boost archive |
+| 115 | Subtree | `u32 1`, `u8 compressed`, then an item (if compressed: `u32` sizes and FastLZ data; not seen) |
+| 116 | Encryption | `u32 1`, `u8 0` (not encrypted) |
+| 118 | Container root | 58 bytes, includes the string `000` in UTF-16 |
+| 121 | Controller assignments | 12 bytes in every project |
+
+Tree of every project (**seen**):
+
+```
+item  [Authorization, Container root]
+  child MAS2 / PROJ
+    item  [Authoring application: Maschine 2.x]
+      child NISD / 108  item [Soundinfo]
+      child NISD / 121  item [Controller assignments]
+      child NISD / 116  item [Encryption, Subtree (empty item)]
+        child NISD / 109  item [Preset chunk]  <- the project
+```
+
+The `PROJ` domain type is the four-character code `PROJ` written as a `u32`. We expect Maschine sound (`.mxsnd`) and group (`.mxgrp`) files to use another type code in the same place (**guess**; ConvertWithMoss reads `.mxsnd` this way).
+
+## 2. The Boost archive
+
+The preset chunk data starts `01 16 "serialization::archive"`: a Boost serialization archive in a portable binary flavour (**seen**).
+
+- **Integers** are a size byte then that many little-endian bytes: `00` is 0, `01 3c` is 60, `02 80 07` is 1920. A negative size byte means a negative number: `ff 01` is -1 (used for "no object").
+- **Floats and doubles** are raw 4 or 8 byte IEEE little-endian: tempo 137 BPM is `00 00 09 43`; doubles of 1.0 (`00 00 00 00 00 00 f0 3f`) are everywhere.
+- **Strings** are an integer length then the bytes (UTF-8): `01 09 "Pattern 1"`. A few embedded blocks (sound metadata such as `\@color`, `\@tempo`, `\@verl 1.7.14`) use `u32` lengths and UTF-16 text instead.
+- The byte after the magic is the **Boost library version**: 10 (most 2.1 and 2.2 saves), 16 (2.4.7), 17 (2.1 to 2.13), 19 (2.17). The headers of version 10 archives are slightly shorter, and sound name rows lack a leading `00`.
+- **Object ids**: Boost tracks objects, and every tracked object (almost every parameter is one) writes the next id inline, counting up from 1. Splitting the archive at each next id gives "rows" (DnB: 27,861 rows), which is how the dumper finds its way without knowing every class. The split is exact: the last id is followed only by a short tail.
+- **Classes**: the first time a polymorphic object is saved, the archive writes its class id and the name `NI::MASCHINE::DATA::<Class>`; later uses write only the id. Class ids are given out in order of first use, so they differ from file to file (NoteEvent was 108, 109 or 110). Pointers to objects already written are the class id plus the earlier object id.
+
+Classes named in Ian's projects: Sampler, PluginHost, NoteEvent, MidiEvent, FloatModulationEvent; effects EQ, Compressor, Limiter, Maximizer, Saturator, LoFi, TransientDesigner, Filter, Chorus, Flanger, Phaser, BeatDelay, GrainDelay, Reverb, PlateReverb, Metaverb, Iceverb; drum synths Kick, Snare, Hihat.
+
+## 3. Maschine objects
+
+What the dumper reads (**seen** unless marked):
+
+- **Header**: project name (an empty string when the project was never named), then the tempo as a float written twice (the third nearby float is something else).
+- **Groups** (Maschine's eight-per-bank groups). Each group holds 16 sound slots. Empty slots have no name row; a named sound with a Sampler is about 1,000 rows. The group's own name row comes after its 16 sounds, followed by the group's effects and then its patterns (**seen**; how the groups are counted is **unknown**, so the dumper finds them through their patterns).
+- **Sounds**: name, then the device chain.
+  - A **Sampler** device holds one or more sample paths: absolute (`/Users/…/DnB Samples/Kick Drum.wav`), relative to the factory library (`Samples/Drums/Kick/Kick LowDown 2.wav`), or `file:///` URLs. Several paths mean velocity layers (grunge: V24 to V127). Sample length in frames appears soon after (`02 ac 97` = 38,828).
+  - A **PluginHost** device names the plug-in (`Native Instruments:VST:INSTR:1312973108`, then `Battery 4`) and carries its state, which we treat as opaque.
+  - Internal effects appear by class name; their parameters are **unknown**.
+- **Note lists**: each sound owns its note lists, one per pattern that uses it. A list is a count, then its notes. Each note is: position, the NoteEvent class id, two or three object ids, `00`, length, note, velocity. Positions and lengths are in ticks at **960 per quarter note** (**guess**, from a 16th-note length of 240 and pattern lengths of 3,840 and 7,680; check against Maschine). Drum pads play note 60 (C3); keyboard-mode sounds store real notes.
+- **Patterns**: name, then the length in ticks twice, then a table of 16 slots. Each slot is either `ff 01` (empty) or a pointer to one sound's note list, plus a pointer to the sound.
+- **Scenes and arrangement**: scene names (`Scene 1`) come near the end, then the version tag (` (R874)`). Their structure (which pattern each group plays per scene, song length) is **unknown**.
+
+Not decoded yet: mixer levels, pan and sends, sound tuning and envelopes, swing, time signature, choke and link groups, pad colours, MIDI and audio routing, automation (`FloatModulationEvent`), MIDI events, audio tracks.
+
+## Maschine 1 `.mprj`
+
+A different container: it starts `-in-`, `u32 2`, `#NI#CS#Document##NI#SoundShell#Sound#`, then a tree of chunks tagged with reversed four-character codes (`atad` = data, `none` + `PRST`, `MODC`, `INFO`, `GEMO`, `GPT`, …), plus an embedded `soundinfo` XML block and sample references as `file:///` URLs. Maschine 2 can import these itself, so RosettaGM can ask users to resave in Maschine 2 rather than read them (**proposal**).
+
+## Maschine+ and Maschine 3
+
+The Maschine+ runs the Maschine 2 software standalone (a 2022 forum post reports Maschine 2.16.1 on the device), and its manual says project files can be exchanged with the Maschine software on a computer. So a file a RosettaGM tool writes for the Maschine+ should look like a Maschine 2.16 save; Ian's 2.17.4 saves are the closest we have. Native Instruments staff say Maschine 3 projects cannot yet be opened on the Maschine+ (the road is "only from M+ to desktop"), so Maschine 3 may have changed the format; we have no Maschine 3 or Maschine+ file yet, so both are **unknown**.
+
+Sources: the Maschine+ manual, "Working with Maschine+" (docs.native-instruments.com/online-guides/maschine-plus-manual/en/working-with-maschine-); NI community threads 15610 and 41001.

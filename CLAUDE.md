@@ -54,6 +54,15 @@ the menu's Devices group on every page.
 - Ian's EP test files and the EP-40 manual are in `~/Documents/Claude/TeenEngine/`
   on his Mac. Backup file names carry the unit's serial: keep them out of the repo.
 
+## Maschine (Native Instruments): where things are
+
+- Family folder `maschinegm/` (MaschineGM), research stage since 4 Dec 2026: no tool pages
+  or menu entries yet. Start with `maschinegm/docs/maschine-status.md` (handoff and plan) and
+  `maschinegm/docs/maschine-file-format.md`; `maschinegm/tools/mxprj_dump.py` reads projects.
+- Ian's sample projects are in `~/Documents/Claude/Maschine/Maschine Projects/` on his Mac
+  (read only; keep them and their samples out of the repo).
+- ConvertWithMoss (LGPL-3.0) was read for the NI container layout; never copy its code.
+
 ## Circuit: check the official guides before reverse-engineering
 
 
