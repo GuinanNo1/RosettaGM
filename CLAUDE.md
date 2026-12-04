@@ -55,7 +55,8 @@ the menu's Devices group on every page.
 - MIDI2EP (`ep_gm/midi2ep/`, 4 Dec 2026): same page script and writer; reader `ep_gm/js/sources/midi.js`;
   handoff `ep_gm/docs/midi2ep-status.md`.
 - EP_GM sound set (GM instruments as EP-40 multisamples with GeneralUser GS loops):
-  `ep_gm/tools/make_epgm.py`, `ep_gm/pack/EP_GM/`; handoff `ep_gm/docs/epgm-status.md`.
+  `ep_gm/tools/make_epgm.py`, `ep_gm/pack/EP_GM/`; handoff `ep_gm/docs/epgm-status.md`. Pack page
+  `ep_gm/pack/index.html` (script `ep_gm/js/epgm-pack.js`: previews, downloads, starter .ppak builder).
 - Never copy code from ep133-export-to-daw (AGPL-3.0); RosettaGM is MPL-2.0.
 - Ian's EP test files and the EP-40 manual are in `~/Documents/Claude/TeenEngine/`
   on his Mac. Backup file names carry the unit's serial: keep them out of the repo.

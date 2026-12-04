@@ -10,6 +10,7 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 | Tracks2EP | 0.11 | Experimental · v0.11 |
 | MIDI2EP | 0.2 | Experimental · v0.2 |
 | EP2EP | 0.2 | Experimental · v0.2 |
+| EP_GM pack page | 0.1 | v0.1 in the footer; the badge shows the sound set's version (0.2) |
 
 ## Rhythm2EP
 - **0.22** (4 Dec 2026): shared code only (MIDI2EP 0.1). No change to what Rhythm2EP writes.
@@ -52,3 +53,6 @@ Takes its badge from `VERSION` in `js/midi2ep.js`; the page is `midi2ep/index.ht
 Takes its badge from `VERSION` in `js/ep2ep.js`.
 - **0.2** (4 Dec 2026): file lengths per model matched against EP PatchStudio exports (fx_settings 144 bytes on the EP-133 and EP-1320, settings 220 on the EP-1320); no meta.json for the EP-1320; reads `.ppak`s without a meta.json. The shared writer (Rhythm2EP's Save for) uses the same lengths.
 - **0.1** (4 Dec 2026): web page (`ep_gm/ep2ep/`) and command line (`tools/ep2ep.mjs`, `--model ep40|ep133|ep1320`): an EP project backup saved for another model. EP-133 OS 2.0.5 to EP-40 confirmed on Ian's EP-40 ("HSI - Eye" loaded and played perfectly).
+
+## EP_GM pack page
+- **0.1** (4 Dec 2026): first page (`ep_gm/pack/`, script `js/epgm-pack.js`): the 128 instruments and 8 drum kits listed from their manifests, each with a ▶ preview (key ranges and sustain loops played as the EP plays them) and a WAV download; "Download all as a zip" (built in the browser, about 63 MB); a starter project builder (up to 12 instruments or one kit per group, .ppak for EP-40, EP-133 or EP-1320, a one-scene pattern that plays every pad once). Check: `node ep_gm/tests/epgm_starter_check.mjs [out.ppak] [model]`.
