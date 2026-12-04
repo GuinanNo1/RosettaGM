@@ -1,6 +1,7 @@
 // Standard MIDI File (type 0 and 1) reader.
 // Returns { ppq, tempo (BPM of the first tempo event), tempoChanges, timeSig, lengthTicks,
-//           sources: [{ id, name, channel, program, notes: [{ tick, dur, note, vel }] }] }
+//           sources: [{ id, name, channel, program, notes: [{ tick, dur, note, vel }],
+//                       cc: { controller: value } as set when the part's first note plays }] }
 // Every (track, channel) pair with notes becomes one source, so type-0 files and
 // multi-channel tracks split into usable parts.
 
@@ -69,6 +70,7 @@ export function parseMidi(buffer) {
     let trackName = '';
     const program = new Array(16).fill(-1);
     const bankMsb = new Array(16).fill(0);
+    const ccs = Array.from({ length: 16 }, () => ({}));
     const open = new Map(); // "ch:note" -> [ {tick, vel, src} ]
 
     const source = (ch) => {
@@ -114,7 +116,7 @@ export function parseMidi(buffer) {
       const v = twoBytes ? d[p++] : 0;
       if (kind === 0x90 && v > 0) {
         const s = source(ch);
-        if (s.program < 0) { s.program = Math.max(0, program[ch]); s.bank = bankMsb[ch]; }
+        if (s.program < 0) { s.program = Math.max(0, program[ch]); s.bank = bankMsb[ch]; s.cc = { ...ccs[ch] }; s.firstTick = tick; }
         const k = `${ch}:${a}`;
         if (!open.has(k)) open.set(k, []);
         open.get(k).push({ tick, vel: v, src: s });
@@ -128,8 +130,12 @@ export function parseMidi(buffer) {
         }
       } else if (kind === 0xc0) {
         program[ch] = a;
-      } else if (kind === 0xb0 && a === 0) {
-        bankMsb[ch] = v;
+      } else if (kind === 0xb0) {
+        if (a === 0) bankMsb[ch] = v;
+        ccs[ch][a] = v;
+        // A controller set at the same tick as the part's first note still counts.
+        const s = parts.get(`${t}:${ch}`);
+        if (s?.cc && s.firstTick === tick) s.cc[a] = v;
       }
     }
     // Notes still held at the end of the track: end them there.

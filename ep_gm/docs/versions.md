@@ -6,11 +6,13 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 
 | Tool | Current | Shown as |
 |---|---|---|
-| Rhythm2EP | 0.21 | For testing · v0.21 |
-| Tracks2EP | 0.10 | Experimental · v0.10 |
+| Rhythm2EP | 0.22 | For testing · v0.22 |
+| Tracks2EP | 0.11 | Experimental · v0.11 |
+| MIDI2EP | 0.1 | Experimental · v0.1 |
 | EP2EP | 0.2 | Experimental · v0.2 |
 
 ## Rhythm2EP
+- **0.22** (4 Dec 2026): shared code only (MIDI2EP 0.1). No change to what Rhythm2EP writes.
 - **0.21** (4 Dec 2026): level curve 0.32 instead of 0.4 (quiet tracks louder: level 40 plays at 69 instead of 63, 76 at 85 instead of 81, 100 at 93 instead of 91), and group FX amounts on a square-root curve of the tracks' wetness, where a track's wetness is now both its sends together. After Ian's EP-40 listen to VOODOO PEOPLE 0.20 (4 Dec 2026): levels good, pad order good, group A (level 40) about 10% too quiet and too dry (Ian set its FX to 53), no reverb heard on B and D (0.11, 0.20). Now A 0.49, B 0.33, D 0.47.
 - **0.20** (4 Dec 2026): shared code only (Tracks2EP 0.9's looped renders). No change to what Rhythm2EP writes.
 - **0.19** (4 Dec 2026): shared code only (the writer keeps multisampled sounds; the preview plays a multisample's key ranges and loops). No change to what Rhythm2EP writes.
@@ -29,6 +31,7 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 
 ## Tracks2EP
 Takes its badge from `VERSION` in `js/tracks2ep.js`; the page is `tracks2ep/index.html` with Rhythm2EP's page code.
+- **0.11** (4 Dec 2026): shared code only (MIDI2EP 0.1).
 - **0.10** (4 Dec 2026): the shared writer's level curve and FX amounts as Rhythm2EP 0.21.
 - **0.9** (4 Dec 2026): looped synth renders. A patch that sustains (amp envelope sustain at least 0.1) and has notes longer than it takes to settle is rendered for that long only (at least 1.5 s), with a sustain loop found in the held part (about 1 s, matched by correlation, crossfaded) and written as a one-range multisample, so on the EP-40 and EP-1320 a note holds as long as it is held (no more 8 s limit) and the render is smaller. For the EP-133 the writer writes the loop out to the longest note (8 s at most). I Feel Love's Moroder Strings: 2.3 s instead of up to 8 s.
 - **0.8** (4 Dec 2026): MIDI 1 and 2 come across, each on one EP_GM instrument (`data/epgm-manifest.json`, `pack/EP_GM/`): a General MIDI program picked per track in step 2 (default guessed: Synth Bass 1 for low parts, E.Piano 1 for the rest; or Leave out). EP_GM sounds are multisamples with GeneralUser GS's own sustain loops; on the EP-40 (and the EP-1320, whose own sounds are multisamples; untested) the pad plays in key mode at the real note and holds as long as the note. For the EP-133 (no multisamples or loops) one key range is used, its loop written out to the longest note.
@@ -39,6 +42,10 @@ Takes its badge from `VERSION` in `js/tracks2ep.js`; the page is `tracks2ep/inde
 - **0.3** (4 Dec 2026): a loud synth patch is turned down: if its loudest render is above −7.7 dB RMS (`LOUD_RMS`) its pads' volume comes down to match (the writer's new optional track `gain`). After Ian's EP-40 test of Blue Monday (0.1): in tune, on time, whole song correct, the Synth 1 bass about 10% too loud, the pad right. Blue Monday's bass now plays at 0.90, I Feel Love's at 0.91; pads, strings and leads are unchanged.
 - **0.2** (4 Dec 2026): Rhythm2EP 0.18's Groups table (FX amount and level per group) and printable pad map.
 - **0.1** (4 Dec 2026): first version. A Circuit Tracks project read by `js/sources/tracks.js` into the writer's song model: Synth 1 and 2 rendered in the page (Circuit2Circuit's renderer, one render per octave by default; Advanced: per synth or per note), notes and chords in key mode with each note as long as its gate (renders hold 8 s at most); Drum 1-4 with the pack's samples, monophonic; MIDI 1 and 2 left out. Groups: A = Synth 1, B = Synth 2, C = dry drums, D = wet drums. Not yet tried on an EP-40.
+
+## MIDI2EP
+Takes its badge from `VERSION` in `js/midi2ep.js`; the page is `midi2ep/index.html` with Rhythm2EP's page code (`<body data-source="midi">`).
+- **0.1** (4 Dec 2026): first version. A MIDI file read by `js/sources/midi.js` into the writer's song model: each melodic part on one EP_GM instrument (its own GM program, or one picked in step 2, or left out), one key-mode pad; the drum channel (all tracks using it) on one EP_GM drum kit (`data/epgm-drums.json`, RhythmDrumGM's eight kits; picked from the drum program or in step 2), one pad per kit sound; level, pan and reverb from controllers 7 x 11, 10 and 91 (91 at half); 8-bar scenes (Advanced: 4-32), identical ones shared, in song mode. Not yet tried on an EP-40.
 
 ## EP2EP
 Takes its badge from `VERSION` in `js/ep2ep.js`.

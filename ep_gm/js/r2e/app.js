@@ -5,14 +5,17 @@
 // renders the Tracks' synth patches in the page with Circuit2Circuit's renderer.
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { loadPack } from '../../../circuitgm/js/pack.js';
-import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204q';
-import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204q';
-import { rhythmSong } from '../sources/rhythm.js?v=20261204q';
-import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204q';
+import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204r';
+import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204r';
+import { VERSION as M2E_VERSION } from '../midi2ep.js?v=20261204r';
+import { midiSong, midiGroups } from '../sources/midi.js?v=20261204r';
+import { parseMidi } from '../../../circuitgm/js/midifile.js?v=20261204r';
+import { rhythmSong } from '../sources/rhythm.js?v=20261204r';
+import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204r';
 import { renderJobs } from '../../../circuitgm/js/c2c/render.js?v=20261202c2c2';
-import { pairedGroups, songToEP, layoutSong, LEVEL_CURVE } from '../epwriter.js?v=20261204q';
-import { MODELS } from '../epmodels.js?v=20261204q';
-import { readWav } from '../epproject.js?v=20261204q';
+import { pairedGroups, songToEP, layoutSong, LEVEL_CURVE } from '../epwriter.js?v=20261204r';
+import { MODELS } from '../epmodels.js?v=20261204r';
+import { readWav } from '../epproject.js?v=20261204r';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -33,6 +36,13 @@ const SOURCES = {
     song: tracksPageSong,
     groups: (song) => tracksGroups(song),
   },
+  midi: {
+    page: 'm2e', version: M2E_VERSION, product: 'midi', label: 'MIDI', ext: /\.(mid|midi|rmi)$/i,
+    // A MIDI file is one "project".
+    open: (buf, name) => ({ product: 'midi', midi: parseMidi(buf), projects: [{ slot: 0, name: name.replace(/\.(mid|midi|rmi)$/i, ''), empty: false }] }),
+    song: midiPageSong,
+    groups: (song) => midiGroups(song),
+  },
 };
 const SRC = SOURCES[document.body.dataset.source] ?? SOURCES.rhythm;
 
@@ -47,7 +57,7 @@ let engine = null;
 let gmPromise = null;
 const gmFiles = new Map();
 function epgm() {
-  gmPromise ??= fetch('../data/epgm-manifest.json?v=20261204q').then((r) => r.json()).then((m) => ({
+  gmPromise ??= fetch('../data/epgm-manifest.json?v=20261204r').then((r) => r.json()).then((m) => ({
     instruments: m.instruments,
     load: (inst) => {
       if (!gmFiles.has(inst.file)) gmFiles.set(inst.file, fetch(`../pack/EP_GM/${encodeURI(inst.file)}`).then((r) => { if (!r.ok) throw new Error(`EP_GM ${inst.name} could not be loaded.`); return r.arrayBuffer(); }).then((b) => new Uint8Array(b)));
@@ -55,6 +65,28 @@ function epgm() {
     },
   })).catch(() => null);
   return gmPromise;
+}
+// EP_GM drum kits (ep_gm/data/epgm-drums.json): the kits MIDI2EP's drum channel can play.
+let drumsPromise = null;
+function epgmDrums() {
+  drumsPromise ??= fetch('../data/epgm-drums.json?v=20261204r').then((r) => r.json()).then((m) => ({
+    kits: m.kits,
+    load: (snd) => {
+      if (!gmFiles.has(snd.file)) gmFiles.set(snd.file, fetch(`../pack/EP_GM/${encodeURI(snd.file)}`).then((r) => { if (!r.ok) throw new Error(`EP_GM ${snd.file} could not be loaded.`); return r.arrayBuffer(); }).then((b) => new Uint8Array(b)));
+      return gmFiles.get(snd.file);
+    },
+  })).catch(() => null);
+  return drumsPromise;
+}
+// MIDI2EP: each part on an EP_GM instrument, the drums on an EP_GM kit.
+async function midiPageSong(pack) {
+  const [gm, drums] = await Promise.all([epgm(), epgmDrums()]);
+  if (!gm) $('#load-status').textContent = 'The EP_GM instruments could not be loaded; reload the page.';
+  const r = midiSong(pack.midi, { gm, drums, programs: state.programs, kit: state.kit, sectionBars: $('#sectionbars')?.value, name: state.srcName });
+  state.gm = gm;
+  state.drums = drums;
+  state.plan = { midi: r.midi, warnings: r.warnings };
+  return r.song;
 }
 async function tracksPageSong(pack, entry) {
   const gm = await epgm();
@@ -86,7 +118,8 @@ $('#file').addEventListener('change', (ev) => { if (ev.target.files[0]) loadFile
 async function loadFile(file) {
   $('#load-status').textContent = `Reading ${file.name}…`;
   try {
-    const pack = await loadPack(await file.arrayBuffer(), file.name);
+    const buf = await file.arrayBuffer();
+    const pack = SRC.open ? SRC.open(buf, file.name) : await loadPack(buf, file.name);
     if (pack.product !== SRC.product) throw new Error(SRC.wrong(file.name));
     const choices = pack.projects.filter((p) => !p.empty && !p.error);
     if (!choices.length) throw new Error(`${file.name} has no saved projects with notes to convert.`);
@@ -106,6 +139,7 @@ async function loadFile(file) {
 const rechoose = (keep) => chooseProject(keep).then(() => { $('#load-status').textContent = ''; }, () => { /* reported in the status line */ });
 $('#project').addEventListener('change', () => rechoose(false));
 $('#coverage')?.addEventListener('change', () => rechoose(true));
+$('#sectionbars')?.addEventListener('change', () => rechoose(true));
 
 // keep: keep the groups and mutes (a new render coverage for the same project).
 let choosing = 0;
@@ -113,7 +147,7 @@ async function chooseProject(keep = false) {
   const n = ++choosing;
   const entry = state.pack.projects[Number($('#project').value)];
   stopSong(); stopAudition();
-  if (!keep) state.midi = [undefined, undefined];
+  if (!keep) { state.midi = [undefined, undefined]; state.programs = {}; state.kit = undefined; }
   let song;
   try { song = await SRC.song(state.pack, entry); } catch (e) {
     if (n === choosing) $('#load-status').textContent = `This project could not be read: ${e.message}`;
@@ -155,8 +189,8 @@ function renderTracks() {
     const g = state.groups[t];
     const full = perGroup[g] > 12 ? `<span class="r2e-over" title="More than 12 sounds in this group: the rest go to the group with most room">${perGroup[g]}/12</span>` : '';
     const btns = GROUPS.map((n, i) => `<button type="button" class="role r2e-g" data-track="${t}" data-group="${i}" style="--c:var(--g${n})" aria-pressed="${i === g}" title="${i === g ? `Track ${t + 1} is in group ${n}` : `Move track ${t + 1} to group ${n}`}">${n}</button>`).join('');
-    const midiInfo = tr.kind === 'midi' ? state.plan?.midi?.find((x) => x.track === t) : null;
-    const chips = midiInfo?.notes ? midiPicker(t, midiInfo) + sounds[t].map((k) => `<span class="r2e-chip"><button type="button" class="playbtn" data-sound="${k}" aria-label="Play ${esc(s.sounds[k].name)}">${PLAY_ICON}</button>${esc(s.sounds[k].name)}</span>`).join('') : sounds[t].map((k) => `<span class="r2e-chip"><button type="button" class="playbtn" data-sound="${k}" aria-label="Play ${esc(s.sounds[k].name)}">${PLAY_ICON}</button>${esc(s.sounds[k].name)}</span>`).join('') || `<span class="hint">${tr.kind === 'midi' ? 'MIDI track: plays external gear, left out' : 'no notes'}</span>`;
+    const midiInfo = tr.kind === 'midi' || (tr.kind === 'drum' && tr.part) ? state.plan?.midi?.find((x) => x.track === t) : null;
+    const chips = midiInfo?.notes ? (midiInfo.drum ? kitPicker(t, midiInfo) : midiPicker(t, midiInfo)) + sounds[t].map((k) => `<span class="r2e-chip"><button type="button" class="playbtn" data-sound="${k}" aria-label="Play ${esc(s.sounds[k].name)}">${PLAY_ICON}</button>${esc(s.sounds[k].name)}</span>`).join('') : sounds[t].map((k) => `<span class="r2e-chip"><button type="button" class="playbtn" data-sound="${k}" aria-label="Play ${esc(s.sounds[k].name)}">${PLAY_ICON}</button>${esc(s.sounds[k].name)}</span>`).join('') || `<span class="hint">${tr.kind === 'midi' ? 'MIDI track: plays external gear, left out' : 'no notes'}</span>`;
     const on = song?.solo === t;
     const solo = sounds[t].length ? `<button type="button" class="playbtn${on ? ' on' : ''}" data-solo="${t}" aria-label="Play ${esc(tr.name)} on its own" title="Play ${esc(tr.name)} on its own">${on ? STOP_ICON : PLAY_ICON}</button>` : '';
     return `<tr class="${sounds[t].length ? '' : 'r2e-empty'}" style="--c:var(--g${GROUPS[g]})"><td class="r2e-tname">${esc(tr.name)}</td><td class="c-play">${solo}</td>
@@ -174,11 +208,25 @@ function midiPicker(t, info) {
   const opts = insts.map((x) => `<option value="${x.program}"${x.program === info.program ? ' selected' : ''}>${String(x.program).padStart(3, '0')} ${esc(x.name)}</option>`).join('');
   return `<select class="r2e-gm" data-midi="${t}" aria-label="EP_GM instrument for ${esc(state.song.tracks[t].short ?? '')}"><option value=""${info.program == null ? ' selected' : ''}>Leave out (${info.notes} notes)</option>${opts}</select>`;
 }
+// MIDI2EP's drum part: which EP_GM kit it plays, or none.
+function kitPicker(t, info) {
+  const kits = state.drums?.kits ?? [];
+  const opts = kits.map((k, i) => `<option value="${i}"${i === info.kit ? ' selected' : ''}>${esc(k.name)} kit</option>`).join('');
+  return `<select class="r2e-gm" data-kit="${t}" aria-label="EP_GM drum kit"><option value=""${info.kit == null ? ' selected' : ''}>Leave out (${info.notes} hits)</option>${opts}</select>`;
+}
 $('#tracks').addEventListener('change', (ev) => {
+  const kit = ev.target.closest('[data-kit]');
+  if (kit) {
+    if (kit.value === '') state.programs.drums = null;
+    else { delete state.programs.drums; state.kit = Number(kit.value); }
+    rechoose(true);
+    return;
+  }
   const el = ev.target.closest('[data-midi]');
   if (!el) return;
-  const i = state.plan.midi.findIndex((x) => x.track === Number(el.dataset.midi));
-  state.midi[i] = el.value === '' ? null : Number(el.value);
+  const v = el.value === '' ? null : Number(el.value);
+  if (SRC.product === 'midi') state.programs[state.plan.midi.find((x) => x.track === Number(el.dataset.midi)).part] = v;
+  else state.midi[state.plan.midi.findIndex((x) => x.track === Number(el.dataset.midi))] = v;
   rechoose(true);
 });
 
@@ -547,7 +595,7 @@ $('#tempo').addEventListener('change', () => { stopSong(); renderSong(); });
 // project number (the EP itself numbers projects and stores no name).
 function defaultName() {
   const n = (state.entry.name || '').trim();
-  return n || `${state.srcName || SRC.label} P${state.entry.slot + 1}`;
+  return n || (SRC.product === 'midi' ? state.srcName || SRC.label : `${state.srcName || SRC.label} P${state.entry.slot + 1}`);
 }
 const fileSafe = (s) => s.replace(/[\\/:*?"<>|\x00-\x1f]+/g, '_').replace(/\s+/g, ' ').trim();
 function clearResult() {
@@ -567,7 +615,7 @@ $('#build').addEventListener('click', async () => {
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     $('#build-status').textContent = `Downloaded ${name}.${report.tested ? '' : ` Saving for the ${report.model} is experimental: please report back whether it loads.`}`;
-    if (state.plan && SRC.product === 'circuit-tracks') report.warnings.unshift(...state.plan.warnings);
+    if (state.plan && SRC.product !== 'circuit-rhythm') report.warnings.unshift(...state.plan.warnings);
     showReport(report);
   } catch (e) {
     $('#build-status').textContent = `Could not build: ${e.message}`;

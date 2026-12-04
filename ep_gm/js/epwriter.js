@@ -363,7 +363,7 @@ export async function songToEP(song, template, opts = {}) {
   report.pads = padList.map((p) => ({
     pad: `${GROUPS[p.group].toUpperCase()}${PAD_LABEL[p.pad]}`, file: `${GROUPS[p.group]}/p${String(p.pad + 1).padStart(2, '0')}`, track: p.track + 1, trackName: song.tracks[p.track]?.name,
     sample: song.sounds[p.sample].name, sound: p.sample, slot: slotOf.get(p.sample), mode: modeOf(p),
-    pan: padSettings(p, soundBySlot.get(slotOf.get(p.sample))).pan,
+    pan: padSettings(p, soundBySlot.get(slotOf.get(p.sample))).pan, shift: soundBySlot.get(slotOf.get(p.sample)).shift,
   }));
   report.sampleBytes = sounds.reduce((n, s) => n + (s.reused ? 0 : s.wav.pcm.length), 0);
   report.reused = sounds.filter((s) => s.reused).length;   // sample memory the upload needs
