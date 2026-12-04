@@ -4,7 +4,7 @@
 import { songToEP } from './epwriter.js';
 import { tracksSong, tracksGroups } from './sources/tracks.js';
 
-export const VERSION = '0.9';
+export const VERSION = '0.10';
 
 // render: async (jobs) -> Map(job id -> WAV bytes) (circuitgm/js/c2c/render.js renderJobs in a
 // browser). opts as songToEP's (groups default to A = Synth 1, B = Synth 2, C = dry drums,

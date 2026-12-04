@@ -6,11 +6,12 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 
 | Tool | Current | Shown as |
 |---|---|---|
-| Rhythm2EP | 0.20 | For testing · v0.20 |
-| Tracks2EP | 0.9 | Experimental · v0.9 |
+| Rhythm2EP | 0.21 | For testing · v0.21 |
+| Tracks2EP | 0.10 | Experimental · v0.10 |
 | EP2EP | 0.2 | Experimental · v0.2 |
 
 ## Rhythm2EP
+- **0.21** (4 Dec 2026): level curve 0.32 instead of 0.4 (quiet tracks louder: level 40 plays at 69 instead of 63, 76 at 85 instead of 81, 100 at 93 instead of 91), and a track that sends to both the reverb and the delay counts both sends towards its group's FX amount. After Ian's EP-40 listen to VOODOO PEOPLE 0.20 (4 Dec 2026): levels good, pad order good, group A (level 40 tracks, Track 1 with reverb and delay) about 10% too quiet and too dry (Ian set its FX to 53; this gives 30 of 127, B and D unchanged).
 - **0.20** (4 Dec 2026): shared code only (Tracks2EP 0.9's looped renders). No change to what Rhythm2EP writes.
 - **0.19** (4 Dec 2026): shared code only (the writer keeps multisampled sounds; the preview plays a multisample's key ranges and loops). No change to what Rhythm2EP writes.
 - **0.18** (4 Dec 2026): a Groups table in step 2 with each group's pads, tracks, FX amount and level (0-100, as the EP shows them; Advanced: type your own, empty = automatic / as the EP has it); experimental group low-pass and high-pass from the Rhythm's LP and HP macros (Advanced, off by default; group fader parameters 3 and 4, likely but unconfirmed); a printable pad map (the keypad per group) in step 4. The writer's pad layout is now `layoutSong`, used by the page and by `songToEP`; output unchanged when the new options are left alone.
@@ -28,6 +29,7 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 
 ## Tracks2EP
 Takes its badge from `VERSION` in `js/tracks2ep.js`; the page is `tracks2ep/index.html` with Rhythm2EP's page code.
+- **0.10** (4 Dec 2026): the shared writer's level curve and FX amounts as Rhythm2EP 0.21.
 - **0.9** (4 Dec 2026): looped synth renders. A patch that sustains (amp envelope sustain at least 0.1) and has notes longer than it takes to settle is rendered for that long only (at least 1.5 s), with a sustain loop found in the held part (about 1 s, matched by correlation, crossfaded) and written as a one-range multisample, so on the EP-40 and EP-1320 a note holds as long as it is held (no more 8 s limit) and the render is smaller. For the EP-133 the writer writes the loop out to the longest note (8 s at most). I Feel Love's Moroder Strings: 2.3 s instead of up to 8 s.
 - **0.8** (4 Dec 2026): MIDI 1 and 2 come across, each on one EP_GM instrument (`data/epgm-manifest.json`, `pack/EP_GM/`): a General MIDI program picked per track in step 2 (default guessed: Synth Bass 1 for low parts, E.Piano 1 for the rest; or Leave out). EP_GM sounds are multisamples with GeneralUser GS's own sustain loops; on the EP-40 (and the EP-1320, whose own sounds are multisamples; untested) the pad plays in key mode at the real note and holds as long as the note. For the EP-133 (no multisamples or loops) one key range is used, its loop written out to the longest note.
 - **0.7** (4 Dec 2026): the silence before each render's sound (about 17 ms) is cut. Repitched on a key-mode pad it made low notes start up to 53 ms late and high ones 5 ms late, so I Feel Love's bass (one render over 40 semitones) drifted in and out of time on Ian's EP-40.
