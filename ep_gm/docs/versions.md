@@ -7,7 +7,7 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 | Tool | Current | Shown as |
 |---|---|---|
 | Rhythm2EP | 0.16 | For testing · v0.16 |
-| EP2EP | 0.1 | Experimental · v0.1 |
+| EP2EP | 0.2 | Experimental · v0.2 |
 
 ## Rhythm2EP
 - **0.16** (4 Dec 2026): a File name box in the build step, filled with the Rhythm project's name (or the pack's name and project number for an unnamed project) and editable.
@@ -23,4 +23,5 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 
 ## EP2EP
 Takes its badge from `VERSION` in `js/ep2ep.js`.
+- **0.2** (4 Dec 2026): file lengths per model matched against EP PatchStudio exports (fx_settings 144 bytes on the EP-133 and EP-1320, settings 220 on the EP-1320); no meta.json for the EP-1320; reads `.ppak`s without a meta.json. The shared writer (Rhythm2EP's Save for) uses the same lengths.
 - **0.1** (4 Dec 2026): web page (`ep_gm/ep2ep/`) and command line (`tools/ep2ep.mjs`, `--model ep40|ep133|ep1320`): an EP project backup saved for another model. EP-133 OS 2.0.5 to EP-40 confirmed on Ian's EP-40 ("HSI - Eye" loaded and played perfectly).

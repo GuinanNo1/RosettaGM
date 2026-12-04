@@ -26,6 +26,9 @@ File lengths follow the OS version, not the model:
 | pad | 26 | 27 | 29 |
 | `settings` | 220 | 222 | 222 |
 | `scenes` | 612 | 712 | 712 |
+| `fx_settings` | ? | 160 (144 accepted, see below) | 160 |
+
+EP-1320: 27-byte pads, 220-byte `settings` (the EP-133's first 220), 144-byte `fx_settings`, 712-byte `scenes`, as EP PatchStudio writes them (see below; no EP-1320 device backup seen yet).
 
 ### Pad (EP-40, 29 bytes)
 
@@ -109,3 +112,13 @@ The sample tool refuses a `.ppak` whose `meta.json` names another model ("SKUS d
 - WAVs carry the same `TNGE` JSON (the EP-40 adds `sample.mode`).
 
 `js/epmodels.js` holds each model's `meta.json` and pad length; the EP writer and `tools/ep2ep.mjs` both use it. `ep2ep` writes the target's `meta.json`, pads or trims pad files to the target length (zeros in EP-40 bytes 27–28), moves samples to free slots from 900 and copies everything else unchanged. **Confirmed** 4 Dec 2026: "HSI - Eye" converted this way loaded and played perfectly on Ian's EP-40 (OS 2.5.1), time-stretch and legato pads included. Going the other way (EP-40 to EP-133 or EP-1320), EP2EP follows the limits EP PatchStudio's guide lists for the same move: pads with built-in or synth sounds (slots above 999) are cleared, loop play mode (3) becomes one-shot, a master effect above 6 is turned off, and settings beyond 222 bytes (newer EP-40 firmware) are dropped. Saving for the EP-133 or EP-1320 is untested (no device here); the EP-1320's `device_version` is a placeholder, as no EP-1320 backup has been seen.
+
+### Compared with EP PatchStudio (4 Dec 2026)
+
+Ian exported one project ("Big Fun") from EP PatchStudio, a commercial tool, for all three models. The three `.ppak`s:
+
+- carry **no `meta.json`** at all, so the sample tool evidently accepts a project without one (and so without the SKU check);
+- have identical WAVs, patterns and scenes, and identical tar layouts;
+- differ only in: pads (29 bytes on the EP-40, the first 27 on the EP-133 and EP-1320), `fx_settings` (160 bytes on the EP-40, the first 144 on the others) and `settings` (222 bytes, the first 220 on the EP-1320).
+
+EP2EP 0.2 now writes exactly these lengths (`js/epmodels.js`), writes no `meta.json` for the EP-1320 (whose OS version we don't know), and reads `.ppak`s without one by their file sizes. `tests/ep2ep_check.mjs` converts each of the three exports to the other two models and matches the reference byte for byte apart from sound slot numbers (all six directions pass). Going from a 144-byte `fx_settings` to the EP-40, EP2EP appends floats 34–37 as 0, 0.5, −0, −0 (EP PatchStudio's file has −0 with stray low bits there; the values look unused).

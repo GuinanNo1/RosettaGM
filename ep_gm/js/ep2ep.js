@@ -2,47 +2,50 @@
 // EP-133 K.O. II project onto an EP-40 Riddim. The EP sample tool refuses a .ppak whose
 // meta.json names another model ("SKUS does not match"); the project files themselves are
 // nearly the same on every model (ep_gm/docs/ep-file-formats.md), so this:
-// - rewrites meta.json as the target model's (epmodels.js);
+// - rewrites meta.json as the target model's, or leaves it out for the EP-1320 (epmodels.js);
+// - fits fx_settings and settings to the target's lengths (epmodels.js);
 // - resizes each pad file to the target's length (EP-133 OS 2.0.5: 27 bytes, EP-40: 29; the
 //   two extra EP-40 bytes are unknown and 0 in pads Rhythm2EP writes, which the EP-40 accepts);
 // - moves the samples to free sound slots from `firstSlot` (default 900), so they don't land on
 //   the target's factory sounds, and points the pads at the new slots;
-// - copies everything else (patterns, scenes, settings, effect) byte for byte.
+// - copies everything else (patterns, scenes, the rest of settings and effect) byte for byte.
 // Confirmed on Ian's EP-40 (OS 2.5.1, 4 Dec 2026): an EP-133 project converted this way loaded
 // and played perfectly. Saving for the EP-133 or EP-1320 is untested.
 import { readZip, writeZipDeflate } from '../../circuitgm/js/vendor/zip.js';
 import { readTar, writeTar } from './eptar.js';
 import { readWav, PAD_LABEL } from './epproject.js';
 import { fingerprint } from './epwriter.js';
-import { MODELS, modelBySku, getModel, fitPad, metaFor } from './epmodels.js';
+import { MODELS, modelBySku, getModel, fitPad, fitFx, fitSettings, guessModel, metaFor } from './epmodels.js';
 
 // Pad bytes 0-26 mean the same on the EP-133 (OS 2.0.5) and the EP-40; older EP-133 pads (26
 // bytes, OS 1.2-2.0) lack a byte we haven't placed, so they are refused rather than guessed.
 const KNOWN_PAD_BYTES = [27, 29];
 
-export const VERSION = '0.1';
+export const VERSION = '0.2';
 // The directions tried on hardware: EP-133 (OS 2.0.5) -> EP-40 (OS 2.5.1), 4 Dec 2026.
 export const TESTED = new Set(['ep133>ep40']);
 
 const getMeta = async (zip) => {
   const k = [...zip.keys()].find((n) => /^\/?meta\.json$/.test(n));
-  if (!k) throw new Error('No meta.json: not an EP backup.');
+  if (!k) return null;   // EP PatchStudio exports have none
   return JSON.parse(new TextDecoder().decode(await zip.get(k)()));
 };
 
-// Read a .ppak: { meta, tarName, entries (tar), sounds: [{ slot, name, data }] }.
+// Read a .ppak: { meta (or null), model (key, from meta.json or file sizes), tarName, entries
+// (tar), sounds: [{ slot, name, data }] }.
 export async function readPpak(buffer) {
   const zip = readZip(buffer);
   const meta = await getMeta(zip);
   const tars = [...zip.keys()].filter((n) => /^\/?projects\/P\d+\.tar$/.test(n));
-  if (meta.pak_type !== 'project' || tars.length !== 1) throw new Error('Not a single-project backup (.ppak).');
+  if ((meta && meta.pak_type !== 'project') || tars.length !== 1) throw new Error('Not a single-project backup (.ppak).');
   const entries = readTar(new Uint8Array(await zip.get(tars[0])()));
+  const model = guessModel(meta, new Map(entries.map((e) => [e.name, e.data])));
   const sounds = [];
   for (const [n, get] of zip) {
     const m = n.match(/^\/?sounds\/(\d{1,4}) (.*)\.wav$/i);
     if (m) sounds.push({ slot: Number(m[1]), name: m[2], data: new Uint8Array(await get()) });
   }
-  return { meta, tarName: tars[0].replace(/^\//, ''), entries, sounds };
+  return { meta, model, tarName: tars[0].replace(/^\//, ''), entries, sounds };
 }
 
 // source: .ppak ArrayBuffer from any EP. target: a model key ('ep40', 'ep133', 'ep1320'), or an
@@ -54,15 +57,16 @@ export async function convertPpak(source, target, opts = {}) {
   if (typeof target === 'string') { to = getModel(target); meta = metaFor(to); }
   else {
     const tmeta = await getMeta(readZip(target));
-    to = MODELS[modelBySku(tmeta.device_sku)];
-    if (!to) throw new Error(`Unknown target model ${tmeta.device_name} (${tmeta.device_sku}).`);
+    to = MODELS[modelBySku(tmeta?.device_sku)];
+    if (!to) throw new Error(`Unknown target model ${tmeta?.device_name ?? '(no meta.json)'}.`);
     meta = { ...tmeta, pak_type: 'project', generated_at: new Date().toISOString(), author: 'computer' };
   }
-  const fromKey = modelBySku(src.meta.device_sku);
-  if (!fromKey) throw new Error(`Unknown source model ${src.meta.device_name} (${src.meta.device_sku}).`);
+  const fromKey = src.model;
+  if (!fromKey) throw new Error(src.meta ? `Unknown source model ${src.meta.device_name} (${src.meta.device_sku}).` : 'This backup has no meta.json and its pad files are not a known length, so its EP model is unknown.');
   const toKey = Object.keys(MODELS).find((k) => MODELS[k] === to);
   const report = {
-    from: `${src.meta.device_name} OS ${src.meta.device_version}`, to: `${meta.device_name} OS ${meta.device_version}`, model: to.short, tested: TESTED.has(`${fromKey}>${toKey}`),
+    from: src.meta ? `${src.meta.device_name} OS ${src.meta.device_version}` : `${MODELS[fromKey].short} (by file sizes; no meta.json)`,
+    to: meta ? `${meta.device_name} OS ${meta.device_version}` : to.short, model: to.short, tested: TESTED.has(`${fromKey}>${toKey}`),
     warnings: [], slots: [], sampleBytes: 0, reused: 0, pads: 0,
   };
 
@@ -102,16 +106,17 @@ export async function convertPpak(source, target, opts = {}) {
   const missing = [], synth = [], looped = [];
   const entries = src.entries.map((e) => {
     if (e.type !== 'file') return e;
-    if (e.name === 'fx_settings' && offEP40 && e.data[4] > 6) {
-      report.warnings.push(`The master effect (type ${e.data[4]}) doesn't exist on the ${to.short}, so it was turned off.`);
-      const d = e.data.slice(); d[4] = 0; return { ...e, data: d };
-    }
-    if (e.name === 'settings' && e.data.length !== 222) {
-      if (to.padBytes === 27 && e.data.length > 222) {
-        report.warnings.push(`The project's settings carry ${e.data.length - 222} bytes from newer firmware, dropped for the ${to.short}.`);
-        return { ...e, data: e.data.slice(0, 222) };
+    if (e.name === 'fx_settings') {
+      const d = fitFx(e.data, to).slice();
+      if (offEP40 && d[4] > 6) {
+        report.warnings.push(`The master effect (type ${d[4]}) doesn't exist on the ${to.short}, so it was turned off.`);
+        d[4] = 0;
       }
-      report.warnings.push(`settings is ${e.data.length} bytes (222 expected).`);
+      return { ...e, data: d };
+    }
+    if (e.name === 'settings') {
+      if (e.data.length > 222 && to.settingsBytes < e.data.length) report.warnings.push(`The project's settings carry ${e.data.length - 222} bytes from newer firmware, dropped for the ${to.short}.`);
+      return { ...e, data: fitSettings(e.data, to) };
     }
     if (!/^pads\/[a-d]\/p\d\d$/.test(e.name)) return e;
     const p = e.data;
@@ -140,6 +145,6 @@ export async function convertPpak(source, target, opts = {}) {
   const tar = writeTar(entries.map((e) => (e.type === 'dir' ? { name: e.name } : { name: e.name, data: e.data })));
   const zipEntries = [{ name: `/${src.tarName}`, data: tar }];
   for (const f of files.sort((a, b) => a.slot - b.slot)) zipEntries.push({ name: `/sounds/${f.slot} ${f.name}.wav`, data: f.data });
-  zipEntries.push({ name: '/meta.json', data: new TextEncoder().encode(JSON.stringify(meta, null, 2)) });
+  if (meta) zipEntries.push({ name: '/meta.json', data: new TextEncoder().encode(JSON.stringify(meta, null, 2)) });
   return { blob: await writeZipDeflate(zipEntries), report };
 }

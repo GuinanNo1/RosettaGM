@@ -35,7 +35,7 @@ import {
   TICKS_PER_BEAT, TICKS_PER_BAR, GROUPS, PADS_PER_GROUP, MAX_BARS, MAX_SCENES, MAX_SONG,
   padFile, patternFile, scenesFile, settingsFile, fxFile, epWav, readWav, FX, PAN_RANGE, PAD_ORDER, PAD_LABEL,
 } from './epproject.js';
-import { getModel, fitPad, metaFor } from './epmodels.js';
+import { getModel, fitPad, fitFx, fitSettings, metaFor } from './epmodels.js';
 
 const MAX_PADS = GROUPS.length * PADS_PER_GROUP;
 const UNPITCHED = 60;
@@ -226,7 +226,7 @@ export async function songToEP(song, template, opts = {}) {
     // Only the effect type: the EP-40's effect knobs are device-wide (Ian, 3 Dec 2026, OS 2.5.1),
     // so knob values in an uploaded project are ignored; the report asks the user to set them
     // to taste.
-    const data = fxFile(template.fx, FX[fx]);
+    const data = fitFx(fxFile(template.fx, FX[fx]), model);
     files.push({ name: 'fx_settings', data });
   }
   else if (fx !== 'none') report.warnings.push('The template has no fx_settings file, so the master effect was not set.');
@@ -250,7 +250,7 @@ export async function songToEP(song, template, opts = {}) {
   });
   const sceneRecords = sceneParts.map((_, k) => [k + 1, k + 1, k + 1, k + 1]);
   files.push({ name: 'scenes', data: scenesFile(template.scenes, sceneRecords, songList) });
-  files.push({ name: 'settings', data: settingsFile(template.settings, bpm, { fxSends }) });
+  files.push({ name: 'settings', data: fitSettings(settingsFile(template.settings, bpm, { fxSends }), model) });
 
   const tar = writeTar(files);
   const meta = metaFor(model);
@@ -258,7 +258,7 @@ export async function songToEP(song, template, opts = {}) {
   for (const s of sounds) {
     entries.push({ name: `/sounds/${s.slot} ${s.name}.wav`, data: epWav({ channels: s.wav.channels, rate: s.wav.rate, pcm: s.wav.pcm }) });
   }
-  entries.push({ name: '/meta.json', data: new TextEncoder().encode(JSON.stringify(meta)) });
+  if (meta) entries.push({ name: '/meta.json', data: new TextEncoder().encode(JSON.stringify(meta)) });
 
   report.scenes = sceneParts.length;
   report.song = songList;
