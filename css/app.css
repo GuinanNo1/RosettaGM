@@ -60,6 +60,13 @@ code { font-family: var(--mono); font-size: 0.88em; }
   text-wrap: balance;
 }
 .masthead h1 span { color: var(--muted); font-weight: 600; }
+/* Home page logo: the light or dark version follows the page theme */
+.masthead h1.logo-h1 span { display: block; margin-top: 6px; }
+.site-logo { display: block; height: 120px; width: auto; margin-left: -12px; }
+.site-logo.dark { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .site-logo.light { display: none; } :root:not([data-theme="light"]) .site-logo.dark { display: block; } }
+:root[data-theme="dark"] .site-logo.light { display: none; }
+:root[data-theme="dark"] .site-logo.dark { display: block; }
 .lede { margin: 0; max-width: 68ch; color: var(--muted); }
 .badge {
   font: 600 0.8rem var(--mono); font-style: normal; letter-spacing: 0.04em;
@@ -322,6 +329,8 @@ select, input[type="text"], input:not([type]) {
 .sitenav .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding-block: 10px; }
 .sitenav .brand { font: 700 1.15rem var(--head); color: var(--ink); text-decoration: none; letter-spacing: 0.02em; margin-right: auto; }
 .sitenav .brand b { color: var(--accent); font-weight: 700; }
+.sitenav .brand, .topnav .brand { display: inline-flex; align-items: center; }
+.brand-mark { width: 22px; height: 22px; flex: none; margin-right: 6px; }
 .sitenav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; }
 .sitenav a:not(.brand) { font: 600 0.95rem var(--head); color: var(--muted); text-decoration: none; padding: 2px 0; border-bottom: 2px solid transparent; }
 .sitenav a:not(.brand):hover { color: var(--ink); }

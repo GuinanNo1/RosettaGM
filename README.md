@@ -33,7 +33,8 @@ Each device family has its own folder with its pages, code, data, docs and tests
 | Path | What it is |
 |---|---|
 | `index.html` | The RosettaGM home page (all device families). |
-| `css/app.css`, `favicon.svg` | Styles shared by every page, including the site menu, and the icon. |
+| `css/app.css`, `favicon.svg` (with `favicon.ico`, the PNG icons and `site.webmanifest`) | Styles shared by every page, including the site menu, and the site icons. |
+| `img/brand/` | RosettaGM logos (horizontal, horizontal dark, stacked; SVG and transparent PNG) and the stone mark used in the menu. |
 | `circuitgm/` | CircuitGM: Novation Circuit Tracks and Circuit Rhythm packs and tools ([README](circuitgm/README.md)). |
 | `movegm/` | MoveGM: Ableton Move sound pack and MIDI2Move ([README](movegm/README.md)). |
 | `ep_gm/` | EP_GM: Teenage Engineering EP series format notes and Rhythm2EP ([README](ep_gm/README.md)). |
