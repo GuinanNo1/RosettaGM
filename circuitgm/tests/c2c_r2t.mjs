@@ -5,7 +5,8 @@
 //     to drums: each macro lock becomes the matching Tracks drum lock (js/c2c/macros.js);
 //   - sharing: two copies of one track merge onto one synth;
 //   - scene lengths: every used scene lasts as long as on the Rhythm (default routing, and with
-//     only the track with notes and the shortest chains kept).
+//     only the track with notes and the shortest chains kept);
+//   - Grid FX: no warning for the packs given (all effectType 127), a warning when one is set.
 // Run from circuitgm/: node tests/c2c_r2t.mjs <rhythm pack[@n]>... [--macro MACRO_TESTedit2] [--out dir]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
@@ -13,7 +14,7 @@ import { loadPack, findUsage } from '../js/pack.js';
 import { projectChoices } from '../js/packsong.js';
 import { songOf, sceneTicks } from '../js/song.js';
 import { loadBaseFromBuffers } from '../js/build.js';
-import { planRhythmToTracks, buildRhythmToTracks, defaultRouting, DESTS } from '../js/c2c/r2t.js';
+import { planRhythmToTracks, buildRhythmToTracks, defaultRouting, DESTS, gridFxSet } from '../js/c2c/r2t.js';
 import { rootFromName } from '../js/m2r/engine.js';
 import { tuneToPitch, slopeToDecay, filtersToEq, rhythmTuneSemis } from '../js/c2c/macros.js';
 import { validate } from './validate.mjs';
@@ -144,6 +145,18 @@ for (const arg of args) {
     sameLengths(rs, song, label);
     console.log(`${label}: kept track ${t + 1}; free tracks copy ${out.plan.free.map((x) => (x ? x.from + 1 : '-')).join(' ')}`);
   }
+}
+
+// ---- 5. Grid FX warning
+for (const arg of args) {
+  const [f] = arg.split('@');
+  const src = await loadPack(ab(readFileSync(f)), f);
+  const entry = projectChoices(src)[0];
+  if (!entry) continue;
+  const has = (r) => r.warnings.some((w) => w.includes('Grid FX'));
+  ok(!gridFxSet(src) && !has(planRhythmToTracks(src, entry)), `${basename(f)}: no Grid FX warning`);
+  const edited = { ...src, index: { ...src.index, gridEffects: src.index.gridEffects.map((g, i) => (i === 3 ? { ...g, effectType: 2 } : g)) } };
+  ok(has(planRhythmToTracks(edited, entry)), `${basename(f)}: Grid FX warning when pad 4 has effect type 2`);
 }
 
 console.log(fails ? `${fails} failed` : 'all passed');

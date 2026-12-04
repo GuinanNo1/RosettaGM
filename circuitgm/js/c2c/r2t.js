@@ -128,6 +128,15 @@ function canShare(song, group, b) {
   return true;
 }
 
+// Has the pack Grid FX of its own? index.json lists 16 Grid FX pads, each with an effectType;
+// every pack saved so far (Components and the hardware, Rhythm 2.0) has 127 on all 16, so
+// anything else is taken as Grid FX set up on the Rhythm. Not yet checked against a pack saved
+// after editing Grid FX (Edit on).
+const GRID_FX_NONE = 127;
+export function gridFxSet(src) {
+  return (src.index?.gridEffects ?? []).some((g) => g && g.effectType != null && g.effectType !== GRID_FX_NONE);
+}
+
 // How long Rhythm track t's chain plays in scene sc (ticks).
 function chainTicks(song, sc, t) {
   let n = 0;
@@ -311,6 +320,7 @@ export function planRhythmToTracks(src, entry, opts = {}) {
     return { used: sc.used, mask, chains };
   });
 
+  if (gridFxSet(src)) warnings.push('This pack has its own Grid FX set up (Circuit Rhythm 2.0). The Circuit Tracks has no Grid FX, so they are not carried over.');
   if (counts.notesOver) warnings.push(`${counts.notesOver} note${counts.notesOver > 1 ? 's were' : ' was'} left out: a Circuit Tracks step holds 6 notes.`);
   if (counts.pitchesLost) warnings.push(`${counts.pitchesLost} drum step${counts.pitchesLost > 1 ? 's' : ''} played a sample at another pitch; a Circuit Tracks drum step can't, so ${counts.pitchesLost > 1 ? 'they play' : 'it plays'} at the track's Pitch. Send a melodic track to a synth or MIDI track instead.`);
   if (counts.drumClash) warnings.push(`${counts.drumClash} drum step${counts.drumClash > 1 ? 's' : ''} clashed on a shared drum track; the first track's hit was kept.`);

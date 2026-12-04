@@ -11,7 +11,7 @@ A zip, as for the Circuit Tracks, written by Components with deflate compression
 - `index.json`: `name`, `color`, `product: "circuit-rhythm"`, `version: "2.0"`, `projects` (64 × `{name, url}`), `samples` (128 × `{name, url}`), `gridEffects` (16 × `{effectType, url}`).
 - `projects/project_N.ncs` (64 files, 169092 bytes each).
 - `samples/sample_N.wav`: only the slots that hold a sample. An empty slot keeps its `index.json` entry, with a blank name and a `url` to a file that is not in the zip.
-- `grid_effects/grid_effect_N.grideffect` (16 files, 7 bytes in the test pack: `effectType` then zeros).
+- `grid_effects/grid_effect_N.grideffect` (16 files, 7 bytes in the test pack: `effectType` then zeros). Every pack saved so far (5 hardware packs, 4 Dec 2026) has effectType 127 on all 16 and `7f 00 00 00 00 00 00` in each file; what an edited Grid FX pad stores is not yet known.
 
 ## Project file (169092 bytes)
 
