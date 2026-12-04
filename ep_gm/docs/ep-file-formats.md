@@ -97,7 +97,7 @@ others; 46875 Hz mono) are multis in the same layout, 5 to 8 regions, loops on t
 instruments, `sound.pitch` -12 and `sound.playmode` key or legato. Neighbouring regions there
 share their boundary key (one's `hikey` is the next one's `lokey`). The writer (`js/epwriter.js`)
 writes multisamples for the EP-40 and EP-1320 and gives the EP-133 one region, its loop written
-out. Not yet tested: EP_GM's multisamples loaded from a `.ppak` onto the EP-40.
+out. EP_GM's multisamples in a `.ppak` written this way loaded and played on Ian's EP-40 (EP_GM demo, 4 Dec 2026: "plays perfectly. Sounds very good").
 
 ### Scenes
 

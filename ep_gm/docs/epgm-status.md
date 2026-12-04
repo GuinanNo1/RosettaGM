@@ -36,10 +36,9 @@ root. Ian checked (4 Dec 2026): the EP-133 has no sample loops.
 
 ## Next steps
 
-1. Ian to load `EP_GM demo` (`node ep_gm/tests/epgm_demo.mjs out.ppak`) on his EP-40: key ranges
-   in tune, loops sustaining held strings, organ and pad without clicks, the single-cycle Synth
-   Bass 1 in tune.
-2. Then Tracks2EP's I Feel Love with MIDI 1/2 on EP_GM.
+1. Done: `EP_GM demo` (`node ep_gm/tests/epgm_demo.mjs out.ppak`: piano run, held strings, organ,
+   pad, single-cycle Synth Bass 1) on Ian's EP-40, 4 Dec 2026: "plays perfectly. Sounds very good".
+2. Next: Tracks2EP's I Feel Love with MIDI 1/2 on EP_GM.
 3. An EP_GM pack page and download (General MIDI Packs menu), once it's proven on the hardware.
 4. Looped synth renders in Tracks2EP for the EP-40 (a loop found in each render instead of 8 s
    holds), and whatever the EP-133 answer allows.
