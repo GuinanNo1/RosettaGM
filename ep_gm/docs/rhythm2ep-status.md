@@ -1,18 +1,45 @@
 # Rhythm2EP: status and next steps
 
-Handoff written 3 Dec 2026, at the end of the first evening of hardware tests on Ian's EP-40
-(OS 2.5.1). Format details are in [ep-file-formats.md](ep-file-formats.md).
+Handoff updated 4 Dec 2026 (first written 3 Dec), after two evenings of hardware tests on Ian's
+EP-40 (OS 2.5.1). Format details are in [ep-file-formats.md](ep-file-formats.md).
 
 ## Where it is
 
-- Branch `ep40-rhythm2ep`, PR GuinanNo1/RosettaGM#1 (open); 0.8+ in PR #2 (branch
-  `claude/project-thread-ws4l09`, into `ep40-rhythm2ep`). Web page `ep_gm/rhythm2ep/` (0.12, with
-  Advanced mode and a built-in template), EP_GM overview `ep_gm/`, menu entries on every page; the
-  command line `ep_gm/tools/rhythm2ep.mjs` shares the same code.
-- Version 0.12 (FX, pan, track-pair groups, shared EP writer; group filters reset; 4 Dec 2026). Round-trip check `ep_gm/tests/rhythm2ep_check.mjs` passes on TEARDROP,
-  TOUR DE FRANCE (projects 1 and 32) and Voodoo People.
-- Naming agreed with Ian: the family and its GM pack are **EP_GM** (folder `ep_gm/`); planned tools
-  are Rhythm2EP, MIDI2EP, EP2MIDI, Deck2EP and EP2Makers.
+- **Live:** https://guinanno1.github.io/RosettaGM/ep_gm/rhythm2ep/, version **0.16**, on `main`
+  (PRs 1–7 merged). Version history: [versions.md](versions.md).
+- The command line `ep_gm/tools/rhythm2ep.mjs` (`--fx`, `--groups AABBCCDD`, `--no-pan`,
+  `--device`, `--slot`, `--tempo`) shares the same code. The round-trip check
+  `ep_gm/tests/rhythm2ep_check.mjs <pack>[@project] <ep40 backup .ppak>` passes on User Session
+  (TEARDROP), TOUR DE FRANCE and Voodoo People. Packs: `CircuitGM-testdata/rhythm/` on Ian's Mac.
+- Naming agreed with Ian: the family and its GM pack are **EP_GM** (folder `ep_gm/`, old `epgm/`
+  redirects). Tools follow `<Device>2EP` / `EP2<Device>`: Rhythm2EP, Tracks2EP, MIDI2EP, EP2MIDI,
+  Deck2EP, EP2Makers.
+
+### The page (0.16), in four steps
+
+1. Load a `.circuitrhythmpack` and pick a project.
+2. **Layout:** one row per track, with a ▶ that plays the track on its own, A–D group buttons
+   (like MIDI2Circuit's S1/S2/M1/M2; Advanced mode only; group colours 2b8fd6 / e08a1e / 8a5cf6 /
+   1aa3a3, always shown with the letter, because Ian is red/green colour blind), and the track's
+   samples, each with a ▶. Advanced: master effect, pan on/off, tempo, first slot (900), device
+   backups.
+3. **Check the song:** stat tiles and a scene grid in song-mode order. Click a cell to mute a
+   track in that scene (every repeat of the scene: a repeated scene is one EP scene), or a track's
+   dot to mute it everywhere. Mutes are removed from the song model before `songToEP`, so they
+   apply to the `.ppak`. Play preview: mono cuts, Length, level curve, pan, tempo; no effects.
+4. **Build:** editable file name (the project's name; an unnamed project gets
+   `<pack> P<n>`; the EP stores no project name), Save for (EP-40; EP-133 and EP-1320
+   experimental, from `epmodels.js`), then stat tiles, song mode, slots, per-group FX amount and
+   the pad table.
+
+Page code: `ep_gm/rhythm2ep/index.html`, `ep_gm/js/r2e/app.js`, `ep_gm/css/r2e.css`.
+
+### EP2EP (the EP2EP thread owns this part)
+
+`ep_gm/ep2ep/` (0.2, merged in PR 8) converts an EP project backup between models. It uses the
+shared `ep_gm/js/epmodels.js` (meta.json and file lengths per model), which Rhythm2EP's "Save for"
+also uses. Only EP-133 to EP-40 is hardware-tested; every other direction is labelled experimental.
+Its own handoff: [ep2ep-status.md](ep2ep-status.md).
 
 ## Verified on the EP-40 by ear
 
@@ -33,7 +60,7 @@ written, but only 19 of 32 sounds on the device. Pads A2–B2 (slots 906–911 a
 TDP vocal chops) point at sounds that never arrived, probably because sample memory ran out mid-upload.
 Pad A1 points at the old 808 copy in slot 056 (content match), not 932. Re-upload after freeing memory.
 
-## Code layout (0.11)
+## Code layout
 
 One EP writer, many sources (Ian, 4 Dec 2026: build Rhythm2EP first as the trial, but keep an
 architecture that can become an any-to-EP converter, and maybe later unify other converters):
@@ -46,10 +73,10 @@ architecture that can become an any-to-EP converter, and maybe later unify other
   `midi.js` (MIDI + EP_GM pack).
 - `ep_gm/js/rhythm2ep.js`: template/device-backup helpers and the `rhythmToEP` wrapper.
 
-## How pads are laid out (0.11)
+## How pads are laid out
 
 - Default (Ian, 4 Dec 2026): by track, two per group: tracks 1-2 in A, 3-4 in B, 5-6 in C, 7-8 in
-  D (`--groups AABBCCDD` changes it, one letter per track; a page picker will do the same).
+  D (`--groups AABBCCDD` or the page's A–D buttons change it).
 - One pad for every (track, sample) pair. A sample used on two tracks gets a pad per track,
   because each Rhythm track is monophonic and has its own level, pan and Length.
 - A group over 12 pads: every track first fills its own group, then the rest go, track by track,
@@ -87,9 +114,10 @@ LP/HP/Distortion macros could only come across per group (future idea).
   The Rhythm's reverb/delay sends make send-heavy tracks sound louder there.
 - **FX and pan (0.8–0.9):** the EP has one master effect and a send per pad group (group
   fader parameter 5 in `settings`, confirmed: fader 50 = 0.499). Rhythm2EP picks the reverb or the delay, whichever the song sends
-  more to (send × level over the tracks that play; `--fx reverb|delay|none` overrides), sorts
-  tracks by their send to it and cuts them into up to four groups (least squares, 12 pads a
-  group), and sets each group's send to its tracks' mean (0–127 → 0–1). The other Rhythm effect is
+  more to (send × level over the tracks that play; `--fx reverb|delay|none` overrides), and
+  sets each group's send to the mean wetness of its pads' tracks (0–127 → 0–1; groups are by track,
+  see above). Group parameters other than the send are reset to −1 (0.12: the template's group C
+  low-pass muffled it). The other Rhythm effect is
   dropped. Pan: pad byte 18, ±16 (confirmed). Effect knobs: **device-wide on the EP-40** (confirmed by Ian
   on the device, 3 Dec 2026): a project upload doesn't set them and every backup records the
   device's current values. Each effect defaults to 50% / 50% on X and Y. Rhythm2EP sets only the
@@ -115,10 +143,27 @@ LP/HP/Distortion macros could only come across per group (future idea).
 
 ## Next steps
 
-1. Ian's results for TEARDROP v0.6 and VOODOO PEOPLE v0.7 (levels, tail scene).
-2. FX and pan done (0.9): effect type, group sends and pad pan load with the project; knobs are left to the user.
-3. Web page done (0.12); 0.14 added group buttons and colours, sample previews and a song step with mutes and a preview player (`ep_gm/js/r2e/app.js` filters the muted hits from the song model, then calls `songToEP`). Next on it: per-group level and FX amount in the picker; a pad map you can print.
-4. Then the other EP_GM tools (EP2MIDI first, per the feasibility doc).
+1. Ian's ear on the open items above (levels at curve 0.4, the silent tail scene).
+2. Rhythm2EP page ideas: per-group level and FX amount in the picker; a printable pad map;
+   per-group filter from the Rhythm's LP/HP macros (group fader params).
+3. **Next tool: Tracks2EP** (recommended, and Ian's lean). Most parts already exist:
+   - Reader: `circuitgm/js/song.js` (`songOf`, `renderSong`) already reads Circuit Tracks
+     projects for Circuit2MIDI. Add `ep_gm/js/sources/tracks.js` returning the same song model.
+   - Synth sounds: Circuit2Circuit renders Tracks synth patches to samples in the page
+     (`circuitgm/js/c2c/render.js`, TracksDECK's engine in an OfflineAudioContext, with the
+     ensemble mono mix Ian chose). Render one note per synth part (or a few, by range) and let
+     `songToEP` repitch it (key mode).
+   - Drums: Tracks drum tracks play pack samples, like the Rhythm.
+   - Layout as planned: A = Synth 1, B = Synth 2, C = dry drums, D = wet drums.
+   - New questions: the Tracks synths are polyphonic (chords); whether an EP pad plays more than
+     one note at once needs a hardware test (else spread chord notes over pads). MIDI 1/2 tracks
+     have no sound of their own (leave out, or give them an EP_GM sound later).
+   - The page can reuse Rhythm2EP's four steps and Circuit2Circuit's Tracks render step.
+4. Then **EP_GM and MIDI2EP**: bigger, because the pack has to be built first (GeneralUser GS
+   samples, credited), multisamples aren't decoded yet (Ian's `Multisample_pack1` folder), and
+   the EP-40's sample memory is small, so a GM pack must be trimmed hard. Tracks2EP's renderer and
+   pitched pads are a step towards it.
+5. Later: EP2MIDI (per the feasibility doc), Deck2EP, EP2Makers.
 
 Test files live on Ian's Mac in `~/Documents/Claude/TeenEngine/RosettaGM tests/Rhythm2EP/`; device
 backups carry the unit serial in their names, so they stay out of the repo.
