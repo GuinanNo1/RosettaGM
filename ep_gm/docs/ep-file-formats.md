@@ -64,6 +64,15 @@ Two header layouts, both on the same OS and sometimes in one project (**confirme
 
 Then `count` events of 8 bytes: position (16-bit, 96 ticks a beat, 384 a bar), pad × 8 (pad 0–11 within the group), note, velocity, duration (16-bit ticks), and a flags byte (0, 6, 8, 16 seen; 0 accepted). Events whose pad byte is 1 (not a multiple of 8) look like recorded fader or knob movement, with a 15-bit value in the duration field.
 
+**Chords (confirmed, 4 Dec 2026):** a pad in key mode (KEYS button) plays chords from one sample.
+A chord is simply several events at the same position on the same pad, one per note, each with its
+own velocity and duration; nothing else marks it. Ian's project 2 (EP-40 OS 2.5.1), pattern C03:
+pad file `c/p10` (the dot pad) holds factory sound 500 "clavinet" in key mode, and the pattern has
+3-note chords (55, 62, 67) and a 5-note chord (48, 52, 55, 60, 72) at 48-tick durations, flags 8.
+That sound's pad byte 24 (root) is 36, matching `sound.rootnote` 36 in its WAV, whose TNGE JSON
+says `"sample.mode": "multi"`: the factory clavinet is a multisample, a starting point for decoding
+the multisample format.
+
 ### Scenes
 
 Seven header bytes, then 99 records of 6 bytes: the pattern number for groups A–D and the time signature (4, 4). Byte 604 is unknown: the device rewrites it (values 1, 3, 4, 6, 9 seen; close to, but not always, the project slot). Byte 612 is the number of song-mode positions and the next bytes are their scene numbers (**seen** on an EP-133 song and an EP-40 project).
