@@ -155,9 +155,13 @@ LP/HP/Distortion macros could only come across per group (future idea).
      `songToEP` repitch it (key mode).
    - Drums: Tracks drum tracks play pack samples, like the Rhythm.
    - Layout as planned: A = Synth 1, B = Synth 2, C = dry drums, D = wet drums.
-   - New questions: the Tracks synths are polyphonic (chords); whether an EP pad plays more than
-     one note at once needs a hardware test (else spread chord notes over pads). MIDI 1/2 tracks
-     have no sound of their own (leave out, or give them an EP_GM sound later).
+   - Chords are fine (Ian, 4 Dec 2026): a key-mode pad plays chords from one sample, stored as
+     several events on the same pad and position (see ep-file-formats.md, Pattern). So a
+     polyphonic synth part can be one pad per rendered sample: set the track `mono: false` and
+     `songToEP` writes chord notes as they come. Check the root: the writer assumes the sample's
+     own pitch is note 60 (pad byte 24 and the WAV's rootnote); render at that pitch or write the
+     real root.
+   - MIDI 1/2 tracks have no sound of their own (leave out, or give them an EP_GM sound later).
    - The page can reuse Rhythm2EP's four steps and Circuit2Circuit's Tracks render step.
 4. Then **EP_GM and MIDI2EP**: bigger, because the pack has to be built first (GeneralUser GS
    samples, credited), multisamples aren't decoded yet (Ian's `Multisample_pack1` folder), and
