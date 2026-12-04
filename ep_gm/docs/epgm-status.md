@@ -44,14 +44,19 @@ root. Ian checked (4 Dec 2026): the EP-133 has no sample loops.
 
 ## Full EP-40 backup (4 Dec 2026, Ian asked)
 
-`node ep_gm/tools/make_epgm_backup.mjs "EP_GM full backup EP-40.pak"` writes an EP-40 system backup
+`node ep_gm/tools/make_epgm_backup.mjs "EP_GM full backup EP-40.pak" [songs folder]` writes an EP-40 system backup
 (`.pak`, `pak_type` "user") holding only EP_GM: GM programs 1-128 in sound slots 001-128
 ("001 Grand Piano" ... "128 Gunshot") and the eight drum kits, all 16 sounds each, in slots 129-256
 (Std 129-144, Room 145-160, Power 161-176, Elec 177-192, 808 193-208, Jazz 209-224, Brush 225-240,
 Orch 241-256). About 63 MB of WAVs, well inside the EP-40's sample memory (Ian's factory backup holds
-90 MB). Projects P01-P09 are starter layouts built by the EP writer with every pad pointing at those
-slots (band, orchestra, all eight kits, keys, guitars and basses, synths, world, one empty); demo
-songs are meant to replace them. Some kits share identical samples (the 808 kit borrows Std sounds,
+90 MB). Every project's pads point at those slots. With a songs folder, P01-P09 are its first nine
+MIDI files (by name) converted by MIDI2EP. The delivered backup uses the nine GIO-1 songs (Ian's
+M-Vave FM-1 firmware; MIDI files and `GIO-1-songs.md` in `CircuitGM-testdata/midi/GIO/` on his Mac,
+not in the repo): they carry no program changes, so `GIO_SOUNDS` picks EP_GM programs from each
+song's GIO-1 voices (bass Analog = 039 Synth Bass 1; pad Saws 091, Strings 049, Choir 053; lead
+Odyssey 082, Mini 081, Synthi 085, Theremin 086, Robot 087, FM Lead 084) and the 808 kit. Each song's
+form plays once in song mode (8-bar scenes). Without a songs folder, P01-P09 are starter layouts
+(band, orchestra, all eight kits, keys, guitars and basses, synths, world, one empty). Some kits share identical samples (the 808 kit borrows Std sounds,
 as in GeneralUser GS), so their pads point at the first copy.
 
 Restoring a `.pak` replaces every user sound and project on the device: back up first. Not yet
