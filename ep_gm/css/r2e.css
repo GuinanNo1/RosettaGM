@@ -62,3 +62,6 @@ html.simple .role.r2e-g[aria-pressed="false"] { opacity: .45; }
   html.print-padmap .r2e-key, html.print-padmap .r2e-pmgroup { border-color: #000; color: #000; }
   html.print-padmap .r2e-gtag { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Tracks2EP: the EP_GM instrument for MIDI 1 and 2. */
+.r2e-gm { max-width: 15em; margin: 0 6px 4px 0; }

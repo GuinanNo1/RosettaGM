@@ -52,6 +52,8 @@ the menu's Devices group on every page.
   EP2EP handoff: `ep_gm/docs/ep2ep-status.md`.
 - Tracks2EP (`ep_gm/tracks2ep/`, 4 Dec 2026) shares Rhythm2EP's page script and writer; its
   handoff is `ep_gm/docs/tracks2ep-status.md`.
+- EP_GM sound set (GM instruments as EP-40 multisamples with GeneralUser GS loops):
+  `ep_gm/tools/make_epgm.py`, `ep_gm/pack/EP_GM/`; handoff `ep_gm/docs/epgm-status.md`.
 - Never copy code from ep133-export-to-daw (AGPL-3.0); RosettaGM is MPL-2.0.
 - Ian's EP test files and the EP-40 manual are in `~/Documents/Claude/TeenEngine/`
   on his Mac. Backup file names carry the unit's serial: keep them out of the repo.

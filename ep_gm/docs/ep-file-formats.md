@@ -73,6 +73,27 @@ That sound's pad byte 24 (root) is 36, matching `sound.rootnote` 36 in its WAV, 
 says `"sample.mode": "multi"`: the factory clavinet is a multisample, a starting point for decoding
 the multisample format.
 
+### Multisamples and loops (EP-40)
+
+Read from the EP-40's factory sounds and a sound Ian made on his EP-40 (4 Dec 2026). A
+multisampled sound is still one mono WAV: its key ranges sit one after another in the data, and
+its TNGE JSON has `"sample.mode": "multi"` and a `regions` list, one entry per key range:
+
+| Key | Meaning |
+|---|---|
+| `sample.start`, `sample.end` | the range's frames in the WAV's data (end exclusive) |
+| `sample.lokey`, `sample.hikey` | the MIDI notes it plays (inclusive) |
+| `sound.rootnote` | the note at which it plays at its own pitch |
+| `sound.loopstart`, `sound.loopend` | its sustain loop in frames of the whole WAV, or -1 for none |
+
+The factory multisamples have 5 to 8 regions, some looped (hammond, melodica, opti organ) and
+some not; the sound's own `sound.rootnote` stays 60 and the pad plays it in key mode, each
+note taking the region its key falls in. A looped region repeats its loop while the note is held,
+then releases. Sustain loops only appear inside regions: a single sound has no loop keys.
+EP-133 sound files on OS 2.0.5 have no `sample.mode` key at all, so multisamples and loops are
+taken to be EP-40 only; the writer (`js/epwriter.js`) gives other models one region, its loop
+written out. Not yet tested: EP_GM's multisamples loaded from a `.ppak` onto the EP-40.
+
 ### Scenes
 
 Seven header bytes, then 99 records of 6 bytes: the pattern number for groups A–D and the time signature (4, 4). Byte 604 is unknown: the device rewrites it (values 1, 3, 4, 6, 9 seen; close to, but not always, the project slot). Byte 612 is the number of song-mode positions and the next bytes are their scene numbers (**seen** on an EP-133 song and an EP-40 project).

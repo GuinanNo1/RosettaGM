@@ -5,13 +5,14 @@
 // renders the Tracks' synth patches in the page with Circuit2Circuit's renderer.
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { loadPack } from '../../../circuitgm/js/pack.js';
-import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204l';
-import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204l';
-import { rhythmSong } from '../sources/rhythm.js?v=20261204l';
-import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204l';
+import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204n';
+import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204n';
+import { rhythmSong } from '../sources/rhythm.js?v=20261204n';
+import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204n';
 import { renderJobs } from '../../../circuitgm/js/c2c/render.js?v=20261202c2c2';
-import { pairedGroups, songToEP, layoutSong } from '../epwriter.js?v=20261204l';
-import { MODELS } from '../epmodels.js?v=20261204l';
+import { pairedGroups, songToEP, layoutSong } from '../epwriter.js?v=20261204n';
+import { MODELS } from '../epmodels.js?v=20261204n';
+import { readWav } from '../epproject.js?v=20261204n';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -42,8 +43,24 @@ setupMode(SRC.page);
 // in an OfflineAudioContext). Renders already made are kept for the next project or coverage.
 const renderCache = new Map();
 let engine = null;
+// EP_GM (ep_gm/pack/EP_GM, its manifest in ep_gm/data): the instruments MIDI 1 and 2 can play.
+let gmPromise = null;
+const gmFiles = new Map();
+function epgm() {
+  gmPromise ??= fetch('../data/epgm-manifest.json?v=20261204n').then((r) => r.json()).then((m) => ({
+    instruments: m.instruments,
+    load: (inst) => {
+      if (!gmFiles.has(inst.file)) gmFiles.set(inst.file, fetch(`../pack/EP_GM/${encodeURI(inst.file)}`).then((r) => { if (!r.ok) throw new Error(`EP_GM ${inst.name} could not be loaded.`); return r.arrayBuffer(); }).then((b) => new Uint8Array(b)));
+      return gmFiles.get(inst.file);
+    },
+  })).catch(() => null);
+  return gmPromise;
+}
 async function tracksPageSong(pack, entry) {
-  const plan = planTracksSong(pack, entry, { coverage: $('#coverage')?.value || 'patch' });
+  const gm = await epgm();
+  if (!gm) $('#load-status').textContent = 'The EP_GM instruments could not be loaded, so MIDI 1 and 2 are left out.';
+  const plan = planTracksSong(pack, entry, { coverage: $('#coverage')?.value || 'patch', midi: state.midi, gm });
+  state.gm = gm;
   state.plan = plan;
   if (!plan.jobs.length) return withRenders(plan, new Map());
   const status = $('#load-status');
@@ -96,13 +113,14 @@ async function chooseProject(keep = false) {
   const n = ++choosing;
   const entry = state.pack.projects[Number($('#project').value)];
   stopSong(); stopAudition();
+  if (!keep) state.midi = [undefined, undefined];
   let song;
   try { song = await SRC.song(state.pack, entry); } catch (e) {
     if (n === choosing) $('#load-status').textContent = `This project could not be read: ${e.message}`;
     throw e;
   }
   if (n !== choosing) return;                       // another project was picked meanwhile
-  decoded.clear();
+  decoded.clear(); regionsOf.clear();
   state.entry = entry;
   state.song = song;
   if (!keep) { state.groups = SRC.groups(song); state.mutes = new Set(); state.trackOff = new Set(); state.groupFx = [null, null, null, null]; state.groupLevels = [null, null, null, null]; }
@@ -137,7 +155,8 @@ function renderTracks() {
     const g = state.groups[t];
     const full = perGroup[g] > 12 ? `<span class="r2e-over" title="More than 12 sounds in this group: the rest go to the group with most room">${perGroup[g]}/12</span>` : '';
     const btns = GROUPS.map((n, i) => `<button type="button" class="role r2e-g" data-track="${t}" data-group="${i}" style="--c:var(--g${n})" aria-pressed="${i === g}" title="${i === g ? `Track ${t + 1} is in group ${n}` : `Move track ${t + 1} to group ${n}`}">${n}</button>`).join('');
-    const chips = sounds[t].map((k) => `<span class="r2e-chip"><button type="button" class="playbtn" data-sound="${k}" aria-label="Play ${esc(s.sounds[k].name)}">${PLAY_ICON}</button>${esc(s.sounds[k].name)}</span>`).join('') || `<span class="hint">${tr.kind === 'midi' ? 'MIDI track: plays external gear, left out' : 'no notes'}</span>`;
+    const midiInfo = tr.kind === 'midi' ? state.plan?.midi?.find((x) => x.track === t) : null;
+    const chips = midiInfo?.notes ? midiPicker(t, midiInfo) + sounds[t].map((k) => `<span class="r2e-chip"><button type="button" class="playbtn" data-sound="${k}" aria-label="Play ${esc(s.sounds[k].name)}">${PLAY_ICON}</button>${esc(s.sounds[k].name)}</span>`).join('') : sounds[t].map((k) => `<span class="r2e-chip"><button type="button" class="playbtn" data-sound="${k}" aria-label="Play ${esc(s.sounds[k].name)}">${PLAY_ICON}</button>${esc(s.sounds[k].name)}</span>`).join('') || `<span class="hint">${tr.kind === 'midi' ? 'MIDI track: plays external gear, left out' : 'no notes'}</span>`;
     const on = song?.solo === t;
     const solo = sounds[t].length ? `<button type="button" class="playbtn${on ? ' on' : ''}" data-solo="${t}" aria-label="Play ${esc(tr.name)} on its own" title="Play ${esc(tr.name)} on its own">${on ? STOP_ICON : PLAY_ICON}</button>` : '';
     return `<tr class="${sounds[t].length ? '' : 'r2e-empty'}" style="--c:var(--g${GROUPS[g]})"><td class="r2e-tname">${esc(tr.name)}</td><td class="c-play">${solo}</td>
@@ -148,6 +167,20 @@ function renderTracks() {
   }).join('');
   renderGroups();
 }
+
+// MIDI 1 and 2 (Tracks2EP): which EP_GM instrument the track plays, or none.
+function midiPicker(t, info) {
+  const insts = state.gm?.instruments ?? [];
+  const opts = insts.map((x) => `<option value="${x.program}"${x.program === info.program ? ' selected' : ''}>${String(x.program).padStart(3, '0')} ${esc(x.name)}</option>`).join('');
+  return `<select class="r2e-gm" data-midi="${t}" aria-label="EP_GM instrument for ${esc(state.song.tracks[t].short ?? '')}"><option value=""${info.program == null ? ' selected' : ''}>Leave out (${info.notes} notes)</option>${opts}</select>`;
+}
+$('#tracks').addEventListener('change', (ev) => {
+  const el = ev.target.closest('[data-midi]');
+  if (!el) return;
+  const i = state.plan.midi.findIndex((x) => x.track === Number(el.dataset.midi));
+  state.midi[i] = el.value === '' ? null : Number(el.value);
+  rechoose(true);
+});
 
 // ---------- The groups: pads, FX amount, level, filters ----------
 // The writer's own layout (layoutSong), so the numbers are the ones the .ppak will get.
@@ -222,15 +255,42 @@ $('#tracks').addEventListener('click', (ev) => {
 // ---------- Audio: sample previews and the song preview ----------
 let ctx = null;
 const decoded = new Map();          // sound index -> Promise<AudioBuffer | null>
+const regionsOf = new Map();        // sound index -> { rate, regions } for a multisample (EP_GM)
 function audio() {
   if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
 }
+// A multisample's region for a note, as the EP plays it: start and length (s), root, loop (s).
+function regionFor(k, note) {
+  const m = regionsOf.get(k);
+  if (!m) return null;
+  const dist = (r) => (note < r['sample.lokey'] ? r['sample.lokey'] - note : note > r['sample.hikey'] ? note - r['sample.hikey'] : 0);
+  const r = m.regions.reduce((a, b) => (dist(b) < dist(a) ? b : a));
+  const s = r['sample.start'] / m.rate;
+  const loop = r['sound.loopstart'] >= 0 && r['sound.loopend'] > r['sound.loopstart'] ? [r['sound.loopstart'] / m.rate, r['sound.loopend'] / m.rate] : null;
+  return { start: s, length: r['sample.end'] / m.rate - s, root: r['sound.rootnote'], loop };
+}
+// A buffer source for sound k at a note: the region's offset, rate and loop for a multisample.
+function sourceFor(ac, k, buf, note) {
+  const src = ac.createBufferSource();
+  src.buffer = buf;
+  const r = regionFor(k, note ?? 60);
+  if (!r) return { src, offset: 0, rate: note != null && note !== 60 ? 2 ** ((note - 60) / 12) : 1, length: buf.duration };
+  const rate = 2 ** (((note ?? 60) - r.root) / 12);
+  if (r.loop) { src.loop = true; src.loopStart = r.loop[0]; src.loopEnd = r.loop[1]; }
+  return { src, offset: r.start, rate, length: r.loop ? Infinity : r.length / rate, multi: true };
+}
 function bufferOf(k) {
   if (!decoded.has(k)) {
     decoded.set(k, state.song.sounds[k].load()
-      .then((bytes) => audio().decodeAudioData(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)))
+      .then((bytes) => {
+        try {
+          const w = readWav(bytes);
+          if (w.tnge?.['sample.mode'] === 'multi' && w.tnge.regions?.length) regionsOf.set(k, { rate: w.rate, regions: w.tnge.regions });
+        } catch { /* decodeAudioData decides */ }
+        return audio().decodeAudioData(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+      })
       .catch(() => null));
   }
   return decoded.get(k);
@@ -251,8 +311,9 @@ async function auditionSound(k, btn) {
   const buf = await bufferOf(k);
   if (!buf) return;
   const ac = audio();
-  const src = ac.createBufferSource();
-  src.buffer = buf; src.connect(ac.destination); src.start();
+  const { src, offset, length } = sourceFor(ac, k, buf, 60);
+  src.connect(ac.destination); src.start(0, offset);
+  if (length !== buf.duration) src.stop(ac.currentTime + Math.min(length, 3));
   btn.classList.add('on'); btn.innerHTML = STOP_ICON;
   audition = { src, btn };
   src.onended = () => { if (audition?.src === src) stopAudition(); };
@@ -401,12 +462,11 @@ function voice(x) {
   return bufferOf(x.h.sound).then((buf) => {
     if (!buf || !song) return;
     const ac = audio();
-    const rate = x.h.note != null && x.h.note !== 60 ? 2 ** ((x.h.note - 60) / 12) : 1;
     const when = song.t0 + x.at;
     if (when < ac.currentTime - 0.05) return;
-    const dur = Math.min((buf.duration * (tr.length ?? 127)) / 127 / rate, x.cut);
-    const src = ac.createBufferSource();
-    src.buffer = buf; src.playbackRate.value = rate;
+    const { src, offset, rate, length, multi } = sourceFor(ac, x.h.sound, buf, x.h.note);
+    const dur = Math.min(multi ? length : (buf.duration * (tr.length ?? 127)) / 127 / rate, x.cut === Infinity && length === Infinity ? 2 : x.cut);
+    src.playbackRate.value = rate;
     const gain = ac.createGain();
     gain.gain.value = (tr.gain ?? 1) * ((tr.level ?? 100) / 127) ** 0.4 * ((x.h.vel ?? 100) / 127);
     let node = gain;
@@ -418,7 +478,7 @@ function voice(x) {
     node.connect(ac.destination);
     src.connect(gain);
     const at = Math.max(when, ac.currentTime);
-    src.start(at, 0);
+    src.start(at, offset);
     // A short fade at the cut, as the EP's release does, instead of a click.
     gain.gain.setValueAtTime(gain.gain.value, at + Math.max(0, dur - 0.008));
     gain.gain.linearRampToValueAtTime(0, at + dur);

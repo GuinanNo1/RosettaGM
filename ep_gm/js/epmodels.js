@@ -19,6 +19,9 @@
 export const MODELS = {
   ep40: {
     label: 'EP-40 Riddim', short: 'EP-40', tested: true, sku: 'TE032AS006', padBytes: 29, fxBytes: 160, settingsBytes: 222,
+    // Multisampled sounds (key-range regions with sustain loops): the EP-40's own factory sounds
+    // use them; EP-133 OS 2.0.5 sound files have no sample.mode at all.
+    multi: true,
     note: '',
     // From a backup Ian saved on his EP-40 (OS 2.5.1, 3 Dec 2026).
     meta: { pak_release: '1.2.3', device_name: 'EP-40', device_sku: 'TE032AS006', device_version: '2.5.1' },

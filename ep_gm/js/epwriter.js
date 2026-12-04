@@ -49,6 +49,27 @@ export function fingerprint(pcm) {
 }
 const safeName = (s) => (s || 'sample').toLowerCase().replace(/[^a-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24) || 'sample';
 
+const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const noteName = (n) => `${NOTE_NAMES[n % 12]}${Math.floor(n / 12) - 1}`;
+
+// One region of a multisample as plain 16-bit PCM bytes: with a loop, the loop repeats until
+// `frames` (then a 50 ms fade); without one, the region as it is.
+export function regionPcm(wav, r, frames) {
+  const ch = wav.channels;
+  const src = new Int16Array(wav.pcm.buffer.slice(wav.pcm.byteOffset, wav.pcm.byteOffset + wav.pcm.length));
+  const a = r['sample.start'], e = r['sample.end'], ls = r['sound.loopstart'], le = r['sound.loopend'];
+  if (!(ls >= a && le > ls && le <= e)) return new Uint8Array(src.slice(a * ch, e * ch).buffer);
+  const n = Math.max(frames, le - a);
+  const out = new Int16Array(n * ch);
+  const fade = Math.min(n, Math.round(0.05 * wav.rate));
+  for (let i = 0, f = a; i < n; i++, f++) {
+    if (f >= le) f = ls;
+    const g = i >= n - fade ? (n - i) / fade : 1;
+    for (let c = 0; c < ch; c++) out[i * ch + c] = Math.round(src[f * ch + c] * g);
+  }
+  return new Uint8Array(out.buffer);
+}
+
 // The default layout: two tracks per group, in track order.
 export const pairedGroups = (n) => Array.from({ length: n }, (_, t) => Math.min(GROUPS.length - 1, t >> 1));
 
@@ -177,9 +198,35 @@ export async function songToEP(song, template, opts = {}) {
       slot = cursor++;
     }
     slotOf.set(p.sample, slot);
-    sounds.push({ slot, reused, name: safeName(s.name), wav, frames: wav.pcm.length / (2 * wav.channels) });
+    const snd = { slot, reused, name: safeName(s.name), wav, frames: wav.pcm.length / (2 * wav.channels), shift: 0 };
+    const multi = wav.tnge?.['sample.mode'] === 'multi' && Array.isArray(wav.tnge.regions) && wav.tnge.regions.length ? wav.tnge.regions : null;
+    if (multi && model.multi) {
+      // A multisample (an EP_GM instrument): its regions and sustain loops go with it; its pad
+      // plays in key mode at the real note (the sound's root is 60, each region keeps its own).
+      snd.tnge = { 'sample.mode': 'multi', regions: multi, 'envelope.release': wav.tnge['envelope.release'] ?? 255 };
+      snd.sustain = multi.some((r) => r['sound.loopstart'] >= 0 && r['sound.loopend'] > r['sound.loopstart']);
+    } else if (multi) {
+      // Models without multisamples get the one region nearest the middle of the notes the
+      // sound plays, without its loop, and its notes are moved to that region's root.
+      const notes = song.hits.filter((h) => h.sound === p.sample && h.note != null).map((h) => h.note).sort((a, b) => a - b);
+      const mid = notes.length ? notes[notes.length >> 1] : UNPITCHED;
+      const dist = (r) => (mid < r['sample.lokey'] ? r['sample.lokey'] - mid : mid > r['sample.hikey'] ? mid - r['sample.hikey'] : 0);
+      const r = multi.reduce((a, b) => (dist(b) < dist(a) ? b : a));
+      // A looped region is played out: its loop repeated for as long as the sound's longest note
+      // (8 s at most, as Tracks2EP's renders), then faded.
+      const longest = Math.min(8, Math.max(1, ...song.hits.filter((h) => h.sound === p.sample && h.dur).map((h) => h.dur / ((song.ppq * bpm) / 60))));
+      const pcm = regionPcm(wav, r, Math.round(longest * wav.rate));
+      snd.wav = { ...wav, pcm, tnge: null };
+      snd.frames = pcm.length / (2 * wav.channels);
+      snd.shift = UNPITCHED - r['sound.rootnote'];
+      report.warnings.push(`${s.name}: the ${model.short} has no multisamples, so one of its key ranges (root ${noteName(r['sound.rootnote'])}) plays all its notes${r['sound.loopstart'] >= 0 ? ', its loop written out to the longest note' : ''}.`);
+    }
+    sounds.push(snd);
   }
   const soundBySlot = new Map(sounds.map((s) => [s.slot, s]));
+  // Multisamples, and regions moved to their root, play at the note: key mode.
+  for (const p of padList) { const snd = soundBySlot.get(slotOf.get(p.sample)); if (snd.tnge || snd.shift) p.pitched = true; }
+  let unheld = 0;
 
   // How long each hit sounds. On a monophonic track (every Circuit Rhythm track) a new hit cuts
   // the one before it; a hit with a `dur` (a synth note) stops when its note ends; otherwise a
@@ -195,15 +242,18 @@ export async function songToEP(song, template, opts = {}) {
     hs.forEach((h, i) => {
       const p = pads.get(keyOf(h));
       const snd = soundBySlot.get(slotOf.get(p.sample));
-      const shift = p.pitched ? 2 ** (((h.note ?? UNPITCHED) - UNPITCHED) / 12) : 1;   // key mode repitches
-      const sampleTicks = ((snd.frames * tr.length) / 127 / snd.wav.rate / shift) * ticksPerSecond;
+      const shift = p.pitched ? 2 ** (((h.note ?? UNPITCHED) + snd.shift - UNPITCHED) / 12) : 1;   // key mode repitches
+      // A multisample with sustain loops holds for as long as the note does.
+      const sampleTicks = snd.sustain ? Infinity : ((snd.frames * tr.length) / 127 / snd.wav.rate / shift) * ticksPerSecond;
       const next = tr.mono ? hs.slice(i + 1).find((n) => n.tick > h.tick) : null;
       const cut = Math.min(next ? next.tick - h.tick : Infinity, h.dur ?? Infinity);
       const dur = Math.min(sampleTicks, cut);
-      if (dur < sampleTicks - PPQ / 16) p.gated = true;
-      durOf.set(h, dur);
+      if (dur === Infinity) unheld++;
+      if (dur < sampleTicks - PPQ / 16 || snd.tnge) p.gated = true;
+      durOf.set(h, dur === Infinity ? PPQ * 4 : dur);
     });
   }
+  if (unheld) report.warnings.push(`${unheld} notes on sustaining sounds had no length; each was given one bar.`);
   const modeOf = (p) => (p.pitched || p.gated ? 'key' : 'oneshot');
 
   // Scenes: each source section (a Circuit scene) used, in order of first appearance.
@@ -221,6 +271,7 @@ export async function songToEP(song, template, opts = {}) {
   for (const h of song.hits) {
     const p = pads.get(keyOf(h));
     if (!p) continue;
+    const shift = soundBySlot.get(slotOf.get(p.sample)).shift;
     const sc = song.sections.find((s) => h.tick >= s.tick && h.tick < s.tick + s.length);
     // Only the scene's first appearance is written; later repeats reuse its patterns.
     const first = sc && sceneParts[sceneNo.get(sc.id) - 1];
@@ -229,7 +280,7 @@ export async function songToEP(song, template, opts = {}) {
     if (pos >= first.bars * TICKS_PER_BAR) continue;
     first.events[p.group].push({
       pos, pad: p.pad,
-      note: p.pitched ? Math.max(0, Math.min(127, h.note ?? UNPITCHED)) : UNPITCHED,
+      note: p.pitched ? Math.max(0, Math.min(127, (h.note ?? UNPITCHED) + shift)) : UNPITCHED,
       vel: h.vel, dur: Math.max(1, Math.min(0xffff, Math.round(durOf.get(h) / scale))),
     });
   }
@@ -249,7 +300,7 @@ export async function songToEP(song, template, opts = {}) {
   const padSettings = (p, snd) => {
     const tr = trackOf(p.track);
     return {
-      sound: snd.slot, frames: snd.frames, trim: Math.max(1, Math.round((snd.frames * tr.length) / 127)), bpm,
+      sound: snd.slot, frames: snd.frames, trim: snd.tnge ? snd.frames : Math.max(1, Math.round((snd.frames * tr.length) / 127)), bpm,
       mode: modeOf(p), volume: Math.round(100 * (tr.gain ?? 1) * (Math.min(127, tr.level) / 127) ** 0.4), release: modeOf(p) === 'key' ? 15 : 255,
       // Pan 0-127 (64 = centre) onto the EP's -16..16.
       pan: opts.pan === false ? 0 : Math.round(((Math.min(127, tr.pan) - 64) / (tr.pan > 64 ? 63 : 64)) * PAN_RANGE),
@@ -292,7 +343,7 @@ export async function songToEP(song, template, opts = {}) {
   const meta = metaFor(model);
   const entries = [{ name: '/projects/P01.tar', data: tar }];
   for (const s of sounds) {
-    entries.push({ name: `/sounds/${s.slot} ${s.name}.wav`, data: epWav({ channels: s.wav.channels, rate: s.wav.rate, pcm: s.wav.pcm }) });
+    entries.push({ name: `/sounds/${s.slot} ${s.name}.wav`, data: epWav({ channels: s.wav.channels, rate: s.wav.rate, pcm: s.wav.pcm, ...(s.tnge ? { playmode: 'key', tnge: s.tnge } : {}) }) });
   }
   if (meta) entries.push({ name: '/meta.json', data: new TextEncoder().encode(JSON.stringify(meta)) });
 

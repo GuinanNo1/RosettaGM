@@ -179,11 +179,13 @@ export function fxFile(template, effect = 0) {
 
 // A 16-bit PCM WAV with the chunks the EP sample tool writes: fmt, smpl (root note), and a
 // LIST/INFO 'TNGE' chunk holding the sound's settings as JSON.
-export function epWav({ channels, rate, pcm, playmode = 'oneshot', root = 60 }) {
+// `tnge` (optional) adds to or replaces the sound's settings: a multisample passes
+// 'sample.mode': 'multi' and its 'regions' (ep-file-formats.md, "Multisamples and loops").
+export function epWav({ channels, rate, pcm, playmode = 'oneshot', root = 60, tnge = null }) {
   const json = JSON.stringify({
     'sound.playmode': playmode, 'sound.rootnote': root, 'sound.pitch': 0, 'sound.pan': 0,
     'sound.amplitude': 100, 'envelope.attack': 0, 'envelope.release': 255, 'time.mode': 'off',
-    'sample.mode': 'single',
+    'sample.mode': 'single', ...(tnge ?? {}),
   });
   const jb = new TextEncoder().encode(json);
   const tngeLen = jb.length + 4 - (jb.length % 4);      // NUL padded, as the device does
@@ -205,18 +207,23 @@ export function epWav({ channels, rate, pcm, playmode = 'oneshot', root = 60 }) 
   return out;
 }
 
-// Read a PCM WAV's format and sample data (any chunk order).
+// Read a PCM WAV's format and sample data (any chunk order), and its EP settings (the TNGE
+// JSON in LIST/INFO) as `tnge` when it has them.
 export function readWav(bytes) {
   const d = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   const dv = new DataView(d.buffer, d.byteOffset, d.byteLength);
-  let o = 12, fmt = null, pcm = null;
+  let o = 12, fmt = null, pcm = null, tnge = null;
   while (o + 8 <= d.length) {
     const id = String.fromCharCode(d[o], d[o + 1], d[o + 2], d[o + 3]);
     const len = dv.getUint32(o + 4, true);
     if (id === 'fmt ') fmt = { format: dv.getUint16(o + 8, true), channels: dv.getUint16(o + 10, true), rate: dv.getUint32(o + 12, true), bits: dv.getUint16(o + 22, true) };
     if (id === 'data') pcm = d.subarray(o + 8, o + 8 + Math.min(len, d.length - o - 8));
+    if (id === 'LIST' && String.fromCharCode(...d.subarray(o + 8, o + 16)) === 'INFOTNGE') {
+      const n = dv.getUint32(o + 16, true);
+      try { tnge = JSON.parse(new TextDecoder().decode(d.subarray(o + 20, o + 20 + n)).replace(/\0+$/, '')); } catch { tnge = null; }
+    }
     o += 8 + len + (len & 1);
   }
   if (!fmt || !pcm) throw new Error('Not a PCM WAV file.');
-  return { ...fmt, pcm };
+  return tnge ? { ...fmt, pcm, tnge } : { ...fmt, pcm };
 }
