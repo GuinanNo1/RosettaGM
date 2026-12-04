@@ -6,10 +6,10 @@ outdir/raw/NNN Name.wav       every sample in the sf2 (920), untouched 16-bit mo
                               rate, loop points in a 'smpl' chunk
 outdir/raw_index.csv          id, name, rate, root key, pitch correction, length, loop, and which
                               melodic presets / drum kits (with note numbers) use it
-outdir/drums/<kit>/NN Name.wav  every note of all 13 drum kits rendered with make_drums.py's
+outdir/drums/<kit>/NNN Name.wav every note of all 13 drum kits rendered with make_drums.py's
                               chain (FluidSynth, vel 110, 48 kHz 16-bit mono, -0.5 dBFS, same
                               length caps) = drop-in replacements for pack slots
-outdir/drums_index.csv        kit, program, note, GM name, length, and 'same_as' = the first
+outdir/drums_index.csv        kit, program (1-based, kit folders too), note, GM name, length, and 'same_as' = the first
                               rendered hit it duplicates (corr >= 0.97 over the first 200 ms)
 """
 import csv, os, struct, sys, wave
@@ -150,7 +150,7 @@ def main():
     syn, sfid = md.make_synth(sf2)
     rows, renders = [], []
     for prog, kname in kits:
-        kdir = os.path.join(out, "drums", f"{prog:03d} {kname.translate(SAFE)}")
+        kdir = os.path.join(out, "drums", f"{prog + 1:03d} {kname.translate(SAFE)}")
         os.makedirs(kdir, exist_ok=True)
         for note in range(128):
             x = md.hit(syn, sfid, prog, note)
@@ -161,10 +161,10 @@ def main():
             hname = GM_DRUMS.get(note, f"Note {note}")
             fn = f"{note:03d} {hname}.wav"
             md.save(os.path.join(kdir, fn), x)
-            rows.append([f"{prog:03d} {kname}", prog, note, hname, f"{len(x) / md.SR:.2f}",
+            rows.append([f"{prog + 1:03d} {kname}", prog + 1, note, hname, f"{len(x) / md.SR:.2f}",
                          os.path.relpath(os.path.join(kdir, fn), out)])
             renders.append(x)
-        print(f"kit {prog:3d} {kname}: done")
+        print(f"kit {prog + 1:3d} {kname}: done")
 
     # duplicates: normalised first 200 ms, corr >= 0.97 with an earlier render
     N = int(0.2 * md.SR)

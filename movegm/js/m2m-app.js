@@ -50,7 +50,7 @@ async function useSitePack() {
   if (!SITE_PACK) { packStatus('Choose your MoveGM folder (the one holding "01 Piano" … "18 Drift Synths").'); return; }
   gmFiles = null;
   const url = rel => SITE_PACK + rel.split('/').map(encodeURIComponent).join('/');
-  usePack('MoveGM v0.2', async rel => {
+  usePack('MoveGM v0.3', async rel => {
     const r = await fetch(url(rel));
     if (!r.ok) throw new Error(`Couldn't load ${rel} from the site (${r.status})`);
     return new Uint8Array(await r.arrayBuffer());

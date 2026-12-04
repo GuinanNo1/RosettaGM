@@ -25,7 +25,7 @@ the menu's Devices group on every page.
   Read these before changing any Move file writer.
 - The MoveGM pack is in two places: unzipped in `movegm/pack/MoveGM/` (MIDI2Move
   fetches presets from there by default) and as the release asset
-  `MoveGM-v0.2.zip` (tag `movegm-v0.2`, the pack page's download). Update both
+  `MoveGM-v0.3.zip` (tag `movegm-v0.3`, the pack page's download). Update both
   together. Get a release asset with `gh api -H "Accept: application/octet-stream"
   repos/GuinanNo1/RosettaGM/releases/assets/<id>` (gh release download uses
   GraphQL, which is blocked). Working copies, test Sets and the commercial packs

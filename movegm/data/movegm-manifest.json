@@ -2955,97 +2955,97 @@
     {
      "pad": 36,
      "gm_note": 36,
-     "sample": "MGM_K000_36_BassDrum1.wav",
+     "sample": "MGM_K001_36_BassDrum1.wav",
      "choke": null
     },
     {
      "pad": 37,
      "gm_note": 37,
-     "sample": "MGM_K000_37_SideStick.wav",
+     "sample": "MGM_K001_37_SideStick.wav",
      "choke": null
     },
     {
      "pad": 38,
      "gm_note": 38,
-     "sample": "MGM_K000_38_AcousticSnare.wav",
+     "sample": "MGM_K001_38_AcousticSnare.wav",
      "choke": null
     },
     {
      "pad": 39,
      "gm_note": 39,
-     "sample": "MGM_K000_39_HandClap.wav",
+     "sample": "MGM_K001_39_HandClap.wav",
      "choke": null
     },
     {
      "pad": 40,
      "gm_note": 40,
-     "sample": "MGM_K000_40_ElectricSnare.wav",
+     "sample": "MGM_K001_40_ElectricSnare.wav",
      "choke": null
     },
     {
      "pad": 41,
      "gm_note": 41,
-     "sample": "MGM_K000_41_LowFloorTom.wav",
+     "sample": "MGM_K001_41_LowFloorTom.wav",
      "choke": null
     },
     {
      "pad": 42,
      "gm_note": 42,
-     "sample": "MGM_K000_42_ClosedHiHat.wav",
+     "sample": "MGM_K001_42_ClosedHiHat.wav",
      "choke": 1
     },
     {
      "pad": 43,
      "gm_note": 43,
-     "sample": "MGM_K000_43_HighFloorTom.wav",
+     "sample": "MGM_K001_43_HighFloorTom.wav",
      "choke": null
     },
     {
      "pad": 44,
      "gm_note": 44,
-     "sample": "MGM_K000_44_PedalHiHat.wav",
+     "sample": "MGM_K001_44_PedalHiHat.wav",
      "choke": 1
     },
     {
      "pad": 45,
      "gm_note": 45,
-     "sample": "MGM_K000_45_LowTom.wav",
+     "sample": "MGM_K001_45_LowTom.wav",
      "choke": null
     },
     {
      "pad": 46,
      "gm_note": 46,
-     "sample": "MGM_K000_46_OpenHiHat.wav",
+     "sample": "MGM_K001_46_OpenHiHat.wav",
      "choke": 1
     },
     {
      "pad": 47,
      "gm_note": 47,
-     "sample": "MGM_K000_47_LowMidTom.wav",
+     "sample": "MGM_K001_47_LowMidTom.wav",
      "choke": null
     },
     {
      "pad": 48,
      "gm_note": 48,
-     "sample": "MGM_K000_48_HiMidTom.wav",
+     "sample": "MGM_K001_48_HiMidTom.wav",
      "choke": null
     },
     {
      "pad": 49,
      "gm_note": 49,
-     "sample": "MGM_K000_49_CrashCymbal1.wav",
+     "sample": "MGM_K001_49_CrashCymbal1.wav",
      "choke": null
     },
     {
      "pad": 50,
      "gm_note": 50,
-     "sample": "MGM_K000_50_HighTom.wav",
+     "sample": "MGM_K001_50_HighTom.wav",
      "choke": null
     },
     {
      "pad": 51,
      "gm_note": 51,
-     "sample": "MGM_K000_51_RideCymbal1.wav",
+     "sample": "MGM_K001_51_RideCymbal1.wav",
      "choke": null
     }
    ]
@@ -3058,97 +3058,97 @@
     {
      "pad": 36,
      "gm_note": 36,
-     "sample": "MGM_K008_36_BassDrum1.wav",
+     "sample": "MGM_K009_36_BassDrum1.wav",
      "choke": null
     },
     {
      "pad": 37,
      "gm_note": 37,
-     "sample": "MGM_K008_37_SideStick.wav",
+     "sample": "MGM_K009_37_SideStick.wav",
      "choke": null
     },
     {
      "pad": 38,
      "gm_note": 38,
-     "sample": "MGM_K008_38_AcousticSnare.wav",
+     "sample": "MGM_K009_38_AcousticSnare.wav",
      "choke": null
     },
     {
      "pad": 39,
      "gm_note": 39,
-     "sample": "MGM_K008_39_HandClap.wav",
+     "sample": "MGM_K009_39_HandClap.wav",
      "choke": null
     },
     {
      "pad": 40,
      "gm_note": 40,
-     "sample": "MGM_K008_40_ElectricSnare.wav",
+     "sample": "MGM_K009_40_ElectricSnare.wav",
      "choke": null
     },
     {
      "pad": 41,
      "gm_note": 41,
-     "sample": "MGM_K008_41_LowFloorTom.wav",
+     "sample": "MGM_K009_41_LowFloorTom.wav",
      "choke": null
     },
     {
      "pad": 42,
      "gm_note": 42,
-     "sample": "MGM_K008_42_ClosedHiHat.wav",
+     "sample": "MGM_K009_42_ClosedHiHat.wav",
      "choke": 1
     },
     {
      "pad": 43,
      "gm_note": 43,
-     "sample": "MGM_K008_43_HighFloorTom.wav",
+     "sample": "MGM_K009_43_HighFloorTom.wav",
      "choke": null
     },
     {
      "pad": 44,
      "gm_note": 44,
-     "sample": "MGM_K008_44_PedalHiHat.wav",
+     "sample": "MGM_K009_44_PedalHiHat.wav",
      "choke": 1
     },
     {
      "pad": 45,
      "gm_note": 45,
-     "sample": "MGM_K008_45_LowTom.wav",
+     "sample": "MGM_K009_45_LowTom.wav",
      "choke": null
     },
     {
      "pad": 46,
      "gm_note": 46,
-     "sample": "MGM_K008_46_OpenHiHat.wav",
+     "sample": "MGM_K009_46_OpenHiHat.wav",
      "choke": 1
     },
     {
      "pad": 47,
      "gm_note": 47,
-     "sample": "MGM_K008_47_LowMidTom.wav",
+     "sample": "MGM_K009_47_LowMidTom.wav",
      "choke": null
     },
     {
      "pad": 48,
      "gm_note": 48,
-     "sample": "MGM_K008_48_HiMidTom.wav",
+     "sample": "MGM_K009_48_HiMidTom.wav",
      "choke": null
     },
     {
      "pad": 49,
      "gm_note": 49,
-     "sample": "MGM_K008_49_CrashCymbal1.wav",
+     "sample": "MGM_K009_49_CrashCymbal1.wav",
      "choke": null
     },
     {
      "pad": 50,
      "gm_note": 50,
-     "sample": "MGM_K008_50_HighTom.wav",
+     "sample": "MGM_K009_50_HighTom.wav",
      "choke": null
     },
     {
      "pad": 51,
      "gm_note": 51,
-     "sample": "MGM_K008_51_RideCymbal1.wav",
+     "sample": "MGM_K009_51_RideCymbal1.wav",
      "choke": null
     }
    ]
@@ -3161,97 +3161,97 @@
     {
      "pad": 36,
      "gm_note": 36,
-     "sample": "MGM_K016_36_BassDrum1.wav",
+     "sample": "MGM_K017_36_BassDrum1.wav",
      "choke": null
     },
     {
      "pad": 37,
      "gm_note": 37,
-     "sample": "MGM_K016_37_SideStick.wav",
+     "sample": "MGM_K017_37_SideStick.wav",
      "choke": null
     },
     {
      "pad": 38,
      "gm_note": 38,
-     "sample": "MGM_K016_38_AcousticSnare.wav",
+     "sample": "MGM_K017_38_AcousticSnare.wav",
      "choke": null
     },
     {
      "pad": 39,
      "gm_note": 39,
-     "sample": "MGM_K016_39_HandClap.wav",
+     "sample": "MGM_K017_39_HandClap.wav",
      "choke": null
     },
     {
      "pad": 40,
      "gm_note": 40,
-     "sample": "MGM_K016_40_ElectricSnare.wav",
+     "sample": "MGM_K017_40_ElectricSnare.wav",
      "choke": null
     },
     {
      "pad": 41,
      "gm_note": 41,
-     "sample": "MGM_K016_41_LowFloorTom.wav",
+     "sample": "MGM_K017_41_LowFloorTom.wav",
      "choke": null
     },
     {
      "pad": 42,
      "gm_note": 42,
-     "sample": "MGM_K016_42_ClosedHiHat.wav",
+     "sample": "MGM_K017_42_ClosedHiHat.wav",
      "choke": 1
     },
     {
      "pad": 43,
      "gm_note": 43,
-     "sample": "MGM_K016_43_HighFloorTom.wav",
+     "sample": "MGM_K017_43_HighFloorTom.wav",
      "choke": null
     },
     {
      "pad": 44,
      "gm_note": 44,
-     "sample": "MGM_K016_44_PedalHiHat.wav",
+     "sample": "MGM_K017_44_PedalHiHat.wav",
      "choke": 1
     },
     {
      "pad": 45,
      "gm_note": 45,
-     "sample": "MGM_K016_45_LowTom.wav",
+     "sample": "MGM_K017_45_LowTom.wav",
      "choke": null
     },
     {
      "pad": 46,
      "gm_note": 46,
-     "sample": "MGM_K016_46_OpenHiHat.wav",
+     "sample": "MGM_K017_46_OpenHiHat.wav",
      "choke": 1
     },
     {
      "pad": 47,
      "gm_note": 47,
-     "sample": "MGM_K016_47_LowMidTom.wav",
+     "sample": "MGM_K017_47_LowMidTom.wav",
      "choke": null
     },
     {
      "pad": 48,
      "gm_note": 48,
-     "sample": "MGM_K016_48_HiMidTom.wav",
+     "sample": "MGM_K017_48_HiMidTom.wav",
      "choke": null
     },
     {
      "pad": 49,
      "gm_note": 49,
-     "sample": "MGM_K016_49_CrashCymbal1.wav",
+     "sample": "MGM_K017_49_CrashCymbal1.wav",
      "choke": null
     },
     {
      "pad": 50,
      "gm_note": 50,
-     "sample": "MGM_K016_50_HighTom.wav",
+     "sample": "MGM_K017_50_HighTom.wav",
      "choke": null
     },
     {
      "pad": 51,
      "gm_note": 51,
-     "sample": "MGM_K016_51_RideCymbal1.wav",
+     "sample": "MGM_K017_51_RideCymbal1.wav",
      "choke": null
     }
    ]
@@ -3260,109 +3260,6 @@
    "name": "GM Kit Electronic",
    "preset": "17 Drum Kits/04 GM Kit Electronic.ablpresetbundle",
    "gu_kit": 24,
-   "pads": [
-    {
-     "pad": 36,
-     "gm_note": 36,
-     "sample": "MGM_K024_36_BassDrum1.wav",
-     "choke": null
-    },
-    {
-     "pad": 37,
-     "gm_note": 37,
-     "sample": "MGM_K024_37_SideStick.wav",
-     "choke": null
-    },
-    {
-     "pad": 38,
-     "gm_note": 38,
-     "sample": "MGM_K024_38_AcousticSnare.wav",
-     "choke": null
-    },
-    {
-     "pad": 39,
-     "gm_note": 39,
-     "sample": "MGM_K024_39_HandClap.wav",
-     "choke": null
-    },
-    {
-     "pad": 40,
-     "gm_note": 40,
-     "sample": "MGM_K024_40_ElectricSnare.wav",
-     "choke": null
-    },
-    {
-     "pad": 41,
-     "gm_note": 41,
-     "sample": "MGM_K024_41_LowFloorTom.wav",
-     "choke": null
-    },
-    {
-     "pad": 42,
-     "gm_note": 42,
-     "sample": "MGM_K024_42_ClosedHiHat.wav",
-     "choke": 1
-    },
-    {
-     "pad": 43,
-     "gm_note": 43,
-     "sample": "MGM_K024_43_HighFloorTom.wav",
-     "choke": null
-    },
-    {
-     "pad": 44,
-     "gm_note": 44,
-     "sample": "MGM_K024_44_PedalHiHat.wav",
-     "choke": 1
-    },
-    {
-     "pad": 45,
-     "gm_note": 45,
-     "sample": "MGM_K024_45_LowTom.wav",
-     "choke": null
-    },
-    {
-     "pad": 46,
-     "gm_note": 46,
-     "sample": "MGM_K024_46_OpenHiHat.wav",
-     "choke": 1
-    },
-    {
-     "pad": 47,
-     "gm_note": 47,
-     "sample": "MGM_K024_47_LowMidTom.wav",
-     "choke": null
-    },
-    {
-     "pad": 48,
-     "gm_note": 48,
-     "sample": "MGM_K024_48_HiMidTom.wav",
-     "choke": null
-    },
-    {
-     "pad": 49,
-     "gm_note": 49,
-     "sample": "MGM_K024_49_CrashCymbal1.wav",
-     "choke": null
-    },
-    {
-     "pad": 50,
-     "gm_note": 50,
-     "sample": "MGM_K024_50_HighTom.wav",
-     "choke": null
-    },
-    {
-     "pad": 51,
-     "gm_note": 51,
-     "sample": "MGM_K024_51_RideCymbal1.wav",
-     "choke": null
-    }
-   ]
-  },
-  {
-   "name": "GM Kit 808-909",
-   "preset": "17 Drum Kits/05 GM Kit 808-909.ablpresetbundle",
-   "gu_kit": 25,
    "pads": [
     {
      "pad": 36,
@@ -3463,9 +3360,9 @@
    ]
   },
   {
-   "name": "GM Kit Dance",
-   "preset": "17 Drum Kits/06 GM Kit Dance.ablpresetbundle",
-   "gu_kit": 26,
+   "name": "GM Kit 808-909",
+   "preset": "17 Drum Kits/05 GM Kit 808-909.ablpresetbundle",
+   "gu_kit": 25,
    "pads": [
     {
      "pad": 36,
@@ -3566,6 +3463,109 @@
    ]
   },
   {
+   "name": "GM Kit Dance",
+   "preset": "17 Drum Kits/06 GM Kit Dance.ablpresetbundle",
+   "gu_kit": 26,
+   "pads": [
+    {
+     "pad": 36,
+     "gm_note": 36,
+     "sample": "MGM_K027_36_BassDrum1.wav",
+     "choke": null
+    },
+    {
+     "pad": 37,
+     "gm_note": 37,
+     "sample": "MGM_K027_37_SideStick.wav",
+     "choke": null
+    },
+    {
+     "pad": 38,
+     "gm_note": 38,
+     "sample": "MGM_K027_38_AcousticSnare.wav",
+     "choke": null
+    },
+    {
+     "pad": 39,
+     "gm_note": 39,
+     "sample": "MGM_K027_39_HandClap.wav",
+     "choke": null
+    },
+    {
+     "pad": 40,
+     "gm_note": 40,
+     "sample": "MGM_K027_40_ElectricSnare.wav",
+     "choke": null
+    },
+    {
+     "pad": 41,
+     "gm_note": 41,
+     "sample": "MGM_K027_41_LowFloorTom.wav",
+     "choke": null
+    },
+    {
+     "pad": 42,
+     "gm_note": 42,
+     "sample": "MGM_K027_42_ClosedHiHat.wav",
+     "choke": 1
+    },
+    {
+     "pad": 43,
+     "gm_note": 43,
+     "sample": "MGM_K027_43_HighFloorTom.wav",
+     "choke": null
+    },
+    {
+     "pad": 44,
+     "gm_note": 44,
+     "sample": "MGM_K027_44_PedalHiHat.wav",
+     "choke": 1
+    },
+    {
+     "pad": 45,
+     "gm_note": 45,
+     "sample": "MGM_K027_45_LowTom.wav",
+     "choke": null
+    },
+    {
+     "pad": 46,
+     "gm_note": 46,
+     "sample": "MGM_K027_46_OpenHiHat.wav",
+     "choke": 1
+    },
+    {
+     "pad": 47,
+     "gm_note": 47,
+     "sample": "MGM_K027_47_LowMidTom.wav",
+     "choke": null
+    },
+    {
+     "pad": 48,
+     "gm_note": 48,
+     "sample": "MGM_K027_48_HiMidTom.wav",
+     "choke": null
+    },
+    {
+     "pad": 49,
+     "gm_note": 49,
+     "sample": "MGM_K027_49_CrashCymbal1.wav",
+     "choke": null
+    },
+    {
+     "pad": 50,
+     "gm_note": 50,
+     "sample": "MGM_K027_50_HighTom.wav",
+     "choke": null
+    },
+    {
+     "pad": 51,
+     "gm_note": 51,
+     "sample": "MGM_K027_51_RideCymbal1.wav",
+     "choke": null
+    }
+   ]
+  },
+  {
    "name": "GM Kit Jazz",
    "preset": "17 Drum Kits/07 GM Kit Jazz.ablpresetbundle",
    "gu_kit": 32,
@@ -3573,97 +3573,97 @@
     {
      "pad": 36,
      "gm_note": 36,
-     "sample": "MGM_K032_36_BassDrum1.wav",
+     "sample": "MGM_K033_36_BassDrum1.wav",
      "choke": null
     },
     {
      "pad": 37,
      "gm_note": 37,
-     "sample": "MGM_K032_37_SideStick.wav",
+     "sample": "MGM_K033_37_SideStick.wav",
      "choke": null
     },
     {
      "pad": 38,
      "gm_note": 38,
-     "sample": "MGM_K032_38_AcousticSnare.wav",
+     "sample": "MGM_K033_38_AcousticSnare.wav",
      "choke": null
     },
     {
      "pad": 39,
      "gm_note": 39,
-     "sample": "MGM_K032_39_HandClap.wav",
+     "sample": "MGM_K033_39_HandClap.wav",
      "choke": null
     },
     {
      "pad": 40,
      "gm_note": 40,
-     "sample": "MGM_K032_40_ElectricSnare.wav",
+     "sample": "MGM_K033_40_ElectricSnare.wav",
      "choke": null
     },
     {
      "pad": 41,
      "gm_note": 41,
-     "sample": "MGM_K032_41_LowFloorTom.wav",
+     "sample": "MGM_K033_41_LowFloorTom.wav",
      "choke": null
     },
     {
      "pad": 42,
      "gm_note": 42,
-     "sample": "MGM_K032_42_ClosedHiHat.wav",
+     "sample": "MGM_K033_42_ClosedHiHat.wav",
      "choke": 1
     },
     {
      "pad": 43,
      "gm_note": 43,
-     "sample": "MGM_K032_43_HighFloorTom.wav",
+     "sample": "MGM_K033_43_HighFloorTom.wav",
      "choke": null
     },
     {
      "pad": 44,
      "gm_note": 44,
-     "sample": "MGM_K032_44_PedalHiHat.wav",
+     "sample": "MGM_K033_44_PedalHiHat.wav",
      "choke": 1
     },
     {
      "pad": 45,
      "gm_note": 45,
-     "sample": "MGM_K032_45_LowTom.wav",
+     "sample": "MGM_K033_45_LowTom.wav",
      "choke": null
     },
     {
      "pad": 46,
      "gm_note": 46,
-     "sample": "MGM_K032_46_OpenHiHat.wav",
+     "sample": "MGM_K033_46_OpenHiHat.wav",
      "choke": 1
     },
     {
      "pad": 47,
      "gm_note": 47,
-     "sample": "MGM_K032_47_LowMidTom.wav",
+     "sample": "MGM_K033_47_LowMidTom.wav",
      "choke": null
     },
     {
      "pad": 48,
      "gm_note": 48,
-     "sample": "MGM_K032_48_HiMidTom.wav",
+     "sample": "MGM_K033_48_HiMidTom.wav",
      "choke": null
     },
     {
      "pad": 49,
      "gm_note": 49,
-     "sample": "MGM_K032_49_CrashCymbal1.wav",
+     "sample": "MGM_K033_49_CrashCymbal1.wav",
      "choke": null
     },
     {
      "pad": 50,
      "gm_note": 50,
-     "sample": "MGM_K032_50_HighTom.wav",
+     "sample": "MGM_K033_50_HighTom.wav",
      "choke": null
     },
     {
      "pad": 51,
      "gm_note": 51,
-     "sample": "MGM_K032_51_RideCymbal1.wav",
+     "sample": "MGM_K033_51_RideCymbal1.wav",
      "choke": null
     }
    ]
@@ -3676,97 +3676,97 @@
     {
      "pad": 36,
      "gm_note": 36,
-     "sample": "MGM_K040_36_BassDrum1.wav",
+     "sample": "MGM_K041_36_BassDrum1.wav",
      "choke": null
     },
     {
      "pad": 37,
      "gm_note": 37,
-     "sample": "MGM_K040_37_SideStick.wav",
+     "sample": "MGM_K041_37_SideStick.wav",
      "choke": null
     },
     {
      "pad": 38,
      "gm_note": 38,
-     "sample": "MGM_K040_38_AcousticSnare.wav",
+     "sample": "MGM_K041_38_AcousticSnare.wav",
      "choke": null
     },
     {
      "pad": 39,
      "gm_note": 39,
-     "sample": "MGM_K040_39_HandClap.wav",
+     "sample": "MGM_K041_39_HandClap.wav",
      "choke": null
     },
     {
      "pad": 40,
      "gm_note": 40,
-     "sample": "MGM_K040_40_ElectricSnare.wav",
+     "sample": "MGM_K041_40_ElectricSnare.wav",
      "choke": null
     },
     {
      "pad": 41,
      "gm_note": 41,
-     "sample": "MGM_K040_41_LowFloorTom.wav",
+     "sample": "MGM_K041_41_LowFloorTom.wav",
      "choke": null
     },
     {
      "pad": 42,
      "gm_note": 42,
-     "sample": "MGM_K040_42_ClosedHiHat.wav",
+     "sample": "MGM_K041_42_ClosedHiHat.wav",
      "choke": 1
     },
     {
      "pad": 43,
      "gm_note": 43,
-     "sample": "MGM_K040_43_HighFloorTom.wav",
+     "sample": "MGM_K041_43_HighFloorTom.wav",
      "choke": null
     },
     {
      "pad": 44,
      "gm_note": 44,
-     "sample": "MGM_K040_44_PedalHiHat.wav",
+     "sample": "MGM_K041_44_PedalHiHat.wav",
      "choke": 1
     },
     {
      "pad": 45,
      "gm_note": 45,
-     "sample": "MGM_K040_45_LowTom.wav",
+     "sample": "MGM_K041_45_LowTom.wav",
      "choke": null
     },
     {
      "pad": 46,
      "gm_note": 46,
-     "sample": "MGM_K040_46_OpenHiHat.wav",
+     "sample": "MGM_K041_46_OpenHiHat.wav",
      "choke": 1
     },
     {
      "pad": 47,
      "gm_note": 47,
-     "sample": "MGM_K040_47_LowMidTom.wav",
+     "sample": "MGM_K041_47_LowMidTom.wav",
      "choke": null
     },
     {
      "pad": 48,
      "gm_note": 48,
-     "sample": "MGM_K040_48_HiMidTom.wav",
+     "sample": "MGM_K041_48_HiMidTom.wav",
      "choke": null
     },
     {
      "pad": 49,
      "gm_note": 49,
-     "sample": "MGM_K040_49_CrashCymbal1.wav",
+     "sample": "MGM_K041_49_CrashCymbal1.wav",
      "choke": null
     },
     {
      "pad": 50,
      "gm_note": 50,
-     "sample": "MGM_K040_50_HighTom.wav",
+     "sample": "MGM_K041_50_HighTom.wav",
      "choke": null
     },
     {
      "pad": 51,
      "gm_note": 51,
-     "sample": "MGM_K040_51_RideCymbal1.wav",
+     "sample": "MGM_K041_51_RideCymbal1.wav",
      "choke": null
     }
    ]
@@ -3779,97 +3779,97 @@
     {
      "pad": 36,
      "gm_note": 36,
-     "sample": "MGM_K048_36_BassDrum1.wav",
+     "sample": "MGM_K049_36_BassDrum1.wav",
      "choke": null
     },
     {
      "pad": 37,
      "gm_note": 37,
-     "sample": "MGM_K048_37_SideStick.wav",
+     "sample": "MGM_K049_37_SideStick.wav",
      "choke": null
     },
     {
      "pad": 38,
      "gm_note": 38,
-     "sample": "MGM_K048_38_AcousticSnare.wav",
+     "sample": "MGM_K049_38_AcousticSnare.wav",
      "choke": null
     },
     {
      "pad": 39,
      "gm_note": 39,
-     "sample": "MGM_K048_39_HandClap.wav",
+     "sample": "MGM_K049_39_HandClap.wav",
      "choke": null
     },
     {
      "pad": 40,
      "gm_note": 40,
-     "sample": "MGM_K048_40_ElectricSnare.wav",
+     "sample": "MGM_K049_40_ElectricSnare.wav",
      "choke": null
     },
     {
      "pad": 41,
      "gm_note": 41,
-     "sample": "MGM_K048_41_LowFloorTom.wav",
+     "sample": "MGM_K049_41_LowFloorTom.wav",
      "choke": null
     },
     {
      "pad": 42,
      "gm_note": 42,
-     "sample": "MGM_K048_42_ClosedHiHat.wav",
+     "sample": "MGM_K049_42_ClosedHiHat.wav",
      "choke": null
     },
     {
      "pad": 43,
      "gm_note": 43,
-     "sample": "MGM_K048_43_HighFloorTom.wav",
+     "sample": "MGM_K049_43_HighFloorTom.wav",
      "choke": null
     },
     {
      "pad": 44,
      "gm_note": 44,
-     "sample": "MGM_K048_44_PedalHiHat.wav",
+     "sample": "MGM_K049_44_PedalHiHat.wav",
      "choke": null
     },
     {
      "pad": 45,
      "gm_note": 45,
-     "sample": "MGM_K048_45_LowTom.wav",
+     "sample": "MGM_K049_45_LowTom.wav",
      "choke": null
     },
     {
      "pad": 46,
      "gm_note": 46,
-     "sample": "MGM_K048_46_OpenHiHat.wav",
+     "sample": "MGM_K049_46_OpenHiHat.wav",
      "choke": null
     },
     {
      "pad": 47,
      "gm_note": 47,
-     "sample": "MGM_K048_47_LowMidTom.wav",
+     "sample": "MGM_K049_47_LowMidTom.wav",
      "choke": null
     },
     {
      "pad": 48,
      "gm_note": 48,
-     "sample": "MGM_K048_48_HiMidTom.wav",
+     "sample": "MGM_K049_48_HiMidTom.wav",
      "choke": null
     },
     {
      "pad": 49,
      "gm_note": 49,
-     "sample": "MGM_K048_49_CrashCymbal1.wav",
+     "sample": "MGM_K049_49_CrashCymbal1.wav",
      "choke": null
     },
     {
      "pad": 50,
      "gm_note": 50,
-     "sample": "MGM_K048_50_HighTom.wav",
+     "sample": "MGM_K049_50_HighTom.wav",
      "choke": null
     },
     {
      "pad": 51,
      "gm_note": 51,
-     "sample": "MGM_K048_51_RideCymbal1.wav",
+     "sample": "MGM_K049_51_RideCymbal1.wav",
      "choke": null
     }
    ]
@@ -3882,97 +3882,97 @@
     {
      "pad": 36,
      "gm_note": 52,
-     "sample": "MGM_K000_52_ChineseCymbal.wav",
+     "sample": "MGM_K001_52_ChineseCymbal.wav",
      "choke": null
     },
     {
      "pad": 37,
      "gm_note": 53,
-     "sample": "MGM_K000_53_RideBell.wav",
+     "sample": "MGM_K001_53_RideBell.wav",
      "choke": null
     },
     {
      "pad": 38,
      "gm_note": 54,
-     "sample": "MGM_K000_54_Tambourine.wav",
+     "sample": "MGM_K001_54_Tambourine.wav",
      "choke": null
     },
     {
      "pad": 39,
      "gm_note": 55,
-     "sample": "MGM_K000_55_SplashCymbal.wav",
+     "sample": "MGM_K001_55_SplashCymbal.wav",
      "choke": null
     },
     {
      "pad": 40,
      "gm_note": 56,
-     "sample": "MGM_K000_56_Cowbell.wav",
+     "sample": "MGM_K001_56_Cowbell.wav",
      "choke": null
     },
     {
      "pad": 41,
      "gm_note": 57,
-     "sample": "MGM_K000_57_CrashCymbal2.wav",
+     "sample": "MGM_K001_57_CrashCymbal2.wav",
      "choke": null
     },
     {
      "pad": 42,
      "gm_note": 58,
-     "sample": "MGM_K000_58_Vibraslap.wav",
+     "sample": "MGM_K001_58_Vibraslap.wav",
      "choke": null
     },
     {
      "pad": 43,
      "gm_note": 59,
-     "sample": "MGM_K000_59_RideCymbal2.wav",
+     "sample": "MGM_K001_59_RideCymbal2.wav",
      "choke": null
     },
     {
      "pad": 44,
      "gm_note": 60,
-     "sample": "MGM_K000_60_HiBongo.wav",
+     "sample": "MGM_K001_60_HiBongo.wav",
      "choke": null
     },
     {
      "pad": 45,
      "gm_note": 61,
-     "sample": "MGM_K000_61_LowBongo.wav",
+     "sample": "MGM_K001_61_LowBongo.wav",
      "choke": null
     },
     {
      "pad": 46,
      "gm_note": 62,
-     "sample": "MGM_K000_62_MuteHiConga.wav",
+     "sample": "MGM_K001_62_MuteHiConga.wav",
      "choke": null
     },
     {
      "pad": 47,
      "gm_note": 63,
-     "sample": "MGM_K000_63_OpenHiConga.wav",
+     "sample": "MGM_K001_63_OpenHiConga.wav",
      "choke": null
     },
     {
      "pad": 48,
      "gm_note": 64,
-     "sample": "MGM_K000_64_LowConga.wav",
+     "sample": "MGM_K001_64_LowConga.wav",
      "choke": null
     },
     {
      "pad": 49,
      "gm_note": 65,
-     "sample": "MGM_K000_65_HighTimbale.wav",
+     "sample": "MGM_K001_65_HighTimbale.wav",
      "choke": null
     },
     {
      "pad": 50,
      "gm_note": 66,
-     "sample": "MGM_K000_66_LowTimbale.wav",
+     "sample": "MGM_K001_66_LowTimbale.wav",
      "choke": null
     },
     {
      "pad": 51,
      "gm_note": 67,
-     "sample": "MGM_K000_67_HighAgogo.wav",
+     "sample": "MGM_K001_67_HighAgogo.wav",
      "choke": null
     }
    ]
@@ -3985,97 +3985,97 @@
     {
      "pad": 36,
      "gm_note": 68,
-     "sample": "MGM_K000_68_LowAgogo.wav",
+     "sample": "MGM_K001_68_LowAgogo.wav",
      "choke": null
     },
     {
      "pad": 37,
      "gm_note": 69,
-     "sample": "MGM_K000_69_Cabasa.wav",
+     "sample": "MGM_K001_69_Cabasa.wav",
      "choke": null
     },
     {
      "pad": 38,
      "gm_note": 70,
-     "sample": "MGM_K000_70_Maracas.wav",
+     "sample": "MGM_K001_70_Maracas.wav",
      "choke": null
     },
     {
      "pad": 39,
      "gm_note": 71,
-     "sample": "MGM_K000_71_ShortWhistle.wav",
+     "sample": "MGM_K001_71_ShortWhistle.wav",
      "choke": null
     },
     {
      "pad": 40,
      "gm_note": 72,
-     "sample": "MGM_K000_72_LongWhistle.wav",
+     "sample": "MGM_K001_72_LongWhistle.wav",
      "choke": null
     },
     {
      "pad": 41,
      "gm_note": 73,
-     "sample": "MGM_K000_73_ShortGuiro.wav",
+     "sample": "MGM_K001_73_ShortGuiro.wav",
      "choke": 1
     },
     {
      "pad": 42,
      "gm_note": 74,
-     "sample": "MGM_K000_74_LongGuiro.wav",
+     "sample": "MGM_K001_74_LongGuiro.wav",
      "choke": 1
     },
     {
      "pad": 43,
      "gm_note": 75,
-     "sample": "MGM_K000_75_Claves.wav",
+     "sample": "MGM_K001_75_Claves.wav",
      "choke": null
     },
     {
      "pad": 44,
      "gm_note": 76,
-     "sample": "MGM_K000_76_HiWoodBlock.wav",
+     "sample": "MGM_K001_76_HiWoodBlock.wav",
      "choke": null
     },
     {
      "pad": 45,
      "gm_note": 77,
-     "sample": "MGM_K000_77_LowWoodBlock.wav",
+     "sample": "MGM_K001_77_LowWoodBlock.wav",
      "choke": null
     },
     {
      "pad": 46,
      "gm_note": 78,
-     "sample": "MGM_K000_78_MuteCuica.wav",
+     "sample": "MGM_K001_78_MuteCuica.wav",
      "choke": 2
     },
     {
      "pad": 47,
      "gm_note": 79,
-     "sample": "MGM_K000_79_OpenCuica.wav",
+     "sample": "MGM_K001_79_OpenCuica.wav",
      "choke": 2
     },
     {
      "pad": 48,
      "gm_note": 80,
-     "sample": "MGM_K000_80_MuteTriangle.wav",
+     "sample": "MGM_K001_80_MuteTriangle.wav",
      "choke": null
     },
     {
      "pad": 49,
      "gm_note": 81,
-     "sample": "MGM_K000_81_OpenTriangle.wav",
+     "sample": "MGM_K001_81_OpenTriangle.wav",
      "choke": null
     },
     {
      "pad": 50,
      "gm_note": 82,
-     "sample": "MGM_K000_82_Shaker.wav",
+     "sample": "MGM_K001_82_Shaker.wav",
      "choke": null
     },
     {
      "pad": 51,
      "gm_note": 83,
-     "sample": "MGM_K000_83_JingleBell.wav",
+     "sample": "MGM_K001_83_JingleBell.wav",
      "choke": null
     }
    ]
@@ -4130,55 +4130,55 @@
     {
      "pad": 43,
      "gm_note": 27,
-     "sample": "MGM_K000_27_HighQ.wav",
+     "sample": "MGM_K001_27_HighQ.wav",
      "choke": null
     },
     {
      "pad": 44,
      "gm_note": 28,
-     "sample": "MGM_K000_28_Slap.wav",
+     "sample": "MGM_K001_28_Slap.wav",
      "choke": null
     },
     {
      "pad": 45,
      "gm_note": 29,
-     "sample": "MGM_K000_29_ScratchPush.wav",
+     "sample": "MGM_K001_29_ScratchPush.wav",
      "choke": 1
     },
     {
      "pad": 46,
      "gm_note": 30,
-     "sample": "MGM_K000_30_ScratchPull.wav",
+     "sample": "MGM_K001_30_ScratchPull.wav",
      "choke": 1
     },
     {
      "pad": 47,
      "gm_note": 31,
-     "sample": "MGM_K000_31_Sticks.wav",
+     "sample": "MGM_K001_31_Sticks.wav",
      "choke": null
     },
     {
      "pad": 48,
      "gm_note": 32,
-     "sample": "MGM_K000_32_SquareClick.wav",
+     "sample": "MGM_K001_32_SquareClick.wav",
      "choke": null
     },
     {
      "pad": 49,
      "gm_note": 33,
-     "sample": "MGM_K000_33_MetronomeClick.wav",
+     "sample": "MGM_K001_33_MetronomeClick.wav",
      "choke": null
     },
     {
      "pad": 50,
      "gm_note": 34,
-     "sample": "MGM_K000_34_MetronomeBell.wav",
+     "sample": "MGM_K001_34_MetronomeBell.wav",
      "choke": null
     },
     {
      "pad": 51,
      "gm_note": 35,
-     "sample": "MGM_K000_35_AcousticBassDrum.wav",
+     "sample": "MGM_K001_35_AcousticBassDrum.wav",
      "choke": null
     }
    ]

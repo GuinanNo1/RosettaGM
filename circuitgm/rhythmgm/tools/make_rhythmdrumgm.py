@@ -83,7 +83,7 @@ if __name__ == "__main__":
     tracks, k = {}, 0
     for kit, prog, notes, names in md.KITS:
         for n, nm in zip(notes, names):
-            tracks[n if isinstance(n, tuple) else (prog, n)] = f"{k:02d} {kit} {nm}.wav"
+            tracks[n if isinstance(n, tuple) else (prog, n)] = f"{k + 1:02d} {kit} {nm}.wav"
             k += 1
     syn, sfid = md.make_synth(sf2)
     slots, total = plan(), 0.0
