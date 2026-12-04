@@ -15,3 +15,6 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 - **0.9** (3 Dec 2026): pads in printed order (1-9, 0, ., ENTER); pan range ±16 confirmed.
 - **0.8** (3 Dec 2026): master effect, group FX amounts, pad pan.
 - **0.1–0.7** (3 Dec 2026): command line only; notes, scenes, song mode, monophonic tracks, Length, levels, scene mutes, sound slots from 900.
+
+## EP2EP (working name, command line only)
+- **0.1** (4 Dec 2026): EP-133 OS 2.0.5 project backup to EP-40 (`tools/ep2ep.mjs`, `js/ep2ep.js`). Untested on hardware.

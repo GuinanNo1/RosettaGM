@@ -98,3 +98,14 @@ Two converted songs (version 0.1) loaded, with their new samples, into projects 
 - Track level to pad volume: a straight line and then a 0.6 power curve left quiet tracks too quiet; version 0.7 uses 0.4 (level 40 → 63, 76 → 81, 127 → 100). FX sends and pan are carried from version 0.8 (below).
 - Version 0.8: the Rhythm effect (reverb or delay) the song sends more to becomes the master effect; tracks are grouped by their send to it so each group's send (parameter 5) is close to its tracks' own; pan goes to pad byte 18, scaled to ±16 until the real range is known. Not yet heard.
 
+
+## EP-133 projects on the EP-40 (EP2EP, 4 Dec 2026)
+
+The sample tool refuses a `.ppak` whose `meta.json` names another model ("SKUS does not match"). Compared on "HSI - Eye" (EP-133 OS 2.0.5) against EP-40 OS 2.5.1 backups:
+
+- `meta.json`: EP-133 adds `base_sku` (`TE032AS001`); EP-40 files have none.
+- Pads: 27 bytes on the EP-133, 29 on the EP-40. Bytes 0–26 hold the same fields in the same places (slot, trim, time-stretch tempo, volume, pitch, pan, attack, release, time-stretch mode, mute group, play mode, root, bars, fine pitch); the EP-40 adds the two unknown bytes 27–28.
+- `settings` (222), `scenes` (712), `fx_settings` (160) and patterns have the same sizes and layout. Settings byte 221 is 4 in Eye and 1–3 on the EP-40 (meaning unknown, copied).
+- WAVs carry the same `TNGE` JSON (the EP-40 adds `sample.mode`).
+
+`ep_gm/tools/ep2ep.mjs` copies the target's `meta.json`, pads pads to the target length with zeros, moves samples to free slots from 900 and copies everything else unchanged. Not yet tried on the hardware.
