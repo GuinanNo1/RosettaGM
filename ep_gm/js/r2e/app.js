@@ -2,15 +2,15 @@
 // browser. The conversion is ep_gm/js/rhythm2ep.js (the same code as the command line tool).
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { loadPack } from '../../../circuitgm/js/pack.js';
-import { rhythmToEP, templateFromData, deviceSounds, VERSION } from '../rhythm2ep.js?v=20261204b';
-import { rhythmSong } from '../sources/rhythm.js?v=20261204b';
-import { pairedGroups } from '../epwriter.js?v=20261204b';
-import { MODELS } from '../epmodels.js?v=20261204b';
+import { templateFromData, deviceSounds, VERSION } from '../rhythm2ep.js?v=20261204c';
+import { rhythmSong } from '../sources/rhythm.js?v=20261204c';
+import { pairedGroups, songToEP } from '../epwriter.js?v=20261204c';
+import { MODELS } from '../epmodels.js?v=20261204c';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const GROUPS = ['A', 'B', 'C', 'D'];
-const state = { pack: null, entry: null, song: null, groups: pairedGroups(8), template: null, device: null, srcName: '' };
+const state = { pack: null, entry: null, song: null, groups: pairedGroups(8), template: null, device: null, srcName: '', mutes: new Set(), trackOff: new Set() };
 
 $('#version').textContent = `v${VERSION}`;
 setupMode('r2e');
@@ -40,7 +40,7 @@ async function loadFile(file) {
     chooseProject();
   } catch (e) {
     $('#load-status').textContent = e.message;
-    $('#projpick').hidden = true; $('#step-layout').hidden = true; $('#step-build').hidden = true;
+    $('#projpick').hidden = true; $('#step-layout').hidden = true; $('#step-song').hidden = true; $('#step-build').hidden = true;
   }
 }
 $('#project').addEventListener('change', chooseProject);
@@ -49,35 +49,96 @@ function chooseProject() {
   state.entry = state.pack.projects[Number($('#project').value)];
   state.song = rhythmSong(state.pack, state.entry);
   state.groups = pairedGroups(8);
+  state.mutes = new Set(); state.trackOff = new Set();
+  stopSong(); stopAudition(); decoded.clear();
   $('#tempo').value = state.song.tempo;
   renderTracks();
+  renderSong();
   $('#step-layout').hidden = false;
+  $('#step-song').hidden = false;
   $('#step-build').hidden = false;
   clearResult();
 }
 
 // ---------- Step 2: tracks and groups ----------
+const PLAY_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
+const STOP_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8"/></svg>';
+const panText = (p) => (p === 64 ? 'C' : p < 64 ? `L${64 - p}` : `R${p - 64}`);
+const gtag = (g) => `<span class="r2e-gtag" style="--c:var(--g${GROUPS[g]})">${GROUPS[g]}</span>`;
+
+// The samples each track plays, in the order it first plays them.
+function trackSounds(t) {
+  const seen = [];
+  for (const h of state.song.hits) if (h.track === t && !seen.includes(h.sound)) seen.push(h.sound);
+  return seen;
+}
+
 function renderTracks() {
   const s = state.song;
-  const sounds = s.tracks.map((_, t) => new Set(s.hits.filter((h) => h.track === t).map((h) => h.sound)).size);
-  const perGroup = GROUPS.map((_, g) => s.tracks.reduce((n, _t, t) => n + (state.groups[t] === g ? sounds[t] : 0), 0));
-  const pan = (p) => (p === 64 ? 'C' : p < 64 ? `L${64 - p}` : `R${p - 64}`);
+  const sounds = s.tracks.map((_, t) => trackSounds(t));
+  const perGroup = GROUPS.map((_, g) => s.tracks.reduce((n, _t, t) => n + (state.groups[t] === g ? sounds[t].length : 0), 0));
   $('#tracks tbody').innerHTML = s.tracks.map((tr, t) => {
     const g = state.groups[t];
-    const full = perGroup[g] > 12 ? ` <span class="r2e-over" title="More than 12 sounds in this group: the rest go to the group with most room">${perGroup[g]}/12</span>` : '';
-    const opts = GROUPS.map((n, i) => `<option value="${i}"${i === g ? ' selected' : ''}>${n}</option>`).join('');
-    return `<tr class="${sounds[t] ? '' : 'r2e-empty'}"><td>${esc(tr.name)}</td>
-      <td class="c-num">${sounds[t] || '–'}</td><td class="c-num">${tr.level}</td><td class="c-num">${pan(tr.pan)}</td>
-      <td class="c-num">${tr.reverb}</td><td class="c-num">${tr.delay}</td>
-      <td><span class="simple-only">${GROUPS[g]}</span><select class="adv" data-track="${t}" aria-label="EP group for ${esc(tr.name)}">${opts}</select>${full}</td></tr>`;
+    const full = perGroup[g] > 12 ? `<span class="r2e-over" title="More than 12 sounds in this group: the rest go to the group with most room">${perGroup[g]}/12</span>` : '';
+    const btns = GROUPS.map((n, i) => `<button type="button" class="role r2e-g" data-track="${t}" data-group="${i}" style="--c:var(--g${n})" aria-pressed="${i === g}" title="${i === g ? `Track ${t + 1} is in group ${n}` : `Move track ${t + 1} to group ${n}`}">${n}</button>`).join('');
+    const chips = sounds[t].map((k) => `<span class="r2e-chip"><button type="button" class="playbtn" data-sound="${k}" aria-label="Play ${esc(s.sounds[k].name)}">${PLAY_ICON}</button>${esc(s.sounds[k].name)}</span>`).join('') || '<span class="hint">no notes</span>';
+    return `<tr class="${sounds[t].length ? '' : 'r2e-empty'}" style="--c:var(--g${GROUPS[g]})"><td class="r2e-tname">${esc(tr.name)}</td>
+      <td><div class="roles r2e-groups">${btns}</div>${full}</td>
+      <td><div class="r2e-chips">${chips}</div></td>
+      <td class="c-num">${tr.level}</td><td class="c-num">${panText(tr.pan)}</td>
+      <td class="c-num">${tr.reverb}</td><td class="c-num">${tr.delay}</td></tr>`;
   }).join('');
 }
-$('#tracks').addEventListener('change', (ev) => {
-  const t = ev.target.dataset.track;
-  if (t == null) return;
-  state.groups[Number(t)] = Number(ev.target.value);
-  renderTracks(); clearResult();
+$('#tracks').addEventListener('click', (ev) => {
+  const g = ev.target.closest('[data-group]');
+  if (g) {
+    if (document.documentElement.classList.contains('simple')) return;   // simple mode keeps the pairs
+    state.groups[Number(g.dataset.track)] = Number(g.dataset.group);
+    renderTracks(); renderSong(); clearResult();
+    return;
+  }
+  const b = ev.target.closest('[data-sound]');
+  if (b) auditionSound(Number(b.dataset.sound), b);
 });
+
+// ---------- Audio: sample previews and the song preview ----------
+let ctx = null;
+const decoded = new Map();          // sound index -> Promise<AudioBuffer | null>
+function audio() {
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+function bufferOf(k) {
+  if (!decoded.has(k)) {
+    decoded.set(k, state.song.sounds[k].load()
+      .then((bytes) => audio().decodeAudioData(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)))
+      .catch(() => null));
+  }
+  return decoded.get(k);
+}
+
+let audition = null;                // { src, btn }
+function stopAudition() {
+  if (!audition) return;
+  try { audition.src.stop(); } catch { /* already stopped */ }
+  audition.btn.classList.remove('on'); audition.btn.innerHTML = PLAY_ICON;
+  audition = null;
+}
+async function auditionSound(k, btn) {
+  const same = audition?.btn === btn;
+  stopAudition();
+  if (same) return;
+  stopSong();
+  const buf = await bufferOf(k);
+  if (!buf) return;
+  const ac = audio();
+  const src = ac.createBufferSource();
+  src.buffer = buf; src.connect(ac.destination); src.start();
+  btn.classList.add('on'); btn.innerHTML = STOP_ICON;
+  audition = { src, btn };
+  src.onended = () => { if (audition?.src === src) stopAudition(); };
+}
 ['#fx', '#pan', '#tempo', '#slot'].forEach((s) => $(s).addEventListener('change', clearResult));
 
 // Save for: the EP-40 is tested; other models are experimental.
@@ -106,9 +167,187 @@ $('#devfile').addEventListener('change', async (ev) => {
   clearResult();
 });
 
-// ---------- Step 3: build ----------
+// ---------- Step 3: the whole song, with mutes ----------
+// Mutes: "sectionId:track" mutes a track in one Rhythm scene (every time it plays: a repeated
+// scene is one EP scene); trackOff mutes a track everywhere. Both apply to the preview and
+// the .ppak.
+const secs = (tick) => (tick / state.song.ppq) * 60 / tempoNow();
+const tempoNow = () => Number($('#tempo').value) || state.song.tempo;
+const mmss = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
+const sectionAt = (tick) => state.song.sections.find((sc) => tick >= sc.tick && tick < sc.tick + sc.length);
+
+function playing(h) {
+  if (state.trackOff.has(h.track)) return false;
+  const sc = sectionAt(h.tick);
+  return !(sc && state.mutes.has(`${sc.id}:${h.track}`));
+}
+function filteredSong() {
+  return { ...state.song, hits: state.song.hits.filter(playing) };
+}
+
+function renderSong() {
+  const s = state.song;
+  if (!s) return;
+  const used = s.tracks.map((_, t) => s.hits.some((h) => h.track === t));
+  const rows = s.tracks.map((_, t) => t).filter((t) => used[t]);
+  const end = s.sections.length ? Math.max(...s.sections.map((x) => x.tick + x.length)) : 0;
+  const kept = s.hits.filter(playing);
+  const stat = (v, k) => `<div class="stat"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+  $('#song-summary').innerHTML = [
+    stat(new Set(s.sections.map((x) => x.id)).size, 'scenes'),
+    stat(s.sections.length, 'song mode steps'),
+    stat(Math.round(end / (s.ppq * 4)), 'bars'),
+    stat(mmss(secs(end)), 'length'),
+    stat(`${rows.filter((t) => !state.trackOff.has(t)).length} of ${rows.length}`, 'tracks playing'),
+    stat(kept.length, 'notes'),
+  ].join('');
+
+  const grid = $('#grid');
+  grid.innerHTML = '';
+  const labels = document.createElement('div');
+  labels.className = 'labels';
+  labels.innerHTML = '<div class="row-label head">Scene</div><div class="row-label head">Bar</div>';
+  for (const t of rows) {
+    const off = state.trackOff.has(t);
+    const g = state.groups[t];
+    labels.insertAdjacentHTML('beforeend', `<div class="row-label"><button type="button" class="dot${off ? ' off' : ''}" style="--c:var(--g${GROUPS[g]})" aria-pressed="${!off}" data-off="${t}" title="${off ? 'Unmute' : 'Mute'} ${esc(s.tracks[t].name)} everywhere (preview and EP project)"></button><span class="nm">${esc(s.tracks[t].name)}</span>${gtag(g)}</div>`);
+  }
+  grid.append(labels);
+  s.sections.forEach((sc, k) => {
+    const col = document.createElement('div');
+    col.className = `col${k ? ' sec-start' : ''}`;
+    let html = `<div class="hd">${sc.id + 1}</div><div class="hd">${Math.round(sc.tick / (s.ppq * 4)) + 1}</div>`;
+    for (const t of rows) {
+      const g = GROUPS[state.groups[t]];
+      const has = s.hits.some((h) => h.track === t && h.tick >= sc.tick && h.tick < sc.tick + sc.length);
+      const muted = state.trackOff.has(t) || state.mutes.has(`${sc.id}:${t}`);
+      const name = esc(s.tracks[t].name);
+      html += has
+        ? `<button type="button" class="cell${muted ? ' muted' : ''}" data-cell="${sc.id}:${t}" style="background:${muted ? '' : `var(--g${g})`}" title="${name}, Circuit scene ${sc.id + 1}, EP group ${g}${muted ? ': muted (click to unmute)' : ': click to mute in this scene'}">${muted ? '' : g}</button>`
+        : `<span class="cell empty" title="${name} has no notes in Circuit scene ${sc.id + 1}"></span>`;
+    }
+    col.innerHTML = html;
+    grid.append(col);
+  });
+  nowCol = -1;
+}
+
+$('#grid').addEventListener('click', (ev) => {
+  const d = ev.target.closest('[data-off]');
+  const c = ev.target.closest('[data-cell]');
+  if (d) {
+    const t = Number(d.dataset.off);
+    if (state.trackOff.has(t)) state.trackOff.delete(t); else state.trackOff.add(t);
+  } else if (c) {
+    const key = c.dataset.cell;
+    const t = Number(key.split(':')[1]);
+    if (state.trackOff.has(t)) return;
+    if (state.mutes.has(key)) state.mutes.delete(key); else state.mutes.add(key);
+  } else return;
+  renderSong(); clearResult(); refreshPlayList();
+});
+
+// The preview: the hits as the EP plays them, scheduled a little ahead of time.
+let song = null;                    // { t0, list, idx, horizon, timer, voices, end }
+let nowCol = -1;
+function playList() {
+  const s = state.song;
+  const list = s.hits.filter(playing).sort((a, b) => a.tick - b.tick);
+  const next = new Map();
+  const out = [];
+  for (let i = list.length - 1; i >= 0; i--) {
+    const h = list[i];
+    const tr = s.tracks[h.track];
+    const cut = tr.mono && next.has(h.track) ? secs(next.get(h.track) - h.tick) : Infinity;
+    next.set(h.track, h.tick);
+    out.push({ h, at: secs(h.tick), cut });
+  }
+  return out.reverse();
+}
+function refreshPlayList() {
+  if (!song) return;
+  song.list = playList();
+  song.idx = song.list.findIndex((x) => x.at >= song.horizon);
+  if (song.idx < 0) song.idx = song.list.length;
+}
+function voice(x) {
+  const s = state.song;
+  const tr = s.tracks[x.h.track];
+  return bufferOf(x.h.sound).then((buf) => {
+    if (!buf || !song) return;
+    const ac = audio();
+    const rate = x.h.note != null && x.h.note !== 60 ? 2 ** ((x.h.note - 60) / 12) : 1;
+    const when = song.t0 + x.at;
+    if (when < ac.currentTime - 0.05) return;
+    const dur = Math.min((buf.duration * (tr.length ?? 127)) / 127 / rate, x.cut);
+    const src = ac.createBufferSource();
+    src.buffer = buf; src.playbackRate.value = rate;
+    const gain = ac.createGain();
+    gain.gain.value = ((tr.level ?? 100) / 127) ** 0.4 * ((x.h.vel ?? 100) / 127);
+    let node = gain;
+    if (ac.createStereoPanner && $('#pan').value !== 'off') {
+      const p = ac.createStereoPanner();
+      p.pan.value = Math.max(-1, Math.min(1, ((tr.pan ?? 64) - 64) / 64));
+      gain.connect(p); node = p;
+    }
+    node.connect(ac.destination);
+    src.connect(gain);
+    const at = Math.max(when, ac.currentTime);
+    src.start(at, 0);
+    // A short fade at the cut, as the EP's release does, instead of a click.
+    gain.gain.setValueAtTime(gain.gain.value, at + Math.max(0, dur - 0.008));
+    gain.gain.linearRampToValueAtTime(0, at + dur);
+    src.stop(at + dur + 0.01);
+    song.voices.add(src);
+    src.onended = () => song?.voices.delete(src);
+  });
+}
+function tick() {
+  const ac = audio();
+  const pos = ac.currentTime - song.t0;
+  song.horizon = pos + 0.4;
+  while (song.idx < song.list.length && song.list[song.idx].at < song.horizon) voice(song.list[song.idx++]);
+  $('#time').textContent = mmss(Math.max(0, pos));
+  markNow(pos);
+  if (pos > song.end) stopSong();
+}
+function markNow(pos) {
+  const i = state.song.sections.findIndex((sc) => pos >= secs(sc.tick) && pos < secs(sc.tick + sc.length));
+  if (i === nowCol) return;
+  nowCol = i;
+  const cols = $('#grid').querySelectorAll('.col');
+  cols.forEach((c) => c.classList.remove('now'));
+  cols[i]?.classList.add('now');
+}
+async function startSong() {
+  stopAudition();
+  const ac = audio();
+  const list = playList();
+  $('#play').textContent = 'Loading samples…';
+  await Promise.all([...new Set(list.map((x) => x.h.sound))].map(bufferOf));
+  const s = state.song;
+  const end = s.sections.length ? secs(Math.max(...s.sections.map((x) => x.tick + x.length))) : 0;
+  song = { t0: ac.currentTime + 0.15, list, idx: 0, horizon: 0, voices: new Set(), end: end + 0.5 };
+  song.timer = setInterval(tick, 50);
+  $('#play').textContent = 'Stop';
+  $('#play').classList.add('on');
+}
+function stopSong() {
+  if (!song) return;
+  clearInterval(song.timer);
+  for (const v of song.voices) { try { v.stop(); } catch { /* already stopped */ } }
+  song = null;
+  $('#play').textContent = 'Play preview';
+  $('#play').classList.remove('on');
+  $('#grid').querySelectorAll('.col.now').forEach((c) => c.classList.remove('now'));
+  nowCol = -1;
+}
+$('#play').addEventListener('click', () => { if (song) stopSong(); else startSong(); });
+$('#tempo').addEventListener('change', () => { stopSong(); renderSong(); });
+
+// ---------- Step 4: build ----------
 function clearResult() {
-  $('#summary').innerHTML = ''; $('#pads').hidden = true; $('#warnings').innerHTML = ''; $('#build-status').textContent = '';
+  $('#summary').innerHTML = ''; $('#report-notes').innerHTML = ''; $('#pads').hidden = true; $('#warnings').innerHTML = ''; $('#build-status').textContent = '';
 }
 
 $('#build').addEventListener('click', async () => {
@@ -118,7 +357,7 @@ $('#build').addEventListener('click', async () => {
   try {
     const fx = $('#fx').value;
     const tempo = Number($('#tempo').value);
-    const { blob, report } = await rhythmToEP(state.pack, state.entry, state.template, {
+    const { blob, report } = await songToEP(filteredSong(), state.template, {
       groups: state.groups,
       fx: fx === 'auto' ? undefined : fx,
       pan: $('#pan').value === 'off' ? false : undefined,
@@ -142,19 +381,21 @@ function showReport(r) {
   const mb = (r.sampleBytes / 1e6).toFixed(1);
   const fxName = { reverb: 'Reverb', delay: 'Delay', none: 'None' }[r.fx.effect];
   const groups = r.fx.groups.map((g) => `${g.group}: ${Math.round((g.send / 127) * 100)}`).join(' · ');
-  const rows = [
-    ['Saved for', `${esc(r.model)}${r.tested ? '' : ' (experimental)'}`],
-    ['Song', `${esc(r.name)}, ${r.tempo} BPM`],
-    ['Scenes', `${r.scenes} (${r.bars} bars), song mode ${r.song.join(' ')}`],
-    ['Notes', r.notes],
-    ['Sample memory needed', `<b>${mb} MB</b>${r.reused ? ` (${r.reused} sounds are already on your EP)` : ''}`],
-    ['Sound slots', `${[...new Set(r.pads.map((p) => p.slot))].sort((a, b) => a - b).join(' ')}`],
-    ['Master effect', `${fxName}${r.fx.effect !== 'none' ? `; FX amount per group (fader 0–100): ${groups}` : ''}`],
-  ];
-  $('#summary').innerHTML = `<dl class="r2e-summary">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  const stat = (v, k) => `<div class="stat"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+  const slots = [...new Set(r.pads.map((p) => p.slot))].sort((x, y) => x - y);
+  $('#summary').innerHTML = [
+    stat(`${mb} MB`, `sample memory needed${r.reused ? ` (${r.reused} sounds already on your EP)` : ''}`),
+    stat(r.pads.length, 'pads'),
+    stat(r.scenes, `scenes, ${r.bars} bars`),
+    stat(r.notes, 'notes'),
+    stat(r.tempo, 'BPM'),
+    stat(fxName, 'master effect'),
+    stat(esc(r.model), r.tested ? 'saved for' : 'saved for (experimental)'),
+  ].join('');
+  $('#report-notes').innerHTML = `<li>Song mode: ${r.song.join(' ')}</li><li>Sound slots: ${slots.length > 6 ? `${slots[0]}–${slots[slots.length - 1]}` : slots.join(' ')}</li>${r.fx.effect !== 'none' ? `<li>FX amount per group (fader 0–100): ${groups}</li>` : ''}`;
   const order = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '.', 'ENT'];
   const pads = [...r.pads].sort((a, b) => a.pad[0].localeCompare(b.pad[0]) || order.indexOf(a.pad.slice(1)) - order.indexOf(b.pad.slice(1)));
-  $('#pads tbody').innerHTML = pads.map((p) => `<tr><td><b>${esc(p.pad.replace(/^([A-D])/, '$1 '))}</b></td><td>${p.track}</td><td>${esc(p.sample)}</td><td class="c-num">${p.slot}</td><td>${p.mode === 'key' ? 'key (cut or repitched)' : 'one-shot'}</td><td class="c-num">${p.pan ? (p.pan < 0 ? `L${-p.pan}` : `R${p.pan}`) : 'C'}</td></tr>`).join('');
+  $('#pads tbody').innerHTML = pads.map((p) => `<tr><td>${gtag(GROUPS.indexOf(p.pad[0]))} <b>${esc(p.pad.slice(1))}</b></td><td>${p.track}</td><td>${esc(p.sample)}</td><td class="c-num">${p.slot}</td><td>${p.mode === 'key' ? 'key (cut or repitched)' : 'one-shot'}</td><td class="c-num">${p.pan ? (p.pan < 0 ? `L${-p.pan}` : `R${p.pan}`) : 'C'}</td></tr>`).join('');
   $('#pads').hidden = false;
   $('#warnings').innerHTML = r.warnings.map((w) => `<li>${esc(w)}</li>`).join('');
 }
