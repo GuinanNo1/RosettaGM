@@ -31,8 +31,8 @@ MIDI 1 and 2 (0.8); MIDI2EP will use them for every MIDI channel.
 Multisamples look EP-40 only (EP-133 OS 2.0.5 sound files have no `sample.mode`). For the EP-133
 and EP-1320 the writer plays one region (the one nearest the middle of the part's notes), its
 loop written out to the part's longest note (8 s at most), and moves the notes to that region's
-root. Ian (4 Dec 2026) thinks the EP-133 may sustain held notes and is looking into it: if it can
-loop a sample, the fallback should keep the loop instead.
+root. Ian checked (4 Dec 2026): the EP-133 has no sample loops; the EP-1320 is still unknown (if
+it can loop, its fallback should keep the loop instead).
 
 ## Next steps
 
