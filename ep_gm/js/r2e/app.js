@@ -5,9 +5,9 @@
 // renders the Tracks' synth patches in the page with Circuit2Circuit's renderer.
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { loadPack } from '../../../circuitgm/js/pack.js';
-import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204s';
-import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204s';
-import { VERSION as M2E_VERSION } from '../midi2ep.js?v=20261204s';
+import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204u';
+import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204u';
+import { VERSION as M2E_VERSION } from '../midi2ep.js?v=20261204u';
 import { midiSong, midiGroups } from '../sources/midi.js?v=20261204s';
 import { parseMidi } from '../../../circuitgm/js/midifile.js?v=20261204s';
 import { rhythmSong } from '../sources/rhythm.js?v=20261204s';
@@ -16,6 +16,7 @@ import { renderJobs } from '../../../circuitgm/js/c2c/render.js?v=20261202c2c2';
 import { pairedGroups, songToEP, layoutSong, LEVEL_CURVE } from '../epwriter.js?v=20261204s';
 import { MODELS } from '../epmodels.js?v=20261204s';
 import { readWav } from '../epproject.js?v=20261204s';
+import { padMapPdf } from '../padmap-pdf.js?v=20261204u';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -648,8 +649,10 @@ function showReport(r) {
 
 // The pad map: each group as the keypad (7 8 9 / 4 5 6 / 1 2 3 / . 0 ENTER), printable.
 const KEYPAD = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '.', '0', 'ENT'];
+let padMapForPdf = null;
 function showPadMap(r) {
   const s = state.song;
+  const pdfGroups = [null, null, null, null];
   const html = GROUPS.map((n, g) => {
     const mine = r.pads.filter((p) => p.pad[0] === n);
     if (!mine.length) return '';
@@ -659,12 +662,23 @@ function showPadMap(r) {
       const tr = s.tracks[p.track - 1];
       return `<div class="r2e-key"><b>${k}</b>${esc(p.sample)}<br><span class="t">${esc(tr?.short ?? `Track ${p.track}`)}${p.mode === 'key' ? ' · key' : ''}</span></div>`;
     }).join('');
+    pdfGroups[g] = { name: n, keys: Object.fromEntries(mine.map((p) => [p.pad.slice(1), [p.sample, `${s.tracks[p.track - 1]?.short ?? `Track ${p.track}`}${p.mode === 'key' ? ' · key' : ''} · slot ${p.slot}`]])) };
     return `<div class="r2e-pmgroup" style="--c:var(--g${n})"><h4>${gtag(g)} Group ${n}</h4><div class="r2e-keys">${keys}</div></div>`;
   }).join('');
   $('#padmap').innerHTML = html;
   $('#padmap-name').textContent = `: ${r.name}, ${r.tempo} BPM, ${r.model}`;
+  padMapForPdf = { title: r.name, subtitle: `${Math.round(r.tempo * 100) / 100} BPM · ${r.model}`, groups: pdfGroups };
   $('#padmap-wrap').hidden = !html;
 }
+// Save as PDF: the same map as a one-page A4 PDF, no print dialog.
+$('#pdf-padmap')?.addEventListener('click', () => {
+  if (!padMapForPdf) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([padMapPdf([padMapForPdf])], { type: 'application/pdf' }));
+  a.download = `${padMapForPdf.title || 'EP'} pad map.pdf`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+});
 $('#print-padmap').addEventListener('click', () => {
   const root = document.documentElement;
   root.classList.add('print-padmap');

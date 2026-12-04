@@ -8,7 +8,7 @@ import { templateFromData } from '../js/rhythm2ep.js';
 import { songToEP } from '../js/epwriter.js';
 import { readWav } from '../js/epproject.js';
 import { getModel } from '../js/epmodels.js';
-import { starterSong, STARTERS } from '../js/epgm-pack.js';
+import { starterSong, STARTERS } from '../js/epgm-starters.js';
 
 const [out, model = 'ep40'] = process.argv.slice(2);
 const json = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url)));

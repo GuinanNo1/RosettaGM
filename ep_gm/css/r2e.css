@@ -54,7 +54,7 @@ html.simple .role.r2e-g[aria-pressed="false"] { opacity: .45; }
 /* Printing the pad map: only the map, in black on white, with the group letters. */
 @media print {
   html.print-padmap body > *:not(main), html.print-padmap main > section:not(#step-build),
-  html.print-padmap #step-build > *:not(#padmap-wrap), html.print-padmap #print-padmap,
+  html.print-padmap #step-build > *:not(#padmap-wrap), html.print-padmap #print-padmap, html.print-padmap #pdf-padmap,
   html.print-padmap #padmap-wrap > .hint { display: none !important; }
   html.print-padmap, html.print-padmap body { background: #fff !important; }
   html.print-padmap #step-build { border: 0; box-shadow: none; padding: 0; }

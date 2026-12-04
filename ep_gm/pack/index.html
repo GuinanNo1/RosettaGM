@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EP_GM: General MIDI sound set for the Teenage Engineering EP series</title>
-<meta name="description" content="EP_GM v0.2: the 128 General MIDI instruments as EP-40 multisamples with sustain loops, and 8 drum kits, built from GeneralUser GS. Preview, download, or build a starter EP project.">
+<meta name="description" content="EP_GM v0.2: the 128 General MIDI instruments as EP-40 multisamples with sustain loops, and 8 drum kits, built from GeneralUser GS. Preview, download, restore the full EP-40 backup or build a custom EP project.">
 <link rel="icon" href="../../favicon.ico" sizes="32x32">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../css/app.css?v=20261204logo4">
-<link rel="stylesheet" href="../css/r2e.css?v=20261204t">
+<link rel="stylesheet" href="../css/r2e.css?v=20261204u">
 <style>
 .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px 22px; }
 .presets h3 { font: 600 1rem var(--head); margin: 0 0 6px; }
@@ -39,6 +39,36 @@
 .grp .n { margin-right: 5px; }
 .grp .rm { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 0 4px; }
 .grp .rm:hover { color: var(--ink); }
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 18px; }
+.way { display: block; border: 1px solid var(--line, #ccc); border-radius: 10px; padding: 12px 14px; text-decoration: none; color: inherit; }
+.way:hover { border-color: var(--ink); }
+.way b { display: block; font: 600 1.05rem var(--head); margin-bottom: 4px; color: var(--link, inherit); }
+.way span { font-size: .92rem; }
+.big-warn { margin: 0 0 14px; }
+.big-warn li { font-size: .95rem; }
+table.slots { border-collapse: collapse; margin: 6px 0 14px; font-size: .92rem; }
+table.slots th, table.slots td { text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--line, #ddd); vertical-align: top; }
+table.slots .c-num { font-family: var(--mono, monospace); white-space: nowrap; }
+.facts { margin: 6px 0 12px; font-size: .95rem; }
+.facts li { margin: 3px 0; }
+.padmap-wrap { margin: 16px 0 10px; }
+.bk-map { margin: 0 0 18px; }
+.bk-map h4 { font: 600 1rem var(--head); margin: 0 0 6px; }
+.bk-map h4 span { font: 400 .85rem var(--body, inherit); color: var(--muted); }
+/* Printing a pad map: only that map, black on white. */
+@media print {
+  html.print-custom body > *:not(main), html.print-custom main > section:not(#custom-project),
+  html.print-custom #custom-project > *:not(#custom-padmap-wrap), html.print-custom #custom-padmap-wrap > .hint,
+  html.print-backup body > *:not(main), html.print-backup main > section:not(#full-backup),
+  html.print-backup #full-backup > *:not(#backup-padmap-wrap),
+  html.print-custom .r2e-sub .btn, html.print-backup .r2e-sub .btn { display: none !important; }
+  html.print-custom, html.print-custom body, html.print-backup, html.print-backup body { background: #fff !important; }
+  html.print-custom .panel, html.print-backup .panel { border: 0; box-shadow: none; padding: 0; }
+  html.print-custom .r2e-padmap, html.print-backup .r2e-padmap { grid-template-columns: 1fr 1fr; }
+  html.print-backup .bk-map { break-after: page; }
+  .r2e-key, .r2e-pmgroup { border-color: #000 !important; color: #000 !important; }
+  .r2e-gtag { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
 </style>
 </head>
 <body>
@@ -100,16 +130,61 @@
   <div class="wrap">
     <h1>EP_<span class="gm">GM</span> <span>General MIDI sound set for the Teenage Engineering EP series</span> <em class="badge">v0.2</em></h1>
     <p class="lede">All 128 General MIDI instruments as EP multisamples, each with its key ranges and the sustain loops from GeneralUser GS, plus 8 drum kits of 16 sounds. It's the sound set behind <a href="../midi2ep/">MIDI2EP</a> and the MIDI parts in <a href="../tracks2ep/">Tracks2EP</a>, and you can play it on the EP like any other sounds.</p>
-    <p class="alpha">For testing. On an EP-40 (OS 2.5.1), single EP_GM WAVs and the starter project both load with their key ranges and loops and play as they should. The EP-1320 should play the multisamples too but hasn't been tried; the EP-133 has no multisamples or loops, so it gets one key range per instrument. Back up your EP with the EP sample tool first.</p>
+    <p class="alpha">For testing. On an EP-40 (OS 2.5.1), single EP_GM WAVs and a custom project both load with their key ranges and loops and play as they should; the full backup is new and not yet tried on the device. The EP-1320 should play the multisamples too but hasn't been tried; the EP-133 has no multisamples or loops, so it gets one key range per instrument. Back up your EP with the EP sample tool first.</p>
   </div>
 </header>
 
 <main class="wrap">
   <p class="status" id="list-status">Loading the EP_GM lists…</p>
 
-  <section class="panel" id="starter-project">
-    <h2>Get it onto your EP: a starter project</h2>
-    <p>The quickest way to get a playable set onto the EP is an EP project: pick up to 12 sounds per group, and this page builds a project backup (<code>.ppak</code>) with each instrument on its own pad in key mode, so it plays chromatically, and each kit across a group's pads. A one-scene pattern plays every pad once (group A in bars 1-4, B in 5-8, and so on); clear it and start your own.</p>
+  <section class="panel" id="get-it">
+    <h2>Get it onto your EP: two ways</h2>
+    <div class="ways">
+      <a class="way" href="#full-backup"><b>1. Full backup (EP-40)</b><span>Replaces everything on the EP with EP_GM: all 128 instruments in sound slots 001-128, all eight drum kits in 129-256, and ready-made layouts in projects 1-9.</span></a>
+      <a class="way" href="#custom-project"><b>2. Custom project</b><span>Adds one project to your EP, keeping everything else: you choose up to 48 EP_GM sounds (12 per group), and they load into free sound slots from 900.</span></a>
+    </div>
+  </section>
+
+  <section class="panel" id="full-backup">
+    <h2>1. Full backup: the whole EP_GM set on an EP-40</h2>
+    <ul class="warnings errors big-warn">
+      <li><b>This replaces everything on your EP-40.</b> Restoring a full backup deletes every sound and all nine projects on the device, factory sounds and your own work included, and puts EP_GM in their place.</li>
+      <li><b>Back up your EP first.</b> In TE's EP sample tool, make a full backup of your EP (and keep it somewhere safe) before you restore this one. Restoring that backup is the only way to get your sounds and projects back.</li>
+    </ul>
+    <p>A system backup (<code>.pak</code>) for the EP-40, built in your browser from the EP_GM files on this page (about 56 MB to download, 63 MB of samples, half the EP-40's 128 MB memory):</p>
+    <table class="slots">
+      <thead><tr><th>Sound slots</th><th>What's there</th></tr></thead>
+      <tbody>
+        <tr><td class="c-num">001-128</td><td>The 128 General MIDI instruments, numbered as in General MIDI: 001 Grand Piano to 128 Gunshot, each a multisample with its loops.</td></tr>
+        <tr><td class="c-num">129-256</td><td>All eight drum kits, 16 sounds each: Std 129-144, Room 145-160, Power 161-176, Elec 177-192, 808 193-208, Jazz 209-224, Brush 225-240, Orch 241-256.</td></tr>
+        <tr><td class="c-num">Projects 1-9</td><td>Ready-made layouts using those slots: 1 band and synths, 2 orchestra, 3 and 4 all eight kits, 5 keys and organs, 6 guitars and basses, 7 synth leads and pads, 8 world and percussion, 9 empty. Each plays its pads once in a 16-bar pattern; clear it and start your own.</td></tr>
+      </tbody>
+    </table>
+    <div class="buildrow">
+      <button class="btn primary big" id="build-backup" type="button" disabled>Build and download the full backup (.pak)</button>
+      <span class="hint">EP-40 only: the EP-133 and EP-1320 use different backups.</span>
+    </div>
+    <p class="status" id="backup-status" aria-live="polite"></p>
+    <ol class="steps">
+      <li>Back up your EP in TE's EP sample tool (see above).</li>
+      <li>In the sample tool, restore the EP_GM backup file onto the EP-40.</li>
+      <li>Open any project: each project's pad map (shown after the build) says which pad plays what.</li>
+    </ol>
+    <div class="padmap-wrap" id="backup-padmap-wrap" hidden>
+      <h3 class="r2e-sub">Pad maps for the nine projects <button class="btn" id="backup-pdf" type="button">Save as PDF</button> <button class="btn" id="backup-print" type="button">Print</button></h3>
+      <div id="backup-padmaps"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="custom-project">
+    <h2>2. Custom project: your choice of EP_GM sounds in one project</h2>
+    <p>Builds one EP project backup (<code>.ppak</code>) to load into a project slot of your choice. Everything else on the EP stays as it is.</p>
+    <ul class="facts">
+      <li><b>Up to 48 sounds:</b> four groups of 12 pads. Each group holds up to 12 instruments, or one drum kit (12 of its 16 sounds).</li>
+      <li><b>Instruments</b> play in key mode, so they play chromatically, with held notes sustaining on their loops.</li>
+      <li><b>Samples</b> load into free sound slots from 900 up (up to 100 slots). They need free sample memory: the EP-40 has 128 MB in all, shared with the sounds already on it. The size of your choice is shown below the groups.</li>
+      <li>A one-scene pattern plays every pad once (group A in bars 1-4, B in 5-8, and so on). Clear it and start your own.</li>
+    </ul>
     <div class="options">
       <div class="field"><label for="starter">Start from</label><select id="starter"></select></div>
       <div class="field"><label for="model">Save for</label>
@@ -120,16 +195,21 @@
         </select></div>
     </div>
     <div class="groups" id="groups"></div>
-    <p class="hint">Use <b>+</b> next to an instrument below to add it to the group marked "add here". Each group can instead hold one drum kit (12 of its 16 sounds).</p>
+    <p class="hint">Use <b>+</b> next to an instrument below to add it to the group marked "add here". Each group can instead hold one drum kit.</p>
     <p class="hint r2e-experimental" id="model-note" hidden>Saving for the <span id="model-name">EP-133</span> is <b>experimental</b>: the file layout matches the EP-40's, which has been tested, but nobody here owns this model to try it. <span id="model-memory"></span> Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a> whether it loads and plays.</p>
     <div class="buildrow">
-      <button class="btn primary big" id="build" type="button" disabled>Build and download .ppak</button>
+      <button class="btn primary big" id="build" type="button" disabled>Build and download the custom project (.ppak)</button>
       <span class="hint" id="build-sum"></span>
     </div>
     <p class="status" id="build-status" aria-live="polite"></p>
+    <div class="padmap-wrap" id="custom-padmap-wrap">
+      <h3 class="r2e-sub">Pad map <button class="btn" id="custom-pdf" type="button">Save as PDF</button> <button class="btn" id="custom-print" type="button">Print</button></h3>
+      <p class="hint">The four groups as the EP's keypad lays them out. Keep it next to the EP.</p>
+      <div class="r2e-padmap" id="custom-padmap"></div>
+    </div>
     <ol class="steps">
       <li>Open TE's EP sample tool with the EP connected, and back up the project slot you'll use.</li>
-      <li>Drag the <code>.ppak</code> onto a project slot. The sample tool loads the project and its samples into sound slots 900 and up, so check those are free.</li>
+      <li>Drag the <code>.ppak</code> onto that project slot. The sample tool loads the project and its samples into sound slots 900 and up, so check those are free.</li>
       <li>On the EP, open the project: each instrument pad plays in key mode, held notes sustain on their loops.</li>
     </ol>
   </section>
@@ -170,8 +250,8 @@
 </main>
 <footer class="wrap sitefoot">
   <p>Sounds built from <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins, under its licence (free to use and modify, credit required, not for sale). The EP file format was worked out from device backups and hardware tests.</p>
-  <p>Not affiliated with Teenage Engineering; "EP-40", "EP-133", "EP-1320", "Riddim", "K.O. II" and "Medieval" are their trademarks. Part of <a href="../../">RosettaGM</a>. EP_GM pack page v0.2. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+  <p>Not affiliated with Teenage Engineering; "EP-40", "EP-133", "EP-1320", "Riddim", "K.O. II" and "Medieval" are their trademarks. Part of <a href="../../">RosettaGM</a>. EP_GM pack page v0.3. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/epgm-pack.js?v=20261204t"></script>
+<script type="module" src="../js/epgm-pack.js?v=20261204u"></script>
 </body>
 </html>

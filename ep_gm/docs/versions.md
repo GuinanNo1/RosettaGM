@@ -6,11 +6,17 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 
 | Tool | Current | Shown as |
 |---|---|---|
-| Rhythm2EP | 0.22 | For testing · v0.22 |
-| Tracks2EP | 0.11 | Experimental · v0.11 |
-| MIDI2EP | 0.2 | Experimental · v0.2 |
+| Rhythm2EP | 0.23 | For testing · v0.23 |
+| Tracks2EP | 0.12 | Experimental · v0.12 |
+| MIDI2EP | 0.3 | Experimental · v0.3 |
 | EP2EP | 0.2 | Experimental · v0.2 |
-| EP_GM pack page | 0.2 | v0.1 in the footer; the badge shows the sound set's version (0.2) |
+| EP_GM pack page | 0.3 | v0.3 in the footer; the badge shows the sound set's version (0.2) |
+
+## Pad map PDF (4 Dec 2026)
+Rhythm2EP 0.23, Tracks2EP 0.12, MIDI2EP 0.3: a Save as PDF button next to Print pad map (`js/padmap-pdf.js`, one A4 landscape page, no print dialog). No change to what they write.
+
+## EP_GM pack page
+- **0.3** (4 Dec 2026): two ways onto the EP: the full EP-40 backup (`js/epgm-backup.js`: GM 1-128 in slots 1-128, the eight kits in 129-256, starter layouts in projects 1-9 (the GIO-1 songs stay private), built in the browser, with backup-first warnings and pad maps for the nine projects), and the custom project (was "starter"), with what it holds spelled out and a live pad map (Print, Save as PDF).
 
 ## Rhythm2EP
 - **0.22** (4 Dec 2026): shared code only (MIDI2EP 0.1). No change to what Rhythm2EP writes.
