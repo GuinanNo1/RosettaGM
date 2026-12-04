@@ -1,5 +1,5 @@
 // Rhythm2EP page: a Circuit Rhythm pack project -> an EP-40 project backup (.ppak), in the
-// browser. The conversion is epgm/js/rhythm2ep.js (the same code as the command line tool).
+// browser. The conversion is ep_gm/js/rhythm2ep.js (the same code as the command line tool).
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { loadPack } from '../../../circuitgm/js/pack.js';
 import { rhythmToEP, templateFromData, deviceSounds, VERSION } from '../rhythm2ep.js?v=20261204a';

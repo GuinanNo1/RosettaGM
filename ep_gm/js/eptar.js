@@ -2,7 +2,7 @@
 // .pak or .ppak). The EP sample tool writes old-style (v7) headers: name, mode, zero
 // owner and times, an unpadded octal size and checksum, type '0' (file) or '5' (folder),
 // and no 'ustar' magic. We write the same, folders first, in the order the device uses.
-// Written from our own reading of device backups (epgm/docs/ep-file-formats.md).
+// Written from our own reading of device backups (ep_gm/docs/ep-file-formats.md).
 
 const BLOCK = 512;
 const enc = new TextEncoder();

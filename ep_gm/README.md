@@ -10,12 +10,12 @@ Format notes: [`docs/ep-file-formats.md`](docs/ep-file-formats.md). Status and h
 
 ## Rhythm2EP
 
-The page (`epgm/rhythm2ep/`, served from the repo root) and the command line share `js/rhythm2ep.js`.
+The page (`ep_gm/rhythm2ep/`, served from the repo root) and the command line share `js/rhythm2ep.js`.
 
 ```sh
-node epgm/tools/rhythm2ep.mjs "path/to/pack.circuitrhythmpack"[@project] path/to/ep40-project-backup.ppak [out.ppak] \
+node ep_gm/tools/rhythm2ep.mjs "path/to/pack.circuitrhythmpack"[@project] path/to/ep40-project-backup.ppak [out.ppak] \
   [--slot 900] [--tempo bpm] [--fx reverb|delay|none] [--groups AABBCCDD] [--no-pan] [--device backup.pak ...]
-node epgm/tests/rhythm2ep_check.mjs "path/to/pack.circuitrhythmpack"[@project] path/to/ep40-project-backup.ppak   # every hit, effect, send and pan read back
+node ep_gm/tests/rhythm2ep_check.mjs "path/to/pack.circuitrhythmpack"[@project] path/to/ep40-project-backup.ppak   # every hit, effect, send and pan read back
 ```
 
 The command line takes any EP-40 project backup as its template (settings, scenes and effect files only); the page uses `data/ep40-template.json`. The layout (pads, groups, FX, pan, scenes) is described at the top of `js/epwriter.js` and in the status doc.

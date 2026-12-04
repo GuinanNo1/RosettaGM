@@ -2,14 +2,14 @@
 
 Each tool page shows its version next to its status badge. Rhythm2EP takes its badge from
 `VERSION` in `js/rhythm2ep.js`; bump it, the badge text in `rhythm2ep/index.html`, the card on
-`epgm/index.html` and the page's `?v=` cache tags with each change.
+`ep_gm/index.html` and the page's `?v=` cache tags with each change.
 
 | Tool | Current | Shown as |
 |---|---|---|
 | Rhythm2EP | 0.12 | For testing · v0.12 |
 
 ## Rhythm2EP
-- **0.12** (4 Dec 2026): first web page (`epgm/rhythm2ep/`), with a built-in EP-40 template (`data/ep40-template.json`), Advanced mode (group per track, effect, pan, tempo, first slot, device backups). Group parameters reset (the template's group C low-pass muffled it).
+- **0.12** (4 Dec 2026): first web page (`ep_gm/rhythm2ep/`), with a built-in EP-40 template (`data/ep40-template.json`), Advanced mode (group per track, effect, pan, tempo, first slot, device backups). Group parameters reset (the template's group C low-pass muffled it).
 - **0.11** (4 Dec 2026): one EP writer (`js/epwriter.js`) behind per-source readers (`js/sources/rhythm.js`); tracks in pairs by default (1-2 A, 3-4 B, 5-6 C, 7-8 D).
 - **0.10**: groups by wetness (dropped in 0.11).
 - **0.9** (3 Dec 2026): pads in printed order (1-9, 0, ., ENTER); pan range ±16 confirmed.

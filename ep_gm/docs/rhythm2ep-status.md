@@ -6,12 +6,12 @@ Handoff written 3 Dec 2026, at the end of the first evening of hardware tests on
 ## Where it is
 
 - Branch `ep40-rhythm2ep`, PR GuinanNo1/RosettaGM#1 (open); 0.8+ in PR #2 (branch
-  `claude/project-thread-ws4l09`, into `ep40-rhythm2ep`). Web page `epgm/rhythm2ep/` (0.12, with
-  Advanced mode and a built-in template), EP_GM overview `epgm/`, menu entries on every page; the
-  command line `epgm/tools/rhythm2ep.mjs` shares the same code.
-- Version 0.12 (FX, pan, track-pair groups, shared EP writer; group filters reset; 4 Dec 2026). Round-trip check `epgm/tests/rhythm2ep_check.mjs` passes on TEARDROP,
+  `claude/project-thread-ws4l09`, into `ep40-rhythm2ep`). Web page `ep_gm/rhythm2ep/` (0.12, with
+  Advanced mode and a built-in template), EP_GM overview `ep_gm/`, menu entries on every page; the
+  command line `ep_gm/tools/rhythm2ep.mjs` shares the same code.
+- Version 0.12 (FX, pan, track-pair groups, shared EP writer; group filters reset; 4 Dec 2026). Round-trip check `ep_gm/tests/rhythm2ep_check.mjs` passes on TEARDROP,
   TOUR DE FRANCE (projects 1 and 32) and Voodoo People.
-- Naming agreed with Ian: the family and its GM pack are **EP_GM** (folder `epgm/`); planned tools
+- Naming agreed with Ian: the family and its GM pack are **EP_GM** (folder `ep_gm/`); planned tools
   are Rhythm2EP, MIDI2EP, EP2MIDI, Deck2EP and EP2Makers.
 
 ## Verified on the EP-40 by ear
@@ -38,13 +38,13 @@ Pad A1 points at the old 808 copy in slot 056 (content match), not 932. Re-uploa
 One EP writer, many sources (Ian, 4 Dec 2026: build Rhythm2EP first as the trial, but keep an
 architecture that can become an any-to-EP converter, and maybe later unify other converters):
 
-- `epgm/js/epwriter.js`: `songToEP(song, template, opts)`, the EP side (pads, groups, FX,
+- `ep_gm/js/epwriter.js`: `songToEP(song, template, opts)`, the EP side (pads, groups, FX,
   scenes, samples, `.ppak`). Its header documents the source-neutral song model: tracks (level,
   pan, reverb/delay sends, length, mono, role), sounds, hits, sections.
-- `epgm/js/sources/rhythm.js`: `rhythmSong(pack, entry)`, a Circuit Rhythm project -> song model.
+- `ep_gm/js/sources/rhythm.js`: `rhythmSong(pack, entry)`, a Circuit Rhythm project -> song model.
   Next sources: `tracks.js` (Circuit Tracks: synths as multisampled or rendered pads, drums),
   `midi.js` (MIDI + EP_GM pack).
-- `epgm/js/rhythm2ep.js`: template/device-backup helpers and the `rhythmToEP` wrapper.
+- `ep_gm/js/rhythm2ep.js`: template/device-backup helpers and the `rhythmToEP` wrapper.
 
 ## How pads are laid out (0.11)
 
