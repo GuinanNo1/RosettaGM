@@ -139,7 +139,9 @@ export function layoutSong(song, opts = {}) {
   // Each group's FX amount: the pad-weighted mean of its tracks' wetness, 0-127 -> 0-1.
   const fxSends = GROUPS.map((_, g) => {
     const ps = padList.filter((p) => p.group === g);
-    return fx === 'none' || !ps.length ? 0 : ps.reduce((n, p) => n + sendOf(p.track), 0) / ps.length / 127;
+    // On a square-root curve: VOODOO PEOPLE 0.20 on Ian's EP-40 (4 Dec 2026, linear: A 0.17, B
+    // 0.11, D 0.20) had no audible reverb on B and D, and A needed 0.53. Now A 0.49, B 0.33, D 0.47.
+    return fx === 'none' || !ps.length ? 0 : Math.sqrt(ps.reduce((n, p) => n + sendOf(p.track), 0) / ps.length / 127);
   });
   // Overrides from the page (each 0-1, or null for the automatic value).
   if (fx !== 'none') opts.groupFx?.forEach((v, g) => { if (v != null) fxSends[g] = Math.max(0, Math.min(1, v)); });
