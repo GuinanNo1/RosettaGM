@@ -12,7 +12,7 @@
 // and played perfectly. Saving for the EP-133 or EP-1320 is untested.
 import { readZip, writeZipDeflate } from '../../circuitgm/js/vendor/zip.js';
 import { readTar, writeTar } from './eptar.js';
-import { readWav } from './epproject.js';
+import { readWav, PAD_LABEL } from './epproject.js';
 import { fingerprint } from './epwriter.js';
 import { MODELS, modelBySku, getModel, fitPad, metaFor } from './epmodels.js';
 
@@ -93,20 +93,49 @@ export async function convertPpak(source, target, opts = {}) {
   }
 
   // Pads: resize to the target's length and point at the new slots.
+  // Moving off the EP-40 (to the EP-133 or EP-1320), following the limits EP PatchStudio's guide
+  // lists for the same move: built-in and synth sounds (slots above 999) don't exist on the
+  // target, loop play mode becomes one-shot, an effect the target lacks (above 6) is turned
+  // off, and settings bytes newer firmware added are dropped.
+  const offEP40 = toKey !== 'ep40' && fromKey === 'ep40';
+  const where = (n) => `${n.slice(5, 6).toUpperCase()}${PAD_LABEL[Number(n.slice(-2)) - 1]}`;
+  const missing = [], synth = [], looped = [];
   const entries = src.entries.map((e) => {
-    if (e.type !== 'file' || !/^pads\/[a-d]\/p\d\d$/.test(e.name)) return e;
+    if (e.type !== 'file') return e;
+    if (e.name === 'fx_settings' && offEP40 && e.data[4] > 6) {
+      report.warnings.push(`The master effect (type ${e.data[4]}) doesn't exist on the ${to.short}, so it was turned off.`);
+      const d = e.data.slice(); d[4] = 0; return { ...e, data: d };
+    }
+    if (e.name === 'settings' && e.data.length !== 222) {
+      if (to.padBytes === 27 && e.data.length > 222) {
+        report.warnings.push(`The project's settings carry ${e.data.length - 222} bytes from newer firmware, dropped for the ${to.short}.`);
+        return { ...e, data: e.data.slice(0, 222) };
+      }
+      report.warnings.push(`settings is ${e.data.length} bytes (222 expected).`);
+    }
+    if (!/^pads\/[a-d]\/p\d\d$/.test(e.name)) return e;
     const p = e.data;
     if (!KNOWN_PAD_BYTES.includes(p.length)) throw new Error(`${e.name} is ${p.length} bytes; only ${KNOWN_PAD_BYTES.join(' and ')}-byte pads (EP-133 OS 2.0.5, EP-40) are understood.`);
     const out = fitPad(p, to).slice();
     const slot = p[1] | (p[2] << 8);
+    if (slot > 999 && offEP40) {
+      synth.push(where(e.name));
+      out.fill(0, 1, 3); return { ...e, data: out };
+    }
     if (slot) {
       report.pads++;
       if (slotMap.has(slot)) { const n = slotMap.get(slot); out[1] = n & 0xff; out[2] = n >> 8; }
-      else report.warnings.push(`${e.name.slice(5)} uses sound ${slot}, which is not in the backup: on the ${to.short} it will play whatever is in slot ${slot}.`);
+      else if (slot <= 999) missing.push(`${where(e.name)} (${slot})`);
+    }
+    if (offEP40 && out[23] === 3) {
+      looped.push(where(e.name));
+      out[23] = 0;
     }
     return { ...e, data: out };
   });
-  for (const e of entries) if (e.type === 'file' && /^settings$/.test(e.name) && e.data.length !== 222) report.warnings.push(`settings is ${e.data.length} bytes (222 expected).`);
+  if (synth.length) report.warnings.push(`Pads ${synth.join(', ')} play built-in or synth sounds the ${to.short} doesn't have, so they were cleared.`);
+  if (looped.length) report.warnings.push(`Pads ${looped.join(', ')} play in loop mode, which the ${to.short} may not have, so they now play one-shot (their time-stretch setting is kept).`);
+  if (missing.length) report.warnings.push(`Pads ${missing.join(', ')} use sounds that aren't in the backup: on the ${to.short} they play whatever is in those slots, or nothing.`);
 
   const tar = writeTar(entries.map((e) => (e.type === 'dir' ? { name: e.name } : { name: e.name, data: e.data })));
   const zipEntries = [{ name: `/${src.tarName}`, data: tar }];

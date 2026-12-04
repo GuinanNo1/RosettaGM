@@ -96,6 +96,16 @@
       <div class="field"><label for="slot">First sound slot</label><input id="slot" type="number" min="1" max="999" value="900" title="Samples go into sound slots from here up; 900 and up keeps clear of the factory sounds"></div>
     </div>
     <p class="hint r2e-experimental" id="model-note"></p>
+    <details class="hint">
+      <summary>What changes when a project moves off the EP-40</summary>
+      <ul>
+        <li>Pads playing built-in or synth sounds are cleared: the EP-133 and EP-1320 don't have them.</li>
+        <li>Pads in loop mode play one-shot instead; their time-stretch setting is kept.</li>
+        <li>A master effect the target doesn't have is turned off.</li>
+        <li>Settings added by newer EP-40 firmware are dropped.</li>
+        <li>In any direction, samples that aren't inside the backup must already be in the same slots on the target EP, or those pads play the wrong sound or nothing. The list after converting shows which.</li>
+      </ul>
+    </details>
     <div class="r2e-device">
       <label class="drop small">
         <input type="file" id="devfile" accept=".pak,.ppak" multiple>
