@@ -22,6 +22,12 @@ export async function loadTemplate(buffer) {
   return { meta, settings: files.get('settings'), scenes: files.get('scenes'), fx: files.get('fx_settings') ?? null };
 }
 
+// The built-in template (epgm/data/ep40-template.json), so no EP-40 backup is needed.
+export function templateFromData(json) {
+  const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  return { meta: json.meta, settings: bytes(json.settings), scenes: bytes(json.scenes), fx: bytes(json.fx_settings) };
+}
+
 // The sounds on a device, from backups saved from it (a full .pak lists every sound; a project
 // .ppak only its own): Map slot -> fingerprint of the sample data. Pass it as opts.deviceSounds:
 // samples already on the device (in a slot from firstSlot up) reuse their slot, and new ones go

@@ -4,29 +4,30 @@ Teenage Engineering EP series support for RosettaGM, starting with the EP-40 Rid
 
 | | What it is | Status |
 |---|---|---|
-| **Rhythm2EP** | A Circuit Rhythm project to an EP-40 project backup (`.ppak`) with its samples, to upload with the EP sample tool | Command line, v0.1, first hardware test pending |
+| **Rhythm2EP** | A Circuit Rhythm project to an EP-40 project backup (`.ppak`) with its samples, to upload with the EP sample tool | For testing, v0.12: web page [`rhythm2ep/`](rhythm2ep/) and command line |
 
-Format notes: [`docs/ep-file-formats.md`](docs/ep-file-formats.md).
+Format notes: [`docs/ep-file-formats.md`](docs/ep-file-formats.md). Status and handoff: [`docs/rhythm2ep-status.md`](docs/rhythm2ep-status.md). Versions: [`docs/versions.md`](docs/versions.md).
 
 ## Rhythm2EP
 
+The page (`epgm/rhythm2ep/`, served from the repo root) and the command line share `js/rhythm2ep.js`.
+
 ```sh
-node epgm/tools/rhythm2ep.mjs "path/to/pack.circuitrhythmpack"[@project] path/to/ep40-project-backup.ppak [out.ppak] [--slot 900] [--tempo bpm]
-node epgm/tests/rhythm2ep_check.mjs "path/to/pack.circuitrhythmpack"[@project] path/to/ep40-project-backup.ppak   # every hit read back
+node epgm/tools/rhythm2ep.mjs "path/to/pack.circuitrhythmpack"[@project] path/to/ep40-project-backup.ppak [out.ppak] \
+  [--slot 900] [--tempo bpm] [--fx reverb|delay|none] [--groups AABBCCDD] [--no-pan] [--device backup.pak ...]
+node epgm/tests/rhythm2ep_check.mjs "path/to/pack.circuitrhythmpack"[@project] path/to/ep40-project-backup.ppak   # every hit, effect, send and pan read back
 ```
 
-The template is any project backup saved from an EP-40 with the EP sample tool; only its settings, scenes and effect files are used as a starting point.
-
-What it does:
-- Each (track, sample) pair the song plays becomes a pad, groups A to D in order, 48 at most; extra pairs share a pad with the same sample or are dropped (listed as warnings). Pads with transposed notes play in key mode, the rest one-shot.
-- Each Circuit scene the song plays becomes an EP scene with one pattern per group, and the scene order becomes the EP's song mode (99 bars per pattern, 99 scenes and 99 song positions at most).
-- Samples go into the `.ppak` at sound slots 900 up (change with `--slot`). **Check those slots are empty in the EP sample tool first**, or the upload may replace sounds already there.
-- Timing, swing, pattern chains and micro-steps come from circuitgm's song renderer, as Circuit2MIDI plays them. Not carried over yet: the mixer (levels, pans, sends), effects, track Tune and recorded knob movement.
+The command line takes any EP-40 project backup as its template (settings, scenes and effect files only); the page uses `data/ep40-template.json`. The layout (pads, groups, FX, pan, scenes) is described at the top of `js/epwriter.js` and in the status doc.
 
 ## Files
 
 | Path | What it is |
 |---|---|
+| `js/epwriter.js` | The EP writer: a source-neutral song (tracks, sounds, hits, sections) to an EP-40 `.ppak`. Shared by every converter to the EP. |
+| `js/sources/rhythm.js` | Circuit Rhythm project to the writer's song model. |
+| `js/r2e/app.js`, `rhythm2ep/`, `css/r2e.css` | The Rhythm2EP page. |
+| `data/ep40-template.json` | Built-in EP-40 project template (settings, scenes, effect files). |
 | `js/eptar.js` | Tar reader and writer in the EP sample tool's style. |
 | `js/epproject.js` | EP-40 pad, pattern, scenes, settings and WAV readers and writers. |
 | `js/rhythm2ep.js` | The Circuit Rhythm to EP-40 conversion. |

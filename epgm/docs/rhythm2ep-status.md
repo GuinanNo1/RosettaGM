@@ -5,8 +5,10 @@ Handoff written 3 Dec 2026, at the end of the first evening of hardware tests on
 
 ## Where it is
 
-- Branch `ep40-rhythm2ep`, PR GuinanNo1/RosettaGM#1 (open). The tool is command line only:
-  `epgm/tools/rhythm2ep.mjs`. There is no web page or site menu entry yet.
+- Branch `ep40-rhythm2ep`, PR GuinanNo1/RosettaGM#1 (open); 0.8+ in PR #2 (branch
+  `claude/project-thread-ws4l09`, into `ep40-rhythm2ep`). Web page `epgm/rhythm2ep/` (0.12, with
+  Advanced mode and a built-in template), EP_GM overview `epgm/`, menu entries on every page; the
+  command line `epgm/tools/rhythm2ep.mjs` shares the same code.
 - Version 0.12 (FX, pan, track-pair groups, shared EP writer; group filters reset; 4 Dec 2026). Round-trip check `epgm/tests/rhythm2ep_check.mjs` passes on TEARDROP,
   TOUR DE FRANCE (projects 1 and 32) and Voodoo People.
 - Naming agreed with Ian: the family and its GM pack are **EP_GM** (folder `epgm/`); planned tools
@@ -59,6 +61,14 @@ architecture that can become an any-to-EP converter, and maybe later unify other
   its tracks. 0.10 grouped by wetness instead; dropped for the predictable track layout.
 - Planned for Circuit2EP: A = Synth 1, B = Synth 2, C = dry drums, D = wet drums.
 
+## Per-pad sound shaping on the EP (manual check, 4 Dec 2026)
+
+Samples have no per-pad filter or drive. Sound edit (8.2) has: sound (play mode, pan), trim,
+envelope (attack, release), time (stretch), MIDI, mute group; supertone synths alone have their own
+parameters (filter cutoff and so on). Filtering is per group, on the fader (9.5, 12 parameters per
+group, printed above the pads; parameter 3 is probably the low-pass). So the Rhythm's per-track
+LP/HP/Distortion macros could only come across per group (future idea).
+
 ## EP sample features not used yet
 
 - **Loop** play mode (pad byte 23 = 3): loops run in the background from the first beat, can't be
@@ -107,7 +117,7 @@ architecture that can become an any-to-EP converter, and maybe later unify other
 
 1. Ian's results for TEARDROP v0.6 and VOODOO PEOPLE v0.7 (levels, tail scene).
 2. FX and pan done (0.9): effect type, group sends and pad pan load with the project; knobs are left to the user.
-3. A web page for Rhythm2EP (`epgm/rhythm2ep/`), version badge, menu entries on every page.
+3. Web page done (0.12). Next on it: per-group level and FX amount in the picker; a pad map you can print.
 4. Then the other EP_GM tools (EP2MIDI first, per the feasibility doc).
 
 Test files live on Ian's Mac in `~/Documents/Claude/TeenEngine/RosettaGM tests/Rhythm2EP/`; device

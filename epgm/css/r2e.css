@@ -1,0 +1,13 @@
+/* Rhythm2EP page: only what app.css doesn't already cover. */
+.r2e-tracks tr.r2e-empty { opacity: .5; }
+.r2e-tracks select { min-width: 4em; }
+.r2e-over { margin-left: .5em; font-size: .85em; font-weight: 600; }
+.r2e-device { margin-top: 1rem; }
+.drop.small { padding: .9rem 1rem; }
+.r2e-summary { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; margin: 1rem 0; }
+.r2e-summary dt { font-weight: 600; }
+.r2e-summary dd { margin: 0; }
+.r2e-sub { margin-top: 1.5rem; }
+.r2e-steps { padding-left: 1.3em; }
+.r2e-steps li { margin: .3em 0; }
+@media (max-width: 560px) { .r2e-summary { grid-template-columns: 1fr; } .r2e-summary dd { margin-bottom: .4rem; } }
