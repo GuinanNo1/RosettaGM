@@ -96,7 +96,9 @@ has them: Teenage Engineering's product page (https://teenage.engineering/produc
 many of its sounds are multisamples. Also, ten Medieval sounds Ian has ("Medieval-DBT": flute, gittern, hurdy gurdy,
 bagpipe, gregorian vox and others; 46875 Hz mono), made by a YouTuber who demos them on an EP-40
 and says they play on the EP-1320 (not confirmed here), are multis in the same layout, 5 to 8 regions, loops on the sustained
-instruments, `sound.pitch` -12 and `sound.playmode` key or legato. Neighbouring regions there
+instruments, `sound.pitch` -12 and `sound.playmode` key or legato. An Elektronauts user (EP-1320 Medieval thread, 4 Dec 2026, via Ian) says the
+EP-1320's factory multisamples loop and hold up to 8 samples over about two octaves; the DBT set
+has 3 to 8. EP_GM's 8-region cap fits. Neighbouring regions there
 share their boundary key (one's `hikey` is the next one's `lokey`). The writer (`js/epwriter.js`)
 writes multisamples for the EP-40 and EP-1320 and gives the EP-133 one region, its loop written
 out. EP_GM's multisamples in a `.ppak` written this way loaded and played on Ian's EP-40 (EP_GM demo, 4 Dec 2026: "plays perfectly. Sounds very good").
