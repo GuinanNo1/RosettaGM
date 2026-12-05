@@ -1,6 +1,6 @@
 # EP2MIDI: status and next steps
 
-Handoff written 5 Dec 2026 for version **0.1**. Format notes: [ep-file-formats.md](ep-file-formats.md).
+Handoff written 5 Dec 2026, updated for version **0.2** (PR 23 merged 0.1). Format notes: [ep-file-formats.md](ep-file-formats.md).
 
 ## Where it is
 
@@ -27,6 +27,11 @@ Handoff written 5 Dec 2026 for version **0.1**. Format notes: [ep-file-formats.m
   through the EP) or by the full backup's slots (1-128 programs, 129-256 kits; by name, or by slot
   alone when "My EP has the EP_GM full backup" is ticked). Other drum samples get a GM note guessed
   from the name (kick 36, snare 38, hat 42...), else a free note from 60 up.
+- **Pad by pad (0.2):** `planPads` lists every played pad with EP2MIDI's choice (`how`: ep_gm, name,
+  free, none); the page shows it as a table with a ▶ preview of the EP sample, a family select (Drums,
+  the 16 GM families, None) and a sound select (GM drum notes 35-81, or the family's 8 programs), and
+  passes changes as `opts.map` (`{ a7: { drum: 39 } }`, `{ b7: { program: 49 } }`). Pitched samples
+  that aren't EP_GM get a program guessed from the name (`PROGRAM_GUESS`), else none.
 - **Mix:** pad volume to CC7 (inverse of the writers' 0.4 level curve), pan to CC10, the group's FX
   amount to CC91 when the master effect is reverb (inverse of MIDI2EP's square-root curve and 0.36
   scale). On a drum track the loudest pad sets CC7 and quieter pads play at lower velocities.
@@ -42,7 +47,8 @@ GM programs and kits. Not yet tried on a project made on the EP itself.
 
 ## Open
 
-- Ian's answers to the three design questions (asked 5 Dec 2026): song shape, tracks per group or per
-  pad, samples zip. 0.1 is built on the recommended answers and offers the other song shape and the zip.
-- A project recorded on the EP-40 (Ian's own) to check hit-pad detection and note lengths.
+- Song shape: Ian chose the linear song with scene markers (5 Dec 2026). Tracks and the zip: built on
+  the recommended answers, not yet commented on.
+- Big Fun (Ian's EP-40 project, 5 Dec 2026): "a good MIDI approximation of the song". It led to the
+  pad picker. Not kept in the repo.
 - Recorded automation could become controller changes once its values are understood.

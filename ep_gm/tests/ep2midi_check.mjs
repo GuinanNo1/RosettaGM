@@ -11,7 +11,7 @@ import { writeSMF } from '../../circuitgm/js/midiwrite.js';
 import { templateFromData } from '../js/rhythm2ep.js';
 import { songToEP } from '../js/epwriter.js';
 import { midiSong, midiGroups } from '../js/sources/midi.js';
-import { readProject, projectToMidi, soundIndex, samplesZip, identify } from '../js/ep2midi.js';
+import { readProject, projectToMidi, soundIndex, samplesZip, identify, planPads } from '../js/ep2midi.js';
 import { readZip } from '../../circuitgm/js/vendor/zip.js';
 
 const file = (p) => new Uint8Array(readFileSync(new URL(p, import.meta.url)));
@@ -71,6 +71,16 @@ for (const p of parts) {
 check(res.tracks.filter((t) => t.ch === 10).every((t) => /Std kit/.test(t.name)), 'drum track named after its kit');
 const markers = res.order.length;
 console.log(`Round trip: ${parts.reduce((n, p) => n + p.events.length, 0)} notes, ${res.tracks.length} tracks, ${markers} scenes, ${res.bars} bars. ${res.warnings.join(' ')}`);
+
+// The page's choices: a pitched pad played as a drum, a drum pad as an instrument.
+const plan = planPads(proj, { index });
+const mel = plan.find((x) => x.drum == null), hitPad = plan.find((x) => x.drum != null);
+check(mel.how === 'ep_gm' && hitPad.how === 'ep_gm', 'plan: EP_GM sounds recognised');
+const mapped = projectToMidi(proj, { index, map: { [mel.key]: { drum: 76 }, [hitPad.key]: { program: 12 } } });
+const mm = parseMidi(mapped.smf);
+check(mm.sources.some((x) => !x.isDrum && x.program === 11), 'map: drum pad as program 12');
+check(mm.sources.some((x) => x.isDrum && x.notes.some((n) => n.note === 76)), 'map: pitched pad as drum note 76');
+check(mm.sources.reduce((n, x) => n + x.notes.length, 0) === back.sources.reduce((n, x) => n + x.notes.length, 0), 'map: no notes lost');
 
 // EP_GM sounds by name and by the full backup's slots.
 check(identify(index, 903, 'ep_gm 006 e.piano 2')?.program === 6, 'identify by EP_GM name');
