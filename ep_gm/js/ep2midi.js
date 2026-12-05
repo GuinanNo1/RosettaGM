@@ -26,7 +26,7 @@ import {
   GROUPS, PAD_LABEL, PAD_ORDER, TICKS_PER_BEAT, TICKS_PER_BAR, GROUP_PARAM, FX,
 } from './epproject.js';
 
-export const VERSION = '0.2';
+export const VERSION = '0.3';
 const LEVEL_CURVE = 0.4;            // epwriter.js: volume = 100 x (level / 127) ^ 0.4
 const REVERB_SCALE = 0.36;          // sources/midi.js: reverb = CC91 x 0.36, FX amount = sqrt(reverb / 127)
 const DRUM_CH = 10;
@@ -231,7 +231,7 @@ export function projectToMidi(proj, opts = {}) {
     tracks.push({
       name: `${x.pad} ${label}`, ch: nextChannel(), program: program ? program - 1 : null, gmProgram: program,
       controls: [[7, volToLevel(p.volume)], [10, panToCC(p.pan)], ...(reverbOf(x.g) != null ? [[91, reverbOf(x.g)]] : [])],
-      events: [], pitched: true, pads: [{ pad: x.pad, key: x.key, slot: x.slot, sample: x.sample, shift: p.pitch }],
+      events: [], pitched: true, pads: [{ pad: x.pad, key: x.key, slot: x.slot, sample: x.sample, shift: p.pitch, root: p.root }],
     });
   }
   if (melodic > 15) warnings.push(`${melodic} pitched pads but MIDI has 15 channels besides drums, so some tracks share a channel.`);
@@ -294,12 +294,40 @@ export function projectToMidi(proj, opts = {}) {
   return { smf, tracks: out, warnings, order, bars: tick / TICKS_PER_BAR, layout };
 }
 
+// A pad's notes for a preview: from the first bar it plays in song order, at most `bars` bars:
+// [{ time, dur (seconds), note, vel }], with the pad's pitch setting added.
+export function padPhrase(proj, key, bars = 4) {
+  const g = GROUPS.indexOf(key[0]), i = Number(key.slice(1)) - 1;
+  const shift = proj.pads[g]?.[i]?.pitch || 0;
+  const order = proj.song.length ? proj.song : proj.scenes.map((_, n) => n + 1).filter((n) => sceneUsed(proj, n));
+  const sec = 60 / (proj.tempo || 120) / TICKS_PER_BEAT;
+  const ev = [];
+  let tick = 0, start = null;
+  for (const n of order) {
+    const len = sceneBars(proj, n) * TICKS_PER_BAR;
+    const pn = proj.scenes[n - 1]?.[g];
+    const pat = pn && proj.patterns.get(`${GROUPS[g]}${pn}`);
+    if (pat) {
+      const plen = Math.max(1, pat.bars) * TICKS_PER_BAR;
+      for (let rep = 0; rep < len; rep += plen) for (const e of pat.notes) {
+        if (e.pad !== i || e.pos >= plen || rep + e.pos >= len) continue;
+        const t = tick + rep + e.pos;
+        if (start == null) start = Math.floor(t / TICKS_PER_BAR) * TICKS_PER_BAR;
+        if (t < start + bars * TICKS_PER_BAR) ev.push({ t, dur: e.dur || HIT_LENGTH, note: e.note + shift, vel: e.vel });
+      }
+    }
+    tick += len;
+    if (start != null && tick >= start + bars * TICKS_PER_BAR) break;
+  }
+  return ev.sort((a, b) => a.t - b.t).map((e) => ({ time: (e.t - start) * sec, dur: e.dur * sec, note: e.note, vel: e.vel }));
+}
+
 // The MIDI file, the project's samples and a list of which track and note plays which sample.
 export async function samplesZip(proj, result, name) {
   const lines = [`${name}: tracks, notes and samples`, '', 'MIDI from EP2MIDI (RosettaGM). Samples are as they were in the EP backup.', ''];
   for (const t of result.tracks) {
     lines.push(`${t.name} (channel ${t.ch}${t.gmProgram ? `, GM program ${t.gmProgram}` : ''})`);
-    for (const p of t.pads) lines.push(`  pad ${p.pad}: ${t.pitched ? 'pitched' : `note ${p.note}`}, ${proj.sounds.has(p.slot) ? `samples/${p.slot} ${p.sample}.wav` : `${p.sample} (not in the backup)`}`);
+    for (const p of t.pads) lines.push(`  pad ${p.pad}: ${t.pitched ? `plays across the keyboard, sample at its own pitch on note ${p.root ?? 60}` : `note ${p.note}`}, ${proj.sounds.has(p.slot) ? `samples/${p.slot} ${p.sample}.wav` : `${p.sample} (not in the backup)`}`);
     lines.push('');
   }
   const entries = [{ name: `${name}.mid`, data: result.smf }, { name: 'tracks and samples.txt', data: new TextEncoder().encode(lines.join('\n')) }];

@@ -1,6 +1,6 @@
 # EP2MIDI: status and next steps
 
-Handoff written 5 Dec 2026, updated for version **0.2** (PR 23 merged 0.1). Format notes: [ep-file-formats.md](ep-file-formats.md).
+Handoff written 5 Dec 2026, updated for version **0.3** (PR 23 merged 0.1, PR 24 0.2). Format notes: [ep-file-formats.md](ep-file-formats.md).
 
 ## Where it is
 
@@ -27,6 +27,10 @@ Handoff written 5 Dec 2026, updated for version **0.2** (PR 23 merged 0.1). Form
   through the EP) or by the full backup's slots (1-128 programs, 129-256 kits; by name, or by slot
   alone when "My EP has the EP_GM full backup" is ticked). Other drum samples get a GM note guessed
   from the name (kick 36, snare 38, hat 42...), else a free note from 60 up.
+- **Simple / Advanced (0.3):** the picker below is Advanced only (`circuitgm/js/mode.js`, key
+  `circuitgm-advanced-e2m`). Previews (`js/e2m/player.js`): the pad's part (`padPhrase`, 4 bars) on its
+  EP sample, and on the chosen GM sound (EP_GM program multisample, or the first kit sound with that
+  drum note, Std first), fetched from `pack/EP_GM/`.
 - **Pad by pad (0.2):** `planPads` lists every played pad with EP2MIDI's choice (`how`: ep_gm, name,
   free, none); the page shows it as a table with a ▶ preview of the EP sample, a family select (Drums,
   the 16 GM families, None) and a sound select (GM drum notes 35-81, or the family's 8 programs), and
