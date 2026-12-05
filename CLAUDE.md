@@ -41,7 +41,7 @@ the menu's Devices group on every page.
 - Naming (3 Dec 2026, Ian): the family and its GM sound pack are **EP_GM** in text
   (folder and URLs: `ep_gm/`, renamed from `epgm/` on 4 Dec 2026 at Ian's request; `epgm/` keeps redirect pages). Tools: Rhythm2EP,
   MIDI2EP, EP2MIDI, Deck2EP, EP2Makers.
-- Latest EP series handoff (all tools, open items, EP2MIDI plan): `ep_gm/docs/ep-handoff-2026-12-04.md`.
+- Latest EP series handoff (all tools, open items): `ep_gm/docs/ep-handoff-2026-12-05.md` (previous: `ep-handoff-2026-12-04.md`).
 - `ep_gm/docs/rhythm2ep-status.md` is the Rhythm2EP handoff: what's verified on the
   EP-40, open issues and next steps. Start there.
 - `ep_gm/docs/ep-file-formats.md` has the format notes and hardware test results;
