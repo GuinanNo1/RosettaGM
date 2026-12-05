@@ -9,7 +9,7 @@ One EP sound per General MIDI program (bank 0, 128 instruments), made from Gener
 S. Christian Collins (licence in `pack/EP_GM/LICENSE-GeneralUser-GS.txt`). Tracks2EP uses them for
 MIDI 1 and 2 (0.8); MIDI2EP will use them for every MIDI channel.
 
-- Files: `ep_gm/pack/EP_GM/inst/NNN Name.wav` (about 80 MB in all since 0.3), listed in
+- Files: `ep_gm/pack/EP_GM/inst/NNN Name.wav` (about 89 MB in all since 0.3), listed in
   `ep_gm/data/epgm-manifest.json` (`program`, `name`, `root` 60, `multi`, `file`, `regions`,
   `looped`, `seconds`, `source` preset name). The pages fetch them from the site.
 - Each WAV is an EP-40 multisample: mono 16-bit 44.1 kHz, its key ranges one after another, the
@@ -49,7 +49,7 @@ The pack page builds it in the browser without songs (0.3: starter layouts in P0
 (`.pak`, `pak_type` "user") holding only EP_GM: GM programs 1-128 in sound slots 001-128
 ("001 Grand Piano" ... "128 Gunshot") and the eight drum kits, all 16 sounds each, in slots 129-256
 (Std 129-144, Room 145-160, Power 161-176, Elec 177-192, 808 193-208, Jazz 209-224, Brush 225-240,
-Orch 241-256). About 93 MB of WAVs (63 MB before 0.3), inside the EP-40's sample memory (Ian's factory backup holds
+Orch 241-256). About 102 MB of WAVs (63 MB before 0.3), inside the EP-40's sample memory (Ian's factory backup holds
 90 MB). Every project's pads point at those slots. With a songs folder, P01-P09 are its first nine
 MIDI files (by name) converted by MIDI2EP. The delivered backup uses the nine GIO-1 songs (Ian's
 M-Vave FM-1 firmware; MIDI files and `GIO-1-songs.md` in `CircuitGM-testdata/midi/GIO/` on his Mac.
@@ -74,6 +74,9 @@ tested on the hardware.
   the first frames of the sample (a blip, then a near-silent buzz). On the EP the sound showed its
   name but didn't play in key mode and seemed to jam the playback engine. Such degenerate zones are
   now skipped; leading silence is trimmed; key ranges never overlap.
-- Open: Ian reported 017 Drawbar Organ failing the same way; its regions look normal (loops of
-  0.1 s, like 039 Synth Bass 1, which plays), so possibly the engine was already stuck from the
-  Clavinet. Asked him to retry after a power cycle.
+- 017 Drawbar Organ played after a power cycle (the Clavinet had stuck the engine), but on release
+  a snippet of the next key range was heard: **the EP plays on past a region's loop end on
+  release**, and 0.2's regions ended 0.05 s of unfaded sample after the loop. Each looped region now
+  ends with its loop played on and faded over RELEASE_TAIL (0.2 s), and every region with 20 ms of
+  silence; envelope.release is 15, as TE's own looped multisamples (hammond, melodica, opti organ),
+  instead of 40.

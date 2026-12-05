@@ -55,12 +55,14 @@ MAX_ONESHOT = 3.0
 LOOP_TAIL = 0.05
 MIN_LOOP = 0.1            # shortest loop written (s); shorter ones are repeated
 ATTEN_FACTOR = 0.4          # EMU/FluidSynth convention for initialAttenuation (cB x 0.4)
-RELEASE = 40                # the EP sound's envelope.release (0-255; TE's multisamples use 0-128)
+RELEASE = 15                # the EP sound's envelope.release (0-255): 15 as TE's looped multisamples (hammond, melodica, opti organ); 40 until 0.3
 DECAY_CAP = 2.5             # longest baked decay (s), then DECAY_FADE
 DECAY_FADE = 0.3
 DECAY_TO_SUS = 1.5          # a decay to a sustain level is baked when it takes at most this long
 SILENT_SUS = 400            # sustainVolEnv (cB) from which the envelope counts as decaying to silence
 BAKED_REGIONS = 5
+RELEASE_TAIL = 0.2          # after a loop: the loop played on, fading out, for the EP's release (s)
+GUARD = 0.02                # silence after every region, so playback never runs into the next one
 VERSION = '0.3'
 
 
@@ -237,6 +239,16 @@ def region_audio(r):
     elif len(src) < s.end - start:                          # cut short: fade out
         n = min(len(y), int(0.08 * OUT_SR))
         y[-n:] *= np.linspace(1, 0, n)
+    if loop:
+        # On release the EP plays on past the loop end (Ian, 5 Dec 2026: 017 Drawbar Organ let a
+        # snippet of the next key range through). So each looped region ends with its loop played
+        # on and faded out, then silence, instead of the sample's own unfaded tail.
+        ls, le = loop
+        n = int(RELEASE_TAIL * OUT_SR)
+        cyc = y[ls:le]
+        tail = np.tile(cyc, n // len(cyc) + 1)[:n] * np.linspace(1, 0, n)
+        y = np.concatenate([y[:le], tail])
+    y = np.concatenate([y, np.zeros(int(GUARD * OUT_SR))])
     att = r['gens'].get(GEN['initialAttenuation'], 0)
     y *= 10 ** (-att * ATTEN_FACTOR / 200.0)
     return y, root, loop
