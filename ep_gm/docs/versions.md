@@ -10,7 +10,7 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 | Tracks2EP | 0.12 | Experimental · v0.12 |
 | MIDI2EP | 0.3 | Experimental · v0.3 |
 | EP2EP | 0.2 | Experimental · v0.2 |
-| EP_GM pack page | 0.3 | v0.3 in the footer; the badge shows the sound set's version (0.5) |
+| EP_GM pack page | 0.4 | v0.4 in the footer; the badge shows the sound set's version (0.5) |
 
 ## Pad map PDF (4 Dec 2026)
 Rhythm2EP 0.23, Tracks2EP 0.12, MIDI2EP 0.3: a Save as PDF button next to Print pad map (`js/padmap-pdf.js`, one A4 landscape page, no print dialog). No change to what they write.
@@ -70,6 +70,7 @@ Takes its badge from `VERSION` in `js/ep2ep.js`.
 - **0.1** (4 Dec 2026): web page (`ep_gm/ep2ep/`) and command line (`tools/ep2ep.mjs`, `--model ep40|ep133|ep1320`): an EP project backup saved for another model. EP-133 OS 2.0.5 to EP-40 confirmed on Ian's EP-40 ("HSI - Eye" loaded and played perfectly).
 
 ## EP_GM pack page
+- **0.4** (5 Dec 2026): the full backup's projects 1-9 are empty (Ian removed the nine starter layouts). His own copy holds Clair de Lune and Wii Shop in P01-P02, built with `tools/make_epgm_backup.mjs --ppak`; neither song goes on the site (Ian's choice).
 - **0.3 sound set** (5 Dec 2026): decays baked in (pianos, guitars, mallets and other decaying instruments fade out over about 2.5 s instead of sustaining forever), Clavinet's broken layer skipped, leading silence trimmed. See epgm-status.md.
 - **0.2** (4 Dec 2026): Ian's EP-40 check: a single EP_GM WAV dropped on a sound slot in the EP sample tool keeps its key ranges and loops (049 Strings, "perfect"), and the starter project plays as it should. The page now says so.
 - **0.1** (4 Dec 2026): first page (`ep_gm/pack/`, script `js/epgm-pack.js`): the 128 instruments and 8 drum kits listed from their manifests, each with a ▶ preview (key ranges and sustain loops played as the EP plays them) and a WAV download; "Download all as a zip" (built in the browser, about 63 MB); a starter project builder (up to 12 instruments or one kit per group, .ppak for EP-40, EP-133 or EP-1320, a one-scene pattern that plays every pad once). Check: `node ep_gm/tests/epgm_starter_check.mjs [out.ppak] [model]`.

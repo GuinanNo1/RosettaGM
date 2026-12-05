@@ -141,7 +141,7 @@ table.slots .c-num { font-family: var(--mono, monospace); white-space: nowrap; }
   <section class="panel" id="get-it">
     <h2>Get it onto your EP: two ways</h2>
     <div class="ways">
-      <a class="way" href="#full-backup"><b>1. Full backup (EP-40)</b><span>Replaces everything on the EP with EP_GM: all 128 instruments in sound slots 001-128, all eight drum kits in 129-256, and ready-made layouts in projects 1-9.</span></a>
+      <a class="way" href="#full-backup"><b>1. Full backup (EP-40)</b><span>Replaces everything on the EP with EP_GM: all 128 instruments in sound slots 001-128, all eight drum kits in 129-256, and nine empty projects.</span></a>
       <a class="way" href="#custom-project"><b>2. Custom project</b><span>Adds one project to your EP, keeping everything else: you choose up to 48 EP_GM sounds (12 per group), and they load into free sound slots from 900.</span></a>
     </div>
   </section>
@@ -158,7 +158,7 @@ table.slots .c-num { font-family: var(--mono, monospace); white-space: nowrap; }
       <tbody>
         <tr><td class="c-num">001-128</td><td>The 128 General MIDI instruments, numbered as in General MIDI: 001 Grand Piano to 128 Gunshot, each a multisample with its loops.</td></tr>
         <tr><td class="c-num">129-256</td><td>All eight drum kits, 16 sounds each: Std 129-144, Room 145-160, Power 161-176, Elec 177-192, 808 193-208, Jazz 209-224, Brush 225-240, Orch 241-256.</td></tr>
-        <tr><td class="c-num">Projects 1-9</td><td>Ready-made layouts using those slots: 1 band and synths, 2 orchestra, 3 and 4 all eight kits, 5 keys and organs, 6 guitars and basses, 7 synth leads and pads, 8 world and percussion, 9 empty. Each plays its pads once in a 16-bar pattern; clear it and start your own.</td></tr>
+        <tr><td class="c-num">Projects 1-9</td><td>Empty, ready for your own songs: pick sounds from slots 001-256 for their pads.</td></tr>
       </tbody>
     </table>
     <div class="buildrow">
@@ -169,10 +169,10 @@ table.slots .c-num { font-family: var(--mono, monospace); white-space: nowrap; }
     <ol class="steps">
       <li>Back up your EP in TE's EP sample tool (see above).</li>
       <li>In the sample tool, restore the EP_GM backup file onto the EP-40.</li>
-      <li>Open any project: each project's pad map (shown after the build) says which pad plays what.</li>
+      <li>Open a project and load sounds from slots 001-256 onto its pads.</li>
     </ol>
     <div class="padmap-wrap" id="backup-padmap-wrap" hidden>
-      <h3 class="r2e-sub">Pad maps for the nine projects <button class="btn" id="backup-pdf" type="button">Save as PDF</button> <button class="btn" id="backup-print" type="button">Print</button></h3>
+      <h3 class="r2e-sub">Pad maps for the projects <button class="btn" id="backup-pdf" type="button">Save as PDF</button> <button class="btn" id="backup-print" type="button">Print</button></h3>
       <div id="backup-padmaps"></div>
     </div>
   </section>
@@ -252,8 +252,8 @@ table.slots .c-num { font-family: var(--mono, monospace); white-space: nowrap; }
 </main>
 <footer class="wrap sitefoot">
   <p>Sounds built from <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins, under its licence (free to use and modify, credit required, not for sale). The EP file format was worked out from device backups and hardware tests.</p>
-  <p>Not affiliated with Teenage Engineering; "EP-40", "EP-133", "EP-1320", "Riddim", "K.O. II" and "Medieval" are their trademarks. Part of <a href="../../">RosettaGM</a>. EP_GM pack page v0.3. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+  <p>Not affiliated with Teenage Engineering; "EP-40", "EP-133", "EP-1320", "Riddim", "K.O. II" and "Medieval" are their trademarks. Part of <a href="../../">RosettaGM</a>. EP_GM pack page v0.4. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/epgm-pack.js?v=20261205c"></script>
+<script type="module" src="../js/epgm-pack.js?v=20261205p"></script>
 </body>
 </html>

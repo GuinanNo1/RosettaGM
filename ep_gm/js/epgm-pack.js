@@ -8,7 +8,7 @@ import { songToEP } from './epwriter.js?v=20261204t';
 import { templateFromData } from './rhythm2ep.js?v=20261204t';
 import { getModel } from './epmodels.js?v=20261204t';
 import { STARTERS, KIT_PADS, starterSong } from './epgm-starters.js?v=20261204u';
-import { buildBackup } from './epgm-backup.js?v=20261204u';
+import { buildBackup } from './epgm-backup.js?v=20261205p';
 import { padMapPdf, mapFromReport, KEYPAD } from './padmap-pdf.js?v=20261204u';
 
 export const VERSION = '0.3';
@@ -209,7 +209,7 @@ async function buildFullBackup() {
   btn.disabled = true;
   try {
     const { blob, projects, soundBytes } = await buildBackup({
-      gm: state.gm, drums: state.drums, template: state.template, loadFile: load,
+      gm: state.gm, drums: state.drums, template: state.template, loadFile: load, empty: true,   // nine empty projects (Ian, 5 Dec 2026)
       onProgress: (t) => { status.textContent = t; },
     });
     const name = `EP_GM full backup EP-40.pak`;
@@ -220,7 +220,7 @@ async function buildFullBackup() {
       second: (p) => `slot ${num(p.slot)}${p.trackName ? ` · ${p.trackName.replace(/ \(ch \d+\)/, '')}` : ''}`,
     }));
     $('#backup-padmaps').innerHTML = state.backupMaps.map((m) => `<div class="bk-map"><h4>${esc(m.title)} <span>${esc(m.subtitle.split('· ')[1] ?? '')}</span></h4><div class="r2e-padmap">${m.groups.map((g) => (g ? keypadHtml(g.name, `Group ${g.name}`, g.keys) : '')).join('')}</div></div>`).join('');
-    $('#backup-padmap-wrap').hidden = false;
+    $('#backup-padmap-wrap').hidden = !projects.some((p) => p.report.pads.length);   // empty projects need no map
     for (const f of [...files.keys()]) if (!decoded.has(f)) files.delete(f);
   } catch (e) {
     status.textContent = `The build failed: ${e.message}`;

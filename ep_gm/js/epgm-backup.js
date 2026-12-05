@@ -4,7 +4,8 @@
 // Sound slots 001-128: GM programs 1-128 ("001 Grand Piano" ... "128 Gunshot"), each an EP-40
 // multisample with its key ranges and sustain loops. Slots 129-256: the eight EP_GM drum kits,
 // all 16 sounds of each (Std 129-144, Room, Power, Elec, 808, Jazz, Brush, Orch 241-256).
-// Projects P01-P09: the songs given (MIDI files, converted as MIDI2EP does), then starter layouts
+// Projects P01-P09: the EP projects given (.ppak, ppakProject) then empty projects (Ian, 5 Dec 2026);
+// or without them, the songs given (MIDI files, converted as MIDI2EP does), then starter layouts
 // (PROJECTS) for the rest. Every pad points at the slots above.
 //
 // A .pak is the layout the EP sample tool writes for a device backup (ep-file-formats.md,
@@ -13,10 +14,11 @@
 import { writeZipDeflate, readZip } from '../../circuitgm/js/vendor/zip.js';
 import { parseMidi } from '../../circuitgm/js/midifile.js';
 import { songToEP, fingerprint } from './epwriter.js';
-import { readWav, epWav } from './epproject.js';
+import { readWav, epWav, readTempo, readPad, PAD_LABEL } from './epproject.js';
 import { getModel, metaFor } from './epmodels.js';
 import { midiSong, midiGroups } from './sources/midi.js';
 import { starterSong, STARTERS } from './epgm-starters.js';
+import { readTar, writeTar } from './eptar.js';
 
 export const SLOTS = 256;
 
@@ -68,12 +70,61 @@ function midiProject(file, bytes, gm, drums, loadFile) {
   return { song, groups: midiGroups(song), name, warnings, gio: !!gio };
 }
 
+// An EP project backup (.ppak) whose pads play EP_GM sounds (as MIDI2EP writes them, "EP_GM 006
+// E.Piano 2" or "Jazz Shaker" in any slot) moved onto the backup's slots: each pad points at the
+// backup's copy of its sound, its trim set to that copy's length; patterns, scenes, settings and
+// effect are kept byte for byte. A pad whose sound isn't EP_GM is refused.
+// sounds: backupSounds(); frames: Map slot -> frames of the backup's WAV.
+export function ppakProject(bytes, sounds, frames) {
+  const zip = readZip(bytes instanceof Uint8Array ? bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) : bytes);
+  const tarName = [...zip.keys()].find((n) => /^\/?projects\/P\d+\.tar$/.test(n));
+  if (!tarName) throw new Error('Not an EP project backup (.ppak).');
+  const names = new Map();   // ppak slot -> sound name
+  for (const n of zip.keys()) { const m = n.match(/^\/?sounds\/(\d+) (.*)\.wav$/i); if (m) names.set(Number(m[1]), m[2]); }
+  const bySlotName = new Map(sounds.map((x) => [x.name.toLowerCase(), x.slot]));
+  const target = (slot) => {
+    const n = (names.get(slot) ?? '').toLowerCase().trim();
+    const m = n.match(/^ep_gm (\d{3}) /);
+    if (m) return Number(m[1]);
+    return bySlotName.get(n.replace(/^ep_gm /, '')) ?? null;
+  };
+  return zip.get(tarName)().then((tar) => {
+    const moved = [];
+    const entries = readTar(new Uint8Array(tar)).map((e) => {
+      if (e.type !== 'file' || !/^pads\/[a-d]\/p\d\d$/.test(e.name)) return e;
+      const d = e.data.slice();
+      const slot = d[1] | (d[2] << 8);
+      if (!slot) return { ...e, data: d };
+      const to = target(slot);
+      if (!to) throw new Error(`Pad ${e.name} plays sound ${slot} (${names.get(slot) ?? 'not in the backup'}), which isn't an EP_GM sound.`);
+      const f = frames.get(to);
+      d[1] = to & 0xff; d[2] = to >> 8;
+      d.fill(0, 4, 8);
+      d[8] = f & 0xff; d[9] = (f >> 8) & 0xff; d[10] = (f >> 16) & 0xff; d[11] = (f >>> 24) & 0xff;
+      moved.push({ pad: e.name.slice(5), from: slot, to, name: names.get(slot) });
+      return { ...e, data: d };
+    });
+    // A report in the shape the pad maps read (songToEP's): each pad, its sound and play mode.
+    const settings = entries.find((e) => e.name === 'settings')?.data;
+    const pads = entries.filter((e) => e.type === 'file' && /^pads\/[a-d]\/p\d\d$/.test(e.name) && (e.data[1] | e.data[2]))
+      .map((e) => {
+        const p = readPad(e.data);
+        return { pad: `${e.name[5].toUpperCase()}${PAD_LABEL[Number(e.name.slice(-2)) - 1]}`, slot: p.sound, sample: sounds[p.sound - 1]?.name ?? `sound ${p.sound}`, mode: p.mode };
+      });
+    const report = { tempo: settings ? readTempo(settings) : 120, pads, warnings: [] };
+    return { tar: writeTar(entries.map((e) => (e.type === 'dir' ? { name: e.name } : { name: e.name, data: e.data }))), moved, report };
+  });
+}
+
 // opts: { gm, drums, template, loadFile(file) -> Promise<Uint8Array>, songs: [{ file, bytes }],
-// onProgress(text) }. Returns { blob, projects: [{ name, report, kind }], soundBytes }.
-export async function buildBackup({ gm, drums, template, loadFile, songs = [], onProgress = () => {} }) {
+// projects: [{ name, bytes }] (.ppak projects for P01 onwards, see ppakProject; then empty
+// projects instead of the starter layouts), empty (true: empty projects instead of the starter
+// layouts, as the pack page builds it since 5 Dec 2026), onProgress(text) }. Returns { blob, projects: [{ name, report, kind }], soundBytes }.
+export async function buildBackup({ gm, drums, template, loadFile, songs = [], projects: given = [], empty = false, onProgress = () => {} }) {
   const model = getModel('ep40');
   const sounds = backupSounds(gm, drums);
   const device = new Map();
+  const frames = new Map();
   const entries = [];
   let soundBytes = 0;
   for (const [n, s] of sounds.entries()) {
@@ -81,6 +132,7 @@ export async function buildBackup({ gm, drums, template, loadFile, songs = [], o
     const wav = readWav(await loadFile(s.file));
     if (wav.format !== 1 || wav.bits !== 16) throw new Error(`${s.file}: not 16-bit PCM.`);
     device.set(s.slot, fingerprint(wav.pcm));
+    frames.set(s.slot, wav.pcm.length / (2 * wav.channels));
     const multi = wav.tnge?.['sample.mode'] === 'multi' && wav.tnge.regions?.length ? wav.tnge.regions : null;
     const data = epWav({
       channels: wav.channels, rate: wav.rate, pcm: wav.pcm,
@@ -94,7 +146,17 @@ export async function buildBackup({ gm, drums, template, loadFile, songs = [], o
   const tars = [];
   for (let n = 0; n < 9; n++) {
     onProgress(`Building project ${n + 1} of 9…`);
-    const p = n < songs.length
+    const blank = empty || given.length > 0;
+    if (given.length) {
+      const tar = `/projects/P${String(n + 1).padStart(2, '0')}.tar`;
+      if (n < given.length) {
+        const { tar: data, moved, report } = await ppakProject(given[n].bytes, sounds, frames);
+        tars.push({ name: tar, data });
+        projects.push({ name: given[n].name, kind: 'project', moved, report });
+        continue;
+      }
+    }
+    const p = blank ? { ...PROJECTS[8], ...starterSong(PROJECTS[8].groups, gm, drums, loadFile), kind: 'starter' } : n < songs.length
       ? { ...midiProject(songs[n].file, songs[n].bytes, gm, drums, loadFile), kind: 'song' }
       : { ...PROJECTS[n], ...starterSong(PROJECTS[n].groups, gm, drums, loadFile), kind: 'starter' };
     const { song, groups } = p;
