@@ -49,6 +49,10 @@ Takes its badge from `VERSION` in `js/midi2ep.js`; the page is `midi2ep/index.ht
 - **0.2** (4 Dec 2026): reverb sends at 0.36 of controller 91 instead of half (group FX amounts about 15% lower), after Ian heard Le Freak and Genius of Love (0.1) on his EP-40: "They sound fantastic", reverb a bit high.
 - **0.1** (4 Dec 2026): first version. A MIDI file read by `js/sources/midi.js` into the writer's song model: each melodic part on one EP_GM instrument (its own GM program, or one picked in step 2, or left out), one key-mode pad; the drum channel (all tracks using it) on one EP_GM drum kit (`data/epgm-drums.json`, RhythmDrumGM's eight kits; picked from the drum program or in step 2), one pad per kit sound; level, pan and reverb from controllers 7 x 11, 10 and 91 (91 at half); 8-bar scenes (Advanced: 4-32), identical ones shared, in song mode. Not yet tried on an EP-40.
 
+## EP2MIDI
+Current: 0.1, shown as "Experimental · v0.1". Takes its badge from `VERSION` in `js/ep2midi.js`; the page is `ep2midi/index.html` (script `js/e2m/app.js`).
+- **0.1** (5 Dec 2026): first version. Web page (`ep_gm/ep2midi/`) and command line (`tools/ep2midi.mjs`): an EP project backup to a Standard MIDI File at 96 ticks a beat. Song mode as one song with a marker per scene (or each scene once); each pitched pad its own track and channel, each group's hit pads one drum track on channel 10; EP_GM sounds back to their GM program and drum notes; pad volume, pan and the group's reverb amount as CC 7, 10 and 91. Optional zip with the samples and a track list. Round trip MIDI2EP to EP2MIDI checked note for note (`tests/ep2midi_check.mjs`).
+
 ## EP2EP
 Takes its badge from `VERSION` in `js/ep2ep.js`.
 - **0.2** (4 Dec 2026): file lengths per model matched against EP PatchStudio exports (fx_settings 144 bytes on the EP-133 and EP-1320, settings 220 on the EP-1320); no meta.json for the EP-1320; reads `.ppak`s without a meta.json. The shared writer (Rhythm2EP's Save for) uses the same lengths.

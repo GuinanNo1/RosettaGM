@@ -6,6 +6,7 @@ Teenage Engineering EP series support for RosettaGM, starting with the EP-40 Rid
 |---|---|---|
 | **Rhythm2EP** | A Circuit Rhythm project to an EP-40 project backup (`.ppak`) with its samples, to upload with the EP sample tool (Save for EP-133 / EP-1320: experimental) | For testing, v0.18: web page [`rhythm2ep/`](rhythm2ep/) and command line |
 | **Tracks2EP** | A Circuit Tracks project to an EP-40 project backup, with Synth 1 and 2 rendered to samples in the browser | Experimental, v0.7: web page [`tracks2ep/`](tracks2ep/); handoff [`docs/tracks2ep-status.md`](docs/tracks2ep-status.md) |
+| **EP2MIDI** | An EP project backup to a General MIDI file (song mode as one song, EP_GM sounds back to their GM programs and drum notes), optionally zipped with its samples | Experimental, v0.1: web page [`ep2midi/`](ep2midi/) and `tools/ep2midi.mjs`; handoff [`docs/ep2midi-status.md`](docs/ep2midi-status.md) |
 | **EP2EP** | An EP-133, EP-1320 or EP-40 project backup saved for another EP model (EP-133 to EP-40 confirmed on hardware; the rest experimental) | Experimental, v0.1: web page [`ep2ep/`](ep2ep/) and `tools/ep2ep.mjs` |
 
 Format notes: [`docs/ep-file-formats.md`](docs/ep-file-formats.md). Status and handoff: [`docs/rhythm2ep-status.md`](docs/rhythm2ep-status.md). Versions: [`docs/versions.md`](docs/versions.md).
@@ -28,6 +29,7 @@ The command line takes any EP-40 project backup as its template (settings, scene
 |---|---|
 | `js/epwriter.js` | The EP writer: a source-neutral song (tracks, sounds, hits, sections) to an EP `.ppak`. Shared by every converter to the EP. |
 | `js/epmodels.js` | The models a backup can be saved for (EP-40, EP-133, EP-1320): meta.json and pad length. |
+| `js/ep2midi.js`, `js/e2m/app.js`, `ep2midi/` | EP2MIDI: an EP project backup to a MIDI file (and the page). |
 | `js/ep2ep.js` | An EP project backup moved to another model (samples to slots 900+). |
 | `js/sources/rhythm.js` | Circuit Rhythm project to the writer's song model. |
 | `js/sources/tracks.js`, `js/tracks2ep.js` | Circuit Tracks project to the song model (synth renders planned here, rendered by `circuitgm/js/c2c/render.js`). |

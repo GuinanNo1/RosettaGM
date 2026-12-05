@@ -1,6 +1,7 @@
 // Standard MIDI File (type 1) writer for Circuit2MIDI.
 // song: { ppq, tempo (BPM), name, markers: [{ tick, text }],
-//         tracks: [{ name, ch (1-16), program (0-127 or null), events: [{ tick, dur, note, vel }] }] }
+//         tracks: [{ name, ch (1-16), program (0-127 or null), controls (optional: [[cc, value]] at the start),
+//                    events: [{ tick, dur, note, vel }] }] }
 
 export function writeSMF(song) {
   const chunks = [conductor(song), ...song.tracks.map((t) => noteTrack(t))];
@@ -28,6 +29,7 @@ function noteTrack(t) {
   const ch = (t.ch - 1) & 15;
   const ev = [{ tick: 0, order: 0, bytes: meta(0x03, ascii(t.name)) }];
   if (t.program != null) ev.push({ tick: 0, order: 1, bytes: [0xc0 | ch, t.program & 127] });
+  for (const [cc, v] of t.controls ?? []) ev.push({ tick: 0, order: 1, bytes: [0xb0 | ch, cc & 127, v & 127] });
   // One note at a time per pitch: a new note-on ends the one before it.
   const sorted = [...t.events].sort((a, b) => a.tick - b.tick || a.note - b.note);
   const lastOff = new Map();
