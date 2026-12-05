@@ -1,13 +1,17 @@
 // EP_GM pack page: lists the EP_GM instruments and drum kits from their manifests, previews them
 // (an instrument's key ranges and sustain loops, as the EP plays them), downloads single files or
-// the whole set, and builds a starter EP project (.ppak) with chosen EP_GM sounds on the pads.
+// the whole set, builds the full EP-40 backup (.pak, epgm-backup.js) and builds a custom EP
+// project (.ppak) with chosen EP_GM sounds on the pads; both with pad maps (print or PDF).
 import { writeZip } from '../../circuitgm/js/vendor/zip.js';
 import { readWav } from './epproject.js?v=20261204t';
 import { songToEP } from './epwriter.js?v=20261204t';
 import { templateFromData } from './rhythm2ep.js?v=20261204t';
 import { getModel } from './epmodels.js?v=20261204t';
+import { STARTERS, KIT_PADS, starterSong } from './epgm-starters.js?v=20261204u';
+import { buildBackup } from './epgm-backup.js?v=20261204u';
+import { padMapPdf, mapFromReport, KEYPAD } from './padmap-pdf.js?v=20261204u';
 
-export const VERSION = '0.1';
+export const VERSION = '0.3';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -17,26 +21,10 @@ const FAMILIES = ['Piano', 'Chromatic Percussion', 'Organ', 'Guitar', 'Bass', 'S
   'Reed', 'Pipe', 'Synth Lead', 'Synth Pad', 'Synth Effects', 'Ethnic', 'Percussive', 'Sound Effects'];
 const GROUPS = ['A', 'B', 'C', 'D'];
 const PADS = 12;
-// A kit's 12 pads, as slots of its 16 sounds: kick, snare, both rim/claps, both closed hats, both
-// open hats (Ride on most kits), both toms, cymbal and percussion.
-const KIT_PADS = [0, 1, 2, 10, 3, 11, 4, 12, 5, 13, 6, 7];
-export const STARTERS = {
-  band: { label: 'Band and synths, two kits', groups: [
-    { kind: 'inst', programs: [1, 5, 17, 25, 28, 34, 49, 62, 66, 74, 90, 82] },
-    { kind: 'inst', programs: [39, 40, 81, 82, 85, 87, 89, 91, 95, 51, 63, 55] },
-    { kind: 'kit', kit: 0 }, { kind: 'kit', kit: 4 }] },
-  orchestra: { label: 'Orchestra', groups: [
-    { kind: 'inst', programs: [41, 42, 43, 44, 49, 50, 46, 47, 45, 53, 54, 56] },
-    { kind: 'inst', programs: [57, 58, 59, 61, 60, 69, 70, 71, 72, 74, 73, 48] },
-    { kind: 'inst', programs: [1, 7, 9, 10, 12, 13, 14, 15, 20, 47, 109, 113] },
-    { kind: 'kit', kit: 7 }] },
-  empty: { label: 'Empty: add your own', groups: GROUPS.map(() => ({ kind: 'inst', programs: [] })) },
-};
-
 const state = { gm: null, drums: null, groups: null, current: 0, template: null };
 const files = new Map();      // file -> Promise<Uint8Array>
 const load = (file) => {
-  if (!files.has(file)) files.set(file, fetch(`EP_GM/${encodeURI(file)}`).then((r) => { if (!r.ok) throw new Error(`${file} could not be loaded.`); return r.arrayBuffer(); }).then((b) => new Uint8Array(b)));
+  if (!files.has(file)) files.set(file, fetch(`EP_GM/${encodeURI(file)}?v=${state.gm?.version ?? ""}`).then((r) => { if (!r.ok) throw new Error(`${file} could not be loaded.`); return r.arrayBuffer(); }).then((b) => new Uint8Array(b)));
   return files.get(file);
 };
 const instOf = (p) => state.gm.instruments.find((i) => i.program === p);
@@ -49,7 +37,7 @@ function renderLists() {
       const tag = i.looped ? `${i.regions} range${i.regions > 1 ? 's' : ''}, looped` : `${i.regions} range${i.regions > 1 ? 's' : ''}`;
       return `<li><button type="button" class="playbtn" data-play="${i.program}" aria-label="Play ${esc(i.name)}">${PLAY_ICON}</button>`
         + `<span class="n">${num(i.program)}</span>${esc(i.name)} <span class="tag">${tag}</span>`
-        + `<span class="acts"><button type="button" class="add" data-add="${i.program}" title="Add to the starter project's current group" aria-label="Add ${esc(i.name)} to the starter project">+</button>`
+        + `<span class="acts"><button type="button" class="add" data-add="${i.program}" title="Add to the custom project's current group" aria-label="Add ${esc(i.name)} to the custom project">+</button>`
         + `<a href="EP_GM/${encodeURI(i.file)}" download title="Download this WAV" aria-label="Download ${esc(i.name)}">↓</a></span></li>`;
     }).join('');
     return `<section class="fam"><h3>${num(k * 8 + 1)}–${num(k * 8 + 8)} ${f}</h3><ul>${items}</ul></section>`;
@@ -180,7 +168,68 @@ function save(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
 
-// ---------- Starter project ----------
+// ---------- Pad maps ----------
+// Pads fill in printed order (1-9, 0, ., ENTER), as the EP writer lays them out.
+const FILL = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '.', 'ENT'];
+function keypadHtml(name, label, keys) {
+  const cells = KEYPAD.map((k) => (keys[k]
+    ? `<div class="r2e-key"><b>${k}</b>${esc(keys[k][0])}<br><span class="t">${esc(keys[k][1] ?? '')}</span></div>`
+    : `<div class="r2e-key empty"><b>${k}</b></div>`)).join('');
+  return `<div class="r2e-pmgroup" style="--c:var(--g${name})"><h4><span class="r2e-gtag">${name}</span> ${esc(label)}</h4><div class="r2e-keys">${cells}</div></div>`;
+}
+function printOnly(cls) {
+  const root = document.documentElement;
+  root.classList.add(cls);
+  const done = () => { root.classList.remove(cls); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+}
+const savePdf = (maps, name) => save(new Blob([padMapPdf(maps)], { type: 'application/pdf' }), name);
+
+// The custom project's pad map, straight from the groups (no build needed).
+function customMap() {
+  const kits = state.drums.kits;
+  const groups = state.groups.map((g, gi) => {
+    const keys = {};
+    if (g.kind === 'kit') KIT_PADS.forEach((s, i) => { const snd = kits[g.kit].sounds[s]; keys[FILL[i]] = [`${kits[g.kit].name} ${snd.hit}`, 'one-shot']; });
+    else g.programs.slice(0, PADS).forEach((p, i) => { keys[FILL[i]] = [`${num(p)} ${instOf(p).name}`, 'key mode']; });
+    return { name: GROUPS[gi], label: g.kind === 'kit' ? `${kits[g.kit].name} kit` : 'Instruments', keys };
+  });
+  return { title: 'EP_GM custom project', subtitle: `${getModel($('#model').value).short} · EP_GM sounds load into free sound slots from 900`, groups };
+}
+function renderCustomMap() {
+  $('#custom-padmap').innerHTML = customMap().groups.map((g) => keypadHtml(g.name, `Group ${g.name}: ${g.label}`, g.keys)).join('');
+}
+
+// ---------- Full backup ----------
+async function buildFullBackup() {
+  const status = $('#backup-status');
+  if (!state.template) { status.textContent = 'The EP project template is still loading; try again in a moment.'; return; }
+  const btn = $('#build-backup');
+  btn.disabled = true;
+  try {
+    const { blob, projects, soundBytes } = await buildBackup({
+      gm: state.gm, drums: state.drums, template: state.template, loadFile: load,
+      onProgress: (t) => { status.textContent = t; },
+    });
+    const name = `EP_GM full backup EP-40.pak`;
+    save(blob, name);
+    status.textContent = `${name}: 256 sounds (${(soundBytes / 1e6).toFixed(0)} MB of samples), 9 projects, ${(blob.size / 1e6).toFixed(0)} MB. Back up your EP before you restore it.`;
+    state.backupMaps = projects.map(({ name: n, report }, i) => mapFromReport(report, {
+      title: `Project ${i + 1}: ${n}`, subtitle: `EP_GM full backup, EP-40 · ${Math.round(report.tempo)} BPM`,
+      second: (p) => `slot ${num(p.slot)}${p.trackName ? ` · ${p.trackName.replace(/ \(ch \d+\)/, '')}` : ''}`,
+    }));
+    $('#backup-padmaps').innerHTML = state.backupMaps.map((m) => `<div class="bk-map"><h4>${esc(m.title)} <span>${esc(m.subtitle.split('· ')[1] ?? '')}</span></h4><div class="r2e-padmap">${m.groups.map((g) => (g ? keypadHtml(g.name, `Group ${g.name}`, g.keys) : '')).join('')}</div></div>`).join('');
+    $('#backup-padmap-wrap').hidden = false;
+    for (const f of [...files.keys()]) if (!decoded.has(f)) files.delete(f);
+  } catch (e) {
+    status.textContent = `The build failed: ${e.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ---------- Custom project ----------
 function useStarter(key) {
   state.groups = STARTERS[key].groups.map((g) => ({ ...g, programs: [...(g.programs ?? [])] }));
   state.current = state.groups.findIndex((g) => g.kind === 'inst' && g.programs.length < PADS);
@@ -213,39 +262,9 @@ function renderBuilder() {
   }).join('');
   const n = state.groups.reduce((s, g) => s + (g.kind === 'kit' ? KIT_PADS.length : g.programs.length), 0);
   const mb = state.groups.reduce((s, g) => s + (g.kind === 'kit' ? KIT_PADS.reduce((t, k) => t + kits[g.kit].sounds[k].seconds * 48000 * 2, 0) : g.programs.reduce((t, p) => t + instOf(p).seconds * 44100 * 2, 0)), 0) / 1e6;
-  $('#build-sum').textContent = `${n} pads, about ${mb.toFixed(1)} MB of samples.`;
+  $('#build-sum').textContent = `${n} of 48 pads, about ${mb.toFixed(1)} MB of samples (the EP-40 has 128 MB in all, shared with the sounds already on it).`;
   $('#build').disabled = !n;
-}
-// The starter project as the EP writer's song: one track per instrument pad (key mode) and one
-// per kit; a 16-bar scene in which each group plays its pads in turn, a beat each (A in bars
-// 1-4, B in 5-8 and so on), so every pad has a note to start from.
-export function starterSong(groups, gm, drums, loadFile) {
-  const PPQ = 96, BAR = PPQ * 4;
-  const tracks = [], sounds = [], hits = [], groupOf = [];
-  groups.forEach((g, gi) => {
-    let beat = 0;
-    if (g.kind === 'kit') {
-      const kit = drums.kits[g.kit];
-      const t = tracks.length;
-      tracks.push({ name: `${kit.name} kit`, level: 100, pan: 64, reverb: 0, delay: 0, length: 127, mono: false, kind: 'drum' });
-      groupOf.push(gi);
-      for (const s of KIT_PADS) {
-        const snd = kit.sounds[s];
-        sounds.push({ name: `${kit.name} ${snd.hit}`, load: () => loadFile(snd.file) });
-        hits.push({ track: t, sound: sounds.length - 1, tick: gi * 4 * BAR + beat++ * PPQ, note: null, vel: 100 });
-      }
-      return;
-    }
-    for (const p of g.programs.slice(0, PADS)) {
-      const inst = gm.instruments.find((i) => i.program === p);
-      const t = tracks.length;
-      tracks.push({ name: inst.name, level: 100, pan: 64, reverb: 0, delay: 0, length: 127, mono: false, kind: 'midi' });
-      groupOf.push(gi);
-      sounds.push({ name: `EP_GM ${num(p)} ${inst.name}`, gm: p, load: () => loadFile(inst.file) });
-      hits.push({ track: t, sound: sounds.length - 1, tick: gi * 4 * BAR + beat++ * PPQ, note: 60, vel: 100, dur: PPQ * 0.9 });
-    }
-  });
-  return { song: { name: 'EP_GM starter', tempo: 120, ppq: PPQ, tracks, sounds, hits, sections: [{ id: 0, label: 'Scene 1', tick: 0, length: 16 * BAR }], fxOff: true }, groups: groupOf };
+  renderCustomMap();
 }
 async function build() {
   const status = $('#build-status');
@@ -257,8 +276,8 @@ async function build() {
     const model = $('#model').value;
     const { song, groups } = starterSong(state.groups, state.gm, state.drums, load);
     const { blob, report } = await songToEP(song, state.template, { model, groups, fx: 'none' });
-    save(blob, `EP_GM starter ${getModel(model).short}.ppak`);
-    status.textContent = `EP_GM starter ${getModel(model).short}.ppak: ${report.pads.length} pads, ${(report.sampleBytes / 1e6).toFixed(1)} MB of samples.`
+    save(blob, `EP_GM custom ${getModel(model).short}.ppak`);
+    status.textContent = `EP_GM custom ${getModel(model).short}.ppak: ${report.pads.length} pads, ${(report.sampleBytes / 1e6).toFixed(1)} MB of samples.`
       + (report.warnings.length ? ` ${report.warnings.join(' ')}` : '');
   } catch (e) {
     status.textContent = `The build failed: ${e.message}`;
@@ -276,7 +295,7 @@ function modelNote() {
 // ---------- Start ----------
 async function start() {
   try {
-    const [gm, drums, tpl] = await Promise.all(['../data/epgm-manifest.json?v=20261204t', '../data/epgm-drums.json?v=20261204t', '../data/ep40-template.json']
+    const [gm, drums, tpl] = await Promise.all(['../data/epgm-manifest.json?v=20261205c', '../data/epgm-drums.json?v=20261205a', '../data/ep40-template.json']
       .map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u} could not be loaded.`); return r.json(); })));
     state.gm = gm;
     state.drums = drums;
@@ -284,6 +303,7 @@ async function start() {
     renderLists();
     $('#starter').innerHTML = Object.entries(STARTERS).map(([k, s]) => `<option value="${k}">${esc(s.label)}</option>`).join('');
     useStarter('band');
+    $('#build-backup').disabled = false;
     $('#list-status').textContent = '';
   } catch (e) {
     $('#list-status').textContent = `The EP_GM lists could not be loaded (${e.message}); reload the page.`;
@@ -314,6 +334,11 @@ if (typeof document !== 'undefined' && $('#instruments')) {
   $('#zip').addEventListener('click', downloadAll);
   $('#build').addEventListener('click', build);
   $('#starter').addEventListener('change', (ev) => useStarter(ev.target.value));
-  $('#model').addEventListener('change', modelNote);
+  $('#model').addEventListener('change', () => { modelNote(); renderCustomMap(); });
+  $('#build-backup').addEventListener('click', buildFullBackup);
+  $('#custom-pdf').addEventListener('click', () => savePdf([customMap()], `EP_GM custom ${getModel($('#model').value).short} pad map.pdf`));
+  $('#custom-print').addEventListener('click', () => printOnly('print-custom'));
+  $('#backup-pdf').addEventListener('click', () => state.backupMaps && savePdf(state.backupMaps, 'EP_GM full backup EP-40 pad maps.pdf'));
+  $('#backup-print').addEventListener('click', () => printOnly('print-backup'));
   start();
 }
