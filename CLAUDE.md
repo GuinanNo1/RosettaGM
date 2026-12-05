@@ -55,6 +55,8 @@ the menu's Devices group on every page.
   handoff is `ep_gm/docs/tracks2ep-status.md`.
 - MIDI2EP (`ep_gm/midi2ep/`, 4 Dec 2026): same page script and writer; reader `ep_gm/js/sources/midi.js`;
   handoff `ep_gm/docs/midi2ep-status.md`.
+- EP2MIDI (`ep_gm/ep2midi/`, 5 Dec 2026): `ep_gm/js/ep2midi.js` reads a `.ppak` and writes MIDI with
+  `circuitgm/js/midiwrite.js`; handoff `ep_gm/docs/ep2midi-status.md`.
 - EP_GM sound set (GM instruments as EP-40 multisamples with GeneralUser GS loops):
   `ep_gm/tools/make_epgm.py`, `ep_gm/pack/EP_GM/`; handoff `ep_gm/docs/epgm-status.md`. Pack page
   `ep_gm/pack/index.html` (script `ep_gm/js/epgm-pack.js`: previews, downloads, starter .ppak builder).
