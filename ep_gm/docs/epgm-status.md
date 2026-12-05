@@ -80,3 +80,15 @@ tested on the hardware.
   ends with its loop played on and faded over RELEASE_TAIL (0.2 s), and every region with 20 ms of
   silence; envelope.release is 15, as TE's own looped multisamples (hammond, melodica, opti organ),
   instead of 40.
+
+## 0.4: rendered through FluidSynth (5 Dec 2026)
+
+Ian's test of 0.3 (by slot): 05 clicks at the end on high notes, 06 a different sound at high
+notes, 07 and 16 decays too long, 12 loud click at the end, 13 attack too soft, 14 sounds like a
+marimba, 18 a percussive piano-like sound instead of an organ. An A/B against FluidSynth
+(`tools/epgm_ab.py`) showed the cause: building from one raw sample per key range missed
+GeneralUser's layers (18 is an organ plus a percussion layer), filters and envelopes, and some
+ranges took a sample meant for other keys. 0.4 renders every range through FluidSynth
+(`tools/fsrender.py`; `apt install fluidsynth`, `pip install mido`) and loops the settled part of
+sustaining sounds (at most 6 ranges; decaying ones at most 5, 2.5 s). The A/B now flags only loop
+timing on slow-attack pads and a few effects. About 88 MB of instruments; full backup about 101 MB.

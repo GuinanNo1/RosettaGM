@@ -10,12 +10,13 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 | Tracks2EP | 0.12 | Experimental · v0.12 |
 | MIDI2EP | 0.3 | Experimental · v0.3 |
 | EP2EP | 0.2 | Experimental · v0.2 |
-| EP_GM pack page | 0.3 | v0.3 in the footer; the badge shows the sound set's version (0.3) |
+| EP_GM pack page | 0.3 | v0.3 in the footer; the badge shows the sound set's version (0.4) |
 
 ## Pad map PDF (4 Dec 2026)
 Rhythm2EP 0.23, Tracks2EP 0.12, MIDI2EP 0.3: a Save as PDF button next to Print pad map (`js/padmap-pdf.js`, one A4 landscape page, no print dialog). No change to what they write.
 
 ## EP_GM pack page
+- **0.4 sound set** (5 Dec 2026): every key range rendered by FluidSynth from GeneralUser GS (layers, envelopes, filters as in the SoundFont), loops found in the render. See epgm-status.md.
 - **0.3 sound set** (5 Dec 2026): decays baked in (pianos, guitars, mallets and other decaying instruments fade out over about 2.5 s instead of sustaining forever), Clavinet's broken layer skipped, leading silence trimmed. See epgm-status.md.
 - **0.3** (4 Dec 2026): two ways onto the EP: the full EP-40 backup (`js/epgm-backup.js`: GM 1-128 in slots 1-128, the eight kits in 129-256, starter layouts in projects 1-9 (the GIO-1 songs stay private), built in the browser, with backup-first warnings and pad maps for the nine projects), and the custom project (was "starter"), with what it holds spelled out and a live pad map (Print, Save as PDF).
 

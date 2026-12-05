@@ -1,5 +1,14 @@
 """Build EP_GM: the General MIDI instrument set for the EP converters, from GeneralUser GS.
 
+0.4 (5 Dec 2026): every key range is now rendered by FluidSynth (fsrender.py) at its root note,
+velocity 100, so layers, envelopes, filters and modulators sound as in GeneralUser GS (Ian's
+EP-40 test of 0.3 found wrong layers, clicks and decays). Sustaining instruments get a loop found
+in the settled part of the render (whole periods, crossfaded), then a faded copy of the loop for
+the EP's release; decaying ones play as rendered up to DECAY_CAP s. The key ranges still come from
+the SoundFont's own zones (pick). `python3 ep_gm/tools/epgm_ab.py GeneralUser-GS.sf2` compares
+every range with FluidSynth. Needs the fluidsynth command and mido as well. The notes below on
+raw samples describe region_audio, which 0.4 no longer uses.
+
     python3 ep_gm/tools/make_epgm.py /path/to/GeneralUser-GS.sf2      (from the repo root)
 
 Each GM program (bank 0) becomes one EP multisample WAV: the SoundFont's own samples for that
@@ -63,7 +72,7 @@ SILENT_SUS = 400            # sustainVolEnv (cB) from which the envelope counts 
 BAKED_REGIONS = 5
 RELEASE_TAIL = 0.2          # after a loop: the loop played on, fading out, for the EP's release (s)
 GUARD = 0.02                # silence after every region, so playback never runs into the next one
-VERSION = '0.3'
+VERSION = '0.4'
 
 
 def short_names():
@@ -271,6 +280,115 @@ def tnge_wav(path, pcm, regions):
         f.write(b'RIFF' + struct.pack('<I', len(body)) + body)
 
 
+SUSTAIN_REGIONS = 6         # key ranges for sustaining instruments when rendered (memory)
+LOOP_LEN = 0.35             # rendered sustain loop length (s), rounded to whole periods
+XFADE = 0.03                # loop crossfade (s)
+
+
+def sustains(sf, prog, root):
+    """True when a zone sounding at this key (velocity 100) loops without decaying away."""
+    for r in sf.regions(0, prog):
+        if r['key'][0] <= root <= r['key'][1] and r['vel'][0] <= 100 <= r['vel'][1]:
+            g = r['gens']
+            if g.get(GEN['sampleModes'], 0) & 3 in (1, 3) and g.get(GEN['sustainVolEnv'], 0) < SILENT_SUS:
+                return True
+    return False
+
+
+def settle_time(sf, prog, root):
+    """When a held note has settled (s): the sustaining zones' attack, hold and decay to their
+    sustain level, and the decaying layers (a percussive organ's click) 24 dB down; 0.1-1.0 s."""
+    t = 0.1
+    for r in sf.regions(0, prog):
+        if not (r['key'][0] <= root <= r['key'][1] and r['vel'][0] <= 100 <= r['vel'][1]):
+            continue
+        att, hold, dec, sus = envelope(r)
+        looped = r['gens'].get(GEN['sampleModes'], 0) & 3 in (1, 3)
+        if looped and sus < SILENT_SUS:
+            t = max(t, att + hold + min(dec * sus / 1000, 1.0))
+        else:
+            # A decaying layer, looped or not (a one-shot ends with its sample).
+            length = (addr(r)[1] - addr(r)[0]) / r['sample'].rate
+            t = max(t, att + hold + min(dec * 0.24, length if not looped else 9))
+    return min(1.0, t + 0.05)
+
+
+def env_db(y, frame):
+    k = max(1, len(y) // frame)
+    r = np.sqrt(np.mean(y[:k * frame].reshape(k, frame) ** 2, axis=1) + 1e-12)
+    return 20 * np.log10(r / (r.max() or 1))
+
+
+def find_loop(y, root, settle):
+    """(start, end) of a seamless loop in the steady part of a rendered held note; y is changed
+    in place to crossfade the loop end into the audio before the loop start."""
+    ls = max(int(XFADE * OUT_SR) + 1, int(settle * OUT_SR))
+    period = OUT_SR / (440.0 * 2 ** ((root - 69) / 12))
+    base = max(1, round(LOOP_LEN * OUT_SR / period)) * period
+    w = 2048
+    ref = y[ls:ls + w]
+    best, bl = -2, int(round(base))
+    for L in range(int(base - period / 2), int(base + period / 2) + 1):
+        c = y[ls + L:ls + L + w]
+        if len(c) < w:
+            break
+        v = float(np.dot(ref, c) / (np.linalg.norm(ref) * np.linalg.norm(c) + 1e-12))
+        if v > best:
+            best, bl = v, L
+    le = ls + bl
+    x = int(XFADE * OUT_SR)
+    t = np.linspace(0, 1, x)
+    fade_in, fade_out = np.sqrt(t), np.sqrt(1 - t)
+    y[le - x:le] = y[le - x:le] * fade_out + y[ls - x:ls] * fade_in
+    return ls, le
+
+
+def rendered_part(note_audio, root, sustain, settle=0.1):
+    """One key range from FluidSynth's render of its root note: (audio, loop or None)."""
+    y = note_audio.copy()
+    pk = np.max(np.abs(y)) or 1.0
+    lead = max(0, int(np.argmax(np.abs(y) > pk * 10 ** (-50 / 20))) - int(0.001 * OUT_SR))
+    y = y[lead:]
+    if sustain:
+        ls, le = find_loop(y, root, settle)
+        n = int(RELEASE_TAIL * OUT_SR)
+        cyc = y[ls:le]
+        tail = np.tile(cyc, n // len(cyc) + 1)[:n] * np.linspace(1, 0, n)
+        y = np.concatenate([y[:le], tail, np.zeros(int(GUARD * OUT_SR))])
+        return y, (ls, le)
+    # Decaying or one-shot: as rendered, until -60 dB or DECAY_CAP, then faded.
+    fr = int(0.01 * OUT_SR)
+    e = env_db(y, fr)
+    quiet = np.nonzero(e < -60)[0]
+    peak_i = int(np.argmax(e))
+    after = quiet[quiet > peak_i]
+    stop = min(len(y), int(DECAY_CAP * OUT_SR), int(after[0] * fr) if len(after) else len(y))
+    f = min(stop, int((DECAY_FADE if stop >= int(DECAY_CAP * OUT_SR) else 0.02) * OUT_SR))
+    y = y[:stop + (f if stop >= int(DECAY_CAP * OUT_SR) else 0)]
+    y[-f:] *= np.linspace(1, 0, f)
+    return np.concatenate([y, np.zeros(int(GUARD * OUT_SR))]), None
+
+
+def build_rendered(sf, sf_path, prog):
+    """0.4: every key range rendered by FluidSynth at its root note."""
+    from fsrender import render
+    first = pick(sf.regions(0, prog))
+    roots = []
+    sus_any = any(sustains(sf, prog, root_and_cents(r)[0]) for r, _, _ in first)
+    picked = pick(sf.regions(0, prog), SUSTAIN_REGIONS if sus_any else BAKED_REGIONS)
+    for r, lo, hi in picked:
+        root, cents = root_and_cents(r)
+        root = root - round(cents / 100)
+        roots.append(root if lo <= root <= hi else (lo + hi) // 2)
+    hold = (1.0 + LOOP_LEN + 0.3) if sus_any else DECAY_CAP + DECAY_FADE + 0.05
+    audio = render(sf_path, prog, sorted(set(roots)), hold)
+    parts = []
+    for (r, lo, hi), root in zip(picked, roots):
+        y, loop = rendered_part(audio[root], root, sus_any, settle_time(sf, prog, root))
+        parts.append(((y, root, loop), lo, hi))
+    return parts
+
+
 def main(sf_path):
     sf = SF2(sf_path)
     names = short_names()
@@ -281,12 +399,9 @@ def main(sf_path):
             os.remove(os.path.join(out_dir, f))
     instruments, total = [], 0
     for prog in range(128):
-        picked = pick(sf.regions(0, prog))
-        if not picked:
+        if not pick(sf.regions(0, prog)):
             raise SystemExit(f'program {prog + 1}: no regions')
-        if any(decays(r) == 'silent' for r, _, _ in picked):
-            picked = pick(sf.regions(0, prog), BAKED_REGIONS)
-        parts = [(region_audio(r), lo, hi) for r, lo, hi in picked]
+        parts = build_rendered(sf, sf_path, prog)
         peak = max(np.max(np.abs(a[0])) for a, _, _ in parts) or 1.0
         gain = 10 ** (-1 / 20) / peak
         chunks, regions, pos = [], [], 0
