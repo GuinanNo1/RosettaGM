@@ -1,6 +1,6 @@
 {
  "pack": "EP_GM",
- "version": "0.4",
+ "version": "0.5",
  "source": "GeneralUser GS by S. Christian Collins",
  "note": "One EP multisample per GM program (key ranges and sustain loops in each WAV's TNGE JSON). Pads play them in key mode at the real note; no repitching needed.",
  "instruments": [
@@ -12,7 +12,7 @@
    "file": "inst/001 Grand Piano.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 12.68,
+   "seconds": 12.37,
    "source": "Grand Piano"
   },
   {
@@ -23,7 +23,7 @@
    "file": "inst/002 Bright Piano.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 12.51,
+   "seconds": 12.26,
    "source": "Bright Grand Piano"
   },
   {
@@ -34,7 +34,7 @@
    "file": "inst/003 E.Grand Piano.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 12.34,
+   "seconds": 13.35,
    "source": "Electric Grand Piano"
   },
   {
@@ -45,7 +45,7 @@
    "file": "inst/004 Honky-tonk.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 12.8,
+   "seconds": 13.11,
    "source": "Honky-Tonk Piano"
   },
   {
@@ -78,7 +78,7 @@
    "file": "inst/007 Harpsichord.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 12.78,
+   "seconds": 12.74,
    "source": "Harpsichord"
   },
   {
@@ -89,7 +89,7 @@
    "file": "inst/008 Clavinet.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.42,
+   "seconds": 8.0,
    "source": "Clavinet"
   },
   {
@@ -111,7 +111,7 @@
    "file": "inst/010 Glockenspiel.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 11.93,
+   "seconds": 12.95,
    "source": "Glockenspiel"
   },
   {
@@ -122,7 +122,7 @@
    "file": "inst/011 Music Box.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 10.71,
+   "seconds": 11.73,
    "source": "Music Box"
   },
   {
@@ -133,7 +133,7 @@
    "file": "inst/012 Vibraphone.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 13.36,
+   "seconds": 13.75,
    "source": "Vibraphone"
   },
   {
@@ -144,7 +144,7 @@
    "file": "inst/013 Marimba.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 8.15,
+   "seconds": 10.06,
    "source": "Marimba"
   },
   {
@@ -155,7 +155,7 @@
    "file": "inst/014 Xylophone.wav",
    "regions": 4,
    "looped": 0,
-   "seconds": 1.37,
+   "seconds": 5.01,
    "source": "Xylophone"
   },
   {
@@ -188,7 +188,7 @@
    "file": "inst/017 Drawbar Organ.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.32,
+   "seconds": 4.07,
    "source": "Tonewheel Organ"
   },
   {
@@ -199,7 +199,7 @@
    "file": "inst/018 Perc Organ.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 5.44,
+   "seconds": 6.49,
    "source": "Percussive Organ"
   },
   {
@@ -210,7 +210,7 @@
    "file": "inst/019 Rock Organ.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 5.44,
+   "seconds": 5.43,
    "source": "Rock Organ"
   },
   {
@@ -221,7 +221,7 @@
    "file": "inst/020 Church Organ.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.31,
+   "seconds": 5.93,
    "source": "Pipe Organ"
   },
   {
@@ -232,7 +232,7 @@
    "file": "inst/021 Reed Organ.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.32,
+   "seconds": 6.57,
    "source": "Reed Organ"
   },
   {
@@ -243,7 +243,7 @@
    "file": "inst/022 Accordion.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.32,
+   "seconds": 5.28,
    "source": "Accordion"
   },
   {
@@ -254,7 +254,7 @@
    "file": "inst/023 Harmonica.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.32,
+   "seconds": 5.35,
    "source": "Harmonica"
   },
   {
@@ -265,7 +265,7 @@
    "file": "inst/024 Tango Accord.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.34,
+   "seconds": 5.93,
    "source": "Bandoneon"
   },
   {
@@ -276,7 +276,7 @@
    "file": "inst/025 Nylon Guitar.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 13.23,
+   "seconds": 11.24,
    "source": "Nylon Guitar"
   },
   {
@@ -287,7 +287,7 @@
    "file": "inst/026 Steel Guitar.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 14.1,
+   "seconds": 12.92,
    "source": "Steel Guitar"
   },
   {
@@ -320,7 +320,7 @@
    "file": "inst/029 Muted Guitar.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 4.44,
+   "seconds": 6.29,
    "source": "Muted Guitar"
   },
   {
@@ -364,7 +364,7 @@
    "file": "inst/033 Acoustic Bass.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 12.41,
+   "seconds": 9.36,
    "source": "Acoustic Bass"
   },
   {
@@ -375,7 +375,7 @@
    "file": "inst/034 Finger Bass.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 14.1,
+   "seconds": 13.72,
    "source": "Finger Bass"
   },
   {
@@ -386,7 +386,7 @@
    "file": "inst/035 Pick Bass.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 9.8,
+   "seconds": 12.35,
    "source": "Pick Bass"
   },
   {
@@ -397,7 +397,7 @@
    "file": "inst/036 Fretless Bass.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 11.76,
+   "seconds": 10.14,
    "source": "Fretless Bass"
   },
   {
@@ -408,7 +408,7 @@
    "file": "inst/037 Slap Bass 1.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 13.33,
+   "seconds": 14.1,
    "source": "Slap Bass 1"
   },
   {
@@ -419,7 +419,7 @@
    "file": "inst/038 Slap Bass 2.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 13.72,
+   "seconds": 13.51,
    "source": "Slap Bass 2"
   },
   {
@@ -441,7 +441,7 @@
    "file": "inst/040 Synth Bass 2.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 9.51,
+   "seconds": 8.03,
    "source": "Synth Bass 2"
   },
   {
@@ -452,7 +452,7 @@
    "file": "inst/041 Violin.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 8.57,
+   "seconds": 9.22,
    "source": "Violin"
   },
   {
@@ -463,7 +463,7 @@
    "file": "inst/042 Viola.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.32,
+   "seconds": 6.63,
    "source": "Viola"
   },
   {
@@ -474,7 +474,7 @@
    "file": "inst/043 Cello.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.74,
+   "seconds": 5.35,
    "source": "Cello"
   },
   {
@@ -485,7 +485,7 @@
    "file": "inst/044 Contrabass.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 5.87,
+   "seconds": 6.65,
    "source": "Double Bass"
   },
   {
@@ -496,7 +496,7 @@
    "file": "inst/045 Tremolo Str.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.43,
+   "seconds": 11.98,
    "source": "Tremolo Strings"
   },
   {
@@ -507,7 +507,7 @@
    "file": "inst/046 Pizzicato.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 4.29,
+   "seconds": 4.09,
    "source": "Pizzicato Strings"
   },
   {
@@ -518,7 +518,7 @@
    "file": "inst/047 Harp.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 13.11,
+   "seconds": 12.48,
    "source": "Orchestral Harp"
   },
   {
@@ -529,7 +529,7 @@
    "file": "inst/048 Timpani.wav",
    "regions": 3,
    "looped": 0,
-   "seconds": 4.28,
+   "seconds": 5.24,
    "source": "Timpani"
   },
   {
@@ -540,7 +540,7 @@
    "file": "inst/049 Strings.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.41,
+   "seconds": 11.96,
    "source": "Fast Strings"
   },
   {
@@ -551,7 +551,7 @@
    "file": "inst/050 Slow Strings.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.41,
+   "seconds": 11.97,
    "source": "Slow Strings"
   },
   {
@@ -562,7 +562,7 @@
    "file": "inst/051 Synth Str 1.wav",
    "regions": 5,
    "looped": 5,
-   "seconds": 4.21,
+   "seconds": 6.36,
    "source": "Synth Strings 1"
   },
   {
@@ -573,7 +573,7 @@
    "file": "inst/052 Synth Str 2.wav",
    "regions": 4,
    "looped": 4,
-   "seconds": 4.08,
+   "seconds": 5.24,
    "source": "Synth Strings 2"
   },
   {
@@ -584,7 +584,7 @@
    "file": "inst/053 Choir Aahs.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.81,
+   "seconds": 6.15,
    "source": "Concert Choir"
   },
   {
@@ -595,7 +595,7 @@
    "file": "inst/054 Voice Oohs.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.42,
+   "seconds": 9.09,
    "source": "Voice Oohs"
   },
   {
@@ -606,7 +606,7 @@
    "file": "inst/055 Synth Voice.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 5.8,
+   "seconds": 8.05,
    "source": "Synth Voice"
   },
   {
@@ -617,7 +617,7 @@
    "file": "inst/056 Orchestra Hit.wav",
    "regions": 2,
    "looped": 0,
-   "seconds": 3.24,
+   "seconds": 3.28,
    "source": "Orchestra Hit"
   },
   {
@@ -628,7 +628,7 @@
    "file": "inst/057 Trumpet.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.32,
+   "seconds": 7.29,
    "source": "Trumpet"
   },
   {
@@ -639,7 +639,7 @@
    "file": "inst/058 Trombone.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.32,
+   "seconds": 7.74,
    "source": "Trombone"
   },
   {
@@ -650,7 +650,7 @@
    "file": "inst/059 Tuba.wav",
    "regions": 5,
    "looped": 5,
-   "seconds": 7.0,
+   "seconds": 5.97,
    "source": "Tuba"
   },
   {
@@ -661,7 +661,7 @@
    "file": "inst/060 Muted Trumpet.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.32,
+   "seconds": 7.38,
    "source": "Muted Trumpet"
   },
   {
@@ -672,7 +672,7 @@
    "file": "inst/061 French Horn.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.42,
+   "seconds": 12.56,
    "source": "French Horns"
   },
   {
@@ -683,7 +683,7 @@
    "file": "inst/062 Brass Section.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.32,
+   "seconds": 6.99,
    "source": "Brass Section"
   },
   {
@@ -694,7 +694,7 @@
    "file": "inst/063 Synth Brass 1.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 7.33,
+   "seconds": 9.81,
    "source": "Synth Brass 1"
   },
   {
@@ -705,7 +705,7 @@
    "file": "inst/064 Synth Brass 2.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.43,
+   "seconds": 10.1,
    "source": "Synth Brass 2"
   },
   {
@@ -716,7 +716,7 @@
    "file": "inst/065 Soprano Sax.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.41,
+   "seconds": 8.89,
    "source": "Soprano Sax"
   },
   {
@@ -727,7 +727,7 @@
    "file": "inst/066 Alto Sax.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.42,
+   "seconds": 9.05,
    "source": "Alto Sax"
   },
   {
@@ -738,7 +738,7 @@
    "file": "inst/067 Tenor Sax.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.42,
+   "seconds": 8.99,
    "source": "Tenor Sax"
   },
   {
@@ -749,7 +749,7 @@
    "file": "inst/068 Baritone Sax.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.05,
+   "seconds": 8.94,
    "source": "Baritone Sax"
   },
   {
@@ -760,7 +760,7 @@
    "file": "inst/069 Oboe.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.42,
+   "seconds": 9.87,
    "source": "Oboe"
   },
   {
@@ -771,7 +771,7 @@
    "file": "inst/070 English Horn.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.32,
+   "seconds": 5.29,
    "source": "English Horn"
   },
   {
@@ -782,7 +782,7 @@
    "file": "inst/071 Bassoon.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.33,
+   "seconds": 4.7,
    "source": "Bassoon"
   },
   {
@@ -793,7 +793,7 @@
    "file": "inst/072 Clarinet.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.42,
+   "seconds": 10.53,
    "source": "Clarinet"
   },
   {
@@ -804,7 +804,7 @@
    "file": "inst/073 Piccolo.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.42,
+   "seconds": 10.19,
    "source": "Piccolo"
   },
   {
@@ -815,7 +815,7 @@
    "file": "inst/074 Flute.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.32,
+   "seconds": 7.01,
    "source": "Flute"
   },
   {
@@ -826,7 +826,7 @@
    "file": "inst/075 Recorder.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.32,
+   "seconds": 5.6,
    "source": "Recorder"
   },
   {
@@ -837,7 +837,7 @@
    "file": "inst/076 Pan Flute.wav",
    "regions": 1,
    "looped": 1,
-   "seconds": 0.77,
+   "seconds": 1.38,
    "source": "Pan Flute"
   },
   {
@@ -848,7 +848,7 @@
    "file": "inst/077 Blown Bottle.wav",
    "regions": 2,
    "looped": 2,
-   "seconds": 2.29,
+   "seconds": 2.91,
    "source": "Bottle Blow"
   },
   {
@@ -859,7 +859,7 @@
    "file": "inst/078 Shakuhachi.wav",
    "regions": 3,
    "looped": 3,
-   "seconds": 2.16,
+   "seconds": 3.24,
    "source": "Shakuhachi"
   },
   {
@@ -870,7 +870,7 @@
    "file": "inst/079 Whistle.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.43,
+   "seconds": 8.55,
    "source": "Whistle"
   },
   {
@@ -881,7 +881,7 @@
    "file": "inst/080 Ocarina.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.32,
+   "seconds": 6.71,
    "source": "Ocarina"
   },
   {
@@ -892,7 +892,7 @@
    "file": "inst/081 Square Lead.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 7.33,
+   "seconds": 8.49,
    "source": "Square Lead"
   },
   {
@@ -903,7 +903,7 @@
    "file": "inst/082 Saw Lead.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.42,
+   "seconds": 9.89,
    "source": "Saw Lead"
   },
   {
@@ -914,7 +914,7 @@
    "file": "inst/083 Calliope Lead.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.32,
+   "seconds": 6.64,
    "source": "Synth Calliope"
   },
   {
@@ -925,7 +925,7 @@
    "file": "inst/084 Chiff Lead.wav",
    "regions": 5,
    "looped": 5,
-   "seconds": 3.91,
+   "seconds": 5.41,
    "source": "Chiffer Lead"
   },
   {
@@ -936,7 +936,7 @@
    "file": "inst/085 Charang Lead.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 5.59,
+   "seconds": 7.01,
    "source": "Charang"
   },
   {
@@ -947,7 +947,7 @@
    "file": "inst/086 Voice Lead.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.32,
+   "seconds": 7.51,
    "source": "Solo Vox"
   },
   {
@@ -958,7 +958,7 @@
    "file": "inst/087 Fifths Lead.wav",
    "regions": 2,
    "looped": 2,
-   "seconds": 3.14,
+   "seconds": 3.47,
    "source": "5th Saw Wave"
   },
   {
@@ -969,7 +969,7 @@
    "file": "inst/088 Bass+Lead.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.43,
+   "seconds": 9.15,
    "source": "Bass & Lead"
   },
   {
@@ -991,7 +991,7 @@
    "file": "inst/090 Warm Pad.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.42,
+   "seconds": 11.59,
    "source": "Warm Pad"
   },
   {
@@ -1002,7 +1002,7 @@
    "file": "inst/091 Polysynth Pad.wav",
    "regions": 5,
    "looped": 5,
-   "seconds": 4.8,
+   "seconds": 8.14,
    "source": "Polysynth"
   },
   {
@@ -1013,7 +1013,7 @@
    "file": "inst/092 Choir Pad.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.41,
+   "seconds": 11.05,
    "source": "Space Voice"
   },
   {
@@ -1024,7 +1024,7 @@
    "file": "inst/093 Bowed Pad.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 8.57,
+   "seconds": 11.4,
    "source": "Bowed Glass"
   },
   {
@@ -1035,7 +1035,7 @@
    "file": "inst/094 Metallic Pad.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.41,
+   "seconds": 10.86,
    "source": "Metal Pad"
   },
   {
@@ -1046,7 +1046,7 @@
    "file": "inst/095 Halo Pad.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.32,
+   "seconds": 7.45,
    "source": "Halo Pad"
   },
   {
@@ -1057,7 +1057,7 @@
    "file": "inst/096 Sweep Pad.wav",
    "regions": 5,
    "looped": 5,
-   "seconds": 7.0,
+   "seconds": 8.48,
    "source": "Sweep Pad"
   },
   {
@@ -1079,7 +1079,7 @@
    "file": "inst/098 FX Soundtrack.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 5.94,
+   "seconds": 8.05,
    "source": "Soundtrack"
   },
   {
@@ -1101,7 +1101,7 @@
    "file": "inst/100 FX Atmosphere.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 8.45,
+   "seconds": 9.86,
    "source": "Atmosphere"
   },
   {
@@ -1123,7 +1123,7 @@
    "file": "inst/102 FX Goblins.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.42,
+   "seconds": 10.72,
    "source": "Goblin"
   },
   {
@@ -1134,7 +1134,7 @@
    "file": "inst/103 FX Echoes.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 5.04,
+   "seconds": 6.48,
    "source": "Echo Drops"
   },
   {
@@ -1145,7 +1145,7 @@
    "file": "inst/104 FX Sci-fi.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 9.42,
+   "seconds": 11.15,
    "source": "Star Theme"
   },
   {
@@ -1156,7 +1156,7 @@
    "file": "inst/105 Sitar.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 9.72,
+   "seconds": 8.05,
    "source": "Sitar"
   },
   {
@@ -1167,7 +1167,7 @@
    "file": "inst/106 Banjo.wav",
    "regions": 4,
    "looped": 0,
-   "seconds": 8.71,
+   "seconds": 6.99,
    "source": "Banjo"
   },
   {
@@ -1178,7 +1178,7 @@
    "file": "inst/107 Shamisen.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 8.26,
+   "seconds": 6.73,
    "source": "Shamisen"
   },
   {
@@ -1189,7 +1189,7 @@
    "file": "inst/108 Koto.wav",
    "regions": 4,
    "looped": 0,
-   "seconds": 11.28,
+   "seconds": 8.04,
    "source": "Koto"
   },
   {
@@ -1200,7 +1200,7 @@
    "file": "inst/109 Kalimba.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 7.76,
+   "seconds": 8.25,
    "source": "Kalimba"
   },
   {
@@ -1211,7 +1211,7 @@
    "file": "inst/110 Bagpipe.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.31,
+   "seconds": 8.32,
    "source": "Bagpipes"
   },
   {
@@ -1222,7 +1222,7 @@
    "file": "inst/111 Fiddle.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 8.57,
+   "seconds": 9.22,
    "source": "Fiddle"
   },
   {
@@ -1233,7 +1233,7 @@
    "file": "inst/112 Shanai.wav",
    "regions": 6,
    "looped": 6,
-   "seconds": 4.32,
+   "seconds": 4.11,
    "source": "Shenai"
   },
   {
@@ -1244,7 +1244,7 @@
    "file": "inst/113 Tinkle Bell.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 11.98,
+   "seconds": 11.94,
    "source": "Tinker Bell"
   },
   {
@@ -1255,7 +1255,7 @@
    "file": "inst/114 Agogo.wav",
    "regions": 3,
    "looped": 0,
-   "seconds": 1.01,
+   "seconds": 1.11,
    "source": "Agogo"
   },
   {
@@ -1266,7 +1266,7 @@
    "file": "inst/115 Steel Drums.wav",
    "regions": 4,
    "looped": 0,
-   "seconds": 6.05,
+   "seconds": 6.61,
    "source": "Steel Drums"
   },
   {
@@ -1277,7 +1277,7 @@
    "file": "inst/116 Woodblock.wav",
    "regions": 4,
    "looped": 0,
-   "seconds": 0.49,
+   "seconds": 0.79,
    "source": "Wood Block"
   },
   {
@@ -1288,7 +1288,7 @@
    "file": "inst/117 Taiko Drum.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 10.45,
+   "seconds": 11.2,
    "source": "Taiko Drum"
   },
   {
@@ -1299,7 +1299,7 @@
    "file": "inst/118 Melodic Tom.wav",
    "regions": 5,
    "looped": 0,
-   "seconds": 11.49,
+   "seconds": 14.1,
    "source": "Melodic Tom"
   },
   {
@@ -1343,7 +1343,7 @@
    "file": "inst/122 Breath Noise.wav",
    "regions": 3,
    "looped": 0,
-   "seconds": 3.16,
+   "seconds": 3.11,
    "source": "Breath Noise"
   },
   {
@@ -1376,7 +1376,7 @@
    "file": "inst/125 Telephone.wav",
    "regions": 1,
    "looped": 1,
-   "seconds": 0.72,
+   "seconds": 0.75,
    "source": "Telephone 1"
   },
   {
@@ -1387,7 +1387,7 @@
    "file": "inst/126 Helicopter.wav",
    "regions": 1,
    "looped": 1,
-   "seconds": 1.57,
+   "seconds": 1.83,
    "source": "Helicopter"
   },
   {
@@ -1398,7 +1398,7 @@
    "file": "inst/127 Applause.wav",
    "regions": 1,
    "looped": 1,
-   "seconds": 0.72,
+   "seconds": 0.89,
    "source": "Applause"
   },
   {

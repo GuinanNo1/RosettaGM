@@ -295,7 +295,7 @@ function modelNote() {
 // ---------- Start ----------
 async function start() {
   try {
-    const [gm, drums, tpl] = await Promise.all(['../data/epgm-manifest.json?v=20261205b', '../data/epgm-drums.json?v=20261205a', '../data/ep40-template.json']
+    const [gm, drums, tpl] = await Promise.all(['../data/epgm-manifest.json?v=20261205c', '../data/epgm-drums.json?v=20261205a', '../data/ep40-template.json']
       .map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u} could not be loaded.`); return r.json(); })));
     state.gm = gm;
     state.drums = drums;

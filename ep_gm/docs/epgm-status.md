@@ -92,3 +92,20 @@ ranges took a sample meant for other keys. 0.4 renders every range through Fluid
 (`tools/fsrender.py`; `apt install fluidsynth`, `pip install mido`) and loops the settled part of
 sustaining sounds (at most 6 ranges; decaying ones at most 5, 2.5 s). The A/B now flags only loop
 timing on slow-attack pads and a few effects. About 88 MB of instruments; full backup about 101 MB.
+
+## 0.5 (5 Dec 2026)
+
+Ian on 0.4: much better; pianos duller on high notes, 033 dull, 051 and 061 a bit muffled, 093
+warbles low down, 095 poor loop, 114 click at the end, loops generally a little rough.
+- Velocity: GeneralUser opens its filters with velocity and the EP turns velocity into level only,
+  so each preset renders at the highest velocity that sounds the same zones as velocity 100 (127
+  for all but 005 E.Piano 1, whose harder-hit layer starts above 105).
+- Key ranges split the instrument's keys (21-108 at most) evenly with the root in the middle, so
+  the EP shifts a recording by at most half a range (0.4 used the SoundFont's sample roots, often
+  at the bottom of a range, so high notes were shifted up to 13 semitones).
+- Loops: 0.5-1 s of whole periods, or whole multiples of the source zone's own loop up to 1.6 s
+  (a single-layer sound repeats exactly there), best waveform match, 0.1 s equal-power crossfade.
+  Layered and chorused pads (093, 095) have no exact repeat in the render, so some movement at the
+  loop point is left; the source's own loops are longer (often 1.5 s or more) and are one sample,
+  which is why 0.3's strings looped smoothly.
+- Settling time before a loop is capped at 0.8 s. Instruments 95.6 MB; full backup 108.8 MB.

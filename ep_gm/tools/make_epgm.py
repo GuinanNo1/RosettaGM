@@ -72,7 +72,7 @@ SILENT_SUS = 400            # sustainVolEnv (cB) from which the envelope counts 
 BAKED_REGIONS = 5
 RELEASE_TAIL = 0.2          # after a loop: the loop played on, fading out, for the EP's release (s)
 GUARD = 0.02                # silence after every region, so playback never runs into the next one
-VERSION = '0.4'
+VERSION = '0.5'
 
 
 def short_names():
@@ -281,8 +281,10 @@ def tnge_wav(path, pcm, regions):
 
 
 SUSTAIN_REGIONS = 6         # key ranges for sustaining instruments when rendered (memory)
-LOOP_LEN = 0.35             # rendered sustain loop length (s), rounded to whole periods
-XFADE = 0.03                # loop crossfade (s)
+LOOP_MIN, LOOP_MAX = 0.5, 1.0   # rendered sustain loops (s): whole periods of the note...
+LOOP_SRC_MAX = 1.6          # ...or whole multiples of the source sample's own loop, up to this
+XFADE = 0.1                 # loop crossfade (s)
+RENDER_VEL = 127            # GeneralUser opens its filters with velocity; the EP scales level only
 
 
 def sustains(sf, prog, root):
@@ -310,7 +312,7 @@ def settle_time(sf, prog, root):
             # A decaying layer, looped or not (a one-shot ends with its sample).
             length = (addr(r)[1] - addr(r)[0]) / r['sample'].rate
             t = max(t, att + hold + min(dec * 0.24, length if not looped else 9))
-    return min(1.0, t + 0.05)
+    return min(0.8, t + 0.05)
 
 
 def env_db(y, frame):
@@ -319,38 +321,76 @@ def env_db(y, frame):
     return 20 * np.log10(r / (r.max() or 1))
 
 
-def find_loop(y, root, settle):
+def source_periods(sf, prog, note):
+    """Loop lengths (output frames at the note's pitch) of the looped zones sounding at a key."""
+    out = []
+    for r in sf.regions(0, prog):
+        if not (r['key'][0] <= note <= r['key'][1] and r['vel'][0] <= 100 <= r['vel'][1]):
+            continue
+        if r['gens'].get(GEN['sampleModes'], 0) & 3 not in (1, 3):
+            continue
+        start, end, sl, el = addr(r)
+        zroot, cents = root_and_cents(r)
+        tune = r['gens'].get(GEN['scaleTuning'], 100) / 100.0
+        ratio = (r['sample'].rate / OUT_SR) * 2 ** (((note - zroot) * 100 * tune + cents) / 1200)
+        if el > sl:
+            out.append((el - sl) / ratio)
+    return out
+
+
+def find_loop(y, root, settle, periods=()):
     """(start, end) of a seamless loop in the steady part of a rendered held note; y is changed
-    in place to crossfade the loop end into the audio before the loop start."""
-    ls = max(int(XFADE * OUT_SR) + 1, int(settle * OUT_SR))
-    period = OUT_SR / (440.0 * 2 ** ((root - 69) / 12))
-    base = max(1, round(LOOP_LEN * OUT_SR / period)) * period
-    w = 2048
-    ref = y[ls:ls + w]
-    best, bl = -2, int(round(base))
-    for L in range(int(base - period / 2), int(base + period / 2) + 1):
-        c = y[ls + L:ls + L + w]
-        if len(c) < w:
-            break
-        v = float(np.dot(ref, c) / (np.linalg.norm(ref) * np.linalg.norm(c) + 1e-12))
-        if v > best:
-            best, bl = v, L
-    le = ls + bl
+    in place to crossfade the loop end into the audio before the loop start. Candidates: whole
+    periods of the note between LOOP_MIN and LOOP_MAX s, and whole multiples of the source zones'
+    own loop lengths up to LOOP_SRC_MAX s (a single-layer sound repeats exactly at its sample's
+    loop); the one whose start and end match best (waveform and level) wins."""
     x = int(XFADE * OUT_SR)
+    ls = max(x + 1, int(settle * OUT_SR))
+    period = OUT_SR / (440.0 * 2 ** ((root - 69) / 12))
+    w = 4096
+    room = len(y) - ls - w - 1
+    cands = set()
+    k = max(1, math.ceil(LOOP_MIN * OUT_SR / period))
+    while k * period <= LOOP_MAX * OUT_SR:
+        cands.add(int(round(k * period)))
+        k += 1
+    for p in periods:
+        m = 1
+        while m * p <= LOOP_SRC_MAX * OUT_SR:
+            if m * p >= LOOP_MIN * OUT_SR * 0.6:
+                cands.add(int(round(m * p)))
+            m += 1
+    cands = sorted(c for c in cands if c + x < room and c > x)
+    if not cands:
+        cands = [max(x + 1, min(room - 1, int(LOOP_MIN * OUT_SR)))]
+    ref = y[ls - x:ls + w]
+    rn = np.linalg.norm(ref) + 1e-12
+    best, bl = -2.0, cands[0]
+    for L in cands:
+        # Fine-tune each candidate by a few frames for the best waveform match.
+        for d in range(-3, 4):
+            c = y[ls - x + L + d:ls + w + L + d]
+            if len(c) < len(ref):
+                continue
+            v = float(np.dot(ref, c) / (rn * (np.linalg.norm(c) + 1e-12)))
+            v -= 0.04 * (L / OUT_SR)            # prefer shorter loops when nearly as good
+            if v > best:
+                best, bl = v, L + d
+    le = ls + bl
     t = np.linspace(0, 1, x)
     fade_in, fade_out = np.sqrt(t), np.sqrt(1 - t)
     y[le - x:le] = y[le - x:le] * fade_out + y[ls - x:ls] * fade_in
     return ls, le
 
 
-def rendered_part(note_audio, root, sustain, settle=0.1):
+def rendered_part(note_audio, root, sustain, settle=0.1, periods=()):
     """One key range from FluidSynth's render of its root note: (audio, loop or None)."""
     y = note_audio.copy()
     pk = np.max(np.abs(y)) or 1.0
     lead = max(0, int(np.argmax(np.abs(y) > pk * 10 ** (-50 / 20))) - int(0.001 * OUT_SR))
     y = y[lead:]
     if sustain:
-        ls, le = find_loop(y, root, settle)
+        ls, le = find_loop(y, root, settle, periods)
         n = int(RELEASE_TAIL * OUT_SR)
         cyc = y[ls:le]
         tail = np.tile(cyc, n // len(cyc) + 1)[:n] * np.linspace(1, 0, n)
@@ -369,22 +409,43 @@ def rendered_part(note_audio, root, sustain, settle=0.1):
     return np.concatenate([y, np.zeros(int(GUARD * OUT_SR))]), None
 
 
+def render_velocity(sf, prog):
+    """The highest velocity that sounds the same zones as velocity 100: as bright as the preset
+    gets without switching to a harder-hit layer (only 005 E.Piano 1 has one, above 105)."""
+    rs = sf.regions(0, prog)
+    zones = lambda v: {(r['key'], r['sample'].name) for r in rs if r['vel'][0] <= v <= r['vel'][1]}
+    base = zones(100)
+    return max(v for v in range(100, RENDER_VEL + 1) if zones(v) == base)
+
+
 def build_rendered(sf, sf_path, prog):
-    """0.4: every key range rendered by FluidSynth at its root note."""
+    """Every key range rendered by FluidSynth at its root note (0.4). 0.5: ranges split the
+    instrument's keys evenly (21-108 at most) with the root in the middle of each, so the EP
+    shifts a recording by at most about half a range; one-zone sounds keep their own root."""
     from fsrender import render
     first = pick(sf.regions(0, prog))
-    roots = []
     sus_any = any(sustains(sf, prog, root_and_cents(r)[0]) for r, _, _ in first)
-    picked = pick(sf.regions(0, prog), SUSTAIN_REGIONS if sus_any else BAKED_REGIONS)
-    for r, lo, hi in picked:
+    n = min(len(first), SUSTAIN_REGIONS if sus_any else BAKED_REGIONS)
+    if n <= 1:
+        r = first[0][0]
         root, cents = root_and_cents(r)
-        root = root - round(cents / 100)
-        roots.append(root if lo <= root <= hi else (lo + hi) // 2)
-    hold = (1.0 + LOOP_LEN + 0.3) if sus_any else DECAY_CAP + DECAY_FADE + 0.05
-    audio = render(sf_path, prog, sorted(set(roots)), hold)
+        ranges = [(0, 127, max(0, min(127, root - round(cents / 100))))]
+    else:
+        zs = [r for r in sf.regions(0, prog) if r['vel'][0] <= 100 <= r['vel'][1]]
+        lo_k = max(21, min(r['key'][0] for r in zs))
+        hi_k = min(108, max(r['key'][1] for r in zs))
+        if hi_k - lo_k < n:
+            lo_k, hi_k = min(lo_k, 36), max(hi_k, 96)
+        edges = [round(lo_k + (hi_k - lo_k + 1) * i / n) for i in range(n + 1)]
+        ranges = []
+        for i in range(n):
+            a_, b_ = edges[i], edges[i + 1] - 1
+            ranges.append((0 if i == 0 else a_, 127 if i == n - 1 else b_, (a_ + b_ + 1) // 2))
+    hold = (1.0 + LOOP_SRC_MAX + 0.4) if sus_any else DECAY_CAP + DECAY_FADE + 0.05
+    audio = render(sf_path, prog, sorted(set(r for _, _, r in ranges)), hold, vel=render_velocity(sf, prog))
     parts = []
-    for (r, lo, hi), root in zip(picked, roots):
-        y, loop = rendered_part(audio[root], root, sus_any, settle_time(sf, prog, root))
+    for lo, hi, root in ranges:
+        y, loop = rendered_part(audio[root], root, sus_any, settle_time(sf, prog, root), source_periods(sf, prog, root))
         parts.append(((y, root, loop), lo, hi))
     return parts
 
