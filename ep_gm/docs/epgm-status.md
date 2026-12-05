@@ -44,6 +44,15 @@ root. Ian checked (4 Dec 2026): the EP-133 has no sample loops.
 
 ## Full EP-40 backup (4 Dec 2026, Ian asked)
 
+**5 Dec 2026 (pack page 0.4):** Ian removed the nine example projects. The pack page now builds the backup
+with nine empty projects (`buildBackup({ empty: true })`). His own copy (project files,
+`ep_gm/EP_GM full backup EP-40.pak` plus its pad maps PDF) has two of his EP projects, made with MIDI2EP
+on EP_GM sounds: P01 Clair de Lune, P02 Wii Shop, P03-P09 empty. Built with
+`node ep_gm/tools/make_epgm_backup.mjs out.pak --ppak "clairdelune EP-40.ppak::Clair de Lune" --ppak "wii-shop EP-40.ppak::Wii Shop"`
+(`ppakProject`: each pad moved to the backup's slot for its EP_GM sound, its trim set to that WAV's
+length; everything else byte for byte). Ian chose to keep both songs off the site (Wii Shop is
+Nintendo's music); he'll supply new projects for a later version. The text below is the earlier state.
+
 The pack page builds it in the browser without songs (0.3: starter layouts in P01-P09), and `node ep_gm/tools/make_epgm_backup.mjs "EP_GM full backup EP-40.pak" [songs folder]`
 (no folder: starter layouts; also writes the nine pad maps as a PDF) writes the same file; both use `js/epgm-backup.js`. It is an EP-40 system backup
 (`.pak`, `pak_type` "user") holding only EP_GM: GM programs 1-128 in sound slots 001-128
