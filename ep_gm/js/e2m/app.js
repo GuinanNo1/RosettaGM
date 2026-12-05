@@ -1,19 +1,21 @@
 // EP2MIDI page: an EP project backup (.ppak) -> a Standard MIDI File (and optionally its samples),
 // in the browser. The conversion is ep_gm/js/ep2midi.js (also used by ep_gm/tools/ep2midi.mjs).
-import { readProject, projectToMidi, samplesZip, soundIndex, planPads, GM_FAMILIES, GM_DRUMS, VERSION } from '../ep2midi.js?v=20261205b';
-import { readWav } from '../epproject.js?v=20261204c';
+import { readProject, projectToMidi, samplesZip, soundIndex, planPads, padPhrase, GM_FAMILIES, GM_DRUMS, VERSION } from '../ep2midi.js?v=20261205c';
+import { decodeSample, preview as playPreview, stopPreview } from './player.js?v=20261205c';
 import { GM_NAMES } from '../../../circuitgm/js/midifile.js';
+import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { MODELS } from '../epmodels.js?v=20261204c';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const state = { proj: null, name: '', index: null, map: {}, plan: [] };
+const state = { proj: null, name: '', index: null, map: {}, plan: [], manifest: null, drums: null };
+setupMode('e2m');
 
 $('#version').textContent = `v${VERSION}`;
 const indexReady = Promise.all([
   fetch('../data/epgm-manifest.json').then((r) => r.json()),
   fetch('../data/epgm-drums.json').then((r) => r.json()),
-]).then(([m, d]) => { state.index = soundIndex(m, d); }).catch(() => { state.index = soundIndex(); });
+]).then(([m, d]) => { state.index = soundIndex(m, d); state.manifest = m; state.drums = d; }).catch(() => { state.index = soundIndex(); });
 
 // ---------- Step 1: the project ----------
 const drop = $('#drop');
@@ -28,7 +30,8 @@ async function loadFile(file) {
   try {
     await indexReady;
     const proj = await readProject(await file.arrayBuffer());
-    state.proj = proj; state.name = file.name.replace(/\.ppak$/i, ''); state.map = {};
+    stopPreview();
+    state.proj = proj; state.name = file.name.replace(/\.ppak$/i, ''); state.map = {}; samples.clear();
     const pads = proj.pads.flat().filter(Boolean).length;
     const scenes = proj.scenes.filter((s) => s.some(Boolean)).length;
     const bytes = [...proj.sounds.values()].reduce((n, s) => n + s.data.length, 0);
@@ -74,9 +77,9 @@ function showPlan() {
     const fam = famValue(c);
     const canPlay = state.proj.sounds.has(x.slot);
     return `<tr data-key="${x.key}"><td>${esc(x.pad)}</td>
-      <td><button class="btn play" type="button" ${canPlay ? '' : 'disabled title="This sample isn\'t in the backup"'} aria-label="Play ${esc(x.sample)}">▶</button>${esc(x.sample)}</td>
+      <td><button class="btn play" data-play="ep" type="button" ${canPlay ? 'title="Play this pad\'s part with its EP sample"' : 'disabled title="This sample isn\'t in the backup"'} aria-label="Play pad ${esc(x.pad)} with ${esc(x.sample)}">▶</button>${esc(x.sample)}</td>
       <td><select class="fam" aria-label="Family for pad ${esc(x.pad)}"><option value="drums"${fam === 'drums' ? ' selected' : ''}>Drums</option>${GM_FAMILIES.map((f, k) => `<option value="${k}"${fam === String(k) ? ' selected' : ''}>${esc(f)}</option>`).join('')}<option value="none"${fam === 'none' ? ' selected' : ''}>None (no program change)</option></select></td>
-      <td><select class="snd" aria-label="Sound for pad ${esc(x.pad)}">${soundOptions(c)}</select></td>
+      <td><div class="pick"><select class="snd" aria-label="Sound for pad ${esc(x.pad)}">${soundOptions(c)}</select><button class="btn play" data-play="gm" type="button" ${gmFile(c) ? 'title="Play this pad\'s part with the chosen General MIDI sound"' : 'disabled title="No EP_GM sample for this choice"'} aria-label="Play pad ${esc(x.pad)} with the chosen sound">▶</button></div></td>
       <td class="how${state.map[x.key] ? ' changed' : ''}">${state.map[x.key] ? 'you' : HOW[x.how]}</td></tr>`;
   }).join('');
 }
@@ -98,36 +101,41 @@ $('#padmap').addEventListener('change', (ev) => {
     const v = ev.target.value;
     state.map[x.key] = v.startsWith('d') ? { drum: Number(v.slice(1)) } : { program: v ? Number(v.slice(1)) : null };
   }
-  showPlan(); preview();
+  stopPreview(); showPlan(); preview();
 });
-$('#reset-map').addEventListener('click', () => { state.map = {}; showPlan(); preview(); });
+$('#reset-map').addEventListener('click', () => { stopPreview(); state.map = {}; showPlan(); preview(); });
 
-// Preview an EP sample (the whole WAV; a multisample plays its key ranges one after another).
-let ctx = null, playing = null;
+// ---------- Previews: the pad's part (its first 4 bars) on its EP sample, or on the chosen GM sound ----------
+// The EP_GM file behind a choice: a program's multisample, or a kit sound with that drum note
+// (the Std kit first).
+function gmFile(c) {
+  if (c.drum != null) {
+    const kits = state.drums?.kits ?? [];
+    for (const k of kits) { const s = k.sounds.find((x) => x.note === c.drum); if (s) return s.file; }
+    return null;
+  }
+  return c.program ? state.manifest?.instruments.find((i) => i.program === c.program)?.file ?? null : null;
+}
+const samples = new Map();   // key -> Promise of a decoded sample
+const loadOnce = (key, bytes) => () => { if (!samples.has(key)) samples.set(key, bytes().then(decodeSample)); return samples.get(key); };
 $('#padmap').addEventListener('click', async (ev) => {
   const btn = ev.target.closest('.play');
   if (!btn) return;
   const x = state.plan.find((y) => y.key === btn.closest('tr').dataset.key);
-  const stopping = playing?.btn === btn;
-  if (playing) { try { playing.src.stop(); } catch {} playing.btn.textContent = '▶'; playing = null; }
-  if (stopping) return;
+  const phrase = padPhrase(state.proj, x.key, 4);
+  const pad = state.proj.pads[x.g][x.i];
   try {
-    const w = readWav(state.proj.sounds.get(x.slot).data);
-    if (w.format !== 1 || w.bits !== 16) throw new Error('only 16-bit PCM previews');
-    ctx ??= new AudioContext();
-    const frames = Math.floor(w.pcm.length / (2 * w.channels));
-    const buf = ctx.createBuffer(w.channels, frames, w.rate);
-    const dv = new DataView(w.pcm.buffer, w.pcm.byteOffset, w.pcm.byteLength);
-    for (let c = 0; c < w.channels; c++) {
-      const ch = buf.getChannelData(c);
-      for (let f = 0; f < frames; f++) ch[f] = dv.getInt16((f * w.channels + c) * 2, true) / 32768;
+    if (btn.dataset.play === 'ep') {
+      const s = state.proj.sounds.get(x.slot);
+      await playPreview(btn, loadOnce(`ep:${x.slot}`, async () => s.data), phrase, { pitched: pad.mode !== 'oneshot', root: pad.root });
+    } else {
+      const c = current(x);
+      const file = gmFile(c);
+      if (!file) return;
+      const load = loadOnce(`gm:${file}`, () => fetch(`../pack/EP_GM/${encodeURI(file)}`).then((r) => { if (!r.ok) throw new Error(`${file} not found`); return r.arrayBuffer(); }).then((b) => new Uint8Array(b)));
+      await playPreview(btn, load, phrase, { pitched: c.drum == null, root: 60 });
     }
-    const src = ctx.createBufferSource();
-    src.buffer = buf; src.connect(ctx.destination); src.start();
-    btn.textContent = '■';
-    playing = { src, btn };
-    src.onended = () => { if (playing?.src === src) { btn.textContent = '▶'; playing = null; } };
-  } catch (e) { $('#build-status').textContent = `Can't preview ${x.sample}: ${e.message}`; }
+  } catch (e) { $('#build-status').textContent = `Can't preview pad ${x.pad}: ${e.message}`; }
 });
 
 function preview() {
@@ -141,7 +149,7 @@ function preview() {
   ];
   $('#summary').innerHTML = `<dl class="r2e-summary">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
   $('#tracks tbody').innerHTML = r.tracks.map((t) => `<tr><td>${esc(t.name)}</td><td class="c-num">${t.ch}</td><td>${t.gmProgram ? `GM ${String(t.gmProgram).padStart(3, '0')}` : t.pitched ? 'sample' : 'drums'}</td><td>${t.pitched
-    ? `${esc(t.pads[0].pad)}: ${esc(t.pads[0].sample)}`
+    ? `${esc(t.pads[0].pad)}: ${esc(t.pads[0].sample)} (own pitch on note ${t.pads[0].root ?? 60})`
     : t.pads.map((p) => `${esc(p.pad)} → ${p.note} ${esc(p.sample)}`).join('<br>')}</td><td class="c-num">${t.events.length}</td></tr>`).join('');
   $('#tracks').hidden = !r.tracks.length;
   $('#warnings').innerHTML = r.warnings.map((w) => `<li>${esc(w)}</li>`).join('');
