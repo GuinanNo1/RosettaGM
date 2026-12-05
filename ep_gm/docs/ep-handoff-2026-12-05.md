@@ -68,12 +68,36 @@ Version history for each tool is in [versions.md](versions.md).
 - **Privacy:** the GIO-1 songs and Wii Shop are never public. Don't commit them or put them on the
   site.
 
+## Multisamples don't come back from the EP (5 Dec 2026)
+
+Ian backed up his EP-40's sounds with EP PatchStudio after restoring the EP_GM full backup, and it
+warned:
+
+> Teenage Engineering's EP-40 firmware (2.5.1) doesn't send multisample zones back over USB, so slots
+> 1, 2, 3, 4, 5 and 122 more are saved with their audio and settings but not their zones. Restoring
+> them would bring back each one as a single sample, not its zones. Keep the original multisample
+> files as well.
+
+What this means:
+- **Masters:** a sound backup taken from the EP holds EP_GM's audio but not its key ranges or loops.
+  The masters are the original files, `pack/EP_GM/` and the full backup `.pak`, and the pack page can
+  always rebuild them.
+- **Pack page warning:** add a line saying this, beside the full backup, when EP work resumes.
+- **Not yet checked:**
+  - whether TE's own EP sample tool loses the zones the same way (PatchStudio's message names the
+    firmware, so it probably does);
+  - what PatchStudio's multisample "repair" function does. Try it on one EP_GM sound and compare the
+    WAV's TNGE regions with the original.
+- **EP2MIDI is unaffected:** it recognises EP_GM sounds by name or slot, not by their zones. EP2EP
+  and the writers send the original files, so they're unaffected too.
+
 ## Open items
 
 - **EP2MIDI:**
   - Ian to try 0.3's previews and picker.
   - The track layout and the zip are still to be confirmed.
   - Recorded fader and knob movements are left out.
+- **Multisample zones:** the pack page warning and the PatchStudio "repair" test (see above).
 - **EP_GM 0.5:** layered and chorused pads (093, 095) still move a little at the loop point (see
   epgm-status.md). The 0.5 full backup hasn't been listened to from end to end.
 - **Full backup:** the new projects Ian will supply, which also need pad maps.
