@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EP_GM: General MIDI sound set for the Teenage Engineering EP series</title>
-<meta name="description" content="EP_GM v0.2: the 128 General MIDI instruments as EP-40 multisamples with sustain loops, and 8 drum kits, built from GeneralUser GS. Preview, download, restore the full EP-40 backup or build a custom EP project.">
+<meta name="description" content="EP_GM v0.3: the 128 General MIDI instruments as EP-40 multisamples with sustain loops, and 8 drum kits, built from GeneralUser GS. Preview, download, restore the full EP-40 backup or build a custom EP project.">
 <link rel="icon" href="../../favicon.ico" sizes="32x32">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
@@ -128,7 +128,7 @@ table.slots .c-num { font-family: var(--mono, monospace); white-space: nowrap; }
 
 <header class="masthead">
   <div class="wrap">
-    <h1>EP_<span class="gm">GM</span> <span>General MIDI sound set for the Teenage Engineering EP series</span> <em class="badge">v0.2</em></h1>
+    <h1>EP_<span class="gm">GM</span> <span>General MIDI sound set for the Teenage Engineering EP series</span> <em class="badge">v0.3</em></h1>
     <p class="lede">All 128 General MIDI instruments as EP multisamples, each with its key ranges and the sustain loops from GeneralUser GS, plus 8 drum kits of 16 sounds. It's the sound set behind <a href="../midi2ep/">MIDI2EP</a> and the MIDI parts in <a href="../tracks2ep/">Tracks2EP</a>, and you can play it on the EP like any other sounds.</p>
     <p class="alpha">For testing. On an EP-40 (OS 2.5.1), single EP_GM WAVs and a custom project both load with their key ranges and loops and play as they should; the full backup is new and not yet tried on the device. The EP-1320 should play the multisamples too but hasn't been tried; the EP-133 has no multisamples or loops, so it gets one key range per instrument. Back up your EP with the EP sample tool first.</p>
   </div>
@@ -151,7 +151,7 @@ table.slots .c-num { font-family: var(--mono, monospace); white-space: nowrap; }
       <li><b>This replaces everything on your EP-40.</b> Restoring a full backup deletes every sound and all nine projects on the device, factory sounds and your own work included, and puts EP_GM in their place.</li>
       <li><b>Back up your EP first.</b> In TE's EP sample tool, make a full backup of your EP (and keep it somewhere safe) before you restore this one. Restoring that backup is the only way to get your sounds and projects back.</li>
     </ul>
-    <p>A system backup (<code>.pak</code>) for the EP-40, built in your browser from the EP_GM files on this page (about 56 MB to download, 63 MB of samples, half the EP-40's 128 MB memory):</p>
+    <p>A system backup (<code>.pak</code>) for the EP-40, built in your browser from the EP_GM files on this page (about 75 MB to download, 93 MB of samples, inside the EP-40's 128 MB memory):</p>
     <table class="slots">
       <thead><tr><th>Sound slots</th><th>What's there</th></tr></thead>
       <tbody>
@@ -216,7 +216,7 @@ table.slots .c-num { font-family: var(--mono, monospace); white-space: nowrap; }
 
   <section class="panel" id="instruments-panel">
     <h2>Instruments</h2>
-    <p>128 instruments, numbered as in General MIDI (001 Grand Piano to 128 Gunshot). Each WAV holds up to 8 key ranges, each with its own root note; <span id="count-looped">118</span> have sustain loops, the rest (Xylophone, Pizzicato, Orchestra Hit and some percussion and effects) play as one-shots. ▶ plays C3, C4 and C5 held, then an arpeggio over three octaves, the way the EP plays them.</p>
+    <p>128 instruments, numbered as in General MIDI (001 Grand Piano to 128 Gunshot). Each WAV holds up to 8 key ranges, each with its own root note. Sustained instruments (organs, strings, winds, brass, most synths and pads) have sustain loops: <span id="count-looped">70</span> of them. Instruments that fade away in GeneralUser GS (pianos, guitars, basses, mallets, plucks and bells) fade out over about 2.5 seconds as they do there, using up to 5 key ranges; the rest are one-shots. ▶ plays C3, C4 and C5 held, then an arpeggio over three octaves, the way the EP plays them.</p>
     <div class="presets" id="instruments"></div>
   </section>
 
@@ -228,7 +228,7 @@ table.slots .c-num { font-family: var(--mono, monospace); white-space: nowrap; }
 
   <section class="panel" id="download">
     <h2>Download the files</h2>
-    <p><button class="btn" id="zip" type="button">Download all as a zip</button> <span class="hint" id="zip-status">About 63 MB: 128 instruments (WAV), 128 drum sounds and the licence, in an <b>EP_GM</b> folder. Built in your browser.</span></p>
+    <p><button class="btn" id="zip" type="button">Download all as a zip</button> <span class="hint" id="zip-status">About 93 MB: 128 instruments (WAV), 128 drum sounds and the licence, in an <b>EP_GM</b> folder. Built in your browser.</span></p>
     <p>Single files: <b>↓</b> next to each sound. The instruments' key ranges and loops are stored in the WAV itself, in the same metadata the EP's own sounds use. Drag a WAV onto a sound slot in TE's EP sample tool and it keeps them (checked on an EP-40); put it on a pad in key mode to play it.</p>
   </section>
 
@@ -237,7 +237,8 @@ table.slots .c-num { font-family: var(--mono, monospace); white-space: nowrap; }
     <ul>
       <li>From GeneralUser GS's bank 0 presets: the regions that sound at velocity 100, at most 8 key ranges per instrument, each resampled so its root is a whole note, with its tuning baked in.</li>
       <li>Looped samples keep their attack and GeneralUser's own loop points. Very short loops, such as a single waveform cycle, are repeated to at least 0.1 s so they stay in tune. One-shots are cut at 3 seconds with a fade.</li>
-      <li>Mono, 16-bit, 44.1 kHz, normalised to -1 dBFS. Envelopes and filters aren't carried; the EP's own envelope and filter are yours to set.</li>
+      <li>The EP keeps only an attack and a release per sound, so GeneralUser's decays are written into the samples: instruments that fade away play out for up to 2.5 seconds with the decay applied, then fade; ones that settle to a lower level loop at that level.</li>
+      <li>Mono, 16-bit, 44.1 kHz, normalised to -1 dBFS. Filters aren't carried; the EP's own filter is yours to set.</li>
       <li>Known issues from GeneralUser's own samples: Clavinet, Ocarina, Tinkle Bell and Taiko measure slightly off pitch in the SoundFont too.</li>
     </ul>
     <p>The build scripts (<code>ep_gm/tools/make_epgm.py</code>) and format notes are in the <a href="https://github.com/GuinanNo1/RosettaGM/tree/main/ep_gm">repository</a>.</p>
@@ -252,6 +253,6 @@ table.slots .c-num { font-family: var(--mono, monospace); white-space: nowrap; }
   <p>Sounds built from <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins, under its licence (free to use and modify, credit required, not for sale). The EP file format was worked out from device backups and hardware tests.</p>
   <p>Not affiliated with Teenage Engineering; "EP-40", "EP-133", "EP-1320", "Riddim", "K.O. II" and "Medieval" are their trademarks. Part of <a href="../../">RosettaGM</a>. EP_GM pack page v0.3. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/epgm-pack.js?v=20261204u"></script>
+<script type="module" src="../js/epgm-pack.js?v=20261205a"></script>
 </body>
 </html>

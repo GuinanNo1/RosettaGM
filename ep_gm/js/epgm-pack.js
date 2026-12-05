@@ -24,7 +24,7 @@ const PADS = 12;
 const state = { gm: null, drums: null, groups: null, current: 0, template: null };
 const files = new Map();      // file -> Promise<Uint8Array>
 const load = (file) => {
-  if (!files.has(file)) files.set(file, fetch(`EP_GM/${encodeURI(file)}`).then((r) => { if (!r.ok) throw new Error(`${file} could not be loaded.`); return r.arrayBuffer(); }).then((b) => new Uint8Array(b)));
+  if (!files.has(file)) files.set(file, fetch(`EP_GM/${encodeURI(file)}?v=${state.gm?.version ?? ""}`).then((r) => { if (!r.ok) throw new Error(`${file} could not be loaded.`); return r.arrayBuffer(); }).then((b) => new Uint8Array(b)));
   return files.get(file);
 };
 const instOf = (p) => state.gm.instruments.find((i) => i.program === p);
@@ -295,7 +295,7 @@ function modelNote() {
 // ---------- Start ----------
 async function start() {
   try {
-    const [gm, drums, tpl] = await Promise.all(['../data/epgm-manifest.json?v=20261204t', '../data/epgm-drums.json?v=20261204t', '../data/ep40-template.json']
+    const [gm, drums, tpl] = await Promise.all(['../data/epgm-manifest.json?v=20261205a', '../data/epgm-drums.json?v=20261205a', '../data/ep40-template.json']
       .map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u} could not be loaded.`); return r.json(); })));
     state.gm = gm;
     state.drums = drums;

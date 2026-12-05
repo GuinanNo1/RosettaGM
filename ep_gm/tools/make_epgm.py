@@ -18,8 +18,18 @@ Per preset:
   correction) baked in, so its root note is a whole note. Looped samples keep their attack and
   one pass of the loop (repeated up to MIN_LOOP s when shorter, plus the rest up to the sample's end, at most LOOP_TAIL s); one-shot
   samples are cut at MAX_ONESHOT s with a fade.
+- Volume envelopes (0.3, after Ian's EP-40 test of the full backup, 5 Dec 2026: pianos sustained
+  forever). The EP stores only attack and release per sound, so the SoundFont's decay is baked
+  into the samples: a region whose envelope decays to silence (sustain 40 dB or more: pianos,
+  guitars, mallets, plucks) is written out to DECAY_CAP s with the decay applied, then faded, and
+  plays without a loop; one that decays to a sustain level within DECAY_TO_SUS s gets the decay
+  written out and loops at that level. Such instruments keep at most BAKED_REGIONS key ranges to
+  stay within the EP-40's memory. Attack, hold, keynumToVolEnvDecay (at the region's root) count.
+- Zones with a degenerate loop (ending in the first 5% of a sample longer than 0.1 s: GeneralUser's
+  layered Clavinet) are skipped when another zone covers the key; leading silence (below -50 dB
+  of the region's peak) is trimmed; key ranges never overlap.
 - The preset's attenuation per region is applied, then the whole instrument is normalised to
-  -1 dBFS peak. Filters, envelopes and modulators are not carried (the EP has none per region).
+  -1 dBFS peak. Filters and modulators are not carried (the EP has none per region).
 
 Outputs: ep_gm/pack/EP_GM/inst/NNN Name.wav and ep_gm/data/epgm-manifest.json.
 Needs numpy and scipy; reads the SoundFont with movegm/tools/sf2.py.
@@ -46,7 +56,12 @@ LOOP_TAIL = 0.05
 MIN_LOOP = 0.1            # shortest loop written (s); shorter ones are repeated
 ATTEN_FACTOR = 0.4          # EMU/FluidSynth convention for initialAttenuation (cB x 0.4)
 RELEASE = 40                # the EP sound's envelope.release (0-255; TE's multisamples use 0-128)
-VERSION = '0.2'
+DECAY_CAP = 2.5             # longest baked decay (s), then DECAY_FADE
+DECAY_FADE = 0.3
+DECAY_TO_SUS = 1.5          # a decay to a sustain level is baked when it takes at most this long
+SILENT_SUS = 400            # sustainVolEnv (cB) from which the envelope counts as decaying to silence
+BAKED_REGIONS = 5
+VERSION = '0.3'
 
 
 def short_names():
@@ -76,9 +91,49 @@ def root_and_cents(r):
     return root, cents
 
 
-def pick(regions):
-    """One region per key range, sounding at velocity 100; at most MAX_REGIONS, covering 0-127."""
+def degenerate(r):
+    """A loop that ends in the first 5% of a long sample: a broken layer, not a sustain loop."""
+    if r['gens'].get(GEN['sampleModes'], 0) & 3 not in (1, 3):
+        return False
+    start, end, sl, el = addr(r)
+    return end - start > 0.1 * r['sample'].rate and el - start < 0.05 * (end - start)
+
+
+def tc(v):
+    return 2.0 ** (v / 1200.0)
+
+
+def envelope(r):
+    """(attack s, hold s, decay s per 100 dB at the root, sustain cB) of a region's volume envelope."""
+    g = r['gens']
+    root, _ = root_and_cents(r)
+    dec = tc(g.get(GEN['decayVolEnv'], -12000) + g.get(GEN['keynumToVolEnvDecay'], 0) * (60 - root))
+    hold = tc(g.get(GEN['holdVolEnv'], -12000) + g.get(GEN['keynumToVolEnvHold'], 0) * (60 - root))
+    return tc(g.get(GEN['attackVolEnv'], -12000)), hold, dec, max(0, g.get(GEN['sustainVolEnv'], 0))
+
+
+def decays(r):
+    """'silent' (decays away), 'sustain' (decays quickly to a level) or None."""
+    if r['gens'].get(GEN['sampleModes'], 0) & 3 not in (1, 3):
+        return None
+    att, hold, dec, sus = envelope(r)
+    if sus >= SILENT_SUS:
+        return 'silent'
+    # A noticeable drop (6 dB or more) over a short loop (a long loop would have to be written out
+    # several times to reach the level).
+    start, end, sl, el = addr(r)
+    if sus >= 60 and dec * sus / 1000 <= DECAY_TO_SUS and (el - sl) <= 0.25 * r['sample'].rate:
+        return 'sustain'
+    return None
+
+
+def pick(regions, max_regions=MAX_REGIONS):
+    """One region per key range, sounding at velocity 100; at most max_regions, covering 0-127."""
     rs = [r for r in regions if r['vel'][0] <= 100 <= r['vel'][1] and not r['sample'].is_rom]
+    good = [r for r in rs if not degenerate(r)]
+    # A degenerate zone is dropped when the good zones cover its keys.
+    covered = set(k for r in good for k in range(r['key'][0], r['key'][1] + 1))
+    rs = good + [r for r in rs if degenerate(r) and not set(range(r['key'][0], r['key'][1] + 1)) <= covered]
     best = {}
     for r in rs:
         k = r['key']
@@ -88,13 +143,16 @@ def pick(regions):
         att = r['gens'].get(GEN['initialAttenuation'], 0)
         if k not in best or att < best[k]['gens'].get(GEN['initialAttenuation'], 0):
             best[k] = r
-    keys = sorted(best, key=lambda k: (k[0], k[1]))
     # Overlapping ranges (layers split differently): keep the ranges in order of their low key,
-    # each running up to the next one's low key.
-    chosen = [best[k] for k in keys]
-    if len(chosen) > MAX_REGIONS:
-        step = len(chosen) / MAX_REGIONS
-        chosen = [chosen[int(i * step + step / 2)] for i in range(MAX_REGIONS)]
+    # each running up to the next one's low key; of ranges with the same low key, the widest.
+    by_lo = {}
+    for k in best:
+        if k[0] not in by_lo or k[1] > by_lo[k[0]][1]:
+            by_lo[k[0]] = k
+    chosen = [best[by_lo[lo]] for lo in sorted(by_lo)]
+    if len(chosen) > max_regions:
+        step = len(chosen) / max_regions
+        chosen = [chosen[int(i * step + step / 2)] for i in range(max_regions)]
     out = []
     for i, r in enumerate(chosen):
         lo = 0 if i == 0 else r['key'][0]
@@ -116,8 +174,28 @@ def region_audio(r):
     root = max(0, min(127, root - semis))
     rest = cents - semis * 100
     step = (s.rate / OUT_SR) * 2.0 ** (rest / 1200.0)      # source frames per output frame
+    # Leading silence (below -50 dB of the region's peak) is trimmed.
+    whole = s.data(start, end).astype(np.float64)
+    pk = np.max(np.abs(whole)) if len(whole) else 0
+    if pk > 0:
+        lead = int(np.argmax(np.abs(whole) > pk * 10 ** (-50 / 20)))
+        lead = max(0, lead - int(0.001 * s.rate))
+        if looped:
+            lead = min(lead, sl - start)
+        start += lead
+    kind = decays(r) if looped else None
     reps = 1
-    if looped:
+    if kind:
+        # Decay baked in: the loop is played out for as long as the envelope needs.
+        att, hold, dec, sus = envelope(r)
+        if kind == 'silent':
+            need = min(DECAY_CAP, att + hold + dec * 0.6) + DECAY_FADE           # to -60 dB at most
+        else:
+            need = att + hold + dec * sus / 1000 + MIN_LOOP
+        cyc = s.data(sl, el)
+        n = max(1, math.ceil((need * OUT_SR * step - (sl - start)) / (el - sl)) + 1)
+        src = np.concatenate([s.data(start, sl)] + [cyc] * n)
+    elif looped:
         # Short loops (single cycles) are unrolled to at least MIN_LOOP s, so that rounding the
         # loop to whole output frames detunes it by a fraction of a cent, not by semitones.
         reps = max(1, math.ceil(MIN_LOOP * s.rate / (el - sl)))
@@ -129,7 +207,30 @@ def region_audio(r):
     frac = Fraction(1 / step).limit_denominator(4000)
     y = resample_poly(src.astype(np.float64), frac.numerator, frac.denominator, window=('kaiser', 8.0))
     loop = None
-    if looped:
+    if kind:
+        att, hold, dec, sus = envelope(r)
+        t = np.arange(len(y)) / OUT_SR
+        db = np.where(t < att + hold, 0.0, -100.0 * (t - att - hold) / max(dec, 1e-3))
+        db = np.maximum(db, -sus / 10.0) if kind == 'sustain' else db
+        env = 10 ** (db / 20) * np.minimum(1.0, t / att if att > 0.002 else 1.0)
+        if kind == 'silent':
+            n_out = min(len(y), int((min(DECAY_CAP, att + hold + dec * 0.6) + DECAY_FADE) * OUT_SR))
+            y, env = y[:n_out], env[:n_out]
+            f = min(len(y), int(DECAY_FADE * OUT_SR))
+            env[-f:] *= np.linspace(1, 0, f)
+            y = y * env
+        else:
+            # Loop the last whole cycles at the sustain level.
+            cyc_out = (el - sl) / step
+            t_sus = att + hold + dec * sus / 1000
+            k = math.ceil((t_sus * OUT_SR - (sl - start) / step) / cyc_out)
+            ls = int(round(((sl - start) + k * (el - sl)) / step))
+            reps2 = max(1, math.ceil(MIN_LOOP * OUT_SR / cyc_out))
+            le = int(round(((sl - start) + (k + reps2) * (el - sl)) / step))
+            le = min(le, len(y))
+            y = (y * env)[:le]
+            loop = (ls, le)
+    elif looped:
         ls = int(round((sl - start) / step))
         le = int(round((sl - start + reps * (el - sl)) / step))
         loop = (max(0, ls), min(len(y), le))
@@ -171,6 +272,8 @@ def main(sf_path):
         picked = pick(sf.regions(0, prog))
         if not picked:
             raise SystemExit(f'program {prog + 1}: no regions')
+        if any(decays(r) == 'silent' for r, _, _ in picked):
+            picked = pick(sf.regions(0, prog), BAKED_REGIONS)
         parts = [(region_audio(r), lo, hi) for r, lo, hi in picked]
         peak = max(np.max(np.abs(a[0])) for a, _, _ in parts) or 1.0
         gain = 10 ** (-1 / 20) / peak

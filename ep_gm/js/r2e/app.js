@@ -58,10 +58,10 @@ let engine = null;
 let gmPromise = null;
 const gmFiles = new Map();
 function epgm() {
-  gmPromise ??= fetch('../data/epgm-manifest.json?v=20261204s').then((r) => r.json()).then((m) => ({
+  gmPromise ??= fetch('../data/epgm-manifest.json?v=20261205a').then((r) => r.json()).then((m) => ({
     instruments: m.instruments,
     load: (inst) => {
-      if (!gmFiles.has(inst.file)) gmFiles.set(inst.file, fetch(`../pack/EP_GM/${encodeURI(inst.file)}`).then((r) => { if (!r.ok) throw new Error(`EP_GM ${inst.name} could not be loaded.`); return r.arrayBuffer(); }).then((b) => new Uint8Array(b)));
+      if (!gmFiles.has(inst.file)) gmFiles.set(inst.file, fetch(`../pack/EP_GM/${encodeURI(inst.file)}?v=0.3`).then((r) => { if (!r.ok) throw new Error(`EP_GM ${inst.name} could not be loaded.`); return r.arrayBuffer(); }).then((b) => new Uint8Array(b)));
       return gmFiles.get(inst.file);
     },
   })).catch(() => null);

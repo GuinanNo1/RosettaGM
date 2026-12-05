@@ -1,6 +1,6 @@
 # EP_GM sound set: status and next steps
 
-Handoff written 4 Dec 2026 (pack version **0.2**). Format notes: [ep-file-formats.md](ep-file-formats.md),
+Handoff written 4 Dec 2026 (pack version **0.2**); **0.3** on 5 Dec 2026 (decays baked in, Clavinet fixed: see below). Format notes: [ep-file-formats.md](ep-file-formats.md),
 "Multisamples and loops".
 
 ## What it is
@@ -9,7 +9,7 @@ One EP sound per General MIDI program (bank 0, 128 instruments), made from Gener
 S. Christian Collins (licence in `pack/EP_GM/LICENSE-GeneralUser-GS.txt`). Tracks2EP uses them for
 MIDI 1 and 2 (0.8); MIDI2EP will use them for every MIDI channel.
 
-- Files: `ep_gm/pack/EP_GM/inst/NNN Name.wav` (about 50 MB in all), listed in
+- Files: `ep_gm/pack/EP_GM/inst/NNN Name.wav` (about 80 MB in all since 0.3), listed in
   `ep_gm/data/epgm-manifest.json` (`program`, `name`, `root` 60, `multi`, `file`, `regions`,
   `looped`, `seconds`, `source` preset name). The pages fetch them from the site.
 - Each WAV is an EP-40 multisample: mono 16-bit 44.1 kHz, its key ranges one after another, the
@@ -49,7 +49,7 @@ The pack page builds it in the browser without songs (0.3: starter layouts in P0
 (`.pak`, `pak_type` "user") holding only EP_GM: GM programs 1-128 in sound slots 001-128
 ("001 Grand Piano" ... "128 Gunshot") and the eight drum kits, all 16 sounds each, in slots 129-256
 (Std 129-144, Room 145-160, Power 161-176, Elec 177-192, 808 193-208, Jazz 209-224, Brush 225-240,
-Orch 241-256). About 63 MB of WAVs, well inside the EP-40's sample memory (Ian's factory backup holds
+Orch 241-256). About 93 MB of WAVs (63 MB before 0.3), inside the EP-40's sample memory (Ian's factory backup holds
 90 MB). Every project's pads point at those slots. With a songs folder, P01-P09 are its first nine
 MIDI files (by name) converted by MIDI2EP. The delivered backup uses the nine GIO-1 songs (Ian's
 M-Vave FM-1 firmware; MIDI files and `GIO-1-songs.md` in `CircuitGM-testdata/midi/GIO/` on his Mac.
@@ -62,3 +62,18 @@ as in GeneralUser GS), so their pads point at the first copy.
 
 Restoring a `.pak` replaces every user sound and project on the device: back up first. Not yet
 tested on the hardware.
+
+## 0.3: decays and broken layers (5 Dec 2026, after Ian's EP-40 test of the full backup)
+
+- Pianos 1-6, harpsichord and other decaying instruments sustained forever: 0.2 kept GeneralUser's
+  loops but not its volume envelopes. The EP stores only attack and release per sound, so
+  `make_epgm.py` now bakes the decay into the samples (DECAY_CAP 2.5 s plus a 0.3 s fade, at most 5
+  key ranges for those instruments; Ian chose this over longer decays to keep the full backup
+  inside the EP-40's memory). 49 instruments are affected; strings and pads are unchanged.
+- 008 Clavinet: keys 44-74 and 78-84 used GeneralUser's second Clavinet layer, whose loops sit in
+  the first frames of the sample (a blip, then a near-silent buzz). On the EP the sound showed its
+  name but didn't play in key mode and seemed to jam the playback engine. Such degenerate zones are
+  now skipped; leading silence is trimmed; key ranges never overlap.
+- Open: Ian reported 017 Drawbar Organ failing the same way; its regions look normal (loops of
+  0.1 s, like 039 Synth Bass 1, which plays), so possibly the engine was already stuck from the
+  Clavinet. Asked him to retry after a power cycle.
