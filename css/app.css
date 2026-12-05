@@ -62,7 +62,7 @@ code { font-family: var(--mono); font-size: 0.88em; }
 .masthead h1 span { color: var(--muted); font-weight: 600; }
 /* Home page logo: the light or dark version follows the page theme */
 .masthead h1.logo-h1 span { display: block; margin-top: 6px; }
-.site-logo { display: block; height: 120px; width: auto; margin-left: -12px; }
+.site-logo { display: block; height: 120px; width: auto; }
 .site-logo.dark { display: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .site-logo.light { display: none; } :root:not([data-theme="light"]) .site-logo.dark { display: block; } }
 :root[data-theme="dark"] .site-logo.light { display: none; }
