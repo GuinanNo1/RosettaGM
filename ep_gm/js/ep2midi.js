@@ -32,12 +32,14 @@ const DRUM_CH = 10;
 const HIT_LENGTH = TICKS_PER_BEAT / 4;   // a one-shot hit with no length: a sixteenth
 const PITCHED = new Set(['key', 'legato', 'loop']);
 
-// GM drum notes guessed from a sample's name, first match wins.
+// GM drum notes guessed from a sample's name: the first rule that matches, and the first of its
+// notes no other sound has taken (a second hat sample gets the pedal or open hat note).
 const DRUM_GUESS = [
-  [/open ?h|\boh\b|open hat/, 46], [/pedal/, 44], [/closed ?h|\bch\b|hi-?hat|\bhh|hat/, 42],
-  [/kick|\bbd\b|bass ?drum|\bkik/, 36], [/rim/, 37], [/snare|\bsd\b|\bsn\b/, 38], [/clap|\bcp\b/, 39],
-  [/crash/, 49], [/ride/, 51], [/tom/, 45], [/cowbell/, 56], [/tamb/, 54], [/shak/, 70], [/conga/, 63],
-  [/bongo/, 61], [/cym/, 49],
+  [/open ?h|\boh\b/, [46, 44, 42]], [/pedal/, [44, 42, 46]], [/closed ?h|\bch\b|hi-?hat|\bhh|hat/, [42, 44, 46]],
+  [/kick|\bbd\b|bass ?drum|\bkik/, [36, 35]], [/rim/, [37]], [/snare|\bsd\b|\bsn\b/, [38, 40]], [/clap|\bcp\b/, [39]],
+  [/crash/, [49, 57]], [/ride/, [51, 59]], [/(lo|low).*tom|tom.*(lo|low)/, [41, 43]], [/tom/, [45, 47, 48, 50]],
+  [/cowbell/, [56]], [/tamb/, [54]], [/shak|marac/, [70, 69]], [/(lo|low).*cong|cong.*(lo|low)/, [64]],
+  [/cong/, [63, 62]], [/(lo|low).*bongo/, [61]], [/bongo/, [60, 61]], [/clave/, [75]], [/cym/, [49, 57]],
 ];
 
 // manifest: ep_gm/data/epgm-manifest.json, drums: ep_gm/data/epgm-drums.json (both optional; with
@@ -142,8 +144,7 @@ export function projectToMidi(proj, opts = {}) {
     const name = sampleName(slot).toLowerCase();
     let note = what(slot)?.hit?.note;
     if (note == null) {
-      const guess = DRUM_GUESS.find(([re]) => re.test(name))?.[1];
-      if (guess != null && !takenDrum.has(guess)) note = guess;
+      note = DRUM_GUESS.find(([re]) => re.test(name))?.[1].find((n) => !takenDrum.has(n));
     }
     if (note == null) { while (takenDrum.has(nextFree) && nextFree < 127) nextFree++; note = nextFree; }
     takenDrum.add(note); drumNotes.set(slot, note);
