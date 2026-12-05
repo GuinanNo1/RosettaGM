@@ -18,6 +18,7 @@
 // - Samples can't travel in a MIDI file: samplesZip() packs the MIDI with the project's WAVs and
 //   a list of which track and note plays which sample.
 import { writeSMF } from '../../circuitgm/js/midiwrite.js';
+import { GM_NAMES } from '../../circuitgm/js/midifile.js';
 import { writeZipDeflate } from '../../circuitgm/js/vendor/zip.js';
 import { readPpak } from './ep2ep.js';
 import {
@@ -25,7 +26,7 @@ import {
   GROUPS, PAD_LABEL, PAD_ORDER, TICKS_PER_BEAT, TICKS_PER_BAR, GROUP_PARAM, FX,
 } from './epproject.js';
 
-export const VERSION = '0.1';
+export const VERSION = '0.2';
 const LEVEL_CURVE = 0.4;            // epwriter.js: volume = 100 x (level / 127) ^ 0.4
 const REVERB_SCALE = 0.36;          // sources/midi.js: reverb = CC91 x 0.36, FX amount = sqrt(reverb / 127)
 const DRUM_CH = 10;
@@ -40,6 +41,30 @@ const DRUM_GUESS = [
   [/crash/, [49, 57]], [/ride/, [51, 59]], [/(lo|low).*tom|tom.*(lo|low)/, [41, 43]], [/tom/, [45, 47, 48, 50]],
   [/cowbell/, [56]], [/tamb/, [54]], [/shak|marac/, [70, 69]], [/(lo|low).*cong|cong.*(lo|low)/, [64]],
   [/cong/, [63, 62]], [/(lo|low).*bongo/, [61]], [/bongo/, [60, 61]], [/clave/, [75]], [/cym/, [49, 57]],
+];
+
+// General MIDI's sixteen instrument families (programs 1-128, eight each), and its drum notes.
+export const GM_FAMILIES = ['Piano', 'Chromatic percussion', 'Organ', 'Guitar', 'Bass', 'Strings', 'Ensemble', 'Brass',
+  'Reed', 'Pipe', 'Synth lead', 'Synth pad', 'Synth effects', 'Ethnic', 'Percussive', 'Sound effects'];
+export const familyOf = (program) => GM_FAMILIES[Math.floor((program - 1) / 8)];
+export const GM_DRUMS = {
+  35: 'Acoustic Bass Drum', 36: 'Bass Drum 1', 37: 'Side Stick', 38: 'Acoustic Snare', 39: 'Hand Clap',
+  40: 'Electric Snare', 41: 'Low Floor Tom', 42: 'Closed Hi-Hat', 43: 'High Floor Tom', 44: 'Pedal Hi-Hat',
+  45: 'Low Tom', 46: 'Open Hi-Hat', 47: 'Low-Mid Tom', 48: 'Hi-Mid Tom', 49: 'Crash Cymbal 1', 50: 'High Tom',
+  51: 'Ride Cymbal 1', 52: 'Chinese Cymbal', 53: 'Ride Bell', 54: 'Tambourine', 55: 'Splash Cymbal',
+  56: 'Cowbell', 57: 'Crash Cymbal 2', 58: 'Vibraslap', 59: 'Ride Cymbal 2', 60: 'Hi Bongo', 61: 'Low Bongo',
+  62: 'Mute Hi Conga', 63: 'Open Hi Conga', 64: 'Low Conga', 65: 'High Timbale', 66: 'Low Timbale',
+  67: 'High Agogo', 68: 'Low Agogo', 69: 'Cabasa', 70: 'Maracas', 71: 'Short Whistle', 72: 'Long Whistle',
+  73: 'Short Guiro', 74: 'Long Guiro', 75: 'Claves', 76: 'Hi Wood Block', 77: 'Low Wood Block',
+  78: 'Mute Cuica', 79: 'Open Cuica', 80: 'Mute Triangle', 81: 'Open Triangle',
+};
+// GM programs (1-128) guessed from a pitched sample's name, first match wins; none: no program change.
+const PROGRAM_GUESS = [
+  [/synth ?bass|\b(303|sh-?101|moog) ?bass|bass ?synth/, 39], [/slap/, 37], [/fretless/, 36], [/bass/, 34],
+  [/e\.? ?piano|rhodes|wurli|\bep\b/, 5], [/piano/, 1], [/clav/, 8], [/organ/, 17], [/vibe|vibraphone/, 12], [/marimba/, 13],
+  [/bell/, 15], [/guitar|gtr/, 28], [/choir|aah|vox|voice|vocal/, 53], [/pizz/, 46], [/ens(emble)? ?str/, 49], [/synth ?str|juno str/, 51],
+  [/string|violin|cello|\bstr\b/, 49], [/orch(estra)? ?hit|\bstab/, 56], [/synth ?brass/, 63], [/brass|horn|trumpet|trombone/, 62],
+  [/sax/, 66], [/flute/, 74], [/pan ?pipe/, 76], [/lead|saw/, 82], [/square/, 81], [/pad/, 90], [/sitar/, 105], [/steel ?drum/, 115],
 ];
 
 // manifest: ep_gm/data/epgm-manifest.json, drums: ep_gm/data/epgm-drums.json (both optional; with
@@ -104,7 +129,49 @@ const sceneBars = (proj, n) => {
 };
 const sceneUsed = (proj, n) => (proj.scenes[n - 1] ?? []).some((p, g) => p && proj.patterns.has(`${GROUPS[g]}${p}`));
 
-// opts: { layout: 'song' | 'scenes', index: soundIndex(...), fullBackup, name }
+// Every pad the patterns play, in group and printed order, with EP2MIDI's own choice for it:
+// [{ key ('a7'), pad ('A1'), g, i, slot, sample, mode, notes (Set), drum (note) or program (1-128 or
+// null), how: 'ep_gm' | 'name' | 'free' | 'none' }]. The page shows these and passes changes back
+// as opts.map.
+export function planPads(proj, opts = {}) {
+  const index = opts.index ?? soundIndex();
+  const what = (slot) => identify(index, slot, proj.sounds.get(slot)?.name, opts.fullBackup);
+  const sampleName = (slot) => proj.sounds.get(slot)?.name ?? (slot > 999 ? `built-in sound ${slot}` : `sound ${slot}`);
+  const padNotes = GROUPS.map(() => Array.from({ length: 12 }, () => new Set()));
+  for (const [key, pat] of proj.patterns) for (const e of pat.notes) padNotes[GROUPS.indexOf(key[0])][e.pad]?.add(e.note);
+  const out = [];
+  GROUPS.forEach((g, gi) => PAD_ORDER.forEach((i) => {
+    const p = proj.pads[gi][i];
+    const notes = padNotes[gi][i];
+    if (!p || !notes.size) return;
+    const w = what(p.sound);
+    // Hit pads: one-shot, or key mode playing only the pad's root (how Rhythm2EP writes drums).
+    const hit = w?.hit || (!w?.program && (!PITCHED.has(p.mode) || (notes.size === 1 && notes.has(p.root))));
+    out.push({ key: `${g}${i + 1}`, pad: `${g.toUpperCase()}${/^\d$/.test(PAD_LABEL[i]) ? '' : ' '}${PAD_LABEL[i]}`, g: gi, i, slot: p.sound, sample: sampleName(p.sound), mode: p.mode, notes, hit, w });
+  }));
+  // Drum notes: EP_GM kit sounds first, then guesses from the names, then free notes from 60 up;
+  // one note per sample.
+  const bySlot = new Map(), taken = new Set();
+  for (const x of out.filter((y) => y.hit && y.w?.hit)) { bySlot.set(x.slot, [x.w.hit.note, 'ep_gm']); taken.add(x.w.hit.note); }
+  for (const x of out.filter((y) => y.hit && !bySlot.has(y.slot))) {
+    const n = DRUM_GUESS.find(([re]) => re.test(x.sample.toLowerCase()))?.[1].find((k) => !taken.has(k));
+    if (n != null) { bySlot.set(x.slot, [n, 'name']); taken.add(n); }
+  }
+  let free = 60;
+  for (const x of out.filter((y) => y.hit && !bySlot.has(y.slot))) {
+    while (taken.has(free) && free < 127) free++;
+    bySlot.set(x.slot, [free, 'free']); taken.add(free);
+  }
+  return out.map(({ hit, w, ...x }) => {
+    if (hit) { const [drum, how] = bySlot.get(x.slot); return { ...x, drum, program: null, how }; }
+    if (w?.program) return { ...x, drum: null, program: w.program, how: 'ep_gm' };
+    const guess = PROGRAM_GUESS.find(([re]) => re.test(x.sample.toLowerCase()))?.[1] ?? null;
+    return { ...x, drum: null, program: guess, how: guess ? 'name' : 'none' };
+  });
+}
+
+// opts: { layout: 'song' | 'scenes', index: soundIndex(...), fullBackup, map (pad key -> { drum } or
+// { program }, see planPads), name }
 // Returns { smf: Uint8Array, tracks (for the page and the zip's list), warnings, order (scene numbers played), bars }.
 export function projectToMidi(proj, opts = {}) {
   const index = opts.index ?? soundIndex();
@@ -112,7 +179,6 @@ export function projectToMidi(proj, opts = {}) {
   const what = (slot) => identify(index, slot, proj.sounds.get(slot)?.name, opts.fullBackup);
   const warnings = [];
   const layout = opts.layout === 'scenes' ? 'scenes' : 'song';
-  const sampleName = (slot) => proj.sounds.get(slot)?.name ?? (slot > 999 ? `built-in sound ${slot}` : `sound ${slot}`);
 
   // Scene order.
   let order;
@@ -124,33 +190,12 @@ export function projectToMidi(proj, opts = {}) {
   }
   if (!order.length) order = [1];
 
-  // Which notes each pad plays, to tell hit pads from pitched ones.
-  const padNotes = GROUPS.map(() => Array.from({ length: 12 }, () => new Set()));
   let automation = 0, orphan = 0;
-  for (const [key, pat] of proj.patterns) {
-    const g = GROUPS.indexOf(key[0]);
-    automation += pat.other.length;
-    for (const e of pat.notes) padNotes[g][e.pad]?.add(e.note);
-  }
-
-  // Tracks: pitched pads first (group, then printed pad order), then each group's hit track.
+  for (const pat of proj.patterns.values()) automation += pat.other.length;
+  const plan = planPads(proj, opts);
+  const map = opts.map ?? {};
   const tracks = [];
-  const trackOf = GROUPS.map(() => new Array(12).fill(null));   // [g][pad] -> { track, note? }
-  const drumNotes = new Map();                                    // sound slot -> note
-  const takenDrum = new Set();
-  let nextFree = 60;
-  const drumNote = (slot) => {
-    if (drumNotes.has(slot)) return drumNotes.get(slot);
-    const name = sampleName(slot).toLowerCase();
-    let note = what(slot)?.hit?.note;
-    if (note == null) {
-      note = DRUM_GUESS.find(([re]) => re.test(name))?.[1].find((n) => !takenDrum.has(n));
-    }
-    if (note == null) { while (takenDrum.has(nextFree) && nextFree < 127) nextFree++; note = nextFree; }
-    takenDrum.add(note); drumNotes.set(slot, note);
-    return note;
-  };
-  const padName = (g, i) => `${GROUPS[g].toUpperCase()}${/^\d$/.test(PAD_LABEL[i]) ? '' : ' '}${PAD_LABEL[i]}`;
+  const trackOf = GROUPS.map(() => new Array(12).fill(null));   // [g][pad] -> { track, note?, gain? }
   const volToLevel = (v) => Math.min(127, Math.round(127 * (Math.min(100, v) / 100) ** (1 / LEVEL_CURVE)));
   const panToCC = (p) => Math.max(0, Math.min(127, Math.round(64 + (p / 16) * (p > 0 ? 63 : 64))));
   const reverbOf = (g) => {
@@ -162,46 +207,53 @@ export function projectToMidi(proj, opts = {}) {
     const fxName = Object.keys(FX).find((k) => FX[k] === proj.fx) ?? `type ${proj.fx}`;
     warnings.push(`The master effect is ${fxName}, which General MIDI has no controller for, so the groups' FX amounts were left out.`);
   }
+  // The page's choices (opts.map[pad key] = { drum: note } or { program: 1-128 | null }) over the plan.
+  const choice = (x) => {
+    const m = map[x.key];
+    if (m && m.drum != null) return { drum: m.drum };
+    if (m && 'program' in m) return { program: m.program };
+    return x.drum != null ? { drum: x.drum } : { program: x.program };
+  };
 
   let channel = 0;
   const nextChannel = () => { channel = channel % 16 + 1; if (channel === DRUM_CH) channel++; return channel; };
   let melodic = 0;
-  GROUPS.forEach((_, g) => PAD_ORDER.forEach((i) => {
-    const p = proj.pads[g][i];
-    const notes = padNotes[g][i];
-    if (!p || !notes.size || !PITCHED.has(p.mode)) return;
-    const program = what(p.sound)?.program ?? null;
-    if (notes.size === 1 && notes.has(p.root) && !program) return;   // a hit pad (Rhythm2EP drums)
-    const label = program ? `${String(program).padStart(3, '0')} ${gm.get(program) ?? sampleName(p.sound)}` : sampleName(p.sound);
+  for (const x of plan) {
+    const c = choice(x);
+    if (c.drum != null) continue;
+    const p = proj.pads[x.g][x.i];
+    const program = c.program ?? null;
+    // A one-shot pad played as an instrument: its hits (stored at the pad's root) at that pitch.
+    const own = what(x.slot)?.program === program;   // an EP_GM sound on its own program
+    const label = program ? `${String(program).padStart(3, '0')} ${gm.get(program) ?? GM_NAMES[program - 1]}${own ? '' : ` (${x.sample})`}` : x.sample;
     melodic++;
-    trackOf[g][i] = { track: tracks.length };
+    trackOf[x.g][x.i] = { track: tracks.length };
     tracks.push({
-      name: `${padName(g, i)} ${label}`, ch: nextChannel(), program: program ? program - 1 : null, gmProgram: program,
-      controls: [[7, volToLevel(p.volume)], [10, panToCC(p.pan)], ...(reverbOf(g) != null ? [[91, reverbOf(g)]] : [])],
-      events: [], pitched: true, pads: [{ pad: padName(g, i), slot: p.sound, sample: sampleName(p.sound), shift: p.pitch }],
+      name: `${x.pad} ${label}`, ch: nextChannel(), program: program ? program - 1 : null, gmProgram: program,
+      controls: [[7, volToLevel(p.volume)], [10, panToCC(p.pan)], ...(reverbOf(x.g) != null ? [[91, reverbOf(x.g)]] : [])],
+      events: [], pitched: true, pads: [{ pad: x.pad, key: x.key, slot: x.slot, sample: x.sample, shift: p.pitch }],
     });
-  }));
+  }
   if (melodic > 15) warnings.push(`${melodic} pitched pads but MIDI has 15 channels besides drums, so some tracks share a channel.`);
 
   GROUPS.forEach((_, g) => {
-    const hitPads = PAD_ORDER.filter((i) => proj.pads[g][i] && padNotes[g][i].size && !trackOf[g][i]);
-    if (!hitPads.length) return;
-    const levels = hitPads.map((i) => volToLevel(proj.pads[g][i].volume));
+    const hits = plan.filter((x) => x.g === g && choice(x).drum != null);
+    if (!hits.length) return;
+    const levels = hits.map((x) => volToLevel(proj.pads[g][x.i].volume));
     const level = Math.max(...levels);
-    const pan = Math.round(hitPads.reduce((n, i) => n + proj.pads[g][i].pan, 0) / hitPads.length);
+    const pan = Math.round(hits.reduce((n, x) => n + proj.pads[g][x.i].pan, 0) / hits.length);
     const t = {
       name: `${GROUPS[g].toUpperCase()} drums`, ch: DRUM_CH, program: null, controls: [[7, level], [10, panToCC(pan)], ...(reverbOf(g) != null ? [[91, reverbOf(g)]] : [])],
       events: [], pitched: false, pads: [],
     };
-    hitPads.forEach((i, k) => {
-      const p = proj.pads[g][i];
-      const note = drumNote(p.sound);
+    hits.forEach((x, k) => {
+      const note = choice(x).drum;
       // A quieter pad than the track's loudest plays at a lower velocity instead.
-      trackOf[g][i] = { track: tracks.length, note, gain: level ? levels[k] / level : 1 };
-      t.pads.push({ pad: padName(g, i), slot: p.sound, sample: sampleName(p.sound), note });
+      trackOf[g][x.i] = { track: tracks.length, note, gain: level ? levels[k] / level : 1 };
+      t.pads.push({ pad: x.pad, key: x.key, slot: x.slot, sample: x.sample, note });
     });
     // Name a single-kit track after its kit.
-    const kits = new Set(t.pads.map((x) => what(x.slot)?.hit?.kit));
+    const kits = new Set(t.pads.map((y) => what(y.slot)?.hit?.kit));
     if (kits.size === 1 && [...kits][0]) t.name += `: ${[...kits][0]} kit`;
     tracks.push(t);
   });

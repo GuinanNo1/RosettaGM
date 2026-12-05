@@ -19,6 +19,11 @@
 .summary dl.r2e-summary { grid-column: 1 / -1; display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 4px 0 0; }
 .summary dl.r2e-summary dt { color: var(--muted, inherit); }
 .summary dl.r2e-summary dd { margin: 0; }
+.e2m-map select { font: inherit; max-width: 100%; }
+.e2m-map td { vertical-align: middle; }
+.e2m-map .play { min-width: 2.2em; padding: 2px 8px; margin-right: 6px; }
+.e2m-map .how { color: var(--muted, inherit); font-size: .9em; }
+.e2m-map .how.changed { color: inherit; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -79,7 +84,7 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>EP2MIDI <span>EP project → MIDI file</span> <em class="badge" title="Version of the EP2MIDI code running in this page">Experimental · <span id="version">v0.1</span></em></h1>
+    <h1>EP2MIDI <span>EP project → MIDI file</span> <em class="badge" title="Version of the EP2MIDI code running in this page">Experimental · <span id="version">v0.2</span></em></h1>
     <p class="lede">Load a project backup (<code>.ppak</code>) saved from an EP-40 Riddim, EP-133 K.O. II or EP-1320 Medieval, and get a Standard MIDI File to open in any DAW. Song mode plays out as one song with a marker at each scene. Each pitched pad becomes its own track, and each group's drum pads share a drum track on channel 10. EP_GM sounds get their General MIDI instrument and drum notes back, so a MIDI2EP project comes back as the MIDI file it started from.</p>
     <p class="alpha"><b>Experimental.</b> Checked against MIDI2EP: a test song converted to an EP project and back gives every note at the same time, pitch, velocity and length. Projects made on the EP itself haven't been tried yet; please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
@@ -108,6 +113,14 @@
       <div class="field check"><label><input type="checkbox" id="fullbackup"> My EP has the EP_GM full backup loaded</label></div>
     </div>
     <p class="hint">With the EP_GM full backup on your EP, sound slots 1–128 are the General MIDI instruments and 129–256 the eight drum kits, so pads that use them get the right instrument or drum note even when the project backup doesn't carry their samples.</p>
+    <h3 class="r2e-sub">Pick a General MIDI sound for each pad <button class="btn" id="reset-map" type="button">Back to automatic</button></h3>
+    <p class="hint">EP2MIDI fills these in: EP_GM sounds get their own instrument or drum note, and other samples a guess from their name. Press ▶ to hear the EP sample, then pick a family (or Drums) and the closest sound in it. Pads set to Drums share their group's drum track on channel 10; the others get a track each.</p>
+    <div class="tablewrap">
+      <table class="tracks r2e-pads e2m-map" id="padmap">
+        <thead><tr><th>Pad</th><th>EP sample</th><th>Family</th><th>Sound</th><th>Chosen by</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
     <div class="buildrow">
       <button class="btn primary big" id="build" type="button">Download MIDI file</button>
       <button class="btn big" id="build-zip" type="button">Download MIDI and samples (.zip)</button>
@@ -134,6 +147,6 @@
 <footer class="wrap sitefoot">
   <p>The EP file format was worked out from device backups and hardware tests. Not affiliated with Teenage Engineering; "EP-40", "EP-133", "EP-1320", "Riddim", "K.O. II" and "Medieval" are their trademarks. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/e2m/app.js?v=20261205a"></script>
+<script type="module" src="../js/e2m/app.js?v=20261205b"></script>
 </body>
 </html>
