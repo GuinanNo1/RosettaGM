@@ -12,6 +12,11 @@ Patched copies: A = 1.8.3 + 3/4 and B = 1.8.3 without a time signature both uplo
 signature did not (inferred from Ian's "A and B load"). So the Move rejects the 1.8.2 label itself, and 3/4 Sets work
 with 1.8.3. alpha 0.10 writes 1.8.3. Ian's Move firmware supports time signatures (recently added).
 
+## Results (6 Dec 2026, Ian's Move)
+All three test Sets (alpha 0.10, schema 1.8.3) uploaded and played as planned: Test 1 "great", Test 2 "good",
+Test 3 "good". Sampler tracks, a polyphonic pad track, a pitch-bent chromatic pad, kit pad order, drum folding,
+timing, velocity and Drift presets all work on the hardware.
+
 ## Getting them onto the Move
 move.local > **Sets** > upload the `.ablbundle` (the Move holds 32 Sets). Then open the Set
 on the Move and launch scenes A, B, C (D) in order. Note anything that fails to upload or load
