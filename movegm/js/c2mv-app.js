@@ -1,7 +1,7 @@
 // Circuit2Move page. Needs m2m-core.js (window.M2M) and m2m-manifest.js (window.M2M_MANIFEST).
-import { loadPack } from '../../circuitgm/js/pack.js?v=20261206c2mv1';
+import { loadPack } from '../../circuitgm/js/pack.js?v=20261206c2mv2';
 import { sceneTicks, PPQ } from '../../circuitgm/js/song.js';
-import { analyse, defaultAssign, layout, padCount, sceneSets, playOrder, buildSets, clipTicks, gmLabel } from './c2mv-core.js?v=20261206c2mv1';
+import { analyse, defaultAssign, layout, padCount, voicesOf, plan, groupName, buildSets, gmLabel, tooLong } from './c2mv-core.js?v=20261206c2mv2';
 
 const M2M = window.M2M;
 const MANIFEST = window.M2M_MANIFEST;
@@ -111,7 +111,7 @@ function showProjects(projects) {
 
 function pickProject(entry) {
   state.an = analyse(state.pack, entry);
-  state.assign = defaultAssign(state.an, MANIFEST);
+  state.assign = defaultAssign(state.an);
   state.scenes = new Set(state.an.scenes);
   $('#setname').value = (entry.name || state.an.song.name || 'Circuit').slice(0, 40);
   for (const panel of ['#step-tracks', '#step-scenes', '#step-build']) $(panel).hidden = false;
@@ -134,7 +134,7 @@ function drawTracks() {
       assign.dest[s.index] = +b.dataset.t;
       const t = +b.dataset.t;
       // Moving drums onto an instrument track turns it into a Drum Rack.
-      if (t >= 0 && s.mode === 'drums' && padCount(s)) assign.tracks[t].type = 'rack';
+      if (t >= 0 && s.mode === 'drums' && padCount(s, assign)) assign.tracks[t].type = 'rack';
       refreshAll();
     });
     tb.append(tr);
@@ -178,13 +178,23 @@ function drawMoveTracks() {
       box.append(d); continue;
     }
     const srcNames = t.sources.map((s) => s.label).join(', ');
-    const canRack = t.sources.some((s) => padCount(s));
+    const canRack = t.sources.some((s) => s.mode === 'drums' || s.samples.length) || t.sources.length > 0;
     const canInst = t.sources.some((s) => s.mode === 'melodic');
     let html = `<label>Move Track ${t.index + 1} · ${esc(srcNames)}</label>`;
     if (canRack && canInst) html += `<select class="mt-type adv" aria-label="Move Track ${t.index + 1} type"><option value="rack"${cfg.type === 'rack' ? ' selected' : ''}>Drum Rack (the pack's samples on pads)</option><option value="inst"${cfg.type === 'inst' ? ' selected' : ''}>Instrument</option></select>`;
     if (cfg.type === 'rack') {
-      const pads = t.pads.map((p) => `<li>${esc(state.pack.samples[p.slot]?.name || `Sample ${p.slot + 1}`)}${t.sources.length > 1 ? ` <span class="from">${esc(p.src.label)}</span>` : ''}${p.src.pitched ? ' <span class="from">pitched</span>' : ''}</li>`);
+      const pads = t.pads.map((p) => {
+        const what = p.slot == null ? `${gmLabel(p.prog, M2M)}${voicesOf(p.src, assign) > 1 ? `, voice ${p.lane + 1}` : ''}` : (state.pack.samples[p.slot]?.name || `Sample ${p.slot + 1}`);
+        const pitched = p.slot == null || p.src.pitched;
+        return `<li>${esc(what)}${t.sources.length > 1 || p.slot == null ? ` <span class="from">${esc(p.src.label)}</span>` : ''}${pitched ? ' <span class="from">pitched</span>' : ''}</li>`;
+      });
       html += `<span class="sub">Drum Rack, ${t.pads.length} pad${t.pads.length === 1 ? '' : 's'} (pad 1 is bottom left):</span><ol class="padlist">${pads.join('')}</ol>`;
+      // Circuit Tracks synth or MIDI lines on pads: their MoveGM sound and how many pads (voices) they get.
+      for (const src of t.sources.filter((x) => x.kind === 'synth' || x.kind === 'midi')) {
+        const v = voicesOf(src, assign);
+        html += `<span class="adv padpart" data-src="${src.index}">${esc(src.label)} on pads: <select class="pp-sound" aria-label="${esc(src.label)} pad sound">${M2M.GM.map((g, i) => `<option value="${i}"${assign.prog[src.index] === i ? ' selected' : ''}>${esc(gmLabel(i, M2M))}</option>`).join('')}</select>
+          <select class="pp-voices" aria-label="${esc(src.label)} pads">${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}"${n === v ? ' selected' : ''}>${n === 1 ? '1 pad (top note)' : n + ' pads (chords)'}</option>`).join('')}</select></span>`;
+      }
     } else {
       html += `<select class="mt-sound" aria-label="Move Track ${t.index + 1} sound">${soundOptions(cfg, t.sources)}</select>`;
       html += `<span class="adv octave">Octave <select class="mt-oct" aria-label="Move Track ${t.index + 1} octave">${[-2, -1, 0, 1, 2].map((o) => `<option value="${o}"${(cfg.octave || 0) === o ? ' selected' : ''}>${o > 0 ? '+' + o : o}</option>`).join('')}</select></span>`;
@@ -198,6 +208,11 @@ function drawMoveTracks() {
       drawScenes();
     });
     d.querySelector('.mt-oct')?.addEventListener('change', (e) => { cfg.octave = +e.target.value; });
+    for (const pp of d.querySelectorAll('.padpart')) {
+      const i = +pp.dataset.src;
+      pp.querySelector('.pp-sound').addEventListener('change', (e) => { assign.prog[i] = +e.target.value; refreshAll(); });
+      pp.querySelector('.pp-voices').addEventListener('change', (e) => { assign.voices[i] = +e.target.value; refreshAll(); });
+    }
     box.append(d);
   }
 }
@@ -207,48 +222,62 @@ function refreshAll() { refreshTrackButtons(); drawMoveTracks(); drawScenes(); m
 /* ---------- 4. Scenes ---------- */
 function chosenScenes() { return state.an.scenes.filter((s) => state.scenes.has(s)); }
 
+function planNow() { return plan(state.an, M2M, { scenes: chosenScenes(), perScene: $('#perscene').checked, ...density() }); }
+function density() { return { maxBars: +$('#maxbars').value, maxSlow: +$('#maxslow').value }; }
+
 function drawScenes() {
   const { an, assign } = state;
   const scenes = chosenScenes();
-  const groups = sceneSets(an, { scenes, oneSet: $('#oneset').checked });
-  const setOf = new Map(); groups.forEach((g, i) => g.forEach((s) => setOf.set(s, i)));
-  const lay = layout(an, assign);
+  const pl = scenes.length ? planNow() : { sets: [], slow: 1, fits: true };
+  // Which Move scene (and Set) plays each Circuit scene.
+  const where = new Map();
+  pl.sets.forEach((st, si) => st.groups.forEach((g, gi) => g.parts.forEach((p) => { if (!where.has(p.id)) where.set(p.id, `${pl.sets.length > 1 ? `Set ${si + 1}, ` : ''}Move scene ${gi + 1}`); })));
   const tb = $('#scenes tbody'); tb.innerHTML = '';
   for (const si of an.scenes) {
     const tr = document.createElement('tr');
     const on = state.scenes.has(si);
-    const clips = lay.filter((t) => t.sources.some((s) => an.renders.get(si).hits.some((h) => h.track === s.index))).length;
     const beats = sceneTicks(an.song, si) / PPQ;
-    tr.innerHTML = `<td class="adv"><input type="checkbox" ${on ? 'checked' : ''} aria-label="Use scene ${si + 1}"></td><td>Scene ${si + 1}</td><td>${fmtBeats(beats)}${beats > 64 ? ' <span class="warn">(clips stop at 16 bars)</span>' : ''}</td><td>${on ? (groups.length > 1 ? `Set ${setOf.get(si) + 1}` : 'Set') : '–'}</td><td>${on ? clips : '–'}</td>`;
+    tr.innerHTML = `<td class="adv"><input type="checkbox" ${on ? 'checked' : ''} aria-label="Use scene ${si + 1}"></td><td>Scene ${si + 1}</td><td>${fmtBeats(beats)}</td><td>${on ? esc(where.get(si) || '') : '–'}</td>`;
     if (!on) tr.className = 'idle';
     tr.querySelector('input').addEventListener('change', (e) => { if (e.target.checked) state.scenes.add(si); else state.scenes.delete(si); drawScenes(); });
     tb.append(tr);
   }
-  const order = playOrder(an).filter((s) => state.scenes.has(s));
-  $('#playorder').innerHTML = order.length ? `Play order (from the project's scene chain): <b>${order.map((s) => s + 1).join(' → ')}</b>` : '';
+  // The Move scenes, top to bottom, and the order to launch them.
+  const ms = $('#movescenes'); ms.innerHTML = '';
+  pl.sets.forEach((st, si) => {
+    const head = pl.sets.length > 1 ? `<li class="sethead">Set ${si + 1} of ${pl.sets.length}</li>` : '';
+    ms.insertAdjacentHTML('beforeend', head + st.groups.map((g, gi) => `<li><b>Move scene ${gi + 1}</b> · ${esc(groupName(an, g))} · ${fmtBeats(g.beats)}${pl.slow > 1 ? ` (${fmtBeats(g.beats / pl.slow)} on the Move)` : ''}</li>`).join(''));
+  });
+  $('#playorder').innerHTML = pl.sets.map((st, si) => `${pl.sets.length > 1 ? `Set ${si + 1}: ` : ''}launch Move scenes <b>${st.playOrder.map((g) => g + 1).join(' → ')}</b>`).join('<br>');
   const used = an.sources.filter((s) => s.count > 0);
+  const moveScenes = pl.sets.reduce((n, st) => n + st.groups.length, 0);
   $('#summary').innerHTML = [
-    [Math.round(an.song.tempo), 'BPM'], [scenes.length, scenes.length === 1 ? 'scene' : 'scenes'],
-    [groups.length, groups.length === 1 ? 'Move Set' : 'Move Sets'],
+    [+(an.song.tempo / pl.slow).toFixed(2), pl.slow > 1 ? `BPM on the Move (song ${Math.round(an.song.tempo)})` : 'BPM'],
+    [scenes.length, scenes.length === 1 ? 'Circuit scene' : 'Circuit scenes'],
+    [moveScenes, moveScenes === 1 ? 'Move scene' : 'Move scenes'],
+    [pl.sets.length, pl.sets.length === 1 ? 'Move Set' : 'Move Sets'],
     [used.filter((s) => assign.dest[s.index] >= 0).length + ' / ' + used.length, 'Circuit tracks used'],
   ].map(([v, k]) => `<div class="stat"><div class="v">${esc(String(v))}</div><div class="k">${esc(k)}</div></div>`).join('');
   const w = [];
-  for (const t of lay) for (const n of t.notes) w.push(`Move Track ${t.index + 1}: ${n}`);
+  for (const t of layout(an, assign)) for (const n of t.notes) w.push(`Move Track ${t.index + 1}: ${n}`);
   const left = used.filter((s) => assign.dest[s.index] < 0);
   if (left.length) w.push(`Left out: ${left.map((s) => s.label).join(', ')}.`);
+  if (pl.slow > 1) w.push(`To fit one Set, it plays at ${+(an.song.tempo / pl.slow).toFixed(2)} BPM with the notes ${pl.slow === 2 ? 'twice' : 'four times'} as close together, so it sounds the same. Edit it with 1/${16 * pl.slow} steps.`);
+  if (!pl.fits && !$('#perscene').checked) w.push(tooLong(pl));
   if (an.song.swing !== 50) w.push(`Swing ${an.song.swing}% is written into the note timing.`);
   $('#warnings').innerHTML = w.map((x) => `<li>${esc(x)}</li>`).join('');
-  updateBuild();
-  void clipTicks;
+  updateBuild(pl);
 }
-$('#oneset').addEventListener('change', drawScenes);
+$('#perscene').addEventListener('change', drawScenes);
+$('#maxslow').addEventListener('change', drawScenes);
+$('#maxbars').addEventListener('change', drawScenes);
 
 /* ---------- 5. Build ---------- */
-function updateBuild() {
+function updateBuild(pl) {
   const ok = !!(lib && state.an && chosenScenes().length);
   $('#build').disabled = !ok;
-  if (state.an) {
-    const n = sceneSets(state.an, { scenes: chosenScenes(), oneSet: $('#oneset').checked }).length;
+  if (ok) {
+    const n = (pl || planNow()).sets.length;
     $('#build').textContent = n > 1 ? `Download ${n} Move Sets` : 'Download Move Set';
   }
 }
@@ -258,7 +287,7 @@ $('#build').addEventListener('click', async () => {
   st.classList.remove('error'); st.textContent = 'Building…';
   $('#build').disabled = true;
   try {
-    const res = await buildSets(state.an, state.assign, lib, M2M, { name: $('#setname').value.trim(), scenes: chosenScenes(), oneSet: $('#oneset').checked });
+    const res = await buildSets(state.an, state.assign, lib, M2M, { name: $('#setname').value.trim(), scenes: chosenScenes(), perScene: $('#perscene').checked, ...density() });
     for (const s of res.sets) download(new Blob([s.zip], { type: 'application/zip' }), s.file);
     st.textContent = `Downloaded ${res.sets.map((s) => `${s.file} (${(s.bytes / 1e6).toFixed(1)} MB)`).join(', ')}.`;
   } catch (err) {

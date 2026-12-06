@@ -1,4 +1,4 @@
-# Circuit2Move: design notes and handoff (alpha 0.1, 6 Dec 2026)
+# Circuit2Move: design notes and handoff (alpha 0.2, 6 Dec 2026)
 
 Circuit2Move turns a Novation Circuit Tracks or Circuit Rhythm project into an Ableton Move Set
 (`.ablbundle`). Ian's rule: an editable, understandable Move project matters more than fidelity.
@@ -18,23 +18,25 @@ the same as Circuit2MIDI), and `js/m2m-core.js` (MIDI2Move's zip, float-preservi
 does; move these to a root `js/shared/` if a third family needs them.
 
 ## Mapping
-**Scenes.** Each used Circuit scene (scene 1, or any with its stored flag set) becomes a Move scene,
-named "Scene N" with the Circuit number. 8 scenes per Set, so a project using 16 scenes makes
-"Name (1 of 2)" and "(2 of 2)". Advanced: all scenes in one Set (more than 9 rows is untested on Move).
-The play order shown is the project's scene chain.
+**One Set per song** (Ian, 6 Dec 2026, after the first hardware tests: the Move can't chain Sets, so a split song
+leaves the user with half of it). `M2M.fitScenes(sections, order, opts)` in `m2m-core.js` (shared with EP2Move) maps the
+play order (the scene chain, then other used scenes, with a break between them) onto ≤ 8 Move scenes, first that fits:
+one Move scene per Circuit scene; neighbouring scenes packed into clips of ≤ 16, 32, then 64 beats (a repeated run reuses
+its scene); the same at half and quarter tempo (`slow` 2/4: tempo and all times divided, step editor 1/32 or 1/64).
+A section longer than a clip becomes consecutive segments. If nothing fits even at quarter tempo, several Sets of 8.
+Advanced "One Move scene per Circuit scene" = alpha 0.1's layout (8 per Set). Scene names: "Scene 5", "Scenes 1-4",
+"Scenes 3+14", "Scene 3 bars 17-32".
 
-**Clips.** One clip per Move track per scene, rendered with `renderSong(song, {order: [scene],
-sceneMutes: true, swing: true})`. Clip length = the track's chain length when the scene length is a whole
-number of repeats of every chain on that Move track (the Move loops it exactly as the Circuit does);
-otherwise the scene length (Circuit restarts all chains at the scene's end). Capped at 64 beats.
-Swing is baked into note times; step probability ignored; Random direction plays forwards; a track muted in a
-scene leaves its slot empty (the slot's stop button stops it, like the Circuit's mute).
+**Clips.** One clip per Move track per Move scene: the group's parts end to end, each from the per-scene render
+(`renderSong(song, {order: [scene], sceneMutes: true, swing: true})`). A Move scene that is one whole Circuit scene keeps
+the chain-length rule (the clip is the chain when the scene is a whole number of repeats of it). Swing baked into note
+times; step probability ignored; Random direction plays forwards.
 
 **Tracks.** A Move track is a Drum Rack or an instrument.
 - Drum Rack: one pad per (Circuit track, sample), in track then slot order, from note 36 up, max 16. Pack
   samples go in `Samples/` as "NNN name.wav" (1-based slot). Pitched steps (Circuit Rhythm) use per-note
   `PitchBend` (8192/48 per semitone, as MIDI2Move's chromatic pads); `Voice_Transpose` holds the Rhythm Tune
-  macro (0.2 semitones per step from 64, rounded). Gated tracks → `A-S-R`, One Shot → `A-H-D`, both Hold 60 s.
+  macro (0.2 semitones per step from 64, rounded). All pads `A-S-R`, Hold 60 s, release 0.05 (alpha 0.1 used A-H-D for One Shot; EP2Move's A-H-D pads faded out on Ian's Move); a One Shot note lasts the sample's length at its pitch, cut at the same Circuit track's next step.
   Level (row byte 26, 40·log10(level/100) dB − 6) and pan (byte 27) per pad. The two busiest One Shot tracks that
   play several samples get choke groups 1 and 2 (a Circuit track plays one sample at a time).
 - Instrument: MoveGM Sampler or Drift preset tree (`M2M.trackDevice`), or for a Circuit Rhythm track playing one
@@ -44,7 +46,9 @@ scene leaves its slot empty (the slot's stop button stops it, like the Circuit's
 
 **Defaults** (`defaultAssign`):
 - Tracks: Drum 1–4 → Move Track 1 (rack); Synth 1, Synth 2, MIDI 1, MIDI 2 (those with notes) → the next free
-  tracks; extra parts left out. Synth sound: patch number in TracksGM packs, else `guessProgram(patch name, 80)`.
+  tracks. More melodic parts than free tracks (Ian's rule): the most monophonic (lowest max polyphony, then fewest notes)
+  go on the rack as pitched pads with their MoveGM sample, `M2M.allocateVoices` over `voices` pads (default
+  1, the top note; chords over pads are Advanced only, Ian 6 Dec 2026); chord parts keep full tracks. Synth sound: patch number in TracksGM packs, else `guessProgram(patch name, 80)`.
   MIDI tracks: 001 Acoustic Grand Piano. Missing drum samples fall back to the MoveGM Standard kit pad nearest
   `guessDrumNotes`.
 - Rhythm: unpitched tracks → Move Track 1 (a second rack if over 16 pads); pitched tracks grouped by sound name
@@ -58,7 +62,7 @@ written) on VoodooFX / VoodooNoFXedit (Rhythm), Voodoo DL, Blue Monday and I Fee
 `CircuitGM-testdata/tracks`, not in the repo). The page was driven with Playwright (load, pick project, Advanced
 reassignments, build); its downloads match the Node build.
 
-## Hardware test (to do)
+## Hardware test (alpha 0.1 Sets sent 6 Dec; alpha 0.2 Sets to do)
 Test Sets in project files `movegm/circuit2move-hw-tests/`. To check on the Move:
 1. The Sets upload and open (Drum Racks with fewer than 16 pads, pad samples from the Set's own `Samples/`).
 2. Pitched pads (Voodoo Rhythm lead and strings) play at the right pitch; Own sample tracks too.

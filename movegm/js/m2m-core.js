@@ -306,6 +306,54 @@ M2M.arrange = function (song, parts, assign, opts = {}) {
   return Object.assign(best, { barBeats, startBar, totalBars, match });
 };
 
+/* ---------------------------------------------- fitting a song into one Set (shared by Circuit2Move and EP2Move)
+   The Move can't chain Sets, so a song should fit one Set: at most 8 scenes, clips of at most 64 beats (Ian, 6 Dec 2026).
+   sections: [{id, beats}] at the song's tempo; order: play order as ids (repeats allowed).
+   Tries, in this order, the first that fits: one Move scene per section; consecutive sections packed into Move scenes of
+   at most 16, 32 and 64 beats (identical runs reuse one scene); the same at half and quarter tempo (`slow` 2 or 4: divide
+   the tempo and every time by it, so a 64-beat clip holds 128 or 256 of the song's beats; step editor 1/32 or 1/64).
+   A section longer than a clip is cut into consecutive segments (from 0, cap, 2·cap … in the song's beats).
+   Returns { slow, cap, groups: [{parts: [{id, from, beats}], ids, beats}], playOrder: [group index per run], fits,
+   how: 'scenes' | 'packed' }. When nothing fits it returns the try with the fewest scenes, fits: false.
+   opts: { maxScenes: 8, maxBeats: 64 (longest clip; 32 or 16 for less dense clips), maxSlow: 4 (1 keeps the real tempo,
+   2 allows half tempo at most), breaks: [positions in order where a new Move scene must start] }. */
+M2M.fitScenes = function (sections, order, opts = {}) {
+  const maxScenes = opts.maxScenes || 8, maxBeats = opts.maxBeats || 64, maxSlow = opts.maxSlow || 4;
+  const beatsOf = new Map(sections.map(s => [s.id, s.beats]));
+  const breaks = new Set(opts.breaks || []);
+  const pack = (cap, alone) => {
+    const runs = []; let cur = null;
+    order.forEach((id, pos) => {
+      const total = beatsOf.get(id) || 0;
+      if (total <= cap + 1e-9) {
+        if (!cur || alone || breaks.has(pos) || cur.beats + total > cap + 1e-9) { cur = { parts: [], beats: 0 }; runs.push(cur); }
+        cur.parts.push({ id, from: 0, beats: total }); cur.beats += total;
+      } else {                                            // too long for one clip: consecutive segments, each a scene
+        for (let from = 0; from < total - 1e-9; from += cap) { const b = Math.min(cap, total - from); runs.push({ parts: [{ id, from, beats: b }], beats: b }); }
+        cur = null;
+      }
+    });
+    const groups = [], playOrder = [], seen = new Map();
+    for (const r of runs) {
+      const k = r.parts.map(p => p.id + '@' + p.from).join(',');
+      if (!seen.has(k)) { seen.set(k, groups.length); groups.push(Object.assign(r, { ids: [...new Set(r.parts.map(p => p.id))] })); }
+      playOrder.push(seen.get(k));
+    }
+    return { groups, playOrder };
+  };
+  const tries = [{ slow: 1, cap: maxBeats, alone: true }];
+  for (const c of [maxBeats / 4, maxBeats / 2, maxBeats]) tries.push({ slow: 1, cap: c });
+  for (const slow of [2, 4].filter(x => x <= maxSlow)) tries.push({ slow, cap: maxBeats * slow });
+  let best = null;
+  for (const t of tries) {
+    const r = Object.assign(pack(t.cap, t.alone), { slow: t.slow, cap: t.cap, how: t.alone ? 'scenes' : 'packed' });
+    r.fits = r.groups.length <= maxScenes;
+    if (r.fits) return r;
+    if (!best || r.groups.length < best.groups.length) best = r;
+  }
+  return best;
+};
+
 /* Notes for a Melodic Sampler track: bends rounded to the nearest semitone (per-note bend on Sampler unconfirmed). */
 M2M.bentNote = (n, useBends) => (useBends && n.bend && Math.abs(n.bendAvg) >= 0.5) ? n.n + Math.round(n.bendAvg) : n.n;
 
