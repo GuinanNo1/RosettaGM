@@ -315,9 +315,10 @@ M2M.arrange = function (song, parts, assign, opts = {}) {
    A section longer than a clip is cut into consecutive segments (from 0, cap, 2·cap … in the song's beats).
    Returns { slow, cap, groups: [{parts: [{id, from, beats}], ids, beats}], playOrder: [group index per run], fits,
    how: 'scenes' | 'packed' }. When nothing fits it returns the try with the fewest scenes, fits: false.
-   opts: { maxScenes: 8, maxBeats: 64, breaks: [positions in order where a new Move scene must start] }. */
+   opts: { maxScenes: 8, maxBeats: 64 (longest clip; 32 or 16 for less dense clips), maxSlow: 4 (1 keeps the real tempo,
+   2 allows half tempo at most), breaks: [positions in order where a new Move scene must start] }. */
 M2M.fitScenes = function (sections, order, opts = {}) {
-  const maxScenes = opts.maxScenes || 8, maxBeats = opts.maxBeats || 64;
+  const maxScenes = opts.maxScenes || 8, maxBeats = opts.maxBeats || 64, maxSlow = opts.maxSlow || 4;
   const beatsOf = new Map(sections.map(s => [s.id, s.beats]));
   const breaks = new Set(opts.breaks || []);
   const pack = (cap, alone) => {
@@ -342,7 +343,7 @@ M2M.fitScenes = function (sections, order, opts = {}) {
   };
   const tries = [{ slow: 1, cap: maxBeats, alone: true }];
   for (const c of [maxBeats / 4, maxBeats / 2, maxBeats]) tries.push({ slow: 1, cap: c });
-  for (const slow of [2, 4]) tries.push({ slow, cap: maxBeats * slow });
+  for (const slow of [2, 4].filter(x => x <= maxSlow)) tries.push({ slow, cap: maxBeats * slow });
   let best = null;
   for (const t of tries) {
     const r = Object.assign(pack(t.cap, t.alone), { slow: t.slow, cap: t.cap, how: t.alone ? 'scenes' : 'packed' });

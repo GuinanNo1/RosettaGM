@@ -18,7 +18,6 @@ import {
 } from '../../circuitgm/js/song.js';
 
 const UNPITCHED = 60;            // a Circuit Rhythm step that isn't transposed
-const MAX_BEATS = 64;            // longest Move clip (16 bars of 4/4)
 const PB_UP = 8191 / 48, PB_DOWN = 8192 / 48;
 const COLOURS = [20, 2, 8, 14];
 const NOTE_SUFFIX = /\s+[A-G][#b]?-?\d$/;  // "juno strings 2 F6": Circuit2Circuit's per-octave renders
@@ -220,10 +219,13 @@ export function playOrder(an, scenes = an.scenes) {
 const chainLength = (an, scenes) => sceneOrder(an.song, defaultOrderKind(an.song)).filter((si) => scenes.includes(si)).length;
 
 // Move scenes. opts: { scenes (used Circuit scenes to include), perScene (one Move scene per Circuit scene, 8 per
-// Set: alpha 0.1's layout) }. Returns { sets: [{ groups, playOrder }], slow, how, fits }.
+// Set: alpha 0.1's layout), maxBars (longest clip: 16, 8 or 4 bars), maxSlow (4, 2, or 1 = keep the real tempo) }.
+// The last two are Advanced options for less dense Sets (Ian, 6 Dec 2026); a song that then needs more than 8
+// Move scenes makes several Sets. Returns { sets: [{ groups, playOrder }], slow, how, fits }.
 export function plan(an, M2M, opts = {}) {
   const scenes = opts.scenes ?? an.scenes;
   const order = playOrder(an, scenes);
+  const maxBeats = 4 * (opts.maxBars || 16), maxSlow = opts.maxSlow || 4;
   const sections = scenes.map((si) => ({ id: si, beats: sceneTicks(an.song, si) / PPQ }));
   if (opts.perScene) {
     const sets = [];
@@ -231,22 +233,22 @@ export function plan(an, M2M, opts = {}) {
     const groups = list.flatMap((id) => {
       const b = sections.find((s) => s.id === id).beats;
       const out = [];
-      for (let from = 0; from < b - 1e-9; from += MAX_BEATS) { const n = Math.min(MAX_BEATS, b - from); out.push({ parts: [{ id, from, beats: n }], ids: [id], beats: n }); }
+      for (let from = 0; from < b - 1e-9; from += maxBeats) { const n = Math.min(maxBeats, b - from); out.push({ parts: [{ id, from, beats: n }], ids: [id], beats: n }); }
       return out;
     });
     for (let i = 0; i < groups.length; i += 8) { const gs = groups.slice(i, i + 8); sets.push({ groups: gs, playOrder: gs.map((_, j) => j) }); }
-    return { sets, slow: 1, how: 'scenes', fits: sets.length <= 1 };
+    return { sets, slow: 1, how: 'scenes', fits: sets.length <= 1, maxBeats, maxSlow };
   }
   // Scenes outside the chain never join the chain's last scene in one clip.
   const cl = chainLength(an, scenes);
-  const fit = M2M.fitScenes(sections, order, { maxScenes: 8, maxBeats: MAX_BEATS, breaks: cl < order.length ? [cl] : [] });
-  if (fit.fits) return { sets: [{ groups: fit.groups, playOrder: fit.playOrder }], slow: fit.slow, how: fit.how, fits: true };
+  const fit = M2M.fitScenes(sections, order, { maxScenes: 8, maxBeats, maxSlow, breaks: cl < order.length ? [cl] : [] });
+  if (fit.fits) return { sets: [{ groups: fit.groups, playOrder: fit.playOrder }], slow: fit.slow, how: fit.how, fits: true, maxBeats, maxSlow };
   // Too long even at quarter tempo: several Sets of 8 Move scenes (each keeps its own play order).
   const sets = [];
   for (let i = 0; i < fit.groups.length; i += 8) {
     sets.push({ groups: fit.groups.slice(i, i + 8), playOrder: fit.playOrder.filter((g) => g >= i && g < i + 8).map((g) => g - i) });
   }
-  return { sets, slow: fit.slow, how: fit.how, fits: false };
+  return { sets, slow: fit.slow, how: fit.how, fits: false, maxBeats, maxSlow };
 }
 
 // "Scene 5", "Scenes 1-4", "Scenes 2+7", "Scene 3 bars 17-32".
@@ -286,7 +288,15 @@ function pbValue(semis) {
 }
 
 // lib: { manifest, loadPreset(rel) -> { preset, samples } }  (as MIDI2Move)
-// opts: { name, scenes, perScene }
+// Why a song makes several Sets (shown on the page and with the build).
+export function tooLong(pl) {
+  const why = [];
+  if (pl.maxSlow < 4) why.push(pl.maxSlow === 1 ? 'at its real tempo' : 'at half tempo');
+  if (pl.maxBeats < 64) why.push(`with clips of ${pl.maxBeats / 4} bars at most`);
+  return `The song doesn't fit 8 Move scenes ${why.length ? why.join(' ') : 'even at a quarter of the tempo'}, so it makes ${pl.sets.length} Sets.${why.length ? ' Change the Advanced Tempo or Longest clip settings to fit one Set.' : ''}`;
+}
+
+// opts: { name, scenes, perScene, maxBars, maxSlow }
 export async function buildSets(an, assign, lib, M2M, opts = {}) {
   const F = M2M.F, f = (v) => new F(v);
   const man = lib.manifest;
@@ -300,7 +310,7 @@ export async function buildSets(an, assign, lib, M2M, opts = {}) {
   if (an.song.tracks.some((tr) => tr.patterns.some((p) => p.dir === 3))) warnings.push('Patterns set to Random play forwards.');
   if (an.song.tracks.some((tr) => tr.patterns.some((p) => p.steps.some((s) => s.prob < 7 && s.hits.length)))) warnings.push('Step probabilities are ignored: every step plays.');
   if (k > 1) warnings.push(`To fit one Set, the Set runs at ${+(an.song.tempo / k).toFixed(2)} BPM (1/${k} of ${+an.song.tempo}) with the notes ${k === 2 ? 'twice' : 'four times'} as close together, so it sounds the same. Edit it with 1/${16 * k} steps.`);
-  if (!pl.fits && !opts.perScene) warnings.push(`The song is too long for one Set even at a quarter of the tempo, so it makes ${pl.sets.length} Sets.`);
+  if (!pl.fits && !opts.perScene) warnings.push(tooLong(pl));
 
   // Samples from the pack, named "<slot> <name>.wav" (1-based slot numbers).
   const sampleFile = new Map();

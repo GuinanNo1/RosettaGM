@@ -138,6 +138,9 @@
     <h2><span class="num">4</span> Check the scenes</h2>
     <p class="hint">The whole song goes in one Move Set, because the Move can't play one Set after another. With 8 Circuit scenes or fewer, each becomes a Move scene. With more, neighbouring scenes in the play order are joined into one clip of up to 16 bars, and if that's still too many, the Set plays at half tempo with the notes twice as close together, which sounds the same.</p>
     <div class="options adv">
+      <div class="field"><label for="maxslow">Tempo</label><select id="maxslow"><option value="4" selected>Fit one Set (down to 1/4 tempo)</option><option value="2">Half tempo at most</option><option value="1">Keep the real tempo</option></select></div>
+      <div class="field"><label for="maxbars">Longest clip</label><select id="maxbars"><option value="16" selected>16 bars</option><option value="8">8 bars</option><option value="4">4 bars</option></select></div>
+      <p class="hint">Keeping the real tempo and shorter clips make less dense, easier to edit clips, but a long song may then need several Sets.</p>
       <div class="field check"><label><input type="checkbox" id="perscene"> One Move scene per Circuit scene (8 per Set, so a long project makes several Sets)</label></div>
     </div>
     <div class="summary" id="summary"></div>

@@ -1,7 +1,7 @@
 // Circuit2Move page. Needs m2m-core.js (window.M2M) and m2m-manifest.js (window.M2M_MANIFEST).
 import { loadPack } from '../../circuitgm/js/pack.js?v=20261206c2mv2';
 import { sceneTicks, PPQ } from '../../circuitgm/js/song.js';
-import { analyse, defaultAssign, layout, padCount, voicesOf, plan, groupName, buildSets, gmLabel } from './c2mv-core.js?v=20261206c2mv2';
+import { analyse, defaultAssign, layout, padCount, voicesOf, plan, groupName, buildSets, gmLabel, tooLong } from './c2mv-core.js?v=20261206c2mv2';
 
 const M2M = window.M2M;
 const MANIFEST = window.M2M_MANIFEST;
@@ -222,7 +222,8 @@ function refreshAll() { refreshTrackButtons(); drawMoveTracks(); drawScenes(); m
 /* ---------- 4. Scenes ---------- */
 function chosenScenes() { return state.an.scenes.filter((s) => state.scenes.has(s)); }
 
-function planNow() { return plan(state.an, M2M, { scenes: chosenScenes(), perScene: $('#perscene').checked }); }
+function planNow() { return plan(state.an, M2M, { scenes: chosenScenes(), perScene: $('#perscene').checked, ...density() }); }
+function density() { return { maxBars: +$('#maxbars').value, maxSlow: +$('#maxslow').value }; }
 
 function drawScenes() {
   const { an, assign } = state;
@@ -262,12 +263,14 @@ function drawScenes() {
   const left = used.filter((s) => assign.dest[s.index] < 0);
   if (left.length) w.push(`Left out: ${left.map((s) => s.label).join(', ')}.`);
   if (pl.slow > 1) w.push(`To fit one Set, it plays at ${+(an.song.tempo / pl.slow).toFixed(2)} BPM with the notes ${pl.slow === 2 ? 'twice' : 'four times'} as close together, so it sounds the same. Edit it with 1/${16 * pl.slow} steps.`);
-  if (!pl.fits && !$('#perscene').checked) w.push(`The song is too long for one Set even at a quarter of the tempo, so it makes ${pl.sets.length} Sets.`);
+  if (!pl.fits && !$('#perscene').checked) w.push(tooLong(pl));
   if (an.song.swing !== 50) w.push(`Swing ${an.song.swing}% is written into the note timing.`);
   $('#warnings').innerHTML = w.map((x) => `<li>${esc(x)}</li>`).join('');
   updateBuild(pl);
 }
 $('#perscene').addEventListener('change', drawScenes);
+$('#maxslow').addEventListener('change', drawScenes);
+$('#maxbars').addEventListener('change', drawScenes);
 
 /* ---------- 5. Build ---------- */
 function updateBuild(pl) {
@@ -284,7 +287,7 @@ $('#build').addEventListener('click', async () => {
   st.classList.remove('error'); st.textContent = 'Building…';
   $('#build').disabled = true;
   try {
-    const res = await buildSets(state.an, state.assign, lib, M2M, { name: $('#setname').value.trim(), scenes: chosenScenes(), perScene: $('#perscene').checked });
+    const res = await buildSets(state.an, state.assign, lib, M2M, { name: $('#setname').value.trim(), scenes: chosenScenes(), perScene: $('#perscene').checked, ...density() });
     for (const s of res.sets) download(new Blob([s.zip], { type: 'application/zip' }), s.file);
     st.textContent = `Downloaded ${res.sets.map((s) => `${s.file} (${(s.bytes / 1e6).toFixed(1)} MB)`).join(', ')}.`;
   } catch (err) {

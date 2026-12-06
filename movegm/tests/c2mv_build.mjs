@@ -1,5 +1,5 @@
 // Circuit2Move: build Move Sets from Circuit Tracks / Rhythm packs and check them.
-// node tests/c2mv_build.mjs <pack[@project]>... [--out dir] [--per-scene]
+// node tests/c2mv_build.mjs <pack[@project]>... [--out dir] [--per-scene] [--max-bars=16|8|4] [--max-slow=4|2|1]
 // Checks: schema 1.8.3, clips <= 64 beats, no same-pitch overlaps, every sampleUri bundled,
 // every Circuit hit of a routed track accounted for (played or reported).
 import fs from 'fs';
@@ -17,7 +17,10 @@ const lib = { manifest: man, loadPreset: M2M.loadPresetFrom(async (rel) => new U
 
 const args = process.argv.slice(2);
 const oi = args.indexOf('--out'); const out = oi >= 0 ? args.splice(oi, 2)[1] : null;
-const perScene = args.includes('--per-scene'); const files = args.filter((a) => a !== '--per-scene');
+const perScene = args.includes('--per-scene');
+const opt = (k) => { const a = args.find((x) => x.startsWith(k + '=')); return a ? +a.split('=')[1] : undefined; };
+const maxBars = opt('--max-bars'), maxSlow = opt('--max-slow');
+const files = args.filter((a) => a !== '--per-scene' && !a.startsWith('--max-'));
 if (out) fs.mkdirSync(out, { recursive: true });
 let fails = 0;
 const bad = (m) => { fails++; console.log('   FAIL ' + m); };
@@ -29,7 +32,7 @@ for (const arg of files) {
     if (entry.empty || (proj && entry.slot + 1 !== +proj)) continue;
     const an = C.analyse(pack, entry);
     const assign = C.defaultAssign(an);
-    const res = await C.buildSets(an, assign, lib, M2M, { perScene });
+    const res = await C.buildSets(an, assign, lib, M2M, { perScene, maxBars, maxSlow });
     console.log(`== ${path.basename(file)} P${entry.slot + 1} "${an.song.name}" ${pack.product}, scenes ${an.scenes.map((s) => s + 1).join(',')}, ${res.sets.length} Set(s), ${res.plan.how}${res.plan.slow > 1 ? ', tempo 1/' + res.plan.slow : ''}`);
     for (const t of res.layout) {
       const cfg = assign.tracks[t.index];
