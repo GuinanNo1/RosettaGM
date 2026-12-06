@@ -7,7 +7,7 @@ General MIDI for the Ableton Move: a sound pack, and MIDI2Move, which turns MIDI
 |---|---|---|---|
 | **MoveGM** | 128 General MIDI instruments (Melodic Sampler), 12 drum kits and 23 Drift synths as Move presets, built from GeneralUser GS | v0.4, for testing | [Pack page](https://guinanno1.github.io/RosettaGM/movegm/pack/) · [Audition](https://guinanno1.github.io/RosettaGM/movegm/pack/audition.html) |
 | **MIDI2Move** | A General MIDI file to a Move Set (`.ablbundle`), using the MoveGM sounds | Alpha 0.10 | [Open](https://guinanno1.github.io/RosettaGM/movegm/midi2move/) · [Help](https://guinanno1.github.io/RosettaGM/movegm/midi2move/help.html) |
-| **Circuit2Move** | A Circuit Tracks or Circuit Rhythm project to a Move Set: scenes, pattern chains, the pack's own samples on pads, MoveGM sounds for synths | Alpha 0.1 | [Open](https://guinanno1.github.io/RosettaGM/movegm/circuit2move/) · [Help](https://guinanno1.github.io/RosettaGM/movegm/circuit2move/help.html) |
+| **Circuit2Move** | A Circuit Tracks or Circuit Rhythm project to a Move Set: scenes, pattern chains, the pack's own samples on pads, MoveGM sounds for synths, one Set per song | Alpha 0.2 | [Open](https://guinanno1.github.io/RosettaGM/movegm/circuit2move/) · [Help](https://guinanno1.github.io/RosettaGM/movegm/circuit2move/help.html) |
 
 All open and play in Ableton Live 12 (including Lite). The MoveGM presets and MIDI2Move Sets upload through move.local and play on Move hardware (6 Dec 2026); Circuit2Move Sets use the same writer and are waiting for their own hardware test.
 

@@ -6,7 +6,7 @@ Each MoveGM page shows its version next to its title. Bump it, and the `?v=` cac
 |---|---|---|
 | MIDI2Move | 0.10 | alpha 0.10 (`midi2move/index.html`, `midi2move/help.html`, overview card) |
 | EP2Move | 0.1 | alpha 0.1 (`ep2move/index.html`, overview card) |
-| Circuit2Move | 0.1 | alpha 0.1 (`circuit2move/index.html`, `circuit2move/help.html`, overview card) |
+| Circuit2Move | 0.2 | alpha 0.2 (`circuit2move/index.html`, `circuit2move/help.html`, overview card) |
 | MoveGM pack | 0.4 | v0.4 (`pack/index.html`, `pack/README.txt`, release `movegm-v0.4`) |
 
 ## MIDI2Move
@@ -23,6 +23,7 @@ Each MoveGM page shows its version next to its title. Bump it, and the `?v=` cac
 - **alpha 0.1** (6 Dec 2026): first version. EP project (.ppak) -> Move Sets: groups -> tracks, scenes -> scenes (8 per Set, long scenes split at 16 bars), each pad's own sample on a Move pad, EP_GM instruments -> MoveGM presets. Handoff: `docs/ep2move-status.md`. Not yet tried on Move hardware.
 
 ## Circuit2Move
+- **alpha 0.2** (6 Dec 2026), Ian's rules after the first hardware tests: one Set per song (the Move can't chain Sets). `M2M.fitScenes` (new in `m2m-core.js`, shared with EP2Move) maps the play order onto ≤ 8 Move scenes: one per Circuit scene, else neighbouring scenes joined into clips of 8 then 16 bars, else half or quarter tempo with notes closer together (step editor 1/32, 1/64); long scenes split. More parts than tracks: the most monophonic go on Drum Rack pads (Circuit Tracks synth/MIDI parts with their MoveGM sample, voice-allocated), chord parts keep tracks. All pads gated (A-S-R) with One Shot notes as long as the sample (EP2Move's A-H-D pads faded on the Move). Advanced: One Move scene per Circuit scene (alpha 0.1's layout), pad part sound and pad count.
 - **alpha 0.1** (6 Dec 2026): first version. Circuit Tracks and Circuit Rhythm projects to Move Sets: used scenes → Move scenes (8 per Set; Advanced: all in one Set, experimental), pattern chains → clips, drums and Rhythm samples on Drum Rack pads with the pack's samples, Rhythm pitched tracks as Own sample Samplers or pitched pads, synths on MoveGM Sampler/Drift. Design: `docs/Circuit2Move-design.md`. MIDI2Move's core gains one export (`M2M.trackDevice`); MIDI2Move itself is unchanged.
 
 ## MoveGM pack

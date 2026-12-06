@@ -74,8 +74,8 @@
 <header class="masthead">
   <div class="wrap">
     <p class="crumbs"><a href="./">← Back to Circuit2Move</a></p>
-    <h1>Circuit2Move help <span>Circuit Tracks and Rhythm to Ableton Move converter</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.1</em></h1>
-    <p class="lede">A Quickstart to get a Circuit project onto your Ableton Move, then how Circuit2Move fits eight Circuit tracks and sixteen scenes into the Move's four tracks and eight scenes.</p>
+    <h1>Circuit2Move help <span>Circuit Tracks and Rhythm to Ableton Move converter</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.2</em></h1>
+    <p class="lede">A Quickstart to get a Circuit project onto your Ableton Move, then how Circuit2Move fits eight Circuit tracks and sixteen scenes into one Move Set: four tracks and eight scenes.</p>
   </div>
 </header>
 
@@ -99,7 +99,7 @@
       <li><b>Load a pack.</b> Open the <a href="./">converter</a> and drop a <code>.circuittrackspack</code> or <code>.circuitrhythmpack</code> (saved from Novation Components) onto step 1.</li>
       <li><b>Pick a project.</b> Step 2 lists the pack's projects that have notes in them.</li>
       <li><b>Check the Move tracks.</b> Step 3 shows where each Circuit track goes. Drums share a Drum Rack on Move Track 1, with the pack's own samples on its pads; each synth gets a Move track with a MoveGM sound you can change.</li>
-      <li><b>Download and upload.</b> Press <b>Download Move Set</b> in step 5 and upload the <code>.ablbundle</code> in Move Manager (<b>move.local › Sets</b>). A project with more than 8 scenes makes two Sets. On the Move, launch the scenes in the play order shown in step 4.</li>
+      <li><b>Download and upload.</b> Press <b>Download Move Set</b> in step 5 and upload the <code>.ablbundle</code> in Move Manager (<b>move.local › Sets</b>). The whole song fits in one Set. On the Move, launch the scenes in the play order shown in step 4.</li>
     </ol>
   </section>
 
@@ -122,9 +122,9 @@
     <p>The table lists the eight Circuit tracks, their sound and how many steps they play in the scenes you use. Under it, each Move track shows what it holds: a Drum Rack with its pads in order (pad 1 is bottom left), or an instrument with a sound list. The sound list has every MoveGM instrument, numbered 001 to 128 like General MIDI, plus "(Drift synth)" versions for 23 synth sounds. For a Circuit Rhythm track that plays one sample, the first choice is <b>Own sample</b>: the Circuit sample on a Move Sampler, playable across the keyboard.</p>
     <p>In <b>Advanced</b> mode, the <b>T1</b>–<b>T4</b> buttons move a Circuit track to another Move track, and <b>Off</b> leaves it out. Several Circuit tracks can share a Move track. A Move track that has both drums and a melodic Circuit Rhythm track can be switched between Drum Rack and Instrument. Each instrument track also has an octave setting.</p>
     <h3>4. Check the scenes</h3>
-    <p>The table lists the scenes the project uses, with their length, which Set they go in, and how many Move tracks have a clip in them. The play order comes from the project's scene chain. In <b>Advanced</b> mode you can leave scenes out, or put every scene in one Set (see <a href="#scenes">Scenes and clips</a>).</p>
+    <p>Step 4 lists the Move scenes from top to bottom, which Circuit scenes each one plays, and the order to launch them (from the project's scene chain). In <b>Advanced</b> mode, <b>Circuit scenes</b> shows where each Circuit scene went and lets you leave scenes out, and <b>One Move scene per Circuit scene</b> brings back alpha 0.1's layout (see <a href="#scenes">Scenes and clips</a>).</p>
     <h3>5. Build the Set</h3>
-    <p>Name the Set and download it. When the project needs two Sets, both download, named "(1 of 2)" and "(2 of 2)".</p>
+    <p>Name the Set and download it.</p>
   </section>
 
   <section class="panel" id="tracks">
@@ -134,22 +134,27 @@
     <ul>
       <li><b>Drum 1–4</b> share a Drum Rack on Move Track 1. Each sample a drum track plays gets its own pad, with the pack's own sample, in track order. A sample missing from the pack is replaced by the nearest MoveGM Standard kit sound (the page warns).</li>
       <li><b>Synth 1 and 2</b> get Move Tracks 2 and 3 with a MoveGM sound. In a TracksGM pack the patch number is the General MIDI instrument; otherwise the sound is guessed from the patch name (for example "juno strings" becomes 049 String Ensemble 1), and you can change it.</li>
-      <li><b>MIDI 1</b> gets Move Track 4 (001 Acoustic Grand Piano until you choose). MIDI 2 is left out when all four Move tracks are taken; in Advanced mode you can send it to a track another part is on.</li>
+      <li><b>MIDI 1 and 2</b> get the next free tracks (001 Acoustic Grand Piano until you choose).</li>
+      <li>With more synth and MIDI parts than free Move tracks, the parts that play one note at a time (or nearly) go on spare pads of the Drum Rack, with their MoveGM sound played at pitch, and the chord parts keep full tracks. A chord part goes on pads only if it has to, spread over up to four pads (one note each). In Advanced mode you can change a pad part's sound and number of pads.</li>
     </ul>
     <h3>Circuit Rhythm</h3>
     <ul>
       <li>Tracks that play samples at their own pitch share a Drum Rack on Move Track 1, one pad per track and sample. If they need more than 16 pads, the rest go on a second Drum Rack.</li>
       <li>Tracks that play samples at different pitches get their own Move track. If the track plays one sample, it goes on a Move Sampler (<b>Own sample</b>); if it plays several (for example Circuit2Circuit's renders, one per octave), it becomes a Drum Rack whose pads play each note at its pitch. Tracks with the same sound name apart from the note ("juno strings 2 F6", "juno strings 2 E5") share one Move track.</li>
-      <li>Each track's Gated or One Shot setting carries over to its pads, and its level, pan and Tune go on the pads too. On a One Shot track that plays several samples, a choke group makes each new step stop the previous sample, as the Circuit does (only choke groups 1 and 2 have been seen in Move Sets, so this covers the two busiest such tracks).</li>
+      <li>Level, pan and Tune go on the pads. Pads are gated: a One Shot sample's note lasts as long as the sample, so it plays through, and stops when the same Circuit track plays its next step, as on the Circuit. A Gated track's notes keep their step length.</li>
     </ul>
   </section>
 
   <section class="panel" id="scenes">
     <h2>Scenes and clips</h2>
+    <p>The Move can't play one Set after another, so the whole song goes in one Set: at most 8 Move scenes, each clip at most 16 bars (64 beats).</p>
     <ul>
-      <li>Each Circuit scene the project uses becomes a Move scene, named after its Circuit number ("Scene 5"). A Move Set shows 8 scenes, so scenes 9 to 16 go in a second Set. In Advanced mode, <b>Put every scene in one Set</b> writes them all into one Set instead; Sets with up to 9 scenes have been seen, but 16 hasn't been tried on a Move yet.</li>
-      <li>Each Circuit track's pattern chain in a scene becomes one clip. When the scene's length is a whole number of repeats of the chain, the clip is just the chain, so it loops on the Move exactly as on the Circuit. Otherwise the clip runs the length of the scene. A Move clip holds at most 16 bars (64 beats), so longer chains are cut there.</li>
-      <li>Swing is written into the note timing. Scene mutes (tracks muted in a scene) leave that track's clip slot empty, so launching the scene stops it.</li>
+      <li><b>8 Circuit scenes or fewer:</b> each becomes a Move scene, named after its Circuit number ("Scene 5"). Each track's pattern chain becomes one clip; when the scene's length is a whole number of repeats of the chain, the clip is just the chain, so it loops exactly as on the Circuit.</li>
+      <li><b>More:</b> neighbouring scenes in the play order are joined into one clip, 8 bars first, then 16 ("Scenes 1-4"). A run of scenes that comes back later reuses its Move scene.</li>
+      <li><b>Still too many:</b> the Set runs at half tempo (or a quarter), with every note twice (four times) as close together, so a 16-bar clip holds 32 (64) bars and the song sounds the same. Edit those Sets with 1/32 (1/64) steps; the page says when this happens.</li>
+      <li>A scene longer than a clip is split into consecutive Move scenes ("Scene 3 bars 1-16", "bars 17-32").</li>
+      <li>Swing is written into the note timing. A track muted in a scene plays nothing in that part of the clip.</li>
+      <li>Advanced: <b>One Move scene per Circuit scene</b> keeps one Move scene per Circuit scene instead, 8 per Set, so a long project makes several Sets.</li>
     </ul>
   </section>
 
@@ -160,6 +165,7 @@
       <li>Synth patches are not converted: synths play MoveGM sounds (sampled or Drift).</li>
       <li>Step probability is ignored (every step plays), and Random patterns play forwards.</li>
       <li>Recorded knob movements (automation), effects, sidechain and Circuit Rhythm macros other than Tune are not converted yet.</li>
+      <li>Alpha 0.1 Sets made one Move scene per Circuit scene and split long projects over two Sets; alpha 0.2 fits every song in one Set.</li>
       <li>There's no preview on this page yet. <a href="../../circuitgm/circuit2midi/">Circuit2MIDI</a> plays a pack's projects in the browser.</li>
     </ul>
     <p>Found a problem? <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report it on GitHub</a>.</p>

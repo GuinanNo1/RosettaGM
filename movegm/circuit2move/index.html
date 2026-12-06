@@ -14,7 +14,7 @@
 <link rel="manifest" href="../../site.webmanifest?v=2">
 <link rel="stylesheet" href="../../css/app.css?v=20261205logo5">
 <link rel="stylesheet" href="../css/m2m.css?v=20261206m2m10">
-<link rel="stylesheet" href="../css/c2mv.css?v=20261206c2mv1">
+<link rel="stylesheet" href="../css/c2mv.css?v=20261206c2mv2">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('movegm-advanced-c2mv')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 </head>
 <body>
@@ -76,10 +76,10 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>Circuit2Move <span>Circuit Tracks and Rhythm to Ableton Move converter</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.1</em></h1>
+    <h1>Circuit2Move <span>Circuit Tracks and Rhythm to Ableton Move converter</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.2</em></h1>
     <p class="helplinks"><a href="help.html#quickstart">Quickstart</a> · <a href="help.html#guide">User guide</a></p>
     <p class="lede">Turn a project from a Novation Circuit Tracks or Circuit Rhythm pack into an Ableton Move Set. Circuit scenes become Move scenes, each track's pattern chain becomes a clip, drums keep the pack's own samples on Move's pads, and synths get MoveGM sounds.</p>
-    <p class="alpha">Alpha 0.1, for testing (6 Dec 2026). The Set writer is MIDI2Move's, which passed Ian's Move hardware tests; Circuit2Move Sets themselves are not yet tested on a Move. Keep backups of your Move Sets.</p>
+    <p class="alpha">Alpha 0.2, for testing (6 Dec 2026). Every song now fits one Move Set. The Set writer is MIDI2Move's, which passed Ian's Move hardware tests; Circuit2Move Sets are still being tested on a Move. Keep backups of your Move Sets.</p>
   </div>
 </header>
 
@@ -123,7 +123,7 @@
 
   <section class="panel" id="step-tracks" hidden>
     <h2><span class="num">3</span> Lay out the Move tracks</h2>
-    <p class="hint">Move has four tracks. Circuit2Move puts the drum tracks together on Move Track 1 as a Drum Rack (one pad per sample, with the pack's own samples) and gives each synth its own track. <span class="adv">Use <b>T1–T4</b> to move a Circuit track to another Move track (several can share one), or <b>Off</b> to leave it out.</span></p>
+    <p class="hint">Move has four tracks. Circuit2Move puts the drum tracks together on Move Track 1 as a Drum Rack (one pad per sample, with the pack's own samples) and gives the other parts their own tracks. When there are more parts than tracks, the parts that play one note at a time go on spare pads, played at pitch, so the chord parts keep full tracks. <span class="adv">Use <b>T1–T4</b> to move a Circuit track to another Move track (several can share one), or <b>Off</b> to leave it out.</span></p>
     <div class="tablewrap">
       <table class="tracks" id="tracks">
         <thead><tr><th>Circuit track</th><th>Sound</th><th class="c-num">Steps</th><th class="c-roles">Move track</th></tr></thead>
@@ -136,13 +136,16 @@
 
   <section class="panel" id="step-scenes" hidden>
     <h2><span class="num">4</span> Check the scenes</h2>
-    <p class="hint">Each Circuit scene the project uses becomes a Move scene, named after its Circuit number. A Move Set shows 8 scenes, so a project with more makes more than one Set. On the Move you launch scenes by hand, in the play order below.</p>
+    <p class="hint">The whole song goes in one Move Set, because the Move can't play one Set after another. With 8 Circuit scenes or fewer, each becomes a Move scene. With more, neighbouring scenes in the play order are joined into one clip of up to 16 bars, and if that's still too many, the Set plays at half tempo with the notes twice as close together, which sounds the same.</p>
     <div class="options adv">
-      <div class="field check"><label><input type="checkbox" id="oneset"> Put every scene in one Set (experimental: more than 8 scenes in a Set isn't tested on a Move yet)</label></div>
+      <div class="field check"><label><input type="checkbox" id="perscene"> One Move scene per Circuit scene (8 per Set, so a long project makes several Sets)</label></div>
     </div>
     <div class="summary" id="summary"></div>
-    <div class="tablewrap"><table class="scenes" id="scenes"><thead><tr><th class="adv">Use</th><th>Scene</th><th>Length</th><th>Set</th><th>Clips</th></tr></thead><tbody></tbody></table></div>
+    <ol class="movescenes" id="movescenes"></ol>
     <p class="hint" id="playorder"></p>
+    <details class="adv"><summary>Circuit scenes</summary>
+    <div class="tablewrap"><table class="scenes" id="scenes"><thead><tr><th class="adv">Use</th><th>Scene</th><th>Length</th><th>Plays in</th></tr></thead><tbody></tbody></table></div>
+    </details>
     <ul class="warnings" id="warnings"></ul>
   </section>
 
@@ -163,8 +166,8 @@
   <p>Sounds: MoveGM, built from <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins (GeneralUser GS licence). Circuit packs are read with <a href="../../circuitgm/circuit2midi/">Circuit2MIDI</a>'s code; Sets are written with <a href="../midi2move/">MIDI2Move</a>'s. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a> Move file format worked out from Move Sets; not affiliated with Ableton, Novation or Focusrite. "Ableton", "Move" and "Live" are Ableton's trademarks; "Circuit", "Circuit Tracks" and "Circuit Rhythm" are Focusrite's.</p>
 </footer>
 
-<script src="../js/m2m-core.js?v=20261206c2mv1"></script>
-<script src="../js/m2m-manifest.js?v=20261206c2mv1"></script>
-<script type="module" src="../js/c2mv-app.js?v=20261206c2mv1"></script>
+<script src="../js/m2m-core.js?v=20261206c2mv2"></script>
+<script src="../js/m2m-manifest.js?v=20261206c2mv2"></script>
+<script type="module" src="../js/c2mv-app.js?v=20261206c2mv2"></script>
 </body>
 </html>
