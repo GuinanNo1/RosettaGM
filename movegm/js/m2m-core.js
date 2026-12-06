@@ -329,6 +329,7 @@ function trackDevice(preset, kind) {           // preset tree (from .ablpresetbu
   }
   return d;
 }
+M2M.trackDevice = trackDevice;   // also used by Circuit2Move (js/c2mv-core.js)
 
 /* Live/Move reject clips where two notes of the same pitch overlap ("document invariant violation").
    Same pitch + same start -> keep the louder/longer one; overlapping -> end the earlier note at the next start. */

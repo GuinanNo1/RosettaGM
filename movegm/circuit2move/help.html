@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circuit2Move help: Circuit Tracks and Rhythm to Move Converter</title>
+<meta name="description" content="How to use Circuit2Move: turn a Novation Circuit Tracks or Circuit Rhythm project into an Ableton Move Set.">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../../site.webmanifest?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../css/app.css?v=20261205logo5">
+</head>
+<body>
+<nav class="sitenav" aria-label="RosettaGM">
+  <div class="wrap">
+    <a class="brand" href="../../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
+    <ul class="navgroups">
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Devices</button>
+        <ul>
+          <li><a href="../../circuitgm/">Novation Circuit (CircuitGM)</a></li>
+          <li><a href="../../movegm/">Ableton Move (MoveGM)</a></li>
+          <li><a href="../../ep_gm/">Teenage Engineering EP (EP_GM)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">General MIDI Packs</button>
+        <ul>
+          <li><a href="../../circuitgm/tracksgm/">TracksGM</a></li>
+          <li><a href="../../circuitgm/rhythmgm/">RhythmGM</a></li>
+          <li><a href="../../movegm/pack/">MoveGM</a></li>
+          <li><a href="../../ep_gm/pack/">EP_GM</a></li>
+        </ul>
+      </li>
+      <li class="navgroup current">
+        <button type="button" aria-haspopup="true">MIDI Converters</button>
+        <ul>
+          <li><a href="../../circuitgm/midi2circuit/">MIDI2Circuit</a></li>
+          <li><a href="../../circuitgm/midi2rhythm/">MIDI2Rhythm</a></li>
+          <li><a href="../../circuitgm/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../../circuitgm/circuit2circuit/">Circuit2Circuit</a></li>
+          <li><a href="../midi2move/">MIDI2Move</a></li>
+          <li><a href="./" aria-current="page">Circuit2Move</a></li>
+          <li><a href="../../ep_gm/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="../../ep_gm/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../../ep_gm/midi2ep/">MIDI2EP</a></li>
+          <li><a href="../../ep_gm/ep2ep/">EP2EP</a></li>
+          <li><a href="../../ep_gm/ep2midi/">EP2MIDI</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+        <ul>
+          <li><a href="../../circuitgm/tracksdeck/">TracksDECK</a></li>
+          <li><a href="../../circuitgm/tracksmaker/">TracksMAKER (soon)</a></li>
+          <li><a href="../../circuitgm/rhythmdeck/">RhythmDECK (soon)</a></li>
+          <li><a href="../../circuitgm/rhythmmaker/">RhythmMAKER (soon)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Pack Trimming</button>
+        <ul>
+          <li><a href="../../circuitgm/circuittrim/">CircuitTrim</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<header class="masthead">
+  <div class="wrap">
+    <p class="crumbs"><a href="./">← Back to Circuit2Move</a></p>
+    <h1>Circuit2Move help <span>Circuit Tracks and Rhythm to Ableton Move converter</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.1</em></h1>
+    <p class="lede">A Quickstart to get a Circuit project onto your Ableton Move, then how Circuit2Move fits eight Circuit tracks and sixteen scenes into the Move's four tracks and eight scenes.</p>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <nav class="panel toc" aria-label="Contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#quickstart">Quickstart</a></li>
+      <li><a href="#need">What you need</a></li>
+      <li><a href="#guide">The five steps in detail</a></li>
+      <li><a href="#tracks">How Circuit tracks become Move tracks</a></li>
+      <li><a href="#scenes">Scenes and clips</a></li>
+      <li><a href="#limits">Limits and alpha status</a></li>
+    </ol>
+  </nav>
+
+  <section class="panel" id="quickstart">
+    <h2>Quickstart</h2>
+    <ol class="steps">
+      <li><b>Put the sounds on your Move.</b> <a href="../pack/#download">Download MoveGM</a>, unzip it, and upload the <b>MoveGM</b> folder in Move Manager (<b>move.local › Presets</b>). You only need to do this once; it gives the Move the sounds Circuit2Move uses for synths.</li>
+      <li><b>Load a pack.</b> Open the <a href="./">converter</a> and drop a <code>.circuittrackspack</code> or <code>.circuitrhythmpack</code> (saved from Novation Components) onto step 1.</li>
+      <li><b>Pick a project.</b> Step 2 lists the pack's projects that have notes in them.</li>
+      <li><b>Check the Move tracks.</b> Step 3 shows where each Circuit track goes. Drums share a Drum Rack on Move Track 1, with the pack's own samples on its pads; each synth gets a Move track with a MoveGM sound you can change.</li>
+      <li><b>Download and upload.</b> Press <b>Download Move Set</b> in step 5 and upload the <code>.ablbundle</code> in Move Manager (<b>move.local › Sets</b>). A project with more than 8 scenes makes two Sets. On the Move, launch the scenes in the play order shown in step 4.</li>
+    </ol>
+  </section>
+
+  <section class="panel" id="need">
+    <h2>What you need</h2>
+    <ul>
+      <li>A Circuit Tracks or Circuit Rhythm pack file. In Novation Components, save the pack to your computer (it's a zip with projects, patches and samples).</li>
+      <li>An Ableton Move with the MoveGM presets, and a browser on the same network or USB connection for Move Manager. Chrome or Firefox work best.</li>
+      <li>The converter runs entirely in your browser: nothing is uploaded.</li>
+    </ul>
+  </section>
+
+  <section class="panel" id="guide">
+    <h2>The five steps in detail</h2>
+    <h3>1. Load a Circuit pack</h3>
+    <p>The <b>Sound pack</b> box says where MoveGM sounds come from: this site by default, or a MoveGM folder you choose. Drum samples and Circuit Rhythm samples always come from your pack and are put inside the Set.</p>
+    <h3>2. Pick a project</h3>
+    <p>Each button shows the project's slot number, name, tempo and how many scenes it uses.</p>
+    <h3>3. Lay out the Move tracks</h3>
+    <p>The table lists the eight Circuit tracks, their sound and how many steps they play in the scenes you use. Under it, each Move track shows what it holds: a Drum Rack with its pads in order (pad 1 is bottom left), or an instrument with a sound list. The sound list has every MoveGM instrument, numbered 001 to 128 like General MIDI, plus "(Drift synth)" versions for 23 synth sounds. For a Circuit Rhythm track that plays one sample, the first choice is <b>Own sample</b>: the Circuit sample on a Move Sampler, playable across the keyboard.</p>
+    <p>In <b>Advanced</b> mode, the <b>T1</b>–<b>T4</b> buttons move a Circuit track to another Move track, and <b>Off</b> leaves it out. Several Circuit tracks can share a Move track. A Move track that has both drums and a melodic Circuit Rhythm track can be switched between Drum Rack and Instrument. Each instrument track also has an octave setting.</p>
+    <h3>4. Check the scenes</h3>
+    <p>The table lists the scenes the project uses, with their length, which Set they go in, and how many Move tracks have a clip in them. The play order comes from the project's scene chain. In <b>Advanced</b> mode you can leave scenes out, or put every scene in one Set (see <a href="#scenes">Scenes and clips</a>).</p>
+    <h3>5. Build the Set</h3>
+    <p>Name the Set and download it. When the project needs two Sets, both download, named "(1 of 2)" and "(2 of 2)".</p>
+  </section>
+
+  <section class="panel" id="tracks">
+    <h2>How Circuit tracks become Move tracks</h2>
+    <p>Circuit2Move aims for a Set you can understand and keep editing on the Move, rather than an exact copy of the Circuit's sound.</p>
+    <h3>Circuit Tracks</h3>
+    <ul>
+      <li><b>Drum 1–4</b> share a Drum Rack on Move Track 1. Each sample a drum track plays gets its own pad, with the pack's own sample, in track order. A sample missing from the pack is replaced by the nearest MoveGM Standard kit sound (the page warns).</li>
+      <li><b>Synth 1 and 2</b> get Move Tracks 2 and 3 with a MoveGM sound. In a TracksGM pack the patch number is the General MIDI instrument; otherwise the sound is guessed from the patch name (for example "juno strings" becomes 049 String Ensemble 1), and you can change it.</li>
+      <li><b>MIDI 1</b> gets Move Track 4 (001 Acoustic Grand Piano until you choose). MIDI 2 is left out when all four Move tracks are taken; in Advanced mode you can send it to a track another part is on.</li>
+    </ul>
+    <h3>Circuit Rhythm</h3>
+    <ul>
+      <li>Tracks that play samples at their own pitch share a Drum Rack on Move Track 1, one pad per track and sample. If they need more than 16 pads, the rest go on a second Drum Rack.</li>
+      <li>Tracks that play samples at different pitches get their own Move track. If the track plays one sample, it goes on a Move Sampler (<b>Own sample</b>); if it plays several (for example Circuit2Circuit's renders, one per octave), it becomes a Drum Rack whose pads play each note at its pitch. Tracks with the same sound name apart from the note ("juno strings 2 F6", "juno strings 2 E5") share one Move track.</li>
+      <li>Each track's Gated or One Shot setting carries over to its pads, and its level, pan and Tune go on the pads too. On a One Shot track that plays several samples, a choke group makes each new step stop the previous sample, as the Circuit does (only choke groups 1 and 2 have been seen in Move Sets, so this covers the two busiest such tracks).</li>
+    </ul>
+  </section>
+
+  <section class="panel" id="scenes">
+    <h2>Scenes and clips</h2>
+    <ul>
+      <li>Each Circuit scene the project uses becomes a Move scene, named after its Circuit number ("Scene 5"). A Move Set shows 8 scenes, so scenes 9 to 16 go in a second Set. In Advanced mode, <b>Put every scene in one Set</b> writes them all into one Set instead; Sets with up to 9 scenes have been seen, but 16 hasn't been tried on a Move yet.</li>
+      <li>Each Circuit track's pattern chain in a scene becomes one clip. When the scene's length is a whole number of repeats of the chain, the clip is just the chain, so it loops on the Move exactly as on the Circuit. Otherwise the clip runs the length of the scene. A Move clip holds at most 16 bars (64 beats), so longer chains are cut there.</li>
+      <li>Swing is written into the note timing. Scene mutes (tracks muted in a scene) leave that track's clip slot empty, so launching the scene stops it.</li>
+    </ul>
+  </section>
+
+  <section class="panel" id="limits">
+    <h2>Limits and alpha status</h2>
+    <ul>
+      <li><b>Not yet tested on Move hardware.</b> The Set writer is MIDI2Move's, whose Sets passed Ian's Move tests on 6 Dec 2026. Keep backups of your Move Sets.</li>
+      <li>Synth patches are not converted: synths play MoveGM sounds (sampled or Drift).</li>
+      <li>Step probability is ignored (every step plays), and Random patterns play forwards.</li>
+      <li>Recorded knob movements (automation), effects, sidechain and Circuit Rhythm macros other than Tune are not converted yet.</li>
+      <li>There's no preview on this page yet. <a href="../../circuitgm/circuit2midi/">Circuit2MIDI</a> plays a pack's projects in the browser.</li>
+    </ul>
+    <p>Found a problem? <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report it on GitHub</a>.</p>
+  </section>
+</main>
+<footer class="wrap sitefoot">
+  <p>Sounds: MoveGM, built from <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins. Not affiliated with Ableton, Novation or Focusrite; "Ableton", "Move" and "Live" are Ableton's trademarks, "Circuit" is Focusrite's. Part of <a href="../../">RosettaGM</a>.</p>
+</footer>
+</body>
+</html>
