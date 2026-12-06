@@ -19,7 +19,7 @@
 import { readProject, planPads, soundIndex, identify } from '../../ep_gm/js/ep2midi.js';
 import { readWav, GROUPS, TICKS_PER_BEAT, TICKS_PER_BAR, PAD_LABEL, PAD_ORDER } from '../../ep_gm/js/epproject.js';
 
-export const VERSION = '0.6';
+export const VERSION = '0.7';
 const M2M = () => globalThis.M2M;
 const MAX_CLIP_BARS = 16;          // 64 beats in 4/4
 const HIT_LENGTH = TICKS_PER_BEAT / 4;
@@ -30,7 +30,7 @@ const FX_KIND = { 1: 'delay', 2: 'reverb', 3: 'saturator', 4: 'chorus', 5: 'auto
 // 0.4 swapped 0.3's 12.5 s reverb for a 1.8 s hall (Hall Shine) and also cut the levels. Ian (6 Dec):
 // the problem was the reverb type, not the amount, so 0.5 keeps the hall and restores 0.3's levels.
 const FX_SEND_TRIM = 0, FX_MIX_SCALE = 1;
-export const DEFAULT_REVERB = 'Hall Shine';
+export const DEFAULT_REVERB = 'Default Reverb';   // Ian, 6 Dec: better than Hall Shine
 const FX_NAME = { 1: 'delay', 2: 'reverb', 3: 'distortion', 4: 'chorus', 5: 'filter', 6: 'compressor' };
 
 const padName = (i) => (/^\d$/.test(PAD_LABEL[i]) ? PAD_LABEL[i] : ` ${PAD_LABEL[i]}`);
@@ -252,7 +252,7 @@ export function planMove(proj, opts = {}) {
   if (automation) warnings.push(`${automation} recorded fader or knob movements were left out.`);
   if (proj.fx && proj.fxSends.some((s) => s > 0)) {
     warnings.push(FX_KIND[proj.fx]
-      ? `The EP's ${FX_NAME[proj.fx]} is on each drum kit as its send effect (each pad sends its group's FX amount) and on each instrument track as an insert mixed in by the group's FX amount. ${proj.fx === 2 ? `It's a Move reverb preset (Hall Shine unless you pick another under Advanced options), not the EP's knob settings.` : `Its settings are a standard Move ${FX_NAME[proj.fx]}, not the EP's knob settings.`}`
+      ? `The EP's ${FX_NAME[proj.fx]} is on each drum kit as its send effect (each pad sends its group's FX amount) and on each instrument track as an insert mixed in by the group's FX amount. ${proj.fx === 2 ? `It's a Move reverb preset (Default Reverb unless you pick another under Advanced options), not the EP's knob settings.` : `Its settings are a standard Move ${FX_NAME[proj.fx]}, not the EP's knob settings.`}`
       : `The EP's ${FX_NAME[proj.fx] ?? 'master effect'} has no Move equivalent here, so the FX amounts were left out.`);
   }
   return { tracks, sets, order, playOrder: fit.playOrder, slow: fit.slow, windows, warnings, tempo: proj.tempo };
@@ -421,7 +421,7 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
   // (MIDI2EP: amount = sqrt(reverb / 127)), so the level is amount squared: a send of 40 log10(a) dB,
   // a mix of a^2. Templates: movegm/data/move-fx-templates.json (lib.fx).
   // Reverb preset (Ian, 6 Dec: the type matters more than the amount, and is a matter of taste):
-  // opts.reverb names one of lib.fx.reverbPresets (Advanced; default Hall Shine) or 'none'.
+  // opts.reverb names one of lib.fx.reverbPresets (Advanced; default Default Reverb) or 'none'.
   const reverbName = opts.reverb || DEFAULT_REVERB;
   let fxKind = lib.fx ? FX_KIND[proj.fx] : null;
   if (fxKind === 'reverb' && reverbName === 'none') fxKind = null;

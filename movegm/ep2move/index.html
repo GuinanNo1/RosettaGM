@@ -87,7 +87,7 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>EP2Move <span>EP project → Move Set</span> <em class="badge" title="Version of the EP2Move code running in this page">alpha · <span id="version">0.6</span></em></h1>
+    <h1>EP2Move <span>EP project → Move Set</span> <em class="badge" title="Version of the EP2Move code running in this page">alpha · <span id="version">0.7</span></em></h1>
     <p class="lede">Load a project backup (<code>.ppak</code>) saved from an EP-40 Riddim, EP-133 K.O. II or EP-1320 Medieval and get an Ableton Move Set to upload to your Move. The whole song fits in one Set. Parts that play chords get whole Move tracks, single-note lines and drums play from pads with each EP pad's own sample, and EP_GM instruments play their matching <a href="../pack/">MoveGM</a> preset.</p>
     <p class="alpha"><b>Alpha.</b> EP2Move 0.2 Sets played in tune on Ian's Move (6 Dec 2026); this version fits songs into one Set and gives chords their own tracks. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
@@ -128,7 +128,8 @@
       <div class="field check"><label><input type="checkbox" id="spread"> When the tracks run out, spread chords over several drum pads (up to four, each with its own copy of the sample)</label></div>
       <div class="field"><label for="reverb">Reverb type</label>
         <select id="reverb">
-          <option value="Hall Shine" selected>Hall Shine (2.1 s, the default)</option>
+          <option value="Default Reverb" selected>Default Reverb (1.2 s, the default)</option>
+          <option value="Hall Shine">Hall Shine (2.1 s)</option>
           <option value="Hall Bright">Hall Bright (3.0 s)</option>
           <option value="Parking Garage">Parking Garage (5.3 s)</option>
           <option value="none">None (leave the reverb out)</option>
@@ -161,7 +162,7 @@
       <li><b>Notes:</b> every note of every pattern with its velocity and length. Each clip is its group's pattern at the pattern's own length, so a shorter pattern loops inside its scene as on the EP. Scenes longer than 16 bars are split, because a Move clip holds at most 64 beats.</li>
       <li><b>Scenes:</b> a Set holds 8 scenes and a clip at most 64 beats, and there's no easy way to chain Sets, so EP2Move fits the song into one Set. If the song uses 8 EP scenes or fewer, each becomes a Move scene and its clips keep their patterns' own lengths. Otherwise the song is cut into Move scenes of up to 16 bars, in song order, with repeated stretches reused. If that's still more than 8, the Set plays at half the tempo with the notes twice as close together (it sounds the same; the step editor shows 1/32 steps), then at a quarter. Only a song too long even for that comes as several Sets.</li>
       <li><b>Sounds and mix:</b> each pad's sample, volume, pan and pitch setting; the tempo. One-shot pads play their whole sample; other pads stop when the note ends, with a release guessed from the pad's release setting.</li>
-      <li><b>Effect:</b> the EP's master effect (reverb, delay, distortion, chorus or filter) goes on each drum kit as its send effect, with each pad sending its group's FX amount, and on each instrument track as an insert mixed in by the group's FX amount. It uses a standard Move effect rather than the EP's knob settings; for reverb, a Move preset (Hall Shine unless you pick another under Advanced options). The compressor has no Move equivalent here.</li>
+      <li><b>Effect:</b> the EP's master effect (reverb, delay, distortion, chorus or filter) goes on each drum kit as its send effect, with each pad sending its group's FX amount, and on each instrument track as an insert mixed in by the group's FX amount. It uses a standard Move effect rather than the EP's knob settings; for reverb, a Move preset (Default Reverb unless you pick another under Advanced options). The compressor has no Move equivalent here.</li>
       <li><b>Not carried:</b> the EP's effect knob settings, recorded fader and knob movements, pad trim, attack and time stretch. Samples that aren't in the backup (built-in sounds, or sounds already on the EP) leave their pad empty, with its notes, so you can load a sample on the Move.</li>
     </ul>
   </section>
@@ -171,8 +172,8 @@
   <p>Sounds: the EP project's own samples, and MoveGM, built from <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins (GeneralUser GS licence). Reads EP projects with <a href="../../ep_gm/ep2midi/">EP2MIDI</a>'s reader and writes Move Sets with <a href="../midi2move/">MIDI2Move</a>'s. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a>. Not affiliated with Ableton or Teenage Engineering; "Ableton", "Move" and "Live" are Ableton's trademarks, "EP-40", "EP-133", "EP-1320", "Riddim", "K.O. II" and "Medieval" are Teenage Engineering's.</p>
 </footer>
 
-<script src="../js/m2m-core.js?v=20261206e2mv06"></script>
+<script src="../js/m2m-core.js?v=20261206e2mv07"></script>
 <script src="../js/m2m-manifest.js?v=20261206m2m10"></script>
-<script type="module" src="../js/ep2move-app.js?v=20261206e2mv06"></script>
+<script type="module" src="../js/ep2move-app.js?v=20261206e2mv07"></script>
 </body>
 </html>

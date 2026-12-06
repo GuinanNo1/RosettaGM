@@ -1,5 +1,5 @@
 {
- "source": "Effect devices from Ian's own Move Sets, saved on his Move: reverb = the Hall Shine reverb in \"Can You Feel It\" (1.77 s decay), delay, chorus and saturator from \"303 TEMPTATION\" (schema 1.8.3); autoFilter from own-set-device-templates.json. presetUri cleared, values as saved. Mix: reverb MixDirect (0 dry .. 1 wet), others DryWet. reverbPresets: Ableton core-library reverb presets (factory values: where the Set had edited a parameter, its presetValue is used; presetUri kept) as saved in Ian's Sets: Hall Shine, Hall Bright, Parking Garage.",
+ "source": "Effect devices from Ian's own Move Sets, saved on his Move: reverb = the Hall Shine reverb in \"Can You Feel It\" (1.77 s decay), delay, chorus and saturator from \"303 TEMPTATION\" (schema 1.8.3); autoFilter from own-set-device-templates.json. presetUri cleared, values as saved. Mix: reverb MixDirect (0 dry .. 1 wet), others DryWet. reverbPresets: Ableton core-library reverb presets (factory values: where the Set had edited a parameter, its presetValue is used; presetUri kept) as saved in Ian's Sets: Default Reverb (Ian's Le Freak test Set, 6 Dec), Hall Shine, Hall Bright, Parking Garage.",
  "fx": {
   "reverb": {
    "presetUri": null,
@@ -208,6 +208,47 @@
   }
  },
  "reverbPresets": {
+  "Default Reverb": {
+   "presetUri": "ableton:/packs/abl-core-library/Audio%20Effects/Reverb/Default%20Reverb.json",
+   "kind": "reverb",
+   "name": "Default Reverb",
+   "parameters": {
+    "AllPassGain": 0.6000000238418579,
+    "AllPassSize": 0.4000000059604645,
+    "BandFreq": 830.0,
+    "BandHighOn": false,
+    "BandLowOn": true,
+    "BandWidth": 5.849999904632568,
+    "ChorusOn": true,
+    "CutOn": true,
+    "DecayTime": 1200.0,
+    "DiffuseDelay": 0.5,
+    "EarlyReflectModDepth": 17.5,
+    "EarlyReflectModFreq": 0.2976999878883362,
+    "Enabled": true,
+    "FlatOn": true,
+    "FreezeOn": false,
+    "HighFilterType": "Shelf",
+    "MixDiffuse": 1.0,
+    "MixDirect": 0.3499999940395355,
+    "MixReflect": 1.0,
+    "PreDelay": 2.5,
+    "RoomSize": 100.0,
+    "RoomType": "SuperEco",
+    "ShelfHiFreq": 4500.0,
+    "ShelfHiGain": 0.699999988079071,
+    "ShelfHighOn": true,
+    "ShelfLoFreq": 90.0,
+    "ShelfLoGain": 1.0,
+    "ShelfLowOn": true,
+    "SizeModDepth": 0.019999999552965164,
+    "SizeModFreq": 0.019999999552965164,
+    "SizeSmoothing": "Fast",
+    "SpinOn": true,
+    "StereoSeparation": 100.0
+   },
+   "deviceData": {}
+  },
   "Hall Shine": {
    "presetUri": "ableton:/packs/abl-core-library/Audio%20Effects/Reverb/Hall%20Shine.json",
    "kind": "reverb",
