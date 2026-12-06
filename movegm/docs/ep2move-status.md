@@ -42,7 +42,9 @@ EP-1320) into Ableton Move Sets (`.ablbundle`).
   instrument track with mix = amount^2 (the EP fader is a square-root amount, as MIDI2EP writes it).
   0.3 was far too wet (Ian); the cause was its 12.5 s reverb, not the levels (Ian: "it's the reverb type").
   0.5 uses the 1.8 s Hall Shine reverb at 0.3's levels (0.4 had also cut sends 6 dB and halved mixes).
-  Other Move reverb presets (Arena Tail, Hall Bright, Hall Damped...) need their parameters from a Set Ian saves.
+  0.6: reverb type under Advanced options (`opts.reverb`, default Hall Shine; Hall Bright, Parking Garage, none),
+  from `reverbPresets` in the templates (factory values, `presetUri` kept). More presets (Arena Tail, Hall Damped,
+  Plate Damped, Room Wood...) need a Set Ian saves with each one on a track, unedited.
   Templates `movegm/data/move-fx-templates.json` from Ian's own Sets (303 TEMPTATION, Can You Feel It) (reverb mix is
   `MixDirect`, the others `DryWet`). The kit-wide insert slot and the second Sampler slot stay free.
   Untested on the Move.

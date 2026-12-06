@@ -1,5 +1,5 @@
 // EP2Move page: load a .ppak, show the Move tracks and Sets, download the .ablbundles.
-import { readProject, planMove, buildSets, songMap, soundIndex, setGmNames, VERSION } from './ep2move.js?v=20261206e2mv05';
+import { readProject, planMove, buildSets, songMap, soundIndex, setGmNames, VERSION } from './ep2move.js?v=20261206e2mv06';
 import { MODELS } from '../../ep_gm/js/epmodels.js?v=20261204c';
 
 const $ = (s) => document.querySelector(s);
@@ -23,7 +23,7 @@ const lib = {
     return new Uint8Array(await r.arrayBuffer());
   }),
 };
-fetch('../data/move-fx-templates.json?v=20261206e2mv05').then((r) => r.text()).then((t) => { lib.fx = M2M.jparse(t); state.built = null; }).catch(() => {});
+fetch('../data/move-fx-templates.json?v=20261206e2mv06').then((r) => r.text()).then((t) => { lib.fx = M2M.jparse(t); state.built = null; }).catch(() => {});
 setGmNames(new Map(MANIFEST.programs.map((p) => [p.program + 1, p.name])));
 
 const drop = $('#drop');
@@ -34,6 +34,7 @@ $('#file').addEventListener('change', (ev) => { if (ev.target.files[0]) loadFile
 $('#gmsounds').addEventListener('change', replan);
 $('#fullbackup').addEventListener('change', replan);
 $('#spread').addEventListener('change', replan);
+$('#reverb').addEventListener('change', () => { state.built = null; });
 $('#setname').addEventListener('input', () => { state.built = null; renderSets(); });
 
 async function loadFile(file) {
@@ -121,7 +122,7 @@ async function build() {
   const st = $('#build-status');
   st.textContent = 'Building…'; st.classList.remove('error');
   const prefix = ($('#setname').value.trim() || state.name || 'EP').slice(0, 16);
-  state.built = await buildSets(state.proj, state.plan, lib, { samplePrefix: prefix });
+  state.built = await buildSets(state.proj, state.plan, lib, { samplePrefix: prefix, reverb: $('#reverb').value });
   const notes = state.built.flatMap((b) => b.warnings);
   st.textContent = notes.length ? notes.join(' ') : '';
   renderSets();
