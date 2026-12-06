@@ -5,7 +5,7 @@ Each MoveGM page shows its version next to its title. Bump it, and the `?v=` cac
 | Tool / pack | Version | Shown as |
 |---|---|---|
 | MIDI2Move | 0.10 | alpha 0.10 (`midi2move/index.html`, `midi2move/help.html`, overview card) |
-| EP2Move | 0.8 | alpha 0.8 (`ep2move/index.html`, overview card) |
+| EP2Move | 0.9 | alpha 0.9 (`ep2move/index.html`, overview card) |
 | Circuit2Move | 0.2 | alpha 0.2 (`circuit2move/index.html`, `circuit2move/help.html`, overview card) |
 | MoveGM pack | 0.4 | v0.4 (`pack/index.html`, `pack/README.txt`, release `movegm-v0.4`) |
 
@@ -20,6 +20,7 @@ Each MoveGM page shows its version next to its title. Bump it, and the `?v=` cac
 - Earlier, as a local page in the Ableton Move Lab: v0.1 MIDI importer and core · v0.1.1 note-overlap fix · v0.2 polyphonic pads and pad tracks · v0.3 "Play it as a song in Live" · v0.3.1 pitch bends, Mute, click-to-play · v0.3.2 version label. Details in `docs/MIDI2Move-design.md`.
 
 ## EP2Move
+- **alpha 0.9** (6 Dec 2026): uses the shared `M2M.fitScenes` and new shared effect helpers in `m2m-core.js` (`M2M.fxDevice`, `M2M.addKitSend`, `M2M.addInsert`, `M2M.sendDb`, `M2M.DEFAULT_REVERB`) so Circuit2Move can add the same effects. The test Sets come out byte-for-byte the same as 0.8.
 - **alpha 0.8** (6 Dec 2026): less dense versions under Advanced options (Ian asked): Tempo (fit in one Set with half or quarter tempo, the default; half at most; real tempo) and Longest clip (16, 8 or 4 bars). If the song then needs more than 8 scenes it comes as several Sets.
 - **alpha 0.7** (6 Dec 2026): Default Reverb (Move's factory default, 1.2 s) is the new default (Ian: "an even better choice"); values from Le Freak, a Set Ian re-saved with every reverb set to Default Reverb. Hall Shine stays as an Advanced choice.
 - **alpha 0.6** (6 Dec 2026): choice of reverb type under Advanced options (Ian: the type makes a large difference but is a matter of taste; Hall Shine is a good Simple default): Hall Shine (default), Hall Bright, Parking Garage, or none. Factory preset values with their `presetUri` (`reverbPresets` in `data/move-fx-templates.json`); Hall Shine is now the factory 2.1 s rather than the 1.8 s edit in Ian's Set.

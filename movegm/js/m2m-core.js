@@ -354,6 +354,48 @@ M2M.fitScenes = function (sections, order, opts = {}) {
   return best;
 };
 
+/* ---------------------------------------------- effects (shared by EP2Move and Circuit2Move)
+   Move FX layout (Ian, 6 Dec 2026): a Drum Rack has one send effect (a return chain) with an amount per pad, plus one
+   effect on the whole kit; a Sampler track has two insert effects, each with its own mix.
+   templates: movegm/data/move-fx-templates.json, parsed with M2M.jparse: { fx: {reverb, delay, chorus, saturator,
+   autoFilter}, reverbPresets: {'Default Reverb', 'Hall Shine', ...}, returnChain }. Reverb type (Ian: matters more than
+   the amount, a matter of taste): Default Reverb in Simple mode, the others under Advanced; 'none' leaves it out. */
+M2M.DEFAULT_REVERB = 'Default Reverb';
+M2M.reverbNames = (templates) => Object.keys((templates && templates.reverbPresets) || {});
+/* An effect device with its mix set (reverb: MixDirect, 0 dry .. 1 wet; the others DryWet). Always sets the mix: the Move
+   resets a loaded reverb preset's mix to the preset's own (0.35 for Default Reverb). Null for kind 'reverb' + 'none'. */
+M2M.fxDevice = function (templates, kind, mix, reverb) {
+  let t;
+  if (kind === 'reverb') {
+    const name = reverb || M2M.DEFAULT_REVERB;
+    if (name === 'none') return null;
+    t = (templates.reverbPresets && templates.reverbPresets[name]) || templates.fx.reverb;
+  } else t = templates.fx[kind];
+  if (!t) return null;
+  const d = deep(t);
+  d.parameters[kind === 'reverb' ? 'MixDirect' : 'DryWet'] = new F(+Math.max(0, Math.min(1, mix)).toFixed(4));
+  return d;
+};
+/* A send level in dB from a 0..1 amount: 40 log10(a) (an amplitude curve, as the EP's square-root FX fader), -70 = off. */
+M2M.sendDb = (a, trimDb = 0) => (a > 0 ? +Math.max(-70, 40 * Math.log10(a) + trimDb).toFixed(2) : -70);
+/* Put a fully wet effect on a Drum Rack's return chain and set each pad's send. rack: the inner drumRack device;
+   sendDbFor(chain) -> dB (-70 = off). Returns false (rack untouched) when there's no effect. */
+M2M.addKitSend = function (rack, templates, kind, sendDbFor, reverb) {
+  const fx = M2M.fxDevice(templates, kind, 1, reverb);
+  if (!fx) return false;
+  rack.returnChains = [Object.assign(deep(templates.returnChain), { devices: [fx] })];
+  for (const c of rack.chains) c.mixer.sends = [{ isEnabled: true, amount: new F(sendDbFor(c)) }];
+  return true;
+};
+/* Add an insert effect after a track's instrument (device = Set track device from M2M.trackDevice). At most two. */
+M2M.addInsert = function (device, templates, kind, mix, reverb) {
+  const fx = M2M.fxDevice(templates, kind, mix, reverb);
+  const list = device.chains[0].devices;
+  if (!fx || list.length >= 3) return false;
+  list.push(fx);
+  return true;
+};
+
 /* Notes for a Melodic Sampler track: bends rounded to the nearest semitone (per-note bend on Sampler unconfirmed). */
 M2M.bentNote = (n, useBends) => (useBends && n.bend && Math.abs(n.bendAvg) >= 0.5) ? n.n + Math.round(n.bendAvg) : n.n;
 

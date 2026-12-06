@@ -34,6 +34,8 @@ the menu's Devices group on every page.
   Mac; the claude.ai Project "Ableton Move" has the handoff.
 - EP2Move (`movegm/ep2move/`, 6 Dec 2026): EP `.ppak` -> Move Sets, EP2MIDI's reader + MIDI2Move's
   writer; handoff `movegm/docs/ep2move-status.md`.
+  Effects (Default Reverb unless picked under Advanced) go through `M2M.fxDevice` / `addKitSend` / `addInsert` in `m2m-core.js`;
+  templates `movegm/data/move-fx-templates.json`.
 - After a MoveGM rebuild: copy `movegm-manifest.json` to `movegm/data/`, run
   `python3 movegm/tools/make_m2m_manifest.py`, bump MIDI2Move's version.
 - Circuit2Move (`movegm/circuit2move/`, alpha 0.2, 6 Dec 2026; one Set per song via `M2M.fitScenes`, shared with EP2Move): `movegm/js/c2mv-core.js` reads packs with

@@ -43,7 +43,7 @@ EP-1320) into Ableton Move Sets (`.ablbundle`).
   0.3 was far too wet (Ian); the cause was its 12.5 s reverb, not the levels (Ian: "it's the reverb type").
   0.5 uses the 1.8 s Hall Shine reverb at 0.3's levels (0.4 had also cut sends 6 dB and halved mixes).
   0.8: less dense versions under Advanced (`opts.maxSlow` 4/2/1, `opts.maxBars` 16/8/4; several Sets if needed).
-  Mirror these in the shared M2M.fitScenes when EP2Move switches to it.
+  0.9: fitting is the shared M2M.fitScenes; FX go through M2M.fxDevice / addKitSend / addInsert / sendDb (m2m-core.js).
   0.6: reverb type under Advanced options (`opts.reverb`; 0.7 default Default Reverb 1.2 s, Ian's pick; Hall Shine, Hall Bright, Parking Garage, none),
   from `reverbPresets` in the templates (factory values, `presetUri` kept). More presets (Arena Tail, Hall Damped,
   Plate Damped, Room Wood...) need a Set Ian saves with each one on a track, unedited.

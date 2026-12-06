@@ -1,5 +1,5 @@
 // EP2Move page: load a .ppak, show the Move tracks and Sets, download the .ablbundles.
-import { readProject, planMove, buildSets, songMap, soundIndex, setGmNames, VERSION } from './ep2move.js?v=20261206e2mv08';
+import { readProject, planMove, buildSets, songMap, soundIndex, setGmNames, VERSION } from './ep2move.js?v=20261206e2mv09';
 import { MODELS } from '../../ep_gm/js/epmodels.js?v=20261204c';
 
 const $ = (s) => document.querySelector(s);
@@ -23,7 +23,7 @@ const lib = {
     return new Uint8Array(await r.arrayBuffer());
   }),
 };
-fetch('../data/move-fx-templates.json?v=20261206e2mv08').then((r) => r.text()).then((t) => { lib.fx = M2M.jparse(t); state.built = null; }).catch(() => {});
+fetch('../data/move-fx-templates.json?v=20261206e2mv09').then((r) => r.text()).then((t) => { lib.fx = M2M.jparse(t); state.built = null; }).catch(() => {});
 setGmNames(new Map(MANIFEST.programs.map((p) => [p.program + 1, p.name])));
 
 const drop = $('#drop');
