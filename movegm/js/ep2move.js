@@ -19,7 +19,7 @@
 import { readProject, planPads, soundIndex, identify } from '../../ep_gm/js/ep2midi.js';
 import { readWav, GROUPS, TICKS_PER_BEAT, TICKS_PER_BAR, PAD_LABEL, PAD_ORDER } from '../../ep_gm/js/epproject.js';
 
-export const VERSION = '0.4';
+export const VERSION = '0.5';
 const M2M = () => globalThis.M2M;
 const MAX_CLIP_BARS = 16;          // 64 beats in 4/4
 const HIT_LENGTH = TICKS_PER_BEAT / 4;
@@ -27,9 +27,9 @@ const UNROLL_SECONDS = 4;          // looped multisample regions are unrolled to
 const LETTERS = 'ABCD';
 // EP master effect (epproject.js FX: delay 1, reverb 2, distortion 3, chorus 4, filter 5, compressor 6) -> Move effect.
 const FX_KIND = { 1: 'delay', 2: 'reverb', 3: 'saturator', 4: 'chorus', 5: 'autoFilter' };
-// 0.4: Ian found 0.3's reverb far too strong (Genius of Love): the template then was a 12.5 s reverb
-// and the levels untrimmed. Now a 1.8 s hall, sends 6 dB lower and insert mixes halved.
-const FX_SEND_TRIM = -6, FX_MIX_SCALE = 0.5;
+// 0.4 swapped 0.3's 12.5 s reverb for a 1.8 s hall (Hall Shine) and also cut the levels. Ian (6 Dec):
+// the problem was the reverb type, not the amount, so 0.5 keeps the hall and restores 0.3's levels.
+const FX_SEND_TRIM = 0, FX_MIX_SCALE = 1;
 const FX_NAME = { 1: 'delay', 2: 'reverb', 3: 'distortion', 4: 'chorus', 5: 'filter', 6: 'compressor' };
 
 const padName = (i) => (/^\d$/.test(PAD_LABEL[i]) ? PAD_LABEL[i] : ` ${PAD_LABEL[i]}`);

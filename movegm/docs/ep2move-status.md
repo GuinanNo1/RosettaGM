@@ -38,9 +38,11 @@ EP-1320) into Ableton Move Sets (`.ablbundle`).
 - FX (Ian, 6 Dec: a kit has one send effect with per-pad amounts plus one effect on the whole kit; a
   Sampler track has two insert effects with their own mix): the EP master effect (delay, reverb,
   distortion -> saturator, chorus, filter -> autoFilter; compressor: none) goes on each kit's return
-  chain (full wet) with each pad's send = 40 log10(group FX amount) - 6 dB, and as an insert on each
-  instrument track with mix = amount^2 x 0.5 (the EP fader is a square-root amount, as MIDI2EP writes it).
-  0.4 after Ian found 0.3 far too wet (12.5 s reverb, untrimmed levels): 1.8 s Hall Shine reverb.
+  chain (full wet) with each pad's send = 40 log10(group FX amount) dB, and as an insert on each
+  instrument track with mix = amount^2 (the EP fader is a square-root amount, as MIDI2EP writes it).
+  0.3 was far too wet (Ian); the cause was its 12.5 s reverb, not the levels (Ian: "it's the reverb type").
+  0.5 uses the 1.8 s Hall Shine reverb at 0.3's levels (0.4 had also cut sends 6 dB and halved mixes).
+  Other Move reverb presets (Arena Tail, Hall Bright, Hall Damped...) need their parameters from a Set Ian saves.
   Templates `movegm/data/move-fx-templates.json` from Ian's own Sets (303 TEMPTATION, Can You Feel It) (reverb mix is
   `MixDirect`, the others `DryWet`). The kit-wide insert slot and the second Sampler slot stay free.
   Untested on the Move.
