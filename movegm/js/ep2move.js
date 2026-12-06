@@ -2,26 +2,24 @@
 // Reads the project with EP2MIDI's reader (ep_gm/js/ep2midi.js) and writes the Set with MIDI2Move's
 // core (movegm/js/m2m-core.js, loaded first as a classic script: window.M2M / globalThis.M2M).
 //
-// The idea (Ian's rule: an editable, understandable Move Set matters more than fidelity):
-// - Each EP group (A-D) is one of the Move's four tracks, in the same order.
-// - A group of drum pads becomes a drum track: each EP pad's own sample on a Move pad, in the
-//   order the EP numbers its pads (1-9, 0, ., ENTER on Move pads 1-12, bottom left first). Pads
-//   that have a sample but no notes come across too, so the kit is complete for editing.
-// - A group that only plays one pitched pad becomes an instrument track (Melodic Sampler): an
-//   EP_GM sound gets the matching MoveGM preset; any other sample plays across the keyboard.
-// - A group with no notes leaves its Move track free; free tracks take the busiest pitched pads
-//   out of mixed groups as instrument tracks of their own.
-// - Pitched pads left in a drum track play from their pad with a pitch bend per note (as
-//   MIDI2Move's "pad" parts do); chords get extra pads from the top row.
-// - One-shot pads play their whole sample: A-H-D with a 60 s hold (0.1 used the kit's 10 s decay,
-//   which faded long samples away; Ian's Move, 6 Dec 2026).
-// - EP scenes become Move scenes (8 per Set; more make more Sets). Each clip is its group's pattern
-//   at the pattern's own length, so shorter patterns loop as they do on the EP. Scenes longer
-//   than 16 bars (the Move's 64-beat clip limit) are split into several Move scenes.
+// The idea (Ian's rules: an editable, understandable Move Set matters more than fidelity; the whole
+// song in one Set; whole tracks for chords, pads for single-note lines):
+// - Pitched pads that play chords (polyphonic, more than 10% of notes overlapping) get Move tracks
+//   first (Melodic Sampler: an EP_GM sound gets its MoveGM preset, any other sample plays across
+//   the keyboard), then the busiest single-note lines while tracks are free.
+// - Hit pads go on drum tracks with their own samples, several groups on one kit when they fit its
+//   16 pads. A kit with one group keeps the EP layout (1-9, 0, ., ENTER on Move pads 1-12). Pads with
+//   a sample but no notes come too, where there's room.
+// - Pitched pads left on a kit play from one pad with a pitch bend per note (as MIDI2Move's pads),
+//   top note of a chord only. Advanced (opts.spreadChords): chords over up to 4 pads (Ian: clever,
+//   but not the default).
+// - One-shot pads play their whole sample (A-H-D, 60 s hold).
+// - Scenes: fitScenes puts the song into one Set (8 scenes, 64-beat clips), at half or quarter
+//   tempo if it has to; see fitScenes.
 import { readProject, planPads, soundIndex, identify } from '../../ep_gm/js/ep2midi.js';
 import { readWav, GROUPS, TICKS_PER_BEAT, TICKS_PER_BAR, PAD_LABEL, PAD_ORDER } from '../../ep_gm/js/epproject.js';
 
-export const VERSION = '0.2';
+export const VERSION = '0.3';
 const M2M = () => globalThis.M2M;
 const MAX_CLIP_BARS = 16;          // 64 beats in 4/4
 const HIT_LENGTH = TICKS_PER_BEAT / 4;
@@ -44,22 +42,60 @@ function maxPoly(evs) {
   return m;
 }
 
-// The scenes the Set needs, in the order the song first plays them (or scene order without song
-// mode), each split into windows of at most 16 bars.
-function sceneList(proj) {
+// Notes that start while another note of the same part still sounds.
+function overlaps(evs) {
+  const s = [...evs].sort((a, b) => a.t - b.t);
+  let n = 0, end = -1;
+  for (const e of s) { if (e.t < end - 1e-6) n++; end = Math.max(end, e.t + e.d); }
+  return n;
+}
+
+// The song as sections (EP scenes, in beats) and a play order: song mode, or scene order without it.
+function songSections(proj) {
   const used = (n) => (proj.scenes[n - 1] ?? []).some((p, g) => p && proj.patterns.has(`${GROUPS[g]}${p}`));
   const bars = (n) => Math.max(1, ...(proj.scenes[n - 1] ?? [0, 0, 0, 0]).map((p, g) => (p ? proj.patterns.get(`${GROUPS[g]}${p}`)?.bars ?? 0 : 0)));
   let order = proj.song.filter(used);
   const noSong = !order.length;
   if (noSong) order = proj.scenes.map((_, i) => i + 1).filter(used);
   if (!order.length) order = [1];
+  const sections = [...new Set(order)].map((id) => ({ id, beats: bars(id) * 4 }));
+  return { sections, order, noSong };
+}
+
+// Fit the song into Move scenes (same rules as Circuit2Move; shared once M2M.fitScenes exists):
+// 1. one Move scene per EP scene, when there are at most maxScenes and none is over maxBeats;
+// 2. consecutive song steps packed into Move scenes of at most maxBeats, identical runs reused;
+// 3. the same at half tempo (twice the music per 64-beat clip, step editor 1/32), then quarter.
+// Returns { slow, groups: [{ parts: [{ id, from, beats }], beats }], playOrder, fits }.
+export function fitScenes(sections, order, opts = {}) {
+  const maxScenes = opts.maxScenes ?? 8, maxBeats = opts.maxBeats ?? 64;
+  const len = new Map(sections.map((x) => [x.id, x.beats]));
   const unique = [...new Set(order)];
-  const windows = [];
-  for (const n of unique) {
-    const b = bars(n), parts = Math.ceil(b / MAX_CLIP_BARS);
-    for (let k = 0; k < parts; k++) windows.push({ scene: n, part: k, parts, bar0: k * MAX_CLIP_BARS, bars: Math.min(MAX_CLIP_BARS, b - k * MAX_CLIP_BARS), sceneBars: b });
+  if (unique.length <= maxScenes && unique.every((id) => len.get(id) <= maxBeats)) {
+    return { slow: 1, groups: unique.map((id) => ({ parts: [{ id, from: 0, beats: len.get(id) }], beats: len.get(id), whole: true })),
+      playOrder: order.map((id) => unique.indexOf(id)), fits: true };
   }
-  return { order, unique, windows, noSong };
+  let best = null;
+  for (const slow of [1, 2, 4]) {
+    const cap = maxBeats * slow;
+    const pieces = order.flatMap((id) => { const L = len.get(id), out = []; for (let f = 0; f < L; f += cap) out.push({ id, from: f, beats: Math.min(cap, L - f) }); return out; });
+    const runs = [];
+    let cur = null;
+    for (const p of pieces) {
+      if (!cur || cur.beats + p.beats > cap) { cur = { parts: [], beats: 0 }; runs.push(cur); }
+      cur.parts.push(p); cur.beats += p.beats;
+    }
+    const groups = [], keyOf = new Map(), playOrder = [];
+    for (const r of runs) {
+      const k = r.parts.map((p) => `${p.id}:${p.from}:${p.beats}`).join('|');
+      if (!keyOf.has(k)) { keyOf.set(k, groups.length); groups.push(r); }
+      playOrder.push(keyOf.get(k));
+    }
+    const res = { slow, groups, playOrder, fits: groups.length <= maxScenes };
+    if (res.fits) return res;
+    if (!best || groups.length < best.groups.length) best = res;
+  }
+  return best;
 }
 
 // opts: { index (soundIndex), fullBackup, gmSounds (EP_GM instruments -> MoveGM presets; default
@@ -74,7 +110,7 @@ export function planMove(proj, opts = {}) {
   const played = new Set(plan.map((x) => x.key));
 
   // Every pad's notes (for polyphony and counts).
-  const padCount = new Map(), padPoly = new Map();
+  const padCount = new Map(), padPoly = new Map(), padOver = new Map();
   for (const [key, pat] of proj.patterns) {
     const by = new Map();
     for (const e of pat.notes) {
@@ -85,6 +121,7 @@ export function planMove(proj, opts = {}) {
     for (const [k, evs] of by) {
       padCount.set(k, (padCount.get(k) ?? 0) + evs.length);
       padPoly.set(k, Math.max(padPoly.get(k) ?? 1, maxPoly(evs)));
+      padOver.set(k, (padOver.get(k) ?? 0) + overlaps(evs));
     }
   }
 
@@ -99,6 +136,7 @@ export function planMove(proj, opts = {}) {
       hit: x.drum != null, gmDrum: w?.hit?.note ?? null, gmProgram: gm,
       useGm: !!(gm && (gmSounds || !sound)), hasSample: !!sound,
       count: padCount.get(x.key) ?? 0, poly: padPoly.get(x.key) ?? 1,
+      overlap: (padOver.get(x.key) ?? 0) / Math.max(1, padCount.get(x.key) ?? 0),
       notes: [...x.notes].sort((a, b) => a - b),
     };
   });
@@ -113,66 +151,106 @@ export function planMove(proj, opts = {}) {
       hit: true, idle: true, hasSample: true, count: 0, poly: 1, notes: [] });
   }));
 
-  // Group -> track.
-  const tracks = GROUPS.map((_, gi) => {
-    const hits = pads.filter((x) => x.g === gi && x.hit), pitched = pads.filter((x) => x.g === gi && !x.hit);
-    if (!hits.length && !pitched.length) return { kind: 'free', group: null, pads: [] };
-    if (!hits.length && pitched.length === 1) return { kind: 'instrument', group: gi, pads: pitched };
-    return { kind: 'drums', group: gi, pads: [...hits, ...pitched, ...idle.filter((x) => x.g === gi)] };
-  });
-  // Free tracks take the busiest pitched pads from drum tracks.
-  for (;;) {
-    const free = tracks.findIndex((t) => t.kind === 'free');
-    if (free < 0) break;
-    const cands = tracks.flatMap((t) => (t.kind === 'drums' ? t.pads.filter((x) => !x.hit) : []))
-      .sort((a, b) => Math.min(b.poly, 8) - Math.min(a.poly, 8) || b.count - a.count);
-    if (!cands.length) break;
-    const c = cands[0];
-    const from = tracks[c.g];
-    from.pads = from.pads.filter((x) => x !== c);
-    tracks[free] = { kind: 'instrument', group: c.g, pads: [c], moved: true };
-    if (!from.pads.some((x) => x.hit) && from.pads.filter((x) => !x.hit).length === 1) { from.kind = 'instrument'; from.pads = from.pads.filter((x) => !x.hit); }
-  }
-
-  // Groups with samples but no notes still bring their kit, ready to play.
-  tracks.forEach((t, gi) => {
-    const kitPads = idle.filter((x) => x.g === gi);
-    if (t.kind === 'free' && kitPads.length) Object.assign(t, { kind: 'drums', group: gi, pads: kitPads });
-  });
-  tracks.forEach((t, ti) => { t.index = ti; });
-  // Move pads on drum tracks: EP pads 1-9, 0, ., ENTER on Move pads 36-47; pitched pads with chords
-  // take extra voices from 48-51.
-  for (const t of tracks) {
-    if (t.kind !== 'drums') continue;
-    const spare = [48, 49, 50, 51];
-    for (const x of t.pads) x.movePads = [36 + PAD_ORDER.indexOf(x.i)];
-    for (const x of t.pads.filter((y) => !y.hit && y.poly > 1).sort((a, b) => b.count - a.count)) {
-      const extra = Math.min(x.poly, 4) - 1;
-      for (let k = 0; k < extra && spare.length; k++) x.movePads.push(spare.shift());
+  // Tracks (0.3, Ian after the first Move tests): polyphonic parts get whole Move tracks; mono or
+  // nearly mono lines go on drum pads (pitch bend per note); chords spread over pads only when the
+  // tracks run out. Hit pads of several groups share one kit when they fit on its 16 pads.
+  const polyphonic = (x) => x.poly > 1 && x.overlap > 0.1;
+  const hitsOf = (gi) => pads.filter((x) => x.g === gi && x.hit);
+  const pitched = pads.filter((x) => !x.hit).sort((a, b) => polyphonic(b) - polyphonic(a)
+    || (polyphonic(a) ? Math.min(b.poly, 8) - Math.min(a.poly, 8) : 0) || b.count - a.count);
+  const voicesOf = (x) => (opts.spreadChords && polyphonic(x) ? Math.min(x.poly, 4) : 1);   // Advanced: chords over several pads
+  // Kits needed for these hit groups and pads (first fit, group order, 16 pads per kit).
+  const packKits = (onPads) => {
+    const units = [];
+    GROUPS.forEach((_, gi) => { const h = hitsOf(gi); if (h.length) units.push({ g: gi, size: h.length, hits: h }); });
+    for (const x of [...onPads].sort((a, b) => a.g - b.g || PAD_ORDER.indexOf(a.i) - PAD_ORDER.indexOf(b.i))) units.push({ g: x.g, size: voicesOf(x), pad: x });
+    const kits = [];
+    for (const u of units) {
+      let k = kits.find((q) => q.used + u.size <= 16);
+      if (!k) { k = { used: 0, units: [] }; kits.push(k); }
+      k.used += u.size; k.units.push(u);
     }
-    const thin = t.pads.filter((x) => !x.hit && x.poly > x.movePads.length);
-    if (thin.length) warnings.push(`Chords thinned on track ${t.index + 1}: ${thin.map((x) => `${x.pad.replace(/ /g, '')} plays up to ${x.poly} notes at once on ${x.movePads.length} pad${x.movePads.length > 1 ? 's' : ''}`).join(', ')}. Each Move pad plays one note at a time, so the lowest notes of bigger chords are left out.`);
+    return kits;
+  };
+  let instruments = [], kits = [];
+  for (let n = Math.min(4, pitched.length); n >= 0; n--) {
+    const ks = packKits(pitched.slice(n));
+    if (n + ks.length <= 4 || n === 0) { instruments = pitched.slice(0, n); kits = ks; break; }
   }
+  if (kits.length + instruments.length > 4) warnings.push('Too many parts for the Move\'s four tracks: some pads were left out.');
+  kits = kits.slice(0, 4 - Math.min(4, instruments.length));
+  // Groups with samples but no notes bring their kit too, while a Move track is free.
+  GROUPS.forEach((_, gi) => {
+    const kitPads = idle.filter((x) => x.g === gi);
+    if (!kitPads.length || hitsOf(gi).length || pads.some((x) => x.g === gi)) return;
+    if (kits.length + instruments.length < 4) kits.push({ used: kitPads.length, units: [{ g: gi, size: kitPads.length, hits: kitPads, idleOnly: true }] });
+  });
+  const tracks = [];
+  for (const k of kits) {
+    const groups = [...new Set(k.units.filter((u) => u.hits).map((u) => u.g))];
+    const t = { kind: 'drums', groups, group: groups[0] ?? k.units[0].g, pads: [] };
+    for (const u of k.units) if (u.hits) t.pads.push(...u.hits); else t.pads.push(u.pad);
+    // Move pads: one hit group keeps the EP layout (EP pads 1-9, 0, ., ENTER on Move pads 1-12);
+    // several groups sit one after another. Pitched pads and their extra voices take the free pads.
+    const taken = new Set();
+    if (groups.length === 1) for (const x of t.pads.filter((y) => y.hit)) { x.movePads = [36 + PAD_ORDER.indexOf(x.i)]; taken.add(x.movePads[0]); }
+    else { let n = 36; for (const x of t.pads.filter((y) => y.hit)) { x.movePads = [n]; taken.add(n++); } }
+    const free = () => { for (let n = 36; n <= 51; n++) if (!taken.has(n)) { taken.add(n); return n; } return null; };
+    for (const x of t.pads.filter((y) => !y.hit)) {
+      x.movePads = [];
+      for (let v = 0; v < voicesOf(x); v++) { const n = free(); if (n != null) x.movePads.push(n); }
+    }
+    // Idle pads of this kit's groups, where there's room.
+    for (const gi of groups) for (const x of idle.filter((y) => y.g === gi && !t.pads.includes(y))) {
+      const want = groups.length === 1 ? 36 + PAD_ORDER.indexOf(x.i) : null;
+      const n = want != null && !taken.has(want) ? want : free();
+      if (n == null) break;
+      taken.add(n); x.movePads = [n]; t.pads.push(x);
+    }
+    t.pads = t.pads.filter((x) => x.movePads?.length);
+    tracks.push(t);
+  }
+  for (const x of instruments) tracks.push({ kind: 'instrument', group: x.g, groups: [x.g], pads: [x] });
+  // Track order: by EP group, kits before instruments of the same group.
+  tracks.sort((a, b) => a.group - b.group || (a.kind === 'drums' ? -1 : 1));
+  while (tracks.length < 4) tracks.push({ kind: 'free', group: null, groups: [], pads: [] });
   tracks.forEach((t, ti) => {
     t.index = ti;
     t.name = trackName(t);
+    const thin = t.kind === "drums" ? t.pads.filter((x) => !x.hit && x.poly > x.movePads.length && polyphonic(x)) : [];
+    if (t.kind === 'drums' && thin.length) warnings.push(opts.spreadChords
+      ? `Chords thinned on track ${ti + 1}: ${thin.map((x) => `${x.pad.replace(/ /g, '')} plays up to ${x.poly} notes at once on ${x.movePads.length} pad${x.movePads.length > 1 ? 's' : ''}`).join(', ')}. All four Move tracks are taken, and each pad plays one note at a time, so the lowest notes of bigger chords are left out.`
+      : `All four Move tracks are taken, so ${thin.map((x) => x.pad.replace(/ /g, '')).join(', ')} play${thin.length > 1 ? '' : 's'} chords from a single pad on track ${ti + 1}: only the top note of each chord sounds. Advanced options can spread chords over several pads instead.`);
     for (const x of t.pads) if (!x.hasSample && !x.useGm && !x.idle) {
       const gmKit = x.hit && x.gmDrum != null;
       warnings.push(`${x.pad} plays ${x.sample}, which isn't in the backup${gmKit ? '; it gets the MoveGM Standard kit sound for that drum instead' : '; its notes are there, so load a sample onto its pad on the Move'}.`);
     }
   });
+  const nearMono = tracks.flatMap((t) => (t.kind === 'drums' ? t.pads.filter((x) => !x.hit && x.poly > 1 && !polyphonic(x)) : []));
+  if (nearMono.length) warnings.push(`${nearMono.map((x) => x.pad.replace(/ /g, '')).join(', ')} ${nearMono.length > 1 ? 'are' : 'is'} nearly monophonic, so ${nearMono.length > 1 ? 'they play' : 'it plays'} from one pad; the few overlapping notes are shortened.`);
 
-  const scenes = sceneList(proj);
-  if (scenes.noSong && scenes.unique.length > 1) warnings.push('The project has no song mode, so the scenes come across in scene order.');
-  if (scenes.windows.some((w) => w.parts > 1)) warnings.push('Scenes longer than 16 bars are split into several Move scenes, because a Move clip holds at most 64 beats.');
-  const per = Math.max(1, opts.scenesPerSet ?? 8);
+  const { sections, order, noSong } = songSections(proj);
+  const fit = (opts.fit ?? fitScenes)(sections, order, { maxScenes: 8, maxBeats: 64 });
+  if (noSong && sections.length > 1) warnings.push('The project has no song mode, so the scenes come across in scene order.');
+  if (fit.slow > 1) warnings.push(`To fit the song into one Set, it plays at ${fit.slow === 2 ? 'half' : 'a quarter of'} the tempo with every note ${fit.slow} times closer together, so it sounds the same. The step editor shows ${fit.slow === 2 ? '1/32' : '1/64'} steps, and the Move's tempo reads ${+(proj.tempo / fit.slow).toFixed(2)} BPM.`);
+  const windows = fit.groups.map((g, k) => ({ ...g, index: k, name: groupName(g, new Map(sections.map((x) => [x.id, x.beats]))) }));
   const sets = [];
-  for (let i = 0; i < scenes.windows.length; i += per) sets.push(scenes.windows.slice(i, i + per));
+  if (fit.fits) sets.push(windows);
+  else {
+    warnings.push(`Even at a quarter of the tempo the song needs ${windows.length} Move scenes, more than the 8 a Set holds, so it comes as ${Math.ceil(windows.length / 8)} Sets.`);
+    for (let i = 0; i < windows.length; i += 8) sets.push(windows.slice(i, i + 8));
+  }
   let automation = 0;
   for (const pat of proj.patterns.values()) automation += pat.other.length;
   if (automation) warnings.push(`${automation} recorded fader or knob movements were left out.`);
   if (proj.fx && proj.fxSends.some((s) => s > 0)) warnings.push('The EP\'s master effect and the groups\' FX amounts were left out; add an effect on the Move if you want one.');
-  return { tracks, sets, order: scenes.order, windows: scenes.windows, warnings, tempo: proj.tempo };
+  return { tracks, sets, order, playOrder: fit.playOrder, slow: fit.slow, windows, warnings, tempo: proj.tempo };
+}
+
+// A Move scene's name from the EP scenes it plays: "Scene 3", "Scenes 1+2", "Scene 10 bars 17-32".
+function groupName(g, len) {
+  const bits = g.parts.map((p) => (p.from > 0 || p.beats < len.get(p.id) ? `${p.id} bars ${p.from / 4 + 1}-${Math.ceil((p.from + p.beats) / 4)}` : `${p.id}`));
+  return `${g.parts.length > 1 ? 'Scenes' : 'Scene'} ${bits.join('+')}`.slice(0, 40);
 }
 
 function soundLabel(x) {
@@ -184,10 +262,11 @@ export function setGmNames(names) { GM_NAME = (p) => names.get?.(p) ?? M2M()?.GM
 
 function trackName(t) {
   if (t.kind === 'free') return '';
-  const L = LETTERS[t.group];
   if (t.kind === 'instrument') { const x = t.pads[0]; return `${x.pad.replace(/ /g, '')} ${soundLabel(x)}`.slice(0, 40); }
   const melodic = t.pads.filter((x) => !x.hit).map((x) => x.pad.replace(/ /g, ''));
-  return `${L} Drums${melodic.length ? ` + ${melodic.join(' ')}` : ''}`.slice(0, 40);
+  const hitGroups = [...new Set(t.pads.filter((x) => x.hit).map((x) => LETTERS[x.g]))];
+  if (!hitGroups.length) return `Pads ${melodic.join(' ')}`.slice(0, 40);
+  return `${hitGroups.join('+')} Drums${melodic.length ? ` + ${melodic.join(' ')}` : ''}`.slice(0, 40);
 }
 
 // ---------- Samples ----------
@@ -286,25 +365,40 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
     return o;
   };
 
-  // Notes of one EP pad inside a window of a scene, in ticks from the clip start, and the clip length.
+  // A Move scene (window) plays parts of EP scenes back to back: { parts: [{ id, from, beats }], beats }
+  // in original beats; slow > 1 squeezes them into a slower Move tempo.
+  const slow = plan.slow || 1;
+  const patOf = (g, scene) => { const pn = proj.scenes[scene - 1]?.[g]; return pn ? proj.patterns.get(`${GROUPS[g]}${pn}`) : null; };
+  const sceneBeats = (scene) => Math.max(1, ...[0, 1, 2, 3].map((g) => patOf(g, scene)?.bars ?? 0)) * 4;
+  // Clip length in Move beats: a whole EP scene keeps its patterns' own length when they agree, so it
+  // loops as on the EP; anything else covers the window. null: nothing to play.
   const clipLen = (t, w) => {
-    const pn = proj.scenes[w.scene - 1]?.[t.group];
-    const pat = pn && proj.patterns.get(`${GROUPS[t.group]}${pn}`);
-    if (!pat) return null;
-    const pbars = Math.max(1, pat.bars);
-    return w.parts === 1 && pbars <= MAX_CLIP_BARS ? pbars : w.bars;
+    const groups = [...new Set(t.pads.filter((x) => !x.idle).map((x) => x.g))];
+    const pats = w.parts.flatMap((p) => groups.map((g) => patOf(g, p.id))).filter(Boolean);
+    if (!pats.length) return null;
+    if (w.whole) {
+      const bars = new Set(pats.map((q) => Math.max(1, q.bars)));
+      if (bars.size === 1 && [...bars][0] * 4 <= w.beats) return [...bars][0] * 4;
+    }
+    return w.beats / slow;
   };
-  const padNotes = (t, w, x, bars) => {
-    const pn = proj.scenes[w.scene - 1]?.[t.group];
-    const pat = pn && proj.patterns.get(`${GROUPS[t.group]}${pn}`);
-    if (!pat) return [];
-    const plen = Math.max(1, pat.bars) * TICKS_PER_BAR, t0 = w.bar0 * TICKS_PER_BAR, t1 = t0 + bars * TICKS_PER_BAR;
+  // One EP pad's notes in a window, in Move beats from the clip start.
+  const padNotes = (x, w) => {
     const res = [];
-    for (let rep = Math.floor(t0 / plen) * plen; rep < t1; rep += plen) for (const e of pat.notes) {
-      if (e.pad !== x.i || e.pos >= plen) continue;
-      const at = rep + e.pos;
-      if (at < t0 || at >= t1 || at >= w.sceneBars * TICKS_PER_BAR) continue;
-      res.push({ t: (at - t0) / TICKS_PER_BEAT, d: Math.min(e.dur || HIT_LENGTH, t1 - at) / TICKS_PER_BEAT, n: e.note + x.pitch, v: e.vel });
+    let at = 0;
+    for (const p of w.parts) {
+      const pat = patOf(x.g, p.id), L = sceneBeats(p.id), end = p.from + p.beats;
+      if (pat) {
+        const plen = Math.max(1, pat.bars) * 4;
+        for (let rep = Math.floor(p.from / plen) * plen; rep < end; rep += plen) for (const e of pat.notes) {
+          if (e.pad !== x.i || e.pos >= plen * TICKS_PER_BEAT) continue;
+          const tt = rep + e.pos / TICKS_PER_BEAT;
+          if (tt < p.from - 1e-9 || tt >= end - 1e-9 || tt >= L - 1e-9) continue;
+          const d = Math.min((e.dur || HIT_LENGTH) / TICKS_PER_BEAT, end - tt);
+          res.push({ t: (at + tt - p.from) / slow, d: d / slow, n: e.note + x.pitch, v: e.vel });
+        }
+      }
+      at += p.beats;
     }
     return res;
   };
@@ -343,7 +437,7 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
         let lanes = null;
         if (!x.hit) {
           const all = [];
-          for (const w of windows) all.push(...padNotes(t, w, x, w.bars).map((n) => n.n - root));
+          for (const w of windows) all.push(...padNotes(x, w).map((n) => n.n - root));
           const mx = Math.max(0, ...all), mn = Math.min(0, ...all);
           if (mx > 48 || mn < -48) T = Math.max(-48, Math.min(48, Math.round((mx + mn) / 24) * 12));
         }
@@ -365,11 +459,11 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
         voices.push({ x, root, T });
       }
       rack.chains.sort((a, b) => a.drumZoneSettings.receivingNote - b.drumZoneSettings.receivingNote);
-      notesFor = (w, bars) => {
+      notesFor = (w, beats) => {
         const res = [];
         for (const { x, root, T } of voices) {
           if (x.idle) continue;
-          const ns = padNotes(t, w, x, bars);
+          const ns = padNotes(x, w).filter((n) => n.t < beats - 1e-9);
           if (x.hit) { for (const n of ns) res.push(mkNote(x.movePads[0], n.t, n.d, n.v)); continue; }
           const lanes = m.allocateVoices(ns, x.movePads.length);
           lanes.forEach((lane, li) => { for (const n of lane) res.push(mkNote(x.movePads[li], n.t, n.d, n.v, pbv(n.n - root - T))); });
@@ -384,7 +478,7 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
         device = m.trackDevice(preset, 'sampler');
         const q = device.chains[0].devices[0].parameters;
         q.Volume = f(+Math.max(-60, Math.min(6, +q.Volume + levelDb(x.volume))).toFixed(2));
-        notesFor = (w, bars) => padNotes(t, w, x, bars).map((n) => mkNote(Math.max(0, Math.min(127, n.n)), n.t, n.d, n.v));
+        notesFor = (w, beats) => padNotes(x, w).filter((n) => n.t < beats - 1e-9).map((n) => mkNote(Math.max(0, Math.min(127, n.n)), n.t, n.d, n.v));
       } else {
         const { preset } = await lib.loadPreset(man.programs[0].preset);
         device = m.trackDevice(preset, 'sampler');
@@ -399,7 +493,7 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
           Voice_Transpose: Math.max(-48, Math.min(48, 60 - root)), Voice_Filter_Frequency: f(22000),
           Volume: f(+Math.max(-60, Math.min(0, -4 + levelDb(x.volume))).toFixed(2)),
         });
-        notesFor = (w, bars) => padNotes(t, w, x, bars).map((n) => mkNote(Math.max(0, Math.min(127, n.n)), n.t, n.d, n.v));
+        notesFor = (w, beats) => padNotes(x, w).filter((n) => n.t < beats - 1e-9).map((n) => mkNote(Math.max(0, Math.min(127, n.n)), n.t, n.d, n.v));
       }
       device.name = t.name;
     } else {
@@ -415,11 +509,11 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
       const w = windows[i];
       let clip = null;
       if (w && t.kind !== 'free') {
-        const bars = clipLen(t, w);
-        if (bars) {
-          const notes = m.cleanNotes(notesFor(w, bars));
+        const beats = clipLen(t, w);
+        if (beats) {
+          const notes = m.cleanNotes(notesFor(w, beats).map((n) => { if (+n.startTime + +n.duration > beats) n.duration = new F(Math.max(0.001, Math.floor((beats - n.startTime) * 1e6) / 1e6)); return n; }));
           if (notes.length) {
-            const len = bars * 4;
+            const len = beats;
             clip = { name: '', color: colors[t.index], isEnabled: true,
               region: { start: f(0), end: f(len), loop: { start: f(0), end: f(len), isEnabled: true } },
               grooveId: 1, notes: notes.sort((a, b) => a.startTime - b.startTime || a.noteNumber - b.noteNumber),
@@ -435,12 +529,12 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
       midiInputMode: 'auto', midiOutputEndpoint: null, devices: [device],
       mixer: { pan: f(+pan.toFixed(4)), 'solo-cue': false, speakerOn: true, volume: f(-3), sends: [] } });
   }
-  const sceneName = (w) => `Scene ${w.scene}${w.parts > 1 ? ` bars ${w.bar0 + 1}-${w.bar0 + w.bars}` : ''}`;
+  const sceneName = (w) => w.name;
   const scenes = [];
   for (let i = 0; i < Math.max(8, windows.length); i++) scenes.push({ name: windows[i] ? sceneName(windows[i]) : '', color: null });
   const set = {
-    $schema: 'http://tech.ableton.com/schema/song/1.8.3/song.json', stepEditorResolution: '1/16',
-    tempo: f(+(proj.tempo || 120).toFixed(2)), globalGrooveAmount: f(0),
+    $schema: 'http://tech.ableton.com/schema/song/1.8.3/song.json', stepEditorResolution: slow === 4 ? '1/64' : slow === 2 ? '1/32' : '1/16',
+    tempo: f(+((proj.tempo || 120) / slow).toFixed(2)), globalGrooveAmount: f(0),
     rootNote: 0, scale: 'Major', melodicLayout: 'chromatic',
     tracks, returnTracks: [], masterTrack: { color: 2, isSelected: false, devices: [], mixer: { pan: f(0), volume: f(0) } },
     scenes, grooves: [{ id: 1, name: 'Swing 16ths', base: '1/16', loop: { start: f(0), end: f(4) },
@@ -457,11 +551,17 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
   return { zip: m.writeZip(files), set, warnings, scenes: windows.map(sceneName), sampleBytes: files.reduce((s, x) => s + x.data.length, 0) };
 }
 
-// Which Set and Move scene each song position plays: [{ scene, set (0-based), slot (0-based) }].
+// The song as Move scenes to launch: [{ set, slot (0-based), name, times }], repeats of the same
+// scene in a row counted as times.
 export function songMap(plan) {
-  const at = new Map();
-  plan.sets.forEach((ws, si) => ws.forEach((w, k) => { if (w.part === 0) at.set(w.scene, { set: si, slot: k, parts: w.parts }); }));
-  return plan.order.map((n) => ({ scene: n, ...at.get(n) }));
+  const one = plan.sets.length === 1;
+  const out = [];
+  for (const gi of plan.playOrder) {
+    const last = out[out.length - 1];
+    if (last && last.index === gi) { last.times++; continue; }
+    out.push({ index: gi, set: one ? 0 : Math.floor(gi / 8), slot: one ? gi : gi % 8, name: plan.windows[gi].name, times: 1 });
+  }
+  return out;
 }
 
 // Read, plan and build in one go (Node tests and scripts).
