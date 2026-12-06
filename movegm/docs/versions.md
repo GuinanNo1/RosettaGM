@@ -5,7 +5,7 @@ Each MoveGM page shows its version next to its title. Bump it, and the `?v=` cac
 | Tool / pack | Version | Shown as |
 |---|---|---|
 | MIDI2Move | 0.10 | alpha 0.10 (`midi2move/index.html`, `midi2move/help.html`, overview card) |
-| EP2Move | 0.1 | alpha 0.1 (`ep2move/index.html`, overview card) |
+| EP2Move | 0.8 | alpha 0.8 (`ep2move/index.html`, overview card) |
 | Circuit2Move | 0.1 | alpha 0.1 (`circuit2move/index.html`, `circuit2move/help.html`, overview card) |
 | MoveGM pack | 0.4 | v0.4 (`pack/index.html`, `pack/README.txt`, release `movegm-v0.4`) |
 
@@ -20,6 +20,13 @@ Each MoveGM page shows its version next to its title. Bump it, and the `?v=` cac
 - Earlier, as a local page in the Ableton Move Lab: v0.1 MIDI importer and core · v0.1.1 note-overlap fix · v0.2 polyphonic pads and pad tracks · v0.3 "Play it as a song in Live" · v0.3.1 pitch bends, Mute, click-to-play · v0.3.2 version label. Details in `docs/MIDI2Move-design.md`.
 
 ## EP2Move
+- **alpha 0.8** (6 Dec 2026): less dense versions under Advanced options (Ian asked): Tempo (fit in one Set with half or quarter tempo, the default; half at most; real tempo) and Longest clip (16, 8 or 4 bars). If the song then needs more than 8 scenes it comes as several Sets.
+- **alpha 0.7** (6 Dec 2026): Default Reverb (Move's factory default, 1.2 s) is the new default (Ian: "an even better choice"); values from Le Freak, a Set Ian re-saved with every reverb set to Default Reverb. Hall Shine stays as an Advanced choice.
+- **alpha 0.6** (6 Dec 2026): choice of reverb type under Advanced options (Ian: the type makes a large difference but is a matter of taste; Hall Shine is a good Simple default): Hall Shine (default), Hall Bright, Parking Garage, or none. Factory preset values with their `presetUri` (`reverbPresets` in `data/move-fx-templates.json`); Hall Shine is now the factory 2.1 s rather than the 1.8 s edit in Ian's Set.
+- **alpha 0.5** (6 Dec 2026): reverb levels back to 0.3's (sends 40 log10(amount) dB, insert mix amount²), keeping 0.4's 1.8 s Hall Shine. Ian: the problem was the reverb type, not the amount.
+- **alpha 0.4** (6 Dec 2026): less reverb. Ian on Genius of Love (0.3): "too much reverb". 0.3's reverb template was a 12.5 s reverb from an unused slot in 303 TEMPTATION, at full level. Now the 1.8 s Hall Shine reverb from Ian's Set "Can You Feel It", kit sends 6 dB lower (40 log10(amount) - 6 dB) and insert mixes halved (amount² × 0.5).
+- **alpha 0.3** (6 Dec 2026), from Ian's Move tests ("everything plays in tune and sounds ok"): the whole song goes in one Set (`fitScenes`: one Move scene per EP scene if 8 or fewer, else song order cut into scenes of up to 16 bars with repeats reused, else half or quarter tempo with the notes closer together and a 1/32 or 1/64 step editor; several Sets only if even that fails). Polyphonic pitched pads get whole Move tracks first, then the busiest single-note lines; the rest play from one drum pad each. Hit pads of several groups share one kit when they fit. Chords spread over several pads only as an Advanced option (Ian: "clever", not the default). The EP's master effect comes across (Ian's notes on Move FX): on each kit as the return effect with per-pad sends (40 log10(amount) dB), on each instrument track as an insert with mix amount² (`data/move-fx-templates.json`, from Ian's own Set 303 TEMPTATION).
+- **alpha 0.2** (6 Dec 2026): one-shot pads now play their whole sample. First Move result (Ian, VOODOO PEOPLE): the guitar loop in the first clip faded away, because 0.1 kept the Standard kit's A-H-D envelope (1 ms hold, 10 s decay). One-shot pads now use A-H-D with a 60 s hold and 1 s decay.
 - **alpha 0.1** (6 Dec 2026): first version. EP project (.ppak) -> Move Sets: groups -> tracks, scenes -> scenes (8 per Set, long scenes split at 16 bars), each pad's own sample on a Move pad, EP_GM instruments -> MoveGM presets. Handoff: `docs/ep2move-status.md`. Not yet tried on Move hardware.
 
 ## Circuit2Move

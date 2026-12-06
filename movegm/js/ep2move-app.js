@@ -1,5 +1,5 @@
 // EP2Move page: load a .ppak, show the Move tracks and Sets, download the .ablbundles.
-import { readProject, planMove, buildSets, songMap, soundIndex, setGmNames, VERSION } from './ep2move.js?v=20261206e2mv01';
+import { readProject, planMove, buildSets, songMap, soundIndex, setGmNames, VERSION } from './ep2move.js?v=20261206e2mv08';
 import { MODELS } from '../../ep_gm/js/epmodels.js?v=20261204c';
 
 const $ = (s) => document.querySelector(s);
@@ -23,6 +23,7 @@ const lib = {
     return new Uint8Array(await r.arrayBuffer());
   }),
 };
+fetch('../data/move-fx-templates.json?v=20261206e2mv08').then((r) => r.text()).then((t) => { lib.fx = M2M.jparse(t); state.built = null; }).catch(() => {});
 setGmNames(new Map(MANIFEST.programs.map((p) => [p.program + 1, p.name])));
 
 const drop = $('#drop');
@@ -32,6 +33,10 @@ drop.addEventListener('drop', (ev) => { ev.preventDefault(); if (ev.dataTransfer
 $('#file').addEventListener('change', (ev) => { if (ev.target.files[0]) loadFile(ev.target.files[0]); });
 $('#gmsounds').addEventListener('change', replan);
 $('#fullbackup').addEventListener('change', replan);
+$('#spread').addEventListener('change', replan);
+$('#maxslow').addEventListener('change', replan);
+$('#maxbars').addEventListener('change', replan);
+$('#reverb').addEventListener('change', () => { state.built = null; });
 $('#setname').addEventListener('input', () => { state.built = null; renderSets(); });
 
 async function loadFile(file) {
@@ -65,12 +70,13 @@ const KIND = { drums: 'Drum track', instrument: 'Instrument track', free: 'Empty
 
 function replan() {
   if (!state.proj) return;
-  state.plan = planMove(state.proj, { index: state.index, gmSounds: $('#gmsounds').checked, fullBackup: $('#fullbackup').checked });
+  state.plan = planMove(state.proj, { index: state.index, gmSounds: $('#gmsounds').checked, fullBackup: $('#fullbackup').checked, spreadChords: $('#spread').checked, maxSlow: +$('#maxslow').value, maxBars: +$('#maxbars').value });
   state.built = null;
   const tb = $('#tracks tbody');
   tb.innerHTML = '';
   for (const t of state.plan.tracks) {
-    const from = t.group == null ? '–' : `Group ${'ABCD'[t.group]}${t.moved ? ` (pad ${esc(t.pads[0].pad.replace(/ /g, ''))})` : ''}`;
+    const gs = [...new Set(t.pads.map((x) => 'ABCD'[x.g]))];
+    const from = !gs.length ? '–' : `Group${gs.length > 1 ? 's' : ''} ${gs.join(', ')}`;
     let what = KIND[t.kind];
     if (t.kind === 'instrument') {
       const x = t.pads[0];
@@ -86,9 +92,10 @@ function replan() {
   $('#step-tracks').hidden = $('#step-build').hidden = false;
   const p = state.plan;
   const nScenes = p.windows.length;
-  $('#summary').innerHTML = `<dl class="e2mv-summary"><dt>Move scenes</dt><dd>${nScenes} (from ${new Set(p.windows.map((w) => w.scene)).size} EP scene${p.windows.length === 1 ? '' : 's'})</dd><dt>Move Sets</dt><dd>${p.sets.length} (8 scenes each at most)</dd></dl>`;
-  const letters = 'ABCDEFGH';
-  $('#order').innerHTML = songMap(p).map((s) => `<b title="EP scene ${s.scene}: Set ${s.set + 1}, Move scene ${s.slot + 1}${s.parts > 1 ? ` and the next ${s.parts - 1}` : ''}">${s.scene}${p.sets.length > 1 ? ` · ${s.set + 1}` : ''}${letters[s.slot] ?? s.slot + 1}${s.parts > 1 ? '+' : ''}</b>`).join('');
+  $('#summary').innerHTML = `<dl class="e2mv-summary"><dt>Move scenes</dt><dd>${nScenes} for ${new Set(p.order).size} EP scene${new Set(p.order).size === 1 ? '' : 's'}</dd>
+    <dt>Move Sets</dt><dd>${p.sets.length === 1 ? 'one: the whole song' : `${p.sets.length} (a Set holds 8 scenes)`}</dd>
+    <dt>Tempo on the Move</dt><dd>${+(p.tempo / p.slow).toFixed(2)} BPM${p.slow > 1 ? ` (${p.slow === 2 ? 'half' : 'a quarter of'} the EP's ${+p.tempo.toFixed(2)}, with the notes ${p.slow} times closer together: it sounds the same)` : ''}</dd></dl>`;
+  $('#order').innerHTML = songMap(p).map((s) => `<b title="${esc(s.name)}">${p.sets.length > 1 ? `Set ${s.set + 1} · ` : ''}${s.slot + 1}${s.times > 1 ? ` ×${s.times}` : ''}</b>`).join(' → ');
   const wl = $('#warnings');
   wl.innerHTML = p.warnings.map((w) => `<li>${esc(w)}</li>`).join('');
   renderSets();
@@ -103,11 +110,10 @@ function renderSets() {
   if (!state.plan) return;
   const tb = $('#sets tbody');
   tb.innerHTML = '';
-  const letters = 'ABCDEFGH';
   state.plan.sets.forEach((ws, i) => {
     const b = state.built?.[i];
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${esc(setFile(i))}</td><td>${ws.map((w, k) => `${letters[k] ?? k + 1}: scene ${w.scene}${w.parts > 1 ? ` bars ${w.bar0 + 1}–${w.bar0 + w.bars}` : ''}`).join(' · ')}</td><td class="c-num">${b ? `${(b.zip.length / 1e6).toFixed(1)} MB` : ''}</td><td><button class="btn primary" type="button">Download</button></td>`;
+    tr.innerHTML = `<td>${esc(setFile(i))}</td><td>${ws.map((w, k) => `${k + 1}: ${esc(w.name.replace(/^Scenes? /, 'EP '))}`).join(' · ')}</td><td class="c-num">${b ? `${(b.zip.length / 1e6).toFixed(1)} MB` : ''}</td><td><button class="btn primary" type="button">Download</button></td>`;
     tr.querySelector('button').addEventListener('click', () => download(i));
     tb.append(tr);
   });
@@ -118,7 +124,7 @@ async function build() {
   const st = $('#build-status');
   st.textContent = 'Building…'; st.classList.remove('error');
   const prefix = ($('#setname').value.trim() || state.name || 'EP').slice(0, 16);
-  state.built = await buildSets(state.proj, state.plan, lib, { samplePrefix: prefix });
+  state.built = await buildSets(state.proj, state.plan, lib, { samplePrefix: prefix, reverb: $('#reverb').value });
   const notes = state.built.flatMap((b) => b.warnings);
   st.textContent = notes.length ? notes.join(' ') : '';
   renderSets();
