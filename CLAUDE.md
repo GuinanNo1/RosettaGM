@@ -32,6 +32,8 @@ the menu's Devices group on every page.
   GraphQL, which is blocked). Working copies, test Sets and the commercial packs
   used for research live in `~/Documents/Claude/Ableton Move Lab/` on Ian's
   Mac; the claude.ai Project "Ableton Move" has the handoff.
+- EP2Move (`movegm/ep2move/`, 6 Dec 2026): EP `.ppak` -> Move Sets, EP2MIDI's reader + MIDI2Move's
+  writer; handoff `movegm/docs/ep2move-status.md`.
 - After a MoveGM rebuild: copy `movegm-manifest.json` to `movegm/data/`, run
   `python3 movegm/tools/make_m2m_manifest.py`, bump MIDI2Move's version.
 - Moving large files from Ian's Mac into this container is slow; ask him to
