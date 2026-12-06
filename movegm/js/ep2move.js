@@ -25,6 +25,9 @@ const MAX_CLIP_BARS = 16;          // 64 beats in 4/4
 const HIT_LENGTH = TICKS_PER_BEAT / 4;
 const UNROLL_SECONDS = 4;          // looped multisample regions are unrolled to this length
 const LETTERS = 'ABCD';
+// EP master effect (epproject.js FX: delay 1, reverb 2, distortion 3, chorus 4, filter 5, compressor 6) -> Move effect.
+const FX_KIND = { 1: 'delay', 2: 'reverb', 3: 'saturator', 4: 'chorus', 5: 'autoFilter' };
+const FX_NAME = { 1: 'delay', 2: 'reverb', 3: 'distortion', 4: 'chorus', 5: 'filter', 6: 'compressor' };
 
 const padName = (i) => (/^\d$/.test(PAD_LABEL[i]) ? PAD_LABEL[i] : ` ${PAD_LABEL[i]}`);
 const titleCase = (s) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
@@ -243,7 +246,11 @@ export function planMove(proj, opts = {}) {
   let automation = 0;
   for (const pat of proj.patterns.values()) automation += pat.other.length;
   if (automation) warnings.push(`${automation} recorded fader or knob movements were left out.`);
-  if (proj.fx && proj.fxSends.some((s) => s > 0)) warnings.push('The EP\'s master effect and the groups\' FX amounts were left out; add an effect on the Move if you want one.');
+  if (proj.fx && proj.fxSends.some((s) => s > 0)) {
+    warnings.push(FX_KIND[proj.fx]
+      ? `The EP's ${FX_NAME[proj.fx]} is on each drum kit as its send effect (each pad sends its group's FX amount) and on each instrument track as an insert mixed in by the group's FX amount. Its settings are a standard Move ${FX_NAME[proj.fx]}, not the EP's knob settings.`
+      : `The EP's ${FX_NAME[proj.fx] ?? 'master effect'} has no Move equivalent here, so the FX amounts were left out.`);
+  }
   return { tracks, sets, order, playOrder: fit.playOrder, slow: fit.slow, windows, warnings, tempo: proj.tempo };
 }
 
@@ -403,6 +410,21 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
     return res;
   };
 
+  // FX (Ian, 6 Dec: a kit has one send effect with an amount per pad, plus one effect on the whole
+  // kit; a Sampler track has two insert effects with their own mix). The EP's master effect goes on
+  // each kit's return chain, every pad sending its group's FX amount, and as an insert on each
+  // instrument track with the group's FX amount as its mix. The EP fader is a square-root amount
+  // (MIDI2EP: amount = sqrt(reverb / 127)), so the level is amount squared: a send of 40 log10(a) dB,
+  // a mix of a^2. Templates: movegm/data/move-fx-templates.json (lib.fx).
+  const fxKind = lib.fx ? FX_KIND[proj.fx] : null;
+  const sendOf = (g) => Math.max(0, Math.min(1, proj.fxSends?.[g] ?? 0));
+  const fxDevice = (mix) => {
+    const d = m.deep(lib.fx.fx[fxKind]);
+    d.parameters[fxKind === 'reverb' ? 'MixDirect' : 'DryWet'] = f(+mix.toFixed(4));
+    return d;
+  };
+  const sendDb = (a) => (a > 0 ? +Math.max(-70, 40 * Math.log10(a)).toFixed(2) : -70);
+
   const tracks = [];
   const colors = [20, 2, 8, 14];
   for (const t of plan.tracks) {
@@ -459,6 +481,14 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
         voices.push({ x, root, T });
       }
       rack.chains.sort((a, b) => a.drumZoneSettings.receivingNote - b.drumZoneSettings.receivingNote);
+      if (fxKind && t.pads.some((x) => sendOf(x.g) > 0)) {
+        const groupOfPad = new Map(t.pads.flatMap((x) => x.movePads.map((n) => [n, x.g])));
+        rack.returnChains = [{ ...m.deep(lib.fx.returnChain), devices: [fxDevice(1)] }];
+        for (const c of rack.chains) {
+          const g = groupOfPad.get(c.drumZoneSettings.receivingNote);
+          c.mixer.sends = [{ isEnabled: true, amount: f(g == null ? -70 : sendDb(sendOf(g))) }];
+        }
+      }
       notesFor = (w, beats) => {
         const res = [];
         for (const { x, root, T } of voices) {
@@ -496,6 +526,7 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
         notesFor = (w, beats) => padNotes(x, w).filter((n) => n.t < beats - 1e-9).map((n) => mkNote(Math.max(0, Math.min(127, n.n)), n.t, n.d, n.v));
       }
       device.name = t.name;
+      if (fxKind && sendOf(x.g) > 0) device.chains[0].devices.push(fxDevice(sendOf(x.g) ** 2));
     } else {
       const { preset } = await lib.loadPreset(man.programs[0].preset);
       device = m.trackDevice(preset, 'sampler');      // as MIDI2Move's empty tracks: the Piano preset, no clips

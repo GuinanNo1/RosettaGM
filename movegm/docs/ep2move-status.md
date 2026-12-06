@@ -34,7 +34,16 @@ EP-1320) into Ableton Move Sets (`.ablbundle`).
 - Multisample sounds used as EP samples: the zone holding the pad's median note, loop unrolled to
   4 s, 50 ms fade. WAVs rewritten as plain PCM; sample rates kept.
 - Mix: pad volume -> dB = 100 log10(vol/100) with -4 dB headroom, pan, pitch. EP release 0-255 ->
-  0.1 + (r/255)^2 x 5 s (a guess). Not carried: master FX / sends, automation, trim, attack, stretch.
+  0.1 + (r/255)^2 x 5 s (a guess).
+- FX (Ian, 6 Dec: a kit has one send effect with per-pad amounts plus one effect on the whole kit; a
+  Sampler track has two insert effects with their own mix): the EP master effect (delay, reverb,
+  distortion -> saturator, chorus, filter -> autoFilter; compressor: none) goes on each kit's return
+  chain (full wet) with each pad's send = 40 log10(group FX amount) dB, and as an insert on each
+  instrument track with mix = amount^2 (the EP fader is a square-root amount, as MIDI2EP writes it).
+  Templates `movegm/data/move-fx-templates.json` from Ian's own Set 303 TEMPTATION (reverb mix is
+  `MixDirect`, the others `DryWet`). The kit-wide insert slot and the second Sampler slot stay free.
+  Untested on the Move.
+- Not carried: EP effect knob settings, automation, trim, attack, stretch.
 
 ## Test Sets (project files `movegm/ep2move-tests/`, 6 Dec 2026)
 

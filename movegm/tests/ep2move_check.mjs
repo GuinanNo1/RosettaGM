@@ -9,7 +9,8 @@ const [OUT, ...files] = process.argv.slice(2);
 if (!OUT || !files.length) { console.error('usage: node movegm/tests/ep2move_check.mjs outdir file.ppak ...'); process.exit(2); }
 fs.mkdirSync(OUT, { recursive: true });
 const man = JSON.parse(fs.readFileSync(ROOT + '/data/movegm-manifest.json'));
-const lib = { manifest: man, loadPreset: M2M.loadPresetFrom(async (rel) => new Uint8Array(fs.readFileSync(path.join(ROOT, 'pack/MoveGM', rel)))) };
+const fx = M2M.jparse(fs.readFileSync(ROOT + '/data/move-fx-templates.json', 'utf8'));
+const lib = { manifest: man, fx, loadPreset: M2M.loadPresetFrom(async (rel) => new Uint8Array(fs.readFileSync(path.join(ROOT, 'pack/MoveGM', rel)))) };
 const EPD = ROOT + '/../ep_gm/data/';
 const index = soundIndex(JSON.parse(fs.readFileSync(EPD + 'epgm-manifest.json')), JSON.parse(fs.readFileSync(EPD + 'epgm-drums.json')));
 let bad = 0;

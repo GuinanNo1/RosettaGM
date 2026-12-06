@@ -23,6 +23,7 @@ const lib = {
     return new Uint8Array(await r.arrayBuffer());
   }),
 };
+fetch('../data/move-fx-templates.json?v=20261206e2mv03').then((r) => r.text()).then((t) => { lib.fx = M2M.jparse(t); state.built = null; }).catch(() => {});
 setGmNames(new Map(MANIFEST.programs.map((p) => [p.program + 1, p.name])));
 
 const drop = $('#drop');
