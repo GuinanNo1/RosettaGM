@@ -17,7 +17,7 @@ Each MoveGM page shows its version next to its title. Bump it, and the `?v=` cac
 - Earlier, as a local page in the Ableton Move Lab: v0.1 MIDI importer and core · v0.1.1 note-overlap fix · v0.2 polyphonic pads and pad tracks · v0.3 "Play it as a song in Live" · v0.3.1 pitch bends, Mute, click-to-play · v0.3.2 version label. Details in `docs/MIDI2Move-design.md`.
 
 ## MoveGM pack
-- **v0.4** (6 Dec 2026): zip repackaged so the `MoveGM` folder holds only `.ablpresetbundle` files. Ian's first hardware upload via move.local warned "Some of the files (2) could not be uploaded … Supported file types are ablpresetbundle": the README and licence were inside `MoveGM/`. They now sit beside it in a `MoveGM-v0.4/` folder. Pack page and README explain what to drag. Presets and samples unchanged from v0.3.
+- **v0.4** (6 Dec 2026): zip repackaged so the `MoveGM` folder holds only `.ablpresetbundle` files. Ian's first hardware upload via move.local warned "Some of the files (2) could not be uploaded … Supported file types are ablpresetbundle": the README and licence were inside `MoveGM/`. They now sit beside it in a `MoveGM-v0.4/` folder. Pack page and README explain what to drag. Presets and samples unchanged from v0.3. Ian confirmed the presets play on Move hardware (6 Dec 2026); the pack page and README say so.
 - **v0.3** (4 Dec 2026): drum sample files use 1-based GS kit numbers like the preset and program names (`MGM_K000_…` became `MGM_K001_…`, 808 kit `MGM_K026_…`). Audio and presets otherwise unchanged; demo Sets updated too.
 - **v0.2** (21 Nov 2026): 128 GM programs (Melodic Sampler), 12 drum kits, 23 Drift synths. Confirmed in Live 12 Lite; not yet on Move hardware.
 - **v0.1**: first build (superseded).

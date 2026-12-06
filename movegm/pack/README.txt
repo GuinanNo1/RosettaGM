@@ -45,9 +45,8 @@ HOW THE SAMPLES WERE MADE
     re-upload if you already have v0.3.
 
 STATUS
-  Not yet tested on Move hardware. Structures follow Ableton's own preset and Set files,
-  and every file passes the pack validator, but the Melodic Sampler preset format in
-  particular is unconfirmed (Live's exporter can't make one). Please report what loads.
+  For testing. The presets upload through move.local and play on Move hardware
+  (checked 6 Dec 2026), and in Ableton Live 12. Please report anything that sounds wrong.
 
 CREDITS
   Sounds: GeneralUser GS 2.0.3 by S. Christian Collins - https://www.schristiancollins.com

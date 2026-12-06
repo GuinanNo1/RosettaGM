@@ -8,7 +8,7 @@ General MIDI for the Ableton Move: a sound pack, and MIDI2Move, which turns MIDI
 | **MoveGM** | 128 General MIDI instruments (Melodic Sampler), 12 drum kits and 23 Drift synths as Move presets, built from GeneralUser GS | v0.4, for testing | [Pack page](https://guinanno1.github.io/RosettaGM/movegm/pack/) · [Audition](https://guinanno1.github.io/RosettaGM/movegm/pack/audition.html) |
 | **MIDI2Move** | A General MIDI file to a Move Set (`.ablbundle`), using the MoveGM sounds | Alpha 0.9 | [Open](https://guinanno1.github.io/RosettaGM/movegm/midi2move/) · [Help](https://guinanno1.github.io/RosettaGM/movegm/midi2move/help.html) |
 
-Both open and play in Ableton Live 12 (including Lite). Neither has been tested on Move hardware yet.
+Both open and play in Ableton Live 12 (including Lite). The MoveGM presets upload through move.local and play on Move hardware (6 Dec 2026); MIDI2Move Sets have not been tested on the hardware yet.
 
 ## Files
 
