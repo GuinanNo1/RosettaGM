@@ -34,6 +34,9 @@ the menu's Devices group on every page.
   Mac; the claude.ai Project "Ableton Move" has the handoff.
 - After a MoveGM rebuild: copy `movegm-manifest.json` to `movegm/data/`, run
   `python3 movegm/tools/make_m2m_manifest.py`, bump MIDI2Move's version.
+- Circuit2Move (`movegm/circuit2move/`, alpha 0.1, 6 Dec 2026): `movegm/js/c2mv-core.js` reads packs with
+  `circuitgm/js/pack.js` + `song.js` and writes with `m2m-core.js`; handoff `movegm/docs/Circuit2Move-design.md`;
+  test `node movegm/tests/c2mv_build.mjs <pack[@n]>`.
 - Moving large files from Ian's Mac into this container is slow; ask him to
   attach big binaries to a GitHub release instead.
 
