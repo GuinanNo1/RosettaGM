@@ -508,8 +508,8 @@ M2M.buildSet = async function (song, parts, assign, arr, lib, cfg) {
       events: Array.from({ length: 16 }, (_, i) => ({ time: f(i / 4 + (i % 2 ? 1 / 12 : 0)) })) }],
     metadata: { usedFeatures: ['Drum Sampler Pitch > Env'] },
   };
-  // Move rejected a 3/4 Set that said schema 1.8.2 with a timeSignature ("Failed to upload invalid Set", 6 Dec 2026).
-  // Time signatures probably need schema 1.8.3 (Move 2.1). cfg.timeSignature === false writes a plain 4/4 grid for older firmware.
+  // Move (current firmware, 6 Dec 2026) rejects Sets that say schema 1.8.2 ("Failed to upload invalid Set"), with or
+  // without a timeSignature; 1.8.3 uploads, 3/4 included. cfg.timeSignature === false writes a plain 4/4 grid.
   if (cfg.timeSignature === false || (song.sig.num === 4 && song.sig.den === 4)) delete set.timeSignature;
   // only bundle samples that are referenced
   const refs = new Set(); const walkRefs = x => { if (x && typeof x === 'object' && !(x instanceof F)) for (const [k, v] of Object.entries(x)) { if (k === 'sampleUri' && typeof v === 'string') refs.add(decodeURIComponent(v)); else walkRefs(v); } }; walkRefs(set);

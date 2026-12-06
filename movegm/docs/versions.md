@@ -8,7 +8,7 @@ Each MoveGM page shows its version next to its title. Bump it, and the `?v=` cac
 | MoveGM pack | 0.4 | v0.4 (`pack/index.html`, `pack/README.txt`, release `movegm-v0.4`) |
 
 ## MIDI2Move
-- **alpha 0.10** (6 Dec 2026): first Move hardware upload of a MIDI2Move Set (Wii Shop, 3/4) failed with "Failed to upload invalid Set". Sets now say schema 1.8.3 (was 1.8.2) and write `timeSignature` (after `globalGrooveAmount`) only when it isn't 4/4; core option `timeSignature: false` drops it. Cause still being confirmed on the hardware (`docs/midi2move-hw-test.md`).
+- **alpha 0.10** (6 Dec 2026): first Move hardware upload of a MIDI2Move Set (Wii Shop, 3/4) failed with "Failed to upload invalid Set". Sets now say schema 1.8.3 (was 1.8.2) and write `timeSignature` (after `globalGrooveAmount`) only when it isn't 4/4; core option `timeSignature: false` drops it. Confirmed on the Move: 1.8.3 uploads (3/4 included); 1.8.2 is rejected even without a time signature (`docs/midi2move-hw-test.md`).
 - **alpha 0.9** (6 Dec 2026): pack label reads MoveGM v0.4 (repackaged zip; presets unchanged). Conversion unchanged.
 - **alpha 0.8** (4 Dec 2026): uses MoveGM v0.3 (drum samples renamed to 1-based kit numbers, `MGM_K001_…`); manifest regenerated. Conversion unchanged.
 - **alpha 0.7** (27 Nov 2026): menu's Patch Editors group renamed Decks & Makers (TracksDECK, was PatchWorker; TracksMAKER, RhythmDECK, RhythmMAKER coming soon). Tool unchanged.

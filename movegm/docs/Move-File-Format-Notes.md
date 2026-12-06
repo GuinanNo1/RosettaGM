@@ -290,7 +290,7 @@ Still open:
 1. Does a **Melodic Sampler** or **Wavetable** preset load when uploaded as `.ablpresetbundle`? Live 12.1 can't export these, so it's untested territory and key for MoveGM. Test by hand-building one from a Sampler track in our own Set.
 2. Does a Set with **no seals at all** (outer racks included) load?
 3. Minimum valid Song.abl. Can `usedFeatures`, `grooves` and scenes be empty?
-4. Which `$schema` to write for new Sets: oldest (1.4.4, simplest, evidently migrated) or newest (1.8.3)?
+4. Which `$schema` to write for new Sets: **answered 6 Dec 2026**: 1.8.3. Current firmware rejected a generated Set saying 1.8.2 ("Failed to upload invalid Set") and accepted the same Set as 1.8.3, with or without `timeSignature`.
 5. Sample-name collision behaviour in `Samples/Preset Samples/`: overwrite or rename?
 
 ## 9. Reusing code and assets from schwung
