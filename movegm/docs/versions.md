@@ -5,7 +5,7 @@ Each MoveGM page shows its version next to its title. Bump it, and the `?v=` cac
 | Tool / pack | Version | Shown as |
 |---|---|---|
 | MIDI2Move | 0.10 | alpha 0.10 (`midi2move/index.html`, `midi2move/help.html`, overview card) |
-| EP2Move | 0.1 | alpha 0.1 (`ep2move/index.html`, overview card) |
+| EP2Move | 0.2 | alpha 0.2 (`ep2move/index.html`, overview card) |
 | Circuit2Move | 0.1 | alpha 0.1 (`circuit2move/index.html`, `circuit2move/help.html`, overview card) |
 | MoveGM pack | 0.4 | v0.4 (`pack/index.html`, `pack/README.txt`, release `movegm-v0.4`) |
 
@@ -20,6 +20,7 @@ Each MoveGM page shows its version next to its title. Bump it, and the `?v=` cac
 - Earlier, as a local page in the Ableton Move Lab: v0.1 MIDI importer and core · v0.1.1 note-overlap fix · v0.2 polyphonic pads and pad tracks · v0.3 "Play it as a song in Live" · v0.3.1 pitch bends, Mute, click-to-play · v0.3.2 version label. Details in `docs/MIDI2Move-design.md`.
 
 ## EP2Move
+- **alpha 0.2** (6 Dec 2026): one-shot pads now play their whole sample. First Move result (Ian, VOODOO PEOPLE): the guitar loop in the first clip faded away, because 0.1 kept the Standard kit's A-H-D envelope (1 ms hold, 10 s decay). One-shot pads now use A-H-D with a 60 s hold and 1 s decay.
 - **alpha 0.1** (6 Dec 2026): first version. EP project (.ppak) -> Move Sets: groups -> tracks, scenes -> scenes (8 per Set, long scenes split at 16 bars), each pad's own sample on a Move pad, EP_GM instruments -> MoveGM presets. Handoff: `docs/ep2move-status.md`. Not yet tried on Move hardware.
 
 ## Circuit2Move

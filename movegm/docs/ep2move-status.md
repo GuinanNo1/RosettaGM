@@ -46,6 +46,12 @@ To check on the Move: Sets upload and load; drum pads play the EP samples at the
 pitched pads play in tune (pitch bend); instrument tracks with the EP's own samples are in tune
 (root key / Voice_Transpose); release times; split scenes play on.
 
+## Hardware results
+
+- 6 Dec 2026 (Ian, VOODOO PEOPLE v0.21, alpha 0.1): Set uploads and plays; the long guitar loop on
+  the first clip faded away instead of playing through. Cause: one-shot pads kept the kit template's
+  A-H-D envelope (hold 1 ms, decay 10 s). Fixed in 0.2: hold 60 s, decay 1 s.
+
 ## Open
 
 - Hardware results for the test Sets above.

@@ -13,13 +13,15 @@
 //   out of mixed groups as instrument tracks of their own.
 // - Pitched pads left in a drum track play from their pad with a pitch bend per note (as
 //   MIDI2Move's "pad" parts do); chords get extra pads from the top row.
+// - One-shot pads play their whole sample: A-H-D with a 60 s hold (0.1 used the kit's 10 s decay,
+//   which faded long samples away; Ian's Move, 6 Dec 2026).
 // - EP scenes become Move scenes (8 per Set; more make more Sets). Each clip is its group's pattern
 //   at the pattern's own length, so shorter patterns loop as they do on the EP. Scenes longer
 //   than 16 bars (the Move's 64-beat clip limit) are split into several Move scenes.
 import { readProject, planPads, soundIndex, identify } from '../../ep_gm/js/ep2midi.js';
 import { readWav, GROUPS, TICKS_PER_BEAT, TICKS_PER_BAR, PAD_LABEL, PAD_ORDER } from '../../ep_gm/js/epproject.js';
 
-export const VERSION = '0.1';
+export const VERSION = '0.2';
 const M2M = () => globalThis.M2M;
 const MAX_CLIP_BARS = 16;          // 64 beats in 4/4
 const HIT_LENGTH = TICKS_PER_BEAT / 4;
@@ -356,7 +358,7 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
           if (envGate) {
             const rel = gmPr ? Math.min(4, Math.max(0.02, gmPr.env.release)) : Math.min(4, releaseSec(x.release));
             Object.assign(q, { Voice_Envelope_Mode: 'A-S-R', Voice_Envelope_Attack: f(0.0001), Voice_Envelope_Hold: f(60), Voice_Envelope_Decay: f(rel), Voice_VelocityToVolume: f(0.6) });
-          } else Object.assign(q, { Voice_Envelope_Mode: 'A-H-D', Voice_Envelope_Attack: f(0.0001), Voice_Envelope_Hold: f(0.001), Voice_Envelope_Decay: f(10), Voice_VelocityToVolume: f(0.6) });
+          } else Object.assign(q, { Voice_Envelope_Mode: 'A-H-D', Voice_Envelope_Attack: f(0.0001), Voice_Envelope_Hold: f(60), Voice_Envelope_Decay: f(1), Voice_VelocityToVolume: f(0.6) });
           q.NotePitchBend = true;
           c.drumZoneSettings.chokeGroup = null;
         }
