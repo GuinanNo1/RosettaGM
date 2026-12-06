@@ -4,10 +4,11 @@ Each MoveGM page shows its version next to its title. Bump it, and the `?v=` cac
 
 | Tool / pack | Version | Shown as |
 |---|---|---|
-| MIDI2Move | 0.8 | alpha 0.8 (`midi2move/index.html`, `midi2move/help.html`, overview card) |
-| MoveGM pack | 0.3 | v0.3 (`pack/index.html`, `pack/README.txt`, release `movegm-v0.3`) |
+| MIDI2Move | 0.9 | alpha 0.9 (`midi2move/index.html`, `midi2move/help.html`, overview card) |
+| MoveGM pack | 0.4 | v0.4 (`pack/index.html`, `pack/README.txt`, release `movegm-v0.4`) |
 
 ## MIDI2Move
+- **alpha 0.9** (6 Dec 2026): pack label reads MoveGM v0.4 (repackaged zip; presets unchanged). Conversion unchanged.
 - **alpha 0.8** (4 Dec 2026): uses MoveGM v0.3 (drum samples renamed to 1-based kit numbers, `MGM_K001_…`); manifest regenerated. Conversion unchanged.
 - **alpha 0.7** (27 Nov 2026): menu's Patch Editors group renamed Decks & Makers (TracksDECK, was PatchWorker; TracksMAKER, RhythmDECK, RhythmMAKER coming soon). Tool unchanged.
 - **alpha 0.6** (21 Nov 2026): uses MoveGM from the site by default (`pack/MoveGM/`, each preset fetched when first needed); "Use another pack folder…" picks a folder with MoveGM's layout instead, and "Use MoveGM from this site" switches back. Opened from disk, it asks for a folder as before. Help: new "Using another sound pack" section. Conversion unchanged.
@@ -16,6 +17,7 @@ Each MoveGM page shows its version next to its title. Bump it, and the `?v=` cac
 - Earlier, as a local page in the Ableton Move Lab: v0.1 MIDI importer and core · v0.1.1 note-overlap fix · v0.2 polyphonic pads and pad tracks · v0.3 "Play it as a song in Live" · v0.3.1 pitch bends, Mute, click-to-play · v0.3.2 version label. Details in `docs/MIDI2Move-design.md`.
 
 ## MoveGM pack
+- **v0.4** (6 Dec 2026): zip repackaged so the `MoveGM` folder holds only `.ablpresetbundle` files. Ian's first hardware upload via move.local warned "Some of the files (2) could not be uploaded … Supported file types are ablpresetbundle": the README and licence were inside `MoveGM/`. They now sit beside it in a `MoveGM-v0.4/` folder. Pack page and README explain what to drag. Presets and samples unchanged from v0.3. Ian confirmed the presets play on Move hardware (6 Dec 2026); the pack page and README say so.
 - **v0.3** (4 Dec 2026): drum sample files use 1-based GS kit numbers like the preset and program names (`MGM_K000_…` became `MGM_K001_…`, 808 kit `MGM_K026_…`). Audio and presets otherwise unchanged; demo Sets updated too.
 - **v0.2** (21 Nov 2026): 128 GM programs (Melodic Sampler), 12 drum kits, 23 Drift synths. Confirmed in Live 12 Lite; not yet on Move hardware.
 - **v0.1**: first build (superseded).
