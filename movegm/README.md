@@ -5,8 +5,8 @@ General MIDI for the Ableton Move: a sound pack, and MIDI2Move, which turns MIDI
 
 | | What it is | Status | Links |
 |---|---|---|---|
-| **MoveGM** | 128 General MIDI instruments (Melodic Sampler), 12 drum kits and 23 Drift synths as Move presets, built from GeneralUser GS | v0.3, for testing | [Pack page](https://guinanno1.github.io/RosettaGM/movegm/pack/) · [Audition](https://guinanno1.github.io/RosettaGM/movegm/pack/audition.html) |
-| **MIDI2Move** | A General MIDI file to a Move Set (`.ablbundle`), using the MoveGM sounds | Alpha 0.8 | [Open](https://guinanno1.github.io/RosettaGM/movegm/midi2move/) · [Help](https://guinanno1.github.io/RosettaGM/movegm/midi2move/help.html) |
+| **MoveGM** | 128 General MIDI instruments (Melodic Sampler), 12 drum kits and 23 Drift synths as Move presets, built from GeneralUser GS | v0.4, for testing | [Pack page](https://guinanno1.github.io/RosettaGM/movegm/pack/) · [Audition](https://guinanno1.github.io/RosettaGM/movegm/pack/audition.html) |
+| **MIDI2Move** | A General MIDI file to a Move Set (`.ablbundle`), using the MoveGM sounds | Alpha 0.9 | [Open](https://guinanno1.github.io/RosettaGM/movegm/midi2move/) · [Help](https://guinanno1.github.io/RosettaGM/movegm/midi2move/help.html) |
 
 Both open and play in Ableton Live 12 (including Lite). Neither has been tested on Move hardware yet.
 
@@ -18,10 +18,10 @@ Paths are relative to this folder. The menu and shared styles (`../css/app.css`)
 |---|---|
 | `index.html` | The MoveGM overview page. |
 | `pack/index.html` | The pack page: download, install, preset list, licence. |
-| `pack/MoveGM/` | The pack itself (163 `.ablpresetbundle` files, ≈130 MB): MIDI2Move loads its sounds from here. The same files are zipped as the release asset. |
+| `pack/MoveGM/` | The pack itself (163 `.ablpresetbundle` files, ≈130 MB): MIDI2Move loads its sounds from here. The same files are zipped as the release asset. Keep this folder to presets only: Move Manager rejects any other file dragged in with it. |
 | `pack/audition.html` | Audition page with every preset as an embedded MP3 (built by `tools/make_page.py`). |
 | `pack/demos/` | Demo Sets (`.ablbundle`) and an offline render. |
-| `pack/README.txt`, `pack/LICENSE-GeneralUser-GS.txt` | The README and licence that ship inside the pack. |
+| `pack/README.txt`, `pack/LICENSE-GeneralUser-GS.txt` | The README and licence that ship in the zip, beside the `MoveGM` folder (not inside it). |
 | `midi2move/index.html`, `midi2move/help.html` | MIDI2Move's page and help. |
 | `js/m2m-core.js` | Format-independent core: MIDI reader, song model, arrangement, Move Set writer, zip, float-preserving JSON. Runs in browsers and Node. |
 | `js/m2m-app.js` | MIDI2Move's page logic. |
@@ -32,7 +32,7 @@ Paths are relative to this folder. The menu and shared styles (`../css/app.css`)
 | `docs/` | `Move-File-Format-Notes.md`, `Move-Effects-Reference.md`, `MoveGM-build-notes.md`, `MIDI2Move-design.md`, `versions.md`. |
 | `tests/` | `test.js`, `test_pads.js` (Node builds of test songs), `uitest*.py` (Playwright), `alstest.py`. They still point at the paths used in the Ableton Move Lab (`/home/claude/out` for the built pack); set those before running. |
 
-The pack is in two places: unzipped in `pack/MoveGM/`, where MIDI2Move fetches each preset as it needs it, and zipped as `MoveGM-v0.3.zip` on the GitHub release [`movegm-v0.3`](https://github.com/GuinanNo1/RosettaGM/releases/tag/movegm-v0.3), for the download button. Update both together when the pack changes.
+The pack is in two places: unzipped in `pack/MoveGM/`, where MIDI2Move fetches each preset as it needs it, and zipped as `MoveGM-v0.4.zip` on the GitHub release [`movegm-v0.4`](https://github.com/GuinanNo1/RosettaGM/releases/tag/movegm-v0.4), for the download button. Update both together when the pack changes. The zip holds one folder, `MoveGM-v0.4/`, with `README.txt`, `LICENSE-GeneralUser-GS.txt` and the `MoveGM/` presets folder that users drag onto move.local; nothing but `.ablpresetbundle` files may go inside `MoveGM/`.
 
 ## Rebuilding the pack
 
