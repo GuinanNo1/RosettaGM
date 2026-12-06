@@ -264,8 +264,11 @@ export async function buildSets(an, assign, lib, M2M, opts = {}) {
         Object.assign(q, {
           Effect_On: false, NotePitchBend: true, Voice_VelocityToVolume: f(0.5),
           Volume: f(Math.max(-70, Math.min(6, -6 + p.src.levelDb))), Pan: f(Math.max(-1, Math.min(1, p.src.pan))),
-          Voice_Envelope_Mode: p.src.gated ? 'A-S-R' : 'A-H-D', Voice_Envelope_Attack: f(0.0001),
-          Voice_Envelope_Hold: f(60), Voice_Envelope_Decay: f(p.src.gated ? 0.05 : 0.1),
+          // Always gated (A-S-R, Hold 60 s: the setting MIDI2Move's pads use, proven on Move). alpha 0.1 used
+          // A-H-D for One Shot tracks and the Move faded those samples out (Ian, 6 Dec 2026); a One Shot
+          // sample now plays through because its note lasts as long as the sample (see clip()).
+          Voice_Envelope_Mode: 'A-S-R', Voice_Envelope_Attack: f(0.0001),
+          Voice_Envelope_Hold: f(60), Voice_Envelope_Decay: f(0.05),
           Voice_Filter_On: false,
         });
         // Pitched steps: per-note PitchBend (±48 semitones); Voice_Transpose holds the Tune
@@ -277,14 +280,17 @@ export async function buildSets(an, assign, lib, M2M, opts = {}) {
         }
         q.Voice_Transpose = T;
         chains.push(c);
-        padOf.set(`${p.src.index}:${p.slot}`, { note: p.note, shift: T - p.src.tune });
+        padOf.set(`${p.src.index}:${p.slot}`, { note: p.note, shift: T - p.src.tune, beats: (wavSeconds(sampleBytes.get(uri)) * an.song.tempo) / 60 });
       }
       rack.chains = chains;
       notesOf = (h, src) => {
         const pd = padOf.get(`${src.index}:${h.sample}`);
         if (!pd) return null;
         const semis = (h.note ?? UNPITCHED) - UNPITCHED - pd.shift;
-        return { n: pd.note, pb: semis ? +(Math.max(-48, Math.min(48, semis)) * (semis > 0 ? PB_UP : PB_DOWN)).toFixed(4) : null };
+        // One Shot: hold the note for the sample's length at the pitch it plays (Tune included).
+        const rate = 2 ** (((h.note ?? UNPITCHED) - UNPITCHED + src.tune) / 12);
+        return { n: pd.note, pb: semis ? +(Math.max(-48, Math.min(48, semis)) * (semis > 0 ? PB_UP : PB_DOWN)).toFixed(4) : null,
+          hold: src.gated ? null : pd.beats / rate };
       };
       const labels = [...new Set(t.sources.filter((s) => !t.skipped.includes(s)).map((s) => s.label))];
       name = an.rhythm ? `Pads: ${labels.join(', ')}` : labels.every((l) => /^Drum/.test(l)) ? `Drums ${labels.map((l) => l.replace('Drum ', '')).join('-')}` : labels.join(', ');
@@ -315,7 +321,7 @@ export async function buildSets(an, assign, lib, M2M, opts = {}) {
         // A One Shot sample plays to its end: hold each note for the sample's length, up to the next step.
         const secs = wavSeconds(sampleBytes.get(uri));
         const beats = (secs * an.song.tempo) / 60;
-        notesOf = (h, s) => ({ n: (h.note ?? UNPITCHED) + oct, hold: s.gated ? null : beats });
+        notesOf = (h, s) => ({ n: (h.note ?? UNPITCHED) + oct, hold: s.gated ? null : beats / 2 ** (((h.note ?? UNPITCHED) - UNPITCHED + s.tune) / 12) });
         name = `${t.sources.map((s) => s.label).join(', ')}: ${smp.name}`;
       } else {
         notesOf = (h) => (h.note == null ? null : { n: h.note + oct });
@@ -392,24 +398,25 @@ export async function buildSets(an, assign, lib, M2M, opts = {}) {
       if (!m || m.n < 0 || m.n > 127) continue;
       const t = h.tick / PPQ;
       let d = Math.max(1, h.dur) / PPQ;
-      if (m.hold) d = Math.max(d, m.hold);
+      if (m.hold) d = m.hold;
       d = Math.min(d, len / PPQ - t);
       const o = { noteNumber: m.n, startTime: f(+t.toFixed(6)), duration: f(+Math.max(1 / 128, d).toFixed(6)), velocity: f(Math.max(1, Math.min(127, h.vel))), offVelocity: f(0) };
       if (m.pb != null) o.automations = { PitchBend: [{ time: f(0), value: f(m.pb) }] };
-      o._track = h.track;
+      o._track = h.track; o._hold = !!m.hold;
       notes.push(o);
     }
-    // A One Shot note held to the sample's end stops at its own track's next step.
+    // A One Shot note held to the sample's end stops at its own track's next step (a Circuit track
+    // plays one sample at a time).
     const byTrack = new Map();
     for (const n of notes) { if (!byTrack.has(n._track)) byTrack.set(n._track, []); byTrack.get(n._track).push(n); }
     for (const list of byTrack.values()) {
       list.sort((a, b) => +a.startTime - +b.startTime);
       for (let i = 0; i + 1 < list.length; i++) {
         const gap = +list[i + 1].startTime - +list[i].startTime;
-        if (gap > 0 && +list[i].duration > gap && tr.lay.type === 'inst' && an.rhythm) list[i].duration = f(+gap.toFixed(6));
+        if (gap > 0 && list[i]._hold && +list[i].duration > gap) list[i].duration = f(+gap.toFixed(6));
       }
     }
-    for (const n of notes) delete n._track;
+    for (const n of notes) { delete n._track; delete n._hold; }
     const ns = M2M.cleanNotes(notes);
     if (!ns.length) return null;
     const beats = len / PPQ;
