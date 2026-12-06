@@ -3,8 +3,16 @@
 MIDI2Move Sets have played in Live 12 Lite but never on a Move. These three Sets check the
 Move Set writer before Circuit2Move and EP2Move are built on it. They come from short test
 MIDI files written for the purpose (no songs), made by `movegm/tests/make_hw_tests.mjs`
-with MIDI2Move alpha 0.9's core and MoveGM v0.3/v0.4 presets (4-bar scenes, kit GM Kit Standard).
+with MIDI2Move alpha 0.10's core and MoveGM v0.3/v0.4 presets (4-bar scenes, kit GM Kit Standard).
 Copies of the Sets and their MIDI files: project files `movegm/midi2move-hw-tests/`.
+
+## First result: upload rejected (6 Dec 2026)
+Ian's Wii Shop Set (3/4, made with alpha 0.9) failed on move.local with "Failed to upload invalid Set".
+Compared with Move-saved Sets and other working generators, the only structural difference found was a
+`timeSignature` in a Set that says schema 1.8.2 (our own Move Sets with a time signature say 1.8.3; the
+MidiToMove project writes 1.8.3 with `timeSignature`). alpha 0.10 writes 1.8.3. To pin the cause, three
+patched copies of the Wii Shop Set (private, project files only): A = 1.8.3 + 3/4, B = 1.8.3 without a time
+signature, C = 1.8.2 without a time signature. The three test Sets below are 4/4, so they carry no time signature.
 
 ## Getting them onto the Move
 move.local > **Sets** > upload the `.ablbundle` (the Move holds 32 Sets). Then open the Set

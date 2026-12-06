@@ -500,14 +500,17 @@ M2M.buildSet = async function (song, parts, assign, arr, lib, cfg) {
   const letters = 'ABCDEFGH';
   const scenes = []; for (let i = 0; i < 8; i++) scenes.push({ name: i < sceneSec.length ? `${letters[i]} bar ${arr.startBar + sceneSec[i] * arr.sectionBars + 1}` : '', color: null });
   const set = {
-    $schema: 'http://tech.ableton.com/schema/song/1.8.2/song.json', stepEditorResolution: '1/16',
-    tempo: f(+song.tempo.toFixed(2)), globalGrooveAmount: f(0), rootNote: 0, scale: 'Major', melodicLayout: 'chromatic',
+    $schema: 'http://tech.ableton.com/schema/song/1.8.3/song.json', stepEditorResolution: '1/16',
+    tempo: f(+song.tempo.toFixed(2)), globalGrooveAmount: f(0),
+    timeSignature: { upper: song.sig.num, lower: song.sig.den }, rootNote: 0, scale: 'Major', melodicLayout: 'chromatic',
     tracks, returnTracks: [], masterTrack: { color: 2, isSelected: false, devices: [], mixer: { pan: f(0), volume: f(0) } },
     scenes, grooves: [{ id: 1, name: 'Swing 16ths', base: '1/16', loop: { start: f(0), end: f(4) },
       events: Array.from({ length: 16 }, (_, i) => ({ time: f(i / 4 + (i % 2 ? 1 / 12 : 0)) })) }],
     metadata: { usedFeatures: ['Drum Sampler Pitch > Env'] },
   };
-  if (song.sig.num !== 4 || song.sig.den !== 4) set.timeSignature = { upper: song.sig.num, lower: song.sig.den };
+  // Move rejected a 3/4 Set that said schema 1.8.2 with a timeSignature ("Failed to upload invalid Set", 6 Dec 2026).
+  // Time signatures probably need schema 1.8.3 (Move 2.1). cfg.timeSignature === false writes a plain 4/4 grid for older firmware.
+  if (cfg.timeSignature === false || (song.sig.num === 4 && song.sig.den === 4)) delete set.timeSignature;
   // only bundle samples that are referenced
   const refs = new Set(); const walkRefs = x => { if (x && typeof x === 'object' && !(x instanceof F)) for (const [k, v] of Object.entries(x)) { if (k === 'sampleUri' && typeof v === 'string') refs.add(decodeURIComponent(v)); else walkRefs(v); } }; walkRefs(set);
   const files = Object.keys(samples).filter(n => refs.has(n)).sort().map(n => ({ name: n, data: samples[n] }));
