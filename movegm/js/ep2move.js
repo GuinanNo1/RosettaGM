@@ -19,7 +19,7 @@
 import { readProject, planPads, soundIndex, identify } from '../../ep_gm/js/ep2midi.js';
 import { readWav, GROUPS, TICKS_PER_BEAT, TICKS_PER_BAR, PAD_LABEL, PAD_ORDER } from '../../ep_gm/js/epproject.js';
 
-export const VERSION = '0.8';
+export const VERSION = '0.9';
 const M2M = () => globalThis.M2M;
 const MAX_CLIP_BARS = 16;          // 64 beats in 4/4
 const HIT_LENGTH = TICKS_PER_BEAT / 4;
@@ -30,7 +30,7 @@ const FX_KIND = { 1: 'delay', 2: 'reverb', 3: 'saturator', 4: 'chorus', 5: 'auto
 // 0.4 swapped 0.3's 12.5 s reverb for a 1.8 s hall (Hall Shine) and also cut the levels. Ian (6 Dec):
 // the problem was the reverb type, not the amount, so 0.5 keeps the hall and restores 0.3's levels.
 const FX_SEND_TRIM = 0, FX_MIX_SCALE = 1;
-export const DEFAULT_REVERB = 'Default Reverb';   // Ian, 6 Dec: better than Hall Shine
+export const DEFAULT_REVERB = 'Default Reverb';   // Ian, 6 Dec: better than Hall Shine (= M2M.DEFAULT_REVERB)
 const FX_NAME = { 1: 'delay', 2: 'reverb', 3: 'distortion', 4: 'chorus', 5: 'filter', 6: 'compressor' };
 
 const padName = (i) => (/^\d$/.test(PAD_LABEL[i]) ? PAD_LABEL[i] : ` ${PAD_LABEL[i]}`);
@@ -69,40 +69,13 @@ function songSections(proj) {
   return { sections, order, noSong };
 }
 
-// Fit the song into Move scenes (same rules as Circuit2Move; shared once M2M.fitScenes exists):
-// 1. one Move scene per EP scene, when there are at most maxScenes and none is over maxBeats;
-// 2. consecutive song steps packed into Move scenes of at most maxBeats, identical runs reused;
-// 3. the same at half tempo (twice the music per 64-beat clip, step editor 1/32), then quarter.
-// Returns { slow, groups: [{ parts: [{ id, from, beats }], beats }], playOrder, fits }.
+// Fit the song into one Move Set: the shared M2M.fitScenes (m2m-core.js, also used by Circuit2Move).
+// Kept as an export for scripts; adds `whole` to a group that is exactly one EP scene from its start.
 export function fitScenes(sections, order, opts = {}) {
-  const maxScenes = opts.maxScenes ?? 8, maxBeats = opts.maxBeats ?? 64, maxSlow = opts.maxSlow ?? 4;
+  const r = M2M().fitScenes(sections, order, opts);
   const len = new Map(sections.map((x) => [x.id, x.beats]));
-  const unique = [...new Set(order)];
-  if (unique.length <= maxScenes && unique.every((id) => len.get(id) <= maxBeats)) {
-    return { slow: 1, groups: unique.map((id) => ({ parts: [{ id, from: 0, beats: len.get(id) }], beats: len.get(id), whole: true })),
-      playOrder: order.map((id) => unique.indexOf(id)), fits: true };
-  }
-  let best = null;
-  for (const slow of [1, 2, 4].filter((x) => x <= maxSlow)) {
-    const cap = maxBeats * slow;
-    const pieces = order.flatMap((id) => { const L = len.get(id), out = []; for (let f = 0; f < L; f += cap) out.push({ id, from: f, beats: Math.min(cap, L - f) }); return out; });
-    const runs = [];
-    let cur = null;
-    for (const p of pieces) {
-      if (!cur || cur.beats + p.beats > cap) { cur = { parts: [], beats: 0 }; runs.push(cur); }
-      cur.parts.push(p); cur.beats += p.beats;
-    }
-    const groups = [], keyOf = new Map(), playOrder = [];
-    for (const r of runs) {
-      const k = r.parts.map((p) => `${p.id}:${p.from}:${p.beats}`).join('|');
-      if (!keyOf.has(k)) { keyOf.set(k, groups.length); groups.push(r); }
-      playOrder.push(keyOf.get(k));
-    }
-    const res = { slow, groups, playOrder, fits: groups.length <= maxScenes };
-    if (res.fits) return res;
-    if (!best || groups.length < best.groups.length) best = res;
-  }
-  return best;
+  for (const g of r.groups) g.whole = g.parts.length === 1 && g.parts[0].from === 0 && g.parts[0].beats === len.get(g.parts[0].id);
+  return r;
 }
 
 // opts: { index (soundIndex), fullBackup, gmSounds (EP_GM instruments -> MoveGM presets; default
@@ -393,7 +366,7 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
     if (!pats.length) return null;
     if (w.whole) {
       const bars = new Set(pats.map((q) => Math.max(1, q.bars)));
-      if (bars.size === 1 && [...bars][0] * 4 <= w.beats) return [...bars][0] * 4;
+      if (bars.size === 1 && [...bars][0] * 4 <= w.beats) return ([...bars][0] * 4) / slow;
     }
     return w.beats / slow;
   };
@@ -426,17 +399,10 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
   // a mix of a^2. Templates: movegm/data/move-fx-templates.json (lib.fx).
   // Reverb preset (Ian, 6 Dec: the type matters more than the amount, and is a matter of taste):
   // opts.reverb names one of lib.fx.reverbPresets (Advanced; default Default Reverb) or 'none'.
-  const reverbName = opts.reverb || DEFAULT_REVERB;
+  const reverb = opts.reverb || DEFAULT_REVERB;
   let fxKind = lib.fx ? FX_KIND[proj.fx] : null;
-  if (fxKind === 'reverb' && reverbName === 'none') fxKind = null;
-  const fxTemplate = fxKind === 'reverb' ? lib.fx.reverbPresets?.[reverbName] || lib.fx.fx.reverb : lib.fx?.fx[fxKind];
+  if (fxKind === 'reverb' && reverb === 'none') fxKind = null;
   const sendOf = (g) => Math.max(0, Math.min(1, proj.fxSends?.[g] ?? 0));
-  const fxDevice = (mix) => {
-    const d = m.deep(fxTemplate);
-    d.parameters[fxKind === 'reverb' ? 'MixDirect' : 'DryWet'] = f(+mix.toFixed(4));
-    return d;
-  };
-  const sendDb = (a) => (a > 0 ? +Math.max(-70, 40 * Math.log10(a) + FX_SEND_TRIM).toFixed(2) : -70);
 
   const tracks = [];
   const colors = [20, 2, 8, 14];
@@ -496,11 +462,7 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
       rack.chains.sort((a, b) => a.drumZoneSettings.receivingNote - b.drumZoneSettings.receivingNote);
       if (fxKind && t.pads.some((x) => sendOf(x.g) > 0)) {
         const groupOfPad = new Map(t.pads.flatMap((x) => x.movePads.map((n) => [n, x.g])));
-        rack.returnChains = [{ ...m.deep(lib.fx.returnChain), devices: [fxDevice(1)] }];
-        for (const c of rack.chains) {
-          const g = groupOfPad.get(c.drumZoneSettings.receivingNote);
-          c.mixer.sends = [{ isEnabled: true, amount: f(g == null ? -70 : sendDb(sendOf(g))) }];
-        }
+        m.addKitSend(rack, lib.fx, fxKind, (c) => { const g = groupOfPad.get(c.drumZoneSettings.receivingNote); return g == null ? -70 : m.sendDb(sendOf(g), FX_SEND_TRIM); }, reverb);
       }
       notesFor = (w, beats) => {
         const res = [];
@@ -539,7 +501,7 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
         notesFor = (w, beats) => padNotes(x, w).filter((n) => n.t < beats - 1e-9).map((n) => mkNote(Math.max(0, Math.min(127, n.n)), n.t, n.d, n.v));
       }
       device.name = t.name;
-      if (fxKind && sendOf(x.g) > 0) device.chains[0].devices.push(fxDevice(sendOf(x.g) ** 2 * FX_MIX_SCALE));
+      if (fxKind && sendOf(x.g) > 0) m.addInsert(device, lib.fx, fxKind, sendOf(x.g) ** 2 * FX_MIX_SCALE, reverb);
     } else {
       const { preset } = await lib.loadPreset(man.programs[0].preset);
       device = m.trackDevice(preset, 'sampler');      // as MIDI2Move's empty tracks: the Piano preset, no clips
