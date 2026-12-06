@@ -48,7 +48,7 @@ times; step probability ignored; Random direction plays forwards.
 - Tracks: Drum 1–4 → Move Track 1 (rack); Synth 1, Synth 2, MIDI 1, MIDI 2 (those with notes) → the next free
   tracks. More melodic parts than free tracks (Ian's rule): the most monophonic (lowest max polyphony, then fewest notes)
   go on the rack as pitched pads with their MoveGM sample, `M2M.allocateVoices` over `voices` pads (default
-  min(4, polyphony)); chord parts keep full tracks. Synth sound: patch number in TracksGM packs, else `guessProgram(patch name, 80)`.
+  1, the top note; chords over pads are Advanced only, Ian 6 Dec 2026); chord parts keep full tracks. Synth sound: patch number in TracksGM packs, else `guessProgram(patch name, 80)`.
   MIDI tracks: 001 Acoustic Grand Piano. Missing drum samples fall back to the MoveGM Standard kit pad nearest
   `guessDrumNotes`.
 - Rhythm: unpitched tracks → Move Track 1 (a second rack if over 16 pads); pitched tracks grouped by sound name

@@ -193,7 +193,7 @@ function drawMoveTracks() {
       for (const src of t.sources.filter((x) => x.kind === 'synth' || x.kind === 'midi')) {
         const v = voicesOf(src, assign);
         html += `<span class="adv padpart" data-src="${src.index}">${esc(src.label)} on pads: <select class="pp-sound" aria-label="${esc(src.label)} pad sound">${M2M.GM.map((g, i) => `<option value="${i}"${assign.prog[src.index] === i ? ' selected' : ''}>${esc(gmLabel(i, M2M))}</option>`).join('')}</select>
-          <select class="pp-voices" aria-label="${esc(src.label)} pads">${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}"${n === v ? ' selected' : ''}>${n} pad${n === 1 ? '' : 's'}</option>`).join('')}</select></span>`;
+          <select class="pp-voices" aria-label="${esc(src.label)} pads">${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}"${n === v ? ' selected' : ''}>${n === 1 ? '1 pad (top note)' : n + ' pads (chords)'}</option>`).join('')}</select></span>`;
       }
     } else {
       html += `<select class="mt-sound" aria-label="Move Track ${t.index + 1} sound">${soundOptions(cfg, t.sources)}</select>`;

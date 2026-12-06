@@ -19,7 +19,6 @@ import {
 
 const UNPITCHED = 60;            // a Circuit Rhythm step that isn't transposed
 const MAX_BEATS = 64;            // longest Move clip (16 bars of 4/4)
-const MAX_VOICES = 4;            // pads for one chord part on a Drum Rack
 const PB_UP = 8191 / 48, PB_DOWN = 8192 / 48;
 const COLOURS = [20, 2, 8, 14];
 const NOTE_SUFFIX = /\s+[A-G][#b]?-?\d$/;  // "juno strings 2 F6": Circuit2Circuit's per-octave renders
@@ -85,7 +84,9 @@ export function padCount(src, assign) {
   if (src.kind === 'synth' || src.kind === 'midi') return voicesOf(src, assign);
   return src.samples.length;
 }
-export const voicesOf = (src, assign) => Math.max(1, Math.min(16, assign?.voices?.[src.index] ?? Math.min(MAX_VOICES, src.poly || 1)));
+export const voicesOf = (src, assign) => Math.max(1, Math.min(16, assign?.voices?.[src.index] ?? 1));
+// One pad per synth/MIDI line by default; chords spread over several pads only via the Advanced pad count
+// (Ian, 6 Dec 2026: "reserved as an advanced option", off by default).
 
 // ---------- 2. Default layout ----------
 // assign: { dest: [t] -> 0-3 (Move track) | -1 (left out), tracks: [4] -> { type: 'rack' | 'inst',
@@ -126,7 +127,7 @@ export function defaultAssign(an) {
     g.poly = poly; g.count = count;
   }
   // More parts than free Move tracks: the most monophonic lines go on spare pads (Ian, 6 Dec 2026), so the
-  // polyphonic parts keep full tracks. Chord parts go on pads (spread over several) only if they must.
+  // polyphonic parts keep full tracks. A chord part that must go on pads gets one pad (its top note).
   const free = 4 - next;
   const toPads = new Set();
   const rack = tracks.findIndex((t) => t.type === 'rack');
