@@ -6,6 +6,7 @@ Each MoveGM page shows its version next to its title. Bump it, and the `?v=` cac
 |---|---|---|
 | MIDI2Move | 0.10 | alpha 0.10 (`midi2move/index.html`, `midi2move/help.html`, overview card) |
 | EP2Move | 0.1 | alpha 0.1 (`ep2move/index.html`, overview card) |
+| Circuit2Move | 0.1 | alpha 0.1 (`circuit2move/index.html`, `circuit2move/help.html`, overview card) |
 | MoveGM pack | 0.4 | v0.4 (`pack/index.html`, `pack/README.txt`, release `movegm-v0.4`) |
 
 ## MIDI2Move
@@ -20,6 +21,9 @@ Each MoveGM page shows its version next to its title. Bump it, and the `?v=` cac
 
 ## EP2Move
 - **alpha 0.1** (6 Dec 2026): first version. EP project (.ppak) -> Move Sets: groups -> tracks, scenes -> scenes (8 per Set, long scenes split at 16 bars), each pad's own sample on a Move pad, EP_GM instruments -> MoveGM presets. Handoff: `docs/ep2move-status.md`. Not yet tried on Move hardware.
+
+## Circuit2Move
+- **alpha 0.1** (6 Dec 2026): first version. Circuit Tracks and Circuit Rhythm projects to Move Sets: used scenes → Move scenes (8 per Set; Advanced: all in one Set, experimental), pattern chains → clips, drums and Rhythm samples on Drum Rack pads with the pack's samples, Rhythm pitched tracks as Own sample Samplers or pitched pads, synths on MoveGM Sampler/Drift. Design: `docs/Circuit2Move-design.md`. MIDI2Move's core gains one export (`M2M.trackDevice`); MIDI2Move itself is unchanged.
 
 ## MoveGM pack
 - **v0.4** (6 Dec 2026): zip repackaged so the `MoveGM` folder holds only `.ablpresetbundle` files. Ian's first hardware upload via move.local warned "Some of the files (2) could not be uploaded … Supported file types are ablpresetbundle": the README and licence were inside `MoveGM/`. They now sit beside it in a `MoveGM-v0.4/` folder. Pack page and README explain what to drag. Presets and samples unchanged from v0.3. Ian confirmed the presets play on Move hardware (6 Dec 2026); the pack page and README say so.
