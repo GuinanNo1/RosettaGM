@@ -17,7 +17,7 @@ let bad = 0;
 for (const file of files) {
   const b = fs.readFileSync(file);
   const name = path.basename(file).replace(/\.ppak$/i, '');
-  const { plan, sets } = await convert(b.buffer.slice(b.byteOffset, b.byteOffset + b.length), lib, { index, samplePrefix: name.slice(0, 16), gmSounds: process.env.GM !== '0', reverb: process.env.REVERB });
+  const { plan, sets } = await convert(b.buffer.slice(b.byteOffset, b.byteOffset + b.length), lib, { index, samplePrefix: name.slice(0, 16), gmSounds: process.env.GM !== '0', reverb: process.env.REVERB, maxSlow: process.env.MAXSLOW ? +process.env.MAXSLOW : undefined, maxBars: process.env.MAXBARS ? +process.env.MAXBARS : undefined });
   console.log(`\n== ${name}: tempo ${plan.tempo}, ${sets.length} Set(s), EP song ${plan.order.join(' ')}`);
   for (const t of plan.tracks) console.log(`  track ${t.index + 1} ${t.kind.padEnd(10)} ${t.name}  [${t.pads.map((x) => `${x.pad.replace(/ /g, '')}${x.hit ? '' : '~'}${x.movePads ? '>' + x.movePads.join('/') : ''}`).join(' ')}]`);
   for (const w of plan.warnings) console.log('  ! ' + w);

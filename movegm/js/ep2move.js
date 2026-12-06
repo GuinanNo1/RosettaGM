@@ -19,7 +19,7 @@
 import { readProject, planPads, soundIndex, identify } from '../../ep_gm/js/ep2midi.js';
 import { readWav, GROUPS, TICKS_PER_BEAT, TICKS_PER_BAR, PAD_LABEL, PAD_ORDER } from '../../ep_gm/js/epproject.js';
 
-export const VERSION = '0.7';
+export const VERSION = '0.8';
 const M2M = () => globalThis.M2M;
 const MAX_CLIP_BARS = 16;          // 64 beats in 4/4
 const HIT_LENGTH = TICKS_PER_BEAT / 4;
@@ -75,7 +75,7 @@ function songSections(proj) {
 // 3. the same at half tempo (twice the music per 64-beat clip, step editor 1/32), then quarter.
 // Returns { slow, groups: [{ parts: [{ id, from, beats }], beats }], playOrder, fits }.
 export function fitScenes(sections, order, opts = {}) {
-  const maxScenes = opts.maxScenes ?? 8, maxBeats = opts.maxBeats ?? 64;
+  const maxScenes = opts.maxScenes ?? 8, maxBeats = opts.maxBeats ?? 64, maxSlow = opts.maxSlow ?? 4;
   const len = new Map(sections.map((x) => [x.id, x.beats]));
   const unique = [...new Set(order)];
   if (unique.length <= maxScenes && unique.every((id) => len.get(id) <= maxBeats)) {
@@ -83,7 +83,7 @@ export function fitScenes(sections, order, opts = {}) {
       playOrder: order.map((id) => unique.indexOf(id)), fits: true };
   }
   let best = null;
-  for (const slow of [1, 2, 4]) {
+  for (const slow of [1, 2, 4].filter((x) => x <= maxSlow)) {
     const cap = maxBeats * slow;
     const pieces = order.flatMap((id) => { const L = len.get(id), out = []; for (let f = 0; f < L; f += cap) out.push({ id, from: f, beats: Math.min(cap, L - f) }); return out; });
     const runs = [];
@@ -106,7 +106,7 @@ export function fitScenes(sections, order, opts = {}) {
 }
 
 // opts: { index (soundIndex), fullBackup, gmSounds (EP_GM instruments -> MoveGM presets; default
-// true), scenesPerSet (8) }
+// true), spreadChords, reverb, maxSlow (4: half or quarter tempo allowed; 1 = real tempo), maxBars (16, 8 or 4) }
 // Returns the plan the page shows and buildSets uses: { tracks[4], sets, order, warnings }.
 export function planMove(proj, opts = {}) {
   const index = opts.index ?? soundIndex();
@@ -237,14 +237,18 @@ export function planMove(proj, opts = {}) {
   if (nearMono.length) warnings.push(`${nearMono.map((x) => x.pad.replace(/ /g, '')).join(', ')} ${nearMono.length > 1 ? 'are' : 'is'} nearly monophonic, so ${nearMono.length > 1 ? 'they play' : 'it plays'} from one pad; the few overlapping notes are shortened.`);
 
   const { sections, order, noSong } = songSections(proj);
-  const fit = (opts.fit ?? fitScenes)(sections, order, { maxScenes: 8, maxBeats: 64 });
+  // Advanced (Ian, 6 Dec: "less dense versions"): opts.maxSlow 1 keeps the real tempo, 2 allows half;
+  // opts.maxBars 8 or 4 makes shorter clips. Either can need several Sets when the song won't fit.
+  const fit = (opts.fit ?? fitScenes)(sections, order, { maxScenes: 8, maxBeats: 4 * Math.min(16, opts.maxBars ?? 16), maxSlow: opts.maxSlow ?? 4 });
   if (noSong && sections.length > 1) warnings.push('The project has no song mode, so the scenes come across in scene order.');
   if (fit.slow > 1) warnings.push(`To fit the song into one Set, it plays at ${fit.slow === 2 ? 'half' : 'a quarter of'} the tempo with every note ${fit.slow} times closer together, so it sounds the same. The step editor shows ${fit.slow === 2 ? '1/32' : '1/64'} steps, and the Move's tempo reads ${+(proj.tempo / fit.slow).toFixed(2)} BPM.`);
   const windows = fit.groups.map((g, k) => ({ ...g, index: k, name: groupName(g, new Map(sections.map((x) => [x.id, x.beats]))) }));
   const sets = [];
   if (fit.fits) sets.push(windows);
   else {
-    warnings.push(`Even at a quarter of the tempo the song needs ${windows.length} Move scenes, more than the 8 a Set holds, so it comes as ${Math.ceil(windows.length / 8)} Sets.`);
+    const how = (opts.maxSlow ?? 4) === 1 ? 'At its real tempo' : (opts.maxSlow ?? 4) === 2 ? 'Even at half the tempo' : 'Even at a quarter of the tempo';
+    const bars = (opts.maxBars ?? 16) < 16 ? ` with clips of up to ${opts.maxBars} bars` : '';
+    warnings.push(`${how}${bars}, the song needs ${windows.length} Move scenes, more than the 8 a Set holds, so it comes as ${Math.ceil(windows.length / 8)} Sets. The Move can't chain Sets, so you'll switch Sets by hand.`);
     for (let i = 0; i < windows.length; i += 8) sets.push(windows.slice(i, i + 8));
   }
   let automation = 0;

@@ -1,5 +1,5 @@
 // EP2Move page: load a .ppak, show the Move tracks and Sets, download the .ablbundles.
-import { readProject, planMove, buildSets, songMap, soundIndex, setGmNames, VERSION } from './ep2move.js?v=20261206e2mv07';
+import { readProject, planMove, buildSets, songMap, soundIndex, setGmNames, VERSION } from './ep2move.js?v=20261206e2mv08';
 import { MODELS } from '../../ep_gm/js/epmodels.js?v=20261204c';
 
 const $ = (s) => document.querySelector(s);
@@ -23,7 +23,7 @@ const lib = {
     return new Uint8Array(await r.arrayBuffer());
   }),
 };
-fetch('../data/move-fx-templates.json?v=20261206e2mv07').then((r) => r.text()).then((t) => { lib.fx = M2M.jparse(t); state.built = null; }).catch(() => {});
+fetch('../data/move-fx-templates.json?v=20261206e2mv08').then((r) => r.text()).then((t) => { lib.fx = M2M.jparse(t); state.built = null; }).catch(() => {});
 setGmNames(new Map(MANIFEST.programs.map((p) => [p.program + 1, p.name])));
 
 const drop = $('#drop');
@@ -34,6 +34,8 @@ $('#file').addEventListener('change', (ev) => { if (ev.target.files[0]) loadFile
 $('#gmsounds').addEventListener('change', replan);
 $('#fullbackup').addEventListener('change', replan);
 $('#spread').addEventListener('change', replan);
+$('#maxslow').addEventListener('change', replan);
+$('#maxbars').addEventListener('change', replan);
 $('#reverb').addEventListener('change', () => { state.built = null; });
 $('#setname').addEventListener('input', () => { state.built = null; renderSets(); });
 
@@ -68,7 +70,7 @@ const KIND = { drums: 'Drum track', instrument: 'Instrument track', free: 'Empty
 
 function replan() {
   if (!state.proj) return;
-  state.plan = planMove(state.proj, { index: state.index, gmSounds: $('#gmsounds').checked, fullBackup: $('#fullbackup').checked, spreadChords: $('#spread').checked });
+  state.plan = planMove(state.proj, { index: state.index, gmSounds: $('#gmsounds').checked, fullBackup: $('#fullbackup').checked, spreadChords: $('#spread').checked, maxSlow: +$('#maxslow').value, maxBars: +$('#maxbars').value });
   state.built = null;
   const tb = $('#tracks tbody');
   tb.innerHTML = '';
