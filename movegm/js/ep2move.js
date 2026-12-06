@@ -19,7 +19,7 @@
 import { readProject, planPads, soundIndex, identify } from '../../ep_gm/js/ep2midi.js';
 import { readWav, GROUPS, TICKS_PER_BEAT, TICKS_PER_BAR, PAD_LABEL, PAD_ORDER } from '../../ep_gm/js/epproject.js';
 
-export const VERSION = '0.3';
+export const VERSION = '0.4';
 const M2M = () => globalThis.M2M;
 const MAX_CLIP_BARS = 16;          // 64 beats in 4/4
 const HIT_LENGTH = TICKS_PER_BEAT / 4;
@@ -27,6 +27,9 @@ const UNROLL_SECONDS = 4;          // looped multisample regions are unrolled to
 const LETTERS = 'ABCD';
 // EP master effect (epproject.js FX: delay 1, reverb 2, distortion 3, chorus 4, filter 5, compressor 6) -> Move effect.
 const FX_KIND = { 1: 'delay', 2: 'reverb', 3: 'saturator', 4: 'chorus', 5: 'autoFilter' };
+// 0.4: Ian found 0.3's reverb far too strong (Genius of Love): the template then was a 12.5 s reverb
+// and the levels untrimmed. Now a 1.8 s hall, sends 6 dB lower and insert mixes halved.
+const FX_SEND_TRIM = -6, FX_MIX_SCALE = 0.5;
 const FX_NAME = { 1: 'delay', 2: 'reverb', 3: 'distortion', 4: 'chorus', 5: 'filter', 6: 'compressor' };
 
 const padName = (i) => (/^\d$/.test(PAD_LABEL[i]) ? PAD_LABEL[i] : ` ${PAD_LABEL[i]}`);
@@ -423,7 +426,7 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
     d.parameters[fxKind === 'reverb' ? 'MixDirect' : 'DryWet'] = f(+mix.toFixed(4));
     return d;
   };
-  const sendDb = (a) => (a > 0 ? +Math.max(-70, 40 * Math.log10(a)).toFixed(2) : -70);
+  const sendDb = (a) => (a > 0 ? +Math.max(-70, 40 * Math.log10(a) + FX_SEND_TRIM).toFixed(2) : -70);
 
   const tracks = [];
   const colors = [20, 2, 8, 14];
@@ -526,7 +529,7 @@ async function buildSet(proj, plan, windows, lib, opts, si) {
         notesFor = (w, beats) => padNotes(x, w).filter((n) => n.t < beats - 1e-9).map((n) => mkNote(Math.max(0, Math.min(127, n.n)), n.t, n.d, n.v));
       }
       device.name = t.name;
-      if (fxKind && sendOf(x.g) > 0) device.chains[0].devices.push(fxDevice(sendOf(x.g) ** 2));
+      if (fxKind && sendOf(x.g) > 0) device.chains[0].devices.push(fxDevice(sendOf(x.g) ** 2 * FX_MIX_SCALE));
     } else {
       const { preset } = await lib.loadPreset(man.programs[0].preset);
       device = m.trackDevice(preset, 'sampler');      // as MIDI2Move's empty tracks: the Piano preset, no clips
