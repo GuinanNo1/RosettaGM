@@ -6,7 +6,7 @@ Each MoveGM page shows its version next to its title. Bump it, and the `?v=` cac
 |---|---|---|
 | MIDI2Move | 0.10 | alpha 0.10 (`midi2move/index.html`, `midi2move/help.html`, overview card) |
 | EP2Move | 0.9 | alpha 0.9 (`ep2move/index.html`, overview card) |
-| Circuit2Move | 0.2 | alpha 0.2 (`circuit2move/index.html`, `circuit2move/help.html`, overview card) |
+| Circuit2Move | 0.3 | alpha 0.3 (`circuit2move/index.html`, `circuit2move/help.html`, overview card) |
 | MoveGM pack | 0.4 | v0.4 (`pack/index.html`, `pack/README.txt`, release `movegm-v0.4`) |
 
 ## MIDI2Move
@@ -31,6 +31,7 @@ Each MoveGM page shows its version next to its title. Bump it, and the `?v=` cac
 - **alpha 0.1** (6 Dec 2026): first version. EP project (.ppak) -> Move Sets: groups -> tracks, scenes -> scenes (8 per Set, long scenes split at 16 bars), each pad's own sample on a Move pad, EP_GM instruments -> MoveGM presets. Handoff: `docs/ep2move-status.md`. Not yet tried on Move hardware.
 
 ## Circuit2Move
+- **alpha 0.3** (6 Dec 2026): the Circuit's reverb comes across (Ian's notes on Move FX). Each track's reverb send (Rhythm row byte 28; Tracks tail sends Synth 1, Synth 2, Drum 1-4) goes on each Drum Rack's return chain with per-pad sends of 20 log10(send/127) dB, and on each instrument track as an insert with mix a/(1+a) (a = send/127; half wet at full send). Move reverb preset: Default Reverb (Ian's choice for Simple mode); Advanced Reverb type: Hall Shine, Hall Bright, Parking Garage, None (`data/move-fx-templates.json`, shared helpers `M2M.addKitSend`/`addInsert`). FX bypassed: no reverb.
 - **alpha 0.2** (6 Dec 2026), Ian's rules after the first hardware tests: one Set per song (the Move can't chain Sets). `M2M.fitScenes` (new in `m2m-core.js`, shared with EP2Move) maps the play order onto ≤ 8 Move scenes: one per Circuit scene, else neighbouring scenes joined into clips of 8 then 16 bars, else half or quarter tempo with notes closer together (step editor 1/32, 1/64); long scenes split. More parts than tracks: the most monophonic go on Drum Rack pads (Circuit Tracks synth/MIDI parts with their MoveGM sample, voice-allocated), chord parts keep tracks. All pads gated (A-S-R) with One Shot notes as long as the sample (EP2Move's A-H-D pads faded on the Move). Chords spread over several pads only via the Advanced pad count (default one pad, top note). Advanced: Tempo (fit one Set / half tempo at most / real tempo) and Longest clip (16, 8, 4 bars) for less dense Sets (several Sets if needed), One Move scene per Circuit scene (alpha 0.1's layout), pad part sound and pad count.
 - **alpha 0.1** (6 Dec 2026): first version. Circuit Tracks and Circuit Rhythm projects to Move Sets: used scenes → Move scenes (8 per Set; Advanced: all in one Set, experimental), pattern chains → clips, drums and Rhythm samples on Drum Rack pads with the pack's samples, Rhythm pitched tracks as Own sample Samplers or pitched pads, synths on MoveGM Sampler/Drift. Design: `docs/Circuit2Move-design.md`. MIDI2Move's core gains one export (`M2M.trackDevice`); MIDI2Move itself is unchanged.
 

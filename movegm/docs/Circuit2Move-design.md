@@ -1,4 +1,4 @@
-# Circuit2Move: design notes and handoff (alpha 0.2, 6 Dec 2026)
+# Circuit2Move: design notes and handoff (alpha 0.3, 6 Dec 2026)
 
 Circuit2Move turns a Novation Circuit Tracks or Circuit Rhythm project into an Ableton Move Set
 (`.ablbundle`). Ian's rule: an editable, understandable Move project matters more than fidelity.
@@ -75,3 +75,14 @@ Test Sets in project files `movegm/circuit2move-hw-tests/`. To check on the Move
 - Synth patches → Drift parameters (Circuit Tracks synth is close to Drift: two oscillators, filter, envelopes).
 - Recorded automation → clip envelopes; Circuit FX → Move reverb/delay; drum pitch automation → PitchBend.
 - Circuit Tracks melodic parts on spare pads (MIDI2Move's chromatic pads), for projects using all four synth/MIDI tracks.
+
+## Reverb (alpha 0.3)
+
+- `analyse` gives each source `reverb` (0..1): Circuit Rhythm track row byte 28; Circuit Tracks `project.fx.reverbSends`
+  in the order Synth 1, Synth 2, Drum 1-4, (MIDI 1-2, never set by the hardware). FX bypass (`fx.fxBypass`, Rhythm
+  `mix.fxOff`) zeroes them.
+- `buildSets` with `lib.fx` (= `movegm/data/move-fx-templates.json`, `M2M.jparse`) and `opts.reverb` (a `reverbPresets` name or
+  `'none'`; default `M2M.DEFAULT_REVERB`): racks get `M2M.addKitSend` with per-pad `M2M.sendDb(sqrt(send))` = 20 log10(send) dB
+  (same law as EP2Move); instrument tracks get `M2M.addInsert` with mix a/(1+a) (a send adds reverb beside the dry sound,
+  an insert crossfades). The Circuit's own reverb type/decay is not mapped: the Move preset is the user's choice.
+- Not yet: delay (could be the kit's whole-kit insert or the second Sampler insert), sidechain, Grid FX.
