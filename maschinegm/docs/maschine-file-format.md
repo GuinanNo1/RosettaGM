@@ -105,4 +105,21 @@ What changed in Maschine 3 saves:
 - Patterns can hold notes beyond their length (a one-bar copy of an eight-bar pattern keeps all its notes); Maschine2MIDI plays only those inside the length, as Maschine does.
 - Groups, sounds, sample paths, pattern and scene tables read as before.
 
-No Sampler with several zones or a loop has been seen in a Maschine 3 save yet (every Sacred Geometry sound has one sample).
+## Sampler zones (seen 7 Dec 2026, `ugly.mxprj`, Maschine+ 3.7.1)
+
+Ian's `ugly.mxprj` has the Aquarius Earth expansion's **Fatpack Bass**: one Sampler with 16 zones (C, D#, F# and A in four octaves). Each zone is about 80 archive rows and reads like this (row offsets from the zone's sample-path row; a value row is `[0, v, v, …]`, the value written twice, as for pattern lengths):
+
+| Offset | Seen | Meaning |
+|---|---|---|
+| 0 | `01 02 01 2c "Samples/Instruments/Bass/Fatpack Bass C0.wav" 01 36 "/run/media/mmcblk0p1/Native Instruments/Aquarius Earth" 01 0e "Aquarius Earth"` | the sample: path relative to its library, the library's folder on the Maschine+ SD card, and the library's name |
+| +7, +14 | `[0, 294629, 294629, 320685]` | sample length in frames (294,629 at 44.1 kHz; the third number is the same length at 48 kHz, 320,685 = 294,629 × 48/44.1) (**guess**) |
+| +26 | `[0, 48, 48]` | the same in every zone (**unknown**) |
+| +30 | `[0, 720, 720]` | the same in every zone (**unknown**) |
+| +34, +38, +41 | `[0, 36, 36]`, `[0, 36, 36]`, `[0, 38, 38]` (C1) | **root note, lowest key, highest key** (MIDI numbers: C1 = 36). The bottom zone's lowest key is 0 and the top zone's highest is 127; the archive leaves out a value row that is 0, which shifts later rows |
+| +48 | `[0, 127, 127]` | highest velocity (the lowest, 0, is left out) |
+| +52 | floats 0.75, 0.75 | **unknown** (gain?) |
+| +68 | doubles 1.0, 1.0 | **unknown** |
+| +75 | `[0, 294629, 294629, -1]` | sample end, then -1 (perhaps "no loop") (**guess**) |
+| +79 | `[0, 0, 0, 294629, …]` | play range start 0 and end (**guess**) |
+
+Not seen yet: a zone with its loop switched on (loop start, end and crossfade), tuning, and a user sample from outside a library (how its path is written).
