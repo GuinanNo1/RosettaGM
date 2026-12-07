@@ -1,13 +1,16 @@
 // Maschine2MIDI page: a Maschine 2 project (.mxprj) -> a Standard MIDI File, in the browser.
 // Reading is maschinegm/js/mxprj.js; the conversion is maschinegm/js/maschine2midi.js (both also
 // used by the Node tests in maschinegm/tests/).
-import { readMxprj } from '../mxprj.js?v=20261207a';
-import { projectToMidi, planSounds, patternsOutsideScenes, GM_DRUMS, VERSION } from '../maschine2midi.js?v=20261207a';
+import { readMxprj } from '../mxprj.js?v=20261207m';
+import { projectToMidi, planSounds, patternsOutsideScenes, GM_DRUMS, VERSION } from '../maschine2midi.js?v=20261207m';
 import { GM_NAMES } from '../../../circuitgm/js/midifile.js';
+import { SongPreview } from './preview.js?v=20261207m';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const state = { proj: null, name: '', map: {}, plan: [] };
+const state = { proj: null, name: '', map: {}, plan: [], mutes: new Set(), off: new Set(), result: null };
+const player = new SongPreview();
+const showSteps = (on) => document.querySelectorAll('.after-load').forEach((e) => { e.hidden = !on; });
 
 $('#version').textContent = `v${VERSION}`;
 
@@ -37,6 +40,8 @@ async function loadFile(file) {
     state.proj = proj;
     state.name = file.name.replace(/\.mxprj$/i, '');
     state.map = {};
+    state.mutes.clear(); state.off.clear();
+    stopSong();
     const patterns = proj.groups.reduce((n, g) => n + g.patterns.filter((p) => p.notes.length).length, 0);
     const notes = proj.groups.reduce((n, g) => n + g.patterns.reduce((m, p) => m + p.notes.length, 0), 0);
     const scenes = usedScenes(proj);
@@ -51,7 +56,7 @@ async function loadFile(file) {
     $('#source').innerHTML = `<dl class="r2e-summary">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
     if (!notes) {
       $('#load-status').textContent = `${file.name} read, but its patterns have no notes, so there's nothing to put in a MIDI file.`;
-      $('#step-build').hidden = true;
+      showSteps(false);
       return;
     }
     // Song shape: scenes when the project uses two or more and they cover its patterns; else every pattern.
@@ -61,19 +66,21 @@ async function loadFile(file) {
       ? `This project has ${scenes.length} scene${scenes.length > 1 ? 's' : ''} that play${scenes.length > 1 ? '' : 's'} something${left ? `, and ${left} pattern${left > 1 ? 's' : ''} with notes in no scene` : ''}.`
       : 'This project has no scenes that play anything, so every pattern plays, pattern row by pattern row.';
     $('#load-status').textContent = `${file.name} read.`;
-    $('#step-build').hidden = false;
+    showSteps(true);
     showPlan();
     preview();
   } catch (e) {
     console.error(e);
     $('#load-status').textContent = e.message;
-    $('#step-build').hidden = true;
+    showSteps(false);
   }
 }
 
 // ---------- Step 2: convert ----------
-const opts = () => ({ layout: $('#layout').value, name: state.proj.name || state.name, map: state.map });
-$('#layout').addEventListener('change', preview);
+const isMuted = (si, key) => state.off.has(key) || state.mutes.has(`${si}|${key}`);
+const opts = () => ({ layout: $('#layout').value, name: state.proj.name || state.name, map: state.map, muted: isMuted });
+// A new song shape gives new sections, so the section mutes start again.
+$('#layout').addEventListener('change', () => { state.mutes.clear(); stopSong(); preview(); });
 
 // ---------- Sound by sound ----------
 const progName = (n) => `${String(n).padStart(3, '0')} ${GM_NAMES[n - 1]}`;
@@ -130,10 +137,11 @@ $('#soundmap').addEventListener('change', (ev) => {
   const same = (m.kit && x.kind === 'kit') || (m.drum != null && m.drum === x.drum && x.kind === 'drum')
     || ('program' in m && x.kind === 'melodic' && (m.program ?? null) === (x.program ?? null));
   if (same) delete state.map[x.key];
+  stopSong();
   showPlan();
   preview();
 });
-$('#reset-map').addEventListener('click', () => { state.map = {}; showPlan(); preview(); });
+$('#reset-map').addEventListener('click', () => { stopSong(); state.map = {}; showPlan(); preview(); });
 
 // The converter takes { drum } or { program }; a kit pick means "back to the plan's kit".
 const mapForConverter = () => Object.fromEntries(Object.entries(state.map).filter(([, m]) => !m.kit));
@@ -148,11 +156,13 @@ function preview() {
     $('#build-status').textContent = e.message;
     return;
   }
-  const total = Math.round(r.beats * 60 / (state.proj.tempo || 120));
-  const mins = Math.floor(total / 60), secs = total % 60;
+  state.result = r;
+  const playingTracks = r.allTracks.filter((t) => !state.off.has(t.key)).length;
   $('#summary').innerHTML = `<dl class="r2e-summary">
     <dt>Song</dt><dd>${r.order.length} section${r.order.length === 1 ? '' : 's'}: ${r.order.map((s) => esc(s.name)).join(', ')}</dd>
-    <dt>Length</dt><dd>${Math.round(r.beats / 4)} bars, ${mins}:${String(secs).padStart(2, '0')}</dd></dl>`;
+    <dt>Length</dt><dd>${Math.round(r.beats / 4)} bars, ${mmss(r.beats * 60 / tempo())}</dd>
+    <dt>Tracks playing</dt><dd>${playingTracks} of ${r.allTracks.length} (${r.tracks.reduce((n, t) => n + t.events.length, 0)} notes)</dd></dl>`;
+  drawGrid(r);
   $('#tracks').hidden = !r.tracks.length;
   $('#tracks tbody').innerHTML = r.tracks.map((t) => {
     const inst = t.kind === 'drums' ? 'Drums' : t.gmProgram ? esc(progName(t.gmProgram)) : 'No program change';
@@ -165,6 +175,95 @@ function preview() {
   $('#build-status').textContent = '';
 }
 
+// ---------- Step 3: the song grid and the preview ----------
+const tempo = () => state.proj?.tempo || 120;
+const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const GROUP = (g) => 'ABCDEFGH'[g % 8];
+let nowCol = -1;
+function drawGrid(r) {
+  const grid = $('#grid');
+  const bar = (tick) => Math.round(tick / (r.ppq * 4)) + 1;
+  let html = '<div class="labels"><div class="row-label head">Section</div><div class="row-label head">Bar</div>';
+  for (const t of r.allTracks) {
+    const off = state.off.has(t.key);
+    const solo = player.song?.solo === t.key;
+    html += `<div class="row-label"><button type="button" class="dot${off ? ' off' : ''}" style="--c:var(--mg${GROUP(t.g)})" aria-pressed="${!off}" data-off="${esc(t.key)}" title="${off ? 'Unmute' : 'Mute'} ${esc(t.name)} everywhere (preview and MIDI file)"></button><span class="gtag">${state.proj.groups[t.g]?.label ?? ''}</span><span class="nm" title="${esc(t.name)}">${esc(t.name)}</span><button type="button" class="solo${solo ? ' on' : ''}" data-solo="${esc(t.key)}" aria-pressed="${solo}" title="Play this track on its own">S</button></div>`;
+  }
+  html += '</div>';
+  r.sections.forEach((sc, si) => {
+    html += `<div class="col${si ? ' sec-start' : ''}" data-col="${si}"><div class="hd go" data-from="${si}" title="${esc(sc.name)}: play from here">${si + 1}</div><div class="hd">${bar(sc.tick)}</div>`;
+    for (const t of r.allTracks) {
+      const c = sc.cells[t.key];
+      if (!c) { html += `<span class="cell empty" title="${esc(t.name)} doesn't play in ${esc(sc.name)}"></span>`; continue; }
+      const muted = isMuted(si, t.key);
+      html += `<button type="button" class="cell${muted ? ' muted' : ''}" data-cell="${si}|${esc(t.key)}" style="background:${muted ? '' : `var(--mg${GROUP(t.g)})`}" title="${esc(t.name)} in ${esc(sc.name)}: ${esc(c.name)}${muted ? ' (muted: click to unmute)' : ' (click to mute here)'}">${muted ? '' : c.pattern + 1}</button>`;
+    }
+    html += '</div>';
+  });
+  grid.innerHTML = html;
+  nowCol = -1;
+}
+$('#grid').addEventListener('click', (ev) => {
+  const d = ev.target.closest('[data-off]');
+  const c = ev.target.closest('[data-cell]');
+  const solo = ev.target.closest('[data-solo]');
+  const from = ev.target.closest('[data-from]');
+  if (solo) {
+    const key = solo.dataset.solo;
+    if (player.song?.solo === key) stopSong(); else startSong({ solo: key });
+    return;
+  }
+  if (from) { startSong({ from: state.result.sections[Number(from.dataset.from)].tick }); return; }
+  if (d) {
+    const key = d.dataset.off;
+    if (state.off.has(key)) state.off.delete(key); else state.off.add(key);
+  } else if (c) {
+    const key = c.dataset.cell;
+    if (state.off.has(key.slice(key.indexOf('|') + 1))) return;
+    if (state.mutes.has(key)) state.mutes.delete(key); else state.mutes.add(key);
+  } else return;
+  stopSong();
+  preview();
+});
+
+async function startSong({ from = 0, solo = null } = {}) {
+  stopSong();
+  const r = state.result;
+  if (!r) return;
+  const secs = (tick) => (tick / r.ppq) * 60 / tempo();
+  $('#play').textContent = 'Loading samples…';
+  try {
+    const ok = await player.start(r, {
+      tempo: tempo(), from: secs(from), solo,
+      onPosition: (pos) => { $('#time').textContent = mmss(pos); markNow(r.sections.findIndex((sc) => pos >= secs(sc.tick) && pos < secs(sc.tick + sc.len))); },
+      onEnd: () => stopSong(),
+    });
+    if (!ok) { $('#play').textContent = 'Play preview'; return; }
+  } catch (e) {
+    console.error(e);
+    $('#play').textContent = 'Play preview';
+    $('#build-status').textContent = `Can't play the preview: ${e.message}`;
+    return;
+  }
+  $('#play').textContent = 'Stop';
+  $('#play').classList.add('on');
+  if (solo != null) document.querySelector(`[data-solo="${CSS.escape(solo)}"]`)?.classList.add('on');
+}
+function markNow(i) {
+  if (i === nowCol) return;
+  nowCol = i;
+  document.querySelectorAll('#grid .col').forEach((c) => c.classList.toggle('now', Number(c.dataset.col) === i));
+}
+function stopSong() {
+  player.stop();
+  $('#play').textContent = 'Play preview';
+  $('#play').classList.remove('on');
+  document.querySelectorAll('#grid .solo.on').forEach((b) => b.classList.remove('on'));
+  markNow(-1);
+}
+$('#play').addEventListener('click', () => { if (player.playing) stopSong(); else startSong(); });
+
+// ---------- Step 4: save ----------
 $('#build').addEventListener('click', () => {
   if (!state.proj) return;
   try {

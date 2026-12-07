@@ -174,7 +174,7 @@ export function projectToMidi(proj, opts = {}) {
     const p = c.program ?? null;
     trackOf.set(x.key, { track: tracks.length });
     tracks.push({
-      name: `${x.group} ${x.name}${p ? ` (${GM_NAMES[p - 1]})` : ''}`, ch: nextChannel(), program: p ? p - 1 : null, gmProgram: p,
+      key: x.key, g: x.g, name: `${x.group} ${x.name}${p ? ` (${GM_NAMES[p - 1]})` : ''}`, ch: nextChannel(), program: p ? p - 1 : null, gmProgram: p,
       events: [], kind: 'melodic', sounds: [x],
     });
   }
@@ -182,7 +182,7 @@ export function projectToMidi(proj, opts = {}) {
   proj.groups.forEach((group, g) => {
     const hits = plan.filter((x) => x.g === g && choice(x).kind !== 'melodic');
     if (!hits.length) return;
-    const t = { name: `${group.name || group.label} drums`, ch: DRUM_CH, program: null, events: [], kind: 'drums', sounds: [] };
+    const t = { key: `drums:${g}`, g, name: `${group.name || group.label} drums`, ch: DRUM_CH, program: null, events: [], kind: 'drums', sounds: [] };
     for (const x of hits) {
       const c = choice(x);
       trackOf.set(x.key, { track: tracks.length, note: c.kind === 'kit' ? null : c.drum });
@@ -201,20 +201,30 @@ export function projectToMidi(proj, opts = {}) {
     const left = patternsOutsideScenes(proj);
     if (left.length) warnings.push(`${left.length} pattern${left.length > 1 ? 's' : ''} with notes ${left.length > 1 ? 'are' : 'is'} in no scene and ${left.length > 1 ? 'were' : 'was'} left out (${left.slice(0, 6).join(', ')}${left.length > 6 ? ' …' : ''}). Choose "Every pattern" to include them.`);
   }
+  // Mutes (the preview grid's): opts.muted(sectionIndex, trackKey) -> true leaves those notes out.
+  const muted = typeof opts.muted === 'function' ? opts.muted : () => false;
   const markers = [];
+  const sections = [];
   let tick = 0, pitchedHits = 0;
-  for (const scene of order) {
+  for (const [si, scene] of order.entries()) {
     const pats = scene.clips.map((c) => ({ c, pat: proj.groups[c.group]?.patterns[c.pattern] })).filter((x) => x.pat);
     const len = Math.max(TICKS_PER_BEAT * 4, ...pats.map((x) => x.pat.length || 0));
     markers.push({ tick, text: scene.name });
+    const cells = {};                              // track key -> { pattern, name } that feeds it here
+    sections.push({ name: scene.name, tick, len, cells });
     for (const { c, pat } of pats) {
       const plen = pat.length || len;
+      for (const e of pat.notes) {
+        const tr = e.pos < plen && trackOf.get(`${c.group}:${e.slot}`);
+        if (tr) cells[tracks[tr.track].key] ??= { pattern: c.pattern, name: pat.name };
+      }
       for (let rep = 0; rep < len; rep += plen) {
         for (const e of pat.notes) {
           if (e.pos >= plen || rep + e.pos >= len) continue;
           const tr = trackOf.get(`${c.group}:${e.slot}`);
           if (!tr) continue;
           const t = tracks[tr.track];
+          if (muted(si, t.key)) continue;
           let note = e.note;
           if (t.kind === 'drums' && tr.note != null) {
             if (e.note !== PAD_NOTE) pitchedHits++;
@@ -230,5 +240,7 @@ export function projectToMidi(proj, opts = {}) {
   if (pitchedHits) warnings.push(`${pitchedHits} drum hits were played at another pitch in Maschine; on the drum track they play their sound's one GM note.`);
   const out = tracks.filter((t) => t.events.length);
   const smf = writeSMF({ ppq: TICKS_PER_BEAT, tempo: proj.tempo, name: opts.name ?? (proj.name || 'Maschine project'), markers, end: tick, tracks: out });
-  return { smf, tracks: out, warnings, order, layout, beats: tick / TICKS_PER_BEAT };
+  // allTracks: every track that has notes somewhere in the song, muted or not (for the grid).
+  const allTracks = tracks.filter((t) => sections.some((sc) => sc.cells[t.key]));
+  return { smf, tracks: out, allTracks, sections, warnings, order, layout, beats: tick / TICKS_PER_BEAT, ppq: TICKS_PER_BEAT };
 }
