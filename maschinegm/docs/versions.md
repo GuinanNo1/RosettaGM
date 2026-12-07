@@ -7,8 +7,14 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 
 | Tool | Current | Shown as |
 |---|---|---|
-| Maschine2MIDI | 0.3.1 | For testing · v0.3.1 |
+| Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
 | mxprj.js reader | 0.2.1 | (not shown) |
+
+## Maschine2MIDI 0.3.2 (7 Dec 2026)
+Step 2's ▶ buttons play one note (Ian): the Maschine ▶ plays the sound's sample as it is, the GM ▶ one
+note of the GM pick (the sound's first note in the song, or C3), so the two can be compared. Audio
+starts inside the click (Safari), and a sample that can't be played says why under the table
+(errors went to step 4 before, out of sight).
 
 ## Maschine2MIDI 0.3.1, reader 0.2.1 (7 Dec 2026)
 Fix (Ian: the piano in "bouncy ska" played only part of its sequence): Maschine 2.1 saves (archive

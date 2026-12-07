@@ -142,4 +142,6 @@ Ian's `LOOP.mxprj` has one Sampler sound playing his own WAV (`RGM loop test C4.
 
 Values are frames of the sample file, the same numbers the Maschine+ screen shows (Ian set the loop to 10,000 to 70,000). The third number in each value row (1242, 175076, 10001, 70001, 2293, and the 48 kHz length in Fatpack Bass) is still **unknown**; a writer can copy the value (or value + 1) there until we know more.
 
+The integer just before the sample path (after any class header) is **1 for a sample in the user folder** (LOOP.mxprj) and **2 for a library sample** (Fatpack Bass, the Sacred Geometry kit) (**guess**: sample location).
+
 Still not seen: tuning, gain and pan values other than the defaults, and the meaning of the 48 and 720 rows in Fatpack Bass (0 in LOOP.mxprj).
