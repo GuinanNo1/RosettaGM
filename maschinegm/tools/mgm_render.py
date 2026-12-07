@@ -73,6 +73,12 @@ def zones(sf2_path, program, roots):
     return {r: part(audio[r], r, sus, E.settle_time(sf, prog, r), E.source_periods(sf, prog, r)) for r in roots}
 
 
+def drum_zones(sf2_path, notes, kit=0):
+    """GM drum notes (channel 10, kit = bank 128 preset; 0 = Standard), each a one-shot zone."""
+    audio = render(sf2_path, kit, sorted(set(notes)), E.DECAY_CAP + E.DECAY_FADE + 0.05, vel=100, drum=True, stereo=True)
+    return {n: part(audio[n], n, False, 0.1, ()) for n in notes}
+
+
 if __name__ == '__main__':
     out = zones(sys.argv[1], int(sys.argv[2]) - 1, [36, 48, 60, 72])
     for r, (a, loop) in out.items():

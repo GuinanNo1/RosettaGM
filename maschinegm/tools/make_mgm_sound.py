@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """MaschineGM: write General MIDI programs as Maschine Sound presets (.mxsnd) with their samples.
 
-usage: python3 make_mgm_sound.py <template.mxsnd> <GeneralUser-GS.sf2> <out-dir> <program 1-128> ...
+usage: python3 make_mgm_sound.py <template.mxsnd> <GeneralUser-GS.sf2> <out-dir> <program 1-128 | 0> ...
+
+Program 0 writes "GM Drum Kit": GeneralUser GS's Standard kit, notes 36 (kick) to 51 (ride), one
+unpitched zone per note (a key plays its drum at the sample's own pitch).
 
 The template is a 16-zone Sampler Sound saved on the Maschine+ (3.7.1) with samples, whose sample
 names contain the template's sound name (Ian's "RGM Zones" / "RGM Clean", made from
@@ -118,7 +121,11 @@ FAMILIES = ['Piano', 'Chromatic Percussion', 'Organ', 'Guitar', 'Bass', 'Strings
             'Reed', 'Pipe', 'Synth Lead', 'Synth Pad', 'Synth Effects', 'Ethnic', 'Percussive', 'Sound Effects']
 
 
+DRUMS = list(range(36, 52))       # kick 36 to ride 51: one zone per note
+
+
 def build(template, sf2, out, program):
+    """program 1-128, or 0 for the GM drum kit (Standard kit, notes 36-51, one zone each)."""
     import mgm_render
     b, d0, arc, rows = load(template)
     tname = None
@@ -128,11 +135,16 @@ def build(template, sf2, out, program):
         if m and b'.wav' in r[2]:
             paths.append(i); tname = m.group(1)
     assert len(paths) == ZONES, 'template needs 16 zones, has %d' % len(paths)
-    name = '%03d %s' % (program, gm_names()[program])
+    name = '%03d %s' % (program, gm_names()[program]) if program else 'GM Drum Kit'
+
     sdir = os.path.join(out, name + ' Samples')
     os.makedirs(sdir, exist_ok=True)
-    lay = layout()
-    rendered = mgm_render.zones(sf2, program - 1, [r for _, _, r in lay])
+    if program:
+        lay = layout()
+        rendered = mgm_render.zones(sf2, program - 1, [r for _, _, r in lay])
+    else:
+        lay = [(0 if n == DRUMS[0] else n, n, n) for n in DRUMS]
+        rendered = mgm_render.drum_zones(sf2, DRUMS)
     edits = {}
     for z, (lo, hi, root) in zip(paths, lay):
         pcm, loop = rendered[root]
@@ -165,6 +177,9 @@ def build(template, sf2, out, program):
         edits[z + 41] = setv(rows[z + 41][2], 4, {1: hi, 2: hi, 3: hi})
         edits[z + 75] = setv(rows[z + 75][2], 3, {1: last, 2: last})
         edits[z + 79] = setv(rows[z + 79][2], 4, {3: last})
+    if not program:                               # drums play out: Sampler TYPE one-shot (0)
+        assert lead(rows[paths[-1] + 107][2], 3)[0] == [0, 2, 2]
+        edits[paths[-1] + 107] = setv(rows[paths[-1] + 107][2], 3, {1: 0, 2: 0})
     # the sound's name
     old = pstr(tname.decode())
     hits = [i for i, r in enumerate(rows) if old in r[2] and b'.wav' not in r[2] and i not in edits]
@@ -175,7 +190,7 @@ def build(template, sf2, out, program):
     nb = open(dst, 'rb').read()
     si = M.find_chunks(M.read_item(nb, 0), 108)[0]['data']
     start = nb.find(si)
-    nb = replace_bytes(nb, start, len(si), soundinfo(si, name, FAMILIES[(program - 1) // 8]))
+    nb = replace_bytes(nb, start, len(si), soundinfo(si, name, FAMILIES[(program - 1) // 8] if program else 'Drums'))
     r2 = M.read_item(nb, 0)
     assert M.find_chunks(r2, 108)[0]['data'][:16] == si[:16]
     open(dst, 'wb').write(nb)
