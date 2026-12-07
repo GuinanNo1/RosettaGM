@@ -28,7 +28,7 @@ Handoff for the Native Instruments Maschine workstream (Maschine Mk3, Maschine+ 
 
 ## Next steps
 
-1. Done 7 Dec: Ian's Maschine+ (Maschine 3.7.1) projects read; changes in `maschine-file-format.md`. A 16-zone Sampler sound (Fatpack Bass, `ugly.mxprj`, 7 Dec) decoded: root, key range, velocity and sample per zone; see the format notes. Loop on/start/end, Sampler TYPE and a user WAV's path decoded from Ian's `LOOP.mxprj` (7 Dec). Next: write a MaschineGM test sound (looped zones) for Ian to load.
+1. Done 7 Dec: Ian's Maschine+ (Maschine 3.7.1) projects read; changes in `maschine-file-format.md`. A 16-zone Sampler sound (Fatpack Bass, `ugly.mxprj`, 7 Dec) decoded: root, key range, velocity and sample per zone; see the format notes. Loop on/start/end, Sampler TYPE and a user WAV's path decoded from Ian's `LOOP.mxprj` (7 Dec). Test 1 (7 Dec): `tools/make_zone_test.py` turns the 16-zone Fatpack Bass in `ugly.mxprj` into "RGM Zones": every zone a looped test tone in the user folder (`Projects/RGM Zones Samples/`), loop on, Sampler ADSR. Waiting on Ian: does it open on the Maschine+, are the samples found, do the loops hold?
 2. Ian to try Maschine2MIDI output in a DAW and in MIDI2Circuit / MIDI2Move / MIDI2EP; tune the drum and program guesses from what he hears.
 3. Decode the Arranger so the song follows Maschine's section order and repeats.
 4. Then option 2 below (MaschineGM kit), starting from his `.mxgrp` and `.mxsnd`.
