@@ -46,6 +46,10 @@ export function analyse(pack, entry) {
   const renders = new Map();
   for (const si of scenes) renders.set(si, renderSong(song, { order: [si], sceneMutes: true, swing: true }));
   const rows = rhythm ? entry.project.mix?.rows : null;
+  // Reverb sends, 0-127: Rhythm track rows byte 28; Tracks tail sends in the order Synth 1, Synth 2, Drum 1-4, MIDI 1-2.
+  const fxOff = rhythm ? !!entry.project.mix?.fxOff : !!entry.project.fx?.fxBypass;
+  const TRACKS_SEND_AT = [0, 1, 6, 7, 2, 3, 4, 5];
+  const sendOf = (i) => (fxOff ? 0 : rhythm ? rows?.[i]?.[28] ?? 0 : entry.project.fx?.reverbSends?.[TRACKS_SEND_AT[i]] ?? 0);
   const sources = song.tracks.map((tr) => {
     const hits = [];
     let poly = 0;
@@ -68,13 +72,14 @@ export function analyse(pack, entry) {
       levelDb: level > 0 ? Math.max(-40, 40 * Math.log10(level / 100)) : -70,
       pan: row ? (row[27] - 64) / 64 : 0,
       tune: row ? Math.round(0.2 * (row[10] - 64)) : 0,
+      reverb: sendOf(tr.index) / 127,            // the track's reverb send, 0..1
       // How it plays: drum pads (unpitched samples), or melodic.
       mode: tr.kind === 'drum' || (tr.kind === 'sample' && !pitched) ? 'drums' : 'melodic',
       // The MoveGM sound for a Circuit Tracks synth or MIDI track (TracksGM patch number, or a guess from its name).
       prog: tr.kind === 'synth' ? (tracksGM && tr.patchSlot < 128 ? tr.patchSlot : guessProgram(tr.sound, 80)) : 0,
     };
   });
-  return { pack, entry, song, rhythm, scenes, renders, sources };
+  return { pack, entry, song, rhythm, scenes, renders, sources, fxOff };
 }
 
 // Pads a source needs on a Drum Rack: one per sample it plays, or for a Circuit Tracks synth or MIDI
@@ -296,7 +301,7 @@ export function tooLong(pl) {
   return `The song doesn't fit 8 Move scenes ${why.length ? why.join(' ') : 'even at a quarter of the tempo'}, so it makes ${pl.sets.length} Sets.${why.length ? ' Change the Advanced Tempo or Longest clip settings to fit one Set.' : ''}`;
 }
 
-// opts: { name, scenes, perScene, maxBars, maxSlow }
+// opts: { name, scenes, perScene, maxBars, maxSlow, reverb (reverbPresets name, 'none'; default Default Reverb) }
 export async function buildSets(an, assign, lib, M2M, opts = {}) {
   const F = M2M.F, f = (v) => new F(v);
   const man = lib.manifest;
@@ -330,6 +335,9 @@ export async function buildSets(an, assign, lib, M2M, opts = {}) {
   const fallbackNotes = guessDrumNotes(an.sources.flatMap((s) => (s.kind === 'drum' ? s.samples : [])), an.song.sampleName);
   const beatsOfSample = (uri) => (wavSeconds(sampleBytes.get(uri)) * an.song.tempo) / 60;
 
+  // Reverb: lib.fx = movegm/data/move-fx-templates.json (M2M.jparse). opts.reverb: a reverbPresets name or 'none'.
+  const fxLib = lib.fx || null, reverb = opts.reverb || M2M.DEFAULT_REVERB;
+  let usedFx = false;
   const tracksOut = [];   // per Move track: { device, name, srcIdx, notesOf, lanes }
   for (const t of lay) {
     const cfg = assign.tracks[t.index];
@@ -406,6 +414,13 @@ export async function buildSets(an, assign, lib, M2M, opts = {}) {
         padOf.set(`${p.src.index}:${p.slot}`, { note: p.note, shift: T - p.src.tune, beats: beatsOfSample(uri) });
       }
       rack.chains = chains;
+      // Reverb (Ian, 6 Dec 2026: a kit has one send effect with an amount per pad): the Circuit's reverb on the kit's
+      // return chain, each pad sending its track's amount. A Circuit send v/127 is a linear level, so the send is
+      // 20 log10(v/127) dB (M2M.sendDb of its square root, as EP2Move's amount²).
+      if (fxLib && t.pads.some((p) => p.src.reverb > 0)) {
+        const srcAt = new Map(t.pads.map((p) => [p.note, p.src]));
+        if (M2M.addKitSend(rack, fxLib, 'reverb', (c) => M2M.sendDb(Math.sqrt(srcAt.get(c.drumZoneSettings.receivingNote)?.reverb || 0)), reverb)) usedFx = true;
+      }
       notesOf = (h, src) => {
         const pd = padOf.get(`${src.index}:${h.sample}`);
         if (!pd) return null;
@@ -456,6 +471,12 @@ export async function buildSets(an, assign, lib, M2M, opts = {}) {
       name = '';
       notesOf = () => null;
     }
+    // Instrument tracks: the reverb as an insert (the loudest send when tracks share one). A send adds reverb at level a
+    // beside the dry sound; an insert crossfades, so wet/dry = a gives mix a/(1+a): 50/50 at the Circuit's full send.
+    if (fxLib && cfg.type !== 'rack' && t.sources.length) {
+      const amt = Math.max(...t.sources.map((s) => s.reverb || 0));
+      if (amt > 0 && M2M.addInsert(device, fxLib, 'reverb', amt / (1 + amt), reverb)) usedFx = true;
+    }
     tracksOut.push({ index: t.index, device, name, srcIdx, notesOf, lanes, lay: t });
   }
 
@@ -499,7 +520,9 @@ export async function buildSets(an, assign, lib, M2M, opts = {}) {
       playOrder: order.map((g) => g + 1), bytes: files.reduce((n, x) => n + x.data.length, 0),
     });
   }
-  return { sets: results, warnings: [...new Set(warnings)], layout: lay, plan: pl };
+  if (usedFx) warnings.push(`The Circuit's reverb is a Move ${reverb} (not the Circuit's reverb settings): the send effect of each Drum Rack, each pad sending its track's reverb amount, and an insert on each instrument track mixed in by its track's send.`);
+  else if (an.fxOff) warnings.push('The Circuit project has its FX bypassed, so the Set has no reverb.');
+  return { sets: results, warnings: [...new Set(warnings)], layout: lay, plan: pl, usedFx };
 
   // One clip: the group's parts (whole Circuit scenes, or a segment of a long one) end to end.
   function clip(g, tr, ti) {

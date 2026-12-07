@@ -14,7 +14,7 @@
 <link rel="manifest" href="../../site.webmanifest?v=2">
 <link rel="stylesheet" href="../../css/app.css?v=20261205logo5">
 <link rel="stylesheet" href="../css/m2m.css?v=20261206m2m10">
-<link rel="stylesheet" href="../css/c2mv.css?v=20261206c2mv2">
+<link rel="stylesheet" href="../css/c2mv.css?v=20261206c2mv3">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('movegm-advanced-c2mv')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 </head>
 <body>
@@ -78,10 +78,10 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>Circuit2Move <span>Circuit Tracks and Rhythm to Ableton Move converter</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.2</em></h1>
+    <h1>Circuit2Move <span>Circuit Tracks and Rhythm to Ableton Move converter</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.3</em></h1>
     <p class="helplinks"><a href="help.html#quickstart">Quickstart</a> · <a href="help.html#guide">User guide</a></p>
     <p class="lede">Turn a project from a Novation Circuit Tracks or Circuit Rhythm pack into an Ableton Move Set. Circuit scenes become Move scenes, each track's pattern chain becomes a clip, drums keep the pack's own samples on Move's pads, and synths get MoveGM sounds.</p>
-    <p class="alpha">Alpha 0.2, for testing (6 Dec 2026). Every song now fits one Move Set. The Set writer is MIDI2Move's, which passed Ian's Move hardware tests; Circuit2Move Sets are still being tested on a Move. Keep backups of your Move Sets.</p>
+    <p class="alpha">Alpha 0.3, for testing (6 Dec 2026). Every song fits one Move Set, and the Circuit's reverb sends come across as Move reverb. The Set writer is MIDI2Move's, which passed Ian's Move hardware tests; Circuit2Move Sets are still being tested on a Move. Keep backups of your Move Sets.</p>
   </div>
 </header>
 
@@ -158,7 +158,17 @@
     <h2><span class="num">5</span> Build the Set</h2>
     <div class="options">
       <div class="field grow"><label for="setname">Set name</label><input id="setname" maxlength="40" autocomplete="off"></div>
+      <div class="field adv"><label for="reverb">Reverb type</label>
+        <select id="reverb">
+          <option value="Default Reverb" selected>Default Reverb (1.2 s, the default)</option>
+          <option value="Hall Shine">Hall Shine (2.1 s)</option>
+          <option value="Hall Bright">Hall Bright (3.0 s)</option>
+          <option value="Parking Garage">Parking Garage (5.3 s)</option>
+          <option value="none">None (leave the reverb out)</option>
+        </select>
+      </div>
     </div>
+    <p class="hint adv">Where the Circuit tracks send to the reverb, this Move reverb preset goes on each Drum Rack's send (each pad sends its track's amount) and on each instrument track. The type makes a big difference to the sound, so pick the one you like.</p>
     <div class="buildrow">
       <button class="btn primary big" id="build" type="button" disabled>Download Move Set</button>
       <span class="status" id="build-status"></span>
@@ -171,8 +181,8 @@
   <p>Sounds: MoveGM, built from <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins (GeneralUser GS licence). Circuit packs are read with <a href="../../circuitgm/circuit2midi/">Circuit2MIDI</a>'s code; Sets are written with <a href="../midi2move/">MIDI2Move</a>'s. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a> Move file format worked out from Move Sets; not affiliated with Ableton, Novation or Focusrite. "Ableton", "Move" and "Live" are Ableton's trademarks; "Circuit", "Circuit Tracks" and "Circuit Rhythm" are Focusrite's.</p>
 </footer>
 
-<script src="../js/m2m-core.js?v=20261206c2mv2"></script>
-<script src="../js/m2m-manifest.js?v=20261206c2mv2"></script>
-<script type="module" src="../js/c2mv-app.js?v=20261206c2mv2"></script>
+<script src="../js/m2m-core.js?v=20261206c2mv3"></script>
+<script src="../js/m2m-manifest.js?v=20261206c2mv3"></script>
+<script type="module" src="../js/c2mv-app.js?v=20261206c2mv3"></script>
 </body>
 </html>

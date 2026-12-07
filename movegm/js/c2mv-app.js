@@ -1,7 +1,7 @@
 // Circuit2Move page. Needs m2m-core.js (window.M2M) and m2m-manifest.js (window.M2M_MANIFEST).
-import { loadPack } from '../../circuitgm/js/pack.js?v=20261206c2mv2';
+import { loadPack } from '../../circuitgm/js/pack.js?v=20261206c2mv3';
 import { sceneTicks, PPQ } from '../../circuitgm/js/song.js';
-import { analyse, defaultAssign, layout, padCount, voicesOf, plan, groupName, buildSets, gmLabel, tooLong } from './c2mv-core.js?v=20261206c2mv2';
+import { analyse, defaultAssign, layout, padCount, voicesOf, plan, groupName, buildSets, gmLabel, tooLong } from './c2mv-core.js?v=20261206c2mv3';
 
 const M2M = window.M2M;
 const MANIFEST = window.M2M_MANIFEST;
@@ -12,6 +12,8 @@ const fmtBeats = (b) => { const bars = b / 4; return `${Math.round(bars * 100) /
 
 const state = { pack: null, an: null, assign: null, scenes: null, fileName: '' };
 let lib = null;
+let fxTemplates = null;   // movegm/data/move-fx-templates.json (reverb presets), shared with EP2Move
+fetch('../data/move-fx-templates.json?v=20261206c2mv3').then((r) => r.text()).then((t) => { fxTemplates = M2M.jparse(t); if (lib) lib.fx = fxTemplates; }).catch(() => {});
 
 /* ---------- Simple / Advanced (as MIDI2Move) ---------- */
 const mode = (() => {
@@ -38,7 +40,7 @@ const mode = (() => {
 const SITE_PACK = location.protocol === 'file:' ? null : new URL('../pack/MoveGM/', location.href).href;
 const packStatus = (text, isError) => { $('#base-status').textContent = text; $('#base-status').classList.toggle('error', !!isError); };
 const usePack = (name, getBytes, fromSite) => {
-  lib = { manifest: MANIFEST, loadPreset: M2M.loadPresetFrom(getBytes) };
+  lib = { manifest: MANIFEST, loadPreset: M2M.loadPresetFrom(getBytes), fx: fxTemplates };
   $('#base-name').textContent = name;
   $('#gmsite').hidden = fromSite || !SITE_PACK;
   updateBuild();
@@ -287,7 +289,7 @@ $('#build').addEventListener('click', async () => {
   st.classList.remove('error'); st.textContent = 'Building…';
   $('#build').disabled = true;
   try {
-    const res = await buildSets(state.an, state.assign, lib, M2M, { name: $('#setname').value.trim(), scenes: chosenScenes(), perScene: $('#perscene').checked, ...density() });
+    const res = await buildSets(state.an, state.assign, lib, M2M, { name: $('#setname').value.trim(), scenes: chosenScenes(), perScene: $('#perscene').checked, ...density(), reverb: $('#reverb').value });
     for (const s of res.sets) download(new Blob([s.zip], { type: 'application/zip' }), s.file);
     st.textContent = `Downloaded ${res.sets.map((s) => `${s.file} (${(s.bytes / 1e6).toFixed(1)} MB)`).join(', ')}.`;
   } catch (err) {
