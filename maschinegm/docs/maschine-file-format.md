@@ -89,6 +89,20 @@ A different container: it starts `-in-`, `u32 2`, `#NI#CS#Document##NI#SoundShel
 
 ## Maschine+ and Maschine 3
 
-The Maschine+ runs the Maschine 2 software standalone (a 2022 forum post reports Maschine 2.16.1 on the device), and its manual says project files can be exchanged with the Maschine software on a computer. So a file a RosettaGM tool writes for the Maschine+ should look like a Maschine 2.16 save; Ian's 2.17.4 saves are the closest we have. Native Instruments staff say Maschine 3 projects cannot yet be opened on the Maschine+ (the road is "only from M+ to desktop"), so Maschine 3 may have changed the format; we have no Maschine 3 or Maschine+ file yet, so both are **unknown**.
+The Maschine+ ran the Maschine 2 software standalone (Maschine 2.16.1) until Native OS 2.0.0, which brought Maschine 3.3.1 to it for owners of a Maschine 3 licence; NI says the Maschine+ and the desktop now share projects. Ian's Maschine+ runs 3.7.1 (7 Dec 2026).
 
-Sources: the Maschine+ manual, "Working with Maschine+" (docs.native-instruments.com/online-guides/maschine-plus-manual/en/working-with-maschine-); NI community threads 15610 and 41001.
+Two Maschine+ files from Ian (7 Dec 2026, **seen**):
+
+- `New Project.mxprj`: an empty project saved by 3.7.1 (version chunk `3.7.1.0`): one scene, no sounds.
+- `A Sacred Geometry.mxprj`: the Grey Forge expansion's demo project, re-saved on the Maschine+. Its version chunk still says `2.0.5.0` and "Native Instruments", so **the version chunk records the version a project was made with, not the one that last saved it**.
+
+What changed in Maschine 3 saves:
+
+- Same NI container and chunk layout; the archive sits at the same place in the preset chunk.
+- The Boost library version byte is **20** (2.17 wrote 19). Use it to tell a Maschine 3 save.
+- Each note's values row has **one extra raw byte after the length**: `[0|1, length, <byte>, note, velocity]`. It was 100 (`64`) in all 1,203 notes seen; perhaps a per-note chance in percent (**guess**). It is a raw byte, not a portable integer.
+- Note lists mix in **FloatModulationEvent** (automation) entries, whose rows end with the next note's pointer; the reader takes the position as the integer just before `01 <NoteEvent class>`, read backwards. A pointer of `ff 01` (no position) ends some lists.
+- Patterns can hold notes beyond their length (a one-bar copy of an eight-bar pattern keeps all its notes); Maschine2MIDI plays only those inside the length, as Maschine does.
+- Groups, sounds, sample paths, pattern and scene tables read as before.
+
+No Sampler with several zones or a loop has been seen in a Maschine 3 save yet (every Sacred Geometry sound has one sample).

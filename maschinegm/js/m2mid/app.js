@@ -1,8 +1,8 @@
 // Maschine2MIDI page: a Maschine 2 project (.mxprj) -> a Standard MIDI File, in the browser.
 // Reading is maschinegm/js/mxprj.js; the conversion is maschinegm/js/maschine2midi.js (both also
 // used by the Node tests in maschinegm/tests/).
-import { readMxprj } from '../mxprj.js?v=20261206a';
-import { projectToMidi, planSounds, patternsOutsideScenes, GM_DRUMS, VERSION } from '../maschine2midi.js?v=20261206a';
+import { readMxprj } from '../mxprj.js?v=20261207a';
+import { projectToMidi, planSounds, patternsOutsideScenes, GM_DRUMS, VERSION } from '../maschine2midi.js?v=20261207a';
 import { GM_NAMES } from '../../../circuitgm/js/midifile.js';
 
 const $ = (s) => document.querySelector(s);
@@ -20,6 +20,14 @@ $('#file').addEventListener('change', (ev) => { if (ev.target.files[0]) loadFile
 
 const usedScenes = (proj) => (proj.scenes ?? []).filter((s) => s.clips.some((c) => proj.groups[c.group]?.patterns[c.pattern]?.notes.length));
 
+// The version chunk keeps the Maschine version a project (or the expansion it came from) was made
+// with; archive version 20 shows a save by Maschine 3 (desktop, or a Maschine+ on OS 2 and later).
+function savedWith(proj) {
+  const v = proj.maschineVersion || 'unknown version';
+  if (proj.archiveVersion >= 20 && !/^3\./.test(v)) return `Maschine 3 (the project was made with Maschine ${v})`;
+  return `Maschine ${v}`;
+}
+
 async function loadFile(file) {
   $('#load-status').textContent = `Reading ${file.name}…`;
   $('#source').innerHTML = '';
@@ -33,7 +41,7 @@ async function loadFile(file) {
     const notes = proj.groups.reduce((n, g) => n + g.patterns.reduce((m, p) => m + p.notes.length, 0), 0);
     const scenes = usedScenes(proj);
     const rows = [
-      ['Saved with', esc(proj.maschineVersion || 'unknown Maschine version')],
+      ['Saved with', esc(savedWith(proj))],
       ['Project', esc(proj.name || state.name)],
       ['Tempo', proj.tempo ? `${Math.round(proj.tempo * 100) / 100} BPM` : 'not found (120 BPM used)'],
       ['Groups', proj.groups.map((g) => esc(g.name ? `${g.label} ${g.name}` : g.label)).join(', ') || 'none'],

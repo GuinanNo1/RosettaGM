@@ -1,5 +1,6 @@
-// Reader for Native Instruments Maschine 2 project files (.mxprj), as saved by the Maschine 2
-// software on a computer and by the Maschine+ (which runs Maschine 2.16). Read only.
+// Reader for Native Instruments Maschine project files (.mxprj), as saved by the Maschine 2 and 3
+// software on a computer and by the Maschine+ (Maschine 2.16, or Maschine 3 from Native OS 2).
+// Read only. Maschine 3 saves (archive version 20) are read too; see readNotes().
 //
 // Layout notes: ../docs/maschine-file-format.md. In short: an NI "hsin" container holds a preset
 // chunk, which holds a Boost serialization archive (portable binary) of the whole project. We
@@ -10,7 +11,7 @@
 // Part of RosettaGM (MPL-2.0). Written from our own reading of Ian's project files; no third-party
 // code is used.
 
-export const VERSION = '0.1';
+export const VERSION = '0.2';
 export const TICKS_PER_BEAT = 960;
 
 const te = new TextDecoder('utf-8');
@@ -90,6 +91,20 @@ function readInts(d, start = 0, end = d.length) {
     } else break;
   }
   return out;
+}
+
+// Bytes that readInts() consumed for these values, to tell whether a row was all integers.
+const encodedLength = (vals) => vals.reduce((n, v) => n + encInt(Math.abs(v)).length, 0);
+// The portable integer that ends a row, read backwards (null when the end isn't one).
+function tailInt(d) {
+  const L = d.length;
+  for (let n = 1; n <= 4; n++) {
+    if (L - 1 - n < 0 || d[L - 1 - n] !== n || d[L - 1] === 0) continue;
+    let v = 0;
+    for (let k = L - 1; k > L - 1 - n; k--) v = v * 256 + d[k];
+    return v;
+  }
+  return L && d[L - 1] === 0 ? 0 : null;
 }
 
 const encInt = (v) => {
@@ -194,7 +209,7 @@ function classId(arc, name) {
 // ------------------------------------------------------------------------------------------ project
 export function readMxprj(buffer) {
   const b = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
-  if (b.length < 64 || tag(b, 12) !== 'hsin') throw new Error('This is not a Maschine 2 project (.mxprj).');
+  if (b.length < 64 || tag(b, 12) !== 'hsin') throw new Error('This is not a Maschine project (.mxprj).');
   const root = readItem(b, 0);
   const proj = root.children.find((c) => c.domain === 'MAS2');
   if (!proj) throw new Error('This NI file is not a Maschine project.');
@@ -319,7 +334,7 @@ export function readMxprj(buffer) {
         if (e.list == null) continue;
         const slot = g.soundIds.indexOf(e.sound);
         const bound = Math.min(nextAfter(lists, e.list), nextAfter(allSounds, e.list), rows.length - 3);
-        for (const n of readNotes(rows, e.list, bound, noteClass)) pat.notes.push({ slot, ...n });
+        for (const n of readNotes(rows, e.list, bound, noteClass, out.archiveVersion >= 20)) pat.notes.push({ slot, ...n });
       }
       pat.notes.sort((x, y) => x.pos - y.pos || x.slot - y.slot);
       group.patterns.push(pat);
@@ -411,8 +426,18 @@ function findPatternTables(rows) {
 // position and a pointer to the event ("01 <class>"). For a NoteEvent, three rows later comes
 // "00 length note velocity"; the next event's position and pointer end that row or come soon
 // after. Lists can also hold MidiEvents (controller data), which we skip.
-function readNotes(rows, start, bound, noteClass) {
+// Archive version 20 (Maschine 3) adds one raw byte after the length (100 in every note seen so
+// far; perhaps a note chance in percent), so values rows are read with valuesOf().
+function readNotes(rows, start, bound, noteClass, rawByte = false) {
   const notes = [];
+  const valuesOf = (r) => {
+    if (!rawByte) return readInts(r);
+    const a = readInts(r);
+    if (a.length < 2) return a;
+    let i = 0;
+    for (let n = 0; n < 2; n++) i += r[i] >= 0xfc ? 1 + 256 - r[i] : 1 + r[i];
+    return [a[0], a[1], ...readInts(r, i + 1)];
+  };
   if (noteClass == null) return notes;
   const endsWithClass = (r) => r.length >= 2 && r[r.length - 2] === 1 && r[r.length - 1] === noteClass;
   const valuesRows = new Set();
@@ -433,14 +458,22 @@ function readNotes(rows, start, bound, noteClass) {
     }
     let pos = 0;
     if (body) {
-      const t = readInts(body);
+      const t = valuesRows.has(k) ? valuesOf(body) : readInts(body);
       // A note's own values row can end in "01 <class>" by chance (velocity = class id); it only
       // holds the next note's pointer when there is more than the four values in it.
       if (valuesRows.has(k) && t.length < 5) continue;
       if (!t.length) continue;
       pos = t[t.length - 1];
+      // When the row isn't all integers (a FloatModulationEvent, automation, ends with the next
+      // note's pointer), read the position backwards from the end instead.
+      if (!valuesRows.has(k) && encodedLength(t) !== body.length) {
+        const p = tailInt(body);
+        if (p == null) continue;
+        pos = p;
+      }
     }
-    const v = readInts(rows[k + 3]);
+    if (pos < 0) continue;                                            // "ff 01": no position
+    const v = valuesOf(rows[k + 3]);
     if (v.length < 4 || v[0] < 0 || v[0] > 1 || v[1] < 0 || v[2] > 127 || v[3] > 127) continue;
     notes.push({ pos, len: v[1], note: v[2], vel: v[3] });
     valuesRows.add(k + 3);

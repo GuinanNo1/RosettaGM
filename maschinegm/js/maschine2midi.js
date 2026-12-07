@@ -16,7 +16,7 @@ import { writeSMF } from '../../circuitgm/js/midiwrite.js';
 import { GM_NAMES } from '../../circuitgm/js/midifile.js';
 import { TICKS_PER_BEAT } from './mxprj.js';
 
-export const VERSION = '0.1';
+export const VERSION = '0.2';
 const DRUM_CH = 10;
 const PAD_NOTE = 60;               // a pad in Maschine's pad mode plays its sound at C3 (note 60)
 
@@ -94,7 +94,10 @@ export function planSounds(proj) {
       const loop = /\[\d+\]/.test(name);          // "Conga01 [100]": a loop at 100 BPM, often played across the keys
       const drumName = !s.plugin && !loop && DRUM_GUESS.some(([re]) => re.test(n));
       const pitched = notes.size > 2 || (notes.size === 2 && !notes.has(PAD_NOTE));
-      if (!drumName && (s.plugin || loop || pitched)) {
+      // A one-shot sampler sound played only on its pad still counts as an instrument when its
+      // name says so ("Lead Voltisken", "Drone Tribalism 1", "Guitar Euphoria").
+      const named = !drumName && guessProgram(s.name) != null;
+      if (!drumName && (s.plugin || loop || pitched || named)) {
         const synth = /massive|monark|reaktor|prism|razor|fm8|absynth|bass station|retro machines/i.test(s.plugin);
         plan.push({ ...base, kind: 'melodic', program: loop ? null : guessProgram(s.name, s.plugin, group.name) ?? (synth ? 82 : null) });
         continue;

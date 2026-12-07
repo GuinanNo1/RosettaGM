@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MaschineGM Maschine Project to MIDI (Maschine2MIDI)</title>
-<meta name="description" content="Maschine2MIDI turns a Native Instruments Maschine 2 project (.mxprj) into a General MIDI file: patterns, scenes, drum sounds on channel 10 and instruments with a guessed General MIDI sound. Runs in your browser.">
+<meta name="description" content="Maschine2MIDI turns a Native Instruments Maschine project (.mxprj) into a General MIDI file: patterns, scenes, drum sounds on channel 10 and instruments with a guessed General MIDI sound. Runs in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -86,9 +86,9 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>Maschine2MIDI <span>Maschine project → MIDI file</span> <em class="badge" title="Version of the Maschine2MIDI code running in this page">For testing · <span id="version">v0.1</span></em></h1>
-    <p class="lede">Load a Maschine 2 project (<code>.mxprj</code>) saved from Maschine software, a Maschine+ or a Mk3, and get a Standard MIDI File to open in any DAW. Scenes play in order with a marker at each one. Drum sounds share one track per group on channel 10, with a General MIDI drum note guessed from each sound's name; every other sound gets its own track and a guessed General MIDI instrument, which you can change below.</p>
-    <p class="alpha"><b>For testing.</b> Tested on 21 projects saved by Maschine 2.1 to 2.17: every note in every pattern is read, and the MIDI file plays them back note for note. Projects saved on a Maschine+ and in Maschine 3 haven't been tried yet; please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>. Maschine 1 projects (<code>.mprj</code>) aren't read.</p>
+    <h1>Maschine2MIDI <span>Maschine project → MIDI file</span> <em class="badge" title="Version of the Maschine2MIDI code running in this page">For testing · <span id="version">v0.2</span></em></h1>
+    <p class="lede">Load a Maschine project (<code>.mxprj</code>) saved by the Maschine 2 or 3 software or a Maschine+, and get a Standard MIDI File to open in any DAW. Scenes play in order with a marker at each one. Drum sounds share one track per group on channel 10, with a General MIDI drum note guessed from each sound's name; every other sound gets its own track and a guessed General MIDI instrument, which you can change below.</p>
+    <p class="alpha"><b>For testing.</b> Tested on 21 projects saved by Maschine 2.1 to 2.17 and one saved by a Maschine+ running Maschine 3.7.1: every note in every pattern is read, and the MIDI file plays them back note for note. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>. Maschine 1 projects (<code>.mprj</code>) aren't read.</p>
   </div>
 </header>
 
@@ -147,6 +147,6 @@
 <footer class="wrap sitefoot">
   <p>The Maschine project format was worked out from projects saved by the Maschine software. Not affiliated with Native Instruments; "Maschine", "Maschine+", "Battery", "Massive", "Kontakt" and "Reaktor" are their trademarks. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2mid/app.js?v=20261206a"></script>
+<script type="module" src="../js/m2mid/app.js?v=20261207a"></script>
 </body>
 </html>

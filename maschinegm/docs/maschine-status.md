@@ -2,7 +2,7 @@
 
 Handoff for the Native Instruments Maschine workstream (Maschine Mk3, Maschine+ and the Maschine 2 software). Started 4 Dec 2026. Format notes: `maschine-file-format.md`.
 
-**Status (6 Dec 2026): Maschine2MIDI 0.1 written, experimental.** Ian chose option 1 (Maschine2MIDI) while waiting to send a Maschine+ project, a `.mxgrp` and a `.mxsnd`. Format research is in PR 13 (merged); Maschine2MIDI, the JavaScript reader, the MaschineGM overview page and the menu entries came in the next PR.
+**Status (7 Dec 2026): Maschine2MIDI 0.2, for testing (PR 38 merged 7 Dec; 0.2 reads Maschine 3 saves).** Ian chose option 1 (Maschine2MIDI) while waiting to send a Maschine+ project, a `.mxgrp` and a `.mxsnd`. Format research is in PR 13 (merged); Maschine2MIDI, the JavaScript reader, the MaschineGM overview page and the menu entries came in the next PR.
 
 ## Resuming
 
@@ -28,7 +28,7 @@ Handoff for the Native Instruments Maschine workstream (Maschine Mk3, Maschine+ 
 
 ## Next steps
 
-1. Read Ian's Maschine+ project when it arrives and note any format change in `maschine-file-format.md`.
+1. Done 7 Dec: Ian's Maschine+ (Maschine 3.7.1) projects read; changes in `maschine-file-format.md`. Still wanted: a sound with two or more Sampler zones and a loop, saved on 3.7.1 (for the MaschineGM pack).
 2. Ian to try Maschine2MIDI output in a DAW and in MIDI2Circuit / MIDI2Move / MIDI2EP; tune the drum and program guesses from what he hears.
 3. Decode the Arranger so the song follows Maschine's section order and repeats.
 4. Then option 2 below (MaschineGM kit), starting from his `.mxgrp` and `.mxsnd`.
@@ -43,6 +43,6 @@ The family would live in `maschinegm/` ("MaschineGM" in text), with menu entries
 
 ## What would help from Ian
 
-- One project saved on the Maschine+ itself, and one saved by Maschine 3 if he has it installed, to see whether the format changed.
+- Done: Maschine+ saves on 3.7.1 (7 Dec). Still wanted: a sound with several Sampler zones and a loop on, saved on 3.7.1.
 - One Maschine group file (`.mxgrp`) and one sound file (`.mxsnd`) saved from a project.
 - For the tick-rate check: in any project, a one-bar pattern with a kick on beats 1 and 3, saved, with the bar length noted.
