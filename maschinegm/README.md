@@ -1,6 +1,6 @@
 # MaschineGM
 
-RosettaGM's Native Instruments Maschine family (Maschine Mk3, Maschine+, Maschine 2 software). First tool: Maschine2MIDI (experimental).
+RosettaGM's Native Instruments Maschine family (Maschine Mk3, Maschine+, Maschine 2 software). First tool: Maschine2MIDI (for testing).
 
 - `maschine2midi/`: Maschine2MIDI page (`js/m2mid/app.js`); `index.html`: the family overview.
 - `js/mxprj.js`: `.mxprj` reader; `js/maschine2midi.js`: GM mapping and MIDI writer.

@@ -7,7 +7,7 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 
 | Tool | Current | Shown as |
 |---|---|---|
-| Maschine2MIDI | 0.1 | Experimental · v0.1 |
+| Maschine2MIDI | 0.1 | For testing · v0.1 |
 | mxprj.js reader | 0.1 | (not shown) |
 
 ## Maschine2MIDI 0.1 (6 Dec 2026)

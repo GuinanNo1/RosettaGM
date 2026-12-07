@@ -73,7 +73,7 @@ the menu's Devices group on every page.
 ## Maschine (Native Instruments): where things are
 
 - Family folder `maschinegm/` (MaschineGM), started 4 Dec 2026. First tool: Maschine2MIDI
-  (`maschinegm/maschine2midi/`, experimental 0.1, 6 Dec 2026; reader `maschinegm/js/mxprj.js`, converter
+  (`maschinegm/maschine2midi/`, for testing 0.1, 6 Dec 2026; reader `maschinegm/js/mxprj.js`, converter
   `maschinegm/js/maschine2midi.js`). Start with `maschinegm/docs/maschine-status.md` (handoff and plan) and
   `maschinegm/docs/maschine-file-format.md`; tests in `maschinegm/tests/`.
 - Ian's sample projects are in `~/Documents/Claude/Maschine/Maschine Projects/` on his Mac
