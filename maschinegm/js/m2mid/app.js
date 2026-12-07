@@ -1,10 +1,11 @@
 // Maschine2MIDI page: a Maschine 2 project (.mxprj) -> a Standard MIDI File, in the browser.
 // Reading is maschinegm/js/mxprj.js; the conversion is maschinegm/js/maschine2midi.js (both also
 // used by the Node tests in maschinegm/tests/).
-import { readMxprj } from '../mxprj.js?v=20261207p';
-import { projectToMidi, planSounds, patternsOutsideScenes, GM_DRUMS, VERSION } from '../maschine2midi.js?v=20261207p';
+import { readMxprj } from '../mxprj.js?v=20261207q';
+import { projectToMidi, planSounds, patternsOutsideScenes, GM_DRUMS, VERSION } from '../maschine2midi.js?v=20261207q';
 import { GM_NAMES } from '../../../circuitgm/js/midifile.js';
-import { SongPreview, gmFileForChoice, sample as gmSample } from './preview.js?v=20261207p';
+import { SongPreview, gmFileForChoice, sample as gmSample } from './preview.js?v=20261207q';
+import { readZip } from '../../../circuitgm/js/vendor/zip.js';
 import { decodeSample, preview as playPhrase, stopPreview } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
 
 const $ = (s) => document.querySelector(s);
@@ -20,8 +21,56 @@ $('#version').textContent = `v${VERSION}`;
 const drop = $('#drop');
 ['dragover', 'dragenter'].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach((e) => drop.addEventListener(e, () => drop.classList.remove('over')));
-drop.addEventListener('drop', (ev) => { ev.preventDefault(); if (ev.dataTransfer.files[0]) loadFile(ev.dataTransfer.files[0]); });
-$('#file').addEventListener('change', (ev) => { if (ev.target.files[0]) loadFile(ev.target.files[0]); });
+drop.addEventListener('drop', async (ev) => {
+  ev.preventDefault();
+  // A dropped folder (the one "Save Project with Samples" makes): read everything in it.
+  const entries = [...ev.dataTransfer.items ?? []].map((i) => i.webkitGetAsEntry?.()).filter(Boolean);
+  if (entries.some((e) => e.isDirectory)) loadMany(await filesIn(entries));
+  else loadMany([...ev.dataTransfer.files]);
+});
+$('#file').addEventListener('change', (ev) => loadMany([...ev.target.files]));
+$('#folder').addEventListener('change', (ev) => loadMany([...ev.target.files]));
+
+// Every file under some dropped folder entries.
+async function filesIn(entries) {
+  const out = [];
+  const walk = async (e) => {
+    if (e.isFile) { out.push(await new Promise((ok, no) => e.file(ok, no))); return; }
+    const reader = e.createReader();
+    for (;;) {
+      const batch = await new Promise((ok, no) => reader.readEntries(ok, no));
+      if (!batch.length) break;
+      for (const c of batch) await walk(c);
+    }
+  };
+  for (const e of entries) await walk(e);
+  return out;
+}
+
+// Files (and zips) in: the first .mxprj is the project, WAV and AIFF files are its samples.
+const isSample = (n) => /\.(wav|aiff?)$/i.test(n) && !/(^|\/)\._/.test(n);
+async function loadMany(files) {
+  if (!files.length) return;
+  const samples = [];
+  let project = null;
+  for (const f of files) {
+    if (/\.zip$/i.test(f.name)) {
+      $('#load-status').textContent = `Opening ${f.name}…`;
+      try {
+        const z = readZip(await f.arrayBuffer());
+        for (const [path, get] of z) {
+          const name = path.split('/').pop();
+          if (!project && /\.mxprj$/i.test(name) && !/(^|\/)\._/.test(path)) project = { name, arrayBuffer: get };
+          else if (isSample(path)) samples.push({ name, arrayBuffer: get });
+        }
+      } catch (e) { $('#load-status').textContent = `${f.name}: ${e.message}`; return; }
+    } else if (!project && /\.m?x?prj$/i.test(f.name) && !f.name.startsWith('._')) project = f;
+    else if (isSample(f.name)) samples.push(f);
+  }
+  if (!project) { $('#load-status').textContent = samples.length ? 'No Maschine project (.mxprj) found there, only samples.' : 'No Maschine project (.mxprj) found.'; return; }
+  await loadFile(project);
+  if (state.proj && samples.length) addSamples(samples);
+}
 
 const usedScenes = (proj) => (proj.scenes ?? []).filter((s) => s.clips.some((c) => proj.groups[c.group]?.patterns[c.pattern]?.notes.length));
 
@@ -44,7 +93,7 @@ async function loadFile(file) {
     state.map = {};
     state.mutes.clear(); state.off.clear();
     state.files.clear(); decoded.clear();
-    $('#samples-status').textContent = 'A Maschine project names its samples but doesn\'t hold them. To hear the Maschine sounds, choose the project\'s samples folder (or the library folder they come from); files are matched by name. Nothing is uploaded.';
+    $('#samples-status').textContent = 'A Maschine project names its samples but doesn\'t hold them. To hear the Maschine sounds, load the project with its samples (step 1), or choose its samples folder here (or the library folder they come from); files are matched by name. Nothing is uploaded.';
     stopSong();
     const patterns = proj.groups.reduce((n, g) => n + g.patterns.filter((p) => p.notes.length).length, 0);
     const notes = proj.groups.reduce((n, g) => n + g.patterns.reduce((m, p) => m + p.notes.length, 0), 0);
@@ -156,13 +205,14 @@ $('#reset-map').addEventListener('click', () => { stopSong(); state.map = {}; sh
 // zone layout would do no better until zones are read).
 const baseName = (p) => p.split(/[/\\]/).pop().toLowerCase();
 const sampleFile = (x) => (x.samples ?? []).map((p) => state.files.get(baseName(p))).find(Boolean) ?? null;
-$('#samples').addEventListener('change', (ev) => {
-  for (const f of ev.target.files) if (/\.(wav|aiff?)$/i.test(f.name)) state.files.set(f.name.toLowerCase(), f);
+$('#samples').addEventListener('change', (ev) => addSamples([...ev.target.files].filter((f) => isSample(f.name))));
+function addSamples(files) {
+  for (const f of files) state.files.set(f.name.toLowerCase(), f);
   const wanted = state.plan.filter((x) => x.samples?.length);
   const found = wanted.filter((x) => sampleFile(x)).length;
   $('#samples-status').textContent = `${found} of ${wanted.length} sounds with samples can be heard (${state.files.size} sample files added).`;
   showPlan();
-});
+}
 
 // The sound's part: its notes in the first four bars of the song it plays in, as played in Maschine.
 function soundPhrase(x, bars = 4) {
@@ -200,7 +250,7 @@ $('#soundmap').addEventListener('click', async (ev) => {
     if (btn.dataset.play === 'mx') {
       const f = sampleFile(x);
       if (!f) return;
-      if (!decoded.has(f.name)) decoded.set(f.name, f.arrayBuffer().then((b) => decodeSample(new Uint8Array(b))));
+      if (!decoded.has(f.name)) decoded.set(f.name, Promise.resolve(f.arrayBuffer()).then((b) => decodeSample(new Uint8Array(b))));
       // Maschine plays a sample at its own pitch on C3 (60) and repitches other notes from there;
       // drum sounds play each hit out at the sample's pitch.
       await playPhrase(btn, () => decoded.get(f.name), phrase, { pitched: kindOf(current(x)) === 'melodic', root: 60 });

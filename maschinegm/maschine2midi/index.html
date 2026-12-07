@@ -107,10 +107,11 @@
   <section class="panel" id="step-load">
     <h2><span class="num">1</span> Load a Maschine project</h2>
     <label class="drop" id="drop">
-      <input type="file" id="file" accept=".mxprj">
-      <span class="drop-main">Drop a Maschine project here, or <u>choose one</u></span>
-      <span class="drop-sub">A <code>.mxprj</code> file. Samples aren't needed: the notes are all in the project file. Nothing is uploaded; everything runs in your browser.</span>
+      <input type="file" id="file" accept=".mxprj,.zip">
+      <span class="drop-main">Drop a Maschine project, its folder or a zip of it here, or <u>choose a file</u></span>
+      <span class="drop-sub">A <code>.mxprj</code> file is enough for the MIDI file: the notes are all in it. To hear the Maschine sounds too, drop the folder made by <i>File › Save Project with Samples…</i> (the project and its samples) or a zip of it; the samples are matched by name. Nothing is uploaded; everything runs in your browser.</span>
     </label>
+    <p class="hint"><label class="btn" for="folder">Choose a project folder…</label> <input type="file" id="folder" webkitdirectory hidden></p>
     <p class="status" id="load-status"></p>
     <div class="summary" id="source"></div>
   </section>
@@ -130,7 +131,7 @@
     <div class="m2mid-samples">
       <label class="btn" for="samples">Add the project's samples…</label>
       <input type="file" id="samples" multiple webkitdirectory hidden>
-      <span class="hint inline" id="samples-status">A Maschine project names its samples but doesn't hold them. To hear the Maschine sounds, choose the project's samples folder (or the library folder they come from, such as an expansion's folder); files are matched by name. Nothing is uploaded.</span>
+      <span class="hint inline" id="samples-status">A Maschine project names its samples but doesn't hold them. To hear the Maschine sounds, load the project with its samples (step 1), or choose its samples folder here (or the library folder they come from, such as an expansion's folder); files are matched by name. Nothing is uploaded.</span>
     </div>
     <p class="hint">The first ▶ plays the sound's part (its first four bars in the song) with its Maschine sample; the second plays the same part with the General MIDI sound picked for it (from the <a href="../../ep_gm/pack/">EP_GM</a> samples), to compare.</p>
     <div class="tablewrap">
@@ -179,6 +180,6 @@
 <footer class="wrap sitefoot">
   <p>The Maschine project format was worked out from projects saved by the Maschine software. Not affiliated with Native Instruments; "Maschine", "Maschine+", "Battery", "Massive", "Kontakt" and "Reaktor" are their trademarks. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2mid/app.js?v=20261207p"></script>
+<script type="module" src="../js/m2mid/app.js?v=20261207q"></script>
 </body>
 </html>

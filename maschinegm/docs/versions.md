@@ -15,6 +15,8 @@ Sound-by-sound previews in step 2 (Ian): ▶ by the sound plays its part (first 
 with its Maschine sample, ▶ by the GM pick plays it with the EP_GM sample. A project holds only sample
 names, so the user adds the samples folder (or the library folder); files are matched by name. A
 multi-zone sound plays its first sample; plug-in sounds have nothing to play.
+Step 1 also takes the folder made by Save Project with Samples (dropped, or chosen with the folder
+button) or a zip of it: the first .mxprj is the project, its WAV/AIFF files the samples.
 
 ## Maschine2MIDI 0.2 (7 Dec 2026)
 Reads Maschine 3 saves (Maschine+ on 3.7.1): the extra byte in each note, automation events inside
