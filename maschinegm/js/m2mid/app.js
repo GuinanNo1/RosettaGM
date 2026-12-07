@@ -1,12 +1,12 @@
 // Maschine2MIDI page: a Maschine 2 project (.mxprj) -> a Standard MIDI File, in the browser.
 // Reading is maschinegm/js/mxprj.js; the conversion is maschinegm/js/maschine2midi.js (both also
 // used by the Node tests in maschinegm/tests/).
-import { readMxprj } from '../mxprj.js?v=20261207r';
-import { projectToMidi, planSounds, patternsOutsideScenes, GM_DRUMS, VERSION } from '../maschine2midi.js?v=20261207r';
+import { readMxprj } from '../mxprj.js?v=20261207s';
+import { projectToMidi, planSounds, patternsOutsideScenes, GM_DRUMS, VERSION } from '../maschine2midi.js?v=20261207s';
 import { GM_NAMES } from '../../../circuitgm/js/midifile.js';
-import { SongPreview, gmFileForChoice, sample as gmSample } from './preview.js?v=20261207r';
+import { SongPreview, gmFileForChoice, sample as gmSample } from './preview.js?v=20261207s';
 import { readZip } from '../../../circuitgm/js/vendor/zip.js';
-import { decodeSample, preview as playPhrase, stopPreview } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
+import { audio, decodeSample, preview as playPhrase, stopPreview } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -161,7 +161,7 @@ function showPlan() {
     const [h, changed] = how(x);
     const detail = [x.plugin, ...(x.samples ?? []).slice(0, 2).map((p) => p.split(/[/\\]/).pop())].filter(Boolean).join(' · ');
     const file = sampleFile(x);
-    const mTitle = !x.samples?.length ? (x.plugin ? 'A plug-in sound: there is no sample to play' : 'This sound has no sample') : file ? "Play this sound's part with its Maschine sample" : 'Add the project\'s samples (above) to hear this sound';
+    const mTitle = !x.samples?.length ? (x.plugin ? 'A plug-in sound: there is no sample to play' : 'This sound has no sample') : file ? "Play this sound's Maschine sample" : 'Add the project\'s samples (above) to hear this sound';
     return `<tr data-key="${x.key}"><td>${esc(x.group)}</td>
       <td><div class="pick"><button class="btn play" data-play="mx" type="button" ${file ? '' : 'disabled '}title="${esc(mTitle)}" aria-label="Play ${esc(x.name)} with its Maschine sample">▶</button><span>${esc(x.name)}${detail ? `<br><span class="smp">${esc(detail)}</span>` : ''}</span></div></td>
       <td><select class="kind" aria-label="How ${esc(x.name)} plays">
@@ -169,7 +169,7 @@ function showPlan() {
         <option value="melodic"${k === 'melodic' ? ' selected' : ''}>Instrument (own track)</option>
         ${x.kind === 'kit' ? `<option value="kit"${k === 'kit' ? ' selected' : ''}>Drum kit (its own notes)</option>` : ''}
       </select></td>
-      <td><div class="pick"><select class="sound" aria-label="General MIDI sound for ${esc(x.name)}"${c.kit ? ' disabled' : ''}>${soundOptions(x, c)}</select><button class="btn play" data-play="gm" type="button" ${c.kit ? 'disabled title="A kit keeps its own notes: hear it in the song preview below"' : 'title="Play this sound\'s part with the chosen General MIDI sound"'} aria-label="Play ${esc(x.name)} with the chosen General MIDI sound">▶</button></div></td>
+      <td><div class="pick"><select class="sound" aria-label="General MIDI sound for ${esc(x.name)}"${c.kit ? ' disabled' : ''}>${soundOptions(x, c)}</select><button class="btn play" data-play="gm" type="button" ${c.kit ? 'disabled title="A kit keeps its own notes: hear it in the song preview below"' : 'title="Play one note of the chosen General MIDI sound"'} aria-label="Play ${esc(x.name)} with the chosen General MIDI sound">▶</button></div></td>
       <td class="how${changed ? ' changed' : ''}">${h}</td></tr>`;
   }).join('');
 }
@@ -240,30 +240,37 @@ function soundPhrase(x, bars = 4) {
   });
   return ev.sort((a, b) => a.t - b.t).map((e) => ({ time: (e.t - start) * sec, dur: Math.max(1, e.dur) * sec, note: e.note, vel: e.vel }));
 }
+// One note per press (Ian, 7 Dec): ▶ by the sound plays its sample as it is; ▶ by the GM pick plays
+// that sound on the sound's first note in the song (C3 if it plays none), for a second and a half.
+function soundNote(x) {
+  const first = soundPhrase(x, 64)[0];
+  return { time: 0, dur: 1.5, note: first?.note ?? 60, vel: 110 };
+}
 $('#soundmap').addEventListener('click', async (ev) => {
   const btn = ev.target.closest('.play');
   if (!btn || btn.disabled) return;
+  audio();                                       // start audio inside the click (Safari needs that)
   const x = planOf(btn.closest('tr').dataset.key);
-  const phrase = soundPhrase(x);
+  const n = soundNote(x);
   stopSong();
+  $('#play-status').textContent = '';
   try {
     if (btn.dataset.play === 'mx') {
       const f = sampleFile(x);
       if (!f) return;
       if (!decoded.has(f.name)) decoded.set(f.name, Promise.resolve(f.arrayBuffer()).then((b) => decodeSample(new Uint8Array(b))));
-      // Maschine plays a sample at its own pitch on C3 (60) and repitches other notes from there;
-      // drum sounds play each hit out at the sample's pitch.
-      await playPhrase(btn, () => decoded.get(f.name), phrase, { pitched: kindOf(current(x)) === 'melodic', root: 60 });
+      // The sample as it is, at its own pitch (as Maschine plays it on C3).
+      await playPhrase(btn, () => decoded.get(f.name).catch((e) => { decoded.delete(f.name); throw new Error(`${f.name} could not be decoded (${e.message || e})`); }),
+        [{ ...n, note: 60 }], { pitched: false });
     } else {
       const c = current(x);
       const file = await gmFileForChoice(c);
       if (!file) return;
-      const p = c.drum != null ? phrase.map((n) => ({ ...n, note: c.drum })) : phrase;
-      await playPhrase(btn, () => gmSample(file), p, { pitched: c.drum == null, root: 60 });
+      await playPhrase(btn, () => gmSample(file), [c.drum != null ? { ...n, note: c.drum } : n], { pitched: c.drum == null, root: 60 });
     }
   } catch (e) {
     console.error(e);
-    $('#build-status').textContent = `Can't play ${x.name}: ${e.message}`;
+    $('#play-status').textContent = `Can't play ${x.name}: ${e.message || e}`;
   }
 });
 

@@ -97,7 +97,7 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>Maschine2MIDI <span>Maschine project → MIDI file</span> <em class="badge" title="Version of the Maschine2MIDI code running in this page">For testing · <span id="version">v0.3.1</span></em></h1>
+    <h1>Maschine2MIDI <span>Maschine project → MIDI file</span> <em class="badge" title="Version of the Maschine2MIDI code running in this page">For testing · <span id="version">v0.3.2</span></em></h1>
     <p class="lede">Load a Maschine project (<code>.mxprj</code>) saved by the Maschine 2 or 3 software or a Maschine+, and get a Standard MIDI File to open in any DAW. Scenes play in order with a marker at each one. Drum sounds share one track per group on channel 10, with a General MIDI drum note guessed from each sound's name; every other sound gets its own track and a guessed General MIDI instrument, which you can change below.</p>
     <p class="alpha"><b>For testing.</b> Tested on 21 projects saved by Maschine 2.1 to 2.17 and one saved by a Maschine+ running Maschine 3.7.1: every note in every pattern is read, and the MIDI file plays them back note for note. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>. Maschine 1 projects (<code>.mprj</code>) aren't read.</p>
   </div>
@@ -133,7 +133,8 @@
       <input type="file" id="samples" multiple webkitdirectory hidden>
       <span class="hint inline" id="samples-status">A Maschine project names its samples but doesn't hold them. To hear the Maschine sounds, load the project with its samples (step 1), or choose its samples folder here (or the library folder they come from, such as an expansion's folder); files are matched by name. Nothing is uploaded.</span>
     </div>
-    <p class="hint">The first ▶ plays the sound's part (its first four bars in the song) with its Maschine sample; the second plays the same part with the General MIDI sound picked for it (from the <a href="../../ep_gm/pack/">EP_GM</a> samples), to compare.</p>
+    <p class="hint">The first ▶ plays the sound's Maschine sample; the second plays one note of the General MIDI sound picked for it (from the <a href="../../ep_gm/pack/">EP_GM</a> samples), to compare.</p>
+    <p class="hint" id="play-status" role="status"></p>
     <div class="tablewrap">
       <table class="tracks r2e-pads m2mid-map" id="soundmap">
         <thead><tr><th>Group</th><th>Sound</th><th>Plays as</th><th>GM sound</th><th>Chosen by</th></tr></thead>
@@ -180,6 +181,6 @@
 <footer class="wrap sitefoot">
   <p>The Maschine project format was worked out from projects saved by the Maschine software. Not affiliated with Native Instruments; "Maschine", "Maschine+", "Battery", "Massive", "Kontakt" and "Reaktor" are their trademarks. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2mid/app.js?v=20261207r"></script>
+<script type="module" src="../js/m2mid/app.js?v=20261207s"></script>
 </body>
 </html>
