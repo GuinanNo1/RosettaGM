@@ -7,8 +7,18 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 
 | Tool | Current | Shown as |
 |---|---|---|
-| Maschine2MIDI | 0.1 | For testing · v0.1 |
-| mxprj.js reader | 0.1 | (not shown) |
+| Maschine2MIDI | 0.2 | For testing · v0.2 |
+| mxprj.js reader | 0.2 | (not shown) |
+
+## Maschine2MIDI 0.2 (7 Dec 2026)
+Reads Maschine 3 saves (Maschine+ on 3.7.1): the extra byte in each note, automation events inside
+note lists, and "no position" pointers. The summary says when a project was last saved by Maschine 3.
+One-shot sounds whose names say what they are ("Lead …", "Drone …", "Guitar …") now become
+instruments rather than drums. Results on the older projects are unchanged.
+New step 3, "Check the song" (Ian, 7 Dec): a grid of sections × MIDI tracks, cells numbered with the
+Maschine pattern; click a cell to mute a track in one section, a dot to mute it everywhere, S to solo,
+a column number to play from there. Mutes apply to the MIDI file too. The preview (`js/m2mid/preview.js`)
+plays the EP_GM sound set's General MIDI samples (`ep_gm/js/e2m/player.js` now exports `playNote`).
 
 ## Maschine2MIDI 0.1 (6 Dec 2026)
 First version. Reads groups, sounds (names, samples, plug-ins), patterns (notes) and scenes from a

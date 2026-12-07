@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MaschineGM: Native Instruments Maschine tools (RosettaGM)</title>
-<meta name="description" content="Tools for Native Instruments Maschine projects (Maschine Mk3, Maschine+, Maschine 2 software): Maschine2MIDI turns a Maschine project into a General MIDI file.">
+<meta name="description" content="Tools for Native Instruments Maschine projects (Maschine Mk3, Maschine+, Maschine 2 and 3 software): Maschine2MIDI turns a Maschine project into a General MIDI file.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -77,8 +77,8 @@
 <header class="masthead">
   <div class="wrap">
     <h1>Maschine<span class="gm">GM</span> <span>Native Instruments Maschine</span></h1>
-    <p class="lede">Tools for projects made with Native Instruments' Maschine: the Maschine Mk3 and other controllers with the Maschine 2 software, and the standalone Maschine+. The first, Maschine2MIDI, reads a Maschine project (<code>.mxprj</code>) and writes a General MIDI file, so a Maschine song can go on to the other RosettaGM converters (MIDI2Circuit, MIDI2Move, MIDI2EP) or into any DAW. Part of RosettaGM, which uses General MIDI as a common language between grooveboxes.</p>
-    <p class="alpha">For testing. Maschine's project format is undocumented; what we know is in the <a href="https://github.com/GuinanNo1/RosettaGM/blob/main/maschinegm/docs/maschine-file-format.md">format notes</a>, worked out from projects saved by Maschine 2.1 to 2.17.</p>
+    <p class="lede">Tools for projects made with Native Instruments' Maschine: the Maschine Mk3 and other controllers with the Maschine 2 or 3 software, and the standalone Maschine+. The first, Maschine2MIDI, reads a Maschine project (<code>.mxprj</code>) and writes a General MIDI file, so a Maschine song can go on to the other RosettaGM converters (MIDI2Circuit, MIDI2Move, MIDI2EP) or into any DAW. Part of RosettaGM, which uses General MIDI as a common language between grooveboxes.</p>
+    <p class="alpha">For testing. Maschine's project format is undocumented; what we know is in the <a href="https://github.com/GuinanNo1/RosettaGM/blob/main/maschinegm/docs/maschine-file-format.md">format notes</a>, worked out from projects saved by Maschine 2.1 to 2.17 and by a Maschine+ running Maschine 3.7.1.</p>
   </div>
 </header>
 
@@ -86,7 +86,7 @@
   <p class="section-title">Converters</p>
   <div class="cards">
     <section class="panel card">
-      <h2><a href="maschine2midi/">Maschine2MIDI</a> <span class="status-tag alpha">For testing · v0.1</span></h2>
+      <h2><a href="maschine2midi/">Maschine2MIDI</a> <span class="status-tag alpha">For testing · v0.2</span></h2>
       <p class="kind">Maschine project (.mxprj) → MIDI file</p>
       <p>Turns a Maschine 2 project into a Standard MIDI File: scenes in order (or every pattern), each group's drum sounds on a drum track with General MIDI drum notes guessed from their names, and each melodic sound or plug-in on its own track and channel. The page lists every sound's samples.</p>
       <p class="links"><a href="maschine2midi/">Open</a></p>

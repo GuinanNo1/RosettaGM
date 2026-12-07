@@ -5,7 +5,7 @@
 import { readWav } from '../epproject.js?v=20261204c';
 
 let ctx = null, playing = null;
-const audio = () => {
+export const audio = () => {
   ctx ??= new (window.AudioContext || window.webkitAudioContext)();
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
@@ -19,7 +19,8 @@ export async function decodeSample(bytes) {
   return { buf, regions, rate };
 }
 
-function playNote(s, { note, vel, dur }, when, { pitched, root }, out) {
+// Also used by Maschine2MIDI's song preview (maschinegm/js/m2mid/preview.js).
+export function playNote(s, { note, vel, dur }, when, { pitched, root }, out) {
   const ac = audio();
   const src = ac.createBufferSource();
   src.buffer = s.buf;

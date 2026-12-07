@@ -1,0 +1,102 @@
+// Maschine2MIDI song preview: the MIDI file's tracks played in the browser with the EP_GM sound
+// set's General MIDI samples (GeneralUser GS multisamples with sustain loops; ep_gm/pack/EP_GM/).
+// Instruments play their program's multisample at the real note; drum tracks play the EP_GM kit
+// sound for each GM drum note. Notes are scheduled a little ahead of time, as in Rhythm2EP.
+import { audio, decodeSample, playNote } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
+
+const PACK = '../../ep_gm/pack/EP_GM/';
+let index = null;                                  // { inst: Map program -> file, drums: Map note -> file }
+const samples = new Map();                         // file -> Promise of a decoded sample
+
+export async function loadIndex() {
+  if (index) return index;
+  const [m, d] = await Promise.all([
+    fetch('../../ep_gm/data/epgm-manifest.json').then((r) => r.json()),
+    fetch('../../ep_gm/data/epgm-drums.json').then((r) => r.json()),
+  ]);
+  const inst = new Map(m.instruments.map((i) => [i.program, i.file]));
+  const drums = new Map();
+  for (const k of d.kits) for (const s of k.sounds) if (!drums.has(s.note)) drums.set(s.note, s.file);   // Std kit first
+  index = { inst, drums };
+  return index;
+}
+
+const sample = (file) => {
+  if (!samples.has(file)) {
+    samples.set(file, fetch(PACK + encodeURI(file))
+      .then((r) => { if (!r.ok) throw new Error(`${file} not found`); return r.arrayBuffer(); })
+      .then((b) => decodeSample(new Uint8Array(b))));
+  }
+  return samples.get(file);
+};
+
+// The EP_GM file for one note of a track (null: nothing to play it with).
+function fileFor(track, note) {
+  if (track.kind === 'drums') return index.drums.get(note) ?? null;
+  return index.inst.get(track.gmProgram ?? 1) ?? null;           // no program change: piano
+}
+
+// result: projectToMidi()'s result. opts: { tempo, from (seconds), solo (track key or null),
+// onPosition(seconds), onEnd() }.
+export class SongPreview {
+  constructor() { this.song = null; }
+  get playing() { return !!this.song; }
+
+  async start(result, { tempo = 120, from = 0, solo = null, onPosition, onEnd } = {}) {
+    this.stop();
+    await loadIndex();
+    const secs = (tick) => (tick / result.ppq) * 60 / tempo;
+    const list = [];
+    for (const t of result.tracks) {
+      if (solo != null && t.key !== solo) continue;
+      for (const e of t.events) {
+        const file = fileFor(t, e.note);
+        if (file) list.push({ at: secs(e.tick), dur: secs(e.dur), note: e.note, vel: e.vel, file, pitched: t.kind !== 'drums' });
+      }
+    }
+    list.sort((a, b) => a.at - b.at);
+    if (!list.length) return false;
+    await Promise.all([...new Set(list.map((x) => x.file))].map(sample));
+    const ac = audio();
+    const out = ac.createGain();
+    out.gain.value = 0.5;
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    out.connect(comp).connect(ac.destination);
+    let end = secs(result.beats * result.ppq);
+    let start = from;
+    if (solo != null) {                                          // a track on its own: from its first note
+      start = Math.max(from, list[0].at - 0.05);
+      end = Math.min(end, list[list.length - 1].at + list[list.length - 1].dur + 1);
+    }
+    const idx = list.findIndex((x) => x.at >= start);
+    this.song = { list, idx: idx < 0 ? list.length : idx, t0: ac.currentTime + 0.15 - start, out, end, onPosition, onEnd, solo };
+    this.song.timer = setInterval(() => this.tick(), 50);
+    return true;
+  }
+
+  tick() {
+    const s = this.song;
+    const ac = audio();
+    const pos = ac.currentTime - s.t0;
+    const horizon = pos + 0.4;
+    while (s.idx < s.list.length && s.list[s.idx].at < horizon) {
+      const x = s.list[s.idx++];
+      sample(x.file).then((smp) => {
+        if (this.song !== s) return;
+        const when = Math.max(s.t0 + x.at, ac.currentTime);
+        playNote(smp, { note: x.note, vel: x.vel, dur: Math.max(0.05, x.dur) }, when, { pitched: x.pitched, root: 60 }, s.out);
+      });
+    }
+    s.onPosition?.(Math.max(0, pos));
+    if (pos > s.end + 0.5) { const done = s.onEnd; this.stop(); done?.(); }
+  }
+
+  stop() {
+    const s = this.song;
+    if (!s) return;
+    clearInterval(s.timer);
+    s.out.disconnect();
+    this.song = null;
+  }
+}
