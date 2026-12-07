@@ -16,7 +16,7 @@ import { writeSMF } from '../../circuitgm/js/midiwrite.js';
 import { GM_NAMES } from '../../circuitgm/js/midifile.js';
 import { TICKS_PER_BEAT } from './mxprj.js';
 
-export const VERSION = '0.3';
+export const VERSION = '0.3.1';
 const DRUM_CH = 10;
 const PAD_NOTE = 60;               // a pad in Maschine's pad mode plays its sound at C3 (note 60)
 
@@ -152,6 +152,15 @@ export function patternsOutsideScenes(proj) {
   return out;
 }
 
+// A pattern's length in ticks. When the reader found none (0), use its last note's start,
+// rounded up to whole bars, so no notes are cut.
+function patLength(pat) {
+  if (pat.length) return pat.length;
+  const bar = TICKS_PER_BEAT * 4;
+  const last = Math.max(0, ...pat.notes.map((e) => e.pos));
+  return Math.max(bar, Math.ceil((last + 1) / bar) * bar);
+}
+
 export function projectToMidi(proj, opts = {}) {
   const warnings = [];
   const plan = planSounds(proj);
@@ -208,12 +217,12 @@ export function projectToMidi(proj, opts = {}) {
   let tick = 0, pitchedHits = 0;
   for (const [si, scene] of order.entries()) {
     const pats = scene.clips.map((c) => ({ c, pat: proj.groups[c.group]?.patterns[c.pattern] })).filter((x) => x.pat);
-    const len = Math.max(TICKS_PER_BEAT * 4, ...pats.map((x) => x.pat.length || 0));
+    const len = Math.max(TICKS_PER_BEAT * 4, ...pats.map((x) => patLength(x.pat)));
     markers.push({ tick, text: scene.name });
     const cells = {};                              // track key -> { pattern, name } that feeds it here
     sections.push({ name: scene.name, tick, len, cells });
     for (const { c, pat } of pats) {
-      const plen = pat.length || len;
+      const plen = patLength(pat);
       for (const e of pat.notes) {
         const tr = e.pos < plen && trackOf.get(`${c.group}:${e.slot}`);
         if (tr) cells[tracks[tr.track].key] ??= { pattern: c.pattern, name: pat.name };
