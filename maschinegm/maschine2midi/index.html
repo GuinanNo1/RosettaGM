@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MaschineGM Maschine Project to MIDI (Maschine2MIDI)</title>
+<meta name="description" content="Maschine2MIDI turns a Native Instruments Maschine 2 project (.mxprj) into a General MIDI file: patterns, scenes, drum sounds on channel 10 and instruments with a guessed General MIDI sound. Runs in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../../site.webmanifest?v=2">
+<link rel="stylesheet" href="../../css/app.css?v=20261205logo5">
+<link rel="stylesheet" href="../../ep_gm/css/r2e.css?v=20261204b">
+<style>
+.summary dl.r2e-summary { grid-column: 1 / -1; display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 4px 0 0; }
+.summary dl.r2e-summary dt { color: var(--muted, inherit); }
+.summary dl.r2e-summary dd { margin: 0; }
+.m2mid-map select { font: inherit; max-width: 100%; }
+.m2mid-map td { vertical-align: middle; }
+.m2mid-map .how { color: var(--muted, inherit); font-size: .9em; }
+.m2mid-map .how.changed { color: inherit; font-weight: 600; }
+.m2mid-map .smp { color: var(--muted, inherit); font-size: .9em; word-break: break-all; }
+</style>
+</head>
+<body>
+<nav class="sitenav" aria-label="RosettaGM">
+  <div class="wrap">
+    <a class="brand" href="../../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
+    <ul class="navgroups">
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Devices</button>
+        <ul>
+          <li><a href="../../circuitgm/">Novation Circuit (CircuitGM)</a></li>
+          <li><a href="../../movegm/">Ableton Move (MoveGM)</a></li>
+          <li><a href="../../ep_gm/">Teenage Engineering EP (EP_GM)</a></li>
+          <li><a href="../">Native Instruments Maschine (MaschineGM)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">General MIDI Packs</button>
+        <ul>
+          <li><a href="../../circuitgm/tracksgm/">TracksGM</a></li>
+          <li><a href="../../circuitgm/rhythmgm/">RhythmGM</a></li>
+          <li><a href="../../movegm/pack/">MoveGM</a></li>
+          <li><a href="../../ep_gm/pack/">EP_GM</a></li>
+        </ul>
+      </li>
+      <li class="navgroup current">
+        <button type="button" aria-haspopup="true">MIDI Converters</button>
+        <ul>
+          <li><a href="../../circuitgm/midi2circuit/">MIDI2Circuit</a></li>
+          <li><a href="../../circuitgm/midi2rhythm/">MIDI2Rhythm</a></li>
+          <li><a href="../../circuitgm/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../../circuitgm/circuit2circuit/">Circuit2Circuit</a></li>
+          <li><a href="../../movegm/midi2move/">MIDI2Move</a></li>
+          <li><a href="../../movegm/circuit2move/">Circuit2Move</a></li>
+          <li><a href="../../ep_gm/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="../../ep_gm/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../../ep_gm/midi2ep/">MIDI2EP</a></li>
+          <li><a href="../../ep_gm/ep2ep/">EP2EP</a></li>
+          <li><a href="../../ep_gm/ep2midi/">EP2MIDI</a></li>
+          <li><a href="../../movegm/ep2move/">EP2Move</a></li>
+          <li><a href="./" aria-current="page">Maschine2MIDI</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+        <ul>
+          <li><a href="../../circuitgm/tracksdeck/">TracksDECK</a></li>
+          <li><a href="../../circuitgm/tracksmaker/">TracksMAKER (soon)</a></li>
+          <li><a href="../../circuitgm/rhythmdeck/">RhythmDECK (soon)</a></li>
+          <li><a href="../../circuitgm/rhythmmaker/">RhythmMAKER (soon)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Pack Trimming</button>
+        <ul>
+          <li><a href="../../circuitgm/circuittrim/">CircuitTrim</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<header class="masthead">
+  <div class="wrap">
+    <h1>Maschine2MIDI <span>Maschine project → MIDI file</span> <em class="badge" title="Version of the Maschine2MIDI code running in this page">For testing · <span id="version">v0.1</span></em></h1>
+    <p class="lede">Load a Maschine 2 project (<code>.mxprj</code>) saved from Maschine software, a Maschine+ or a Mk3, and get a Standard MIDI File to open in any DAW. Scenes play in order with a marker at each one. Drum sounds share one track per group on channel 10, with a General MIDI drum note guessed from each sound's name; every other sound gets its own track and a guessed General MIDI instrument, which you can change below.</p>
+    <p class="alpha"><b>For testing.</b> Tested on 21 projects saved by Maschine 2.1 to 2.17: every note in every pattern is read, and the MIDI file plays them back note for note. Projects saved on a Maschine+ and in Maschine 3 haven't been tried yet; please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>. Maschine 1 projects (<code>.mprj</code>) aren't read.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" id="step-load">
+    <h2><span class="num">1</span> Load a Maschine project</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".mxprj">
+      <span class="drop-main">Drop a Maschine project here, or <u>choose one</u></span>
+      <span class="drop-sub">A <code>.mxprj</code> file. Samples aren't needed: the notes are all in the project file. Nothing is uploaded; everything runs in your browser.</span>
+    </label>
+    <p class="status" id="load-status"></p>
+    <div class="summary" id="source"></div>
+  </section>
+
+  <section class="panel" id="step-build" hidden>
+    <h2><span class="num">2</span> Save it as MIDI</h2>
+    <div class="options">
+      <div class="field"><label for="layout">Song shape</label>
+        <select id="layout">
+          <option value="scenes">Scenes in order, each once</option>
+          <option value="patterns">Every pattern: each group's pattern 1 together, then pattern 2, …</option>
+        </select></div>
+    </div>
+    <p class="hint" id="layout-hint"></p>
+    <h3 class="r2e-sub">General MIDI sound for each Maschine sound <button class="btn" id="reset-map" type="button">Back to automatic</button></h3>
+    <p class="hint">Maschine2MIDI guesses these from each sound's name, its plug-in and its group's name. Drums share their group's drum track on channel 10, each on its own GM note; instruments get a track each. A Battery kit keeps the notes it was played with, on the drum track. Pick another sound for any of them; your picks apply to the next download.</p>
+    <div class="tablewrap">
+      <table class="tracks r2e-pads m2mid-map" id="soundmap">
+        <thead><tr><th>Group</th><th>Sound</th><th>Plays as</th><th>GM sound</th><th>Chosen by</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="buildrow">
+      <button class="btn primary big" id="build" type="button">Download MIDI file</button>
+      <span class="status" id="build-status"></span>
+    </div>
+    <div class="summary" id="summary"></div>
+    <h3 class="r2e-sub">Tracks in the MIDI file</h3>
+    <div class="tablewrap">
+      <table class="tracks r2e-pads" id="tracks" hidden>
+        <thead><tr><th>Track</th><th class="c-num">Channel</th><th>Instrument</th><th>Sounds</th><th class="c-num">Notes</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <ul class="warnings" id="warnings"></ul>
+    <h3 class="r2e-sub">What comes across</h3>
+    <ul class="hint">
+      <li><b>Notes:</b> every note of every pattern, with its position, length, pitch and velocity, at Maschine's 960 ticks a beat. A scene lasts as long as its longest pattern; shorter patterns repeat, as in Maschine.</li>
+      <li><b>Song:</b> scenes play once each, in order, with a marker at each. Maschine's Arranger (section repeats and lengths) isn't read yet. Patterns that no scene uses are left out unless you choose "Every pattern".</li>
+      <li><b>Not carried:</b> samples, plug-in settings, effects, the mixer, automation, MIDI controller data recorded in patterns, swing and note repeats.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap sitefoot">
+  <p>The Maschine project format was worked out from projects saved by the Maschine software. Not affiliated with Native Instruments; "Maschine", "Maschine+", "Battery", "Massive", "Kontakt" and "Reaktor" are their trademarks. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+</footer>
+<script type="module" src="../js/m2mid/app.js?v=20261206a"></script>
+</body>
+</html>

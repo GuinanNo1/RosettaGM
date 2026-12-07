@@ -2,29 +2,38 @@
 
 Handoff for the Native Instruments Maschine workstream (Maschine Mk3, Maschine+ and the Maschine 2 software). Started 4 Dec 2026. Format notes: `maschine-file-format.md`.
 
-**Status: parked by Ian on 4 Dec 2026.** The research is written up as notes plus a read-only dumper in PR 13 (GuinanNo1/RosettaGM, open for Ian to review and merge). No converter code or tool page exists. Ian has not yet chosen which converter comes first; ask him before writing any converter code.
+**Status (6 Dec 2026): Maschine2MIDI 0.1 written, experimental.** Ian chose option 1 (Maschine2MIDI) while waiting to send a Maschine+ project, a `.mxgrp` and a `.mxsnd`. Format research is in PR 13 (merged); Maschine2MIDI, the JavaScript reader, the MaschineGM overview page and the menu entries came in the next PR.
 
 ## Resuming
 
 1. Read this file, then `maschine-file-format.md`.
-2. Ask Ian which converter to start (options and recommendation below) and whether he has the files listed at the end.
-3. Get folder access to `~/Documents/Claude/Maschine` on his Mac, stage a few projects (they were in iCloud; staging downloads them) and run `python3 maschinegm/tools/mxprj_dump.py <file>` to check the dumper still matches.
+2. Check whether Ian has sent the files listed at the end; run `node maschinegm/tests/read_mxprj.mjs -v <file>` on any new file first (a Maschine+ save should read like a 2.16 save).
+3. Ian's projects are on his Mac (below); stage them with folder access to `~/Documents/Claude/Maschine`.
 
 ## Where things are
 
 - Ian's sample projects: `~/Documents/Claude/Maschine/Maschine Projects/` on his Mac (23 `.mxprj` saved by Maschine 2.1.1 to 2.17.4, 12 Maschine 1 `.mprj`, and their `… Samples` folders). Read only; the projects and samples stay out of the repo.
-- `../tools/mxprj_dump.py <file.mxprj>`: read-only dumper (Python 3, no dependencies). `--json` for machine-readable output, `--rows A B` to print raw archive rows.
+- `../js/mxprj.js`: the reader (browser and Node): `readMxprj(buffer)` gives `{ maschineVersion, name, tempo, groups: [{ label, name, sounds, patterns: [{ name, length, notes }] }], scenes: [{ name, clips: [{ group, pattern }] }], warnings }`.
+- `../js/maschine2midi.js`: `planSounds` (drum or instrument, GM note or program guessed from names), `songOrder`, `projectToMidi` (writes with `circuitgm/js/midiwrite.js`).
+- `../maschine2midi/` and `../js/m2mid/app.js`: the page. `../index.html`: MaschineGM overview.
+- Tests: `node maschinegm/tests/read_mxprj.mjs [-v] files…` (summary per project), `node maschinegm/tests/maschine2midi.mjs <out-dir> files…` (writes .mid, reads it back and compares note counts; `LAYOUT=patterns` for every pattern).
+- `../tools/mxprj_dump.py`: the first Python dumper; superseded by `mxprj.js` (its `--json` output is unreliable).
 
-## What works (read side)
+## What works
 
-On all 23 projects the dumper reads the container, the Maschine version, the project name and the tempo. On the 19 projects with patterns it also lists groups, sounds, sample paths (including velocity layers), effects by name, per-sound note lists (position, note, velocity, length) and pattern names and lengths. Known gaps:
+- On all 21 projects with patterns, every note list is read (choir of doom: 242 notes, the sum of its list counts) and the MIDI file reads back with the same notes. Scenes are found in every project with patterns. Jazz basics, african and guitar have no notes.
+- Many projects use only one scene and leave most patterns out of it; the page then defaults to "Every pattern" (each group's pattern 1 together, then pattern 2 …) and warns what a scene-only file would leave out.
+- Not decoded: Arranger sections, mixer, effects, automation, MIDI controller events, swing, choke groups, Maschine 1 `.mprj` (the page asks for a resave in Maschine 2).
+- 960 ticks per quarter note is still inferred; it matches every pattern length seen.
 
-- Group boundaries come from the patterns, so a group with no patterns merges into the next one, and in a one-sound group the sound and the group share a name row.
-- Which pattern a note list belongs to is read from position order only; the pattern slot tables that say so exactly are not decoded yet.
-- spookster.mxprj: notes found but no patterns (an older Boost header). Jazz basics and african: plug-in sounds only. guitar.mxprj is an empty project with one Guitar Rig effect.
-- 960 ticks per quarter note is inferred, not checked in Maschine.
+## Next steps
 
-## Proposed plan (Ian to choose; Claude recommends option 1)
+1. Read Ian's Maschine+ project when it arrives and note any format change in `maschine-file-format.md`.
+2. Ian to try Maschine2MIDI output in a DAW and in MIDI2Circuit / MIDI2Move / MIDI2EP; tune the drum and program guesses from what he hears.
+3. Decode the Arranger so the song follows Maschine's section order and repeats.
+4. Then option 2 below (MaschineGM kit), starting from his `.mxgrp` and `.mxsnd`.
+
+## Plan (option 1 chosen 6 Dec 2026)
 
 1. **Maschine2MIDI** (first converter, read only). A browser page in the house style: drop a `.mxprj`, get one MIDI file per pattern (and later per scene or the whole arrangement), with drum sounds mapped to General MIDI drum notes from their names (Kick 36, Snare 38, Clap 39, closed hi-hat 42, open hi-hat 46, crash 49, ride 51, toms, congas, shaker, cowbell …) and keyboard-mode sounds kept on their own channel with their real notes. It also lists each pad's sample. The MIDI then feeds the converters we already have (MIDI2Circuit, MIDI2Move, MIDI2EP). Needs: a JavaScript port of the reader, the pattern slot tables, and a check in Maschine of the tick rate.
 2. **MaschineGM kit**. A General MIDI drum kit for Maschine built from GeneralUser GS samples, so MIDI from any RosettaGM tool plays correctly when imported into a Maschine pattern (Maschine imports MIDI files natively). First step: get one `.mxgrp` group file saved by Maschine to see whether it uses the same container, then decide between writing `.mxgrp` files and shipping a template project.

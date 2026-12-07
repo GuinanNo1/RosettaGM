@@ -74,9 +74,10 @@ the menu's Devices group on every page.
 
 ## Maschine (Native Instruments): where things are
 
-- Family folder `maschinegm/` (MaschineGM), research stage since 4 Dec 2026: no tool pages
-  or menu entries yet. Start with `maschinegm/docs/maschine-status.md` (handoff and plan) and
-  `maschinegm/docs/maschine-file-format.md`; `maschinegm/tools/mxprj_dump.py` reads projects.
+- Family folder `maschinegm/` (MaschineGM), started 4 Dec 2026. First tool: Maschine2MIDI
+  (`maschinegm/maschine2midi/`, for testing 0.1, 6 Dec 2026; reader `maschinegm/js/mxprj.js`, converter
+  `maschinegm/js/maschine2midi.js`). Start with `maschinegm/docs/maschine-status.md` (handoff and plan) and
+  `maschinegm/docs/maschine-file-format.md`; tests in `maschinegm/tests/`.
 - Ian's sample projects are in `~/Documents/Claude/Maschine/Maschine Projects/` on his Mac
   (read only; keep them and their samples out of the repo).
 - ConvertWithMoss (LGPL-3.0) was read for the NI container layout; never copy its code.
