@@ -28,7 +28,7 @@ Handoff for the Native Instruments Maschine workstream (Maschine Mk3, Maschine+ 
 
 ## Next steps
 
-1. Done 7 Dec: Ian's Maschine+ (Maschine 3.7.1) projects read; changes in `maschine-file-format.md`. Still wanted: a sound with two or more Sampler zones and a loop, saved on 3.7.1 (for the MaschineGM pack).
+1. Done 7 Dec: Ian's Maschine+ (Maschine 3.7.1) projects read; changes in `maschine-file-format.md`. A 16-zone Sampler sound (Fatpack Bass, `ugly.mxprj`, 7 Dec) decoded: root, key range, velocity and sample per zone; see the format notes. Still wanted: the same sound with a loop on in one zone, and a zone using a user WAV.
 2. Ian to try Maschine2MIDI output in a DAW and in MIDI2Circuit / MIDI2Move / MIDI2EP; tune the drum and program guesses from what he hears.
 3. Decode the Arranger so the song follows Maschine's section order and repeats.
 4. Then option 2 below (MaschineGM kit), starting from his `.mxgrp` and `.mxsnd`.
