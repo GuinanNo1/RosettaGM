@@ -2,6 +2,7 @@
 every layer, envelope, filter and modulator), for make_epgm.py and the EP_GM checks.
 
     render(sf2, program, notes, hold, vel=100) -> {note: mono float64 array at 44.1 kHz}
+    render(..., stereo=True) -> {note: (frames, 2) array} (MaschineGM)
 
 Each note is held for `hold` seconds and rendered on its own (reverb and chorus off), one MIDI file
 per call, then cut out of FluidSynth's output. Needs the fluidsynth command and mido.
@@ -18,7 +19,7 @@ SR = 44100
 GAP = 0.5           # after each note's hold, before all-sound-off and the next note
 
 
-def render(sf2, program, notes, hold, vel=100, bank=0, drum=False):
+def render(sf2, program, notes, hold, vel=100, bank=0, drum=False, stereo=False):
     ch = 9 if drum else 0
     tpb = 480
     sec = lambda s: int(round(s * tpb * 2))          # 120 BPM: 960 ticks per second
@@ -45,7 +46,7 @@ def render(sf2, program, notes, hold, vel=100, bank=0, drum=False):
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         with wave.open(wp) as w:
             a = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(np.float64).reshape(-1, w.getnchannels())
-    a = a.mean(axis=1) / 32768.0
+    a = (a if stereo else a.mean(axis=1)) / 32768.0
     out = {}
     for i, n in enumerate(notes):
         s = int(round((i * slot + 0.1) * SR))

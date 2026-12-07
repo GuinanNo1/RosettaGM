@@ -139,6 +139,7 @@ Ian's `LOOP.mxprj` has one Sampler sound playing his own WAV (`RGM loop test C4.
 | +38, +41 | `[0, 0, 0]`, `[0, 127, 127]` | | lowest and highest key: here a 0 value is written, not left out |
 | +72, +75 | copies of +4 and +7 | +75 ends with `-1` | play range again |
 | +107 | `[0, 2, 2]` | `[0, 0, 0]` | **Sampler TYPE**: 2 = ADSR (Ian's setting); 0 on the one-shot kick, so 1 is probably AHD (**guess**) |
+| +89 (after the last zone) | `[0, 4, 4]` | **polyphony**: 4 = 8 voices, the Sampler default (LOOP.mxprj, Sacred Geometry kick). Fatpack Bass, a mono legato bass, has 0 here and 1 at +140 (glide?) (**guess**; Ian heard test 1 play monophonic) |
 
 Values are frames of the sample file, the same numbers the Maschine+ screen shows (Ian set the loop to 10,000 to 70,000). The third number in each value row (1242, 175076, 10001, 70001, 2293, and the 48 kHz length in Fatpack Bass) is still **unknown**; a writer can copy the value (or value + 1) there until we know more.
 

@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """MaschineGM test 1: a Maschine 3 project whose multi-zone Sampler plays our own looped WAVs.
 
-usage: python3 make_zone_test.py <template.mxprj> <out-dir> [name]
+usage: python3 make_zone_test.py <template.mxprj> <out-dir> [name] [--gm <program 1-128> <GeneralUser-GS.sf2>]
+
+With --gm the zones play that General MIDI program rendered from GeneralUser GS (mgm_render.py:
+stereo, looped when the instrument sustains) instead of test tones (test 2).
 
 The template is Ian's ugly.mxprj (Maschine+ 3.7.1), whose group B holds the Fatpack Bass Sampler:
 16 zones. This script keeps that file's structure and only edits values in place (format notes:
@@ -11,7 +14,8 @@ The template is Ian's ugly.mxprj (Maschine+ 3.7.1), whose group B holds the Fatp
   "Native Instruments/Maschine 3" ("Standard User Directory"), as Save Project with Samples writes it;
 - the WAV is a test tone (stereo, 16-bit, 44.1 kHz) at the zone's root note, with a loop made of
   whole periods, and the zone's play end, loop on, loop start and loop end are set to match;
-- the group and sound are renamed to <name>. Sampler TYPE is already ADSR (2) in the template.
+- the group and sound are renamed to <name>. Sampler TYPE is already ADSR (2) in the template;
+  polyphony is set to the Sampler's default 8 voices (the template is a mono legato bass).
 
 The archive grows or shrinks with the new strings and numbers, so the size fields of every
 enclosing NI container item and chunk are corrected. Writes <out-dir>/<name>.mxprj and
@@ -114,6 +118,9 @@ def containers(b, o, found):
 def main(argv):
     if len(argv) < 3:
         print(__doc__); return 1
+    gm = None
+    if '--gm' in argv:
+        i = argv.index('--gm'); gm = (int(argv[i + 1]), argv[i + 2]); argv = argv[:i] + argv[i + 3:]
     src, out = argv[1], argv[2]
     name = argv[3] if len(argv) > 3 else 'RGM Zones'
     b = open(src, 'rb').read()
@@ -133,10 +140,25 @@ def main(argv):
     def row(i):
         return edits.get(i, rows[i][2])
 
+    rendered = None
+    if gm:
+        import mgm_render
+        roots = [lead(rows[z + 34][2], 2)[0][1] for z in paths]
+        rendered = mgm_render.zones(gm[1], gm[0] - 1, roots)
+
     for z in paths:
         rootnote = lead(rows[z + 34][2], 2)[0][1]
         fname = '%s %03d %s%d.wav' % (name, rootnote, NOTE[rootnote % 12], rootnote // 12 - 1)
-        frames, ls, le = tone(rootnote, os.path.join(sdir, fname))
+        if rendered:
+            pcm, loop = rendered[rootnote]
+            with wave.open(os.path.join(sdir, fname), 'wb') as w:
+                w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
+                w.writeframes(pcm.tobytes())
+            frames = len(pcm)
+            ls, le = loop if loop else (0, frames - 1)
+        else:
+            loop = True
+            frames, ls, le = tone(rootnote, os.path.join(sdir, fname))
         old = rows[z][2]
         path_old = old[old.index(b'Samples/'):old.index(b'.wav') + 4]
         p0 = old.index(path_old) - 2
@@ -153,13 +175,22 @@ def main(argv):
         last = frames - 1
         w48 = round(last * 48000 / SR)
         edits[z + 7] = setv(rows[z + 7][2], 4, {1: last, 2: last, 3: w48})
-        edits[z + 11] = setv(rows[z + 11][2], 4, {1: ls, 2: ls, 3: ls + 1})
-        edits[z + 14] = setv(rows[z + 14][2], 4, {1: le, 2: le, 3: le + 1})
-        edits[z + 18] = setv(rows[z + 18][2], 4, {1: 1, 2: 1, 3: 0})
+        if loop:
+            edits[z + 11] = setv(rows[z + 11][2], 4, {1: ls, 2: ls, 3: ls + 1})
+            edits[z + 14] = setv(rows[z + 14][2], 4, {1: le, 2: le, 3: le + 1})
+            edits[z + 18] = setv(rows[z + 18][2], 4, {1: 1, 2: 1, 3: 0})
+        else:                                     # no loop: loop end follows the play end
+            edits[z + 14] = setv(rows[z + 14][2], 4, {1: last, 2: last, 3: w48})
         edits[z + 75] = setv(rows[z + 75][2], 3, {1: last, 2: last})
         edits[z + 79] = setv(rows[z + 79][2], 4, {3: last})
-        print('zone root %3d  %s  %d frames, loop %d-%d' % (rootnote, fname, frames, ls, le))
+        print('zone root %3d  %s  %d frames, %s' % (rootnote, fname, frames, 'loop %d-%d' % (ls, le) if loop else 'no loop'))
     tpe = lead(rows[paths[-1] + 107][2], 3)[0]
+    # Polyphony (Sampler voice settings): Fatpack Bass is a mono legato bass, row +89 = 0 and glide
+    # on (+140). LOOP.mxprj and the Sacred Geometry kick have the default, 8 voices: [0, 4, 4]
+    # (values 0 Legato?, 1, 2, 4, 8 ...), glide 0. Copy that (Ian, 7 Dec: test 1 played monophonic).
+    assert lead(rows[paths[-1] + 89][2], 3)[0] == [0, 0, 0]
+    edits[paths[-1] + 89] = bytes.fromhex('0001040104000000')
+    edits[paths[-1] + 140] = bytes.fromhex('000000000000')
     print('Sampler TYPE row:', tpe)
     for i, r in enumerate(rows):                  # group / sound name
         if b'\x01\x0cFatpack Bass' in r[2] and b'.wav' not in r[2]:
