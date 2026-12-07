@@ -145,4 +145,8 @@ Values are frames of the sample file, the same numbers the Maschine+ screen show
 
 The integer just before the sample path (after any class header) is **1 for a sample in the user folder** (LOOP.mxprj) and **2 for a library sample** (Fatpack Bass, the Sacred Geometry kit) (**guess**: sample location).
 
+### Sound presets (.mxsnd, 7 Dec 2026, Ian's `RGM Zones.mxsnd` / `RGM Clean.mxsnd`, 3.7.1)
+
+Same container as a project, with item type `SND ` in place of `PROJ` and a smaller archive holding just the sound. The Sampler rows read exactly as in a project. Sample paths are relative to the user folder: `Sounds/<name> Samples/<file>.wav`. The browser's metadata is in the Soundinfo chunk: u32 1, 2, 1, 0; then UTF-16 strings, each with a u32 length: name, author and vendor; then 36 bytes (8 zero, 8 `ff`, 20 zero), u32 1, u32 1; then the bank (here the template's "Aquarius Earth"); then a u32 tag count and the tags (`\:Instruments`, `\:Instruments\:Bass`, …); then properties (`\@color`, `\@verl` 1.7.14 …). In the key and loop rows, the third number looks like the value before the last edit (root 24 shows 23; Ian's loop start 10000 shows 10001).
+
 Still not seen: tuning, gain and pan values other than the defaults, and the meaning of the 48 and 720 rows in Fatpack Bass (0 in LOOP.mxprj).
