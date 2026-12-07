@@ -11,7 +11,7 @@
 // Part of RosettaGM (MPL-2.0). Written from our own reading of Ian's project files; no third-party
 // code is used.
 
-export const VERSION = '0.2';
+export const VERSION = '0.2.1';
 export const TICKS_PER_BEAT = 960;
 
 const te = new TextDecoder('utf-8');
@@ -413,6 +413,8 @@ function findPatternTables(rows) {
     for (let b = k - 2; b > k - 16 && b > 0; b--) {
       const t = readInts(rows[b]);
       if (!length && t.length >= 3 && t[0] === 0 && t[1] > 0 && t[1] === t[2]) length = t[1];
+      // Maschine 2.1 (archive version 10) writes the row without the leading 0: "len len …".
+      if (!length && t.length >= 2 && t[0] >= 240 && t[0] % 240 === 0 && t[0] === t[1]) length = t[0];
       const s = shortString(rows[b]);
       if (s != null) { name = s; break; }
     }

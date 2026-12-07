@@ -7,8 +7,15 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 
 | Tool | Current | Shown as |
 |---|---|---|
-| Maschine2MIDI | 0.3 | For testing · v0.3 |
-| mxprj.js reader | 0.2 | (not shown) |
+| Maschine2MIDI | 0.3.1 | For testing · v0.3.1 |
+| mxprj.js reader | 0.2.1 | (not shown) |
+
+## Maschine2MIDI 0.3.1, reader 0.2.1 (7 Dec 2026)
+Fix (Ian: the piano in "bouncy ska" played only part of its sequence): Maschine 2.1 saves (archive
+version 10) write a pattern's length row without the leading 0, so every pattern read as length 0 and
+each scene was cut to one bar. The reader now reads that row too (bouncy ska, Untitled, spookster,
+projected, demo, choir of doom). If a length is still missing, the converter uses the last note's
+bar instead of cutting.
 
 ## Maschine2MIDI 0.3 (7 Dec 2026)
 Sound-by-sound previews in step 2 (Ian): ▶ by the sound plays its part (first four bars in the song)
