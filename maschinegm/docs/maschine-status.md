@@ -28,7 +28,7 @@ Handoff for the Native Instruments Maschine workstream (Maschine Mk3, Maschine+ 
 
 ## Next steps
 
-1. Done 7 Dec: Ian's Maschine+ (Maschine 3.7.1) projects read; changes in `maschine-file-format.md`. A 16-zone Sampler sound (Fatpack Bass, `ugly.mxprj`, 7 Dec) decoded: root, key range, velocity and sample per zone; see the format notes. Still wanted: the same sound with a loop on in one zone, and a zone using a user WAV.
+1. Done 7 Dec: Ian's Maschine+ (Maschine 3.7.1) projects read; changes in `maschine-file-format.md`. A 16-zone Sampler sound (Fatpack Bass, `ugly.mxprj`, 7 Dec) decoded: root, key range, velocity and sample per zone; see the format notes. Loop on/start/end, Sampler TYPE and a user WAV's path decoded from Ian's `LOOP.mxprj` (7 Dec). Next: write a MaschineGM test sound (looped zones) for Ian to load.
 2. Ian to try Maschine2MIDI output in a DAW and in MIDI2Circuit / MIDI2Move / MIDI2EP; tune the drum and program guesses from what he hears.
 3. Decode the Arranger so the song follows Maschine's section order and repeats.
 4. Then option 2 below (MaschineGM kit), starting from his `.mxgrp` and `.mxsnd`.
@@ -43,6 +43,6 @@ The family would live in `maschinegm/` ("MaschineGM" in text), with menu entries
 
 ## What would help from Ian
 
-- Done: Maschine+ saves on 3.7.1 (7 Dec). Still wanted: a sound with several Sampler zones and a loop on, saved on 3.7.1.
+- Done: Maschine+ saves on 3.7.1 (7 Dec). Loop and user-sample fields decoded from `LOOP.mxprj` (7 Dec).
 - One Maschine group file (`.mxgrp`) and one sound file (`.mxsnd`) saved from a project.
 - For the tick-rate check: in any project, a one-bar pattern with a kick on beats 1 and 3, saved, with the bar length noted.

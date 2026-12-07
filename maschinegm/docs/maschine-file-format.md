@@ -122,4 +122,24 @@ Ian's `ugly.mxprj` has the Aquarius Earth expansion's **Fatpack Bass**: one Samp
 | +75 | `[0, 294629, 294629, -1]` | sample end, then -1 (perhaps "no loop") (**guess**) |
 | +79 | `[0, 0, 0, 294629, …]` | play range start 0 and end (**guess**) |
 
-Not seen yet: a zone with its loop switched on (loop start, end and crossfade), tuning, and a user sample from outside a library (how its path is written).
+### Loop, Sampler type and a user sample (seen 7 Dec 2026, `LOOP.mxprj`, Maschine+ 3.7.1)
+
+Ian's `LOOP.mxprj` has one Sampler sound playing his own WAV (`RGM loop test C4.wav`, stereo, 16-bit, 44.1 kHz, 176,400 frames), with root C4, the loop switched on and the Sampler TYPE set to ADSR. Comparing it with Fatpack Bass and with the one-shot kick in `A Sacred Geometry.mxprj` (same rows, from the zone's sample-path row) shows:
+
+| Offset | LOOP.mxprj | One-shot kick | Meaning |
+|---|---|---|---|
+| 0 | `"Projects/LOOP Samples/RGM loop test C4.wav"`, `"/run/media/mmcblk0p1/Native Instruments/Maschine 3"`, `"Standard User Directory"` | library path | a **user sample**: path relative to the user folder (`Native Instruments/Maschine 3` on Maschine 3.x, not `Maschine 2`), and the "library" name `Standard User Directory`. *Save Project with Samples* rewrites the path to the `<Project> Samples` folder; the sound's browser metadata keeps the original place (`…/Maschine 3/Samples/RGM loop test C4.wav`) |
+| +4 | `[0, 0, 0, 1242]` | `[0, 0, 0, 0]` | **play start** 0 (frames) |
+| +7 | `[0, 176399, 176399, 175076]` | `[0, 13025, 13025, 0]` | **play end**, the last frame (length − 1) |
+| +11 | `[0, 10000, 10000, 10001]` | zeros | **loop start**, frames |
+| +14 | `[0, 70000, 70000, 70001]` | same as play end | **loop end**, frames (with the loop off it equals the play end) |
+| +18 | `[0, 1, 1, 0]` | zeros | **loop on** (1) |
+| +22 | `[0, 0, 0, 2293]` | zeros | loop crossfade 0 (**guess**) |
+| +34 | `[0, 60, 60]` | | root note C4 |
+| +38, +41 | `[0, 0, 0]`, `[0, 127, 127]` | | lowest and highest key: here a 0 value is written, not left out |
+| +72, +75 | copies of +4 and +7 | +75 ends with `-1` | play range again |
+| +107 | `[0, 2, 2]` | `[0, 0, 0]` | **Sampler TYPE**: 2 = ADSR (Ian's setting); 0 on the one-shot kick, so 1 is probably AHD (**guess**) |
+
+Values are frames of the sample file. Ian read the loop as "1000 to 7000" on the Maschine+ screen; the file holds 10,000 and 70,000, so the screen seems to drop a digit or show a coarser unit (**check**). The third number in each value row (1242, 175076, 10001, 70001, 2293, and the 48 kHz length in Fatpack Bass) is still **unknown**; a writer can copy the value (or value + 1) there until we know more.
+
+Still not seen: tuning, gain and pan values other than the defaults, and the meaning of the 48 and 720 rows in Fatpack Bass (0 in LOOP.mxprj).
