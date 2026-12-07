@@ -21,7 +21,7 @@ export async function loadIndex() {
   return index;
 }
 
-const sample = (file) => {
+export const sample = (file) => {
   if (!samples.has(file)) {
     samples.set(file, fetch(PACK + encodeURI(file))
       .then((r) => { if (!r.ok) throw new Error(`${file} not found`); return r.arrayBuffer(); })
@@ -34,6 +34,13 @@ const sample = (file) => {
 function fileFor(track, note) {
   if (track.kind === 'drums') return index.drums.get(note) ?? null;
   return index.inst.get(track.gmProgram ?? 1) ?? null;           // no program change: piano
+}
+
+// The EP_GM file for a sound-table choice: { drum } or { program } (null program: piano).
+export async function gmFileForChoice(c) {
+  await loadIndex();
+  if (c.drum != null) return index.drums.get(c.drum) ?? null;
+  return index.inst.get(c.program ?? 1) ?? null;
 }
 
 // result: projectToMidi()'s result. opts: { tempo, from (seconds), solo (track key or null),

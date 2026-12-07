@@ -1,14 +1,16 @@
 // Maschine2MIDI page: a Maschine 2 project (.mxprj) -> a Standard MIDI File, in the browser.
 // Reading is maschinegm/js/mxprj.js; the conversion is maschinegm/js/maschine2midi.js (both also
 // used by the Node tests in maschinegm/tests/).
-import { readMxprj } from '../mxprj.js?v=20261207m';
-import { projectToMidi, planSounds, patternsOutsideScenes, GM_DRUMS, VERSION } from '../maschine2midi.js?v=20261207m';
+import { readMxprj } from '../mxprj.js?v=20261207p';
+import { projectToMidi, planSounds, patternsOutsideScenes, GM_DRUMS, VERSION } from '../maschine2midi.js?v=20261207p';
 import { GM_NAMES } from '../../../circuitgm/js/midifile.js';
-import { SongPreview } from './preview.js?v=20261207m';
+import { SongPreview, gmFileForChoice, sample as gmSample } from './preview.js?v=20261207p';
+import { decodeSample, preview as playPhrase, stopPreview } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const state = { proj: null, name: '', map: {}, plan: [], mutes: new Set(), off: new Set(), result: null };
+const state = { proj: null, name: '', map: {}, plan: [], mutes: new Set(), off: new Set(), result: null, files: new Map() };
+const decoded = new Map();          // file name -> Promise of a decoded sample
 const player = new SongPreview();
 const showSteps = (on) => document.querySelectorAll('.after-load').forEach((e) => { e.hidden = !on; });
 
@@ -41,6 +43,8 @@ async function loadFile(file) {
     state.name = file.name.replace(/\.mxprj$/i, '');
     state.map = {};
     state.mutes.clear(); state.off.clear();
+    state.files.clear(); decoded.clear();
+    $('#samples-status').textContent = 'A Maschine project names its samples but doesn\'t hold them. To hear the Maschine sounds, choose the project\'s samples folder (or the library folder they come from); files are matched by name. Nothing is uploaded.';
     stopSong();
     const patterns = proj.groups.reduce((n, g) => n + g.patterns.filter((p) => p.notes.length).length, 0);
     const notes = proj.groups.reduce((n, g) => n + g.patterns.reduce((m, p) => m + p.notes.length, 0), 0);
@@ -107,19 +111,22 @@ function showPlan() {
     const k = kindOf(c);
     const [h, changed] = how(x);
     const detail = [x.plugin, ...(x.samples ?? []).slice(0, 2).map((p) => p.split(/[/\\]/).pop())].filter(Boolean).join(' · ');
+    const file = sampleFile(x);
+    const mTitle = !x.samples?.length ? (x.plugin ? 'A plug-in sound: there is no sample to play' : 'This sound has no sample') : file ? "Play this sound's part with its Maschine sample" : 'Add the project\'s samples (above) to hear this sound';
     return `<tr data-key="${x.key}"><td>${esc(x.group)}</td>
-      <td>${esc(x.name)}${detail ? `<br><span class="smp">${esc(detail)}</span>` : ''}</td>
+      <td><div class="pick"><button class="btn play" data-play="mx" type="button" ${file ? '' : 'disabled '}title="${esc(mTitle)}" aria-label="Play ${esc(x.name)} with its Maschine sample">▶</button><span>${esc(x.name)}${detail ? `<br><span class="smp">${esc(detail)}</span>` : ''}</span></div></td>
       <td><select class="kind" aria-label="How ${esc(x.name)} plays">
         <option value="drum"${k === 'drum' ? ' selected' : ''}>Drum (channel 10)</option>
         <option value="melodic"${k === 'melodic' ? ' selected' : ''}>Instrument (own track)</option>
         ${x.kind === 'kit' ? `<option value="kit"${k === 'kit' ? ' selected' : ''}>Drum kit (its own notes)</option>` : ''}
       </select></td>
-      <td><select class="sound" aria-label="General MIDI sound for ${esc(x.name)}"${c.kit ? ' disabled' : ''}>${soundOptions(x, c)}</select></td>
+      <td><div class="pick"><select class="sound" aria-label="General MIDI sound for ${esc(x.name)}"${c.kit ? ' disabled' : ''}>${soundOptions(x, c)}</select><button class="btn play" data-play="gm" type="button" ${c.kit ? 'disabled title="A kit keeps its own notes: hear it in the song preview below"' : 'title="Play this sound\'s part with the chosen General MIDI sound"'} aria-label="Play ${esc(x.name)} with the chosen General MIDI sound">▶</button></div></td>
       <td class="how${changed ? ' changed' : ''}">${h}</td></tr>`;
   }).join('');
 }
 const planOf = (key) => state.plan.find((x) => x.key === key);
 $('#soundmap').addEventListener('change', (ev) => {
+  stopPreview();
   const tr = ev.target.closest('tr');
   if (!tr) return;
   const x = planOf(tr.dataset.key);
@@ -142,6 +149,73 @@ $('#soundmap').addEventListener('change', (ev) => {
   preview();
 });
 $('#reset-map').addEventListener('click', () => { stopSong(); state.map = {}; showPlan(); preview(); });
+
+// ---------- Sound previews: the Maschine sample, and the chosen GM sound ----------
+// The project names its samples (library-relative or absolute paths); the user adds the files and
+// we match them by file name. A sound with several zones plays its first sample (a guess at the
+// zone layout would do no better until zones are read).
+const baseName = (p) => p.split(/[/\\]/).pop().toLowerCase();
+const sampleFile = (x) => (x.samples ?? []).map((p) => state.files.get(baseName(p))).find(Boolean) ?? null;
+$('#samples').addEventListener('change', (ev) => {
+  for (const f of ev.target.files) if (/\.(wav|aiff?)$/i.test(f.name)) state.files.set(f.name.toLowerCase(), f);
+  const wanted = state.plan.filter((x) => x.samples?.length);
+  const found = wanted.filter((x) => sampleFile(x)).length;
+  $('#samples-status').textContent = `${found} of ${wanted.length} sounds with samples can be heard (${state.files.size} sample files added).`;
+  showPlan();
+});
+
+// The sound's part: its notes in the first four bars of the song it plays in, as played in Maschine.
+function soundPhrase(x, bars = 4) {
+  const r = state.result;
+  if (!r) return [];
+  const bar = r.ppq * 4;
+  const sec = 60 / tempo() / r.ppq;
+  const ev = [];
+  let start = null;
+  r.order.forEach((scene, si) => {
+    const sc = r.sections[si];
+    if (start != null && sc.tick >= start + bars * bar) return;
+    for (const c of scene.clips) {
+      if (c.group !== x.g) continue;
+      const pat = state.proj.groups[c.group]?.patterns[c.pattern];
+      if (!pat) continue;
+      const plen = pat.length || sc.len;
+      for (let rep = 0; rep < sc.len; rep += plen) for (const e of pat.notes) {
+        if (e.slot !== x.slot || e.pos >= plen || rep + e.pos >= sc.len) continue;
+        const t = sc.tick + rep + e.pos;
+        if (start == null) start = Math.floor(t / bar) * bar;
+        if (t < start + bars * bar) ev.push({ t, dur: e.len, note: e.note, vel: e.vel });
+      }
+    }
+  });
+  return ev.sort((a, b) => a.t - b.t).map((e) => ({ time: (e.t - start) * sec, dur: Math.max(1, e.dur) * sec, note: e.note, vel: e.vel }));
+}
+$('#soundmap').addEventListener('click', async (ev) => {
+  const btn = ev.target.closest('.play');
+  if (!btn || btn.disabled) return;
+  const x = planOf(btn.closest('tr').dataset.key);
+  const phrase = soundPhrase(x);
+  stopSong();
+  try {
+    if (btn.dataset.play === 'mx') {
+      const f = sampleFile(x);
+      if (!f) return;
+      if (!decoded.has(f.name)) decoded.set(f.name, f.arrayBuffer().then((b) => decodeSample(new Uint8Array(b))));
+      // Maschine plays a sample at its own pitch on C3 (60) and repitches other notes from there;
+      // drum sounds play each hit out at the sample's pitch.
+      await playPhrase(btn, () => decoded.get(f.name), phrase, { pitched: kindOf(current(x)) === 'melodic', root: 60 });
+    } else {
+      const c = current(x);
+      const file = await gmFileForChoice(c);
+      if (!file) return;
+      const p = c.drum != null ? phrase.map((n) => ({ ...n, note: c.drum })) : phrase;
+      await playPhrase(btn, () => gmSample(file), p, { pitched: c.drum == null, root: 60 });
+    }
+  } catch (e) {
+    console.error(e);
+    $('#build-status').textContent = `Can't play ${x.name}: ${e.message}`;
+  }
+});
 
 // The converter takes { drum } or { program }; a kit pick means "back to the plan's kit".
 const mapForConverter = () => Object.fromEntries(Object.entries(state.map).filter(([, m]) => !m.kit));
@@ -256,6 +330,7 @@ function markNow(i) {
 }
 function stopSong() {
   player.stop();
+  stopPreview();
   $('#play').textContent = 'Play preview';
   $('#play').classList.remove('on');
   document.querySelectorAll('#grid .solo.on').forEach((b) => b.classList.remove('on'));
