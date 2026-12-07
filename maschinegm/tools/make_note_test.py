@@ -6,6 +6,8 @@ usage: python3 make_note_test.py <RGM Strings.mxprj from test 2> <out.mxprj>
 The 14 notes of group B are rewritten as a C major scale in quarter notes; the other 6 are parked
 past the pattern length (16000+ ticks, velocity 1), where Maschine does not play them. Research tool
 for RosettaGM (MPL-2.0)."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mxprj_dump as M
 from make_mgm_sound import load, write
 src, dst = sys.argv[1], sys.argv[2]
