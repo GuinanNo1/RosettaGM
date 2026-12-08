@@ -1,4 +1,5 @@
-// Circuit2Maschine core: a Circuit Rhythm project -> a Maschine 3 project (.mxprj) for the Maschine+.
+// Circuit2Maschine core: a Circuit Rhythm or Circuit Tracks project -> a Maschine 3 project (.mxprj)
+// for the Maschine+.
 // Runs in browsers and Node. Reads the project with CircuitGM's song model (circuitgm/js/song.js, as
 // Circuit2MIDI and Circuit2Move do) and writes it with MIDI2Maschine's template writer
 // (m2ms-core.js fillProject: values rewritten in place, nothing added).
@@ -9,13 +10,16 @@
 // - samples whose names end in a note ("Voodoo Lead D3", Circuit2Circuit's renders) sit at that note,
 //   so the group plays in tune like a multisample; otherwise one sample covers the keyboard at root 60
 //   (the Circuit's own note numbers), and several samples get a block of keys each from C1 (36) up;
+// - Circuit Tracks: Synth 1, Synth 2, MIDI 1, MIDI 2, Drum 1-4 -> groups A-H. Synth and MIDI tracks play a
+//   MaschineGM sound (TracksGM patch number, else a guess from the patch name; MIDI tracks 001 Grand
+//   Piano), which must be in the user's Sounds folder; drum tracks play their samples like Rhythm tracks;
 // - the song (scene chain, or every used scene) as one pattern per group, Scene 1, as MIDI2Maschine.
 //   Notes are cut at the track's next step (a Circuit track plays one sample at a time), One Shot notes
 //   last the sample's length at their pitch, Gated notes their gate.
-import { songOf, renderSong, sceneOrder, defaultOrderKind, usedScenes, PPQ as CPPQ } from '../../circuitgm/js/song.js';
+import { songOf, renderSong, sceneOrder, defaultOrderKind, usedScenes, guessProgram, PPQ as CPPQ } from '../../circuitgm/js/song.js';
 import { fillProject, PPQ } from './m2ms-core.js';
 
-export const VERSION = '0.1';
+export const VERSION = '0.2';
 const UNPITCHED = 60;
 const ZONES = 16;
 const STEP = PPQ / 4;                            // lengths round up to a 1/16 step
@@ -63,7 +67,8 @@ export const sampleFile = (pack, slot) => `${pad3(slot + 1)} ${safeName(pack.sam
 // ---------- 1. Read the project ----------
 // opts: { orderKind: 'chain' | 'used' | 'custom', custom: '1-4, 2' }
 export function analyse(pack, entry, opts = {}) {
-  if (pack.product !== 'circuit-rhythm') throw new Error('Circuit2Maschine reads Circuit Rhythm packs for now; Circuit Tracks is next.');
+  const rhythm = pack.product === 'circuit-rhythm';
+  const tracksGM = /tracksgm/i.test(pack.name);
   const song = songOf(pack, entry);
   const orderKind = opts.orderKind ?? defaultOrderKind(song);
   const order = sceneOrder(song, orderKind, opts.custom ?? '').filter((s) => song.scenes[s]);
@@ -71,18 +76,21 @@ export function analyse(pack, entry, opts = {}) {
   const rows = entry.project.mix?.rows;
   const tracks = song.tracks.map((tr) => {
     const row = rows?.[tr.index];
-    const hits = r.hits.filter((h) => h.track === tr.index && h.sample != null);
+    const gm = tr.kind === 'synth' || tr.kind === 'midi';
+    const hits = r.hits.filter((h) => h.track === tr.index && (gm || h.sample != null));
     const count = new Map();
     for (const h of hits) count.set(h.sample, (count.get(h.sample) ?? 0) + 1);
     return {
-      index: tr.index, label: tr.label, sound: tr.sound, defaultSample: tr.defaultSample, hits, count,
-      mode: row ? Math.min(2, row[1] ?? 0) : 0,                // 0 One Shot, 1 Gated, 2 Loop
+      index: tr.index, label: tr.label, kind: tr.kind, gm, sound: tr.sound, defaultSample: tr.defaultSample, hits, count,
+      // a MaschineGM sound for a Circuit Tracks synth or MIDI track (GM program 1-128)
+      prog: tr.kind === 'synth' ? 1 + (tracksGM && tr.patchSlot < 128 ? tr.patchSlot : guessProgram(tr.sound, 80)) : tr.kind === 'midi' ? 1 : null,
+      mode: gm ? 1 : row ? Math.min(2, row[1] ?? 0) : 0,       // 0 One Shot, 1 Gated, 2 Loop
       tune: row ? Math.round(0.2 * ((row[10] ?? 64) - 64)) : 0, // the Tune macro, in semitones
       level: row ? row[26] : 100, pan: row ? row[27] : 64,
       reverb: row ? row[28] ?? 0 : 0,
     };
   });
-  return { pack, entry, song, order, orderKind, render: r, tracks, scenes: usedScenes(song) };
+  return { pack, entry, song, rhythm, order, orderKind, render: r, tracks, scenes: usedScenes(song) };
 }
 
 // ---------- 2. Keys for a track's samples ----------
@@ -107,7 +115,7 @@ export function keyLayout(pack, tr) {
   for (const h of tr.hits) {
     const sp = span.get(h.sample);
     if (!sp) continue;
-    const d = h.note - UNPITCHED + tr.tune;
+    const d = (h.note ?? UNPITCHED) - UNPITCHED + tr.tune;
     sp[0] = Math.min(sp[0], d); sp[1] = Math.max(sp[1], d);
   }
   for (const sp of span.values()) if (sp[0] > sp[1]) { sp[0] = tr.tune; sp[1] = tr.tune; }
@@ -152,13 +160,13 @@ export function keyLayout(pack, tr) {
     const b = blocks.filter((x) => x.zones < x.hi - x.lo + 1).sort((x, y) => (y.hi - y.lo + 1) / y.zones - (x.hi - x.lo + 1) / x.zones)[0];
     b.zones++;
   }
-  const keyOf = (h) => (rootOf.has(h.sample) ? rootOf.get(h.sample) + Math.max(span.get(h.sample)[0], Math.min(span.get(h.sample)[1], h.note - UNPITCHED + tr.tune)) : null);
+  const keyOf = (h) => (rootOf.has(h.sample) ? rootOf.get(h.sample) + Math.max(span.get(h.sample)[0], Math.min(span.get(h.sample)[1], (h.note ?? UNPITCHED) - UNPITCHED + tr.tune)) : null);
   return { blocks, keyOf, notes };
 }
 
 // ---------- 3. Groups ----------
 // info(slot) -> { frames, rate } of the pack's sample (wavInfo of its bytes).
-// opts: { name, muted: Set of track indices }
+// opts: { name, zones (data/mgm-zones.json, for Circuit Tracks synth and MIDI tracks), progs: [t] -> GM 1-128 }
 export function arrange(an, info, opts = {}) {
   const { pack, song, render } = an;
   const name = safeName(opts.name) || 'Circuit2Maschine';
@@ -168,6 +176,7 @@ export function arrange(an, info, opts = {}) {
   const ticksPerSec = tempo / 60 * PPQ;
   const length = Math.max(STEP, Math.ceil(render.length * scale / STEP) * STEP);
   const groups = an.tracks.map((tr) => {
+    if (tr.gm) return gmGroup(tr, opts, scale, warnings);
     const lay = keyLayout(pack, tr);
     warnings.push(...lay.notes);
     if (!lay.blocks.length) return { track: tr, sound: null, notes: [], blocks: [] };
@@ -205,10 +214,41 @@ export function arrange(an, info, opts = {}) {
   return { name, tempo, length, bars: length / (4 * PPQ), groups, warnings };
 }
 
+// A Circuit Tracks synth or MIDI track on a MaschineGM sound: the notes as they are (chords, ties).
+function gmGroup(tr, opts, scale, warnings) {
+  const zones = opts.zones;
+  let prog = opts.progs?.[tr.index] ?? tr.prog;
+  if (!zones?.[String(prog)]) {
+    if (tr.hits.length) warnings.push(`${tr.label}: no MaschineGM sound ${prog}; using 001 Grand Piano.`);
+    prog = 1;
+  }
+  const snd = zones?.[String(prog)];
+  if (!snd) return { track: tr, sound: null, notes: [], blocks: [], zones: null };
+  const notes = tr.hits.map((h) => [Math.round(h.tick * scale), h.note, h.vel, Math.max(1, Math.round(h.dur * scale))])
+    .filter((n) => n[1] >= 0 && n[1] <= 127);
+  // the same note again before the last one ends: end the last one there
+  notes.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const last = new Map();
+  const out = [];
+  for (const n of notes) {
+    const p = last.get(n[1]);
+    if (p && p[0] === n[0]) { if (n[2] > p[2]) { p[2] = n[2]; p[3] = Math.max(p[3], n[3]); } continue; }
+    if (p && p[0] + p[3] > n[0]) p[3] = n[0] - p[0];
+    last.set(n[1], n); out.push(n);
+  }
+  return {
+    track: tr, sound: snd.name, prog, gm: true, blocks: [], notes: out, total: out.length,
+    zones: snd.zones.map((zn) => ({ ...zn, path: `Sounds/${snd.name} Samples/${zn.file}` })),
+  };
+}
+
+// MaschineGM sounds the project needs in the user's Sounds folder.
+export const soundsUsed = (r) => [...new Set(r.groups.filter((g) => g.gm).map((g) => g.sound))];
+
 // The samples the project needs: [{ slot, file }] (saved as Projects/<name> Samples/<file>).
 export const samplesUsed = (r) => {
   const m = new Map();
-  for (const g of r.groups) for (const z of g.zones ?? []) m.set(z.slot, z.path.split('/').pop());
+  for (const g of r.groups) for (const z of g.zones ?? []) if (z.slot != null) m.set(z.slot, z.path.split('/').pop());
   return [...m].sort((a, b) => a[0] - b[0]).map(([slot, file]) => ({ slot, file }));
 };
 
@@ -226,6 +266,6 @@ export function buildProject(template, plan, an, info, opts = {}) {
     }
     return { name: grp.sound, type: 2, notes, zones: grp.zones };
   });
-  if (groups.every((g) => !g)) throw new Error('This project plays no samples that are in the pack.');
+  if (groups.every((g) => !g)) throw new Error('This project has nothing the Maschine can play.');
   return { bytes: fillProject(template, plan, { tempo: r.tempo, length: r.length, groups, name: r.name }), ...r };
 }

@@ -9,8 +9,15 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
 | MIDI2Maschine | 0.2.1 | For testing · v0.2.1 |
-| Circuit2Maschine | 0.1 | For testing · v0.1 |
+| Circuit2Maschine | 0.2 | For testing · v0.2 |
 | mxprj.js reader | 0.2.1 | (not shown) |
+
+## Circuit2Maschine 0.2 (8 Dec 2026)
+
+- Circuit Tracks packs: Synth 1, Synth 2, MIDI 1, MIDI 2, Drum 1-4 -> groups A-H. Synth and MIDI tracks
+  play a MaschineGM sound (TracksGM patch number, else a guess from the patch name; MIDI tracks 001 Grand
+  Piano; Advanced picks), drum tracks their samples as Rhythm tracks do. The page lists the MaschineGM
+  sounds the project needs; previews play them through the EP_GM samples.
 
 ## Circuit2Maschine 0.1 (8 Dec 2026)
 

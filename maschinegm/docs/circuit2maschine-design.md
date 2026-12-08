@@ -1,7 +1,7 @@
-# Circuit2Maschine: design notes and handoff (0.1, 8 Dec 2026)
+# Circuit2Maschine: design notes and handoff (0.2, 8 Dec 2026)
 
 Circuit2Maschine turns a Novation Circuit project into a Maschine+ project (Maschine 3.7.1 `.mxprj`).
-Circuit Rhythm first (0.1); Circuit Tracks next, through the same writer. Ian's rule from the other
+Circuit Rhythm (0.1), then Circuit Tracks (0.2), through the same writer. Ian's rule from the other
 converters holds: an editable, understandable project matters more than fidelity.
 
 ## Files
@@ -36,6 +36,15 @@ MIDI2Maschine's Template 3 (`data/m2m-template.mxprj`, byte map `data/m2m-plan.j
 - **Song.** Scene chain (or every used scene, or a custom order in Advanced) as one pattern per group, in
   Scene 1, length rounded up to a 1/16 step. Group caps: 6,144 notes (H 5,813).
 
+## Circuit Tracks (0.2)
+- Synth 1, Synth 2, MIDI 1, MIDI 2, Drum 1-4 → groups A-H (the Circuit's track order).
+- Synth and MIDI tracks: a MaschineGM sound (`data/mgm-zones.json`, path `Sounds/<sound> Samples/…`, so
+  the user needs those sounds installed): TracksGM packs use the patch number, others `guessProgram(patch
+  name, 80)` as Circuit2Move, MIDI tracks 001 Grand Piano; Advanced picks. Notes keep pitch, velocity, gate
+  and ties; a repeated note ends the one before it.
+- Drum tracks: samples as Rhythm tracks (One Shot, unpitched, root 60 or one key each from C1).
+- Tested in Node on Blue Monday, I Feel Love DL, Out Of Space DL and Voodoo DL (Ian's, private).
+
 ## Not yet
 - **Patterns and scenes** (Ian, 8 Dec): Circuit pattern n → the group's Pattern n, Circuit Scene k → Maschine
   Scene k, scene chain → Arranger sections; a scene chaining patterns 1-3 on a track → one pattern named
@@ -46,8 +55,8 @@ MIDI2Maschine's Template 3 (`data/m2m-template.mxprj`, byte map `data/m2m-plan.j
   Aux 1 (reverb, level from Rhythm row byte 28 as Circuit2Move) and Aux 2 (delay). Needs the same object
   insertion, or a template with them (Maschine+ manual 15.4: send effects).
 - Track level (row byte 26) and pan (27); Tune beyond whole semitones; filter/drive macros; Grid FX.
-- **Circuit Tracks**: Synth 1/2 and MIDI 1/2 → groups on MaschineGM sounds (TracksGM patch number or
-  `guessProgram`, as Circuit2Move), Drum 1-4 → groups with their samples (as Rhythm tracks).
+- Circuit Tracks synth patches → Maschine synth settings; drum pitch/decay automation; MIDI tracks' real
+  instruments (they default to 001 Grand Piano).
 
 ## Hardware tests
 - Test 1 (8 Dec, project files `maschinegm/tests/Circuit2Maschine-test1.zip`): Voodoo People (VoodooFX),
