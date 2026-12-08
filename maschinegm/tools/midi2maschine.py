@@ -197,9 +197,7 @@ def convert(template, manifest, mid, dst):
         oid = M.enc(rows[head][0])
         clip = [c for c in clips if group_of(c) == g]
         pat = [p for p in pats if group_of(p) == g]
-        if clip:                                  # the clip's table already points at this list
-            mode = 'clip'
-        elif pat:
+        if pat:
             # the pattern's table: "01 6b <list>" for the pad that has notes; point it at the
             # biggest list of the group's pad-1 sound (Template 2: 32 notes recorded -> 999)
             mode = 'pattern'
@@ -212,10 +210,29 @@ def convert(template, manifest, mid, dst):
                     r = b'\x01\x6b' + M.enc(rows[h][0])
                     if r in d:
                         refs.append((i, r, h))
-            assert refs, 'group %s: pattern table has no note list' % 'ABCDEFGH'[g]
-            i, r, h = refs[0]
-            if h != head:
-                edits[i] = rows[i][2].replace(r, b'\x01\x6b' + oid, 1)
+            if refs:
+                i, r, h = refs[0]
+                if h != head:
+                    edits[i] = rows[i][2].replace(r, b'\x01\x6b' + oid, 1)
+            else:
+                # an empty pattern (Template 2's group A, whose notes were in its clip): find the
+                # list's sound in the clip table (its "01 17 <sound>" row, the list ref starts the
+                # next row), give that sound's pattern slot the list and empty the clip's slot, so
+                # the drums play with the scene like the other groups (Ian's test 4c: the clip
+                # stayed silent once the scenes held patterns)
+                assert clip, 'group %s: no note list in its pattern or clip' % 'ABCDEFGH'[g]
+                ref = b'\x01\x6b' + oid
+                ci = [i for i in range(clip[0] + 5, clip[0] + 30) if rows[i][2].startswith(ref)]
+                assert ci, 'group %s: clip table has no slot for list %d' % ('ABCDEFGH'[g], rows[head][0])
+                ci = ci[0]
+                prev = rows[ci - 1][2]
+                k = prev.rindex(b'\x01\x17') + 2
+                snd = prev[k:tok(prev, k)[1]]
+                pj = [j for j in range(p + 5, p + 30) if b'\x01\x17' + snd + b'\x01' in rows[j][2]]
+                assert pj and rows[pj[0] + 1][2].startswith(b'\xff\x01'), 'group %s: no pattern slot' % 'ABCDEFGH'[g]
+                j = pj[0] + 1
+                edits[j] = ref + rows[j][2][2:]
+                edits[ci] = b'\xff\x01' + rows[ci][2][len(ref):]
             lr = p + 4                            # pattern length: len, len, then 2 x len (or 0)
             d = rows[lr][2]
             t1 = tok(d, 1)[1]
