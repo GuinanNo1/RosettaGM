@@ -56,6 +56,9 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 
 - Synth renders 10 dB lower (peaks about -11 dBFS, held notes at most LOUD_RMS - 10): Ian's test 4 had the
   rendered synths overdriven on all three songs (the Maschine has no master limiter); samples were fine.
+- Projects open on Scene 1: Template 4's selected-scene pointer (row after the last scene, `01 95 <scene>`)
+  pointed at Scene 16, the last one Ian made. Fixed in `data/c2m-template.mxprj` (make_c2m_plan.py), so
+  EP2Maschine and Move2Maschine, which share the template, get it too.
 
 ## Circuit2Maschine 0.5 (8 Dec 2026)
 

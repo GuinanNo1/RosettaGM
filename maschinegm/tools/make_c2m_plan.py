@@ -63,6 +63,14 @@ def main(argv):
     edits[71] = bytes.fromhex('00000001010000')
     if rows[59][2] == bytes.fromhex('000102010201010000'):
         edits[59] = bytes.fromhex('0001020102000000')
+    # The selected scene: the row after the last scene holds "01 <cls> <scene object>" for the scene the
+    # project opens on. Ian made Scene 16 last, so projects opened on Scene 16 (Ian, 9 Dec: "none seem to go
+    # to Scene 1"). Point it at Scene 1 (same byte length: both 3-byte ids).
+    scn = [i for i, r in enumerate(rows) if r[2].startswith(b'\x00\x01') and r[2][3:9] == b'Scene ' and len(r[2]) < 20]
+    o1, o16 = M.enc(scn[0] - 2), M.enc(scn[-1] - 2)
+    sel = [i for i in range(scn[-1] + 1, scn[-1] + 40) if b'\x01\x95' + o16 in rows[i][2]]
+    assert sel and len(o1) == len(o16), 'no selected-scene row'
+    edits[sel[0]] = rows[sel[0]][2].replace(b'\x01\x95' + o16, b'\x01\x95' + o1, 1)
     write(b, d0, arc, rows, edits, prepared)
 
     b, d0, arc, rows = load(prepared)
