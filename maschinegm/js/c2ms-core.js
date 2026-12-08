@@ -19,7 +19,7 @@
 import { songOf, renderSong, sceneOrder, defaultOrderKind, usedScenes, guessProgram, patternTicks, PPQ as CPPQ } from '../../circuitgm/js/song.js';
 import { fillProject, PPQ } from './m2ms-core.js?v=20261208g';
 
-export const VERSION = '0.4';
+export const VERSION = '0.4.1';
 const UNPITCHED = 60;
 const ZONES = 16;
 const STEP = PPQ / 4;                            // lengths round up to a 1/16 step
