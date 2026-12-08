@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """MaschineGM: write General MIDI programs as Maschine Sound presets (.mxsnd) with their samples.
 
-usage: python3 make_mgm_sound.py <template.mxsnd> <GeneralUser-GS.sf2> <out-dir> <program 1-128 | 0> ...
+usage: python3 make_mgm_sound.py <template.mxsnd> <GeneralUser-GS.sf2> <out-dir> <program 1-128 | k<kit> | kits> ...
 
-Program 0 writes "GM Drum Kit": GeneralUser GS's Standard kit, notes 36 (kick) to 51 (ride), one
-unpitched zone per note (a key plays its drum at the sample's own pitch).
+k<kit> writes a drum kit sound, "GM Kit <kit> <name>", from GeneralUser GS's kit with that 1-based
+GS number (k1 Standard, k9 Room, k17 Power, k25 Electronic, k26 TR-808, k33 Jazz, k41 Brush,
+k49 Orchestra; "kits" writes all eight, 0 is k1): notes 36 (kick) to 51 (ride), one unpitched zone
+per note (a key plays its drum at the sample's own pitch). Kits go in mgm-kits.json (by kit number),
+and the Standard kit also in mgm-zones.json as "0", where MIDI2Maschine 0.2 and Circuit2Maschine
+look for the drum kit. (MaschineGM v0.1 called the Standard kit "GM Drum Kit".)
 
 The template is a 16-zone Sampler Sound saved on the Maschine+ (3.7.1) with samples, whose sample
 names contain the template's sound name (Ian's "RGM Zones" / "RGM Clean", made from
@@ -122,6 +126,13 @@ FAMILIES = ['Piano', 'Chromatic Percussion', 'Organ', 'Guitar', 'Bass', 'Strings
 
 
 DRUMS = list(range(36, 52))       # kick 36 to ride 51: one zone per note
+# the GM2 / GS drum kits in GeneralUser GS (bank 128): 1-based kit number -> name
+KITS = {1: 'Standard', 9: 'Room', 17: 'Power', 25: 'Electronic', 26: 'TR-808', 33: 'Jazz', 41: 'Brush',
+        49: 'Orchestra'}
+
+
+def kit_name(kit):
+    return 'GM Kit %03d %s' % (kit, KITS[kit])
 
 
 def sampler_edits(rows, paths, name, zones, drums=False, folder='Sounds'):
@@ -163,16 +174,21 @@ def sampler_edits(rows, paths, name, zones, drums=False, folder='Sounds'):
     return edits
 
 
-def save_manifest(out, name, program, zones):
-    """mgm-zones.json in the output folder: every sound's zones, for MIDI2Maschine."""
-    path = os.path.join(out, 'mgm-zones.json')
+def save_manifest(out, name, program, zones, kit=None, file='mgm-zones.json'):
+    """mgm-zones.json in the output folder: every sound's zones, for MIDI2Maschine; drum kits go in
+    mgm-kits.json by kit number (the Standard kit in both: "0" in mgm-zones.json)."""
+    if kit is not None:
+        save_manifest(out, name, kit, zones, file='mgm-kits.json')
+        if kit != 1:
+            return
+    path = os.path.join(out, file)
     m = json.load(open(path)) if os.path.exists(path) else {}
     m[str(program)] = {'name': name, 'zones': zones}
     json.dump(m, open(path, 'w'), indent=0)
 
 
-def build(template, sf2, out, program):
-    """program 1-128, or 0 for the GM drum kit (Standard kit, notes 36-51, one zone each)."""
+def build(template, sf2, out, program, kit=None):
+    """program 1-128, or 0 and kit (1-based GS kit number, KITS) for a drum kit (notes 36-51, one zone each)."""
     import mgm_render
     b, d0, arc, rows = load(template)
     tname = None
@@ -182,7 +198,9 @@ def build(template, sf2, out, program):
         if m and b'.wav' in r[2]:
             paths.append(i); tname = m.group(1)
     assert len(paths) == ZONES, 'template needs 16 zones, has %d' % len(paths)
-    name = '%03d %s' % (program, gm_names()[program]) if program else 'GM Drum Kit'
+    if not program:
+        kit = kit or 1
+    name = '%03d %s' % (program, gm_names()[program]) if program else kit_name(kit)
 
     sdir = os.path.join(out, name + ' Samples')
     os.makedirs(sdir, exist_ok=True)
@@ -191,7 +209,7 @@ def build(template, sf2, out, program):
         rendered = mgm_render.zones(sf2, program - 1, [r for _, _, r in lay])
     else:
         lay = [(0 if n == DRUMS[0] else n, n, n) for n in DRUMS]
-        rendered = mgm_render.drum_zones(sf2, DRUMS)
+        rendered = mgm_render.drum_zones(sf2, DRUMS, kit - 1)
     zones = []
     for lo, hi, root in lay:
         pcm, loop = rendered[root]
@@ -202,7 +220,7 @@ def build(template, sf2, out, program):
         zones.append({'lo': lo, 'hi': hi, 'root': root, 'file': fname, 'frames': len(pcm),
                       'loop': list(loop) if loop else None})
     edits = sampler_edits(rows, paths, name, zones, drums=not program)
-    save_manifest(out, name, program, zones)
+    save_manifest(out, name, program, zones, kit if not program else None)
     # the sound's name
     old = pstr(tname.decode())
     hits = [i for i, r in enumerate(rows) if old in r[2] and b'.wav' not in r[2] and i not in edits]
@@ -226,7 +244,13 @@ def main(argv):
     if len(argv) < 5:
         print(__doc__); return 1
     for p in argv[4:]:
-        build(argv[1], argv[2], argv[3], int(p))
+        if p == 'kits':
+            for k in KITS:
+                build(argv[1], argv[2], argv[3], 0, k)
+        elif p.startswith('k'):
+            build(argv[1], argv[2], argv[3], 0, int(p[1:]))
+        else:
+            build(argv[1], argv[2], argv[3], int(p))
     return 0
 
 

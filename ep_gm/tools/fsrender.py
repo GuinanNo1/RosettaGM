@@ -28,8 +28,8 @@ def render(sf2, program, notes, hold, vel=100, bank=0, drum=False, stereo=False)
     mid.tracks.append(tr)
     tr.append(mido.MetaMessage('set_tempo', tempo=500000, time=0))
     tr.append(mido.Message('control_change', channel=ch, control=0, value=bank, time=0))
-    if not drum:
-        tr.append(mido.Message('program_change', channel=ch, program=program, time=0))
+    # on the drum channel the program picks the kit (GS numbering, 0-based: 0 Standard, 25 TR-808)
+    tr.append(mido.Message('program_change', channel=ch, program=program, time=0))
     tr.append(mido.Message('control_change', channel=ch, control=91, value=0, time=0))
     tr.append(mido.Message('control_change', channel=ch, control=93, value=0, time=0))
     slot = hold + GAP
