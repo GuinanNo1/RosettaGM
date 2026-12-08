@@ -197,7 +197,12 @@ def convert(template, manifest, mid, dst):
         oid = M.enc(rows[head][0])
         clip = [c for c in clips if group_of(c) == g]
         pat = [p for p in pats if group_of(p) == g]
-        if pat:
+        if clip:
+            # the clip's table already points at this list. Notes in a clip are in song time, and
+            # the arranger's ClipEvent holds the clip's start (set to bar 1 below; Ian's Template 2
+            # had its drum clip moved to bar 129, behind the 128-bar section he recorded)
+            mode = 'clip'
+        elif pat:
             # the pattern's table: "01 6b <list>" for the pad that has notes; point it at the
             # biggest list of the group's pad-1 sound (Template 2: 32 notes recorded -> 999)
             mode = 'pattern'
@@ -299,6 +304,9 @@ def convert(template, manifest, mid, dst):
     events = [i + 3 for i, r in enumerate(rows) if b'NI::MASCHINE::DATA::ClipEvent' in r[2]]
     assert len(events) == len(clips), (clips, events)
     for i in events:
+        c = rows[i - 3][2]                        # "01 01 <start> 01 84 ...ClipEvent": start at bar 1
+        assert c[:2] == b'\x01\x01', c[:8].hex()
+        edits[i - 3] = splice(c, [((2, tok(c, 2)[1]), 0)])
         d = rows[i][2]
         assert d[0] == 0 and d[tok(d, 1)[1]:tok(d, 1)[1] + 2] == b'\x01\x7b', d[:12].hex()
         edits[i] = splice(d, [((1, tok(d, 1)[1]), length)])
