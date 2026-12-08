@@ -11,9 +11,20 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | MIDI2Maschine | 0.3 | For testing · v0.3 |
 | Circuit2Maschine | 0.4.1 | For testing · v0.4.1 |
 | EP2Maschine | 0.1 | For testing · v0.1 |
-| Move2Maschine | 0.1 | For testing · v0.1 |
+| Move2Maschine | 0.1.1 | For testing · v0.1.1 |
 | mxprj.js reader | 0.2.1 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
+
+## Move2Maschine 0.1.1 (8 Dec 2026)
+
+- Levels (Ian: GLUE and GO played far too loud on the Maschine+ and distorted). 0.1 left every sound and zone at
+  0 dB, but Move pads sit at -12 dB with their own gains and tracks have their own volumes. Now each group's
+  sound volume follows the track volume (Set mixer + the rack chain), and each zone's gain follows its pad's
+  Volume + Voice_Gain + chain volume (a Sampler's Volume + Gain; an audio clip's gain), on the Aux curve
+  (0.75 = 0 dB). `tools/add_c2m_levels.py` adds the offsets to `data/c2m-plan.json` (per group `volume`, `gain`
+  [16]): the sound's level row 725 rows before its first zone and each zone's +52 float row. Both rows are 0.75
+  in Template 4; that they are volume and zone gain is a guess for the hardware test. `fillProject` writes them
+  only when the spec has them, so Circuit2Maschine, EP2Maschine and MIDI2Maschine output is unchanged.
 
 ## Move2Maschine 0.1 (8 Dec 2026)
 

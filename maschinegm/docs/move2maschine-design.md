@@ -43,8 +43,11 @@ Reused: `circuitgm/js/vendor/zip.js` (reader), `circuitgm/js/song.js` (`guessPro
   the loudest pad send (dB). Other effects are ignored.
 - **Samples** are copied unchanged (WAV or AIFF) to `Projects/<name> Samples/`, names from the URI, made unique.
 
+- **Levels (0.1.1)**: track volume -> the group sound's volume float (row zone0 - 725); pad Volume + 20 log10(Voice_Gain)
+  + chain volume -> each zone's gain float (zone + 52); 0.75 x amplitude^(1/3.5), at most 1.0. Row meanings are a guess.
+
 ## Not yet
-- Track/pad volume and pan, choke groups, sample start/length, per-note pitch bend, groove, Move scene names.
+- Pan, choke groups, sample start/length, per-note pitch bend, groove, Move scene names.
 - Drift/Wavetable renders (as Circuit2Maschine 0.5 does for Circuit synths).
 - Scene order -> Arranger (the Move has none either; scenes are launched by hand).
 

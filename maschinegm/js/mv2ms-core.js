@@ -17,10 +17,10 @@
 //   template's Plate Reverb (group A pad 15) and Beat Delay (pad 16).
 import { readZip } from '../../circuitgm/js/vendor/zip.js';
 import { guessProgram, guessDrumNotes } from '../../circuitgm/js/song.js';
-import { fillProject, FOLD, PPQ } from './m2ms-core.js?v=20261208g';
+import { fillProject, FOLD, PPQ } from './m2ms-core.js?v=20261208lv';
 import { wavInfo, safeName } from './c2ms-core.js?v=20261208h';
 
-export const VERSION = '0.1';
+export const VERSION = '0.1.1';
 export const GROUPS = 'ABCDEFGH';
 const ZONES = 16;
 const STEP = PPQ / 4;                            // pattern lengths round up to a 1/16 step
@@ -146,6 +146,10 @@ export const auxFromWet = (m) => (m > 0 ? 0.75 * Math.pow(Math.min(1, m / Math.m
 // A drum-pad send in dB (-70 = off) -> an Aux level
 export const auxFromDb = (db) => (db > -69.9 ? 0.75 * Math.pow(Math.min(1, 10 ** (db / 20)), 1 / 3.5) : 0);
 
+// A level in dB -> a Maschine volume/gain float (0.75 = 0 dB, the Aux curve; at most 1.0, about +8.7 dB).
+export const levelFromDb = (db) => (db > -69.9 ? Math.min(1, 0.75 * Math.pow(10 ** (db / 20), 1 / 3.5)) : 0);
+const gainDb = (g) => (g > 0 ? 20 * Math.log10(g) : -70);
+
 // opts: none yet. Returns { name, tempo, scenes (count), tracks: [...] }
 export function analyse(set) {
   const song = set.song;
@@ -158,7 +162,8 @@ export function analyse(set) {
     const kind = t.kind === 'audio' ? 'audio' : devs.find((d) => d.kind === 'drumRack') ? 'drums'
       : devs.find((d) => d.kind === 'melodicSampler') ? 'sampler' : devs.find((d) => d.kind === 'drift') ? 'drift'
         : devs.find((d) => d.kind === 'wavetable') ? 'wavetable' : 'none';
-    const tr = { index, kind, name: t.name || '', preset: preset.name || top?.name || '', folder: preset.folder, muted: t.mixer?.speakerOn === false };
+    const tr = { index, kind, name: t.name || '', preset: preset.name || top?.name || '', folder: preset.folder, muted: t.mixer?.speakerOn === false,
+      volume: num(t.mixer?.volume, 0) + num((t.devices || [])[0]?.chains?.[0]?.mixer?.volume, 0) };
     tr.label = `Track ${index + 1}`;
     tr.title = t.name || tr.preset || { drums: 'Drum kit', sampler: 'Sampler', drift: 'Drift', wavetable: 'Wavetable', audio: 'Audio', none: '' }[kind];
     // effects: the track's inserts (outside the drum rack), and the kit's return effect
@@ -181,6 +186,7 @@ export function analyse(set) {
         if (!cell || note == null || !uri || pv(cell.parameters?.Enabled) === false) continue;
         const p = cell.parameters || {};
         tr.pads.push({ note, uri, file: uriName(uri), transpose: Math.round(num(p.Voice_Transpose)), mode: pv(p.Voice_Envelope_Mode) || 'A-H-D',
+          level: num(p.Volume, 0) + gainDb(num(p.Voice_Gain, 1)) + num(ch.mixer?.volume, 0),
           hold: num(p.Voice_Envelope_Hold, 0), decay: num(p.Voice_Envelope_Decay, 10), send: num(ch.mixer?.sends?.[0]?.amount, -70), present: !!sampleBytes(set, uri) });
       }
       tr.pads.sort((a, b) => a.note - b.note);
@@ -197,7 +203,8 @@ export function analyse(set) {
     } else if (kind === 'sampler') {
       const s = devs.find((d) => d.kind === 'melodicSampler');
       const uri = s.deviceData?.sampleUri || null;
-      tr.sample = uri ? { uri, file: uriName(uri), transpose: Math.round(num(s.parameters?.Voice_Transpose)), present: !!sampleBytes(set, uri) } : null;
+      tr.sample = uri ? { uri, file: uriName(uri), transpose: Math.round(num(s.parameters?.Voice_Transpose)), present: !!sampleBytes(set, uri),
+        level: num(s.parameters?.Volume, 0) + gainDb(num(s.parameters?.Voice_Gain, 1)) } : null;
       const m = uri && MGM_RE.exec(uriName(uri));
       tr.mgm = m ? Number(m[1]) : null;
     }
@@ -234,7 +241,8 @@ export function spreadZones(blocks) {
   for (const b of blocks) {
     const w = b.hi - b.lo + 1;
     for (let z = 0; z < b.zones; z++) {
-      zones.push({ uri: b.uri, root: b.root, lo: b.lo + Math.floor(z * w / b.zones), hi: b.lo + Math.floor((z + 1) * w / b.zones) - 1, loop: null });
+      zones.push({ uri: b.uri, root: b.root, lo: b.lo + Math.floor(z * w / b.zones), hi: b.lo + Math.floor((z + 1) * w / b.zones) - 1, loop: null,
+        ...(b.level != null ? { gain: levelFromDb(b.level), db: b.level } : {}) });
     }
   }
   return { blocks, zones };
@@ -268,7 +276,8 @@ export function arrange(an, info, opts = {}) {
   const files = fileNames(an.tracks.flatMap((tr) => [...(tr.pads ?? []).map((p) => p.uri), tr.sample?.uri, ...tr.clips.map((c) => c?.sample)]).filter(Boolean));
   if (an.sceneCount > 16) warnings.push(`The Set has ${an.sceneCount} scenes; scenes 17 and up are left out (the Maschine project has 16).`);
   const groups = an.tracks.map((tr) => {
-    const g = { track: tr, sound: null, zones: null, blocks: [], patterns: Array(max.patterns).fill(null), aux: [tr.reverb, tr.delay], type: 2, gm: false };
+    const g = { track: tr, sound: null, zones: null, blocks: [], patterns: Array(max.patterns).fill(null), aux: [tr.reverb, tr.delay], type: 2, gm: false,
+      volume: levelFromDb(tr.volume), db: tr.volume };
     let choice = opts.sounds?.[tr.index] ?? tr.defaultSound;
     if (choice === 'own' && !tr.own) choice = tr.gmGuess;
     if (!tr.own && ((tr.pads?.length) || tr.sample) && tr.notes) warnings.push(`${tr.label}: the ${tr.kind === 'drums' ? "kit's samples aren't" : "sample isn't"} in the Set (the Move doesn't bundle its factory samples), so it plays a MaschineGM sound.`);
@@ -280,7 +289,7 @@ export function arrange(an, info, opts = {}) {
         const pads = tr.pads.filter((p) => p.present);
         const missing = tr.pads.filter((p) => !p.present);
         if (missing.length) warnings.push(`${tr.label}: pad sample${missing.length > 1 ? 's' : ''} ${missing.map((p) => p.file).join(', ')} not in the Set; ${missing.length > 1 ? 'those pads are' : 'that pad is'} left out.`);
-        blocks = pads.map((p) => ({ uri: p.uri, root: p.note - p.transpose, lo: p.note, hi: p.note, pad: p }));
+        blocks = pads.map((p) => ({ uri: p.uri, root: p.note - p.transpose, lo: p.note, hi: p.note, pad: p, level: p.level }));
         const byNote = new Map(pads.map((p) => [p.note, p]));
         keyOf = (n) => (byNote.has(n) ? n : null);
         // A-H-D pads play the sample (Hold + Decay at most), A-S-R pads the note's length
@@ -295,11 +304,11 @@ export function arrange(an, info, opts = {}) {
         };
         g.sound = tr.preset || 'Drum kit';
       } else if (tr.kind === 'sampler') {
-        blocks = [{ uri: tr.sample.uri, root: Math.max(0, Math.min(127, 60 - tr.sample.transpose)), lo: 0, hi: 127 }];
+        blocks = [{ uri: tr.sample.uri, root: Math.max(0, Math.min(127, 60 - tr.sample.transpose)), lo: 0, hi: 127, level: tr.sample.level }];
         g.sound = tr.preset && tr.preset !== 'Sampler' ? tr.preset : tr.sample.file.replace(/\.[^.]+$/, '');
       } else if (tr.kind === 'audio') {
         const uris = [...new Set(tr.clips.filter((c) => c?.present).map((c) => c.sample))].slice(0, ZONES);
-        blocks = uris.map((u, i) => ({ uri: u, root: 36 + i, lo: 36 + i, hi: 36 + i }));
+        blocks = uris.map((u, i) => ({ uri: u, root: 36 + i, lo: 36 + i, hi: 36 + i, level: tr.clips.find((c) => c?.sample === u)?.gain ?? 0 }));
         g.sound = 'Audio clips';
         if (tr.clips.some((c) => c && c.warp && Math.abs(c.warp - an.tempo) > 0.5)) warnings.push(`${tr.label}: audio clips play at the speed they were recorded (the Maschine Sampler doesn't warp them to the Set's tempo).`);
       }
@@ -375,7 +384,7 @@ export function arrange(an, info, opts = {}) {
       }
       g.patterns[slot] = { name: c.name || `Clip ${slot + 1}`, length: c.length, notes };
     });
-    if (dropped) warnings.push(`${tr.label}: ${dropped} note${dropped > 1 ? 's' : ''} on pads with no sound left out.`);
+    if (dropped) warnings.push(`${tr.label}: ${dropped} note${dropped > 1 ? 's' : ''} ${tr.kind === 'drums' && choice === 'own' ? 'on no pad (outside the 16 pads, or on an empty one; silent on the Move too)' : 'with no sound'} left out.`);
     g.notes = g.patterns.reduce((n, p) => n + (p ? p.notes.length : 0), 0);
     return g;
   });
@@ -407,7 +416,7 @@ export function buildProject(template, plan, an, info, opts = {}) {
     const g = r.groups[gi];
     if (!g?.zones?.length) return null;
     return {
-      name: g.sound, type: g.type, zones: g.zones, aux: g.aux,
+      name: g.sound, type: g.type, zones: g.zones, aux: g.aux, volume: g.volume,
       patterns: g.patterns.map((p) => (p && !muted.has(gi) ? p : { name: 'Empty', length: 4 * PPQ, notes: [] })),
     };
   });

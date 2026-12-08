@@ -5,8 +5,8 @@
 // sounds on the EP_GM samples (the same GeneralUser GS sounds).
 import { writeZipDeflate } from '../../../circuitgm/js/vendor/zip.js';
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
-import { PPQ, withKits, isKit } from '../m2ms-core.js?v=20261208g';
-import { readSet, analyse, arrange, buildProject, samplesUsed, soundsUsed, audioInfo, sampleBytes, safeNameOf, GROUPS, VERSION } from '../mv2ms-core.js?v=20261208a';
+import { PPQ, withKits, isKit } from '../m2ms-core.js?v=20261208lv';
+import { readSet, analyse, arrange, buildProject, samplesUsed, soundsUsed, audioInfo, sampleBytes, safeNameOf, GROUPS, VERSION } from '../mv2ms-core.js?v=20261208lv';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
 
@@ -20,7 +20,7 @@ setupMode('mv2ms');
 function data() {
   state.data ??= Promise.all([
     fetch('../data/c2m-template.mxprj?v=20261208i').then((r) => { if (!r.ok) throw new Error('template: ' + r.status); return r.arrayBuffer(); }),
-    fetch('../data/c2m-plan.json?v=20261208i').then((r) => r.json()),
+    fetch('../data/c2m-plan.json?v=20261208lv').then((r) => r.json()),
     fetch('../data/mgm-zones.json?v=20261208k').then((r) => r.json()),
     fetch('../data/mgm-kits.json?v=20261208k').then((r) => r.json()),
   ]).then(([t, plan, zones, kits]) => {
