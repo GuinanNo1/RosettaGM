@@ -17,6 +17,7 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 
 ## Move2Maschine 0.1.2 (8 Dec 2026)
 
+- Template 4 now opens on Scene 1 (template from the Circuit2Maschine 0.5.1 branch, PR 56).
 - Ian (test 2): GLUE still very distorted with low mixer levels, GO close but hot. Two fixes:
   - Headroom: the Move ends in a master limiter and the Maschine+ doesn't, so every group's sound volume
     starts 6 dB below the Move's track level (`HEADROOM_DB`, `opts.headroom`).

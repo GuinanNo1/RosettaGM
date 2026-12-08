@@ -19,7 +19,7 @@ setupMode('mv2ms');
 
 function data() {
   state.data ??= Promise.all([
-    fetch('../data/c2m-template.mxprj?v=20261208i').then((r) => { if (!r.ok) throw new Error('template: ' + r.status); return r.arrayBuffer(); }),
+    fetch('../data/c2m-template.mxprj?v=20261209s1').then((r) => { if (!r.ok) throw new Error('template: ' + r.status); return r.arrayBuffer(); }),
     fetch('../data/c2m-plan.json?v=20261208lv').then((r) => r.json()),
     fetch('../data/mgm-zones.json?v=20261208k').then((r) => r.json()),
     fetch('../data/mgm-kits.json?v=20261208k').then((r) => r.json()),
