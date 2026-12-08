@@ -24,6 +24,7 @@ GROUPS = [
                      ("ep_gm/ep2ep/", "EP2EP")]),
     ("Make for Maschine", [("maschinegm/midi2maschine/", "MIDI2Maschine"),
                            ("maschinegm/circuit2maschine/", "Circuit2Maschine"),
+                           ("maschinegm/ep2maschine/", "EP2Maschine"),
                            ("maschinegm/move2maschine/", "Move2Maschine")]),
 ]
 

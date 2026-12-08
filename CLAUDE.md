@@ -78,6 +78,8 @@ the menu's Devices group on every page.
   (`maschinegm/maschine2midi/`, for testing 0.1, 6 Dec 2026; reader `maschinegm/js/mxprj.js`, converter
   `maschinegm/js/maschine2midi.js`). Start with `maschinegm/docs/maschine-status.md` (handoff and plan) and
   `maschinegm/docs/maschine-file-format.md`; tests in `maschinegm/tests/`.
+- EP2Maschine (`maschinegm/ep2maschine/`, 0.1, 8 Dec 2026): EP2MIDI's reader + Circuit2Maschine's Template 4 writer;
+  handoff `maschinegm/docs/ep2maschine-design.md`; test `node maschinegm/tests/ep2ms_build.mjs <file.ppak>`.
 - Move2Maschine (`maschinegm/move2maschine/`, for testing 0.1, 8 Dec 2026): Move Sets on Circuit2Maschine's Template 4;
   core `maschinegm/js/mv2ms-core.js`, handoff `maschinegm/docs/move2maschine-design.md`, test `node maschinegm/tests/mv2ms_build.mjs <set>`.
 - Ian's sample projects are in `~/Documents/Claude/Maschine/Maschine Projects/` on his Mac
