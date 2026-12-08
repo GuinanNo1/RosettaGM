@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """MIDI2Maschine 0.1 (research tool): a Standard MIDI File -> a Maschine 3 project for the Maschine+.
 
-usage: python3 midi2maschine.py <template.mxprj> <mgm-zones.json> <song.mid> <out.mxprj>
+usage: python3 midi2maschine.py <template.mxprj> <mgm-zones.json> <song.mid> <out.mxprj> [kit]
+
+kit: the drum kit for channel 10, by 1-based GS kit number (1 Standard, the default; 9 Room, 17 Power,
+25 Electronic, 26 TR-808, 33 Jazz, 41 Brush, 49 Orchestra), read from mgm-kits.json next to mgm-zones.json.
 
 The template is Ian's "MIDI2Maschine Template" (Maschine+ 3.7.1, 8 Dec 2026): 8 groups, each with
 the RGM Clean Sampler (16 zones) on pad 1 and one 32-bar clip holding 999 notes. Nothing is added
 or removed; values are rewritten in place (design: ../docs/midi2maschine-design.md):
 
 - each MIDI channel with notes becomes one group (at most 8, the busiest first), its Sampler
-  pointed at the MaschineGM sound for the channel's first program change (channel 10: GM Drum Kit),
+  pointed at the MaschineGM sound for the channel's first program change (channel 10: a drum kit),
   with the samples where the MaschineGM pack installs them ("Sounds/<sound> Samples/");
 - the channel's notes go into the group's 999 notes (Maschine's 960 ticks per quarter note);
   unused notes are parked past the clip's end with velocity 1, where Maschine doesn't play them;
@@ -181,11 +184,14 @@ def pattern_ref(d):
     return d[:e], e
 
 
-def convert(template, manifest, mid, dst):
+def convert(template, manifest, mid, dst, kit=1):
     """Template 2 (Ian's "Ode to Joy redo", 8 Dec 2026): group A plays a clip in the arranger, groups
     B-H each a Pattern 1 held in a scene. Template 1 (only group A has a clip) also works: the other
     groups get notes but no pattern, and the warnings say so."""
     zones = json.load(open(manifest))
+    if int(kit) != 1:                             # another drum kit: "0" -> that kit's zones
+        kits = json.load(open(os.path.join(os.path.dirname(manifest), 'mgm-kits.json')))
+        zones['0'] = kits[str(int(kit))]
     b, d0, arc, rows = load(template)
     paths = [i for i, r in enumerate(rows) if b'.wav' in r[2] and b' Samples/' in r[2]]
     assert len(paths) == 16 * GROUPS, len(paths)
@@ -373,7 +379,7 @@ def convert(template, manifest, mid, dst):
 if __name__ == '__main__':
     if len(sys.argv) < 5:
         print(__doc__); sys.exit(1)
-    r = convert(*sys.argv[1:5])
+    r = convert(*sys.argv[1:6])
     print('%s: %.1f BPM, %d bars, groups: %s' % (os.path.basename(sys.argv[4]), r['tempo'], r['bars'], ', '.join(r['groups'])))
     for w in r['warnings']:
         print('warning:', w)
