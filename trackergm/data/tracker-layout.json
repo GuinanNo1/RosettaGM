@@ -1,0 +1,646 @@
+{
+ "source": "github.com/polyend/tracker-ce",
+ "fields": {
+  "header.id_file": [
+   0,
+   2
+  ],
+  "header.type": [
+   2,
+   2
+  ],
+  "header.fwVersion": [
+   4,
+   4
+  ],
+  "header.fileStructureVersion": [
+   8,
+   4
+  ],
+  "header.size": [
+   12,
+   2
+  ],
+  "instrument.isActive": [
+   0,
+   1
+  ],
+  "instrument.sample": [
+   4,
+   52
+  ],
+  "instrument.sample.type": [
+   4,
+   1
+  ],
+  "instrument.sample.file_name": [
+   5,
+   32
+  ],
+  "instrument.sample.address": [
+   40,
+   4
+  ],
+  "instrument.sample.length": [
+   44,
+   4
+  ],
+  "instrument.sample.wavetable_window_size": [
+   48,
+   2
+  ],
+  "instrument.sample.wavetableWindowNumber": [
+   52,
+   4
+  ],
+  "instrument.name": [
+   56,
+   4
+  ],
+  "instrument.playMode": [
+   60,
+   1
+  ],
+  "instrument.startPoint": [
+   62,
+   2
+  ],
+  "instrument.loopPoint1": [
+   64,
+   2
+  ],
+  "instrument.loopPoint2": [
+   66,
+   2
+  ],
+  "instrument.endPoint": [
+   68,
+   2
+  ],
+  "instrument.wavetableCurrentWindow": [
+   72,
+   4
+  ],
+  "instrument.envelope": [
+   76,
+   120
+  ],
+  "instrument.lfo": [
+   196,
+   48
+  ],
+  "instrument.cutOff": [
+   244,
+   4
+  ],
+  "instrument.resonance": [
+   248,
+   4
+  ],
+  "instrument.filterType": [
+   252,
+   1
+  ],
+  "instrument.filterEnable": [
+   253,
+   1
+  ],
+  "instrument.tune": [
+   254,
+   1
+  ],
+  "instrument.fineTune": [
+   255,
+   1
+  ],
+  "instrument.volume": [
+   256,
+   1
+  ],
+  "instrument.glide": [
+   258,
+   2
+  ],
+  "instrument.panning": [
+   260,
+   2
+  ],
+  "instrument.delaySend": [
+   262,
+   1
+  ],
+  "instrument.slicePlayThru": [
+   263,
+   1
+  ],
+  "instrument.slices": [
+   264,
+   96
+  ],
+  "instrument.sliceNumber": [
+   360,
+   1
+  ],
+  "instrument.selectedSlice": [
+   361,
+   1
+  ],
+  "instrument.granular": [
+   362,
+   6
+  ],
+  "instrument.granular.grainLength": [
+   362,
+   2
+  ],
+  "instrument.granular.currentPosition": [
+   364,
+   2
+  ],
+  "instrument.granular.shape": [
+   366,
+   1
+  ],
+  "instrument.granular.type": [
+   367,
+   1
+  ],
+  "instrument.reverbSend": [
+   368,
+   1
+  ],
+  "instrument.overdrive": [
+   369,
+   1
+  ],
+  "instrument.bitDepth": [
+   370,
+   1
+  ],
+  "instrument.tuneResample": [
+   371,
+   1
+  ],
+  "env.amount": [
+   0,
+   4
+  ],
+  "env.delay": [
+   4,
+   2
+  ],
+  "env.attack": [
+   6,
+   2
+  ],
+  "env.hold": [
+   8,
+   2
+  ],
+  "env.decay": [
+   10,
+   2
+  ],
+  "env.sustain": [
+   12,
+   4
+  ],
+  "env.release": [
+   16,
+   2
+  ],
+  "env.loop": [
+   18,
+   1
+  ],
+  "env.enable": [
+   19,
+   1
+  ],
+  "lfo.shape": [
+   0,
+   1
+  ],
+  "lfo.speed": [
+   1,
+   1
+  ],
+  "lfo.wtBend": [
+   2,
+   1
+  ],
+  "lfo.wtSust": [
+   3,
+   1
+  ],
+  "lfo.amount": [
+   4,
+   4
+  ],
+  "instrumentFile.instrumentDataAndHeader.instrHeader": [
+   0,
+   14
+  ],
+  "instrumentFile.instrumentDataAndHeader.instrument": [
+   16,
+   372
+  ],
+  "instrumentFile.crc": [
+   388,
+   4
+  ],
+  "pattern.header": [
+   0,
+   14
+  ],
+  "pattern.tempoRezerwa": [
+   16,
+   4
+  ],
+  "pattern.swingRez": [
+   20,
+   4
+  ],
+  "pattern.track": [
+   28,
+   16400
+  ],
+  "pattern.track[1]": [
+   1053,
+   1025
+  ],
+  "pattern.crc": [
+   16428,
+   4
+  ],
+  "track.length": [
+   0,
+   1
+  ],
+  "track.step": [
+   1,
+   1024
+  ],
+  "track.step[1]": [
+   9,
+   8
+  ],
+  "step.note": [
+   0,
+   1
+  ],
+  "step.instrument": [
+   1,
+   1
+  ],
+  "step.fx": [
+   2,
+   4
+  ],
+  "step.fx[1]": [
+   4,
+   2
+  ],
+  "step.volume": [
+   6,
+   1
+  ],
+  "step.micromove": [
+   7,
+   1
+  ],
+  "values.lastUsedNote": [
+   0,
+   1
+  ],
+  "values.actualPattern": [
+   4,
+   1
+  ],
+  "values.padBoardScale": [
+   5,
+   1
+  ],
+  "values.padBoardNoteOffset": [
+   6,
+   1
+  ],
+  "values.padBoardRootNote": [
+   7,
+   1
+  ],
+  "values.padBoardMaxVoices": [
+   8,
+   1
+  ],
+  "values.delayFeedback": [
+   10,
+   1
+  ],
+  "values.delayTime": [
+   12,
+   2
+  ],
+  "values.delayParams": [
+   14,
+   1
+  ],
+  "values.limiterAttack": [
+   16,
+   2
+  ],
+  "values.limiterRelease": [
+   20,
+   4
+  ],
+  "values.limiterThreshold": [
+   24,
+   2
+  ],
+  "values.bitDepth": [
+   26,
+   1
+  ],
+  "values.patternEditStep": [
+   27,
+   1
+  ],
+  "values.trackMute": [
+   28,
+   8
+  ],
+  "values.perfTracksPatterns": [
+   50,
+   16
+  ],
+  "values.globalTempo": [
+   176,
+   4
+  ],
+  "values.patternLength": [
+   180,
+   2
+  ],
+  "values.instrumentsToSave": [
+   182,
+   48
+  ],
+  "values.patternsToSave": [
+   230,
+   255
+  ],
+  "values.lineInVolume": [
+   505,
+   1
+  ],
+  "values.allPatternsBitmask": [
+   521,
+   255
+  ],
+  "values.reverb": [
+   776,
+   16
+  ],
+  "values.TrackNames": [
+   792,
+   168
+  ],
+  "values.trackVolume": [
+   960,
+   8
+  ],
+  "values.reverbVolume": [
+   968,
+   1
+  ],
+  "values.delayVolume": [
+   969,
+   1
+  ],
+  "values.reverbMute": [
+   970,
+   1
+  ],
+  "values.delayMute": [
+   971,
+   1
+  ],
+  "values.dryMixMute": [
+   972,
+   1
+  ],
+  "values.dryMixVolume": [
+   973,
+   1
+  ],
+  "values.eqBandAdjustment": [
+   976,
+   20
+  ],
+  "values.patternDiv": [
+   1000,
+   1
+  ],
+  "values.antialiasingEnable": [
+   1001,
+   1
+  ],
+  "values.limiterMode": [
+   1002,
+   1
+  ],
+  "values.sendsMode": [
+   1004,
+   1
+  ],
+  "values.midiInstrument": [
+   1005,
+   256
+  ],
+  "values.delayFilterFrequency": [
+   1262,
+   2
+  ],
+  "values.midiTrackNames": [
+   1267,
+   64
+  ],
+  "values.allPatternsBitmaskMidi": [
+   1331,
+   255
+  ],
+  "values.midiTrackMute": [
+   1586,
+   8
+  ],
+  "values.synthPart": [
+   1596,
+   192
+  ],
+  "values.recorderGainUsb": [
+   1788,
+   1
+  ],
+  "values.maxTracksMode": [
+   1789,
+   1
+  ],
+  "values.radioFreq": [
+   44,
+   4
+  ],
+  "values.perfFxPlaces": [
+   66,
+   12
+  ],
+  "values.lineInMute": [
+   506,
+   1
+  ],
+  "values.lineInDelaySendMute": [
+   508,
+   1
+  ],
+  "values.lineInReverbSendMute": [
+   510,
+   1
+  ],
+  "values.isHeadroomEnabled": [
+   1264,
+   1
+  ],
+  "values.saturationType": [
+   1265,
+   1
+  ],
+  "values.isSnapToZeroEnabled": [
+   1266,
+   1
+  ],
+  "values.lastUsedInstrument": [
+   1,
+   1
+  ],
+  "midiInstr.channel": [
+   0,
+   1
+  ],
+  "midiInstr.velocity": [
+   1,
+   1
+  ],
+  "midiInstr.ccOut": [
+   2,
+   6
+  ],
+  "midiInstr.offset": [
+   8,
+   1
+  ],
+  "midiInstr.reserved": [
+   9,
+   7
+  ],
+  "synthPart.gainDb": [
+   0,
+   4
+  ],
+  "synthPart.voiceCount": [
+   4,
+   4
+  ],
+  "synthPart.synthType": [
+   8,
+   4
+  ],
+  "synthPart.panning": [
+   12,
+   4
+  ],
+  "synthPart.patchName": [
+   16,
+   32
+  ],
+  "synthPart.reverbSend": [
+   48,
+   4
+  ],
+  "synthPart.delaySend": [
+   52,
+   4
+  ],
+  "synthPart.macroValue": [
+   56,
+   6
+  ],
+  "remote.song": [
+   0,
+   256
+  ],
+  "remote.song.playlist": [
+   0,
+   255
+  ],
+  "remote.song.playlistPos": [
+   255,
+   1
+  ],
+  "remote.values": [
+   256,
+   1792
+  ],
+  "remote.projectName": [
+   2048,
+   33
+  ],
+  "remote.projectPath": [
+   2081,
+   222
+  ],
+  "projectFile.projectDataAndHeader.projectHeader": [
+   0,
+   14
+  ],
+  "projectFile.projectDataAndHeader.project": [
+   16,
+   2304
+  ],
+  "projectFile.crc": [
+   2320,
+   4
+  ]
+ },
+ "sizes": {
+  "strInstrument": 372,
+  "strPattern": 16432,
+  "strMtValues": 1792,
+  "strSong": 256,
+  "strMtProjectRemote": 2304,
+  "strProjectFile": 2324,
+  "strInstrumentFile": 392,
+  "strProjectFileHeader": 14,
+  "strEnv": 20,
+  "strEnvBasedLfo": 8,
+  "SynthPartSettings": 64,
+  "strTrack": 1025,
+  "strStep": 8,
+  "strMidiInstr": 16
+ },
+ "consts": {
+  "PROJECT_FILE_VERSION": 18,
+  "INSTRUMENT_FILE_VERSION": 9,
+  "PATTERN_FILE_VERSION": 6,
+  "kSampleInstrumentsCount": 48,
+  "MAX_SLICE_NUMBER": 48,
+  "MAXSTEP": 127,
+  "PATTERN_INDEX_MAX": 255,
+  "SONG_MAX": 255,
+  "FIRST_BEAT_SLICE_NOTE": 24,
+  "k16TracksPatternSize_v5": 12336,
+  "k12TracksPatternSize_v5": 9260,
+  "k12TracksPatternSize": 12332,
+  "k16TracksPatternSize": 16432
+ },
+ "defaultInstrumentHex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000100feffffff0000000000000000803f00000a00000000000000803fe80300010000803f0000b80b000000000000803fe80300000000803f0000b80b000000000000803fe80300000000803f0000b80b000000000000803fe80300000000803f0000b80b000000000000803fe80300000000803f0000b80b000000000000803fe8030000020000000000003f020000000000003f020000000000003f020000000000003f020000000000003f020000000000003f0000803f000000000000000032000000320000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b9010000000000001000",
+ "defaultValuesHex": "0000000001000b1808003200f4010000640000006f12033ff8751001000000000000000000000000000000000000af420000010001000100010001000100010001000102030405060708090a0b0c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000024320000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000560100010001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003f0000003f0000003f7b142e3f547261636b20310000000000000000000000000000547261636b20320000000000000000000000000000547261636b20330000000000000000000000000000547261636b20340000000000000000000000000000547261636b20350000000000000000000000000000547261636b20360000000000000000000000000000547261636b20370000000000000000000000000000547261636b20380000000000000000000000000000565656565656565656560000005600000000000000000000000000000000000000000000000000000301000001007f0105070b40800000000000000000017f0105070b40800000000000000000027f0105070b40800000000000000000037f0105070b40800000000000000000047f0105070b40800000000000000000057f0105070b40800000000000000000067f0105070b40800000000000000000077f0105070b40800000000000000000087f0105070b40800000000000000000097f0105070b408000000000000000000a7f0105070b408000000000000000000b7f0105070b408000000000000000000c7f0105070b408000000000000000000d7f0105070b408000000000000000000e7f0105070b408000000000000000000f7f0105070b4080000000000000000000204e0101014d696469203900004d696469203130004d696469203131004d696469203132004d696469203133004d696469203134004d696469203135004d696469203136000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000030000"
+}

@@ -82,6 +82,16 @@ the menu's Devices group on every page.
   (read only; keep them and their samples out of the repo).
 - ConvertWithMoss (LGPL-3.0) was read for the NI container layout; never copy its code.
 
+## Polyend Tracker: where things are
+
+- Family folder `trackergm/` (TrackerGM), started 8 Dec 2026: Tracker, Tracker+, Tracker Mini on the
+  Community Edition firmware (github.com/polyend/tracker-ce, MIT). Formats come from the CE source, not
+  reverse-engineering: `trackergm/docs/tracker-file-format.md`; reader/writer `trackergm/js/ptfile.js`;
+  handoff and plan `trackergm/docs/trackergm-status.md`. Test: `node trackergm/tests/tracker_format.mjs`.
+- After a CE update, re-run `python3 trackergm/tools/dump_layout.py <tracker-ce>` (arm-none-eabi-g++)
+  and the test. Copy no CE code into the repo.
+- Ian doesn't own a Tracker; a friend tests on hardware. No tool pages or menu entries yet.
+
 ## Circuit: check the official guides before reverse-engineering
 
 
