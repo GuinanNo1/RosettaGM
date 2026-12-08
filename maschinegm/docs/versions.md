@@ -52,6 +52,11 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
   default. `tools/midi2maschine.py` takes the kit number as a fifth argument; tests/m2ms_check.mjs output
   unchanged in form, and the TR-808 choice matches the Python tool byte for byte.
 
+## Circuit2Maschine 0.5.1 (9 Dec 2026)
+
+- Synth renders 10 dB lower (peaks about -11 dBFS, held notes at most LOUD_RMS - 10): Ian's test 4 had the
+  rendered synths overdriven on all three songs (the Maschine has no master limiter); samples were fine.
+
 ## Circuit2Maschine 0.5 (8 Dec 2026)
 
 - Circuit Tracks synths rendered from their own patches when you build (Ian's request): TracksDECK's engine via
