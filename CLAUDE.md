@@ -78,6 +78,8 @@ the menu's Devices group on every page.
   (`maschinegm/maschine2midi/`, for testing 0.1, 6 Dec 2026; reader `maschinegm/js/mxprj.js`, converter
   `maschinegm/js/maschine2midi.js`). Start with `maschinegm/docs/maschine-status.md` (handoff and plan) and
   `maschinegm/docs/maschine-file-format.md`; tests in `maschinegm/tests/`.
+- EP2Maschine (`maschinegm/ep2maschine/`, 0.1, 8 Dec 2026): EP2MIDI's reader + Circuit2Maschine's Template 4 writer;
+  handoff `maschinegm/docs/ep2maschine-design.md`; test `node maschinegm/tests/ep2ms_build.mjs <file.ppak>`.
 - Ian's sample projects are in `~/Documents/Claude/Maschine/Maschine Projects/` on his Mac
   (read only; keep them and their samples out of the repo).
 - ConvertWithMoss (LGPL-3.0) was read for the NI container layout; never copy its code.

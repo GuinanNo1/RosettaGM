@@ -23,7 +23,8 @@ GROUPS = [
                      ("ep_gm/rhythm2ep/", "Rhythm2EP"),
                      ("ep_gm/ep2ep/", "EP2EP")]),
     ("Make for Maschine", [("maschinegm/midi2maschine/", "MIDI2Maschine"),
-                           ("maschinegm/circuit2maschine/", "Circuit2Maschine")]),
+                           ("maschinegm/circuit2maschine/", "Circuit2Maschine"),
+                           ("maschinegm/ep2maschine/", "EP2Maschine")]),
 ]
 
 BLOCK = re.compile(r'(MIDI Converters</button>\n)([ \t]*)<ul[^>]*>.*?\n[ \t]*</ul>', re.S)
