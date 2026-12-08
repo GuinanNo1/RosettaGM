@@ -27,10 +27,13 @@ friend.
 
 ## Plan
 
-1. **Test project for the friend** (next): one folder with a looped piano (`001 Grand Piano`), the
-   GM drum kit as one Beat Slice instrument, and a 16-bar MIDI groove spread over the 8 sample
-   tracks. Built with `ptfile.js` from GeneralUser GS renders (reuse `ep_gm/tools/make_epgm.py`'s
-   FluidSynth path: one sample per program, root note 60, loop on left-channel zero crossings).
+1. **Hardware test 1** (built 8 Dec, waiting on the friend): `docs/tracker-hw-test-1.md`. Piano
+   (one-shot), Drawbar Organ and String Ensemble (forward loops on left-channel zero crossings), the
+   GM kit as one Beat Slice instrument, four synthetic patterns. Made by `tools/make_test_audio.py`
+   (FluidSynth via `ep_gm/tools/fsrender.py`, stereo) and `tests/make_hw_test.mjs`. The zip is in
+   the project files (`trackergm/RGM-Tracker-Test-1.zip`). Finding while building it: GeneralUser's
+   layered strings never repeat exactly (best loop match 0.26 against 1.0 for the organ), so pads
+   rely on the 0.1 s crossfade.
 2. **TrackerGM pack**: 128 `.pti` (`001 Grand Piano.pti` … `128 Gunshot.pti`) plus `GM Kit.pti`
    (Beat Slice, GM notes 35..81 = slices 0..46, so tracker note = GM note − 11). Pack page and
    release zip like EP_GM and MaschineGM.

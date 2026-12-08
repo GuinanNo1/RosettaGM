@@ -12,6 +12,8 @@ No tool pages yet: this folder holds the file-format work the GM pack and conver
 - `tests/tracker_format.mjs`: checks `ptfile.js` against that JSON (offsets and the firmware's own
   default instrument and project bytes) and round-trips every file type.
 - `tests/read_tracker.mjs`: prints a project folder or single files (`-v` lists the notes).
+- Hardware test 1 (`docs/tracker-hw-test-1.md`): `tools/make_test_audio.py <GeneralUser-GS.sf2> <dir>`
+  renders the sounds, `tests/make_hw_test.mjs <dir> <out>` builds `Projects/RGM Test 1/`.
 
 Run from the repo root: `node trackergm/tests/tracker_format.mjs`. To refresh the layout after a CE
 update: `python3 trackergm/tools/dump_layout.py /path/to/tracker-ce` (needs `arm-none-eabi-g++`
