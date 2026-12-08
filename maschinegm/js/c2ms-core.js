@@ -23,7 +23,7 @@ import { noteName } from '../../circuitgm/js/c2c/coverage.js';
 import { wavBytes, RATE as RRATE } from '../../circuitgm/js/c2c/render.js';
 import { synthPatches, windowRoots, sustainLoop, heldRms, LOUD_RMS, LOOP_HOLD, LOOP_SUSTAIN, MAX_HOLD } from '../../ep_gm/js/sources/tracks.js';
 
-export const VERSION = '0.5.1';
+export const VERSION = '0.5.2';
 const UNPITCHED = 60;
 const ZONES = 16;
 const STEP = PPQ / 4;                            // lengths round up to a 1/16 step
@@ -306,8 +306,8 @@ function renderGroup(tr, hits, rd, name, scale) {
 // the Sampler's 16 zones (at most one per octave). A patch that sustains is rendered until its
 // envelope settles and gets a sustain loop, so notes hold for as long as they are played.
 export const RENDER_ZONES = 16;
-export const RENDER_TRIM_DB = -10;   // peak about -11 dBFS
-export const RENDER_RMS = LOUD_RMS - 10;
+export const RENDER_TRIM_DB = -12;   // peak about -13 dBFS (Ian's test 4b, 9 Dec: synths still ~20% too loud at -10)
+export const RENDER_RMS = LOUD_RMS - 12;
 export function planRenders(an, which = null) {
   if (an.rhythm) return [];
   const { pack, entry, song } = an;
@@ -389,6 +389,39 @@ export const rendersUsed = (r) => r.groups.flatMap((g) => g.renders ?? []);
 
 // MaschineGM sounds the project needs in the user's Sounds folder.
 export const soundsUsed = (r) => [...new Set(r.groups.filter((g) => g.gm).map((g) => g.sound))];
+
+// The pack's own samples go into the project 15% quieter (Ian's test 4b, 9 Dec: drums ~15% too loud with
+// several groups playing; the Maschine has no master limiter). 16- and 24-bit PCM WAVs are scaled; other
+// formats are copied as they are.
+export const SAMPLE_GAIN = 0.85;
+export function scaleWav(b, gain = SAMPLE_GAIN) {
+  if (!b || b.length < 44) return b;
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const tag = (o) => String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
+  if (tag(0) !== 'RIFF' || tag(8) !== 'WAVE') return b;
+  let o = 12, fmt = null;
+  while (o + 8 <= b.length) {
+    const id = tag(o), size = dv.getUint32(o + 4, true);
+    if (id === 'fmt ') fmt = { format: dv.getUint16(o + 8, true), bits: dv.getUint16(o + 22, true) };
+    if (id === 'data' && fmt) {
+      if (fmt.format !== 1 && fmt.format !== 0xfffe) return b;
+      if (fmt.bits !== 16 && fmt.bits !== 24) return b;
+      const out = b.slice();
+      const ov = new DataView(out.buffer);
+      const end = Math.min(b.length, o + 8 + size);
+      if (fmt.bits === 16) for (let i = o + 8; i + 1 < end; i += 2) ov.setInt16(i, Math.round(dv.getInt16(i, true) * gain), true);
+      else for (let i = o + 8; i + 2 < end; i += 3) {
+        let v = b[i] | (b[i + 1] << 8) | (b[i + 2] << 16);
+        if (v & 0x800000) v -= 0x1000000;
+        v = Math.round(v * gain);
+        out[i] = v & 255; out[i + 1] = (v >> 8) & 255; out[i + 2] = (v >> 16) & 255;
+      }
+      return out;
+    }
+    o += 8 + size + (size & 1);
+  }
+  return b;
+}
 
 // The samples the project needs: [{ slot, file }] (saved as Projects/<name> Samples/<file>).
 export const samplesUsed = (r) => {

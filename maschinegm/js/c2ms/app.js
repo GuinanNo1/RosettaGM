@@ -8,7 +8,7 @@ import { writeZipDeflate } from '../../../circuitgm/js/vendor/zip.js';
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { PPQ } from '../m2ms-core.js?v=20261208g';
 import { PPQ as CPPQ } from '../../../circuitgm/js/song.js';
-import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION, planRenders, useRenders, rendersUsed } from '../c2ms-core.js?v=20261208k';
+import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION, planRenders, useRenders, rendersUsed, scaleWav } from '../c2ms-core.js?v=20261209b';
 import { renderJobs } from '../../../circuitgm/js/c2c/render.js?v=20261202c2c2';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
@@ -312,7 +312,7 @@ $('#build').addEventListener('click', async () => {
     const used = samplesUsed(r);
     const rendered = rendersUsed(r);
     const entries = [{ name: `Projects/${name}.mxprj`, data: r.bytes }];
-    for (const s of used) entries.push({ name: `Projects/${name} Samples/${s.file}`, data: state.wavs.get(s.slot) });
+    for (const s of used) entries.push({ name: `Projects/${name} Samples/${s.file}`, data: scaleWav(state.wavs.get(s.slot)) });
     for (const s of rendered) entries.push({ name: `Projects/${name} Samples/${s.file}`, data: s.bytes });
     const readme = [
       `${name}: made by Circuit2Maschine ${VERSION} (RosettaGM) from ${state.file}, project ${state.entry.slot + 1}.`,

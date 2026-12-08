@@ -9,7 +9,7 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
 | MIDI2Maschine | 0.3 | For testing · v0.3 |
-| Circuit2Maschine | 0.5.1 | For testing · v0.5.1 |
+| Circuit2Maschine | 0.5.2 | For testing · v0.5.2 |
 | EP2Maschine | 0.1.1 | For testing · v0.1.1 |
 | Move2Maschine | 0.1 | For testing · v0.1 |
 | mxprj.js reader | 0.2.1 | (not shown) |
@@ -51,6 +51,12 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 - MIDI2Maschine 0.3: Advanced mode's sound picker lists the drum kits (first for channel 10), Standard by
   default. `tools/midi2maschine.py` takes the kit number as a fifth argument; tests/m2ms_check.mjs output
   unchanged in form, and the TR-808 choice matches the Python tool byte for byte.
+
+## Circuit2Maschine 0.5.2 (9 Dec 2026)
+
+- Levels from Ian's test 4b: synth renders 2 dB lower again (RENDER_TRIM_DB -12, peaks about -13 dBFS), and the
+  pack's own samples written 15% quieter (`scaleWav`, 16/24-bit PCM). When group volume lands in the plan (PR 63),
+  this can move to the group volume instead.
 
 ## Circuit2Maschine 0.5.1 (9 Dec 2026)
 

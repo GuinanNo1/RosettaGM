@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadPack } from '../../circuitgm/js/pack.js';
-import { analyse, buildProject, samplesUsed, wavInfo, defaultName, GROUPS, planRenders, useRenders, rendersUsed } from '../js/c2ms-core.js';
+import { analyse, buildProject, samplesUsed, wavInfo, defaultName, GROUPS, planRenders, useRenders, rendersUsed, scaleWav } from '../js/c2ms-core.js';
 import { renderJobs } from '../../circuitgm/js/c2c/render.js';
 
 const D = new URL('../data/', import.meta.url);
@@ -56,7 +56,7 @@ for (const e of pack.projects.filter((p) => !p.empty && (!only || p.slot === Num
     const dir = join(outDir, r.name, 'Projects');
     mkdirSync(join(dir, `${r.name} Samples`), { recursive: true });
     writeFileSync(join(dir, `${r.name}.mxprj`), r.bytes);
-    for (const s of samplesUsed(r)) writeFileSync(join(dir, `${r.name} Samples`, s.file), wavs.get(s.slot));
+    for (const s of samplesUsed(r)) writeFileSync(join(dir, `${r.name} Samples`, s.file), scaleWav(wavs.get(s.slot)));
     for (const s of rendersUsed(r)) writeFileSync(join(dir, `${r.name} Samples`, s.file), s.bytes);
   }
 }
