@@ -8,7 +8,7 @@ import { writeZipDeflate } from '../../../circuitgm/js/vendor/zip.js';
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { PPQ } from '../m2ms-core.js?v=20261208g';
 import { PPQ as CPPQ } from '../../../circuitgm/js/song.js';
-import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION } from '../c2ms-core.js?v=20261208g';
+import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION } from '../c2ms-core.js?v=20261208h';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
 
@@ -21,8 +21,8 @@ setupMode('c2ms');
 
 function data() {
   state.data ??= Promise.all([
-    fetch('../data/c2m-template.mxprj?v=20261208g').then((r) => { if (!r.ok) throw new Error('template: ' + r.status); return r.arrayBuffer(); }),
-    fetch('../data/c2m-plan.json?v=20261208g').then((r) => r.json()),
+    fetch('../data/c2m-template.mxprj?v=20261208i').then((r) => { if (!r.ok) throw new Error('template: ' + r.status); return r.arrayBuffer(); }),
+    fetch('../data/c2m-plan.json?v=20261208i').then((r) => r.json()),
     fetch('../data/mgm-zones.json?v=20261208b').then((r) => r.json()),
   ]).then(([t, plan, zones]) => ({ template: new Uint8Array(t), plan, zones }));
   return state.data;

@@ -9,8 +9,14 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
 | MIDI2Maschine | 0.2.1 | For testing · v0.2.1 |
-| Circuit2Maschine | 0.4 | For testing · v0.4 |
+| Circuit2Maschine | 0.4.1 | For testing · v0.4.1 |
 | mxprj.js reader | 0.2.1 | (not shown) |
+
+## Circuit2Maschine 0.4.1 (8 Dec 2026)
+
+- Note Repeat lock off: Template 4 was saved with the lock on, and the projects opened with it on (Ian's
+  tests 3 and 3b). His "lock off" save showed the lock is header row 71 (`00 01 01 01 01 00 00 00` on,
+  `00 00 00 01 01 00 00` off); the prepared template now has it off. Row 59 is reset to C2M Base's value too.
 
 ## Circuit2Maschine 0.4 (8 Dec 2026)
 
