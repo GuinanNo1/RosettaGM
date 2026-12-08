@@ -8,7 +8,18 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Tool | Current | Shown as |
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
+| MIDI2Maschine | 0.1 | For testing · v0.1 |
 | mxprj.js reader | 0.2.1 | (not shown) |
+
+## MIDI2Maschine 0.1 (8 Dec 2026)
+
+- First page: a MIDI file in, a Maschine+ project (zip with `Projects/<name>.mxprj`) out. Up to 8 MIDI
+  channels go to groups A to H: drums (channel 10) to group A's clip on the GM Drum Kit, the rest
+  busiest first into the groups' Pattern 1 (group B holds 4,096 notes, the others 999). Each part
+  plays a MaschineGM sound, chosen from its GM program or picked on the page.
+- Writer `js/m2ms-core.js` fills `data/m2m-template.mxprj` through `data/m2m-plan.json`
+  (`tools/make_m2m_plan.py`); `tests/m2ms_check.mjs` checks it byte for byte against
+  `tools/midi2maschine.py`, whose output passed on the Maschine+ (test 4e).
 
 ## Maschine2MIDI 0.3.2 (7 Dec 2026)
 Step 2's ▶ buttons play one note (Ian): the Maschine ▶ plays the sound's sample as it is, the GM ▶ one

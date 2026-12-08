@@ -137,6 +137,19 @@ def read_midi(path):
     return tempo or 120.0, chans, prog, end
 
 
+def assign_groups(order, caps):
+    """MIDI channels (busiest first) -> {group: channel}: the drums (channel 10) in group A, the
+    rest busiest first into the groups that hold the most notes (Template 2: B 4,096, others 999)."""
+    groups = sorted(range(len(caps)), key=lambda g: -caps[g])
+    out = {}
+    if 9 in order:
+        out[0] = 9
+        groups.remove(0)
+    for ch, g in zip([c for c in order if c != 9], groups):
+        out[g] = ch
+    return out
+
+
 def name_row(name):
     return b'\x00' + pstr(name)
 
@@ -185,6 +198,8 @@ def convert(template, manifest, mid, dst):
     if len(order) > GROUPS:
         warnings.append('%d channels; only the busiest %d are kept' % (len(order), GROUPS))
         order = order[:GROUPS]
+    caps = [max(len(v) for h, v in lists if group_of(h) == g) for g in range(GROUPS)]
+    assign = assign_groups(order, caps)
     bar = 4 * PPQ
     length = max(bar, -(-end // bar) * bar)
     edits = {}
@@ -247,8 +262,8 @@ def convert(template, manifest, mid, dst):
         else:
             mode = None
             warnings.append('group %s has no pattern or clip in the template, so it stays silent' % 'ABCDEFGH'[g])
-        if g < len(order):
-            ch = order[g]
+        if g in assign:
+            ch = assign[g]
             drums = ch == 9
             key = '0' if drums else str(prog.get(ch, 1))
             if key not in zones:
@@ -346,7 +361,7 @@ def convert(template, manifest, mid, dst):
             struct.pack_into('<ff', nb, o, tempo, tempo)
             break
     open(dst, 'wb').write(bytes(nb))
-    used = [n for n in names[:len(order)] if n]
+    used = ['%s %s' % ('ABCDEFGH'[g], names[g]) for g in sorted(assign)]
     return {'tempo': tempo, 'bars': length // bar, 'groups': used, 'warnings': warnings}
 
 
