@@ -61,6 +61,13 @@ MIDI2Maschine's Template 3 (`data/m2m-template.mxprj`, byte map `data/m2m-plan.j
 - The arranger still holds Template 4's single section, so the scene order isn't carried: scenes are played in
   Ideas view. The Circuit's reverb/delay presets aren't copied to the Plate Reverb / Beat Delay yet.
 
+## 0.5: Tracks synth renders (8 Dec 2026)
+- `planRenders(an)` -> render jobs per synth patch; the page renders them with `circuitgm/js/c2c/render.js`
+  renderJobs + `circuitgm/js/pw/engine.js`; `useRenders(jobs, wavs)` -> per track { zones, files } for
+  `arrange(..., { renders })`. Node test (`tests/c2ms_build.mjs`) uses a sine stand-in; `--gm` keeps MaschineGM.
+- Test 4 (project files `maschinegm/tests/Circuit2Maschine-test4-synths.zip`): Blue Monday, I feel love, Voodoo
+  (Tracks) built by the page with real renders.
+
 ## Not yet
 - Scene chain -> Arranger sections (needs objects added, or a template with 16 sections).
 - Circuit reverb/delay presets -> Plate Reverb / Beat Delay parameters (find their rows in Template 4).

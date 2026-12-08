@@ -18,8 +18,12 @@
 //   last the sample's length at their pitch, Gated notes their gate.
 import { songOf, renderSong, sceneOrder, defaultOrderKind, usedScenes, guessProgram, patternTicks, PPQ as CPPQ } from '../../circuitgm/js/song.js';
 import { fillProject, PPQ } from './m2ms-core.js?v=20261208g';
+import { ampEnvelope } from '../../circuitgm/js/song.js';
+import { noteName } from '../../circuitgm/js/c2c/coverage.js';
+import { wavBytes, RATE as RRATE } from '../../circuitgm/js/c2c/render.js';
+import { synthPatches, windowRoots, sustainLoop, heldRms, LOUD_RMS, LOOP_HOLD, LOOP_SUSTAIN, MAX_HOLD } from '../../ep_gm/js/sources/tracks.js';
 
-export const VERSION = '0.4.1';
+export const VERSION = '0.5.2';
 const UNPITCHED = 60;
 const ZONES = 16;
 const STEP = PPQ / 4;                            // lengths round up to a 1/16 step
@@ -207,6 +211,7 @@ export function arrange(an, info, opts = {}) {
   const ticksPerSec = tempo / 60 * PPQ;
   const length = Math.max(STEP, Math.ceil(render.length * scale / STEP) * STEP);
   const groups = an.tracks.map((tr) => {
+    if (tr.kind === 'synth' && opts.renders?.has(tr.index)) return renderGroup(tr, audible(an, tr, opts.cellMutes), opts.renders.get(tr.index), name, scale);
     if (tr.gm) return gmGroup(tr, audible(an, tr, opts.cellMutes), opts, scale, warnings);
     const lay = keyLayout(pack, tr);
     warnings.push(...lay.notes);
@@ -273,8 +278,150 @@ function gmGroup(tr, hits, opts, scale, warnings) {
   };
 }
 
+// A Circuit Tracks synth played by renders of its own patch (planRenders / useRenders): the notes as
+// they are, a Mono or Auto-Glide patch one note at a time.
+function renderGroup(tr, hits, rd, name, scale) {
+  const notes = hits.map((h) => [Math.round(h.tick * scale), h.note, h.vel, Math.max(1, Math.round(h.dur * scale))])
+    .filter((n) => n[1] >= 0 && n[1] <= 127).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const out = [];
+  const last = new Map();
+  for (const n of notes) {
+    const p = last.get(n[1]);
+    if (p && p[0] === n[0]) { if (n[2] > p[2]) p[2] = n[2]; continue; }
+    if (p && p[0] + p[3] > n[0]) p[3] = n[0] - p[0];
+    last.set(n[1], n); out.push(n);
+  }
+  if (rd.mono) for (let i = 0; i + 1 < out.length; i++) {
+    const nx = out.slice(i + 1).find((m) => m[0] > out[i][0]);
+    if (nx && out[i][0] + out[i][3] > nx[0]) out[i][3] = nx[0] - out[i][0];
+  }
+  return {
+    track: tr, sound: rd.name, rendered: true, blocks: [], notes: out, total: out.length, renders: rd.files,
+    zones: rd.zones.map((zn) => ({ ...zn, path: `Projects/${name} Samples/${zn.file}` })),
+  };
+}
+
+// ---------- Tracks synth renders (as Tracks2EP / Circuit2Circuit: TracksDECK's engine) ----------
+// One render per note the patch plays, or per 2, 3 ... neighbouring notes when that is what fits in
+// the Sampler's 16 zones (at most one per octave). A patch that sustains is rendered until its
+// envelope settles and gets a sustain loop, so notes hold for as long as they are played.
+export const RENDER_ZONES = 16;
+export const RENDER_TRIM_DB = -12;   // peak about -13 dBFS (Ian's test 4b, 9 Dec: synths still ~20% too loud at -10)
+export const RENDER_RMS = LOUD_RMS - 12;
+export function planRenders(an, which = null) {
+  if (an.rhythm) return [];
+  const { pack, entry, song } = an;
+  const secs = (ticks) => (ticks / CPPQ) * 60 / (song.tempo || 120);
+  const jobs = [];
+  for (const p of synthPatches(pack, entry.project)) {
+    const tr = an.tracks[p.index];
+    if (which && !which.has(p.index)) continue;
+    const notes = tr.hits.filter((h) => h.note != null);
+    if (!notes.length) continue;
+    const uses = notes.map((h) => ({ pitch: h.note, seconds: secs(h.dur), vel: h.vel }));
+    let roots;
+    for (let n = 0; n <= 6 && !(roots?.length <= RENDER_ZONES); n++) roots = windowRoots(uses, n);
+    const env = ampEnvelope(p.bytes);
+    const settle = env ? env.attack + (env.sustain >= 0.95 ? 0 : 3 * env.decay) : 0;
+    const loopHold = env && env.sustain >= LOOP_SUSTAIN ? Math.max(LOOP_HOLD, settle + 0.6) : Infinity;
+    for (const g of roots) {
+      let hold = g.hold;
+      const loop = hold > loopHold && loopHold < MAX_HOLD;
+      if (loop) hold = loopHold; else hold = Math.min(hold, MAX_HOLD);
+      jobs.push({ id: `S${p.index + 1}_${g.root}`, group: `S${p.index + 1}`, patch: p.bytes, note: g.root, vel: g.vel,
+        hold: Math.max(0.05, hold), tail: p.tail, bpm: song.tempo || 120, root: g.root, synth: p.index, loop, settle,
+        name: `${safeName(p.name) || `Synth ${p.index + 1}`} ${noteName(g.root)}`, patchName: safeName(p.name) || `Synth ${p.index + 1}`, mono: p.bytes[32] < 2 });
+    }
+  }
+  return jobs;
+}
+
+// The renders (renderJobs: Map(job id -> 48 kHz mono WAV)) -> Map(track -> { name, mono, zones, files }),
+// for arrange's opts.renders. Each render is one block of keys around its root (split at the midpoints
+// between roots), spread over the 16 zones; a looped render keeps its loop.
+export function useRenders(jobs, wavs) {
+  const out = new Map();
+  for (const t of new Set(jobs.map((j) => j.synth))) {
+    const js = jobs.filter((j) => j.synth === t && wavs.has(j.id)).sort((a, b) => a.root - b.root);
+    if (!js.length) continue;
+    const loudest = Math.max(...js.map((j) => heldRms(wavs.get(j.id), j.hold)));
+    // Headroom: renders peak at 0.89 (-1 dBFS) and the Maschine has no master limiter, so chords and
+    // several groups together clipped (Ian's test 4, 8 Dec: synths overdriven, samples fine). Each patch's
+    // renders are also brought down by RENDER_TRIM_DB, and the loudest held note to at most RENDER_RMS.
+    const gain = Math.min(10 ** (RENDER_TRIM_DB / 20), 10 ** ((RENDER_RMS - loudest) / 20));
+    const files = [];
+    const blocks = js.map((j, i) => {
+      const w = wavs.get(j.id);
+      const lp = j.loop ? sustainLoop(w, j, RRATE) : null;
+      let x = lp?.y;
+      if (!x) {
+        const v = new DataView(w.buffer, w.byteOffset + 44);
+        x = new Float32Array((w.length - 44) >> 1);
+        for (let k = 0; k < x.length; k++) x[k] = v.getInt16(k * 2, true) / 32768;
+      }
+      const file = `R${t + 1} ${j.name}.wav`;
+      files.push({ file, bytes: wavBytes(x, gain) });
+      const lo = i === 0 ? 0 : Math.floor((js[i - 1].root + j.root) / 2) + 1;
+      const hi = i === js.length - 1 ? 127 : Math.floor((j.root + js[i + 1].root) / 2);
+      return { file, root: j.root, lo, hi, frames: x.length, loop: lp ? [lp.ls, lp.end] : null, zones: 1 };
+    });
+    for (let k = blocks.length; k < RENDER_ZONES; k++) {
+      const b = blocks.filter((x) => x.zones < x.hi - x.lo + 1).sort((x, y) => (y.hi - y.lo + 1) / y.zones - (x.hi - x.lo + 1) / x.zones)[0];
+      if (!b) break;
+      b.zones++;
+    }
+    const zones = [];
+    for (const b of blocks) {
+      const w = b.hi - b.lo + 1;
+      for (let z = 0; z < b.zones; z++) {
+        zones.push({ file: b.file, frames: Math.max(2, b.frames), loop: b.loop, root: b.root,
+          lo: b.lo + Math.floor(z * w / b.zones), hi: b.lo + Math.floor((z + 1) * w / b.zones) - 1 });
+      }
+    }
+    while (zones.length < RENDER_ZONES) zones.push({ ...zones[zones.length - 1] });   // fewer keys than zones: repeat the last
+    out.set(t, { name: js[0].patchName, mono: js[0].mono, zones, files, looped: blocks.filter((b) => b.loop).length, count: blocks.length });
+  }
+  return out;
+}
+
+// Rendered synth samples the project needs: [{ file, bytes }] (saved as Projects/<name> Samples/<file>).
+export const rendersUsed = (r) => r.groups.flatMap((g) => g.renders ?? []);
+
 // MaschineGM sounds the project needs in the user's Sounds folder.
 export const soundsUsed = (r) => [...new Set(r.groups.filter((g) => g.gm).map((g) => g.sound))];
+
+// The pack's own samples go into the project 15% quieter (Ian's test 4b, 9 Dec: drums ~15% too loud with
+// several groups playing; the Maschine has no master limiter). 16- and 24-bit PCM WAVs are scaled; other
+// formats are copied as they are.
+export const SAMPLE_GAIN = 0.85;
+export function scaleWav(b, gain = SAMPLE_GAIN) {
+  if (!b || b.length < 44) return b;
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const tag = (o) => String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
+  if (tag(0) !== 'RIFF' || tag(8) !== 'WAVE') return b;
+  let o = 12, fmt = null;
+  while (o + 8 <= b.length) {
+    const id = tag(o), size = dv.getUint32(o + 4, true);
+    if (id === 'fmt ') fmt = { format: dv.getUint16(o + 8, true), bits: dv.getUint16(o + 22, true) };
+    if (id === 'data' && fmt) {
+      if (fmt.format !== 1 && fmt.format !== 0xfffe) return b;
+      if (fmt.bits !== 16 && fmt.bits !== 24) return b;
+      const out = b.slice();
+      const ov = new DataView(out.buffer);
+      const end = Math.min(b.length, o + 8 + size);
+      if (fmt.bits === 16) for (let i = o + 8; i + 1 < end; i += 2) ov.setInt16(i, Math.round(dv.getInt16(i, true) * gain), true);
+      else for (let i = o + 8; i + 2 < end; i += 3) {
+        let v = b[i] | (b[i + 1] << 8) | (b[i + 2] << 16);
+        if (v & 0x800000) v -= 0x1000000;
+        v = Math.round(v * gain);
+        out[i] = v & 255; out[i + 1] = (v >> 8) & 255; out[i + 2] = (v >> 16) & 255;
+      }
+      return out;
+    }
+    o += 8 + size + (size & 1);
+  }
+  return b;
+}
 
 // The samples the project needs: [{ slot, file }] (saved as Projects/<name> Samples/<file>).
 export const samplesUsed = (r) => {

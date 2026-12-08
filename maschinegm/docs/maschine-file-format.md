@@ -167,3 +167,5 @@ Still not seen: tuning, gain and pan values other than the defaults, and the mea
 - Note Repeat lock (Ian's "lock off" save, 8 Dec): archive row 71, a parameter row with the value twice:
   `00 01 01 01 01 00 00 00` = on, `00 00 00 01 01 00 00` = off. Saved with the project and restored on load.
   (C2M Base / Template 3 also have it on.) Row 3 byte 12 (`01 01` / `01 02`) is not the lock.
+- Selected scene (Template 4): the row after the last scene block ends `... 00 00 01 95 <scene object>`;
+  the project opens on that scene. Base A pointed at its only scene; Template 4 at Scene 16.

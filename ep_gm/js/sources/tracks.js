@@ -274,7 +274,8 @@ export function trimLead(wav) {
 // within one period either way), with a crossfade into its end so the jump back is seamless.
 // Returns the WAV as a one-range multisample (root 60, all keys), or null when the held part
 // isn't steady (its level changes by more than 3 dB across the loop) or is too short.
-export function loopedWav(wav, job, rate = 48000) {
+// The loop itself (shared with Circuit2Maschine): { y (Float32Array, crossfaded), ls, end, n } or null.
+export function sustainLoop(wav, job, rate = 48000) {
   const n = (wav.length - 44) >> 1;
   const v = new DataView(wav.buffer, wav.byteOffset + 44);
   const x = new Float32Array(n);
@@ -311,6 +312,13 @@ export function loopedWav(wav, job, rate = 48000) {
     const [ga, gb] = best.c > 0.7 ? [1 - t, t] : [Math.cos((t * Math.PI) / 2), Math.sin((t * Math.PI) / 2)];
     y[end - C + i] = ga * x[end - C + i] + gb * x[ls - C + i];
   }
+  return { y, ls, end, n };
+}
+
+export function loopedWav(wav, job, rate = 48000) {
+  const lp = sustainLoop(wav, job, rate);
+  if (!lp) return null;
+  const { y, ls, end, n } = lp;
   const pcm = new Uint8Array(n * 2);
   const o = new DataView(pcm.buffer);
   for (let i = 0; i < n; i++) o.setInt16(i * 2, Math.round(Math.max(-1, Math.min(1, y[i])) * 32767), true);

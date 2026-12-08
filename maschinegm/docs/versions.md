@@ -9,7 +9,7 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
 | MIDI2Maschine | 0.3 | For testing · v0.3 |
-| Circuit2Maschine | 0.4.1 | For testing · v0.4.1 |
+| Circuit2Maschine | 0.5.2 | For testing · v0.5.2 |
 | EP2Maschine | 0.1.1 | For testing · v0.1.1 |
 | Move2Maschine | 0.1 | For testing · v0.1 |
 | mxprj.js reader | 0.2.1 | (not shown) |
@@ -51,6 +51,30 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 - MIDI2Maschine 0.3: Advanced mode's sound picker lists the drum kits (first for channel 10), Standard by
   default. `tools/midi2maschine.py` takes the kit number as a fifth argument; tests/m2ms_check.mjs output
   unchanged in form, and the TR-808 choice matches the Python tool byte for byte.
+
+## Circuit2Maschine 0.5.2 (9 Dec 2026)
+
+- Levels from Ian's test 4b: synth renders 2 dB lower again (RENDER_TRIM_DB -12, peaks about -13 dBFS), and the
+  pack's own samples written 15% quieter (`scaleWav`, 16/24-bit PCM). When group volume lands in the plan (PR 63),
+  this can move to the group volume instead.
+
+## Circuit2Maschine 0.5.1 (9 Dec 2026)
+
+- Synth renders 10 dB lower (peaks about -11 dBFS, held notes at most LOUD_RMS - 10): Ian's test 4 had the
+  rendered synths overdriven on all three songs (the Maschine has no master limiter); samples were fine.
+- Projects open on Scene 1: Template 4's selected-scene pointer (row after the last scene, `01 95 <scene>`)
+  pointed at Scene 16, the last one Ian made. Fixed in `data/c2m-template.mxprj` (make_c2m_plan.py), so
+  EP2Maschine and Move2Maschine, which share the template, get it too.
+
+## Circuit2Maschine 0.5 (8 Dec 2026)
+
+- Circuit Tracks synths rendered from their own patches when you build (Ian's request): TracksDECK's engine via
+  Circuit2Circuit's renderJobs (ensemble mono mix, 48 kHz), one render per note played or per few neighbouring
+  notes (Tracks2EP's windowRoots) up to 16, as key blocks split at the midpoints between roots and spread over
+  the Sampler's 16 zones. Sustaining patches render until their envelope settles and get Tracks2EP's sustain loop
+  (`sustainLoop`, now shared from `ep_gm/js/sources/tracks.js`); loudness capped as Tracks2EP (LOUD_RMS). Mono
+  and Auto-Glide patches play one note at a time. Renders go in the project's samples folder as `R<n> <patch> <note>.wav`.
+- Advanced: a synth can still play a MaschineGM sound instead. The preview plays the MaschineGM stand-in.
 
 ## Circuit2Maschine 0.4.1 (8 Dec 2026)
 
