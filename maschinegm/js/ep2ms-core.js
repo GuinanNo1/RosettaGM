@@ -336,7 +336,9 @@ export function arrangeScenes(an, opts = {}, max = { patterns: 16, scenes: 16, c
     grp.slotOf = new Map();
     const a = proj.fxSends[g];
     grp.aux = [0, 0];
-    if (auxIdx >= 0 && a > 0) grp.aux[auxIdx] = 0.75 * Math.pow(Math.min(1, a) ** 2, 1 / 3.5);
+    // the EP's FX fader (0-1) read as Circuit2Maschine reads a Circuit send (send / 127): 0.75 x a^(1/3.5),
+    // so 1 = 0 dB and 0.5 about -6 dB (0.1 squared it first, which left the sends 20-30 dB down: inaudible)
+    if (auxIdx >= 0 && a > 0) grp.aux[auxIdx] = 0.75 * Math.pow(Math.min(1, a), 1 / 3.5);
     const padKeys = new Set(u.pads.map((x) => x.key));
     const nums = new Set(keep.map((n) => proj.scenes[n - 1]?.[g]).filter(Boolean));
     for (const n of keep) {

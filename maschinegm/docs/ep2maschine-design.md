@@ -38,7 +38,7 @@ Circuit2Maschine's Template 4 (`data/c2m-template.mxprj`, `data/c2m-plan.json`, 
 - **Scenes.** EP scene n → Maschine Scene n. If any played scene is above 16, the first 16 to play are renumbered
   1-16 in play order (warning). The song order isn't carried (Template 4 has one arranger section), as Circuit2Maschine.
 - **FX.** EP master reverb → Aux 1 (Plate Reverb, A15), delay → Aux 2 (Beat Delay, A16); level =
-  0.75 × (amount²)^(1/3.5) (amount is the EP's square-root fader; 0.75 = 0 dB). Other effects: none (warning).
+  0.75 × amount^(1/3.5), the same curve as a Circuit send (0.75 = 0 dB; 0.1 squared the amount first, which was inaudible on Ian's Voodoo People v0.8). Other effects: none (warning).
 - Ticks: EP 96 PPQ × 10 = Maschine 960.
 
 ## Not yet
