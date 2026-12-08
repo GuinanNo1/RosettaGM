@@ -2,7 +2,7 @@
 
 RosettaGM's Polyend Tracker family: the original Tracker, Tracker+ and Tracker Mini, running the
 Community Edition (CE) firmware (<https://github.com/polyend/tracker-ce>). Started 8 Dec 2026.
-No tool pages yet: this folder holds the file-format work the GM pack and converters will use.
+The site has an overview page (`index.html`, "Coming soon") and no tools yet. This folder holds the file-format work the GM pack and converters will use.
 
 - `js/ptfile.js`: reader and writer for `project.mt`, `pattern_NN.mtp` and `.pti` instruments, plus
   `projectFolder()` to lay out a whole `Projects/<name>/` folder.
