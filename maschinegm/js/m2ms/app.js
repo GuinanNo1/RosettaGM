@@ -3,7 +3,7 @@
 // template, its byte map and the MaschineGM sounds' zones are in maschinegm/data/.
 import { parseMidi, GM_NAMES } from '../../../circuitgm/js/midifile.js';
 import { writeZipDeflate } from '../../../circuitgm/js/vendor/zip.js';
-import { arrange, buildProject, soundsUsed, VERSION } from '../m2ms-core.js?v=20261208a';
+import { arrange, buildProject, soundsUsed, VERSION } from '../m2ms-core.js?v=20261208b';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -14,9 +14,9 @@ $('#version').textContent = `v${VERSION}`;
 // The template, its byte map and the sounds' zones, fetched once.
 function data() {
   state.data ??= Promise.all([
-    fetch('../data/m2m-template.mxprj?v=20261208a').then((r) => { if (!r.ok) throw new Error('template: ' + r.status); return r.arrayBuffer(); }),
-    fetch('../data/m2m-plan.json?v=20261208a').then((r) => r.json()),
-    fetch('../data/mgm-zones.json?v=20261208a').then((r) => r.json()),
+    fetch('../data/m2m-template.mxprj?v=20261208b').then((r) => { if (!r.ok) throw new Error('template: ' + r.status); return r.arrayBuffer(); }),
+    fetch('../data/m2m-plan.json?v=20261208b').then((r) => r.json()),
+    fetch('../data/mgm-zones.json?v=20261208b').then((r) => r.json()),
   ]).then(([t, plan, zones]) => ({ template: new Uint8Array(t), plan, zones }));
   return state.data;
 }
@@ -67,7 +67,7 @@ async function render() {
     <dt>Parts</dt><dd>${r.parts.length} of ${new Set(s.sources.filter((x) => x.notes.length).map((x) => x.channel)).size} MIDI channel(s)</dd></dl>`;
   $('#map tbody').innerHTML = r.parts.map((p) => {
     const gm = p.ch === 9 ? 'Drums' : `${progs[p.ch] + 1} ${GM_NAMES[progs[p.ch]] ?? ''}`;
-    return `<tr><td><span class="gtag">${'ABCDEFGH'[p.group]}</span> <span class="short">${p.group === 0 ? 'clip' : 'Pattern 1'}</span></td>
+    return `<tr><td><span class="gtag">${'ABCDEFGH'[p.group]}</span> <span class="short">${plan.groups[p.group].mode === 'clip' ? 'clip' : 'Pattern 1'}</span></td>
       <td>${p.ch + 1} <span class="short">${esc(gm)}</span></td>
       <td><select data-ch="${p.ch}" aria-label="MaschineGM sound for channel ${p.ch + 1}">${soundOptions(zones, p.key)}</select></td>
       <td class="c-num">${p.notes.length < p.total ? `${p.notes.length} of ${p.total}` : p.total}</td></tr>`;

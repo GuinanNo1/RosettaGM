@@ -84,6 +84,7 @@ export function arrange(song, plan, zones, choices = {}) {
 // Build the project. template: Uint8Array of data/m2m-template.mxprj.
 export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschine', choices = {} } = {}) {
   const r = arrange(song, plan, zones, choices);
+  if (!(plan.tempo > 0)) throw new Error('the template has no tempo');
   template = template.slice();                 // the tempo: two floats, written before splicing
   const tv = new DataView(template.buffer);
   tv.setFloat32(plan.tempo, r.tempo, true); tv.setFloat32(plan.tempo + 4, r.tempo, true);
@@ -124,7 +125,7 @@ export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschin
     if (gp.lengths) gp.lengths.forEach((s, i) => put(s, enc(i === 2 ? 2 * r.length : r.length)));
   });
   plan.clip.lengths.forEach((s) => put(s, enc(r.length)));
-  put(plan.name, pstr(name));
+  if (plan.name) put(plan.name, pstr(name));
   spans.sort((a, b) => a[0] - b[0]);
   // splice
   const parts = [];

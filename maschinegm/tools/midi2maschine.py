@@ -150,6 +150,10 @@ def assign_groups(order, caps):
     return out
 
 
+def is_name(d):
+    return 4 < len(d) < 40 and d[:2] == b'\x00\x01' and d[2] == len(d) - 3 and all(32 <= c < 127 for c in d[3:])
+
+
 def name_row(name):
     return b'\x00' + pstr(name)
 
@@ -344,9 +348,11 @@ def convert(template, manifest, mid, dst):
     for g in range(GROUPS):
         if not names[g]:
             continue
-        z = rows[paths[16 * g]][2]
-        m = re.search(rb'Sounds/(.+?) Samples/', z) or re.search(rb'/([^/]+) \d{3} [A-G]#?-?\d+\.wav', z)
-        old = m.group(1).decode()
+        # the sound's name: the last short name row before its first zone (Template 3: "RGM Clean",
+        # though its samples are named "RGM Zones ...")
+        z0 = paths[16 * g]
+        k = [i for i in range(max(0, z0 - 900), z0) if is_name(rows[i][2])]
+        old = rows[k[-1]][2][3:].decode()
         hits = [i for i, r in enumerate(rows) if pstr(old) in r[2] and b'.wav' not in r[2]
                 and len(r[2]) < 40 and group_of(i + 1) == g and i not in edits]
         for i in hits:
@@ -357,7 +363,7 @@ def convert(template, manifest, mid, dst):
     a0 = d0 + 24
     for o in range(a0 + 0x26, a0 + 0x200):
         v = struct.unpack_from('<f', nb, o)[0]
-        if 20 <= v <= 400 and nb[o:o + 4] == nb[o + 4:o + 8]:
+        if 20 <= v <= 1000 and nb[o:o + 4] == nb[o + 4:o + 8]:
             struct.pack_into('<ff', nb, o, tempo, tempo)
             break
     open(dst, 'wb').write(bytes(nb))

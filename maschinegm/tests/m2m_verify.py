@@ -10,7 +10,7 @@ from make_mgm_sound import load
 b, d0, arc, rows = load(sys.argv[1])
 for o in range(0x26, 0x200):
     v = struct.unpack_from('<f', arc, o)[0]
-    if 20 <= v <= 400 and arc[o:o + 4] == arc[o + 4:o + 8]:
+    if 20 <= v <= 1000 and arc[o:o + 4] == arc[o + 4:o + 8]:
         print('tempo %.1f' % v); break
 paths = [i for i, r in enumerate(rows) if b'.wav' in r[2] and b' Samples/' in r[2]]
 starts = paths[::16]

@@ -90,7 +90,7 @@ ol.steps li { margin: 4px 0; }
   <div class="wrap">
     <h1>MIDI2Maschine <span>MIDI file → Maschine+ project</span> <em class="badge" title="Version of the MIDI2Maschine code running in this page">For testing · <span id="version">v0.1</span></em></h1>
     <p class="lede">Load a Standard MIDI File and get a project for the Maschine+ (Maschine 3). Each MIDI channel becomes a group playing a <b>MaschineGM</b> sound: General MIDI instruments as looped stereo multisamples from GeneralUser GS, and the GM Drum Kit for channel 10. The project points at the MaschineGM sounds in your Maschine user folder, so it holds no samples of its own.</p>
-    <p class="alpha"><b>For testing.</b> Tested on a Maschine+ running Maschine 3.7.1 with Ode to Joy (five parts, 8 and 40 bars). Limits for now: 8 parts, about 1,000 notes per part (4,096 in group B), one tempo, and the whole song as one pattern per group. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <p class="alpha"><b>For testing.</b> Tested on a Maschine+ running Maschine 3.7.1 with Ode to Joy (five parts, 8 and 40 bars) on an earlier template. Limits for now: 8 parts, about 6,000 notes per part, one tempo, and the whole song as one pattern per group. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
@@ -108,7 +108,7 @@ ol.steps li { margin: 4px 0; }
 
   <section class="panel after-load" id="step-sounds" hidden>
     <h2><span class="num">2</span> Choose the sounds</h2>
-    <p class="hint">Each MIDI channel with notes gets a group. Channel 10 (drums) goes to group A on the GM Drum Kit; drum notes outside its kick-to-ride range (36 to 51) move to the closest kit sound. The other channels go in order of how many notes they have, the busiest to group B, which holds the most notes. Each starts on the MaschineGM sound for its General MIDI program; pick another below.</p>
+    <p class="hint">Each MIDI channel with notes gets a group. Channel 10 (drums) goes to group A on the GM Drum Kit; drum notes outside its kick-to-ride range (36 to 51) move to the closest kit sound. The other channels follow in groups B to H, busiest first. Each starts on the MaschineGM sound for its General MIDI program; pick another below.</p>
     <div class="tablewrap">
       <table class="tracks r2e-pads m2ms-map" id="map">
         <thead><tr><th>Group</th><th>MIDI channel</th><th>MaschineGM sound</th><th class="c-num">Notes</th></tr></thead>
@@ -129,7 +129,7 @@ ol.steps li { margin: 4px 0; }
     <ol class="hint steps">
       <li>The project needs these MaschineGM sounds in the <code>Sounds</code> folder of your Maschine user folder (on the SD card: <code>Native Instruments/Maschine 3/Sounds/</code>), each as its <code>.mxsnd</code> file and its <code>… Samples</code> folder: <span id="needed"></span>. If you don't have them yet, <a href="https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.1/MaschineGM-v0.1.zip">download the MaschineGM pack</a> (v0.1, zip, 302 MB, all 129 sounds) and copy the contents of its <code>Sounds</code> folder there once.</li>
       <li>Unzip the download and copy its <code>Projects</code> folder into the same Maschine user folder (put the Maschine+ in Storage mode first).</li>
-      <li>On the Maschine+, open the project from the browser (<i>USER › Projects</i>) and press play. The song runs from bar 1 in the Arranger: the drums as a clip in group A, the other parts as each group's Pattern 1.</li>
+      <li>On the Maschine+, open the project from the browser (<i>USER › Projects</i>) and press play. The song plays from bar 1: each group's Pattern 1, all in Scene 1.</li>
     </ol>
     <h3 class="r2e-sub">What comes across</h3>
     <ul class="hint">
@@ -143,6 +143,6 @@ ol.steps li { margin: 4px 0; }
 <footer class="wrap sitefoot">
   <p>The Maschine project format was worked out from projects saved by the Maschine software. Samples rendered from GeneralUser GS by S. Christian Collins. Not affiliated with Native Instruments; "Maschine" and "Maschine+" are their trademarks. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2ms/app.js?v=20261208a"></script>
+<script type="module" src="../js/m2ms/app.js?v=20261208b"></script>
 </body>
 </html>

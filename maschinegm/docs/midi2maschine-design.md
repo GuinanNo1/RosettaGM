@@ -4,6 +4,14 @@
 flute, strings and bass, and stops at the right bar. `tools/midi2maschine.py` fills **Template 2**
 (below). Next: the web page.
 
+## Template 3 (8 Dec 2026, the page's template)
+
+Ian's "MASTER" project. It has 8 groups with RGM Clean on pad 1, and each group's Pattern 1 holds
+192 bars of 1/32 note repeat on pad 1: 6,144 notes (5,813 in group H). All eight patterns are in
+Scene 1, and there are no clips. It was saved with samples (`Projects/MASTER Samples/`), and the
+tempo was saved at 999 BPM, so the tempo search now accepts up to 1000. There is no project name
+in row 2. `tools/make_m2m_plan.py` prepares it for the page (`data/`).
+
 ## Template 2 (what works, 8 Dec 2026)
 
 Ian's "Ode to Joy redo" project, saved from test 4 after recording in group B. It has one arranger

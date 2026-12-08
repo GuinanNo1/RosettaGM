@@ -64,11 +64,12 @@ def main(argv):
     empty_midi(os.path.join(tmp, 'empty.mid'))
     prepared = os.path.join(out, 'm2m-template.mxprj')
     X.convert(template, manifest, os.path.join(tmp, 'empty.mid'), prepared)
-    # the project's own name (row 2 starts with it)
+    # the project's own name, where row 2 starts with it (Template 2; Template 3 has none there)
     b, d0, arc, rows = load(prepared)
     d = rows[2][2]
-    assert d[:2] == b'\x00\x01', d[:8].hex()
-    write(b, d0, arc, rows, {2: b'\x00' + pstr(NAME) + d[3 + d[2]:]}, prepared)
+    has_name = d[:2] == b'\x00\x01' and 0 < d[2] < 128 and all(32 <= c < 127 for c in d[3:3 + d[2]])
+    if has_name:
+        write(b, d0, arc, rows, {2: b'\x00' + pstr(NAME) + d[3 + d[2]:]}, prepared)
 
     b, d0, arc, rows = load(prepared)
     a0 = d0 + 24
@@ -87,10 +88,11 @@ def main(argv):
             plan['sizes'].append([off, 8])
     for o in range(a0 + 0x26, a0 + 0x200):
         v = struct.unpack_from('<f', b, o)[0]
-        if 20 <= v <= 400 and b[o:o + 4] == b[o + 4:o + 8]:
+        if 20 <= v <= 1000 and b[o:o + 4] == b[o + 4:o + 8]:
             plan['tempo'] = o
             break
-    plan['name'] = [at(2, 1), at(2, 3 + rows[2][2][2])]
+    if has_name:
+        plan['name'] = [at(2, 1), at(2, 3 + rows[2][2][2])]
     for g in range(X.GROUPS):
         mine = [(h, v) for h, v in lists if group_of(h) == g]
         head, vals = max(mine, key=lambda hv: len(hv[1]))
@@ -145,18 +147,20 @@ def main(argv):
                 o = r[2].index(nm)
                 gp['names'].append([at(i, o), at(i, o + len(nm))])
         plan['groups'].append(gp)
-    c = clips[0] + 4
-    sp = int_spans(rows[c][2][1:], 3)
-    ev = [i + 3 for i, r in enumerate(rows) if b'NI::MASCHINE::DATA::ClipEvent' in r[2]][0]
-    e1 = X.tok(rows[ev][2], 1)[1]
-    plan['clip'] = {'lengths': [[at(c, 1 + a), at(c, 1 + e)] for a, e in sp] + [[at(ev, 1), at(ev, e1)]]}
+    plan['clip'] = {'lengths': []}
+    if clips:
+        c = clips[0] + 4
+        sp = int_spans(rows[c][2][1:], 3)
+        ev = [i + 3 for i, r in enumerate(rows) if b'NI::MASCHINE::DATA::ClipEvent' in r[2]][0]
+        e1 = X.tok(rows[ev][2], 1)[1]
+        plan['clip']['lengths'] = [[at(c, 1 + a), at(c, 1 + e)] for a, e in sp] + [[at(ev, 1), at(ev, e1)]]
     # check: every span lies inside the archive, none overlap
     spans = sorted([s for gp in plan['groups'] for s in
                     [gp['head']] + gp.get('lengths', []) + gp['type'] + gp['names'] +
                     [[n[0], n[1]] for n in gp['notes']] + [[n[2], n[3]] for n in gp['notes']] +
                     [[n[4], n[5]] for n in gp['notes'] if n[5]] +
                     [s2 for zn in gp['zones'] for k, v in zn.items() for s2 in ([v] if k == 'path' else v)]] +
-                   plan['clip']['lengths'] + [plan['name']])
+                   plan['clip']['lengths'] + ([plan['name']] if has_name else []))
     for (a, e), (a2, _) in zip(spans, spans[1:]):
         assert a < e <= a2, (a, e, a2)
     assert spans[0][0] >= a0 and spans[-1][1] <= a0 + plan['archive']['length']
