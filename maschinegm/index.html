@@ -54,6 +54,7 @@
           <li><a href="../movegm/ep2move/">EP2Move</a></li>
           <li><a href="maschine2midi/">Maschine2MIDI</a></li>
           <li><a href="midi2maschine/">MIDI2Maschine</a></li>
+          <li><a href="circuit2maschine/">Circuit2Maschine</a></li>
         </ul>
       </li>
       <li class="navgroup">
@@ -78,7 +79,7 @@
 <header class="masthead">
   <div class="wrap">
     <h1>Maschine<span class="gm">GM</span> <span>Native Instruments Maschine</span></h1>
-    <p class="lede">Tools for projects made with Native Instruments' Maschine: the Maschine Mk3 and other controllers with the Maschine 2 or 3 software, and the standalone Maschine+. Maschine2MIDI reads a Maschine project (<code>.mxprj</code>) and writes a General MIDI file, so a Maschine song can go on to the other RosettaGM converters (MIDI2Circuit, MIDI2Move, MIDI2EP) or into any DAW. MIDI2Maschine goes the other way: a MIDI file in, a Maschine+ project out, on the MaschineGM sounds. Part of RosettaGM, which uses General MIDI as a common language between grooveboxes.</p>
+    <p class="lede">Tools for projects made with Native Instruments' Maschine: the Maschine Mk3 and other controllers with the Maschine 2 or 3 software, and the standalone Maschine+. Maschine2MIDI reads a Maschine project (<code>.mxprj</code>) and writes a General MIDI file, so a Maschine song can go on to the other RosettaGM converters (MIDI2Circuit, MIDI2Move, MIDI2EP) or into any DAW. MIDI2Maschine goes the other way: a MIDI file in, a Maschine+ project out, on the MaschineGM sounds. Circuit2Maschine does the same for a Novation Circuit Rhythm or Tracks project, with its own samples. Part of RosettaGM, which uses General MIDI as a common language between grooveboxes.</p>
     <p class="alpha">For testing. Maschine's project format is undocumented; what we know is in the <a href="https://github.com/GuinanNo1/RosettaGM/blob/main/maschinegm/docs/maschine-file-format.md">format notes</a>, worked out from projects saved by Maschine 2.1 to 2.17 and by a Maschine+ running Maschine 3.7.1.</p>
   </div>
 </header>
@@ -93,10 +94,16 @@
       <p class="links"><a href="maschine2midi/">Open</a></p>
     </section>
     <section class="panel card">
-      <h2><a href="midi2maschine/">MIDI2Maschine</a> <span class="status-tag alpha">For testing · v0.2</span></h2>
+      <h2><a href="midi2maschine/">MIDI2Maschine</a> <span class="status-tag alpha">For testing · v0.2.1</span></h2>
       <p class="kind">MIDI file → Maschine+ project (.mxprj)</p>
       <p>Turns a Standard MIDI File into a Maschine 3 project for the Maschine+: up to 8 parts, each a group playing a MaschineGM sound (General MIDI instruments as looped stereo multisamples from GeneralUser GS), with channel 10 on the GM Drum Kit.</p>
       <p class="links"><a href="midi2maschine/">Open</a> · <a href="https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.1/MaschineGM-v0.1.zip">MaschineGM pack</a> (zip, 302 MB)</p>
+    </section>
+    <section class="panel card">
+      <h2><a href="circuit2maschine/">Circuit2Maschine</a> <span class="status-tag alpha">For testing · v0.2</span></h2>
+      <p class="kind">Circuit Rhythm or Tracks pack → Maschine+ project (.mxprj)</p>
+      <p>Turns a Novation Circuit Rhythm or Circuit Tracks project into a Maschine 3 project for the Maschine+: each Circuit track becomes a group, sample tracks playing the pack's own samples from pad 1 and synth or MIDI tracks a MaschineGM sound, and the song (its scene chain) plays from bar 1.</p>
+      <p class="links"><a href="circuit2maschine/">Open</a></p>
     </section>
   </div>
 </main>

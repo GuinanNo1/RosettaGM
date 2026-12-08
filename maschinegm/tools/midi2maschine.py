@@ -352,11 +352,10 @@ def convert(template, manifest, mid, dst):
         # though its samples are named "RGM Zones ...")
         z0 = paths[16 * g]
         k = [i for i in range(max(0, z0 - 900), z0) if is_name(rows[i][2])]
-        old = rows[k[-1]][2][3:].decode()
-        hits = [i for i, r in enumerate(rows) if pstr(old) in r[2] and b'.wav' not in r[2]
-                and len(r[2]) < 40 and group_of(i + 1) == g and i not in edits]
-        for i in hits:
-            edits[i] = rows[i][2].replace(pstr(old), pstr(names[g]), 1)
+        # (8 Dec: rename that row only; matching rows by group_of(i + 1) renamed the next group's)
+        i = k[-1]
+        old = rows[i][2][3:].decode()
+        edits[i] = edits.get(i, rows[i][2]).replace(pstr(old), pstr(names[g]), 1)
     write(b, d0, arc, rows, edits, dst)
     # tempo: the float written twice near the start of the archive
     nb = bytearray(open(dst, 'rb').read())
