@@ -77,6 +77,7 @@ ol.steps li { margin: 4px 0; }
           <li><a href="../../movegm/ep2move/">EP2Move</a></li>
           <li><a href="../maschine2midi/">Maschine2MIDI</a></li>
           <li><a href="./" aria-current="page">MIDI2Maschine</a></li>
+          <li><a href="../circuit2maschine/">Circuit2Maschine</a></li>
         </ul>
       </li>
       <li class="navgroup">
@@ -99,7 +100,7 @@ ol.steps li { margin: 4px 0; }
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2Maschine <span>MIDI file → Maschine+ project</span> <em class="badge" title="Version of the MIDI2Maschine code running in this page">For testing · <span id="version">v0.2</span></em></h1>
+    <h1>MIDI2Maschine <span>MIDI file → Maschine+ project</span> <em class="badge" title="Version of the MIDI2Maschine code running in this page">For testing · <span id="version">v0.2.1</span></em></h1>
     <p class="lede">Load a Standard MIDI File and get a project for the Maschine+ (Maschine 3). Each MIDI channel becomes a group playing a <b>MaschineGM</b> sound: General MIDI instruments as looped stereo multisamples from GeneralUser GS, and the GM Drum Kit for channel 10. The project points at the MaschineGM sounds in your Maschine user folder, so it holds no samples of its own.</p>
     <p class="alpha"><b>For testing.</b> Tested on a Maschine+ running Maschine 3.7.1 with Ode to Joy (five parts, 8 and 40 bars) on an earlier template. Limits for now: 8 parts, about 6,000 notes per part, one tempo, and the whole song as one pattern per group. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
@@ -181,6 +182,6 @@ ol.steps li { margin: 4px 0; }
 <footer class="wrap sitefoot">
   <p>The Maschine project format was worked out from projects saved by the Maschine software. Samples rendered from GeneralUser GS by S. Christian Collins. Not affiliated with Native Instruments; "Maschine" and "Maschine+" are their trademarks. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2ms/app.js?v=20261208c"></script>
+<script type="module" src="../js/m2ms/app.js?v=20261208d"></script>
 </body>
 </html>

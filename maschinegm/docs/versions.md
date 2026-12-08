@@ -8,8 +8,23 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Tool | Current | Shown as |
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
-| MIDI2Maschine | 0.2 | For testing · v0.2 |
+| MIDI2Maschine | 0.2.1 | For testing · v0.2.1 |
+| Circuit2Maschine | 0.1 | For testing · v0.1 |
 | mxprj.js reader | 0.2.1 | (not shown) |
+
+## Circuit2Maschine 0.1 (8 Dec 2026)
+
+- First page: a Circuit Rhythm pack in, a Maschine+ project out (zip with `Projects/<name>.mxprj` and the
+  samples it plays in `Projects/<name> Samples/`). Track 1-8 -> group A-H, samples as the 16 zones of pad 1's
+  Sampler, the scene chain as one pattern per group. Advanced: scene order, keyboard layout per sample.
+  Core `js/c2ms-core.js` (writes through `m2ms-core.js` `fillProject`); test `tests/c2ms_build.mjs`.
+  Design: `docs/circuit2maschine-design.md`.
+
+## MIDI2Maschine 0.2.1 (8 Dec 2026)
+
+- Each group's sound gets its own name: the byte map gave each group's name to the next group's sound
+  (group H kept "001 Grand Piano"). Fixed in `data/m2m-plan.json`, `tools/make_m2m_plan.py` and
+  `tools/midi2maschine.py`. The writer is now `fillProject`, shared with Circuit2Maschine.
 
 ## MIDI2Maschine 0.2 (8 Dec 2026)
 

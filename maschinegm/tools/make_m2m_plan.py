@@ -140,13 +140,14 @@ def main(argv):
         tpe = paths[16 * g + 15] + 107
         sp = int_spans(rows[tpe][2], 3)
         gp['type'] = [[at(tpe, sp[k][0]), at(tpe, sp[k][1])] for k in (1, 2)]
-        nm = pstr('001 Grand Piano')
-        gp['names'] = []
-        for i, r in enumerate(rows):
-            if nm in r[2] and b'.wav' not in r[2] and len(r[2]) < 40 and group_of(i + 1) == g:
-                o = r[2].index(nm)
-                gp['names'].append([at(i, o), at(i, o + len(nm))])
         plan['groups'].append(gp)
+    # each pad-1 sound's name, in group order (the name row comes just before the group's first
+    # sample row, so it can't be placed by group_of; 0.2 gave each group the next group's name)
+    nm = pstr('001 Grand Piano')
+    names = [(i, r[2].index(nm)) for i, r in enumerate(rows) if nm in r[2] and b'.wav' not in r[2] and len(r[2]) < 40]
+    assert len(names) == X.GROUPS, names
+    for gp, (i, o) in zip(plan['groups'], names):
+        gp['names'] = [[at(i, o), at(i, o + len(nm))]]
     plan['clip'] = {'lengths': []}
     if clips:
         c = clips[0] + 4

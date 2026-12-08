@@ -6,7 +6,7 @@
 import { parseMidi, GM_NAMES } from '../../../circuitgm/js/midifile.js';
 import { readZip, writeZipDeflate } from '../../../circuitgm/js/vendor/zip.js';
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
-import { arrange, buildProject, previewSong, soundsUsed, VERSION } from '../m2ms-core.js?v=20261208c';
+import { arrange, buildProject, previewSong, soundsUsed, VERSION } from '../m2ms-core.js?v=20261208d';
 import { SongPreview } from '../m2mid/preview.js?v=20261207s';
 import { audio } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
 
@@ -22,7 +22,7 @@ setupMode('m2ms');
 function data() {
   state.data ??= Promise.all([
     fetch('../data/m2m-template.mxprj?v=20261208b').then((r) => { if (!r.ok) throw new Error('template: ' + r.status); return r.arrayBuffer(); }),
-    fetch('../data/m2m-plan.json?v=20261208b').then((r) => r.json()),
+    fetch('../data/m2m-plan.json?v=20261208d').then((r) => r.json()),
     fetch('../data/mgm-zones.json?v=20261208b').then((r) => r.json()),
   ]).then(([t, plan, zones]) => ({ template: new Uint8Array(t), plan, zones }));
   return state.data;

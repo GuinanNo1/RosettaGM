@@ -5,7 +5,7 @@
 // sound (data/mgm-zones.json). Mirrors tools/midi2maschine.py, which tests/m2ms_check.mjs checks
 // byte for byte. Design and format notes: ../docs/midi2maschine-design.md.
 
-export const VERSION = '0.2';
+export const VERSION = '0.2.1';
 export const PPQ = 960;
 const TEMPLATE_LEN = 122880;                 // the first template's 32 bars: spare notes go past it
 // GM drum notes beyond the kit's 36-51 -> the closest kit sound
@@ -85,22 +85,41 @@ export function arrange(song, plan, zones, choices = {}) {
 // muted: MIDI channels whose group keeps its sound but gets no notes (the page's mutes).
 export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschine', choices = {}, muted = new Set() } = {}) {
   const r = arrange(song, plan, zones, choices);
+  const groups = plan.groups.map((gp, g) => {
+    const part = r.parts.find((p) => p.group === g);
+    if (!part) return null;
+    const snd = zones[part.key];
+    return {
+      name: snd.name, type: part.drums ? 0 : 2, notes: muted.has(part.ch) ? [] : part.notes,
+      zones: snd.zones.map((zn) => ({ ...zn, path: `Sounds/${snd.name} Samples/${zn.file}` })),
+    };
+  });
+  return { bytes: fillProject(template, plan, { tempo: r.tempo, length: r.length, groups, name }), ...r };
+}
+
+// The writer under MIDI2Maschine and Circuit2Maschine: fill the template's spans in place.
+// spec: { tempo, length (ticks at 960 a beat), name, groups: [8] -> null (group keeps the template's
+// sound, no notes) or { name, type (Sampler TYPE: 0 one-shot, 2 ADSR), notes: [[pos, note, vel, len]]
+// sorted, at most the group's cap, zones: [16] -> { path (from the user folder), frames, loop: [s, e] | null,
+// root, lo, hi } } }. Returns the project's bytes.
+export function fillProject(template, plan, spec) {
   if (!(plan.tempo > 0)) throw new Error('the template has no tempo');
   template = template.slice();                 // the tempo: two floats, written before splicing
   const tv = new DataView(template.buffer);
-  tv.setFloat32(plan.tempo, r.tempo, true); tv.setFloat32(plan.tempo + 4, r.tempo, true);
+  tv.setFloat32(plan.tempo, spec.tempo, true); tv.setFloat32(plan.tempo + 4, spec.tempo, true);
   const spans = [];                            // [start, end, bytes]
   const put = (s, bytes) => spans.push([s[0], s[1], bytes]);
-  const park = Math.max(r.length, TEMPLATE_LEN);
+  const park = Math.max(spec.length, TEMPLATE_LEN);
   plan.groups.forEach((gp, g) => {
-    const part = r.parts.find((p) => p.group === g);
-    let notes = part && !muted.has(part.ch) ? part.notes : [];
-    if (part) {
-      const snd = zones[part.key];
+    const grp = spec.groups[g];
+    let notes = grp ? grp.notes : [];
+    if (notes.length > gp.cap) throw new Error(`group ${'ABCDEFGH'[g]}: ${notes.length} notes, room for ${gp.cap}`);
+    if (grp) {
+      if (grp.zones.length !== gp.zones.length) throw new Error(`group ${'ABCDEFGH'[g]}: ${grp.zones.length} zones, the template has ${gp.zones.length}`);
       gp.zones.forEach((zs, k) => {
-        const zn = snd.zones[k];
+        const zn = grp.zones[k];
         const last = zn.frames - 1, w48 = pyRound(last * 48000 / 44100);
-        put(zs.path, pstr(`Sounds/${snd.name} Samples/${zn.file}`));
+        put(zs.path, pstr(zn.path));
         const set = (row, vals) => zs[row].forEach((s, i) => put(s, enc(vals[i])));
         set('7', [last, last, w48]);
         if (zn.loop) {
@@ -112,8 +131,8 @@ export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschin
         set('34', [zn.root, zn.root, zn.root]); set('38', [zn.lo, zn.lo, zn.lo]); set('41', [zn.hi, zn.hi, zn.hi]);
         set('75', [last, last]); set('79', [last]);
       });
-      gp.type.forEach((s) => put(s, enc(part.drums ? 0 : 2)));
-      gp.names.forEach((s) => put(s, pstr(snd.name)));
+      gp.type.forEach((s) => put(s, enc(grp.type)));
+      gp.names.forEach((s) => put(s, pstr(grp.name)));
     }
     notes = notes.concat(Array.from({ length: gp.cap - notes.length }, (_, k) => [park + 240 * k, 60, 1, 120]));
     put(gp.head, enc(notes[0][0]));
@@ -123,10 +142,10 @@ export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschin
       put([s[2], s[3]], [...enc(note), ...enc(Math.max(1, Math.min(127, vel)))]);
       if (s[5]) put([s[4], s[5]], enc(notes[k + 1][0]));
     });
-    if (gp.lengths) gp.lengths.forEach((s, i) => put(s, enc(i === 2 ? 2 * r.length : r.length)));
+    if (gp.lengths) gp.lengths.forEach((s, i) => put(s, enc(i === 2 ? 2 * spec.length : spec.length)));
   });
-  plan.clip.lengths.forEach((s) => put(s, enc(r.length)));
-  if (plan.name) put(plan.name, pstr(name));
+  plan.clip.lengths.forEach((s) => put(s, enc(spec.length)));
+  if (plan.name) put(plan.name, pstr(spec.name || 'Project'));
   spans.sort((a, b) => a[0] - b[0]);
   // splice
   const parts = [];
@@ -151,7 +170,7 @@ export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschin
       dv.setUint32(off, v % 2 ** 32, true); dv.setUint32(off + 4, Math.floor(v / 2 ** 32), true);
     }
   }
-  return { bytes: out, ...r };
+  return out;
 }
 
 // Sounds the project needs (their folders go in the Maschine+ user folder's Sounds/).
