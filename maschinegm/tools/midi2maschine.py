@@ -21,6 +21,7 @@ what doesn't fit. Research tool for RosettaGM (MPL-2.0); needs mido.
 """
 import json
 import os
+import re
 import struct
 import sys
 
@@ -90,15 +91,18 @@ def pos_before_cls(d, start=0):
 
 
 def note_lists(rows):
-    """[(header row, [values rows])] for every run of note values rows (one per group)."""
+    """[(header row, [values rows])] for every note list. Lists of one sound sit back to back; a new
+    one starts after a row ending in "01 6b" (a new NoteEvent list object), its header the next row."""
     vals = [i for i, r in enumerate(rows) if values_at(r[2]) and r[2][0] == 0]
-    runs, cur = [], [vals[0]]
+    out, cur, head = [], [vals[0]], vals[0] - 3
     for a, b in zip(vals, vals[1:]):
-        if b - a > 20:
-            runs.append(cur); cur = []
+        split = [k for k in range(a + 1, b) if rows[k][2].endswith(b'\x01\x6b')]
+        if b - a > 20 or split:
+            out.append((head, cur))
+            cur, head = [], (split[0] + 1 if split and b - a <= 20 else b - 3)
         cur.append(b)
-    runs.append(cur)
-    return [(r[0] - 3, r) for r in runs]
+    out.append((head, cur))
+    return out
 
 
 def splice(d, spans_vals):
@@ -133,13 +137,48 @@ def read_midi(path):
     return tempo or 120.0, chans, prog, end
 
 
+def name_row(name):
+    return b'\x00' + pstr(name)
+
+
+def scene_patterns(rows, start):
+    """A scene's slots: [(row whose start holds the pattern ref, group ref bytes)]. Each slot row
+    names a group ("01 16 <group> 01 99"); the group's pattern ("ff 01" none, or "01 7b <ref>")
+    starts the next row."""
+    out, i = [], start + 1
+    while b'\x01\x16' in rows[i][2]:
+        d = rows[i][2]
+        g = d.index(b'\x01\x16') + 2
+        _, e = tok(d, g)
+        out.append((i + 1, d[g:e]))
+        i += 1
+    return out
+
+
+def pattern_ref(d):
+    """(bytes, end) of the pattern reference at the start of a scene row."""
+    if d[:2] == b'\xff\x01':
+        return d[:2], 2
+    assert d[:2] == b'\x01\x7b', d[:12].hex()
+    _, e = tok(d, 2)
+    return d[:e], e
+
+
 def convert(template, manifest, mid, dst):
+    """Template 2 (Ian's "Ode to Joy redo", 8 Dec 2026): group A plays a clip in the arranger, groups
+    B-H each a Pattern 1 held in a scene. Template 1 (only group A has a clip) also works: the other
+    groups get notes but no pattern, and the warnings say so."""
     zones = json.load(open(manifest))
     b, d0, arc, rows = load(template)
+    paths = [i for i, r in enumerate(rows) if b'.wav' in r[2] and b' Samples/' in r[2]]
+    assert len(paths) == 16 * GROUPS, len(paths)
+    starts = paths[::16]
+    pats = [i for i, r in enumerate(rows) if r[2] == name_row('Pattern 1')]
+    clips = [i for i, r in enumerate(rows) if r[2] == name_row('Clip 1')]
     lists = note_lists(rows)
-    assert len(lists) == GROUPS, 'template should have 8 note lists, has %d' % len(lists)
-    paths = [i for i, r in enumerate(rows) if b'.wav' in r[2] and b'Sounds/' in r[2]]
-    assert len(paths) == 16 * GROUPS
+
+    def group_of(i):
+        return max([g for g, s in enumerate(starts) if s < i] or [0])
     tempo, chans, prog, end = read_midi(mid)
     warnings = []
     order = sorted(chans, key=lambda c: -len(chans[c]))
@@ -150,8 +189,42 @@ def convert(template, manifest, mid, dst):
     length = max(bar, -(-end // bar) * bar)
     edits = {}
     names = []
-    for g, (head, vals) in enumerate(lists):
+    filled = set()                                # groups whose Pattern 1 now holds the notes
+    for g in range(GROUPS):
+        mine = [(h, v) for h, v in lists if group_of(h) == g]
+        head, vals = max(mine, key=lambda hv: len(hv[1]))
         cap = len(vals)
+        oid = M.enc(rows[head][0])
+        clip = [c for c in clips if group_of(c) == g]
+        pat = [p for p in pats if group_of(p) == g]
+        if clip:                                  # the clip's table already points at this list
+            mode = 'clip'
+        elif pat:
+            # the pattern's table: "01 6b <list>" for the pad that has notes; point it at the
+            # biggest list of the group's pad-1 sound (Template 2: 32 notes recorded -> 999)
+            mode = 'pattern'
+            filled.add(g)
+            p = pat[0]
+            refs = []
+            for i in range(p + 5, p + 30):
+                d = rows[i][2]
+                for h, _ in mine:
+                    r = b'\x01\x6b' + M.enc(rows[h][0])
+                    if r in d:
+                        refs.append((i, r, h))
+            assert refs, 'group %s: pattern table has no note list' % 'ABCDEFGH'[g]
+            i, r, h = refs[0]
+            if h != head:
+                edits[i] = rows[i][2].replace(r, b'\x01\x6b' + oid, 1)
+            lr = p + 4                            # pattern length: len, len, then 2 x len (or 0)
+            d = rows[lr][2]
+            t1 = tok(d, 1)[1]
+            t2 = tok(d, t1)[1]
+            v3, t3 = tok(d, t2)
+            edits[lr] = splice(d, [((1, t1), length), ((t1, t2), length)] + ([((t2, t3), 2 * length)] if v3 else []))
+        else:
+            mode = None
+            warnings.append('group %s has no pattern or clip in the template, so it stays silent' % 'ABCDEFGH'[g])
         if g < len(order):
             ch = order[g]
             drums = ch == 9
@@ -161,7 +234,7 @@ def convert(template, manifest, mid, dst):
                 key = '1'
             notes = sorted(chans[ch])
             if drums:
-                notes = [(p, FOLD.get(n, n if 36 <= n <= 51 else 39), v, ln) for p, n, v, ln in notes]
+                notes = [(p_, FOLD.get(n, n if 36 <= n <= 51 else 39), v, ln) for p_, n, v, ln in notes]
             if len(notes) > cap:
                 warnings.append('channel %d: %d notes, the first %d are kept' % (ch + 1, len(notes), cap))
                 notes = notes[:cap]
@@ -171,11 +244,13 @@ def convert(template, manifest, mid, dst):
         else:
             notes = []
             names.append(None)
-        # spare notes: past the clip's end, quiet
-        # (past the template's 32 bars too, in case a clip keeps its own length)
+            if b'Sounds/' not in rows[paths[16 * g]][2]:     # a project saved with samples: no
+                snd = zones['1']                             # dangling paths, point it at a pack sound
+                edits.update(sampler_edits(rows, paths[16 * g:16 * g + 16], snd['name'], snd['zones']))
+                names[-1] = snd['name']
+        # spare notes: past the end, quiet (past the template's 32 bars too, in case a clip keeps its own length)
         park = max(length, TEMPLATE_LEN)
         notes = notes + [(park + 240 * k, 60, 1, 120) for k in range(cap - len(notes))]
-        # first note's position: in the list header
         h = rows[head][2]
         sp = pos_before_cls(h)
         assert sp, 'no first position in row %d' % head
@@ -183,7 +258,7 @@ def convert(template, manifest, mid, dst):
         for k, v in enumerate(vals):
             d = rows[v][2]
             ln, nt, vl = values_at(d)
-            p, note, vel, dur = notes[k]
+            p_, note, vel, dur = notes[k]
             spans = [(ln, dur), (nt, note), (vl, max(1, min(127, vel)))]
             if k + 1 < cap:                       # the next note's position: this row, or the next
                 ps = pos_before_cls(d, vl[1])
@@ -195,30 +270,47 @@ def convert(template, manifest, mid, dst):
                     assert ps2 and ps2[0] == 0, 'no position after row %d' % v
                     edits[v + 1] = splice(n2, [(ps2, notes[k + 1][0])])
             edits[v] = splice(d, spans)
-    # lengths: each clip ("00 len len x") and each arranger clip event playing it ("00 len 01 7b",
-    # a ClipEvent; Ian's test 4: with only the clip changed, the 8-bar clip looped for 32 bars)
-    L = M.enc(TEMPLATE_LEN)
-    n = len(L)
-    clips = [i for i, r in enumerate(rows) if r[2].startswith(b'\x00' + L + L)]
-    events = [i for i, r in enumerate(rows) if r[2].startswith(b'\x00' + L + b'\x01\x7b')]
-    assert clips and len(events) == len(clips), (clips, events)
-    for i in clips:
+    # clip lengths: the clip row ("00 len len x") and the arranger's ClipEvent playing it ("00 len 01 7b";
+    # Ian's test 4: with only the clip changed, an 8-bar clip looped for 32 bars)
+    for c in clips:
+        i = c + 4
         d = rows[i][2]
-        e3 = 1 + 2 * n + 1 + d[1 + 2 * n]
-        edits[i] = splice(d, [((1, 1 + n), length), ((1 + n, 1 + 2 * n), length), ((1 + 2 * n, e3), length)])
+        t1 = tok(d, 1)[1]
+        t2 = tok(d, t1)[1]
+        t3 = tok(d, t2)[1]
+        edits[i] = splice(d, [((1, t1), length), ((t1, t2), length), ((t2, t3), length)])
+    events = [i + 3 for i, r in enumerate(rows) if b'NI::MASCHINE::DATA::ClipEvent' in r[2]]
+    assert len(events) == len(clips), (clips, events)
     for i in events:
-        edits[i] = splice(rows[i][2], [((1, 1 + n), length)])
-    if len(clips) < GROUPS:
-        warnings.append('the template has %d clip(s) for %d groups: groups without a clip stay silent' % (len(clips), GROUPS))
-    # names: each group's sound "RGM Clean" -> the MaschineGM sound
-    old = pstr('RGM Clean')
-    hits = [i for i, r in enumerate(rows) if old in r[2] and b'.wav' not in r[2] and len(r[2]) < 40]
-    for i in hits:
-        # name rows sit before their group's zones: the group whose first zone follows
-        nxt = [k for k, p in enumerate(paths[::16]) if p > i]
-        g = nxt[0] if nxt else GROUPS - 1
-        if names[g]:
-            edits[i] = rows[i][2].replace(old, pstr(names[g]), 1)
+        d = rows[i][2]
+        assert d[0] == 0 and d[tok(d, 1)[1]:tok(d, 1)[1] + 2] == b'\x01\x7b', d[:12].hex()
+        edits[i] = splice(d, [((1, tok(d, 1)[1]), length)])
+    # scenes: every pattern we filled goes in every scene, so whichever scene the arranger plays has them
+    scenes = [i for i, r in enumerate(rows) if r[2].startswith(b'\x00\x01') and r[2][3:9] == b'Scene ' and len(r[2]) < 20]
+    slots = {s: scene_patterns(rows, s) for s in scenes}
+    full = {}
+    for s in scenes:
+        for i, grp in slots[s]:
+            ref, _ = pattern_ref(rows[i][2])
+            if ref != b'\xff\x01' and group_of(tok(ref, 2)[0]) in filled:
+                full.setdefault(grp, ref)
+    for s in scenes:
+        for i, grp in slots[s]:
+            d = edits.get(i, rows[i][2])
+            ref, e = pattern_ref(d)
+            if ref == b'\xff\x01' and grp in full:
+                edits[i] = full[grp] + d[e:]
+    # names: each group's sound -> the MaschineGM sound
+    for g in range(GROUPS):
+        if not names[g]:
+            continue
+        z = rows[paths[16 * g]][2]
+        m = re.search(rb'Sounds/(.+?) Samples/', z) or re.search(rb'/([^/]+) \d{3} [A-G]#?-?\d+\.wav', z)
+        old = m.group(1).decode()
+        hits = [i for i, r in enumerate(rows) if pstr(old) in r[2] and b'.wav' not in r[2]
+                and len(r[2]) < 40 and group_of(i + 1) == g and i not in edits]
+        for i in hits:
+            edits[i] = rows[i][2].replace(pstr(old), pstr(names[g]), 1)
     write(b, d0, arc, rows, edits, dst)
     # tempo: the float written twice near the start of the archive
     nb = bytearray(open(dst, 'rb').read())
@@ -229,7 +321,7 @@ def convert(template, manifest, mid, dst):
             struct.pack_into('<ff', nb, o, tempo, tempo)
             break
     open(dst, 'wb').write(bytes(nb))
-    used = [n for n in names if n]
+    used = [n for n in names[:len(order)] if n]
     return {'tempo': tempo, 'bars': length // bar, 'groups': used, 'warnings': warnings}
 
 

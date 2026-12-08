@@ -132,7 +132,9 @@ def sampler_edits(rows, paths, name, zones, drums=False, folder='Sounds'):
     for z, zn in zip(paths, zones):
         lo, hi, root, loop = zn['lo'], zn['hi'], zn['root'], zn['loop']
         old = rows[z][2]
-        p = old.index(b'Sounds/')
+        p = old.find(b'Sounds/')
+        if p < 0:                                 # a project saved with samples: "Projects/<x> Samples/"
+            p = old.index(b'Projects/')
         q = old.index(b'.wav', p) + 4
         assert old[p - 2] == 1 and old[p - 1] == q - p
         edits[z] = old[:p - 2] + pstr('%s/%s Samples/%s' % (folder, name, zn['file'])) + old[q:]
