@@ -5,7 +5,7 @@
 // sound (data/mgm-zones.json). Mirrors tools/midi2maschine.py, which tests/m2ms_check.mjs checks
 // byte for byte. Design and format notes: ../docs/midi2maschine-design.md.
 
-export const VERSION = '0.1';
+export const VERSION = '0.2';
 export const PPQ = 960;
 const TEMPLATE_LEN = 122880;                 // the first template's 32 bars: spare notes go past it
 // GM drum notes beyond the kit's 36-51 -> the closest kit sound
@@ -82,7 +82,8 @@ export function arrange(song, plan, zones, choices = {}) {
 }
 
 // Build the project. template: Uint8Array of data/m2m-template.mxprj.
-export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschine', choices = {} } = {}) {
+// muted: MIDI channels whose group keeps its sound but gets no notes (the page's mutes).
+export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschine', choices = {}, muted = new Set() } = {}) {
   const r = arrange(song, plan, zones, choices);
   if (!(plan.tempo > 0)) throw new Error('the template has no tempo');
   template = template.slice();                 // the tempo: two floats, written before splicing
@@ -93,7 +94,7 @@ export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschin
   const park = Math.max(r.length, TEMPLATE_LEN);
   plan.groups.forEach((gp, g) => {
     const part = r.parts.find((p) => p.group === g);
-    let notes = part ? part.notes : [];
+    let notes = part && !muted.has(part.ch) ? part.notes : [];
     if (part) {
       const snd = zones[part.key];
       gp.zones.forEach((zs, k) => {
@@ -155,3 +156,16 @@ export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschin
 
 // Sounds the project needs (their folders go in the Maschine+ user folder's Sounds/).
 export const soundsUsed = (r) => [...new Set(r.parts.map((p) => p.sound))];
+
+// For the song preview (maschinegm/js/m2mid/preview.js's SongPreview): one track per part, with the
+// notes as the project gets them; the sound's GM program, or the GM kit for the drum kit.
+export function previewSong(r, muted = new Set()) {
+  return {
+    ppq: PPQ,
+    beats: r.length / PPQ,
+    tracks: r.parts.filter((p) => !muted.has(p.ch)).map((p) => ({
+      key: p.ch, kind: p.drums ? 'drums' : 'inst', gmProgram: p.drums ? null : Number(p.key),
+      events: p.notes.map(([tick, note, vel, dur]) => ({ tick, note, vel, dur })),
+    })),
+  };
+}
