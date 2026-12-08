@@ -11,9 +11,18 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | MIDI2Maschine | 0.3 | For testing · v0.3 |
 | Circuit2Maschine | 0.4.1 | For testing · v0.4.1 |
 | EP2Maschine | 0.1.1 | For testing · v0.1.1 |
-| Move2Maschine | 0.1.1 | For testing · v0.1.1 |
+| Move2Maschine | 0.1.2 | For testing · v0.1.2 |
 | mxprj.js reader | 0.2.1 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
+
+## Move2Maschine 0.1.2 (8 Dec 2026)
+
+- Ian (test 2): GLUE still very distorted with low mixer levels, GO close but hot. Two fixes:
+  - Headroom: the Move ends in a master limiter and the Maschine+ doesn't, so every group's sound volume
+    starts 6 dB below the Move's track level (`HEADROOM_DB`, `opts.headroom`).
+  - Samples: GLUE's kick, snare and two chord samples are 32-bit float, 96 kHz WAVs (Move resamples).
+    `pcmSample` saves float and WAVE_FORMAT_EXTENSIBLE WAVs as plain 24-bit PCM (same rate and frames).
+    Whether the Maschine+ misreads float WAVs is unconfirmed: GLUE is the test.
 
 ## Move2Maschine 0.1.1 (8 Dec 2026)
 

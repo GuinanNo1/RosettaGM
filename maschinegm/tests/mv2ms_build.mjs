@@ -3,7 +3,7 @@
 // Writes <out-dir>/<name>/Projects/<name>.mxprj plus its samples, ready to zip for the Maschine+.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, basename } from 'node:path';
-import { readSet, analyse, buildProject, samplesUsed, soundsUsed, audioInfo, sampleBytes, GROUPS } from '../js/mv2ms-core.js';
+import { readSet, analyse, buildProject, samplesUsed, soundsUsed, audioInfo, sampleBytes, pcmSample, GROUPS } from '../js/mv2ms-core.js';
 import { withKits } from '../js/m2ms-core.js';
 import { readMxprj } from '../js/mxprj.js';
 
@@ -42,6 +42,6 @@ if (outDir) {
   const dir = join(outDir, r.name, 'Projects');
   mkdirSync(join(dir, `${r.name} Samples`), { recursive: true });
   writeFileSync(join(dir, `${r.name}.mxprj`), r.bytes);
-  for (const s of samplesUsed(r)) writeFileSync(join(dir, `${r.name} Samples`, s.file), sampleBytes(set, s.uri));
+  for (const s of samplesUsed(r)) writeFileSync(join(dir, `${r.name} Samples`, s.file), pcmSample(sampleBytes(set, s.uri)));
 }
 process.exit(fail ? 1 : 0);

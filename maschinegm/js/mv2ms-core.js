@@ -20,7 +20,7 @@ import { guessProgram, guessDrumNotes } from '../../circuitgm/js/song.js';
 import { fillProject, FOLD, PPQ } from './m2ms-core.js?v=20261208lv';
 import { wavInfo, safeName } from './c2ms-core.js?v=20261208h';
 
-export const VERSION = '0.1.1';
+export const VERSION = '0.1.2';
 export const GROUPS = 'ABCDEFGH';
 const ZONES = 16;
 const STEP = PPQ / 4;                            // pattern lengths round up to a 1/16 step
@@ -59,6 +59,45 @@ export function aiffInfo(b) {
   return null;
 }
 export const audioInfo = (b) => wavInfo(b) || aiffInfo(b);
+
+// A WAV for the Maschine+: 32/64-bit float (Move resamples and recordings) or WAVE_FORMAT_EXTENSIBLE
+// becomes a plain 24-bit PCM WAV (fmt + data only), same rate, channels and frames, so the zones' lengths hold.
+// Anything else (16/24-bit PCM WAV, AIFF) comes back as it is.
+export function pcmSample(b) {
+  if (!b || b.length < 12 || String.fromCharCode(...b.subarray(0, 4)) !== 'RIFF' || String.fromCharCode(...b.subarray(8, 12)) !== 'WAVE') return b;
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let fmt = null, data = null;
+  for (let o = 12; o + 8 <= b.length;) {
+    const id = String.fromCharCode(...b.subarray(o, o + 4)), n = dv.getUint32(o + 4, true);
+    if (id === 'fmt ') {
+      let tag = dv.getUint16(o + 8, true);
+      if (tag === 0xfffe && n >= 40) tag = dv.getUint16(o + 32, true);
+      fmt = { tag, ext: dv.getUint16(o + 8, true) === 0xfffe, ch: dv.getUint16(o + 10, true), rate: dv.getUint32(o + 12, true), bits: dv.getUint16(o + 22, true) };
+    } else if (id === 'data') data = [o + 8, Math.min(n, b.length - o - 8)];
+    o += 8 + n + (n & 1);
+  }
+  if (!fmt || !data || !(fmt.tag === 3 || (fmt.ext && fmt.tag === 1))) return b;
+  const bps = fmt.bits / 8, count = Math.floor(data[1] / bps);
+  const out = new Uint8Array(44 + count * 3 + ((count * 3) & 1));
+  const ov = new DataView(out.buffer);
+  const str = (o, t) => { for (let i = 0; i < 4; i++) out[o + i] = t.charCodeAt(i); };
+  str(0, 'RIFF'); ov.setUint32(4, out.length - 8, true); str(8, 'WAVE');
+  str(12, 'fmt '); ov.setUint32(16, 16, true); ov.setUint16(20, 1, true); ov.setUint16(22, fmt.ch, true);
+  ov.setUint32(24, fmt.rate, true); ov.setUint32(28, fmt.rate * fmt.ch * 3, true); ov.setUint16(32, fmt.ch * 3, true); ov.setUint16(34, 24, true);
+  str(36, 'data'); ov.setUint32(40, count * 3, true);
+  for (let i = 0, o = data[0]; i < count; i++, o += bps) {
+    let v;
+    if (fmt.tag === 3) v = (bps === 8 ? dv.getFloat64(o, true) : dv.getFloat32(o, true)) * 8388608;
+    else if (bps === 2) v = dv.getInt16(o, true) * 256;
+    else if (bps === 3) v = (dv.getUint8(o) | (dv.getUint8(o + 1) << 8) | (dv.getInt8(o + 2) << 16));
+    else if (bps === 4) v = dv.getInt32(o, true) / 256;
+    else v = (dv.getUint8(o) - 128) * 65536;
+    v = Math.max(-8388608, Math.min(8388607, Math.round(v || 0)));
+    const k = 44 + i * 3;
+    out[k] = v & 255; out[k + 1] = (v >> 8) & 255; out[k + 2] = (v >> 16) & 255;
+  }
+  return out;
+}
 
 // ---------- 1. Read the Set ----------
 // Returns { name, song (Song.abl), samples: Map uri -> Uint8Array (those in the bundle) }.
@@ -146,6 +185,8 @@ export const auxFromWet = (m) => (m > 0 ? 0.75 * Math.pow(Math.min(1, m / Math.m
 // A drum-pad send in dB (-70 = off) -> an Aux level
 export const auxFromDb = (db) => (db > -69.9 ? 0.75 * Math.pow(Math.min(1, 10 ** (db / 20)), 1 / 3.5) : 0);
 
+// Headroom: the Move ends in a master limiter, the Maschine+ doesn't, so every group starts 6 dB lower.
+export const HEADROOM_DB = -6;
 // A level in dB -> a Maschine volume/gain float (0.75 = 0 dB, the Aux curve; at most 1.0, about +8.7 dB).
 export const levelFromDb = (db) => (db > -69.9 ? Math.min(1, 0.75 * Math.pow(10 ** (db / 20), 1 / 3.5)) : 0);
 const gainDb = (g) => (g > 0 ? 20 * Math.log10(g) : -70);
@@ -277,7 +318,7 @@ export function arrange(an, info, opts = {}) {
   if (an.sceneCount > 16) warnings.push(`The Set has ${an.sceneCount} scenes; scenes 17 and up are left out (the Maschine project has 16).`);
   const groups = an.tracks.map((tr) => {
     const g = { track: tr, sound: null, zones: null, blocks: [], patterns: Array(max.patterns).fill(null), aux: [tr.reverb, tr.delay], type: 2, gm: false,
-      volume: levelFromDb(tr.volume), db: tr.volume };
+      volume: levelFromDb(tr.volume + (opts.headroom ?? HEADROOM_DB)), db: tr.volume + (opts.headroom ?? HEADROOM_DB) };
     let choice = opts.sounds?.[tr.index] ?? tr.defaultSound;
     if (choice === 'own' && !tr.own) choice = tr.gmGuess;
     if (!tr.own && ((tr.pads?.length) || tr.sample) && tr.notes) warnings.push(`${tr.label}: the ${tr.kind === 'drums' ? "kit's samples aren't" : "sample isn't"} in the Set (the Move doesn't bundle its factory samples), so it plays a MaschineGM sound.`);

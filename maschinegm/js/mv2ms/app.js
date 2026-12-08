@@ -6,7 +6,7 @@
 import { writeZipDeflate } from '../../../circuitgm/js/vendor/zip.js';
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { PPQ, withKits, isKit } from '../m2ms-core.js?v=20261208lv';
-import { readSet, analyse, arrange, buildProject, samplesUsed, soundsUsed, audioInfo, sampleBytes, safeNameOf, GROUPS, VERSION } from '../mv2ms-core.js?v=20261208lv';
+import { readSet, analyse, arrange, buildProject, samplesUsed, soundsUsed, audioInfo, sampleBytes, pcmSample, safeNameOf, GROUPS, VERSION } from '../mv2ms-core.js?v=20261209pcm';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
 
@@ -313,7 +313,7 @@ $('#build').addEventListener('click', async () => {
     const r = buildProject(template, plan, state.an, info, { name, zones: state.zones, sounds: state.sounds, muted: state.muted, cellMutes: state.cellMutes });
     const used = samplesUsed(r);
     const entries = [{ name: `Projects/${name}.mxprj`, data: r.bytes }];
-    for (const s of used) entries.push({ name: `Projects/${name} Samples/${s.file}`, data: sampleBytes(state.set, s.uri) });
+    for (const s of used) entries.push({ name: `Projects/${name} Samples/${s.file}`, data: pcmSample(sampleBytes(state.set, s.uri)) });
     const need = soundsUsed(r);
     const readme = [
       `${name}: made by Move2Maschine ${VERSION} (RosettaGM) from ${state.file}.`,

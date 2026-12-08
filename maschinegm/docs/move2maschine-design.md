@@ -45,6 +45,9 @@ Reused: `circuitgm/js/vendor/zip.js` (reader), `circuitgm/js/song.js` (`guessPro
 
 - **Levels (0.1.1)**: track volume -> the group sound's volume float (row zone0 - 725); pad Volume + 20 log10(Voice_Gain)
   + chain volume -> each zone's gain float (zone + 52); 0.75 x amplitude^(1/3.5), at most 1.0. Row meanings are a guess.
+  Ian's test 2: mixer levels then looked right (so the volume row is the sound volume).
+- **Headroom and samples (0.1.2)**: every group volume 6 dB below the Move track (`HEADROOM_DB`; the Move has a master
+  limiter). Float/EXTENSIBLE WAVs saved as 24-bit PCM by `pcmSample` (GLUE's kick and snare are 32-bit float, 96 kHz).
 
 ## Not yet
 - Pan, choke groups, sample start/length, per-note pitch bend, groove, Move scene names.
