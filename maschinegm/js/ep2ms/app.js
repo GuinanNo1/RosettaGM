@@ -6,7 +6,7 @@
 import { writeZipDeflate } from '../../../circuitgm/js/vendor/zip.js';
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { PPQ, withKits } from '../m2ms-core.js?v=20261208g';
-import { readProject, soundIndex, analyse, arrangeScenes, buildProject, soundsUsed, keptScenes, sceneBars, safeName, padName, GROUPS, VERSION } from '../ep2ms-core.js?v=20261208e2ms01';
+import { readProject, soundIndex, analyse, arrangeScenes, buildProject, soundsUsed, keptScenes, sceneBars, safeName, padName, GROUPS, VERSION } from '../ep2ms-core.js?v=20261208e2ms011';
 import { MODELS } from '../../../ep_gm/js/epmodels.js?v=20261204c';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
@@ -263,7 +263,8 @@ async function play(btn, solo, from = 0, force = false) {
       src.buffer = buf; src.playbackRate.value = 2 ** ((x.key - x.zone.root) / 12);
       if (x.zone.loop) { src.loop = true; src.loopStart = x.zone.loop[0] / buf.sampleRate; src.loopEnd = x.zone.loop[1] / buf.sampleRate; }
       const g = ac.createGain();
-      const len = x.oneShot ? Math.min(4, buf.duration / src.playbackRate.value) : x.dur;
+      // one-shot pads play their whole sample, as on the EP and the Maschine (0.1 stopped them at 4 s)
+      const len = x.oneShot ? Math.min(60, buf.duration / src.playbackRate.value) : x.dur;
       g.gain.setValueAtTime((x.vel / 127) ** 1.5, when);
       g.gain.setTargetAtTime(0, when + len, 0.02);
       src.connect(g).connect(out);
