@@ -1,15 +1,22 @@
-// MIDI2Maschine page: a Standard MIDI File -> a Maschine+ project (zip with Projects/<name>.mxprj).
+// MIDI2Maschine page: a Standard MIDI File -> a Maschine+ project (zip with Projects/<name>.mxprj,
+// and in Advanced mode the MaschineGM sounds it needs, taken from the user's copy of the pack).
 // The writer is maschinegm/js/m2ms-core.js (also run by maschinegm/tests/m2ms_check.mjs); the
-// template, its byte map and the MaschineGM sounds' zones are in maschinegm/data/.
+// template, its byte map and the MaschineGM sounds' zones are in maschinegm/data/. Previews play
+// the EP_GM samples (the same GeneralUser GS sounds) through Maschine2MIDI's SongPreview.
 import { parseMidi, GM_NAMES } from '../../../circuitgm/js/midifile.js';
-import { writeZipDeflate } from '../../../circuitgm/js/vendor/zip.js';
-import { arrange, buildProject, soundsUsed, VERSION } from '../m2ms-core.js?v=20261208b';
+import { readZip, writeZipDeflate } from '../../../circuitgm/js/vendor/zip.js';
+import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
+import { arrange, buildProject, previewSong, soundsUsed, VERSION } from '../m2ms-core.js?v=20261208c';
+import { SongPreview } from '../m2mid/preview.js?v=20261207s';
+import { audio } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const state = { song: null, file: '', choices: {}, data: null };
+const state = { song: null, file: '', choices: {}, muted: new Set(), data: null, r: null, pack: null, playing: null };
+const player = new SongPreview();
 const showSteps = (on) => document.querySelectorAll('.after-load').forEach((e) => { e.hidden = !on; });
 $('#version').textContent = `v${VERSION}`;
+setupMode('m2ms');
 
 // The template, its byte map and the sounds' zones, fetched once.
 function data() {
@@ -30,17 +37,16 @@ drop.addEventListener('drop', (ev) => { ev.preventDefault(); if (ev.dataTransfer
 $('#file').addEventListener('change', (ev) => { if (ev.target.files[0]) load(ev.target.files[0]); });
 
 async function load(file) {
+  stopAll();
   $('#load-status').textContent = `Reading ${file.name}…`;
   try {
     const song = parseMidi(await file.arrayBuffer());
     await data();
     if (!song.sources.some((s) => s.notes.length)) throw new Error('This MIDI file has no notes.');
-    state.song = song;
-    state.file = file.name;
-    state.choices = {};
+    Object.assign(state, { song, file: file.name, choices: {}, muted: new Set() });
     $('#name').value = file.name.replace(/\.(mid|midi|rmi|kar)$/i, '').replace(/[\\/:*?"<>|]/g, '_').slice(0, 60);
     $('#load-status').textContent = '';
-    render();
+    await render();
     showSteps(true);
   } catch (e) {
     $('#load-status').textContent = `Couldn't read ${file.name}: ${e.message}`;
@@ -48,15 +54,13 @@ async function load(file) {
   }
 }
 
-// Sound choices: the GM drum kit, then the 128 GM programs (those in the pack).
-function soundOptions(zones, key) {
-  return Object.keys(zones).sort((a, b) => a - b)
-    .map((k) => `<option value="${k}"${k === key ? ' selected' : ''}>${esc(zones[k].name)}</option>`).join('');
-}
+const soundOptions = (zones, key) => Object.keys(zones).sort((a, b) => a - b)
+  .map((k) => `<option value="${k}"${k === key ? ' selected' : ''}>${esc(zones[k].name)}</option>`).join('');
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 async function render() {
   const { plan, zones } = await data();
-  const r = arrange(state.song, plan, zones, state.choices);
+  const r = state.r = arrange(state.song, plan, zones, state.choices);
   const s = state.song;
   const progs = {};
   for (const src of s.sources) if (!(src.channel in progs)) progs[src.channel] = src.program;
@@ -67,55 +71,181 @@ async function render() {
     <dt>Parts</dt><dd>${r.parts.length} of ${new Set(s.sources.filter((x) => x.notes.length).map((x) => x.channel)).size} MIDI channel(s)</dd></dl>`;
   $('#map tbody').innerHTML = r.parts.map((p) => {
     const gm = p.ch === 9 ? 'Drums' : `${progs[p.ch] + 1} ${GM_NAMES[progs[p.ch]] ?? ''}`;
-    return `<tr><td><span class="gtag">${'ABCDEFGH'[p.group]}</span> <span class="short">${plan.groups[p.group].mode === 'clip' ? 'clip' : 'Pattern 1'}</span></td>
+    return `<tr><td><button class="btn play" type="button" data-solo="${p.ch}" title="Play this part on its own" aria-label="Play group ${'ABCDEFGH'[p.group]}'s part">▶</button></td>
+      <td><span class="gtag">${'ABCDEFGH'[p.group]}</span> <span class="short">Pattern 1</span></td>
       <td>${p.ch + 1} <span class="short">${esc(gm)}</span></td>
-      <td><select data-ch="${p.ch}" aria-label="MaschineGM sound for channel ${p.ch + 1}">${soundOptions(zones, p.key)}</select></td>
+      <td><span class="simple-only">${esc(p.sound)}</span><select class="adv" data-ch="${p.ch}" aria-label="MaschineGM sound for channel ${p.ch + 1}">${soundOptions(zones, p.key)}</select></td>
       <td class="c-num">${p.notes.length < p.total ? `${p.notes.length} of ${p.total}` : p.total}</td></tr>`;
   }).join('');
   $('#map tbody').querySelectorAll('select').forEach((sel) => sel.addEventListener('change', () => {
+    stopAll();
     state.choices[sel.dataset.ch] = sel.value;
     render();
   }));
+  $('#map tbody').querySelectorAll('[data-solo]').forEach((b) => b.addEventListener('click', () => play(b, Number(b.dataset.solo))));
+  $('#mix').innerHTML = r.parts.map((p) => `<button type="button" data-ch="${p.ch}" aria-pressed="${state.muted.has(p.ch)}" title="Mute or unmute this part">${'ABCDEFGH'[p.group]}: ${esc(p.sound)}</button>`).join('');
+  $('#mix').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    const ch = Number(b.dataset.ch);
+    if (state.muted.has(ch)) state.muted.delete(ch); else state.muted.add(ch);
+    b.setAttribute('aria-pressed', String(state.muted.has(ch)));
+    if (state.playing === 'song') { const at = player.song ? audio().currentTime - player.song.t0 : 0; play($('#play'), null, Math.max(0, at)); }
+    renderNeeded();
+  }));
   $('#warnings').innerHTML = r.warnings.map((w) => `<li>${esc(w)}</li>`).join('');
-  $('#needed').innerHTML = soundsUsed(r).map((n) => `<b>${esc(n)}</b>`).join(', ');
+  renderNeeded();
+  $('#time').textContent = `0:00 / ${fmt(r.length / 960 * 60 / r.tempo)}`;
   $('#build-status').textContent = '';
 }
 
-// ---------- Step 3: build and download ----------
+function renderNeeded() {
+  $('#needed').innerHTML = soundsUsed(state.r).map((n) => `<b>${esc(n)}</b>`).join(', ');
+  packStatus();
+}
+
+// ---------- Previews ----------
+function stopAll() {
+  player.stop();
+  state.playing = null;
+  document.querySelectorAll('.play.on, #play.on').forEach((b) => b.classList.remove('on'));
+  $('#play').textContent = 'Play preview';
+  $('#bar span').style.width = '0';
+}
+
+// solo: a MIDI channel (one part) or null (the whole song, without muted parts)
+async function play(btn, solo, from = 0) {
+  const again = state.playing === (solo ?? 'song') && from === 0;
+  stopAll();
+  if (again) return;
+  audio();                                                       // inside the click, for iOS
+  const r = state.r;
+  const secs = r.length / 960 * 60 / r.tempo;
+  state.playing = solo ?? 'song';
+  btn.classList.add('on');
+  if (solo == null) btn.textContent = 'Stop';
+  $('#play-status').textContent = 'Loading samples…';
+  try {
+    const ok = await player.start(previewSong(r, solo == null ? state.muted : new Set()), {
+      tempo: r.tempo, from, solo,
+      onPosition: (t) => {
+        if (solo != null) return;
+        $('#time').textContent = `${fmt(t)} / ${fmt(secs)}`;
+        $('#bar span').style.width = `${Math.min(100, t / secs * 100)}%`;
+      },
+      onEnd: () => stopAll(),
+    });
+    $('#play-status').textContent = ok ? '' : 'Nothing to play.';
+    if (!ok) stopAll();
+  } catch (e) {
+    $('#play-status').textContent = `Couldn't play the preview: ${e.message}`;
+    stopAll();
+  }
+}
+$('#play').addEventListener('click', () => play($('#play'), null));
+$('#bar').addEventListener('click', (ev) => {
+  if (!state.r) return;
+  const box = $('#bar').getBoundingClientRect();
+  const secs = state.r.length / 960 * 60 / state.r.tempo;
+  state.playing = null;
+  play($('#play'), null, Math.max(0, (ev.clientX - box.left) / box.width * secs));
+});
+
+// ---------- Advanced: the MaschineGM pack, for putting the sounds into the zip ----------
+// state.pack: Map of "Sounds/<file>" (path inside the Sounds folder) -> () => Promise<Uint8Array>
+function packFrom(paths) {
+  const m = new Map();
+  for (const [path, get] of paths) {
+    const k = path.replace(/\\/g, '/').match(/(?:^|\/)Sounds\/(.+)$/);
+    if (k && !/(^|\/)\._/.test(k[1])) m.set(k[1], get);
+  }
+  return m;
+}
+$('#pack-zip').addEventListener('change', async (ev) => {
+  const f = ev.target.files[0];
+  if (!f) return;
+  $('#pack-status').textContent = `Opening ${f.name}…`;
+  try {
+    const z = readZip(await f.arrayBuffer());
+    state.pack = packFrom([...z].map(([p, get]) => [p, async () => new Uint8Array(await get())]));
+    $('#with-sounds').checked = true;
+  } catch (e) { state.pack = null; $('#pack-status').textContent = `Couldn't read ${f.name}: ${e.message}`; return; }
+  packStatus();
+});
+$('#pack-folder').addEventListener('change', (ev) => {
+  const files = [...ev.target.files];
+  // a chosen "Sounds" folder lists paths as "Sounds/...": also accept the pack folder above it
+  state.pack = packFrom(files.map((f) => [f.webkitRelativePath || f.name, async () => new Uint8Array(await f.arrayBuffer())]));
+  if (state.pack.size) $('#with-sounds').checked = true;
+  packStatus();
+});
+
+// The pack files for the sounds the project uses: [[path inside Sounds, getter]], and what's missing.
+function packFiles() {
+  const want = soundsUsed(state.r);
+  const files = [], missing = [];
+  for (const n of want) {
+    const mine = [...state.pack].filter(([p]) => p === `${n}.mxsnd` || p.startsWith(`${n} Samples/`));
+    if (!mine.some(([p]) => p.endsWith('.mxsnd')) || mine.length < 2) missing.push(n);
+    files.push(...mine);
+  }
+  return { files, missing };
+}
+function packStatus() {
+  if (!state.pack) return;
+  if (!state.pack.size) { $('#pack-status').textContent = 'No MaschineGM sounds found there: choose the pack zip, or the Sounds folder inside it.'; return; }
+  const { files, missing } = packFiles();
+  $('#pack-status').textContent = missing.length
+    ? `Found the pack, but not: ${missing.join(', ')}.`
+    : `Found all ${soundsUsed(state.r).length} sounds (${files.length} files) in your pack.`;
+}
+
+// ---------- Step 4: build and download ----------
 $('#build').addEventListener('click', async () => {
   if (!state.song) return;
   const name = ($('#name').value.trim() || 'MIDI2Maschine').replace(/[\\/:*?"<>|]/g, '_');
+  const withSounds = $('#with-sounds').checked && !document.documentElement.classList.contains('simple');
+  if (withSounds && !state.pack) { $('#build-status').textContent = 'Choose your MaschineGM pack zip or Sounds folder first (or untick "Put the sounds… into the zip").'; return; }
   $('#build-status').textContent = 'Building…';
   try {
     const { template, plan, zones } = await data();
-    const r = buildProject(template, plan, zones, state.song, { name, choices: state.choices });
+    const r = buildProject(template, plan, zones, state.song, { name, choices: state.choices, muted: state.muted });
+    const used = soundsUsed(r);
+    const entries = [{ name: `Projects/${name}.mxprj`, data: r.bytes }];
+    let missing = [];
+    if (withSounds) {
+      const p = packFiles();
+      missing = p.missing;
+      for (const [path, get] of p.files) entries.push({ name: `Sounds/${path}`, data: await get() });
+    }
     const readme = [
       `${name}: made by MIDI2Maschine ${VERSION} (RosettaGM) from ${state.file}.`,
       '',
       'Copy the Projects folder into your Maschine user folder (on the Maschine+ SD card:',
-      'Native Instruments/Maschine 3/). The project uses these MaschineGM sounds, which must be in',
-      'that folder\'s Sounds folder (each .mxsnd file with its "... Samples" folder):',
+      `Native Instruments/Maschine 3/).${withSounds ? ' Copy the Sounds folder there too.' : ''}`,
+      'The project uses these MaschineGM sounds, which must be in that folder\'s Sounds folder',
+      '(each .mxsnd file with its "... Samples" folder):',
       '',
-      ...soundsUsed(r).map((n) => `  ${n}`),
+      ...used.map((n) => `  ${n}${withSounds && !missing.includes(n) ? ' (in this zip)' : ''}`),
+      '',
+      'The MaschineGM pack: https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.1/MaschineGM-v0.1.zip',
       '',
       'Groups:',
-      ...r.parts.map((p) => `  ${'ABCDEFGH'[p.group]}: MIDI channel ${p.ch + 1} -> ${p.sound} (${p.notes.length} notes)`),
+      ...r.parts.map((p) => `  ${'ABCDEFGH'[p.group]}: MIDI channel ${p.ch + 1} -> ${p.sound} (${state.muted.has(p.ch) ? 'muted, no notes' : `${p.notes.length} notes`})`),
       ...(r.warnings.length ? ['', 'Warnings:', ...r.warnings.map((w) => `  ${w}`)] : []),
       '',
       'MaschineGM samples are rendered from GeneralUser GS by S. Christian Collins.',
       'Not affiliated with Native Instruments.',
       '',
     ].join('\r\n');
-    const blob = await writeZipDeflate([
-      { name: `Projects/${name}.mxprj`, data: r.bytes },
-      { name: `${name} - read me.txt`, data: new TextEncoder().encode(readme) },
-    ]);
+    entries.push({ name: `${name} - read me.txt`, data: new TextEncoder().encode(readme) });
+    $('#build-status').textContent = withSounds ? 'Zipping the project and its sounds…' : 'Zipping…';
+    const blob = await writeZipDeflate(entries);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `${name} (MIDI2Maschine).zip`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    $('#build-status').textContent = `Saved ${a.download}: ${r.bars} bars, ${r.parts.length} group(s).`;
+    $('#build-status').textContent = `Saved ${a.download}: ${r.bars} bars, ${r.parts.length} group(s)` +
+      (withSounds ? `, ${used.length - missing.length} sound(s) included${missing.length ? ` (not found in your pack: ${missing.join(', ')})` : ''}.` : '.');
   } catch (e) {
     $('#build-status').textContent = `Couldn't build the project: ${e.message}`;
   }

@@ -8,8 +8,16 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Tool | Current | Shown as |
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
-| MIDI2Maschine | 0.1 | For testing · v0.1 |
+| MIDI2Maschine | 0.2 | For testing · v0.2 |
 | mxprj.js reader | 0.2.1 | (not shown) |
+
+## MIDI2Maschine 0.2 (8 Dec 2026)
+
+- Simple/Advanced switch. Advanced picks each part's MaschineGM sound and can put the sounds the
+  project needs into the zip, taken from the user's copy of the pack (its zip or its Sounds folder).
+- ▶ per part plays its pattern on its own; step 3 previews the whole song (EP_GM samples, the same
+  GeneralUser GS sounds), with a position bar to click and a mute per part. A muted part gets no
+  notes in the project.
 
 ## MIDI2Maschine 0.1 (8 Dec 2026)
 

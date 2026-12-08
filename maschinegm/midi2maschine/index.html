@@ -12,6 +12,7 @@
 <link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../site.webmanifest?v=2">
+<script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-m2ms')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 <link rel="stylesheet" href="../../css/app.css?v=20261205logo5">
 <link rel="stylesheet" href="../../ep_gm/css/r2e.css?v=20261204b">
 <style>
@@ -24,6 +25,16 @@
 .m2ms-map .short { color: var(--muted, inherit); font-size: .9em; }
 .m2ms-name input { font: inherit; padding: 4px 8px; min-width: 16em; max-width: 100%; }
 ol.steps li { margin: 4px 0; }
+.m2ms-map .play { min-width: 2.2em; padding: 2px 8px; }
+.m2ms-map .play.on, #play.on { background: var(--accent); color: #fff; }
+.m2ms-mix { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.m2ms-mix button { font: inherit; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); cursor: pointer; }
+.m2ms-mix button[aria-pressed="true"] { text-decoration: line-through; opacity: .55; }
+.m2ms-bar { height: 8px; border-radius: 4px; background: var(--soft); border: 1px solid var(--line); overflow: hidden; margin: 8px 0; cursor: pointer; }
+.m2ms-bar span { display: block; height: 100%; width: 0; background: var(--accent); }
+.m2ms-pack { margin: 8px 0; }
+.m2ms-pack .hint { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.m2ms-pack .btn { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -88,7 +99,7 @@ ol.steps li { margin: 4px 0; }
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2Maschine <span>MIDI file → Maschine+ project</span> <em class="badge" title="Version of the MIDI2Maschine code running in this page">For testing · <span id="version">v0.1</span></em></h1>
+    <h1>MIDI2Maschine <span>MIDI file → Maschine+ project</span> <em class="badge" title="Version of the MIDI2Maschine code running in this page">For testing · <span id="version">v0.2</span></em></h1>
     <p class="lede">Load a Standard MIDI File and get a project for the Maschine+ (Maschine 3). Each MIDI channel becomes a group playing a <b>MaschineGM</b> sound: General MIDI instruments as looped stereo multisamples from GeneralUser GS, and the GM Drum Kit for channel 10. The project points at the MaschineGM sounds in your Maschine user folder, so it holds no samples of its own.</p>
     <p class="alpha"><b>For testing.</b> Tested on a Maschine+ running Maschine 3.7.1 with Ode to Joy (five parts, 8 and 40 bars) on an earlier template. Limits for now: 8 parts, about 6,000 notes per part, one tempo, and the whole song as one pattern per group. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
@@ -97,6 +108,16 @@ ol.steps li { margin: 4px 0; }
 <main class="wrap">
   <section class="panel" id="step-load">
     <h2><span class="num">1</span> Load a MIDI file</h2>
+    <div class="modebar">
+      <label class="modeswitch big" title="Simple shows the main choices; Advanced shows every setting">
+        <span class="ms-simple">Simple</span>
+        <input type="checkbox" id="advanced" role="switch" aria-label="Advanced mode">
+        <span class="ms-adv">Advanced</span>
+      </label>
+      <p class="modenote simple-only">You're in <b>simple mode</b>: MIDI2Maschine gives each part the MaschineGM sound for its General MIDI program. Try <b>Advanced</b> to pick each part's sound and to put the sounds the project needs into the download.</p>
+      <p class="modenote adv">You're in <b>Advanced mode</b>: every setting is shown. Switch back to Simple at any time; your picks are kept and still applied.</p>
+      <p class="modenote changed" id="mode-changed" hidden></p>
+    </div>
     <label class="drop" id="drop">
       <input type="file" id="file" accept=".mid,.midi,.rmi,.kar">
       <span class="drop-main">Drop a MIDI file here, or <u>choose a file</u></span>
@@ -107,23 +128,40 @@ ol.steps li { margin: 4px 0; }
   </section>
 
   <section class="panel after-load" id="step-sounds" hidden>
-    <h2><span class="num">2</span> Choose the sounds</h2>
-    <p class="hint">Each MIDI channel with notes gets a group. Channel 10 (drums) goes to group A on the GM Drum Kit; drum notes outside its kick-to-ride range (36 to 51) move to the closest kit sound. The other channels follow in groups B to H, busiest first. Each starts on the MaschineGM sound for its General MIDI program; pick another below.</p>
+    <h2><span class="num">2</span> Check the parts</h2>
+    <p class="hint">Each MIDI channel with notes gets a group. Channel 10 (drums) goes to group A on the GM Drum Kit; drum notes outside its kick-to-ride range (36 to 51) move to the closest kit sound. The other channels follow in groups B to H, busiest first, each on the MaschineGM sound for its General MIDI program<span class="adv"> unless you pick another</span>. ▶ plays a part's pattern on its own.</p>
+    <p class="hint" id="play-status" role="status"></p>
     <div class="tablewrap">
       <table class="tracks r2e-pads m2ms-map" id="map">
-        <thead><tr><th>Group</th><th>MIDI channel</th><th>MaschineGM sound</th><th class="c-num">Notes</th></tr></thead>
+        <thead><tr><th></th><th>Group</th><th>MIDI channel</th><th>MaschineGM sound</th><th class="c-num">Notes</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
     <ul class="warnings" id="warnings"></ul>
   </section>
 
+  <section class="panel after-load" id="step-song" hidden>
+    <h2><span class="num">3</span> Preview the song</h2>
+    <div class="transport">
+      <button class="btn primary" id="play" type="button">Play preview</button>
+      <span class="time" id="time">0:00</span>
+    </div>
+    <div class="m2ms-bar" id="bar" title="Click to play from here"><span></span></div>
+    <p class="hint">The song is one section: each group's Pattern 1 plays from bar 1 to the end. Click a part to mute it; a muted part is silent in the preview and gets no notes in the project (its group keeps its sound).</p>
+    <div class="m2ms-mix" id="mix"></div>
+    <p class="hint">The preview plays the same General MIDI sounds rendered from GeneralUser GS as the MaschineGM pack, through the <a href="../../ep_gm/pack/">EP_GM</a> samples, without the Maschine's own effects.</p>
+  </section>
+
   <section class="panel after-load" id="step-save" hidden>
-    <h2><span class="num">3</span> Save the project</h2>
+    <h2><span class="num">4</span> Save the project</h2>
     <p class="m2ms-name"><label for="name">Project name</label><br><input id="name" type="text" maxlength="60"></p>
     <div class="buildrow">
       <button class="btn primary big" id="build" type="button">Download project (zip)</button>
       <span class="status" id="build-status"></span>
+    </div>
+    <div class="adv m2ms-pack">
+      <p><label><input type="checkbox" id="with-sounds"> Put the sounds the project needs into the zip</label></p>
+      <p class="hint">The sounds come from your copy of the MaschineGM pack: <label class="btn" for="pack-zip">Choose the pack zip…</label> <input type="file" id="pack-zip" accept=".zip" hidden> or <label class="btn" for="pack-folder">its Sounds folder…</label> <input type="file" id="pack-folder" webkitdirectory hidden> <span id="pack-status">Nothing is uploaded.</span></p>
     </div>
     <h3 class="r2e-sub">On the Maschine+</h3>
     <ol class="hint steps">
@@ -143,6 +181,6 @@ ol.steps li { margin: 4px 0; }
 <footer class="wrap sitefoot">
   <p>The Maschine project format was worked out from projects saved by the Maschine software. Samples rendered from GeneralUser GS by S. Christian Collins. Not affiliated with Native Instruments; "Maschine" and "Maschine+" are their trademarks. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2ms/app.js?v=20261208b"></script>
+<script type="module" src="../js/m2ms/app.js?v=20261208c"></script>
 </body>
 </html>
