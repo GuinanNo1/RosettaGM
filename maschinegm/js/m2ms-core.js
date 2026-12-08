@@ -5,11 +5,7 @@
 // sound (data/mgm-zones.json). Mirrors tools/midi2maschine.py, which tests/m2ms_check.mjs checks
 // byte for byte. Design and format notes: ../docs/midi2maschine-design.md.
 
-<<<<<<< HEAD
 export const VERSION = '0.2.1';
-=======
-export const VERSION = '0.2';
->>>>>>> origin/main
 export const PPQ = 960;
 const TEMPLATE_LEN = 122880;                 // the first template's 32 bars: spare notes go past it
 // GM drum notes beyond the kit's 36-51 -> the closest kit sound
@@ -115,18 +111,11 @@ export function fillProject(template, plan, spec) {
   const put = (s, bytes) => spans.push([s[0], s[1], bytes]);
   const park = Math.max(spec.length, TEMPLATE_LEN);
   plan.groups.forEach((gp, g) => {
-<<<<<<< HEAD
     const grp = spec.groups[g];
     let notes = grp ? grp.notes : [];
     if (notes.length > gp.cap) throw new Error(`group ${'ABCDEFGH'[g]}: ${notes.length} notes, room for ${gp.cap}`);
     if (grp) {
       if (grp.zones.length !== gp.zones.length) throw new Error(`group ${'ABCDEFGH'[g]}: ${grp.zones.length} zones, the template has ${gp.zones.length}`);
-=======
-    const part = r.parts.find((p) => p.group === g);
-    let notes = part && !muted.has(part.ch) ? part.notes : [];
-    if (part) {
-      const snd = zones[part.key];
->>>>>>> origin/main
       gp.zones.forEach((zs, k) => {
         const zn = grp.zones[k];
         const last = zn.frames - 1, w48 = pyRound(last * 48000 / 44100);

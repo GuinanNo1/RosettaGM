@@ -8,7 +8,6 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Tool | Current | Shown as |
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
-<<<<<<< HEAD
 | MIDI2Maschine | 0.2.1 | For testing · v0.2.1 |
 | Circuit2Maschine | 0.2 | For testing · v0.2 |
 | mxprj.js reader | 0.2.1 | (not shown) |
@@ -34,11 +33,6 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
   (group H kept "001 Grand Piano"). Fixed in `data/m2m-plan.json`, `tools/make_m2m_plan.py` and
   `tools/midi2maschine.py`. The writer is now `fillProject`, shared with Circuit2Maschine.
 
-=======
-| MIDI2Maschine | 0.2 | For testing · v0.2 |
-| mxprj.js reader | 0.2.1 | (not shown) |
-
->>>>>>> origin/main
 ## MIDI2Maschine 0.2 (8 Dec 2026)
 
 - Simple/Advanced switch. Advanced picks each part's MaschineGM sound and can put the sounds the
