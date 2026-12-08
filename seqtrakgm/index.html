@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SeqtrakGM: Yamaha SEQTRAK tools (RosettaGM)</title>
+<meta name="description" content="RosettaGM tools for the Yamaha SEQTRAK groovebox. First: SEQTRAK Probe, a read-only page that reads what a connected SEQTRAK reports over USB MIDI and saves a log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" href="../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../site.webmanifest?v=2">
+<link rel="stylesheet" href="../css/app.css?v=20261205logo5">
+</head>
+<body>
+<nav class="sitenav" aria-label="RosettaGM">
+  <div class="wrap">
+    <a class="brand" href="../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
+    <ul class="navgroups">
+      <li class="navgroup current">
+        <button type="button" aria-haspopup="true">Devices</button>
+        <ul>
+          <li><a href="../circuitgm/">Novation Circuit (CircuitGM)</a></li>
+          <li><a href="../movegm/">Ableton Move (MoveGM)</a></li>
+          <li><a href="../ep_gm/">Teenage Engineering EP (EP_GM)</a></li>
+          <li><a href="../maschinegm/">Native Instruments Maschine (MaschineGM)</a></li>
+          <li><a href="./" aria-current="page">Yamaha SEQTRAK (SeqtrakGM)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">General MIDI Packs</button>
+        <ul>
+          <li><a href="../circuitgm/tracksgm/">TracksGM</a></li>
+          <li><a href="../circuitgm/rhythmgm/">RhythmGM</a></li>
+          <li><a href="../movegm/pack/">MoveGM</a></li>
+          <li><a href="../ep_gm/pack/">EP_GM</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">MIDI Converters</button>
+        <ul>
+          <li><a href="../circuitgm/midi2circuit/">MIDI2Circuit</a></li>
+          <li><a href="../circuitgm/midi2rhythm/">MIDI2Rhythm</a></li>
+          <li><a href="../circuitgm/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../circuitgm/circuit2circuit/">Circuit2Circuit</a></li>
+          <li><a href="../movegm/midi2move/">MIDI2Move</a></li>
+          <li><a href="../movegm/circuit2move/">Circuit2Move</a></li>
+          <li><a href="../ep_gm/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="../ep_gm/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../ep_gm/midi2ep/">MIDI2EP</a></li>
+          <li><a href="../ep_gm/ep2ep/">EP2EP</a></li>
+          <li><a href="../ep_gm/ep2midi/">EP2MIDI</a></li>
+          <li><a href="../movegm/ep2move/">EP2Move</a></li>
+          <li><a href="../maschinegm/maschine2midi/">Maschine2MIDI</a></li>
+          <li><a href="../maschinegm/midi2maschine/">MIDI2Maschine</a></li>
+          <li><a href="../maschinegm/circuit2maschine/">Circuit2Maschine</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+        <ul>
+          <li><a href="../circuitgm/tracksdeck/">TracksDECK</a></li>
+          <li><a href="../circuitgm/tracksmaker/">TracksMAKER (soon)</a></li>
+          <li><a href="../circuitgm/rhythmdeck/">RhythmDECK (soon)</a></li>
+          <li><a href="../circuitgm/rhythmmaker/">RhythmMAKER (soon)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Pack Trimming</button>
+        <ul>
+          <li><a href="../circuitgm/circuittrim/">CircuitTrim</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>Seqtrak<span class="gm">GM</span> <span>Yamaha SEQTRAK</span></h1>
+    <p class="lede">Tools for Yamaha's SEQTRAK groovebox. The SEQTRAK has no project file you can make yourself: songs and sounds go on and off through Yamaha's SEQTRAK app. But a connected SEQTRAK can be read and written over USB MIDI, so the RosettaGM tools for it will be pages that talk to the unit from Chrome or Edge, the way TracksMAKER talks to a Circuit Tracks. Its 2,032 built-in sounds already cover the General MIDI instruments, so SeqtrakGM will start as a map from each GM sound to a SEQTRAK preset rather than a sample pack. Part of RosettaGM, which uses General MIDI as a common language between grooveboxes.</p>
+    <p class="alpha">Early research. None of this has been tried on a SEQTRAK by us yet; the first step is the read-only Probe below. Plan and findings: <a href="https://github.com/GuinanNo1/RosettaGM/blob/main/seqtrakgm/docs/seqtrak-status.md">SEQTRAK status notes</a>.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="section-title">Tools</p>
+  <div class="cards">
+    <section class="panel card">
+      <h2><a href="probe/">SEQTRAK Probe</a> <span class="status-tag alpha">For testing · v0.1</span></h2>
+      <p class="kind">Connected SEQTRAK → report and log (read only)</p>
+      <p>Connects to a SEQTRAK over USB, reads what it reports (firmware, projects, tempo, each track's type and sound, the selected pattern of every track, the scenes) and saves a log file to send back. It only sends read requests: nothing on the SEQTRAK is changed.</p>
+      <p class="links"><a href="probe/">Open</a></p>
+    </section>
+    <section class="panel card">
+      <h2>Seqtrak2MIDI <span class="status-tag soon">Planned</span></h2>
+      <p class="kind">Connected SEQTRAK → MIDI file</p>
+      <p>Reads every pattern and scene of the current project and writes a General MIDI file, with each track's SEQTRAK sound mapped to the nearest GM instrument.</p>
+    </section>
+    <section class="panel card">
+      <h2>MIDI2Seqtrak <span class="status-tag soon">Planned</span></h2>
+      <p class="kind">MIDI file → project on a connected SEQTRAK</p>
+      <p>Writes a MIDI file into an empty project slot: drum tracks, up to nine melodic tracks on SEQTRAK presets chosen from their GM sounds, patterns and scenes.</p>
+    </section>
+  </div>
+</main>
+<footer class="wrap sitefoot">
+  <p>Not affiliated with Yamaha; "SEQTRAK" is a trademark of Yamaha Corporation. SEQTRAK protocol facts come from <a href="https://github.com/jaeggerr/seqtrak-docs">seqtrak-docs</a> by Jaeger (MIT licence). Part of <a href="../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+</footer>
+</body>
+</html>
