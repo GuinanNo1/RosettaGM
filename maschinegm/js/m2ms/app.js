@@ -6,7 +6,7 @@
 import { parseMidi, GM_NAMES } from '../../../circuitgm/js/midifile.js';
 import { readZip, writeZipDeflate } from '../../../circuitgm/js/vendor/zip.js';
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
-import { arrange, buildProject, previewSong, soundsUsed, VERSION } from '../m2ms-core.js?v=20261208g';
+import { arrange, buildProject, previewSong, soundsUsed, withKits, isKit, VERSION } from '../m2ms-core.js?v=20261208k';
 import { SongPreview } from '../m2mid/preview.js?v=20261207s';
 import { audio } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
 
@@ -18,13 +18,18 @@ const showSteps = (on) => document.querySelectorAll('.after-load').forEach((e) =
 $('#version').textContent = `v${VERSION}`;
 setupMode('m2ms');
 
-// The template, its byte map and the sounds' zones, fetched once.
+// The template, its byte map and the sounds' zones (instruments and drum kits), fetched once.
 function data() {
   state.data ??= Promise.all([
     fetch('../data/m2m-template.mxprj?v=20261208b').then((r) => { if (!r.ok) throw new Error('template: ' + r.status); return r.arrayBuffer(); }),
     fetch('../data/m2m-plan.json?v=20261208d').then((r) => r.json()),
-    fetch('../data/mgm-zones.json?v=20261208b').then((r) => r.json()),
-  ]).then(([t, plan, zones]) => ({ template: new Uint8Array(t), plan, zones }));
+    fetch('../data/mgm-zones.json?v=20261208k').then((r) => r.json()),
+    fetch('../data/mgm-kits.json?v=20261208k').then((r) => r.json()),
+  ]).then(([t, plan, zones, kits]) => {
+    const all = withKits(zones, kits);
+    delete all['0'];                                             // the Standard kit is "k1"
+    return { template: new Uint8Array(t), plan, zones: all };
+  });
   return state.data;
 }
 data().catch(() => {});
@@ -54,8 +59,14 @@ async function load(file) {
   }
 }
 
-const soundOptions = (zones, key) => Object.keys(zones).sort((a, b) => a - b)
-  .map((k) => `<option value="${k}"${k === key ? ' selected' : ''}>${esc(zones[k].name)}</option>`).join('');
+// The sound picker: the drum kits first for the drum channel, the instruments first for the others.
+const soundOptions = (zones, key, drums) => {
+  const opt = (k) => `<option value="${k}"${k === key ? ' selected' : ''}>${esc(zones[k].name)}</option>`;
+  const kits = Object.keys(zones).filter(isKit).sort((a, b) => a.slice(1) - b.slice(1)).map(opt).join('');
+  const inst = Object.keys(zones).filter((k) => !isKit(k)).sort((a, b) => a - b).map(opt).join('');
+  const groups = [`<optgroup label="Drum kits">${kits}</optgroup>`, `<optgroup label="Instruments">${inst}</optgroup>`];
+  return (drums ? groups : groups.reverse()).join('');
+};
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 async function render() {
@@ -74,7 +85,7 @@ async function render() {
     return `<tr><td><button class="btn play" type="button" data-solo="${p.ch}" title="Play this part on its own" aria-label="Play group ${'ABCDEFGH'[p.group]}'s part">▶</button></td>
       <td><span class="gtag">${'ABCDEFGH'[p.group]}</span> <span class="short">Pattern 1</span></td>
       <td>${p.ch + 1} <span class="short">${esc(gm)}</span></td>
-      <td><span class="simple-only">${esc(p.sound)}</span><select class="adv" data-ch="${p.ch}" aria-label="MaschineGM sound for channel ${p.ch + 1}">${soundOptions(zones, p.key)}</select></td>
+      <td><span class="simple-only">${esc(p.sound)}</span><select class="adv" data-ch="${p.ch}" aria-label="MaschineGM sound for channel ${p.ch + 1}">${soundOptions(zones, p.key, p.ch === 9)}</select></td>
       <td class="c-num">${p.notes.length < p.total ? `${p.notes.length} of ${p.total}` : p.total}</td></tr>`;
   }).join('');
   $('#map tbody').querySelectorAll('select').forEach((sel) => sel.addEventListener('change', () => {
@@ -226,7 +237,7 @@ $('#build').addEventListener('click', async () => {
       '',
       ...used.map((n) => `  ${n}${withSounds && !missing.includes(n) ? ' (in this zip)' : ''}`),
       '',
-      'The MaschineGM pack: https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.1/MaschineGM-v0.1.zip',
+      'The MaschineGM pack: https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.2/MaschineGM-v0.2.zip',
       '',
       'Groups:',
       ...r.parts.map((p) => `  ${'ABCDEFGH'[p.group]}: MIDI channel ${p.ch + 1} -> ${p.sound} (${state.muted.has(p.ch) ? 'muted, no notes' : `${p.notes.length} notes`})`),

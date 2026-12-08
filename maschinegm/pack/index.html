@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MaschineGM: General MIDI sounds for the Maschine+</title>
-<meta name="description" content="MaschineGM: 128 General MIDI instruments and a GM Drum Kit as Maschine+ sounds (.mxsnd): looped stereo multisamples rendered from GeneralUser GS. One download for the Maschine+ user folder.">
+<meta name="description" content="MaschineGM: 128 General MIDI instruments and 8 GM drum kits as Maschine+ sounds (.mxsnd): looped stereo multisamples rendered from GeneralUser GS. One download for the Maschine+ user folder.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RosettaGM">
 <meta property="og:title" content="MaschineGM: General MIDI sounds for the Maschine+">
-<meta property="og:description" content="MaschineGM: 128 General MIDI instruments and a GM Drum Kit as Maschine+ sounds (.mxsnd): looped stereo multisamples rendered from GeneralUser GS. One download for the Maschine+ user folder.">
+<meta property="og:description" content="MaschineGM: 128 General MIDI instruments and 8 GM drum kits as Maschine+ sounds (.mxsnd): looped stereo multisamples rendered from GeneralUser GS. One download for the Maschine+ user folder.">
 <meta property="og:url" content="https://guinanno1.github.io/RosettaGM/maschinegm/pack/">
 <meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../site.webmanifest?v=2">
-<link rel="stylesheet" href="../../css/app.css?v=20261205logo5">
+<link rel="stylesheet" href="../../css/app.css?v=20261208menu">
 <style>
 .mgm-list td { vertical-align: top; padding: 4px 10px 4px 0; }
 .mgm-list td:first-child { font: 500 .9rem var(--mono); white-space: nowrap; }
@@ -43,6 +43,7 @@ ol.steps li { margin: 4px 0; }
           <li><a href="../../ep_gm/">Teenage Engineering EP (EP_GM)</a></li>
           <li><a href="../">Native Instruments Maschine (MaschineGM)</a></li>
           <li><a href="../../seqtrakgm/">Yamaha SEQTRAK (SeqtrakGM)</a></li>
+          <li><a href="../../trackergm/">Polyend Tracker (TrackerGM)</a></li>
         </ul>
       </li>
       <li class="navgroup current">
@@ -57,22 +58,30 @@ ol.steps li { margin: 4px 0; }
       </li>
       <li class="navgroup">
         <button type="button" aria-haspopup="true">MIDI Converters</button>
-        <ul>
+        <ul class="navconv">
+          <li><a href="../../converters/">Converter finder</a></li>
+          <li class="navhead">Make a MIDI file</li>
+          <li><a href="../../circuitgm/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../../ep_gm/ep2midi/">EP2MIDI</a></li>
+          <li><a href="../maschine2midi/">Maschine2MIDI</a></li>
+          <li class="navhead">Make for Circuit</li>
           <li><a href="../../circuitgm/midi2circuit/">MIDI2Circuit</a></li>
           <li><a href="../../circuitgm/midi2rhythm/">MIDI2Rhythm</a></li>
-          <li><a href="../../circuitgm/circuit2midi/">Circuit2MIDI</a></li>
           <li><a href="../../circuitgm/circuit2circuit/">Circuit2Circuit</a></li>
+          <li class="navhead">Make for Move</li>
           <li><a href="../../movegm/midi2move/">MIDI2Move</a></li>
           <li><a href="../../movegm/circuit2move/">Circuit2Move</a></li>
-          <li><a href="../../ep_gm/rhythm2ep/">Rhythm2EP</a></li>
-          <li><a href="../../ep_gm/tracks2ep/">Tracks2EP</a></li>
-          <li><a href="../../ep_gm/midi2ep/">MIDI2EP</a></li>
-          <li><a href="../../ep_gm/ep2ep/">EP2EP</a></li>
-          <li><a href="../../ep_gm/ep2midi/">EP2MIDI</a></li>
           <li><a href="../../movegm/ep2move/">EP2Move</a></li>
-          <li><a href="../maschine2midi/">Maschine2MIDI</a></li>
+          <li class="navhead">Make for EP</li>
+          <li><a href="../../ep_gm/midi2ep/">MIDI2EP</a></li>
+          <li><a href="../../ep_gm/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../../ep_gm/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="../../ep_gm/ep2ep/">EP2EP</a></li>
+          <li class="navhead">Make for Maschine</li>
           <li><a href="../midi2maschine/">MIDI2Maschine</a></li>
           <li><a href="../circuit2maschine/">Circuit2Maschine</a></li>
+          <li><a href="../ep2maschine/">EP2Maschine</a></li>
+          <li><a href="../move2maschine/">Move2Maschine</a></li>
         </ul>
       </li>
       <li class="navgroup">
@@ -95,8 +104,8 @@ ol.steps li { margin: 4px 0; }
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>Maschine<span class="gm">GM</span> <span>General MIDI sounds for the Maschine+</span> <em class="badge" title="Version of the MaschineGM pack">For testing · v0.1</em></h1>
-    <p class="lede">All 128 General MIDI instruments and a GM Drum Kit as Maschine sounds (<code>.mxsnd</code>), for the Maschine+ on Maschine 3. Each instrument is a Sampler with 16 looped stereo zones rendered from GeneralUser GS; the drum kit plays the GM drum notes 36-51. MIDI2Maschine and Circuit2Maschine projects play these sounds from your Maschine user folder.</p>
+    <h1>Maschine<span class="gm">GM</span> <span>General MIDI sounds for the Maschine+</span> <em class="badge" title="Version of the MaschineGM pack">For testing · v0.2</em></h1>
+    <p class="lede">All 128 General MIDI instruments and 8 drum kits as Maschine sounds (<code>.mxsnd</code>), for the Maschine+ on Maschine 3. Each instrument is a Sampler with 16 looped stereo zones rendered from GeneralUser GS; each drum kit plays the GM drum notes 36-51. MIDI2Maschine and Circuit2Maschine projects play these sounds from your Maschine user folder.</p>
     <p class="alpha"><b>For testing.</b> Tested on a Maschine+ running Maschine 3.7.1. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
@@ -104,16 +113,17 @@ ol.steps li { margin: 4px 0; }
 <main class="wrap">
   <section class="panel">
     <h2>Download</h2>
-    <p><a class="btn primary big" href="https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.1/MaschineGM-v0.1.zip">Download MaschineGM v0.1</a> (zip, 302 MB)</p>
+    <p><a class="btn primary big" href="https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.2/MaschineGM-v0.2.zip">Download MaschineGM v0.2</a> (zip, 309 MB)</p>
     <ol class="hint steps">
       <li>Unzip the download. Its <code>Sounds</code> folder holds one <code>.mxsnd</code> file and one "… Samples" folder for each sound.</li>
       <li>Put the Maschine+ in Storage mode and copy the contents of <code>Sounds</code> into <code>Native Instruments/Maschine 3/Sounds/</code> on the SD card.</li>
+      <li>Coming from v0.1? The instruments are the same, so copy v0.2 over it. v0.1's GM Drum Kit is now GM Kit 001 Standard; keep the old one if a project you made before 8 December uses it.</li>
       <li>On the Maschine+, the sounds appear in the browser under <i>USER › Sounds</i> (bank MaschineGM, by RosettaGM). Load one onto a pad, or open a project made by <a href="../midi2maschine/">MIDI2Maschine</a> or <a href="../circuit2maschine/">Circuit2Maschine</a>.</li>
     </ol>
   </section>
   <section class="panel">
     <h2>What's in it</h2>
-    <p>Named with their 1-based GM program numbers (001 Grand Piano to 128 Gunshot), plus <b>GM Drum Kit</b> (the GeneralUser GS standard kit on notes 36-51, one-shot).</p>
+    <p>Named with their 1-based GM program numbers (001 Grand Piano to 128 Gunshot), plus 8 drum kits named with their 1-based GS kit numbers.</p>
     <table class="mgm-list">
       <tr><td>1-8</td><td>Piano</td><td>001 Grand Piano, 002 Bright Piano, 003 E.Grand Piano, 004 Honky-tonk, 005 E.Piano 1, 006 E.Piano 2, 007 Harpsichord, 008 Clavinet</td></tr>
       <tr><td>9-16</td><td>Chromatic Percussion</td><td>009 Celesta, 010 Glockenspiel, 011 Music Box, 012 Vibraphone, 013 Marimba, 014 Xylophone, 015 Tubular Bells, 016 Dulcimer</td></tr>
@@ -132,7 +142,19 @@ ol.steps li { margin: 4px 0; }
       <tr><td>113-120</td><td>Percussive</td><td>113 Tinkle Bell, 114 Agogo, 115 Steel Drums, 116 Woodblock, 117 Taiko Drum, 118 Melodic Tom, 119 Synth Drum, 120 Reverse Cymbal</td></tr>
       <tr><td>121-128</td><td>Sound Effects</td><td>121 Fret Noise, 122 Breath Noise, 123 Seashore, 124 Bird Tweet, 125 Telephone, 126 Helicopter, 127 Applause, 128 Gunshot</td></tr>
     </table>
-    <p class="hint">Only one drum kit for now. Room, Power, Electronic, TR-808, Jazz, Brush and Orchestra kits (the GM2 kit set in GeneralUser GS) could follow.</p>
+    <h3>Drum kits</h3>
+    <p>The GM2 kit set from GeneralUser GS. Each kit is one Sampler sound that plays GM drum notes 36 (kick) to 51 (ride), one-shot, one drum per key, so a GM drum part plays as written. In <a href="../midi2maschine/">MIDI2Maschine</a>'s Advanced mode you pick the kit for channel 10; Standard is the default.</p>
+    <table class="mgm-list">
+      <tr><td>001</td><td>Standard</td><td>The general-purpose kit (v0.1's GM Drum Kit)</td></tr>
+      <tr><td>009</td><td>Room</td><td>Standard kit with roomier drums</td></tr>
+      <tr><td>017</td><td>Power</td><td>Heavier kick, snare and toms</td></tr>
+      <tr><td>025</td><td>Electronic</td><td>Electronic drums</td></tr>
+      <tr><td>026</td><td>TR-808</td><td>Analogue drum machine sounds (GeneralUser GS's 808/909 kit)</td></tr>
+      <tr><td>033</td><td>Jazz</td><td>Lighter kick and snare</td></tr>
+      <tr><td>041</td><td>Brush</td><td>Brushed snares</td></tr>
+      <tr><td>049</td><td>Orchestra</td><td>Concert bass drum, snare and timpani (notes 41-51 are timpani)</td></tr>
+    </table>
+    <p class="hint">Drum notes outside 36-51 aren't in the kits; MIDI2Maschine moves them to the closest kit sound.</p>
   </section>
 </main>
 

@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../site.webmanifest?v=2">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-c2ms')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
-<link rel="stylesheet" href="../../css/app.css?v=20261205logo5">
+<link rel="stylesheet" href="../../css/app.css?v=20261208menu">
 <link rel="stylesheet" href="../../ep_gm/css/r2e.css?v=20261204b">
 <style>
 .summary dl.r2e-summary { grid-column: 1 / -1; display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 4px 0 0; }
@@ -85,6 +85,7 @@ ol.steps li { margin: 4px 0; }
           <li><a href="../../ep_gm/">Teenage Engineering EP (EP_GM)</a></li>
           <li><a href="../">Native Instruments Maschine (MaschineGM)</a></li>
           <li><a href="../../seqtrakgm/">Yamaha SEQTRAK (SeqtrakGM)</a></li>
+          <li><a href="../../trackergm/">Polyend Tracker (TrackerGM)</a></li>
         </ul>
       </li>
       <li class="navgroup">
@@ -99,22 +100,30 @@ ol.steps li { margin: 4px 0; }
       </li>
       <li class="navgroup current">
         <button type="button" aria-haspopup="true">MIDI Converters</button>
-        <ul>
+        <ul class="navconv">
+          <li><a href="../../converters/">Converter finder</a></li>
+          <li class="navhead">Make a MIDI file</li>
+          <li><a href="../../circuitgm/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../../ep_gm/ep2midi/">EP2MIDI</a></li>
+          <li><a href="../maschine2midi/">Maschine2MIDI</a></li>
+          <li class="navhead">Make for Circuit</li>
           <li><a href="../../circuitgm/midi2circuit/">MIDI2Circuit</a></li>
           <li><a href="../../circuitgm/midi2rhythm/">MIDI2Rhythm</a></li>
-          <li><a href="../../circuitgm/circuit2midi/">Circuit2MIDI</a></li>
           <li><a href="../../circuitgm/circuit2circuit/">Circuit2Circuit</a></li>
+          <li class="navhead">Make for Move</li>
           <li><a href="../../movegm/midi2move/">MIDI2Move</a></li>
           <li><a href="../../movegm/circuit2move/">Circuit2Move</a></li>
-          <li><a href="../../ep_gm/rhythm2ep/">Rhythm2EP</a></li>
-          <li><a href="../../ep_gm/tracks2ep/">Tracks2EP</a></li>
-          <li><a href="../../ep_gm/midi2ep/">MIDI2EP</a></li>
-          <li><a href="../../ep_gm/ep2ep/">EP2EP</a></li>
-          <li><a href="../../ep_gm/ep2midi/">EP2MIDI</a></li>
           <li><a href="../../movegm/ep2move/">EP2Move</a></li>
-          <li><a href="../maschine2midi/">Maschine2MIDI</a></li>
+          <li class="navhead">Make for EP</li>
+          <li><a href="../../ep_gm/midi2ep/">MIDI2EP</a></li>
+          <li><a href="../../ep_gm/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../../ep_gm/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="../../ep_gm/ep2ep/">EP2EP</a></li>
+          <li class="navhead">Make for Maschine</li>
           <li><a href="../midi2maschine/">MIDI2Maschine</a></li>
           <li><a href="./" aria-current="page">Circuit2Maschine</a></li>
+          <li><a href="../ep2maschine/">EP2Maschine</a></li>
+          <li><a href="../move2maschine/">Move2Maschine</a></li>
         </ul>
       </li>
       <li class="navgroup">
@@ -137,7 +146,7 @@ ol.steps li { margin: 4px 0; }
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>Circuit2Maschine <span>Circuit → Maschine+ project</span> <em class="badge" title="Version of the Circuit2Maschine code running in this page">For testing · <span id="version">v0.5</span></em></h1>
+    <h1>Circuit2Maschine <span>Circuit → Maschine+ project</span> <em class="badge" title="Version of the Circuit2Maschine code running in this page">For testing · <span id="version">v0.5.1</span></em></h1>
     <p class="lede">Load a <b>Novation Circuit Rhythm</b> or <b>Circuit Tracks</b> pack and get a project for the Maschine+ (Maschine 3). Each Circuit track becomes a group, and the song plays from bar 1 as it does on the Circuit. Sample tracks (all eight on the Rhythm, Drum 1 to 4 on Tracks) play the pack's own samples from pad 1. Synth and MIDI tracks play a <b>MaschineGM</b> General MIDI sound.</p>
     <p class="alpha"><b>For testing.</b> 0.4 is being tried on a Maschine+: Circuit scenes and patterns now become Maschine scenes and patterns with the same numbers, and the reverb and delay sends go to a Plate Reverb and a Beat Delay. Track levels and pans aren't carried yet. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
@@ -235,6 +244,6 @@ ol.steps li { margin: 4px 0; }
 <footer class="wrap sitefoot">
   <p>The Maschine project format was worked out from projects saved by the Maschine software. MaschineGM samples rendered from GeneralUser GS by S. Christian Collins. Not affiliated with Native Instruments or Novation; "Maschine" and "Maschine+" are Native Instruments' trademarks, "Circuit" is Novation's. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/c2ms/app.js?v=20261208j"></script>
+<script type="module" src="../js/c2ms/app.js?v=20261208k"></script>
 </body>
 </html>

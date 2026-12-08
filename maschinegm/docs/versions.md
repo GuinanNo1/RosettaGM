@@ -8,9 +8,49 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Tool | Current | Shown as |
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
-| MIDI2Maschine | 0.2.1 | For testing · v0.2.1 |
-| Circuit2Maschine | 0.5 | For testing · v0.5 |
+| MIDI2Maschine | 0.3 | For testing · v0.3 |
+| Circuit2Maschine | 0.5.1 | For testing · v0.5.1 |
+| EP2Maschine | 0.1.1 | For testing · v0.1.1 |
+| Move2Maschine | 0.1 | For testing · v0.1 |
 | mxprj.js reader | 0.2.1 | (not shown) |
+| MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
+
+## Move2Maschine 0.1 (8 Dec 2026)
+
+- First page: an Ableton Move Set (.ablbundle) in, a Maschine+ project out (zip with `Projects/<name>.mxprj` and the
+  Set's samples it plays). Move track 1-4 -> group A-D, clip slot n -> pattern n, scene n -> Scene n, on
+  Circuit2Maschine's Template 4. Drum kits and Samplers play the Set's samples; MoveGM presets, Drift and
+  Wavetable play MaschineGM sounds; Reverb/Delay inserts set Aux 1/2. Design: `docs/move2maschine-design.md`.
+
+## EP2Maschine 0.1.1 (8 Dec 2026)
+
+- Preview fix (Ian, VOODOO PEOPLE v0.8): one-shot pads played at most 4 s in the page preview, so the 6.4 s
+  "pr voodoo guitar loop2" stopped part way. They now play their whole sample (up to 60 s). The project itself
+  was already right: drum groups use the Sampler's One Shot type, which plays the whole sample.
+- Reverb/delay sends (Ian: VOODOO PEOPLE v0.8 played well on the Maschine+ but had no audible reverb): 0.1 squared
+  the EP's FX fader before the Aux curve, so EP amounts of 0.13-0.23 became Aux levels of 0.23-0.32 (20-30 dB
+  down). The fader now maps like a Circuit send: Aux = 0.75 x amount^(1/3.5) (1 = 0 dB, 0.5 about -6 dB), giving
+  0.41-0.49 for that project. EP groups with FX amount 0 stay dry, and an EP has one master effect, so a project
+  with the reverb gets no delay.
+
+## EP2Maschine 0.1 (8 Dec 2026)
+
+- First page: an EP `.ppak` in, a Maschine+ project out (zip with `Projects/<name>.mxprj` and the EP samples it plays).
+  Each EP group's hit pads become a kit group (GM drum keys), each pitched pad a group; EP patterns and scenes keep
+  their numbers (Template 4). EP_GM sounds play MaschineGM instruments and kits. Design: `docs/ep2maschine-design.md`.
+
+## MaschineGM pack 0.2 and MIDI2Maschine 0.3 (8 Dec 2026)
+
+- Pack v0.2 (release `maschinegm-v0.2`, `MaschineGM-v0.2.zip`, 309 MB): the 128 instruments as in v0.1, and 8
+  drum kits instead of v0.1's single GM Drum Kit: GM Kit 001 Standard, 009 Room, 017 Power, 025 Electronic,
+  026 TR-808, 033 Jazz, 041 Brush, 049 Orchestra (1-based GS kit numbers; GeneralUser GS bank 128). Each is a
+  16-zone Sampler on notes 36-51, built by `tools/make_mgm_sound.py kits`; zones in `data/mgm-kits.json`.
+  GM Kit 001 Standard has v0.1's GM Drum Kit samples; `data/mgm-zones.json` "0" now names it.
+- `ep_gm/tools/fsrender.py` now sends the program change on the drum channel too, so `drum_zones(kit=…)`
+  renders the chosen kit (it always rendered Standard before).
+- MIDI2Maschine 0.3: Advanced mode's sound picker lists the drum kits (first for channel 10), Standard by
+  default. `tools/midi2maschine.py` takes the kit number as a fifth argument; tests/m2ms_check.mjs output
+  unchanged in form, and the TR-808 choice matches the Python tool byte for byte.
 
 ## Circuit2Maschine 0.5 (8 Dec 2026)
 

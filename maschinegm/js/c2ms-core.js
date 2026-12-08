@@ -23,7 +23,7 @@ import { noteName } from '../../circuitgm/js/c2c/coverage.js';
 import { wavBytes, RATE as RRATE } from '../../circuitgm/js/c2c/render.js';
 import { synthPatches, windowRoots, sustainLoop, heldRms, LOUD_RMS, LOOP_HOLD, LOOP_SUSTAIN, MAX_HOLD } from '../../ep_gm/js/sources/tracks.js';
 
-export const VERSION = '0.5';
+export const VERSION = '0.5.1';
 const UNPITCHED = 60;
 const ZONES = 16;
 const STEP = PPQ / 4;                            // lengths round up to a 1/16 step
@@ -306,6 +306,8 @@ function renderGroup(tr, hits, rd, name, scale) {
 // the Sampler's 16 zones (at most one per octave). A patch that sustains is rendered until its
 // envelope settles and gets a sustain loop, so notes hold for as long as they are played.
 export const RENDER_ZONES = 16;
+export const RENDER_TRIM_DB = -10;   // peak about -11 dBFS
+export const RENDER_RMS = LOUD_RMS - 10;
 export function planRenders(an, which = null) {
   if (an.rhythm) return [];
   const { pack, entry, song } = an;
@@ -343,7 +345,10 @@ export function useRenders(jobs, wavs) {
     const js = jobs.filter((j) => j.synth === t && wavs.has(j.id)).sort((a, b) => a.root - b.root);
     if (!js.length) continue;
     const loudest = Math.max(...js.map((j) => heldRms(wavs.get(j.id), j.hold)));
-    const gain = Math.min(1, 10 ** ((LOUD_RMS - loudest) / 20));
+    // Headroom: renders peak at 0.89 (-1 dBFS) and the Maschine has no master limiter, so chords and
+    // several groups together clipped (Ian's test 4, 8 Dec: synths overdriven, samples fine). Each patch's
+    // renders are also brought down by RENDER_TRIM_DB, and the loudest held note to at most RENDER_RMS.
+    const gain = Math.min(10 ** (RENDER_TRIM_DB / 20), 10 ** ((RENDER_RMS - loudest) / 20));
     const files = [];
     const blocks = js.map((j, i) => {
       const w = wavs.get(j.id);

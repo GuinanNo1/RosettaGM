@@ -83,8 +83,9 @@ MIDI2Maschine then fills the template in place:
 
 - one MIDI part per group, up to 8, with the drum part in a group of its own;
 - the group's pad-1 Sampler gets the MaschineGM sound for the part's GM program. It has the same
-  16-zone structure, so this is a values-only rewrite. The drum part uses **GM Drum Kit**: one
-  zone per note, 36 to 51, played as one-shots;
+  16-zone structure, so this is a values-only rewrite. The drum part uses a MaschineGM drum kit
+  (pack v0.2: 8 kits, GM Kit 001 Standard by default, picked in Advanced mode): one zone per note,
+  36 to 51, played as one-shots;
 - the song becomes one long pattern per group (Maschine's 960 ticks per quarter note). Unused notes
   are parked past the pattern's length, with velocity 1;
 - the pattern length is set to the song's length, rounded up to whole bars;

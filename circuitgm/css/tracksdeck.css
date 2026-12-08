@@ -803,3 +803,7 @@ body.doc { display: block; overflow: auto; }
 .faderbox .lvl output { font: 400 .72rem var(--mono); color: var(--lcd-ink); }
 .faderbox .lvl input.fader { writing-mode: vertical-lr; direction: rtl; width: 22px; height: 60px; margin: 0; accent-color: var(--fxc); }
 @media (max-width: 760px) { .faderbox { gap: 4px; padding: 6px 6px 0; } .faderbox .lvl span { font-size: .58rem; } }
+
+/* MIDI Converters menu: headed groups (tools/menu_converters.py writes it) */
+.navgroups .navgroup > ul.navconv a { padding: 4px 10px; }
+.navgroup > ul .navhead { padding: 8px 10px 2px; margin-top: 4px; border-top: 1px solid var(--line); font: 700 0.7rem var(--head); text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink); white-space: nowrap; }

@@ -5,7 +5,7 @@
 // sound (data/mgm-zones.json). Mirrors tools/midi2maschine.py, which tests/m2ms_check.mjs checks
 // byte for byte. Design and format notes: ../docs/midi2maschine-design.md.
 
-export const VERSION = '0.2.1';
+export const VERSION = '0.3';
 export const PPQ = 960;
 const TEMPLATE_LEN = 122880;                 // the first template's 32 bars: spare notes go past it
 // GM drum notes beyond the kit's 36-51 -> the closest kit sound
@@ -43,6 +43,16 @@ export function songParts(song) {
   return { tempo: song.tempo || 120, chans, prog, end, seen };
 }
 
+// Drum kit sounds: "0" (mgm-zones.json's Standard kit) and "k<kit>" (mgm-kits.json, 1-based GS kit
+// numbers, merged in by withKits). Their zones are notes 36-51, one drum each.
+export const isKit = (key) => key === '0' || String(key)[0] === 'k';
+export function withKits(zones, kits) {
+  if (!kits) return zones;
+  const out = { ...zones };
+  for (const [n, k] of Object.entries(kits)) out['k' + n] = k;
+  return out;
+}
+
 const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3] - b[3];
 
 // The plan for this song without writing: which channel goes where, with warnings.
@@ -64,19 +74,20 @@ export function arrange(song, plan, zones, choices = {}) {
   const parts = order.map((ch) => {
     const g = slot[ch];
     const drums = ch === 9;
-    let key = choices[ch] ?? (drums ? '0' : String(prog[ch] ?? 1));
+    let key = choices[ch] ?? (drums ? ('k1' in zones ? 'k1' : '0') : String(prog[ch] ?? 1));
     if (!(key in zones)) {
       warnings.push(`Channel ${ch + 1}: no MaschineGM sound for program ${key}; using 001 Grand Piano`);
       key = '1';
     }
     let notes = chans[ch].slice().sort(cmp);
-    if (key === '0') notes = notes.map(([p, n, v, l]) => [p, FOLD[n] ?? (n >= 36 && n <= 51 ? n : 39), v, l]);
+    const kit = isKit(key);
+    if (kit) notes = notes.map(([p, n, v, l]) => [p, FOLD[n] ?? (n >= 36 && n <= 51 ? n : 39), v, l]);
     const cap = plan.groups[g].cap;
     if (notes.length > cap) {
       warnings.push(`Channel ${ch + 1}: ${notes.length} notes, only the first ${cap} fit in group ${'ABCDEFGH'[g]}`);
       notes = notes.slice(0, cap);
     }
-    return { ch, group: g, key, sound: zones[key].name, drums: key === '0', notes, total: chans[ch].length };
+    return { ch, group: g, key, sound: zones[key].name, drums: kit, notes, total: chans[ch].length };
   });
   parts.sort((a, b) => a.group - b.group);
   return { tempo, length, bars: length / bar, parts, warnings };
