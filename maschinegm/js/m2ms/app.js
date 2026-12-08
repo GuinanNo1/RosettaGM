@@ -6,7 +6,7 @@
 import { parseMidi, GM_NAMES } from '../../../circuitgm/js/midifile.js';
 import { readZip, writeZipDeflate } from '../../../circuitgm/js/vendor/zip.js';
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
-import { arrange, buildProject, previewSong, soundsUsed, VERSION } from '../m2ms-core.js?v=20261208d';
+import { arrange, buildProject, previewSong, soundsUsed, VERSION } from '../m2ms-core.js?v=20261208g';
 import { SongPreview } from '../m2mid/preview.js?v=20261207s';
 import { audio } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
 

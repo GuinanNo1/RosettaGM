@@ -9,8 +9,18 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
 | MIDI2Maschine | 0.2.1 | For testing · v0.2.1 |
-| Circuit2Maschine | 0.3 | For testing · v0.3 |
+| Circuit2Maschine | 0.4 | For testing · v0.4 |
 | mxprj.js reader | 0.2.1 | (not shown) |
+
+## Circuit2Maschine 0.4 (8 Dec 2026)
+
+- Built on Template 4 (Ian's "C2M Template 4"): Circuit scene n is Maschine Scene n; each track's chain in a
+  scene is a Maschine pattern, a single Circuit pattern n in slot n and chains ("1-3") in slots 9-16, named
+  after it. Muted cells leave the scene slot empty.
+- Reverb and delay sends set each group's Aux 1 / Aux 2 levels, going to the template's Plate Reverb (group A
+  pad 15) and Beat Delay (pad 16).
+- Writer (`m2ms-core.js` fillProject) takes plan version 2 (patterns, scenes, Aux floats); MIDI2Maschine's
+  output is unchanged (checked byte for byte with tests/m2ms_check.mjs).
 
 ## Circuit2Maschine 0.3 (8 Dec 2026)
 

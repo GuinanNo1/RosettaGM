@@ -45,15 +45,25 @@ MIDI2Maschine's Template 3 (`data/m2m-template.mxprj`, byte map `data/m2m-plan.j
 - Drum tracks: samples as Rhythm tracks (One Shot, unpitched, root 60 or one key each from C1).
 - Tested in Node on Blue Monday, I Feel Love DL, Out Of Space DL and Voodoo DL (Ian's, private).
 
+## 0.4: Template 4, Circuit patterns and scenes (8 Dec 2026)
+- Template 4 is Ian's "C2M Template 4" (Maschine+ 3.7.1), made from C2M Base: 8 groups x 16 patterns of 1,024
+  notes (32 bars of 1/32 note repeat on pad 1), 16 scenes, Plate Reverb on group A pad 15, Beat Delay on pad 16;
+  groups B-H send Aux 1 -> A15 and Aux 2 -> A16 from the group, group A from its pad-1 sound (a group can't send
+  into its own sounds, so group A's group-level DEST list stops at Ext. 16). Group Duplicate copies patterns only
+  with both +EVENT and CONTENT on. Ian saved it with samples; `tools/make_c2m_plan.py` points every Sampler back
+  at the pack's 001 Grand Piano and writes `data/c2m-template.mxprj` + `data/c2m-plan.json` (plan version 2).
+- Circuit scene n -> Maschine Scene n. A track's chain in that scene -> one Maschine pattern: a single Circuit
+  pattern n in slot n (same numbers), a chain ("1-3") in slots 9-16 (then any free slot), named after it; unused
+  slots "Empty". A pattern holds one pass of the chain (sum of its patterns' lengths) and loops on its own, cut
+  from the first scene that plays that chain. Muted cells (scene mask or page grid) leave the slot empty.
+- Aux levels: 0.75 x (send/127)^(1/3.5) (0.75 = 0 dB; Ian's "about -6 dB" saved as 0.615); 0 = -inf. Rhythm
+  sends from row bytes 28/29; Tracks from the tail's send bytes (order S1, S2, D1-4, M1, M2); FX bypass -> 0.
+- The arranger still holds Template 4's single section, so the scene order isn't carried: scenes are played in
+  Ideas view. The Circuit's reverb/delay presets aren't copied to the Plate Reverb / Beat Delay yet.
+
 ## Not yet
-- **Patterns and scenes** (Ian, 8 Dec): Circuit pattern n → the group's Pattern n, Circuit Scene k → Maschine
-  Scene k, scene chain → Arranger sections; a scene chaining patterns 1-3 on a track → one pattern named
-  "Pattern 1-3" (Circuit2Move's labels). Needs objects added to the archive (patterns, scenes, sections), which
-  the writer can't do: asked Ian for a before/after save ("MASTER scene2": Scene 2 + empty Pattern 2 in A).
-- **Reverb and delay** (Ian, 8 Dec): Maschine's own **Reverb** (Room/Hall/Plate) and **Beat Delay** (tempo
-  synced) as send effects: a Sound or Group with the effect in its first plug-in slot, each group sending on
-  Aux 1 (reverb, level from Rhythm row byte 28 as Circuit2Move) and Aux 2 (delay). Needs the same object
-  insertion, or a template with them (Maschine+ manual 15.4: send effects).
+- Scene chain -> Arranger sections (needs objects added, or a template with 16 sections).
+- Circuit reverb/delay presets -> Plate Reverb / Beat Delay parameters (find their rows in Template 4).
 - Track level (row byte 26) and pan (27); Tune beyond whole semitones; filter/drive macros; Grid FX.
 - Circuit Tracks synth patches → Maschine synth settings; drum pitch/decay automation; MIDI tracks' real
   instruments (they default to 001 Grand Piano).
@@ -61,3 +71,5 @@ MIDI2Maschine's Template 3 (`data/m2m-template.mxprj`, byte map `data/m2m-plan.j
 ## Hardware tests
 - Test 1 (8 Dec, project files `maschinegm/tests/Circuit2Maschine-test1.zip`): Voodoo People (VoodooFX),
   Prodigy, TEARDROP (Ian's Rhythm packs in `CircuitGM-testdata/rhythm`, private). Waiting for Ian.
+- Test 3 (8 Dec, project files `maschinegm/tests/Circuit2Maschine-test3.zip`): 0.4 on Template 4: Voodoo People,
+  Blue Monday, I feel love, with Circuit scenes/patterns and Aux sends. Waiting for Ian.
