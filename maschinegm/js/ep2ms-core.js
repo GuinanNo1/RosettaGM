@@ -20,7 +20,7 @@ import { readWav, GROUPS as EPG, PAD_LABEL, TICKS_PER_BEAT, TICKS_PER_BAR, FX } 
 import { fillProject, PPQ, FOLD } from './m2ms-core.js?v=20261208g';
 
 export { readProject, soundIndex };
-export const VERSION = '0.1';
+export const VERSION = '0.1.1';
 export const GROUPS = 'ABCDEFGH';
 const ZONES = 16;
 const SCALE = PPQ / TICKS_PER_BEAT;              // EP 96 ticks a beat -> Maschine 960

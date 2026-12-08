@@ -10,7 +10,7 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
 | MIDI2Maschine | 0.3 | For testing · v0.3 |
 | Circuit2Maschine | 0.4.1 | For testing · v0.4.1 |
-| EP2Maschine | 0.1 | For testing · v0.1 |
+| EP2Maschine | 0.1.1 | For testing · v0.1.1 |
 | Move2Maschine | 0.1 | For testing · v0.1 |
 | mxprj.js reader | 0.2.1 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
@@ -21,6 +21,12 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
   Set's samples it plays). Move track 1-4 -> group A-D, clip slot n -> pattern n, scene n -> Scene n, on
   Circuit2Maschine's Template 4. Drum kits and Samplers play the Set's samples; MoveGM presets, Drift and
   Wavetable play MaschineGM sounds; Reverb/Delay inserts set Aux 1/2. Design: `docs/move2maschine-design.md`.
+
+## EP2Maschine 0.1.1 (8 Dec 2026)
+
+- Preview fix (Ian, VOODOO PEOPLE v0.8): one-shot pads played at most 4 s in the page preview, so the 6.4 s
+  "pr voodoo guitar loop2" stopped part way. They now play their whole sample (up to 60 s). The project itself
+  was already right: drum groups use the Sampler's One Shot type, which plays the whole sample.
 
 ## EP2Maschine 0.1 (8 Dec 2026)
 
