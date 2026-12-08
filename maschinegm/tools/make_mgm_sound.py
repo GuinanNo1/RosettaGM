@@ -124,6 +124,51 @@ FAMILIES = ['Piano', 'Chromatic Percussion', 'Organ', 'Guitar', 'Bass', 'Strings
 DRUMS = list(range(36, 52))       # kick 36 to ride 51: one zone per note
 
 
+def sampler_edits(rows, paths, name, zones, drums=False, folder='Sounds'):
+    """Archive edits that point a 16-zone Sampler (zone sample-path rows `paths`) at `zones`
+    (dicts: lo, hi, root, file, frames, loop or None), with samples in
+    "<folder>/<name> Samples/". Shared by make_mgm_sound.py and midi2maschine.py."""
+    edits = {}
+    for z, zn in zip(paths, zones):
+        lo, hi, root, loop = zn['lo'], zn['hi'], zn['root'], zn['loop']
+        old = rows[z][2]
+        p = old.index(b'Sounds/')
+        q = old.index(b'.wav', p) + 4
+        assert old[p - 2] == 1 and old[p - 1] == q - p
+        edits[z] = old[:p - 2] + pstr('%s/%s Samples/%s' % (folder, name, zn['file'])) + old[q:]
+        last = zn['frames'] - 1
+        w48 = round(last * 48000 / SR)
+        edits[z + 7] = setv(rows[z + 7][2], 4, {1: last, 2: last, 3: w48})
+        if loop:
+            ls, le = loop
+            edits[z + 11] = setv(rows[z + 11][2], 4, {1: ls, 2: ls, 3: ls + 1})
+            edits[z + 14] = setv(rows[z + 14][2], 4, {1: le, 2: le, 3: le + 1})
+            edits[z + 18] = setv(rows[z + 18][2], 4, {1: 1, 2: 1, 3: 0})
+        else:
+            edits[z + 11] = setv(rows[z + 11][2], 4, {1: 0, 2: 0, 3: 0})
+            edits[z + 14] = setv(rows[z + 14][2], 4, {1: last, 2: last, 3: w48})
+            edits[z + 18] = setv(rows[z + 18][2], 4, {1: 0, 2: 0, 3: 0})
+        # The third number in these rows looks like the value before the last edit (root 24 -> 23,
+        # loop start 10000 -> 10001); write the value itself.
+        edits[z + 34] = setv(rows[z + 34][2], 4, {1: root, 2: root, 3: root})
+        edits[z + 38] = setv(rows[z + 38][2], 4, {1: lo, 2: lo, 3: lo})
+        edits[z + 41] = setv(rows[z + 41][2], 4, {1: hi, 2: hi, 3: hi})
+        edits[z + 75] = setv(rows[z + 75][2], 3, {1: last, 2: last})
+        edits[z + 79] = setv(rows[z + 79][2], 4, {3: last})
+    tpe = paths[-1] + 107                         # Sampler TYPE: one-shot (0) for drums, ADSR (2)
+    assert lead(rows[tpe][2], 3)[0][0] == 0
+    edits[tpe] = setv(rows[tpe][2], 3, {1: 0 if drums else 2, 2: 0 if drums else 2})
+    return edits
+
+
+def save_manifest(out, name, program, zones):
+    """mgm-zones.json in the output folder: every sound's zones, for MIDI2Maschine."""
+    path = os.path.join(out, 'mgm-zones.json')
+    m = json.load(open(path)) if os.path.exists(path) else {}
+    m[str(program)] = {'name': name, 'zones': zones}
+    json.dump(m, open(path, 'w'), indent=0)
+
+
 def build(template, sf2, out, program):
     """program 1-128, or 0 for the GM drum kit (Standard kit, notes 36-51, one zone each)."""
     import mgm_render
@@ -145,41 +190,17 @@ def build(template, sf2, out, program):
     else:
         lay = [(0 if n == DRUMS[0] else n, n, n) for n in DRUMS]
         rendered = mgm_render.drum_zones(sf2, DRUMS)
-    edits = {}
-    for z, (lo, hi, root) in zip(paths, lay):
+    zones = []
+    for lo, hi, root in lay:
         pcm, loop = rendered[root]
         fname = '%s %03d %s%d.wav' % (name, root, NOTE[root % 12], root // 12 - 1)
         with wave.open(os.path.join(sdir, fname), 'wb') as w:
             w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
             w.writeframes(pcm.tobytes())
-        old = rows[z][2]
-        p = old.index(b'Sounds/')
-        q = old.index(b'.wav', p) + 4
-        assert old[p - 2] == 1 and old[p - 1] == q - p
-        edits[z] = old[:p - 2] + pstr('Sounds/%s Samples/%s' % (name, fname)) + old[q:]
-        frames = len(pcm)
-        last = frames - 1
-        w48 = round(last * 48000 / SR)
-        edits[z + 7] = setv(rows[z + 7][2], 4, {1: last, 2: last, 3: w48})
-        if loop:
-            ls, le = loop
-            edits[z + 11] = setv(rows[z + 11][2], 4, {1: ls, 2: ls, 3: ls + 1})
-            edits[z + 14] = setv(rows[z + 14][2], 4, {1: le, 2: le, 3: le + 1})
-            edits[z + 18] = setv(rows[z + 18][2], 4, {1: 1, 2: 1, 3: 0})
-        else:
-            edits[z + 11] = setv(rows[z + 11][2], 4, {1: 0, 2: 0, 3: 0})
-            edits[z + 14] = setv(rows[z + 14][2], 4, {1: last, 2: last, 3: w48})
-            edits[z + 18] = setv(rows[z + 18][2], 4, {1: 0, 2: 0, 3: 0})
-        # The third number in these rows looks like the value before the last edit (root 24 -> 23,
-        # loop start 10000 -> 10001); write the value itself.
-        edits[z + 34] = setv(rows[z + 34][2], 4, {1: root, 2: root, 3: root})
-        edits[z + 38] = setv(rows[z + 38][2], 4, {1: lo, 2: lo, 3: lo})
-        edits[z + 41] = setv(rows[z + 41][2], 4, {1: hi, 2: hi, 3: hi})
-        edits[z + 75] = setv(rows[z + 75][2], 3, {1: last, 2: last})
-        edits[z + 79] = setv(rows[z + 79][2], 4, {3: last})
-    if not program:                               # drums play out: Sampler TYPE one-shot (0)
-        assert lead(rows[paths[-1] + 107][2], 3)[0] == [0, 2, 2]
-        edits[paths[-1] + 107] = setv(rows[paths[-1] + 107][2], 3, {1: 0, 2: 0})
+        zones.append({'lo': lo, 'hi': hi, 'root': root, 'file': fname, 'frames': len(pcm),
+                      'loop': list(loop) if loop else None})
+    edits = sampler_edits(rows, paths, name, zones, drums=not program)
+    save_manifest(out, name, program, zones)
     # the sound's name
     old = pstr(tname.decode())
     hits = [i for i, r in enumerate(rows) if old in r[2] and b'.wav' not in r[2] and i not in edits]

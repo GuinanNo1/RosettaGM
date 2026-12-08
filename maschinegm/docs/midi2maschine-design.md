@@ -1,4 +1,20 @@
-# MIDI2Maschine: design (draft, 7 Dec 2026)
+# MIDI2Maschine: design (draft, 7 Dec 2026; 0.1 tool 8 Dec 2026)
+
+**Status 8 Dec:** Ian's template arrived and `tools/midi2maschine.py` (0.1, command line) fills it.
+Test 4 (two Ode to Joy projects, 8 and 40 bars) is waiting on the Maschine+.
+
+What the template turned out to be (Maschine 3.7.1): 8 groups, each with RGM Clean on pad 1
+(its samples are still at `Sounds/RGM Clean Samples/`). The 32 bars are a Maschine 3 **clip**
+("Clip 1", 122,880 ticks) with **999 notes** per group. Each group's note list has a header row
+(count 999, first position, then `01 70`, where 0x70 is the NoteEvent class), then one values row
+per note: `00 <len> 64 <note> <vel>`; the first note of group A has an extra `00 01` before
+the `64`. The next note's position comes either at the end of that row or in the next row, as
+`<pos> 01 70`. There is a single clip-length row, `[0, 122880, 122880, …]`, and the tempo is the
+float written twice near the start, as before. Projects point at the MaschineGM sounds where the
+pack installs them (`Sounds/<sound> Samples/`), so a project carries no samples of its own.
+`tools/make_mgm_sound.py` writes `mgm-zones.json` (each sound's zones) for MIDI2Maschine.
+`tests/m2m_verify.py` reads a written project back.
+
 
 Goal: a Standard MIDI File in, a Maschine+ project out (Maschine 3.7.1 `.mxprj` plus the MaschineGM
 samples it uses), every MIDI part playing a MaschineGM sound.
