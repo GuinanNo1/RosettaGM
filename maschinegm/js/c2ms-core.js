@@ -16,10 +16,10 @@
 // - the song (scene chain, or every used scene) as one pattern per group, Scene 1, as MIDI2Maschine.
 //   Notes are cut at the track's next step (a Circuit track plays one sample at a time), One Shot notes
 //   last the sample's length at their pitch, Gated notes their gate.
-import { songOf, renderSong, sceneOrder, defaultOrderKind, usedScenes, guessProgram, PPQ as CPPQ } from '../../circuitgm/js/song.js';
-import { fillProject, PPQ } from './m2ms-core.js';
+import { songOf, renderSong, sceneOrder, defaultOrderKind, usedScenes, guessProgram, patternTicks, PPQ as CPPQ } from '../../circuitgm/js/song.js';
+import { fillProject, PPQ } from './m2ms-core.js?v=20261208g';
 
-export const VERSION = '0.3';
+export const VERSION = '0.4';
 const UNPITCHED = 60;
 const ZONES = 16;
 const STEP = PPQ / 4;                            // lengths round up to a 1/16 step
@@ -74,6 +74,11 @@ export function analyse(pack, entry, opts = {}) {
   const order = sceneOrder(song, orderKind, opts.custom ?? '').filter((s) => song.scenes[s]);
   const r = renderSong(song, { order: order.length ? order : [0], sceneMutes: true, swing: true });
   const rows = entry.project.mix?.rows;
+  // FX sends 0-127: a Rhythm track's settings bytes 28/29; Circuit Tracks keeps them in the tail, in the
+  // order Synth 1, Synth 2, Drum 1-4, MIDI 1, MIDI 2 (our tracks: Synth 1, Synth 2, MIDI 1, MIDI 2, Drum 1-4)
+  const fx = entry.project.fx ?? {};
+  const SEND_AT = [0, 1, 6, 7, 2, 3, 4, 5];
+  const bypass = !!fx.fxBypass;
   const tracks = song.tracks.map((tr) => {
     const row = rows?.[tr.index];
     const gm = tr.kind === 'synth' || tr.kind === 'midi';
@@ -87,7 +92,8 @@ export function analyse(pack, entry, opts = {}) {
       mode: gm ? 1 : row ? Math.min(2, row[1] ?? 0) : 0,       // 0 One Shot, 1 Gated, 2 Loop
       tune: row ? Math.round(0.2 * ((row[10] ?? 64) - 64)) : 0, // the Tune macro, in semitones
       level: row ? row[26] : 100, pan: row ? row[27] : 64,
-      reverb: row ? row[28] ?? 0 : 0,
+      reverb: bypass ? 0 : row ? row[28] ?? 0 : fx.reverbSends?.[SEND_AT[tr.index]] ?? 0,
+      delay: bypass ? 0 : row ? row[29] ?? 0 : fx.delaySends?.[SEND_AT[tr.index]] ?? 0,
     };
   });
   // the song grid: one column per scene in play order, one cell per track (its pattern chain, or null
@@ -100,7 +106,9 @@ export function analyse(pack, entry, opts = {}) {
         if ((sc.mask >> tr.index) & 1) return null;
         const c = sc.chains[tr.index];
         const n = r.hits.filter((h) => h.track === tr.index && h.tick >= st.tick && h.tick < st.tick + st.length).length;
-        return { label: c.start === c.end ? String(c.start + 1) : `${c.start + 1}-${c.end + 1}`, notes: n };
+        let chain = 0;
+        for (let p = c.start; p <= c.end; p++) chain += patternTicks(tr.patterns[p]);
+        return { label: c.start === c.end ? String(c.start + 1) : `${c.start + 1}-${c.end + 1}`, start: c.start, end: c.end, chain, notes: n };
       }),
     };
   });
@@ -277,6 +285,7 @@ export const samplesUsed = (r) => {
 
 // ---------- 4. Build ----------
 export function buildProject(template, plan, an, info, opts = {}) {
+  if (plan.version === 2) return buildScenes(template, plan, an, info, opts);
   const r = arrange(an, info, opts);
   const muted = opts.muted ?? new Set();
   const groups = plan.groups.map((gp, g) => {
@@ -291,4 +300,68 @@ export function buildProject(template, plan, an, info, opts = {}) {
   });
   if (groups.every((g) => !g)) throw new Error('This project has nothing the Maschine can play.');
   return { bytes: fillProject(template, plan, { tempo: r.tempo, length: r.length, groups, name: r.name }), ...r };
+}
+
+// ---------- 5. Template 4: Circuit patterns and scenes as Maschine patterns and scenes ----------
+// Circuit scene n -> Maschine Scene n. In it, each group plays the pattern holding its track's chain:
+// a single Circuit pattern n sits in the group's pattern slot n (so the numbers match the Circuit),
+// a chain ("1-3") in slots 9-16, named after the chain. A pattern holds one pass of the chain and
+// loops on its own, as on the Circuit. A muted cell (the scene's mutes, or the page grid) leaves the
+// slot empty. Aux 1 / Aux 2 levels follow the Circuit's reverb and delay sends.
+export const sendLevel = (send) => (send > 0 ? 0.75 * Math.pow(Math.min(127, send) / 127, 1 / 3.5) : 0);
+
+export function arrangeScenes(an, info, opts = {}, max = { patterns: 16, cap: 1024 }) {
+  const r = arrange(an, info, { ...opts, cellMutes: null });
+  const scale = PPQ / CPPQ;
+  const cellMutes = opts.cellMutes ?? new Set();
+  const scenes = [];                                // [Circuit scene] -> [group] -> slot | null
+  r.groups.forEach((grp, g) => {
+    grp.patterns = Array(max.patterns).fill(null);
+    grp.slotOf = new Map();
+    if (!grp.zones?.length) return;
+    const free = (k) => grp.patterns[k] == null;
+    an.sections.forEach((sec, si) => {
+      const cell = sec.cells[g];
+      scenes[sec.scene] = scenes[sec.scene] ?? Array(GROUPS.length).fill(null);
+      if (!cell || cellMutes.has(`${si}|${g}`)) return;
+      const key = `${cell.start}-${cell.end}`;
+      if (!grp.slotOf.has(key)) {
+        let k = cell.start === cell.end && cell.start < max.patterns && free(cell.start) ? cell.start : -1;
+        if (k < 0) for (let j = 8; j < max.patterns && k < 0; j++) if (free(j)) k = j;
+        if (k < 0) for (let j = 0; j < max.patterns && k < 0; j++) if (free(j)) k = j;
+        if (k < 0) {
+          r.warnings.push(`${grp.track.label}: more than ${max.patterns} different pattern chains; scene ${sec.scene + 1} leaves it out.`);
+          return;
+        }
+        const t0 = Math.round(sec.tick * scale), len = Math.max(STEP, Math.round(cell.chain * scale));
+        let notes = grp.notes.filter((n) => n[0] >= t0 && n[0] < t0 + len)
+          .map((n) => [n[0] - t0, n[1], n[2], Math.max(1, Math.min(n[3], t0 + len - n[0]))]);
+        if (notes.length > max.cap) {
+          r.warnings.push(`${grp.track.label}: pattern ${cell.label} has ${notes.length} notes, only the first ${max.cap} fit.`);
+          notes = notes.slice(0, max.cap);
+        }
+        grp.patterns[k] = { name: cell.label, length: len, notes };
+        grp.slotOf.set(key, k);
+      }
+      scenes[sec.scene][g] = grp.slotOf.get(key);
+    });
+    grp.aux = [sendLevel(grp.track.reverb), sendLevel(grp.track.delay)];
+  });
+  return { ...r, scenes };
+}
+
+function buildScenes(template, plan, an, info, opts) {
+  const r = arrangeScenes(an, info, opts, { patterns: plan.patternsMax, cap: plan.groups[0].cap });
+  const muted = opts.muted ?? new Set();
+  const groups = plan.groups.map((gp, g) => {
+    const grp = r.groups[g];
+    if (!grp?.zones?.length) return null;
+    return {
+      name: grp.sound, type: 2, zones: grp.zones, aux: grp.aux,
+      patterns: grp.patterns.map((p) => (p && !muted.has(g) ? p : { name: 'Empty', length: 4 * PPQ, notes: [] })),
+    };
+  });
+  if (groups.every((g) => !g)) throw new Error('This project has nothing the Maschine can play.');
+  const scenes = Array.from({ length: plan.scenesMax }, (_, s) => (r.scenes[s] ?? []).map((k, g) => (muted.has(g) ? null : k)));
+  return { bytes: fillProject(template, plan, { tempo: r.tempo, length: r.length, groups, scenes, name: r.name }), ...r };
 }

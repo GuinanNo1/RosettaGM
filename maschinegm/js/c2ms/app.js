@@ -6,9 +6,9 @@
 import { loadPack } from '../../../circuitgm/js/pack.js';
 import { writeZipDeflate } from '../../../circuitgm/js/vendor/zip.js';
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
-import { PPQ } from '../m2ms-core.js?v=20261208d';
+import { PPQ } from '../m2ms-core.js?v=20261208g';
 import { PPQ as CPPQ } from '../../../circuitgm/js/song.js';
-import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION } from '../c2ms-core.js?v=20261208f';
+import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION } from '../c2ms-core.js?v=20261208g';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
 
@@ -21,8 +21,8 @@ setupMode('c2ms');
 
 function data() {
   state.data ??= Promise.all([
-    fetch('../data/m2m-template.mxprj?v=20261208b').then((r) => { if (!r.ok) throw new Error('template: ' + r.status); return r.arrayBuffer(); }),
-    fetch('../data/m2m-plan.json?v=20261208d').then((r) => r.json()),
+    fetch('../data/c2m-template.mxprj?v=20261208g').then((r) => { if (!r.ok) throw new Error('template: ' + r.status); return r.arrayBuffer(); }),
+    fetch('../data/c2m-plan.json?v=20261208g').then((r) => r.json()),
     fetch('../data/mgm-zones.json?v=20261208b').then((r) => r.json()),
   ]).then(([t, plan, zones]) => ({ template: new Uint8Array(t), plan, zones }));
   return state.data;
@@ -302,7 +302,11 @@ $('#build').addEventListener('click', async () => {
       'Groups (Circuit track -> group, sound on pad 1):',
       ...r.groups.map((g, i) => `  ${GROUPS[i]}: ${g.track.label} -> ${g.sound ?? '(no sample)'} (${state.muted.has(i) ? 'muted, no notes' : `${g.notes.length} notes`})`),
       '',
-      `Scenes played: ${an.order.map((s) => s + 1).join(', ')}. The whole song is Pattern 1 of each group, in Scene 1.`,
+      `Circuit scene order: ${an.order.map((s) => s + 1).join(', ')}. Scene n on the Maschine is the Circuit's scene n: in Ideas view, press a scene, then play.`,
+      'Patterns use the Circuit\'s numbers: pattern 3 is the Circuit\'s pattern 3; chains such as "1-3" are in patterns 9-16. Unused slots are named Empty.',
+      ...(r.scenes ? ['', 'Scenes (group: pattern):', ...r.scenes.map((sc, s) => sc && `  Scene ${s + 1}: ${sc.map((k, g) => (k == null ? null : `${GROUPS[g]} ${r.groups[g].patterns[k].name}`)).filter(Boolean).join(', ') || '(empty)'}`).filter(Boolean)] : []),
+      '',
+      'Reverb and delay: each track\'s Circuit sends set its group\'s Aux 1 (Plate Reverb, group A pad 15) and Aux 2 (Beat Delay, pad 16).',
       ...(state.cellMutes.size ? [`Muted on the page: ${[...state.cellMutes].map((k) => { const [si, t] = k.split('|').map(Number); return `${GROUPS[t]} in scene ${an.sections[si].scene + 1}`; }).join(', ')}.`] : []),
       ...(r.warnings.length ? ['', 'Warnings:', ...r.warnings.map((w) => `  ${w}`)] : []),
       '',

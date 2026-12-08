@@ -22,6 +22,7 @@ export function enc(v) {
   while (v > 0) { out.push(v % 256); v = Math.floor(v / 256); }
   return [out.length, ...out];
 }
+const hex = (h) => h.match(/../g).map((x) => parseInt(x, 16));
 const pstr = (s) => { const b = te.encode(s); return [...enc(b.length), ...b]; };
 // Python's round(): halves go to the even neighbour
 const pyRound = (x) => { const f = Math.floor(x), d = x - f; return d > 0.5 || (d === 0.5 && f % 2) ? f + 1 : f; };
@@ -102,6 +103,8 @@ export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschin
 // sound, no notes) or { name, type (Sampler TYPE: 0 one-shot, 2 ADSR), notes: [[pos, note, vel, len]]
 // sorted, at most the group's cap, zones: [16] -> { path (from the user folder), frames, loop: [s, e] | null,
 // root, lo, hi } } }. Returns the project's bytes.
+// Template 4 (plan.version 2, Circuit2Maschine) instead takes per group patterns: [16] -> null | { name,
+// length, notes } and aux: [aux 1, aux 2] levels, and spec.scenes: [16] -> [8] -> pattern index | null.
 export function fillProject(template, plan, spec) {
   if (!(plan.tempo > 0)) throw new Error('the template has no tempo');
   template = template.slice();                 // the tempo: two floats, written before splicing
@@ -110,10 +113,20 @@ export function fillProject(template, plan, spec) {
   const spans = [];                            // [start, end, bytes]
   const put = (s, bytes) => spans.push([s[0], s[1], bytes]);
   const park = Math.max(spec.length, TEMPLATE_LEN);
+  const putNotes = (sl, notes, cap, park) => {
+    notes = notes.concat(Array.from({ length: cap - notes.length }, (_, k) => [park + 240 * k, 60, 1, 120]));
+    put(sl.head, enc(notes[0][0]));
+    sl.notes.forEach((s, k) => {
+      const [, note, vel, dur] = notes[k];
+      put([s[0], s[1]], enc(dur));
+      put([s[2], s[3]], [...enc(note), ...enc(Math.max(1, Math.min(127, vel)))]);
+      if (s[5]) put([s[4], s[5]], enc(notes[k + 1][0]));
+    });
+  };
   plan.groups.forEach((gp, g) => {
     const grp = spec.groups[g];
-    let notes = grp ? grp.notes : [];
-    if (notes.length > gp.cap) throw new Error(`group ${'ABCDEFGH'[g]}: ${notes.length} notes, room for ${gp.cap}`);
+    const notes = grp?.notes ?? [];
+    if (!gp.patterns && notes.length > gp.cap) throw new Error(`group ${'ABCDEFGH'[g]}: ${notes.length} notes, room for ${gp.cap}`);
     if (grp) {
       if (grp.zones.length !== gp.zones.length) throw new Error(`group ${'ABCDEFGH'[g]}: ${grp.zones.length} zones, the template has ${gp.zones.length}`);
       gp.zones.forEach((zs, k) => {
@@ -134,16 +147,32 @@ export function fillProject(template, plan, spec) {
       gp.type.forEach((s) => put(s, enc(grp.type)));
       gp.names.forEach((s) => put(s, pstr(grp.name)));
     }
-    notes = notes.concat(Array.from({ length: gp.cap - notes.length }, (_, k) => [park + 240 * k, 60, 1, 120]));
-    put(gp.head, enc(notes[0][0]));
-    gp.notes.forEach((s, k) => {
-      const [, note, vel, dur] = notes[k];
-      put([s[0], s[1]], enc(dur));
-      put([s[2], s[3]], [...enc(note), ...enc(Math.max(1, Math.min(127, vel)))]);
-      if (s[5]) put([s[4], s[5]], enc(notes[k + 1][0]));
-    });
+    if (gp.patterns) {
+      // Template 4 (Circuit2Maschine): 16 patterns per group, each with its own notes and length
+      gp.patterns.forEach((pt, k) => {
+        const p = grp?.patterns?.[k];
+        const pn = p ? p.notes : [];
+        if (pn.length > gp.cap) throw new Error(`group ${'ABCDEFGH'[g]} pattern ${k + 1}: ${pn.length} notes, room for ${gp.cap}`);
+        const len = p ? p.length : 4 * PPQ;
+        putNotes(pt, pn, gp.cap, Math.max(len, TEMPLATE_LEN));
+        pt.lengths.forEach((s) => put(s, enc(len)));
+        if (p?.name != null) put(pt.name, pstr(p.name));
+      });
+      return;
+    }
+    putNotes(gp, notes, gp.cap, park);
     if (gp.lengths) gp.lengths.forEach((s, i) => put(s, enc(i === 2 ? 2 * spec.length : spec.length)));
   });
+  // Aux 1 / Aux 2 send levels (Template 4): a float twice: 0 = -inf, 0.75 = 0 dB, about 0.615 = -6 dB (Ian's save)
+  plan.groups.forEach((gp, g) => (gp.aux || []).forEach((o, i) => {
+    const v = spec.groups[g]?.aux?.[i] ?? 0;
+    tv.setFloat32(o, v, true); tv.setFloat32(o + 4, v, true);
+  }));
+  // scene slots (Template 4): spec.scenes[s][g] = pattern index or null
+  (plan.scenes || []).forEach((sc, si) => sc.slots.forEach(([s, e, g]) => {
+    const k = spec.scenes?.[si]?.[g];
+    put([s, e], k == null ? [0xff, 0x01] : hex(plan.patRef[g][k]));
+  }));
   plan.clip.lengths.forEach((s) => put(s, enc(spec.length)));
   if (plan.name) put(plan.name, pstr(spec.name || 'Project'));
   spans.sort((a, b) => a[0] - b[0]);

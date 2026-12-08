@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MaschineGM Circuit to Maschine+ Project (Circuit2Maschine)</title>
 <meta name="description" content="Circuit2Maschine turns a Novation Circuit Rhythm or Circuit Tracks project into a Maschine+ project (Maschine 3): each Circuit track becomes a group, playing the pack's own samples or a MaschineGM sound. Runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RosettaGM">
+<meta property="og:title" content="MaschineGM Circuit to Maschine+ Project (Circuit2Maschine)">
+<meta property="og:description" content="Circuit2Maschine turns a Novation Circuit Rhythm or Circuit Tracks project into a Maschine+ project (Maschine 3): each Circuit track becomes a group, playing the pack's own samples or a MaschineGM sound. Runs in your browser.">
+<meta property="og:url" content="https://guinanno1.github.io/RosettaGM/maschinegm/circuit2maschine/">
+<meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RosettaGM logo: the words rosetta GM on a dark stone tablet">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -127,9 +137,9 @@ ol.steps li { margin: 4px 0; }
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>Circuit2Maschine <span>Circuit → Maschine+ project</span> <em class="badge" title="Version of the Circuit2Maschine code running in this page">For testing · <span id="version">v0.3</span></em></h1>
+    <h1>Circuit2Maschine <span>Circuit → Maschine+ project</span> <em class="badge" title="Version of the Circuit2Maschine code running in this page">For testing · <span id="version">v0.4</span></em></h1>
     <p class="lede">Load a <b>Novation Circuit Rhythm</b> or <b>Circuit Tracks</b> pack and get a project for the Maschine+ (Maschine 3). Each Circuit track becomes a group, and the song plays from bar 1 as it does on the Circuit. Sample tracks (all eight on the Rhythm, Drum 1 to 4 on Tracks) play the pack's own samples from pad 1. Synth and MIDI tracks play a <b>MaschineGM</b> General MIDI sound.</p>
-    <p class="alpha"><b>For testing.</b> Not yet tried on a Maschine+ (Rhythm test 1 is out). For now the whole song is one pattern per group in Scene 1, and track levels, pans and effects aren't carried. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <p class="alpha"><b>For testing.</b> 0.4 is being tried on a Maschine+: Circuit scenes and patterns now become Maschine scenes and patterns with the same numbers, and the reverb and delay sends go to a Plate Reverb and a Beat Delay. Track levels and pans aren't carried yet. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
@@ -205,7 +215,8 @@ ol.steps li { margin: 4px 0; }
     <ol class="hint steps">
       <li>Unzip the download. Its <code>Projects</code> folder holds the project and a "… Samples" folder with the samples it plays.</li>
       <li>Put the Maschine+ in Storage mode and copy both into <code>Native Instruments/Maschine 3/Projects/</code> on the SD card.</li>
-      <li>On the Maschine+, open the project from the browser (<i>USER › Projects</i>) and press play. The song plays from bar 1: each group's Pattern 1, all in Scene 1.</li>
+      <li>On the Maschine+, open the project from the browser (<i>USER › Projects</i>). In Ideas view, Scene 1-16 are the Circuit's scenes 1-16. Press a scene, then play.</li>
+      <li>Each group's patterns use the Circuit's numbers: pattern 3 is the Circuit's pattern 3, and a chain such as 1-3 sits in patterns 9-16 under the name "1-3". Unused slots are named Empty.</li>
     </ol>
     <h3 class="r2e-sub">What comes across</h3>
     <ul class="hint">
@@ -213,7 +224,9 @@ ol.steps li { margin: 4px 0; }
       <li><b>Synth and MIDI notes</b> (Tracks): pitch, velocity, gate and ties, chords included, on a MaschineGM sound. The synth patches themselves aren't converted.</li>
       <li><b>Sounds:</b> the pack's samples, unchanged. One Shot plays the whole sample (up to the next step), Gated plays for the step's gate, Loop loops the sample.</li>
       <li><b>Tempo:</b> the project's tempo.</li>
-      <li><b>Not carried yet:</b> Circuit scenes and patterns as Maschine scenes and patterns, levels and pans, the Tune and other macros beyond pitch, reverb and delay, Grid FX.</li>
+      <li><b>Scenes and patterns:</b> Circuit scene <i>n</i> is Maschine Scene <i>n</i>. Each group plays its track's chain there; a chain loops on its own, as on the Circuit. A track the scene mutes (or that you mute in the grid) is left out of that scene.</li>
+      <li><b>Reverb and delay:</b> each track's reverb and delay sends set its group's Aux 1 and Aux 2 levels, which go to a Plate Reverb on group A pad 15 and a Beat Delay on pad 16 (group A sends from its pad-1 sound). The Circuit's reverb and delay presets aren't copied yet.</li>
+      <li><b>Not carried yet:</b> the order the scenes play in (start each scene yourself, or build a song in the Arranger), levels and pans, the Tune and other macros beyond pitch, Grid FX.</li>
     </ul>
   </section>
 </main>
@@ -221,6 +234,6 @@ ol.steps li { margin: 4px 0; }
 <footer class="wrap sitefoot">
   <p>The Maschine project format was worked out from projects saved by the Maschine software. MaschineGM samples rendered from GeneralUser GS by S. Christian Collins. Not affiliated with Native Instruments or Novation; "Maschine" and "Maschine+" are Native Instruments' trademarks, "Circuit" is Novation's. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/c2ms/app.js?v=20261208f"></script>
+<script type="module" src="../js/c2ms/app.js?v=20261208g"></script>
 </body>
 </html>
