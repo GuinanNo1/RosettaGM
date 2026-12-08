@@ -55,14 +55,14 @@ def main(argv):
     d = rows[2][2]
     assert d[:2] == b'\x00\x01' and 0 < d[2] < 64
     edits[2] = b'\x00' + pstr('Circuit2Maschine') + d[3 + d[2]:]
-    # Note Repeat: Ian saved Template 4 with Note Repeat held (test 3: repeating notes). Every other save
-    # (C2M Base, BASE A/B, Templates 2-3) has row 59 "00 01 02 01 02 00 00 00" and "01 02" at row 3 byte 12;
-    # Template 4 has "... 01 01 00 00" and "01 01". Put both back as in those saves.
-    if rows[59][2] == bytes.fromhex('0001020102010100 00'.replace(' ', '')):
+    # Note Repeat lock: Ian saved Template 4 with the lock on, and projects opened with it on (tests 3, 3b).
+    # His "lock off" save of test 3b changed only row 71: "00 01 01 01 01 00 00 00" (value 1, 1) ->
+    # "00 00 00 01 01 00 00" (0, 0). Row 59 "... 01 01 00 00" -> "... 00 00 00" as in C2M Base (0.4.1;
+    # meaning unknown, harmless in test 3b).
+    assert rows[71][2] == bytes.fromhex('0001010101000000'), rows[71][2].hex()
+    edits[71] = bytes.fromhex('00000001010000')
+    if rows[59][2] == bytes.fromhex('000102010201010000'):
         edits[59] = bytes.fromhex('0001020102000000')
-    r3 = rows[3][2]
-    if r3[12:14] == b'\x01\x01':
-        edits[3] = r3[:12] + b'\x01\x02' + r3[14:]
     write(b, d0, arc, rows, edits, prepared)
 
     b, d0, arc, rows = load(prepared)

@@ -14,9 +14,9 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 
 ## Circuit2Maschine 0.4.1 (8 Dec 2026)
 
-- Note Repeat off: Template 4 was saved with Note Repeat held (Ian's test 3: repeating notes). The prepared
-  template puts back the two values every other save has (row 59 `00 01 02 01 02 00 00 00`, row 3 byte 12
-  `01 02`; Template 4 had `... 01 01 00 00` and `01 01`).
+- Note Repeat lock off: Template 4 was saved with the lock on, and the projects opened with it on (Ian's
+  tests 3 and 3b). His "lock off" save showed the lock is header row 71 (`00 01 01 01 01 00 00 00` on,
+  `00 00 00 01 01 00 00` off); the prepared template now has it off. Row 59 is reset to C2M Base's value too.
 
 ## Circuit2Maschine 0.4 (8 Dec 2026)
 

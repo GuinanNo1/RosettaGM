@@ -164,5 +164,6 @@ Still not seen: tuning, gain and pan values other than the defaults, and the mea
   (0 = -inf, 0.75 = 0 dB, about 0.615 = -6 dB). A group can't send into its own sounds; a sound's own Aux levels
   are rows of the same `00 <f32> <f32>` form after its level rows.
 - Group Duplicate copies the patterns only with both +EVENT and CONTENT on (Ian, 8 Dec).
-- Note Repeat held at save (Template 4): row 59 `00 01 02 01 02 01 01 00 00` (else `... 00 00 00`) and row 3
-  byte 12 `01 01` (else `01 02`). Which of the two is the hold isn't known; both are reset (0.4.1).
+- Note Repeat lock (Ian's "lock off" save, 8 Dec): archive row 71, a parameter row with the value twice:
+  `00 01 01 01 01 00 00 00` = on, `00 00 00 01 01 00 00` = off. Saved with the project and restored on load.
+  (C2M Base / Template 3 also have it on.) Row 3 byte 12 (`01 01` / `01 02`) is not the lock.
