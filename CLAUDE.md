@@ -90,7 +90,8 @@ the menu's Devices group on every page.
   handoff and plan `trackergm/docs/trackergm-status.md`. Test: `node trackergm/tests/tracker_format.mjs`.
 - After a CE update, re-run `python3 trackergm/tools/dump_layout.py <tracker-ce>` (arm-none-eabi-g++)
   and the test. Copy no CE code into the repo.
-- Ian doesn't own a Tracker; a friend tests on hardware. No tool pages or menu entries yet.
+- Ian doesn't own a Tracker; a friend tests on hardware. Site: overview `trackergm/index.html` ("Coming soon",
+  untested and experimental, based on the CE source), home page panel and Devices menu entry (8 Dec 2026).
 
 ## SEQTRAK (Yamaha): where things are
 
