@@ -9,8 +9,16 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
 | MIDI2Maschine | 0.2.1 | For testing · v0.2.1 |
-| Circuit2Maschine | 0.2 | For testing · v0.2 |
+| Circuit2Maschine | 0.3 | For testing · v0.3 |
 | mxprj.js reader | 0.2.1 | (not shown) |
+
+## Circuit2Maschine 0.3 (8 Dec 2026)
+
+- Song preview as a grid (Ian: preview with patterns and mutes): one column per Circuit scene in play order,
+  headed by its Circuit scene number and start bar (click to play from there); one row per group with a mute
+  dot and S (solo); cells show the track's pattern or chain ("1-3"), numbered as on the Circuit, blank where
+  the scene mutes the track, grey where it plays nothing. Clicking a cell mutes that track in that scene, in
+  the preview and the project (`arrange` opts.cellMutes). The column playing is outlined.
 
 ## Circuit2Maschine 0.2 (8 Dec 2026)
 

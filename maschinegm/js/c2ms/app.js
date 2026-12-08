@@ -7,7 +7,8 @@ import { loadPack } from '../../../circuitgm/js/pack.js';
 import { writeZipDeflate } from '../../../circuitgm/js/vendor/zip.js';
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { PPQ } from '../m2ms-core.js?v=20261208d';
-import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION } from '../c2ms-core.js?v=20261208e';
+import { PPQ as CPPQ } from '../../../circuitgm/js/song.js';
+import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION } from '../c2ms-core.js?v=20261208f';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
 
@@ -76,6 +77,7 @@ function pick(entry) {
   stopAll();
   state.entry = entry;
   state.muted = new Set();
+  state.cellMutes = new Set();
   state.progs = [];
   $('#name').value = defaultName(state.pack, entry).slice(0, 60);
   $('#order').value = 'auto';
@@ -97,7 +99,7 @@ const secsOf = (r) => r.length / PPQ * 60 / r.tempo;
 function render() {
   stopAll();
   const an = state.an = analyse(state.pack, state.entry, orderOpts());
-  const r = state.r = arrange(an, info, { name: $('#name').value, zones: state.zones, progs: state.progs });
+  const r = state.r = arrange(an, info, { name: $('#name').value, zones: state.zones, progs: state.progs, cellMutes: state.cellMutes });
   $('#custom-row').hidden = $('#order').value !== 'custom';
   $('#source').innerHTML = `<dl class="r2e-summary">
     <dt>Project</dt><dd>${state.entry.slot + 1} ${esc(state.entry.name || '')}</dd>
@@ -128,19 +130,58 @@ function render() {
   $('#needs').hidden = !need.length;
   $('#needed').innerHTML = need.map((n) => `<b>${esc(n)}</b>`).join(', ');
   $('#map tbody').querySelectorAll('[data-solo]').forEach((b) => b.addEventListener('click', () => play(b, Number(b.dataset.solo))));
-  $('#mix').innerHTML = r.groups.map((g, i) => (g.notes.length ? `<button type="button" data-g="${i}" aria-pressed="${state.muted.has(i)}" title="Mute or unmute this group">${GROUPS[i]}: ${esc(g.sound)}</button>` : '')).join('');
-  $('#mix').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-    const g = Number(b.dataset.g);
-    if (state.muted.has(g)) state.muted.delete(g); else state.muted.add(g);
-    b.setAttribute('aria-pressed', String(state.muted.has(g)));
-    if (state.playing === 'song') { const at = player ? audio().currentTime - player.t0 : 0; play($('#play'), null, Math.max(0, at)); }
-  }));
+  drawGrid();
   $('#warnings').innerHTML = r.warnings.map((w) => `<li>${esc(w)}</li>`).join('');
   $('#time').textContent = `0:00 / ${fmt(secsOf(r))}`;
   $('#build-status').textContent = '';
 }
-$('#order').addEventListener('change', () => { if (state.entry) render(); });
-$('#custom').addEventListener('change', () => { if (state.entry) render(); });
+$('#order').addEventListener('change', () => { if (state.entry) { state.cellMutes = new Set(); render(); } });
+$('#custom').addEventListener('change', () => { if (state.entry) { state.cellMutes = new Set(); render(); } });
+
+// ---------- Step 4: the song grid (Circuit scenes in play order x tracks, cells = pattern chains) ----------
+let nowCol = -1;
+function drawGrid() {
+  const an = state.an, r = state.r;
+  const barOf = (tick) => Math.round(tick / (CPPQ * 4)) + 1;
+  let html = '<div class="labels"><div class="row-label head">Scene</div><div class="row-label head">Bar</div>';
+  r.groups.forEach((g, i) => {
+    const off = state.muted.has(i);
+    html += `<div class="row-label"><button type="button" class="dot${off ? ' off' : ''}" style="--c:var(--mg${GROUPS[i]})" aria-pressed="${!off}" data-off="${i}" title="${off ? 'Unmute' : 'Mute'} group ${GROUPS[i]} everywhere (preview and project)"></button><span class="gtag">${GROUPS[i]}</span><span class="nm" title="${esc(g.track.label)}: ${esc(g.sound ?? '')}">${esc(g.track.label)}</span><span class="snd">${esc(g.sound ?? '')}</span><button type="button" class="solo" data-solo="${i}" title="Play this group on its own">S</button></div>`;
+  });
+  html += '</div>';
+  an.sections.forEach((sc, si) => {
+    html += `<div class="col scene" data-col="${si}"><div class="hd go" data-from="${si}" title="Scene ${sc.scene + 1}: play from here">${sc.scene + 1}</div><div class="hd">${barOf(sc.tick)}</div>`;
+    sc.cells.forEach((c, t) => {
+      const name = `${r.groups[t].track.label} in scene ${sc.scene + 1}`;
+      if (!c) { html += `<span class="cell empty" title="${esc(name)}: muted by the scene"></span>`; return; }
+      const muted = state.cellMutes.has(`${si}|${t}`) || state.muted.has(t);
+      const quiet = !c.notes;
+      html += `<button type="button" class="cell${c.label.length > 2 ? ' chain' : ''}${muted ? ' muted' : quiet ? ' quiet' : ''}" data-cell="${si}|${t}" style="${muted || quiet ? '' : `background:var(--mg${GROUPS[t]})`}" title="${esc(name)}: pattern ${c.label}, ${c.notes} note${c.notes === 1 ? '' : 's'}${muted ? ' (muted: click to unmute)' : ' (click to mute here)'}">${muted ? '' : c.label}</button>`;
+    });
+    html += '</div>';
+  });
+  $('#grid').innerHTML = html;
+  nowCol = -1;
+}
+function markNow(i) {
+  if (i === nowCol) return;
+  nowCol = i;
+  document.querySelectorAll('#grid .col').forEach((c) => c.classList.toggle('now', Number(c.dataset.col) === i));
+}
+$('#grid').addEventListener('click', (ev) => {
+  const d = ev.target.closest('[data-off]'), c = ev.target.closest('[data-cell]');
+  const solo = ev.target.closest('[data-solo]'), from = ev.target.closest('[data-from]');
+  if (solo) { play(solo, Number(solo.dataset.solo)); return; }
+  if (from) { const r = state.r; play($('#play'), null, state.an.sections[Number(from.dataset.from)].tick * (PPQ / CPPQ) / PPQ * 60 / r.tempo, true); return; }
+  if (d) { const g = Number(d.dataset.off); if (state.muted.has(g)) state.muted.delete(g); else state.muted.add(g); }
+  else if (c) { if (state.muted.has(Number(c.dataset.cell.split('|')[1]))) return; const k = c.dataset.cell; if (state.cellMutes.has(k)) state.cellMutes.delete(k); else state.cellMutes.add(k); }
+  else return;
+  const at = state.playing === 'song' && player ? audio().currentTime - player.t0 : null;
+  const sy = window.scrollY;
+  render();
+  window.scrollTo(0, sy);
+  if (at != null) play($('#play'), null, Math.max(0, at), true);
+});
 
 // ---------- Previews: the pack's samples through the groups' zones ----------
 let player = null;                                  // one AudioContext: EP_GM's player's
@@ -155,13 +196,14 @@ async function decoded(slot) {
 function stopAll() {
   if (player) { clearInterval(player.timer); player.out.disconnect(); player = null; }
   state.playing = null;
-  document.querySelectorAll('.play.on, #play.on').forEach((b) => b.classList.remove('on'));
+  document.querySelectorAll('.play.on, #play.on, #grid .solo.on').forEach((b) => b.classList.remove('on'));
   $('#play').textContent = 'Play preview';
   $('#bar span').style.width = '0';
+  markNow(-1);
 }
 
-async function play(btn, solo, from = 0) {
-  const again = state.playing === (solo ?? 'song') && from === 0;
+async function play(btn, solo, from = 0, force = false) {
+  const again = !force && state.playing === (solo ?? 'song') && from === 0;
   stopAll();
   if (again || !state.r) return;
   const ac = audio();
@@ -221,6 +263,8 @@ async function play(btn, solo, from = 0) {
       src.stop(when + x.dur + 0.1);
     }
     if (solo == null) {
+      const ct = pos * r.tempo / 60 * CPPQ;
+      markNow(state.an.sections.findIndex((sc) => ct >= sc.tick && ct < sc.tick + sc.length));
       $('#time').textContent = `${fmt(Math.max(0, pos))} / ${fmt(total)}`;
       $('#bar span').style.width = `${Math.min(100, Math.max(0, pos) / total * 100)}%`;
     }
@@ -243,7 +287,7 @@ $('#build').addEventListener('click', async () => {
   try {
     const { template, plan } = await data();
     const an = analyse(state.pack, state.entry, orderOpts());
-    const r = buildProject(template, plan, an, info, { name, muted: state.muted, zones: state.zones, progs: state.progs });
+    const r = buildProject(template, plan, an, info, { name, muted: state.muted, zones: state.zones, progs: state.progs, cellMutes: state.cellMutes });
     const used = samplesUsed(r);
     const entries = [{ name: `Projects/${name}.mxprj`, data: r.bytes }];
     for (const s of used) entries.push({ name: `Projects/${name} Samples/${s.file}`, data: state.wavs.get(s.slot) });
@@ -259,6 +303,7 @@ $('#build').addEventListener('click', async () => {
       ...r.groups.map((g, i) => `  ${GROUPS[i]}: ${g.track.label} -> ${g.sound ?? '(no sample)'} (${state.muted.has(i) ? 'muted, no notes' : `${g.notes.length} notes`})`),
       '',
       `Scenes played: ${an.order.map((s) => s + 1).join(', ')}. The whole song is Pattern 1 of each group, in Scene 1.`,
+      ...(state.cellMutes.size ? [`Muted on the page: ${[...state.cellMutes].map((k) => { const [si, t] = k.split('|').map(Number); return `${GROUPS[t]} in scene ${an.sections[si].scene + 1}`; }).join(', ')}.`] : []),
       ...(r.warnings.length ? ['', 'Warnings:', ...r.warnings.map((w) => `  ${w}`)] : []),
       '',
       ...(soundsUsed(r).length ? ['MaschineGM samples are rendered from GeneralUser GS by S. Christian Collins.'] : []),

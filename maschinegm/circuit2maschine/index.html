@@ -47,6 +47,19 @@ ol.steps li { margin: 4px 0; }
 .m2ms-map td:nth-child(5) { white-space: nowrap; }
 .c2ms-order { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; margin: 8px 0; }
 .c2ms-order select, .c2ms-order input { font: inherit; padding: 3px 6px; }
+/* Song grid (as Maschine2MIDI's, with Circuit2MIDI's scene columns); Maschine group colours A-H */
+:root { --mgA: #2b8fd6; --mgB: #e08a1e; --mgC: #8a5cf6; --mgD: #1aa3a3; --mgE: #c2477a; --mgF: #6b8e23; --mgG: #5a6acf; --mgH: #b5651d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mgA: #55acf0; --mgB: #f2a541; --mgC: #a685ff; --mgD: #3cc9c9; --mgE: #e0709c; --mgF: #93b84a; --mgG: #8592ea; --mgH: #d98b4a; } }
+:root[data-theme="dark"] { --mgA: #55acf0; --mgB: #f2a541; --mgC: #a685ff; --mgD: #3cc9c9; --mgE: #e0709c; --mgF: #93b84a; --mgG: #8592ea; --mgH: #d98b4a; }
+.grid .col.scene { width: 46px; }
+.grid .col.scene .hd { justify-content: center; }
+.grid .col .hd.go { cursor: pointer; text-decoration: underline dotted; }
+.grid .row-label .gtag { font: 600 0.68rem var(--mono); color: var(--muted); }
+.grid .row-label .snd { color: var(--muted); font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
+.cell.chain { font-size: 0.68rem; letter-spacing: -0.02em; }
+.cell.quiet { color: var(--muted); background: var(--cell-empty); }
+.grid .row-label .solo.on { background: var(--ink); color: var(--panel); }
+@media (max-width: 560px) { .grid .row-label .snd { display: none; } }
 </style>
 </head>
 <body>
@@ -113,7 +126,7 @@ ol.steps li { margin: 4px 0; }
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>Circuit2Maschine <span>Circuit → Maschine+ project</span> <em class="badge" title="Version of the Circuit2Maschine code running in this page">For testing · <span id="version">v0.2</span></em></h1>
+    <h1>Circuit2Maschine <span>Circuit → Maschine+ project</span> <em class="badge" title="Version of the Circuit2Maschine code running in this page">For testing · <span id="version">v0.3</span></em></h1>
     <p class="lede">Load a <b>Novation Circuit Rhythm</b> or <b>Circuit Tracks</b> pack and get a project for the Maschine+ (Maschine 3). Each Circuit track becomes a group, and the song plays from bar 1 as it does on the Circuit. Sample tracks (all eight on the Rhythm, Drum 1 to 4 on Tracks) play the pack's own samples from pad 1. Synth and MIDI tracks play a <b>MaschineGM</b> General MIDI sound.</p>
     <p class="alpha"><b>For testing.</b> Not yet tried on a Maschine+ (Rhythm test 1 is out). For now the whole song is one pattern per group in Scene 1, and track levels, pans and effects aren't carried. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
@@ -174,8 +187,9 @@ ol.steps li { margin: 4px 0; }
       <span class="time" id="time">0:00</span>
     </div>
     <div class="m2ms-bar" id="bar" title="Click to play from here"><span></span></div>
-    <p class="hint">Click a group to mute it. A muted group is silent in the preview and gets no notes in the project, but keeps its samples. The preview plays the pack's samples dry, without the Circuit's or the Maschine's effects. Synth and MIDI parts play the same GeneralUser GS sounds as MaschineGM, through the <a href="../../ep_gm/pack/">EP_GM</a> samples.</p>
-    <div class="m2ms-mix" id="mix"></div>
+    <div class="gridwrap"><div class="grid" id="grid"></div></div>
+    <p class="hint">One column per Circuit scene, in the order they play (the numbers are the Circuit's scene numbers; click one to play from there). Each cell shows the track's pattern, or its chain such as <b>1-3</b>, numbered as on the Circuit. A blank cell is a track the scene mutes, and a grey one plays no notes. Click a cell to mute that track in that scene, or a group's dot to mute it everywhere; muted parts are silent in the preview and get no notes in the project. <b>S</b> plays a group on its own.</p>
+    <p class="hint"> The preview plays the pack's samples dry, without the Circuit's or the Maschine's effects. Synth and MIDI parts play the same GeneralUser GS sounds as MaschineGM, through the <a href="../../ep_gm/pack/">EP_GM</a> samples.</p>
   </section>
 
   <section class="panel after-load" id="step-save" hidden>
@@ -206,6 +220,6 @@ ol.steps li { margin: 4px 0; }
 <footer class="wrap sitefoot">
   <p>The Maschine project format was worked out from projects saved by the Maschine software. MaschineGM samples rendered from GeneralUser GS by S. Christian Collins. Not affiliated with Native Instruments or Novation; "Maschine" and "Maschine+" are Native Instruments' trademarks, "Circuit" is Novation's. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/c2ms/app.js?v=20261208e"></script>
+<script type="module" src="../js/c2ms/app.js?v=20261208f"></script>
 </body>
 </html>
