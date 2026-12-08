@@ -1,7 +1,30 @@
 # MIDI2Maschine: design (draft, 7 Dec 2026; 0.1 tool 8 Dec 2026)
 
-**Status 8 Dec:** Ian's template arrived and `tools/midi2maschine.py` (0.1, command line) fills it.
-Test 4 (two Ode to Joy projects, 8 and 40 bars) is waiting on the Maschine+.
+**Status 8 Dec:** test 4e passed on the Maschine+: Ode to Joy (8 and 40 bars) plays drums, piano,
+flute, strings and bass, and stops at the right bar. `tools/midi2maschine.py` fills **Template 2**
+(below). Next: the web page.
+
+## Template 2 (what works, 8 Dec 2026)
+
+Ian's "Ode to Joy redo" project, saved from test 4 after recording in group B. It has one arranger
+section (Scene 2, length Auto) and:
+
+- **group A (drums)**: its notes stay in Clip 1. Clip notes are in song time. The arranger's
+  ClipEvent holds the clip's start in its class row (`01 01 <start> 01 84 …ClipEvent`, with the
+  event row, `00 <len> 01 7b <clip>`, three rows later). In the redo the clip had moved to bar 129,
+  behind the 128-bar section, so the start is set to 0. Length goes in the clip row and the event.
+- **groups B to H**: each has a Pattern 1. Its table maps each pad's sound to a note list
+  (`01 17 <sound> 01 80`, then the list `01 6b <id>` or `ff 01` at the start of the next row; ids
+  are row numbers from `split_rows`). Pad 1's sound owns two lists: the 999-note list from the
+  first template and the list Ian recorded (B: 4,096 notes, C to H: 32). The pattern is pointed at
+  the bigger list, and the pattern length row (`len, len, 2 x len or 0`) set to the song's length.
+- **scenes**: a slot is `01 16 <group> 01 99`, with the group's pattern (`ff 01` or `01 7b <id>`)
+  at the start of the next row. Every filled pattern goes in every scene.
+- notes in duplicated groups carry an extra object reference after the velocity; it is left as it is.
+
+What didn't work: test 4 (groups made with Group Duplicate have no clip or pattern, so only the
+drums played; the ClipEvent length was also unset), test 4c (drums silent: clip at bar 129), 4d
+(drums moved into A's pattern: still silent while the clip sat in the arranger).
 
 What the template turned out to be (Maschine 3.7.1): 8 groups, each with RGM Clean on pad 1
 (its samples are still at `Sounds/RGM Clean Samples/`). The 32 bars are a Maschine 3 **clip**
