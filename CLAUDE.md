@@ -92,6 +92,16 @@ the menu's Devices group on every page.
   and the test. Copy no CE code into the repo.
 - Ian doesn't own a Tracker; a friend tests on hardware. No tool pages or menu entries yet.
 
+## SEQTRAK (Yamaha): where things are
+
+- Family folder `seqtrakgm/` (SeqtrakGM), started 8 Dec 2026. Ian doesn't own a SEQTRAK; his friend
+  James tests. Start with `seqtrakgm/docs/seqtrak-status.md` (findings, plan, what to ask James).
+- No user-made project file: tools are live Web MIDI SysEx pages. Protocol source:
+  github.com/jaeggerr/seqtrak-docs (MIT; credit it). SEQTRAK Probe (`seqtrakgm/probe/`) is read
+  only: `isReadOnly()` in `seqtrakgm/js/stk-sysex.js` whitelists reads; keep it that way.
+- Tests: `node seqtrakgm/tests/stk_sysex_check.mjs`; `node seqtrakgm/tests/probe_page_check.mjs`
+  (repo root on port 8765) runs the page against `tests/fake-seqtrak.js`.
+
 ## Circuit: check the official guides before reverse-engineering
 
 
