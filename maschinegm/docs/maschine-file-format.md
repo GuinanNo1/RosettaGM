@@ -150,3 +150,17 @@ The integer just before the sample path (after any class header) is **1 for a sa
 Same container as a project, with item type `SND ` in place of `PROJ` and a smaller archive holding just the sound. The Sampler rows read exactly as in a project. Sample paths are relative to the user folder: `Sounds/<name> Samples/<file>.wav`. The browser's metadata is in the Soundinfo chunk: u32 1, 2, 1, 0; then UTF-16 strings, each with a u32 length: name, author and vendor; then 36 bytes (8 zero, 8 `ff`, 20 zero), u32 1, u32 1; then the bank (here the template's "Aquarius Earth"); then a u32 tag count and the tags (`\:Instruments`, `\:Instruments\:Bass`, …); then properties (`\@color`, `\@verl` 1.7.14 …). In the key and loop rows, the third number looks like the value before the last edit (root 24 shows 23; Ian's loop start 10000 shows 10001).
 
 Still not seen: tuning, gain and pan values other than the defaults, and the meaning of the 48 and 720 rows in Fatpack Bass (0 in LOOP.mxprj).
+
+## Patterns, scenes and Aux sends (Template 4, 8 Dec 2026, Maschine+ 3.7.1)
+- A group's pattern bank: patterns are stored in slot order, each preceded by its key (0-15) and a "01 <cls>"
+  pointer; the pattern object sits two rows before its name row. Pattern length row (name + 4):
+  `00 <len> <len> <x> 00 00` (x: 3840 in duplicates, untouched). Its pad table holds `01 6b <note list>` for
+  the pad with notes; each pattern has its own note list.
+- Scene slots: `01 16 <group> ... 01 9a` rows; the slot's pattern reference starts the next row: `ff 01`
+  (empty) or `01 <pattern cls> <pattern object>`. The pattern class id moves between saves (0x7b in Template 2,
+  0x7d in Template 4); read it from a filled slot. Filling an empty slot with a reference works (Template 2).
+- Send effects: a sound with an effect in its first plug-in slot is an Aux destination. Group-level Aux:
+  row `00 01 05 00 01 16 <dest group> 01 17 <dest sound> 01 18 <x>`, the level 4 rows later as `00 <f32> <f32>`
+  (0 = -inf, 0.75 = 0 dB, about 0.615 = -6 dB). A group can't send into its own sounds; a sound's own Aux levels
+  are rows of the same `00 <f32> <f32>` form after its level rows.
+- Group Duplicate copies the patterns only with both +EVENT and CONTENT on (Ian, 8 Dec).

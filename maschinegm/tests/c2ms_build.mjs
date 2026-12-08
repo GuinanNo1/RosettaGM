@@ -1,5 +1,6 @@
 // Circuit2Maschine: build every project of a Circuit Rhythm or Tracks pack (or one: pack@slot, 1-based) and check it.
-// usage: node c2ms_build.mjs <pack.circuitrhythmpack[@n]> [out-dir]
+// usage: node c2ms_build.mjs <pack.circuitrhythmpack[@n]> [out-dir] [--t3]
+// Uses Template 4 (data/c2m-*: Circuit patterns and scenes); --t3 the 0.3 layout (data/m2m-*: one long pattern).
 // Writes <out-dir>/<project>/Projects/<name>.mxprj plus its samples, ready to zip for the Maschine+.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -7,12 +8,13 @@ import { loadPack } from '../../circuitgm/js/pack.js';
 import { analyse, buildProject, samplesUsed, wavInfo, defaultName, GROUPS } from '../js/c2ms-core.js';
 
 const D = new URL('../data/', import.meta.url);
-const [arg, outDir] = process.argv.slice(2);
+const t3 = process.argv.includes('--t3');
+const [arg, outDir] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const [file, only] = arg.split('@');
 const buf = readFileSync(file);
 const pack = await loadPack(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length), file);
-const template = new Uint8Array(readFileSync(new URL('m2m-template.mxprj', D)));
-const plan = JSON.parse(readFileSync(new URL('m2m-plan.json', D), 'utf8'));
+const template = new Uint8Array(readFileSync(new URL(t3 ? 'm2m-template.mxprj' : 'c2m-template.mxprj', D)));
+const plan = JSON.parse(readFileSync(new URL(t3 ? 'm2m-plan.json' : 'c2m-plan.json', D), 'utf8'));
 const zones = JSON.parse(readFileSync(new URL('mgm-zones.json', D), 'utf8'));
 const wavs = new Map();
 for (const s of pack.samples) if (s.present) wavs.set(s.slot, new Uint8Array(await pack.zip.get(s.url)()));
@@ -32,6 +34,14 @@ for (const e of pack.projects.filter((p) => !p.empty && (!only || p.slot === Num
     const blocks = grp.blocks.map((b) => `${b.slot + 1}@${b.root}[${b.lo}-${b.hi}]x${b.zones}`).join(' ');
     const over = grp.notes.filter((n, i) => i && n[0] < grp.notes[i - 1][0] + grp.notes[i - 1][3] && n[1] === grp.notes[i - 1][1]).length;
     console.log(`  ${GROUPS[g]} ${grp.sound} (${['One Shot', 'Gated', 'Loop'][grp.track.mode]}): ${grp.notes.length} notes; ${blocks}${over ? ` OVERLAPS ${over}` : ''}`);
+  }
+  if (r.scenes) {
+    for (const [g, grp] of r.groups.entries()) {
+      if (!grp.patterns) continue;
+      const ps = grp.patterns.map((p, k) => p && `${k + 1}:"${p.name}" ${p.length / 3840} bars ${p.notes.length}n`).filter(Boolean);
+      if (ps.length) console.log(`  ${GROUPS[g]} patterns ${ps.join(', ')}; aux ${grp.aux.map((a) => a.toFixed(3)).join('/')}`);
+    }
+    r.scenes.forEach((sc, s) => sc && console.log(`  Scene ${s + 1}: ${sc.map((k, g) => `${GROUPS[g]}${k == null ? '-' : k + 1}`).join(' ')}`));
   }
   r.warnings.forEach((w) => console.log('  warning:', w));
   if (outDir) {
