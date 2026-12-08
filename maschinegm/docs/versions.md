@@ -9,8 +9,18 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
 | MIDI2Maschine | 0.2.1 | For testing · v0.2.1 |
-| Circuit2Maschine | 0.4.1 | For testing · v0.4.1 |
+| Circuit2Maschine | 0.5 | For testing · v0.5 |
 | mxprj.js reader | 0.2.1 | (not shown) |
+
+## Circuit2Maschine 0.5 (8 Dec 2026)
+
+- Circuit Tracks synths rendered from their own patches when you build (Ian's request): TracksDECK's engine via
+  Circuit2Circuit's renderJobs (ensemble mono mix, 48 kHz), one render per note played or per few neighbouring
+  notes (Tracks2EP's windowRoots) up to 16, as key blocks split at the midpoints between roots and spread over
+  the Sampler's 16 zones. Sustaining patches render until their envelope settles and get Tracks2EP's sustain loop
+  (`sustainLoop`, now shared from `ep_gm/js/sources/tracks.js`); loudness capped as Tracks2EP (LOUD_RMS). Mono
+  and Auto-Glide patches play one note at a time. Renders go in the project's samples folder as `R<n> <patch> <note>.wav`.
+- Advanced: a synth can still play a MaschineGM sound instead. The preview plays the MaschineGM stand-in.
 
 ## Circuit2Maschine 0.4.1 (8 Dec 2026)
 

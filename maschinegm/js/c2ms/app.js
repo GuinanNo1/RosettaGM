@@ -8,13 +8,16 @@ import { writeZipDeflate } from '../../../circuitgm/js/vendor/zip.js';
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { PPQ } from '../m2ms-core.js?v=20261208g';
 import { PPQ as CPPQ } from '../../../circuitgm/js/song.js';
-import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION } from '../c2ms-core.js?v=20261208h';
+import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION, planRenders, useRenders, rendersUsed } from '../c2ms-core.js?v=20261208j';
+import { renderJobs } from '../../../circuitgm/js/c2c/render.js?v=20261202c2c2';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const state = { pack: null, file: '', entry: null, an: null, r: null, wavs: new Map(), muted: new Set(), progs: [], data: null, playing: null, zones: null };
+const state = { pack: null, file: '', entry: null, an: null, r: null, wavs: new Map(), muted: new Set(), progs: [], data: null, playing: null, zones: null, synthGm: new Set() };
+const renderCache = new Map();
+let engine = null;
 const showSteps = (on) => document.querySelectorAll('.after-load').forEach((e) => { e.hidden = !on; });
 $('#version').textContent = `v${VERSION}`;
 setupMode('c2ms');
@@ -79,6 +82,7 @@ function pick(entry) {
   state.muted = new Set();
   state.cellMutes = new Set();
   state.progs = [];
+  state.synthGm = new Set();
   $('#name').value = defaultName(state.pack, entry).slice(0, 60);
   $('#order').value = 'auto';
   $('#custom').value = '';
@@ -90,11 +94,14 @@ function orderOpts() {
   const k = $('#order').value;
   return k === 'auto' ? {} : { orderKind: k, custom: $('#custom').value };
 }
-const soundOptions = (key) => Object.keys(state.zones).filter((k) => k !== '0').sort((a, b) => a - b)
-  .map((k) => `<option value="${k}"${Number(k) === key ? ' selected' : ''}>${esc(state.zones[k].name)}</option>`).join('');
+const soundOptions = (key, synth = false, rendered = false) => (synth ? `<option value="render"${rendered ? ' selected' : ''}>Rendered from its patch</option>` : '') + Object.keys(state.zones).filter((k) => k !== '0').sort((a, b) => a - b)
+  .map((k) => `<option value="${k}"${!rendered && Number(k) === key ? ' selected' : ''}>MaschineGM ${esc(state.zones[k].name)}</option>`).join('');
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const secsOf = (r) => r.length / PPQ * 60 / r.tempo;
+
+// Circuit Tracks synths are rendered from their own patches unless a MaschineGM sound is picked.
+const willRender = (t) => t.kind === 'synth' && !state.synthGm.has(t.index) && t.hits.length > 0;
 
 function render() {
   stopAll();
@@ -113,7 +120,7 @@ function render() {
       return `<tr${g.notes.length ? '' : ' class="idle"'}><td>${g.notes.length ? `<button class="btn play" type="button" data-solo="${i}" title="Play this group on its own" aria-label="Play group ${GROUPS[i]}">▶</button>` : ''}</td>
       <td><span class="gtag">${GROUPS[i]}</span></td>
       <td>${esc(t.label)}${t.kind === 'synth' ? ` <span class="short">${esc(t.sound)}</span>` : ''}</td>
-      <td><span class="simple-only">MaschineGM ${esc(g.sound)}</span><select class="adv" data-t="${i}" aria-label="MaschineGM sound for ${esc(t.label)}">${soundOptions(g.prog)}</select></td>
+      <td><span class="simple-only">${willRender(t) ? `Rendered from its patch <span class="short">(preview: MaschineGM ${esc(g.sound)})</span>` : `MaschineGM ${esc(g.sound)}`}</span><select class="adv" data-t="${i}" aria-label="Sound for ${esc(t.label)}">${soundOptions(g.prog, t.kind === 'synth', willRender(t))}</select>${willRender(t) ? `<span class="adv short"> preview plays MaschineGM ${esc(g.sound)}</span>` : ''}</td>
       <td>Notes</td>
       <td class="c-num">${g.notes.length}</td></tr>`;
     }
@@ -125,8 +132,13 @@ function render() {
       <td>${MODES[t.mode]}</td>
       <td class="c-num">${g.notes.length}</td></tr>`;
   }).join('');
-  $('#map tbody').querySelectorAll('select[data-t]').forEach((sel) => sel.addEventListener('change', () => { state.progs[sel.dataset.t] = Number(sel.value); render(); }));
-  const need = soundsUsed(r);
+  $('#map tbody').querySelectorAll('select[data-t]').forEach((sel) => sel.addEventListener('change', () => {
+    const t = Number(sel.dataset.t);
+    if (sel.value === 'render') state.synthGm.delete(t);
+    else { state.synthGm.add(t); state.progs[t] = Number(sel.value); }
+    render();
+  }));
+  const need = soundsUsed({ groups: r.groups.filter((g) => !willRender(g.track)) });
   $('#needs').hidden = !need.length;
   $('#needed').innerHTML = need.map((n) => `<b>${esc(n)}</b>`).join(', ');
   $('#map tbody').querySelectorAll('[data-solo]').forEach((b) => b.addEventListener('click', () => play(b, Number(b.dataset.solo))));
@@ -287,10 +299,21 @@ $('#build').addEventListener('click', async () => {
   try {
     const { template, plan } = await data();
     const an = analyse(state.pack, state.entry, orderOpts());
-    const r = buildProject(template, plan, an, info, { name, muted: state.muted, zones: state.zones, progs: state.progs, cellMutes: state.cellMutes });
+    const which = new Set(an.tracks.filter(willRender).map((t) => t.index));
+    const jobs = planRenders(an, which);
+    let renders = null;
+    if (jobs.length) {
+      $('#build-status').textContent = `Rendering ${jobs.length} synth samples…`;
+      engine ??= await import('../../../circuitgm/js/pw/engine.js?v=20261202ch');
+      const wavs = await renderJobs(jobs, { engine, cache: renderCache, onProgress: (d, n) => { $('#build-status').textContent = `Rendering synth samples: ${d} of ${n}…`; } });
+      renders = useRenders(jobs, wavs);
+    }
+    const r = buildProject(template, plan, an, info, { name, muted: state.muted, zones: state.zones, progs: state.progs, cellMutes: state.cellMutes, renders });
     const used = samplesUsed(r);
+    const rendered = rendersUsed(r);
     const entries = [{ name: `Projects/${name}.mxprj`, data: r.bytes }];
     for (const s of used) entries.push({ name: `Projects/${name} Samples/${s.file}`, data: state.wavs.get(s.slot) });
+    for (const s of rendered) entries.push({ name: `Projects/${name} Samples/${s.file}`, data: s.bytes });
     const readme = [
       `${name}: made by Circuit2Maschine ${VERSION} (RosettaGM) from ${state.file}, project ${state.entry.slot + 1}.`,
       '',
@@ -300,7 +323,7 @@ $('#build').addEventListener('click', async () => {
         'The MaschineGM pack: https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.1/MaschineGM-v0.1.zip'] : []),
       '',
       'Groups (Circuit track -> group, sound on pad 1):',
-      ...r.groups.map((g, i) => `  ${GROUPS[i]}: ${g.track.label} -> ${g.sound ?? '(no sample)'} (${state.muted.has(i) ? 'muted, no notes' : `${g.notes.length} notes`})`),
+      ...r.groups.map((g, i) => `  ${GROUPS[i]}: ${g.track.label} -> ${g.rendered ? `${g.sound} (rendered from the patch, ${g.renders.length} samples)` : g.sound ?? '(no sample)'} (${state.muted.has(i) ? 'muted, no notes' : `${g.notes.length} notes`})`),
       '',
       `Circuit scene order: ${an.order.map((s) => s + 1).join(', ')}. Scene n on the Maschine is the Circuit's scene n: in Ideas view, press a scene, then play.`,
       'Patterns use the Circuit\'s numbers: pattern 3 is the Circuit\'s pattern 3; chains such as "1-3" are in patterns 9-16. Unused slots are named Empty.',
@@ -322,7 +345,7 @@ $('#build').addEventListener('click', async () => {
     a.download = `${name} (Circuit2Maschine).zip`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    $('#build-status').textContent = `Saved ${a.download}: ${Math.round(r.bars * 100) / 100} bars, ${used.length} sample${used.length === 1 ? '' : 's'}.`;
+    $('#build-status').textContent = `Saved ${a.download}: ${Math.round(r.bars * 100) / 100} bars, ${used.length} sample${used.length === 1 ? '' : 's'}${rendered.length ? ` and ${rendered.length} synth renders` : ''}.`;
   } catch (e) {
     $('#build-status').textContent = `Couldn't build the project: ${e.message}`;
   }
