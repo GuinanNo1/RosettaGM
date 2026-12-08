@@ -90,7 +90,8 @@ the menu's Devices group on every page.
   handoff and plan `trackergm/docs/trackergm-status.md`. Test: `node trackergm/tests/tracker_format.mjs`.
 - After a CE update, re-run `python3 trackergm/tools/dump_layout.py <tracker-ce>` (arm-none-eabi-g++)
   and the test. Copy no CE code into the repo.
-- Ian doesn't own a Tracker; a friend tests on hardware. No tool pages or menu entries yet.
+- Ian doesn't own a Tracker; a friend tests on hardware. Site: overview `trackergm/index.html` ("Coming soon",
+  untested and experimental, based on the CE source), home page panel and Devices menu entry (8 Dec 2026).
 
 ## SEQTRAK (Yamaha): where things are
 
@@ -143,7 +144,10 @@ hardware recordings stay local; the repo only describes the method.
 - The site menu is the same on every page (five dropdown groups: Devices,
   General MIDI Packs, MIDI Converters, Decks & Makers, Pack Trimming); add a
   new tool to it on all pages, including TracksDECK's `topnav` and the
-  RosettaGM home page.
+  RosettaGM home page. The MIDI Converters dropdown is generated: add a converter
+  to `GROUPS` in `tools/menu_converters.py` (grouped by the device it makes files
+  for), run `python3 tools/menu_converters.py` from the repo root, and add it to
+  the grid on the Converter finder page (`converters/index.html`).
 - Decks & Makers naming (27 Nov 2026): `<Device>DECK` is the offline player
   and editor (TracksDECK, was PatchWorker), `<Device>MAKER` the live editor
   over USB (TracksMAKER; RhythmDECK, RhythmMAKER; later MoveDECK / MoveMAKER).

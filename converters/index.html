@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Converter finder: every RosettaGM converter, from and to (RosettaGM)</title>
+<meta name="description" content="Find the RosettaGM converter you need: pick what you have (a MIDI file, a Circuit Tracks or Rhythm pack, an EP project, a Maschine project) and the device you want to load it on.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RosettaGM">
+<meta property="og:title" content="Converter finder: every RosettaGM converter, from and to (RosettaGM)">
+<meta property="og:description" content="Find the RosettaGM converter you need: pick what you have (a MIDI file, a Circuit Tracks or Rhythm pack, an EP project, a Maschine project) and the device you want to load it on.">
+<meta property="og:url" content="https://guinanno1.github.io/RosettaGM/converters/">
+<meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RosettaGM logo: the words rosetta GM on a dark stone tablet">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" href="../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../site.webmanifest?v=2">
+<link rel="stylesheet" href="../css/app.css?v=20261208menu">
+</head>
+<body>
+<nav class="sitenav" aria-label="RosettaGM">
+  <div class="wrap">
+    <a class="brand" href="../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
+    <ul class="navgroups">
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Devices</button>
+        <ul>
+          <li><a href="../circuitgm/">Novation Circuit (CircuitGM)</a></li>
+          <li><a href="../movegm/">Ableton Move (MoveGM)</a></li>
+          <li><a href="../ep_gm/">Teenage Engineering EP (EP_GM)</a></li>
+          <li><a href="../maschinegm/">Native Instruments Maschine (MaschineGM)</a></li>
+          <li><a href="../seqtrakgm/">Yamaha SEQTRAK (SeqtrakGM)</a></li>
+          <li><a href="../trackergm/">Polyend Tracker (TrackerGM)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">General MIDI Packs</button>
+        <ul>
+          <li><a href="../circuitgm/tracksgm/">TracksGM</a></li>
+          <li><a href="../circuitgm/rhythmgm/">RhythmGM</a></li>
+          <li><a href="../movegm/pack/">MoveGM</a></li>
+          <li><a href="../ep_gm/pack/">EP_GM</a></li>
+          <li><a href="../maschinegm/pack/">MaschineGM</a></li>
+        </ul>
+      </li>
+      <li class="navgroup current">
+        <button type="button" aria-haspopup="true">MIDI Converters</button>
+        <ul class="navconv">
+          <li><a href="./" aria-current="page">Converter finder</a></li>
+          <li class="navhead">Make a MIDI file</li>
+          <li><a href="../circuitgm/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../ep_gm/ep2midi/">EP2MIDI</a></li>
+          <li><a href="../maschinegm/maschine2midi/">Maschine2MIDI</a></li>
+          <li class="navhead">Make for Circuit</li>
+          <li><a href="../circuitgm/midi2circuit/">MIDI2Circuit</a></li>
+          <li><a href="../circuitgm/midi2rhythm/">MIDI2Rhythm</a></li>
+          <li><a href="../circuitgm/circuit2circuit/">Circuit2Circuit</a></li>
+          <li class="navhead">Make for Move</li>
+          <li><a href="../movegm/midi2move/">MIDI2Move</a></li>
+          <li><a href="../movegm/circuit2move/">Circuit2Move</a></li>
+          <li><a href="../movegm/ep2move/">EP2Move</a></li>
+          <li class="navhead">Make for EP</li>
+          <li><a href="../ep_gm/midi2ep/">MIDI2EP</a></li>
+          <li><a href="../ep_gm/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../ep_gm/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="../ep_gm/ep2ep/">EP2EP</a></li>
+          <li class="navhead">Make for Maschine</li>
+          <li><a href="../maschinegm/midi2maschine/">MIDI2Maschine</a></li>
+          <li><a href="../maschinegm/circuit2maschine/">Circuit2Maschine</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+        <ul>
+          <li><a href="../circuitgm/tracksdeck/">TracksDECK</a></li>
+          <li><a href="../circuitgm/tracksmaker/">TracksMAKER (soon)</a></li>
+          <li><a href="../circuitgm/rhythmdeck/">RhythmDECK (soon)</a></li>
+          <li><a href="../circuitgm/rhythmmaker/">RhythmMAKER (soon)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Pack Trimming</button>
+        <ul>
+          <li><a href="../circuitgm/circuittrim/">CircuitTrim</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>Converter finder <span>Every RosettaGM converter, by what you have and what you want</span></h1>
+    <p class="lede">Find the row for the file you have and the column for the device you want to load it on. Where there's no direct converter (a dash), go through a MIDI file: convert to MIDI first, then from MIDI to the device you want. The menu's MIDI Converters list has the same tools, grouped by the device they make files for.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="convgrid-wrap">
+    <table class="convgrid">
+        <tr><th scope="col">You have ↓ &nbsp;·&nbsp; You want →</th><th scope="col">MIDI file</th><th scope="col">Circuit Tracks</th><th scope="col">Circuit Rhythm</th><th scope="col">Move</th><th scope="col">EP</th><th scope="col">Maschine</th></tr>
+        <tr><th scope="row">MIDI file</th><td class="same"></td><td><a href="../circuitgm/midi2circuit/">MIDI2Circuit</a></td><td><a href="../circuitgm/midi2rhythm/">MIDI2Rhythm</a></td><td><a href="../movegm/midi2move/">MIDI2Move</a></td><td><a href="../ep_gm/midi2ep/">MIDI2EP</a></td><td><a href="../maschinegm/midi2maschine/">MIDI2Maschine</a></td></tr>
+        <tr><th scope="row">Circuit Tracks</th><td><a href="../circuitgm/circuit2midi/">Circuit2MIDI</a></td><td class="same"></td><td><a href="../circuitgm/circuit2circuit/">Circuit2Circuit</a></td><td><a href="../movegm/circuit2move/">Circuit2Move</a></td><td><a href="../ep_gm/tracks2ep/">Tracks2EP</a></td><td><a href="../maschinegm/circuit2maschine/">Circuit2Maschine</a></td></tr>
+        <tr><th scope="row">Circuit Rhythm</th><td><a href="../circuitgm/circuit2midi/">Circuit2MIDI</a></td><td><a href="../circuitgm/circuit2circuit/">Circuit2Circuit</a></td><td class="same"></td><td><a href="../movegm/circuit2move/">Circuit2Move</a></td><td><a href="../ep_gm/rhythm2ep/">Rhythm2EP</a></td><td><a href="../maschinegm/circuit2maschine/">Circuit2Maschine</a></td></tr>
+        <tr><th scope="row">Move</th><td>–</td><td>–</td><td>–</td><td class="same"></td><td>–</td><td>–</td></tr>
+        <tr><th scope="row">EP</th><td><a href="../ep_gm/ep2midi/">EP2MIDI</a></td><td>–</td><td>–</td><td><a href="../movegm/ep2move/">EP2Move</a></td><td><a href="../ep_gm/ep2ep/">EP2EP</a><small>to another EP model</small></td><td>–</td></tr>
+        <tr><th scope="row">Maschine</th><td><a href="../maschinegm/maschine2midi/">Maschine2MIDI</a></td><td>–</td><td>–</td><td>–</td><td>–</td><td class="same"></td></tr>
+    </table>
+  </div>
+  <p class="section-title">What each source is</p>
+  <div class="panel">
+    <p><b>MIDI file</b>: a Standard MIDI File (.mid) from a DAW or the web. <b>Circuit Tracks</b> and <b>Circuit Rhythm</b>: a pack or project saved from Novation Components. <b>Move</b>: an Ableton Move Set (there are no converters from Move yet). <b>EP</b>: a Teenage Engineering EP-133, EP-40 or EP-1320 project (.ppak). <b>Maschine</b>: a Native Instruments Maschine project (.mxprj). Each tool's page says what has been tested on hardware; most are marked alpha or "for testing".</p>
+  </div>
+</main>
+<footer class="wrap sitefoot">
+  <p>Not affiliated with Novation, Focusrite, Ableton, Teenage Engineering or Native Instruments. Part of <a href="../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+</footer>
+</body>
+</html>
