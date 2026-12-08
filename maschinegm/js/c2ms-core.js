@@ -19,7 +19,7 @@
 import { songOf, renderSong, sceneOrder, defaultOrderKind, usedScenes, guessProgram, PPQ as CPPQ } from '../../circuitgm/js/song.js';
 import { fillProject, PPQ } from './m2ms-core.js';
 
-export const VERSION = '0.2';
+export const VERSION = '0.3';
 const UNPITCHED = 60;
 const ZONES = 16;
 const STEP = PPQ / 4;                            // lengths round up to a 1/16 step
@@ -90,7 +90,29 @@ export function analyse(pack, entry, opts = {}) {
       reverb: row ? row[28] ?? 0 : 0,
     };
   });
-  return { pack, entry, song, rhythm, order, orderKind, render: r, tracks, scenes: usedScenes(song) };
+  // the song grid: one column per scene in play order, one cell per track (its pattern chain, or null
+  // when the scene's mute mask silences it)
+  const sections = r.sceneStarts.map((st) => {
+    const sc = song.scenes[st.scene];
+    return {
+      scene: st.scene, tick: st.tick, length: st.length,
+      cells: song.tracks.map((tr) => {
+        if ((sc.mask >> tr.index) & 1) return null;
+        const c = sc.chains[tr.index];
+        const n = r.hits.filter((h) => h.track === tr.index && h.tick >= st.tick && h.tick < st.tick + st.length).length;
+        return { label: c.start === c.end ? String(c.start + 1) : `${c.start + 1}-${c.end + 1}`, notes: n };
+      }),
+    };
+  });
+  return { pack, entry, song, rhythm, order, orderKind, render: r, tracks, sections, scenes: usedScenes(song) };
+}
+
+// Hits left after the grid's mutes: cellMutes holds "<section index>|<track>".
+function audible(an, tr, cellMutes) {
+  if (!cellMutes?.size) return tr.hits;
+  const off = an.sections.map((sc, i) => cellMutes.has(`${i}|${tr.index}`) && sc).filter(Boolean);
+  if (!off.length) return tr.hits;
+  return tr.hits.filter((h) => !off.some((sc) => h.tick >= sc.tick && h.tick < sc.tick + sc.length));
 }
 
 // ---------- 2. Keys for a track's samples ----------
@@ -166,7 +188,8 @@ export function keyLayout(pack, tr) {
 
 // ---------- 3. Groups ----------
 // info(slot) -> { frames, rate } of the pack's sample (wavInfo of its bytes).
-// opts: { name, zones (data/mgm-zones.json, for Circuit Tracks synth and MIDI tracks), progs: [t] -> GM 1-128 }
+// opts: { name, zones (data/mgm-zones.json, for Circuit Tracks synth and MIDI tracks), progs: [t] -> GM 1-128,
+//         cellMutes: Set of "<section>|<track>" (no notes for that track in that scene) }
 export function arrange(an, info, opts = {}) {
   const { pack, song, render } = an;
   const name = safeName(opts.name) || 'Circuit2Maschine';
@@ -176,7 +199,7 @@ export function arrange(an, info, opts = {}) {
   const ticksPerSec = tempo / 60 * PPQ;
   const length = Math.max(STEP, Math.ceil(render.length * scale / STEP) * STEP);
   const groups = an.tracks.map((tr) => {
-    if (tr.gm) return gmGroup(tr, opts, scale, warnings);
+    if (tr.gm) return gmGroup(tr, audible(an, tr, opts.cellMutes), opts, scale, warnings);
     const lay = keyLayout(pack, tr);
     warnings.push(...lay.notes);
     if (!lay.blocks.length) return { track: tr, sound: null, notes: [], blocks: [] };
@@ -191,7 +214,7 @@ export function arrange(an, info, opts = {}) {
       }
     }
     // notes: in Maschine ticks, cut at the track's next step
-    const hits = tr.hits.filter((h) => lay.keyOf(h) != null).sort((a, b) => a.tick - b.tick);
+    const hits = audible(an, tr, opts.cellMutes).filter((h) => lay.keyOf(h) != null).sort((a, b) => a.tick - b.tick);
     const notes = [];
     hits.forEach((h, i) => {
       const pos = Math.round(h.tick * scale);
@@ -215,7 +238,7 @@ export function arrange(an, info, opts = {}) {
 }
 
 // A Circuit Tracks synth or MIDI track on a MaschineGM sound: the notes as they are (chords, ties).
-function gmGroup(tr, opts, scale, warnings) {
+function gmGroup(tr, hits, opts, scale, warnings) {
   const zones = opts.zones;
   let prog = opts.progs?.[tr.index] ?? tr.prog;
   if (!zones?.[String(prog)]) {
@@ -224,7 +247,7 @@ function gmGroup(tr, opts, scale, warnings) {
   }
   const snd = zones?.[String(prog)];
   if (!snd) return { track: tr, sound: null, notes: [], blocks: [], zones: null };
-  const notes = tr.hits.map((h) => [Math.round(h.tick * scale), h.note, h.vel, Math.max(1, Math.round(h.dur * scale))])
+  const notes = hits.map((h) => [Math.round(h.tick * scale), h.note, h.vel, Math.max(1, Math.round(h.dur * scale))])
     .filter((n) => n[1] >= 0 && n[1] <= 127);
   // the same note again before the last one ends: end the last one there
   notes.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
