@@ -10,8 +10,15 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
 | MIDI2Maschine | 0.3 | For testing · v0.3 |
 | Circuit2Maschine | 0.4.1 | For testing · v0.4.1 |
+| EP2Maschine | 0.1 | For testing · v0.1 |
 | mxprj.js reader | 0.2.1 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
+
+## EP2Maschine 0.1 (8 Dec 2026)
+
+- First page: an EP `.ppak` in, a Maschine+ project out (zip with `Projects/<name>.mxprj` and the EP samples it plays).
+  Each EP group's hit pads become a kit group (GM drum keys), each pitched pad a group; EP patterns and scenes keep
+  their numbers (Template 4). EP_GM sounds play MaschineGM instruments and kits. Design: `docs/ep2maschine-design.md`.
 
 ## MaschineGM pack 0.2 and MIDI2Maschine 0.3 (8 Dec 2026)
 
