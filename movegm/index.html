@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../css/app.css?v=20261205logo5">
+<link rel="stylesheet" href="../css/app.css?v=20261208menu">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -51,20 +51,26 @@
       </li>
       <li class="navgroup">
         <button type="button" aria-haspopup="true">MIDI Converters</button>
-        <ul>
+        <ul class="navconv">
+          <li><a href="../converters/">Converter finder</a></li>
+          <li class="navhead">Make a MIDI file</li>
+          <li><a href="../circuitgm/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../ep_gm/ep2midi/">EP2MIDI</a></li>
+          <li><a href="../maschinegm/maschine2midi/">Maschine2MIDI</a></li>
+          <li class="navhead">Make for Circuit</li>
           <li><a href="../circuitgm/midi2circuit/">MIDI2Circuit</a></li>
           <li><a href="../circuitgm/midi2rhythm/">MIDI2Rhythm</a></li>
-          <li><a href="../circuitgm/circuit2midi/">Circuit2MIDI</a></li>
           <li><a href="../circuitgm/circuit2circuit/">Circuit2Circuit</a></li>
-          <li><a href="../movegm/midi2move/">MIDI2Move</a></li>
-          <li><a href="../movegm/circuit2move/">Circuit2Move</a></li>
-          <li><a href="../ep_gm/rhythm2ep/">Rhythm2EP</a></li>
-          <li><a href="../ep_gm/tracks2ep/">Tracks2EP</a></li>
+          <li class="navhead">Make for Move</li>
+          <li><a href="midi2move/">MIDI2Move</a></li>
+          <li><a href="circuit2move/">Circuit2Move</a></li>
+          <li><a href="ep2move/">EP2Move</a></li>
+          <li class="navhead">Make for EP</li>
           <li><a href="../ep_gm/midi2ep/">MIDI2EP</a></li>
+          <li><a href="../ep_gm/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../ep_gm/rhythm2ep/">Rhythm2EP</a></li>
           <li><a href="../ep_gm/ep2ep/">EP2EP</a></li>
-          <li><a href="../ep_gm/ep2midi/">EP2MIDI</a></li>
-          <li><a href="../movegm/ep2move/">EP2Move</a></li>
-          <li><a href="../maschinegm/maschine2midi/">Maschine2MIDI</a></li>
+          <li class="navhead">Make for Maschine</li>
           <li><a href="../maschinegm/midi2maschine/">MIDI2Maschine</a></li>
           <li><a href="../maschinegm/circuit2maschine/">Circuit2Maschine</a></li>
         </ul>
