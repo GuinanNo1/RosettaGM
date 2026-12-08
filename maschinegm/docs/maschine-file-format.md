@@ -139,9 +139,14 @@ Ian's `LOOP.mxprj` has one Sampler sound playing his own WAV (`RGM loop test C4.
 | +38, +41 | `[0, 0, 0]`, `[0, 127, 127]` | | lowest and highest key: here a 0 value is written, not left out |
 | +72, +75 | copies of +4 and +7 | +75 ends with `-1` | play range again |
 | +107 | `[0, 2, 2]` | `[0, 0, 0]` | **Sampler TYPE**: 2 = ADSR (Ian's setting); 0 on the one-shot kick, so 1 is probably AHD (**guess**) |
+| +89 (after the last zone) | `[0, 4, 4]` | **polyphony**: 4 = 8 voices, the Sampler default (LOOP.mxprj, Sacred Geometry kick). Fatpack Bass, a mono legato bass, has 0 here and 1 at +140 (glide?) (**guess**; Ian heard test 1 play monophonic) |
 
 Values are frames of the sample file, the same numbers the Maschine+ screen shows (Ian set the loop to 10,000 to 70,000). The third number in each value row (1242, 175076, 10001, 70001, 2293, and the 48 kHz length in Fatpack Bass) is still **unknown**; a writer can copy the value (or value + 1) there until we know more.
 
 The integer just before the sample path (after any class header) is **1 for a sample in the user folder** (LOOP.mxprj) and **2 for a library sample** (Fatpack Bass, the Sacred Geometry kit) (**guess**: sample location).
+
+### Sound presets (.mxsnd, 7 Dec 2026, Ian's `RGM Zones.mxsnd` / `RGM Clean.mxsnd`, 3.7.1)
+
+Same container as a project, with item type `SND ` in place of `PROJ` and a smaller archive holding just the sound. The Sampler rows read exactly as in a project. Sample paths are relative to the user folder: `Sounds/<name> Samples/<file>.wav`. The browser's metadata is in the Soundinfo chunk: u32 1, 2, 1, 0; then UTF-16 strings, each with a u32 length: name, author and vendor; then 36 bytes (8 zero, 8 `ff`, 20 zero), u32 1, u32 1; then the bank (here the template's "Aquarius Earth"); then a u32 tag count and the tags (`\:Instruments`, `\:Instruments\:Bass`, …); then properties (`\@color`, `\@verl` 1.7.14 …). In the key and loop rows, the third number looks like the value before the last edit (root 24 shows 23; Ian's loop start 10000 shows 10001).
 
 Still not seen: tuning, gain and pan values other than the defaults, and the meaning of the 48 and 720 rows in Fatpack Bass (0 in LOOP.mxprj).

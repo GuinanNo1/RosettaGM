@@ -200,7 +200,7 @@ def decode(arc):
     # tempo: the first float in the header that is written twice in a row
     for o in range(0x26, 0x200):
         v = struct.unpack_from('<f', arc, o)[0]
-        if 20 <= v <= 400 and arc[o:o + 4] == arc[o + 4:o + 8]:
+        if 20 <= v <= 1000 and arc[o:o + 4] == arc[o + 4:o + 8]:
             info['tempo'] = round(v, 3)
             break
 

@@ -1,0 +1,157 @@
+// MIDI2Maschine core: a parsed MIDI file (circuitgm/js/midifile.js) -> a Maschine 3 project (.mxprj)
+// for the Maschine+, by filling the prepared template's byte map (data/m2m-plan.json, written by
+// tools/make_m2m_plan.py) in place. Nothing is added or removed: each MIDI channel goes to one of
+// the template's 8 groups, its notes into that group's note list, its Sampler onto a MaschineGM
+// sound (data/mgm-zones.json). Mirrors tools/midi2maschine.py, which tests/m2ms_check.mjs checks
+// byte for byte. Design and format notes: ../docs/midi2maschine-design.md.
+
+export const VERSION = '0.1';
+export const PPQ = 960;
+const TEMPLATE_LEN = 122880;                 // the first template's 32 bars: spare notes go past it
+// GM drum notes beyond the kit's 36-51 -> the closest kit sound
+export const FOLD = {35: 36, 52: 49, 53: 51, 54: 42, 55: 49, 56: 37, 57: 49, 58: 39, 59: 51, 60: 50,
+  61: 48, 62: 47, 63: 45, 64: 43, 65: 47, 66: 45, 67: 37, 68: 37, 69: 42, 70: 42, 71: 42, 72: 42,
+  73: 37, 74: 37, 75: 37, 76: 37, 77: 37, 78: 42, 79: 42, 80: 42, 81: 42, 27: 37, 28: 38, 29: 39,
+  30: 39, 31: 37, 32: 37, 33: 37, 34: 37};
+const te = new TextEncoder();
+
+// Boost portable binary integer: a size byte, then that many little-endian bytes (0 is one byte).
+export function enc(v) {
+  if (v < 0) throw new Error('negative value ' + v);
+  const out = [];
+  while (v > 0) { out.push(v % 256); v = Math.floor(v / 256); }
+  return [out.length, ...out];
+}
+const pstr = (s) => { const b = te.encode(s); return [...enc(b.length), ...b]; };
+// Python's round(): halves go to the even neighbour
+const pyRound = (x) => { const f = Math.floor(x), d = x - f; return d > 0.5 || (d === 0.5 && f % 2) ? f + 1 : f; };
+
+// MIDI channels -> { tempo, chans: { ch: [[pos, note, vel, len]] }, prog: { ch: GM 1-128 }, end }
+export function songParts(song) {
+  const scale = PPQ / song.ppq;
+  const chans = {}, prog = {}, seen = [];
+  let end = 0;
+  for (const s of song.sources) {
+    if (!chans[s.channel]) { chans[s.channel] = []; seen.push(s.channel); }
+    if (!(s.channel in prog)) prog[s.channel] = s.program + 1;
+    for (const n of s.notes) {
+      chans[s.channel].push([Math.round(n.tick * scale), n.note, n.vel, Math.max(1, Math.round(n.dur * scale))]);
+      end = Math.max(end, Math.round((n.tick + n.dur) * scale));
+    }
+  }
+  return { tempo: song.tempo || 120, chans, prog, end, seen };
+}
+
+const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3] - b[3];
+
+// The plan for this song without writing: which channel goes where, with warnings.
+export function arrange(song, plan, zones, choices = {}) {
+  const { tempo, chans, prog, end, seen } = songParts(song);
+  const warnings = [];
+  let order = seen.filter((c) => chans[c].length).sort((a, b) => chans[b].length - chans[a].length);
+  if (order.length > plan.groupsMax) {
+    warnings.push(`${order.length} MIDI channels: only the ${plan.groupsMax} with the most notes are kept`);
+    order = order.slice(0, plan.groupsMax);
+  }
+  const bar = 4 * PPQ;
+  const length = Math.max(bar, Math.ceil(end / bar) * bar);
+  // the drums (channel 10) in group A, the rest busiest first into the groups holding the most notes
+  const groups = plan.groups.map((gp, g) => g).sort((a, b) => plan.groups[b].cap - plan.groups[a].cap);
+  const slot = {};
+  if (order.includes(9)) { slot[9] = 0; groups.splice(groups.indexOf(0), 1); }
+  order.filter((c) => c !== 9).forEach((c, i) => { slot[c] = groups[i]; });
+  const parts = order.map((ch) => {
+    const g = slot[ch];
+    const drums = ch === 9;
+    let key = choices[ch] ?? (drums ? '0' : String(prog[ch] ?? 1));
+    if (!(key in zones)) {
+      warnings.push(`Channel ${ch + 1}: no MaschineGM sound for program ${key}; using 001 Grand Piano`);
+      key = '1';
+    }
+    let notes = chans[ch].slice().sort(cmp);
+    if (key === '0') notes = notes.map(([p, n, v, l]) => [p, FOLD[n] ?? (n >= 36 && n <= 51 ? n : 39), v, l]);
+    const cap = plan.groups[g].cap;
+    if (notes.length > cap) {
+      warnings.push(`Channel ${ch + 1}: ${notes.length} notes, only the first ${cap} fit in group ${'ABCDEFGH'[g]}`);
+      notes = notes.slice(0, cap);
+    }
+    return { ch, group: g, key, sound: zones[key].name, drums: key === '0', notes, total: chans[ch].length };
+  });
+  parts.sort((a, b) => a.group - b.group);
+  return { tempo, length, bars: length / bar, parts, warnings };
+}
+
+// Build the project. template: Uint8Array of data/m2m-template.mxprj.
+export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschine', choices = {} } = {}) {
+  const r = arrange(song, plan, zones, choices);
+  if (!(plan.tempo > 0)) throw new Error('the template has no tempo');
+  template = template.slice();                 // the tempo: two floats, written before splicing
+  const tv = new DataView(template.buffer);
+  tv.setFloat32(plan.tempo, r.tempo, true); tv.setFloat32(plan.tempo + 4, r.tempo, true);
+  const spans = [];                            // [start, end, bytes]
+  const put = (s, bytes) => spans.push([s[0], s[1], bytes]);
+  const park = Math.max(r.length, TEMPLATE_LEN);
+  plan.groups.forEach((gp, g) => {
+    const part = r.parts.find((p) => p.group === g);
+    let notes = part ? part.notes : [];
+    if (part) {
+      const snd = zones[part.key];
+      gp.zones.forEach((zs, k) => {
+        const zn = snd.zones[k];
+        const last = zn.frames - 1, w48 = pyRound(last * 48000 / 44100);
+        put(zs.path, pstr(`Sounds/${snd.name} Samples/${zn.file}`));
+        const set = (row, vals) => zs[row].forEach((s, i) => put(s, enc(vals[i])));
+        set('7', [last, last, w48]);
+        if (zn.loop) {
+          const [ls, le] = zn.loop;
+          set('11', [ls, ls, ls + 1]); set('14', [le, le, le + 1]); set('18', [1, 1, 0]);
+        } else {
+          set('11', [0, 0, 0]); set('14', [last, last, w48]); set('18', [0, 0, 0]);
+        }
+        set('34', [zn.root, zn.root, zn.root]); set('38', [zn.lo, zn.lo, zn.lo]); set('41', [zn.hi, zn.hi, zn.hi]);
+        set('75', [last, last]); set('79', [last]);
+      });
+      gp.type.forEach((s) => put(s, enc(part.drums ? 0 : 2)));
+      gp.names.forEach((s) => put(s, pstr(snd.name)));
+    }
+    notes = notes.concat(Array.from({ length: gp.cap - notes.length }, (_, k) => [park + 240 * k, 60, 1, 120]));
+    put(gp.head, enc(notes[0][0]));
+    gp.notes.forEach((s, k) => {
+      const [, note, vel, dur] = notes[k];
+      put([s[0], s[1]], enc(dur));
+      put([s[2], s[3]], [...enc(note), ...enc(Math.max(1, Math.min(127, vel)))]);
+      if (s[5]) put([s[4], s[5]], enc(notes[k + 1][0]));
+    });
+    if (gp.lengths) gp.lengths.forEach((s, i) => put(s, enc(i === 2 ? 2 * r.length : r.length)));
+  });
+  plan.clip.lengths.forEach((s) => put(s, enc(r.length)));
+  if (plan.name) put(plan.name, pstr(name));
+  spans.sort((a, b) => a[0] - b[0]);
+  // splice
+  const parts = [];
+  let last = 0, size = 0;
+  for (const [s, e, bytes] of spans) {
+    if (s < last) throw new Error('overlapping spans at ' + s);
+    parts.push(template.subarray(last, s), Uint8Array.from(bytes));
+    size += s - last + bytes.length;
+    last = e;
+  }
+  parts.push(template.subarray(last));
+  size += template.length - last;
+  const out = new Uint8Array(size);
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  const delta = size - template.length;
+  const dv = new DataView(out.buffer);
+  for (const [off, n] of plan.sizes) {
+    if (n === 4) dv.setUint32(off, dv.getUint32(off, true) + delta, true);
+    else {
+      const v = dv.getUint32(off, true) + dv.getUint32(off + 4, true) * 2 ** 32 + delta;
+      dv.setUint32(off, v % 2 ** 32, true); dv.setUint32(off + 4, Math.floor(v / 2 ** 32), true);
+    }
+  }
+  return { bytes: out, ...r };
+}
+
+// Sounds the project needs (their folders go in the Maschine+ user folder's Sounds/).
+export const soundsUsed = (r) => [...new Set(r.parts.map((p) => p.sound))];
