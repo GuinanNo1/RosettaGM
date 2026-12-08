@@ -12,7 +12,8 @@ or removed; values are rewritten in place (design: ../docs/midi2maschine-design.
   with the samples where the MaschineGM pack installs them ("Sounds/<sound> Samples/");
 - the channel's notes go into the group's 999 notes (Maschine's 960 ticks per quarter note);
   unused notes are parked past the clip's end with velocity 1, where Maschine doesn't play them;
-- the clip length becomes the song's length in whole bars, the tempo the song's first tempo;
+- each clip and its arranger clip event get the song's length in whole bars, and the tempo the
+  song's first tempo;
 - drum notes outside the kit's 36-51 are folded onto the nearest kit sound (FOLD).
 
 mgm-zones.json is written by make_mgm_sound.py next to the sounds it builds. Prints warnings for
@@ -194,12 +195,21 @@ def convert(template, manifest, mid, dst):
                     assert ps2 and ps2[0] == 0, 'no position after row %d' % v
                     edits[v + 1] = splice(n2, [(ps2, notes[k + 1][0])])
             edits[v] = splice(d, spans)
-    # clip length (the one row "00 len len x" with the template's 32 bars) and tempo
+    # lengths: each clip ("00 len len x") and each arranger clip event playing it ("00 len 01 7b",
+    # a ClipEvent; Ian's test 4: with only the clip changed, the 8-bar clip looped for 32 bars)
     L = M.enc(TEMPLATE_LEN)
-    lrows = [i for i, r in enumerate(rows) if r[2].startswith(b'\x00' + L + L)]
-    assert len(lrows) == 1
-    edits[lrows[0]] = splice(rows[lrows[0]][2], [((1, 1 + len(L)), length), ((1 + len(L), 1 + 2 * len(L)), length),
-                                                 ((1 + 2 * len(L), 1 + 2 * len(L) + 1 + rows[lrows[0]][2][1 + 2 * len(L)]), length)])
+    n = len(L)
+    clips = [i for i, r in enumerate(rows) if r[2].startswith(b'\x00' + L + L)]
+    events = [i for i, r in enumerate(rows) if r[2].startswith(b'\x00' + L + b'\x01\x7b')]
+    assert clips and len(events) == len(clips), (clips, events)
+    for i in clips:
+        d = rows[i][2]
+        e3 = 1 + 2 * n + 1 + d[1 + 2 * n]
+        edits[i] = splice(d, [((1, 1 + n), length), ((1 + n, 1 + 2 * n), length), ((1 + 2 * n, e3), length)])
+    for i in events:
+        edits[i] = splice(rows[i][2], [((1, 1 + n), length)])
+    if len(clips) < GROUPS:
+        warnings.append('the template has %d clip(s) for %d groups: groups without a clip stay silent' % (len(clips), GROUPS))
     # names: each group's sound "RGM Clean" -> the MaschineGM sound
     old = pstr('RGM Clean')
     hits = [i for i, r in enumerate(rows) if old in r[2] and b'.wav' not in r[2] and len(r[2]) < 40]
