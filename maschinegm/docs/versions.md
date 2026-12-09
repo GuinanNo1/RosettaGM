@@ -10,7 +10,7 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
 | MIDI2Maschine | 0.3 | For testing · v0.3 |
 | Circuit2Maschine | 0.5.3 | For testing · v0.5.3 |
-| EP2Maschine | 0.1.1 | For testing · v0.1.1 |
+| EP2Maschine | 0.1.3 | For testing · v0.1.3 |
 | Move2Maschine | 0.1.5 | For testing · v0.1.5 |
 | mxprj.js reader | 0.2.1 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
@@ -23,7 +23,7 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 ## Move2Maschine 0.1.4 (9 Dec 2026)
 
 - Ian (test 5): GLUE still distorts in the Maschine+ output stage; about -7 dB on his mixer was right. Stopgap:
-  every group 7 dB lower (`HEADROOM_DB` -13). Move2Maschine is parked; see `maschine-status.md`.
+  every group 7 dB lower (`HEADROOM_DB` -13). Ian is testing levels via the page; see `maschine-status.md`.
 
 ## Move2Maschine 0.1.3 (9 Dec 2026)
 
@@ -65,6 +65,20 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
   Set's samples it plays). Move track 1-4 -> group A-D, clip slot n -> pattern n, scene n -> Scene n, on
   Circuit2Maschine's Template 4. Drum kits and Samplers play the Set's samples; MoveGM presets, Drift and
   Wavetable play MaschineGM sounds; Reverb/Delay inserts set Aux 1/2. Design: `docs/move2maschine-design.md`.
+
+## EP2Maschine 0.1.3 (9 Dec 2026)
+
+- Ian on 0.1.2's Voodoo People: levels still about 10% high; reverb and delay too subtle until he set both effects'
+  Mix to 100% on the Maschine+. His save with Mix 100% showed the Mix floats (Plate Reverb plug-in row + 13, Beat
+  Delay + 35; template offsets 497027 and 502663, each float twice). EP2Maschine now sets both to 1.0 in its copy of
+  Template 4 (the shared template and the other converters are unchanged), and groups sit at -7 dB. Sends as 0.1.2.
+
+## EP2Maschine 0.1.2 (8 Dec 2026)
+
+- Ian on 0.1.1's Voodoo People (v0.8): a bit too loud now, and only a small change in the reverb; wants at least 50%
+  more. Sends are now 0.75 x (2 x amount)^(1/3.5) (twice the amplitude, about +6 dB; amount 0.5 and up = 0 dB), and
+  each group's sound volume is set to -6 dB (0.615) where the plan has the volume row (Move2Maschine 0.1.1's
+  `tools/add_c2m_levels.py`; until that is merged the volume isn't written).
 
 ## EP2Maschine 0.1.1 (8 Dec 2026)
 
