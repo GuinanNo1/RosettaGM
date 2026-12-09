@@ -220,6 +220,7 @@ export const HEADROOM_DB = -6;
 // The Template 4 Plate Reverb and Beat Delay pass half their input dry (Mix 50%), so a send adds the dry sound
 // again: sends go 6 dB below the Move's wet amount (Ian, test 3: GLUE much cleaner with the returns down).
 export const SEND_TRIM_DB = -6;
+export const SYNTH_GM_DB = -6;
 const trimAux = (f, db) => (f > 0 ? Math.min(1, f * Math.pow(10 ** (db / 20), 1 / 3.5)) : 0);
 // A level in dB -> a Maschine volume/gain float (0.75 = 0 dB, the Aux curve; at most 1.0, about +8.7 dB).
 export const levelFromDb = (db) => (db > -69.9 ? Math.min(1, 0.75 * Math.pow(10 ** (db / 20), 1 / 3.5)) : 0);
@@ -425,6 +426,10 @@ export function arrange(an, info, opts = {}) {
       }
     }
     if (!g.zones) return g;
+    // Levels: track volumes above 0 dB are capped (the Move boosts soft synths; the limiter catches the rest), and a
+    // Move synth (Drift, Wavetable) played by a MaschineGM sound (rendered near full scale) goes a further 6 dB down.
+    g.db = Math.min(0, tr.volume) + (opts.headroom ?? HEADROOM_DB) + (g.gm && (tr.kind === 'drift' || tr.kind === 'wavetable') ? SYNTH_GM_DB : 0);
+    g.volume = levelFromDb(g.db);
     if (!g.gm) {
       g.zones = g.zones.map((z) => {
         const inf = info(z.uri) || { frames: 48000, rate: 48000 };

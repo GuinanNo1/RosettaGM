@@ -23,6 +23,10 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
     24-bit PCM WAV, AIFFs too, named .wav); the zone gain row is left at the template's value.
   - Sends 6 dB lower (`SEND_TRIM_DB`): the Plate Reverb and Beat Delay run at Mix 50%, so each send adds the
     dry sound again.
+- Ian (GO, test 3): group D (Drift lead -> MaschineGM 081) far too loud. Its Move track sits at +5.1 dB to lift a
+  soft Drift patch; MaschineGM samples are near full scale. Track volumes are now capped at 0 dB, and Drift/
+  Wavetable tracks played by MaschineGM go 6 dB further down (`SYNTH_GM_DB`). Velocities are carried 1:1 (D is
+  mostly 73), so velocity wasn't the cause.
 
 ## Move2Maschine 0.1.2 (8 Dec 2026)
 
