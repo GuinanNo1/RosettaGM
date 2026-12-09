@@ -20,7 +20,13 @@ import { readWav, GROUPS as EPG, PAD_LABEL, TICKS_PER_BEAT, TICKS_PER_BAR, FX } 
 import { fillProject, PPQ, FOLD } from './m2ms-core.js?v=20261208g';
 
 export { readProject, soundIndex };
-export const VERSION = '0.1.1';
+export const VERSION = '0.1.2';
+// Levels on the Maschine's fader law (Aux and volume floats): 0.75 = 0 dB, 0.75 x amplitude^(1/3.5)
+export const auxLevel = (amp) => (amp > 0 ? 0.75 * Math.pow(amp, 1 / 3.5) : 0);
+const AUX_BOOST = 2;                             // EP FX amount -> send amplitude (0.1.2, Ian: at least 50% more reverb)
+// Each group's sound volume: -6 dB, so 8 full-scale EP parts don't clip the Maschine's output (Ian: 0.1.1 too loud).
+// Written only where the template's plan knows the volume row (Move2Maschine 0.1.1's add_c2m_levels.py).
+export const GROUP_VOLUME = auxLevel(0.5);
 export const GROUPS = 'ABCDEFGH';
 const ZONES = 16;
 const SCALE = PPQ / TICKS_PER_BEAT;              // EP 96 ticks a beat -> Maschine 960
@@ -336,9 +342,9 @@ export function arrangeScenes(an, opts = {}, max = { patterns: 16, scenes: 16, c
     grp.slotOf = new Map();
     const a = proj.fxSends[g];
     grp.aux = [0, 0];
-    // the EP's FX fader (0-1) read as Circuit2Maschine reads a Circuit send (send / 127): 0.75 x a^(1/3.5),
-    // so 1 = 0 dB and 0.5 about -6 dB (0.1 squared it first, which left the sends 20-30 dB down: inaudible)
-    if (auxIdx >= 0 && a > 0) grp.aux[auxIdx] = 0.75 * Math.pow(Math.min(1, a), 1 / 3.5);
+    // the EP's FX fader (0-1) doubled, then on the Circuit send curve: 0.75 x (2a)^(1/3.5), so 0.5 and up = 0 dB and
+    // 0.25 about -6 dB (0.1 squared it first: inaudible; 0.1.1 used a, still too little for Ian on Voodoo People)
+    if (auxIdx >= 0 && a > 0) grp.aux[auxIdx] = auxLevel(Math.min(1, AUX_BOOST * a));
     const padKeys = new Set(u.pads.map((x) => x.key));
     const nums = new Set(keep.map((n) => proj.scenes[n - 1]?.[g]).filter(Boolean));
     for (const n of keep) {
@@ -407,7 +413,7 @@ export function buildProject(template, plan, an, opts = {}) {
     if (!grp) return null;
     return {
       name: grp.sound, type: grp.type, zones: grp.zones.map(({ path, frames, loop, root, lo, hi }) => ({ path, frames, loop, root: Math.max(0, Math.min(127, root)), lo, hi })),
-      aux: grp.aux, patterns: grp.patterns.map((p) => p ?? { name: 'Empty', length: 4 * PPQ, notes: [] }),
+      aux: grp.aux, volume: GROUP_VOLUME, patterns: grp.patterns.map((p) => p ?? { name: 'Empty', length: 4 * PPQ, notes: [] }),
     };
   });
   if (groups.every((g) => !g)) throw new Error('This project has nothing the Maschine can play.');
