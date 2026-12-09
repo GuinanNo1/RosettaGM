@@ -20,7 +20,18 @@ import { readWav, GROUPS as EPG, PAD_LABEL, TICKS_PER_BEAT, TICKS_PER_BAR, FX } 
 import { fillProject, PPQ, FOLD } from './m2ms-core.js?v=20261208g';
 
 export { readProject, soundIndex };
-export const VERSION = '0.1.1';
+export const VERSION = '0.1.3';
+// Levels on the Maschine's fader law (Aux and volume floats): 0.75 = 0 dB, 0.75 x amplitude^(1/3.5)
+export const auxLevel = (amp) => (amp > 0 ? 0.75 * Math.pow(amp, 1 / 3.5) : 0);
+const AUX_BOOST = 2;                             // EP FX amount -> send amplitude (0.1.2, Ian: at least 50% more reverb)
+// Each group's sound volume: -6 dB, so 8 full-scale EP parts don't clip the Maschine's output (Ian: 0.1.1 too loud).
+// Written only where the template's plan knows the volume row (Move2Maschine 0.1.1's add_c2m_levels.py).
+export const GROUP_VOLUME = auxLevel(10 ** (-7 / 20));      // -7 dB (0.1.2 had -6; Ian: still about 10% too high)
+// Template 4's send effects ship at Mix 50%, so every send also brought dry signal back and the effect stayed faint.
+// Ian's save with both Mix knobs at 100% ("E2M VOODOO PEOPLE FX100", 9 Dec) showed where they are: the float row 13
+// rows after the Plate Reverb's plug-in row and 35 rows after the Beat Delay's. Template offsets of those floats
+// (each written twice, as the Aux floats); set in our own copy of the template, so other converters are unchanged.
+export const FX_MIX = [497027, 502663];
 export const GROUPS = 'ABCDEFGH';
 const ZONES = 16;
 const SCALE = PPQ / TICKS_PER_BEAT;              // EP 96 ticks a beat -> Maschine 960
@@ -336,9 +347,9 @@ export function arrangeScenes(an, opts = {}, max = { patterns: 16, scenes: 16, c
     grp.slotOf = new Map();
     const a = proj.fxSends[g];
     grp.aux = [0, 0];
-    // the EP's FX fader (0-1) read as Circuit2Maschine reads a Circuit send (send / 127): 0.75 x a^(1/3.5),
-    // so 1 = 0 dB and 0.5 about -6 dB (0.1 squared it first, which left the sends 20-30 dB down: inaudible)
-    if (auxIdx >= 0 && a > 0) grp.aux[auxIdx] = 0.75 * Math.pow(Math.min(1, a), 1 / 3.5);
+    // the EP's FX fader (0-1) doubled, then on the Circuit send curve: 0.75 x (2a)^(1/3.5), so 0.5 and up = 0 dB and
+    // 0.25 about -6 dB (0.1 squared it first: inaudible; 0.1.1 used a, still too little for Ian on Voodoo People)
+    if (auxIdx >= 0 && a > 0) grp.aux[auxIdx] = auxLevel(Math.min(1, AUX_BOOST * a));
     const padKeys = new Set(u.pads.map((x) => x.key));
     const nums = new Set(keep.map((n) => proj.scenes[n - 1]?.[g]).filter(Boolean));
     for (const n of keep) {
@@ -407,13 +418,21 @@ export function buildProject(template, plan, an, opts = {}) {
     if (!grp) return null;
     return {
       name: grp.sound, type: grp.type, zones: grp.zones.map(({ path, frames, loop, root, lo, hi }) => ({ path, frames, loop, root: Math.max(0, Math.min(127, root)), lo, hi })),
-      aux: grp.aux, patterns: grp.patterns.map((p) => p ?? { name: 'Empty', length: 4 * PPQ, notes: [] }),
+      aux: grp.aux, volume: GROUP_VOLUME, patterns: grp.patterns.map((p) => p ?? { name: 'Empty', length: 4 * PPQ, notes: [] }),
     };
   });
   if (groups.every((g) => !g)) throw new Error('This project has nothing the Maschine can play.');
   // only the samples the zones play
   const used = new Set(groups.filter(Boolean).flatMap((g) => g.zones.map((z) => z.path)).filter((p) => p.startsWith('Projects/')).map((p) => p.split('/').pop()));
   for (const f of [...r.files.keys()]) if (!used.has(f)) r.files.delete(f);
+  // send effects at Mix 100% (only where the template still has Template 4's 0.5 there)
+  template = template.slice();
+  const tv = new DataView(template.buffer, template.byteOffset, template.byteLength);
+  for (const o of FX_MIX) {
+    if (o + 8 <= template.length && Math.abs(tv.getFloat32(o, true) - 0.5) < 1e-6 && Math.abs(tv.getFloat32(o + 4, true) - 0.5) < 1e-6) {
+      tv.setFloat32(o, 1, true); tv.setFloat32(o + 4, 1, true);
+    } else if (!(o + 8 <= template.length && tv.getFloat32(o, true) === 1)) r.warnings.push("The template's reverb/delay Mix isn't where EP2Maschine expects it; left as it is.");
+  }
   const bytes = fillProject(template, plan, { tempo: r.tempo, length: Math.max(4 * PPQ, r.length), groups, scenes: r.scenes, name: r.name });
   return { bytes, ...r };
 }

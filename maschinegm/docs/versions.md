@@ -9,8 +9,8 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
 | MIDI2Maschine | 0.3 | For testing · v0.3 |
-| Circuit2Maschine | 0.5.2 | For testing · v0.5.2 |
-| EP2Maschine | 0.1.1 | For testing · v0.1.1 |
+| Circuit2Maschine | 0.5.3 | For testing · v0.5.3 |
+| EP2Maschine | 0.1.3 | For testing · v0.1.3 |
 | Move2Maschine | 0.1.4 | For testing · v0.1.4 |
 | mxprj.js reader | 0.2.1 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
@@ -61,6 +61,20 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
   Circuit2Maschine's Template 4. Drum kits and Samplers play the Set's samples; MoveGM presets, Drift and
   Wavetable play MaschineGM sounds; Reverb/Delay inserts set Aux 1/2. Design: `docs/move2maschine-design.md`.
 
+## EP2Maschine 0.1.3 (9 Dec 2026)
+
+- Ian on 0.1.2's Voodoo People: levels still about 10% high; reverb and delay too subtle until he set both effects'
+  Mix to 100% on the Maschine+. His save with Mix 100% showed the Mix floats (Plate Reverb plug-in row + 13, Beat
+  Delay + 35; template offsets 497027 and 502663, each float twice). EP2Maschine now sets both to 1.0 in its copy of
+  Template 4 (the shared template and the other converters are unchanged), and groups sit at -7 dB. Sends as 0.1.2.
+
+## EP2Maschine 0.1.2 (8 Dec 2026)
+
+- Ian on 0.1.1's Voodoo People (v0.8): a bit too loud now, and only a small change in the reverb; wants at least 50%
+  more. Sends are now 0.75 x (2 x amount)^(1/3.5) (twice the amplitude, about +6 dB; amount 0.5 and up = 0 dB), and
+  each group's sound volume is set to -6 dB (0.615) where the plan has the volume row (Move2Maschine 0.1.1's
+  `tools/add_c2m_levels.py`; until that is merged the volume isn't written).
+
 ## EP2Maschine 0.1.1 (8 Dec 2026)
 
 - Preview fix (Ian, VOODOO PEOPLE v0.8): one-shot pads played at most 4 s in the page preview, so the 6.4 s
@@ -90,6 +104,13 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 - MIDI2Maschine 0.3: Advanced mode's sound picker lists the drum kits (first for channel 10), Standard by
   default. `tools/midi2maschine.py` takes the kit number as a fifth argument; tests/m2ms_check.mjs output
   unchanged in form, and the TR-808 choice matches the Python tool byte for byte.
+
+## Circuit2Maschine 0.5.3 (9 Dec 2026)
+
+- Plate Reverb and Beat Delay Mix 100% in the projects (were 50%; Ian agreed 100% is right for send effects), and
+  the Aux send levels 6 dB lower to make up for it. Written by Circuit2Maschine only (`FX_MIX`); the shared template
+  is unchanged, so Move2Maschine is not affected. After test 4d ("a bit overdone") the sends are
+  10% lower again (`SEND_TRIM` 0.9 on the level).
 
 ## Circuit2Maschine 0.5.2 (9 Dec 2026)
 

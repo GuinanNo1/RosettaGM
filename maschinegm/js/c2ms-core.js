@@ -23,7 +23,7 @@ import { noteName } from '../../circuitgm/js/c2c/coverage.js';
 import { wavBytes, RATE as RRATE } from '../../circuitgm/js/c2c/render.js';
 import { synthPatches, windowRoots, sustainLoop, heldRms, LOUD_RMS, LOOP_HOLD, LOOP_SUSTAIN, MAX_HOLD } from '../../ep_gm/js/sources/tracks.js';
 
-export const VERSION = '0.5.2';
+export const VERSION = '0.5.3';
 const UNPITCHED = 60;
 const ZONES = 16;
 const STEP = PPQ / 4;                            // lengths round up to a 1/16 step
@@ -455,7 +455,24 @@ export function buildProject(template, plan, an, info, opts = {}) {
 // a chain ("1-3") in slots 9-16, named after the chain. A pattern holds one pass of the chain and
 // loops on its own, as on the Circuit. A muted cell (the scene's mutes, or the page grid) leaves the
 // slot empty. Aux 1 / Aux 2 levels follow the Circuit's reverb and delay sends.
-export const sendLevel = (send) => (send > 0 ? 0.75 * Math.pow(Math.min(127, send) / 127, 1 / 3.5) : 0);
+// Sends are 6 dB lower than in 0.4-0.5.2 (x 0.5 before the curve, x 0.82 on the level) since the Plate Reverb and
+// Beat Delay now run at Mix 100% (FX_MIX), which roughly doubles the wet return and stops the dry leak.
+// Then 10% lower again (SEND_TRIM, Ian 9 Dec after test 4d: "a bit overdone").
+export const SEND_TRIM = 0.9;
+export const sendLevel = (send) => (send > 0 ? SEND_TRIM * 0.75 * Math.pow(0.5 * Math.min(127, send) / 127, 1 / 3.5) : 0);
+// Plate Reverb and Beat Delay Mix in data/c2m-template.mxprj: a float twice at each offset, 0.5 in Ian's
+// Template 4. Send effects belong at 100% (Ian, 9 Dec, from the EP2Maschine thread). Written only where the
+// template still holds 0.5 there, so a rebuilt template can't be damaged.
+export const FX_MIX = [497027, 502663];
+function fxMixFull(template) {
+  const t = template.slice();
+  const dv = new DataView(t.buffer, t.byteOffset, t.byteLength);
+  for (const o of FX_MIX) {
+    if (o + 8 > t.length || dv.getFloat32(o, true) !== 0.5 || dv.getFloat32(o + 4, true) !== 0.5) continue;
+    dv.setFloat32(o, 1, true); dv.setFloat32(o + 4, 1, true);
+  }
+  return t;
+}
 
 export function arrangeScenes(an, info, opts = {}, max = { patterns: 16, cap: 1024 }) {
   const r = arrange(an, info, { ...opts, cellMutes: null });
@@ -510,5 +527,5 @@ function buildScenes(template, plan, an, info, opts) {
   });
   if (groups.every((g) => !g)) throw new Error('This project has nothing the Maschine can play.');
   const scenes = Array.from({ length: plan.scenesMax }, (_, s) => (r.scenes[s] ?? []).map((k, g) => (muted.has(g) ? null : k)));
-  return { bytes: fillProject(template, plan, { tempo: r.tempo, length: r.length, groups, scenes, name: r.name }), ...r };
+  return { bytes: fillProject(fxMixFull(template), plan, { tempo: r.tempo, length: r.length, groups, scenes, name: r.name }), ...r };
 }
