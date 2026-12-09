@@ -9,7 +9,7 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
 | MIDI2Maschine | 0.3 | For testing · v0.3 |
-| Circuit2Maschine | 0.5.2 | For testing · v0.5.2 |
+| Circuit2Maschine | 0.5.3 | For testing · v0.5.3 |
 | EP2Maschine | 0.1.1 | For testing · v0.1.1 |
 | Move2Maschine | 0.1.4 | For testing · v0.1.4 |
 | mxprj.js reader | 0.2.1 | (not shown) |
@@ -90,6 +90,13 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 - MIDI2Maschine 0.3: Advanced mode's sound picker lists the drum kits (first for channel 10), Standard by
   default. `tools/midi2maschine.py` takes the kit number as a fifth argument; tests/m2ms_check.mjs output
   unchanged in form, and the TR-808 choice matches the Python tool byte for byte.
+
+## Circuit2Maschine 0.5.3 (9 Dec 2026)
+
+- Plate Reverb and Beat Delay Mix 100% in the projects (were 50%; Ian agreed 100% is right for send effects), and
+  the Aux send levels 6 dB lower to make up for it. Written by Circuit2Maschine only (`FX_MIX`); the shared template
+  is unchanged, so Move2Maschine is not affected. After test 4d ("a bit overdone") the sends are
+  10% lower again (`SEND_TRIM` 0.9 on the level).
 
 ## Circuit2Maschine 0.5.2 (9 Dec 2026)
 
