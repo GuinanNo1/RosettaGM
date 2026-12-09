@@ -457,7 +457,9 @@ export function buildProject(template, plan, an, info, opts = {}) {
 // slot empty. Aux 1 / Aux 2 levels follow the Circuit's reverb and delay sends.
 // Sends are 6 dB lower than in 0.4-0.5.2 (x 0.5 before the curve, x 0.82 on the level) since the Plate Reverb and
 // Beat Delay now run at Mix 100% (FX_MIX), which roughly doubles the wet return and stops the dry leak.
-export const sendLevel = (send) => (send > 0 ? 0.75 * Math.pow(0.5 * Math.min(127, send) / 127, 1 / 3.5) : 0);
+// Then 10% lower again (SEND_TRIM, Ian 9 Dec after test 4d: "a bit overdone").
+export const SEND_TRIM = 0.9;
+export const sendLevel = (send) => (send > 0 ? SEND_TRIM * 0.75 * Math.pow(0.5 * Math.min(127, send) / 127, 1 / 3.5) : 0);
 // Plate Reverb and Beat Delay Mix in data/c2m-template.mxprj: a float twice at each offset, 0.5 in Ian's
 // Template 4. Send effects belong at 100% (Ian, 9 Dec, from the EP2Maschine thread). Written only where the
 // template still holds 0.5 there, so a rebuilt template can't be damaged.
