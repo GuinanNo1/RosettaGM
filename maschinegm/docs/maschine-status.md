@@ -45,9 +45,9 @@ the shared Template 4 (`data/c2m-template.mxprj`) so every converter can raise i
 Maschine+ save of Template 4 with a Limiter added on the master (to find its rows), then a hardware listen.
 Ian may try a limiter by hand first.
 
-**Move2Maschine is parked (9 Dec).** Its distortion is specific to this converter: GLUE still distorts in the
+**Move2Maschine levels (9 Dec): Ian is testing via the page.** Its distortion is specific to this converter: GLUE still distorts in the
 Maschine+ output stage after 0.1.3 (GO less so). 0.1.4 drops every group a further 7 dB (`HEADROOM_DB` -13), a
-stopgap matching the -7 dB Ian needed on his mixer. Ian will experiment with levels offline with the web page.
+stopgap matching the -7 dB Ian needed on his mixer. Ian is converting with the live page and trying levels on the Maschine+ to find non-distorting settings.
 Also open: projects open on Scene 1 but not at 1.1.1; the fix waits on Ian's "POS A" (untouched) and
 "POS B" (stopped at 1.1.1) saves to find the playhead bytes.
 

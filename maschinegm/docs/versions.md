@@ -18,7 +18,7 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 ## Move2Maschine 0.1.4 (9 Dec 2026)
 
 - Ian (test 5): GLUE still distorts in the Maschine+ output stage; about -7 dB on his mixer was right. Stopgap:
-  every group 7 dB lower (`HEADROOM_DB` -13). Move2Maschine is parked; see `maschine-status.md`.
+  every group 7 dB lower (`HEADROOM_DB` -13). Ian is testing levels via the page; see `maschine-status.md`.
 
 ## Move2Maschine 0.1.3 (9 Dec 2026)
 
