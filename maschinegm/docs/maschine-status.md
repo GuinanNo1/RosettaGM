@@ -48,8 +48,7 @@ Ian may try a limiter by hand first.
 **Move2Maschine levels (9 Dec): Ian is testing via the page.** Its distortion is specific to this converter: GLUE still distorts in the
 Maschine+ output stage after 0.1.3 (GO less so). 0.1.4 drops every group a further 7 dB (`HEADROOM_DB` -13), a
 stopgap matching the -7 dB Ian needed on his mixer. Ian is converting with the live page and trying levels on the Maschine+ to find non-distorting settings.
-Also open: projects open on Scene 1 but not at 1.1.1; the fix waits on Ian's "POS A" (untouched) and
-"POS B" (stopped at 1.1.1) saves to find the playhead bytes.
+Projects now open at 1.1.1: the playhead int after the project name (archive row 2) is 0 in Template 4 (PR 68).
 
 Where levels stand (9 Dec):
 - **Send effects**: Template 4's Plate Reverb (A15) and Beat Delay (A16) ship at Mix 50%, which brings dry sound
