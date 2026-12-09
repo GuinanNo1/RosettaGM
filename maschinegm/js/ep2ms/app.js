@@ -6,7 +6,7 @@
 import { writeZipDeflate } from '../../../circuitgm/js/vendor/zip.js';
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
 import { PPQ, withKits } from '../m2ms-core.js?v=20261208g';
-import { readProject, soundIndex, analyse, arrangeScenes, buildProject, soundsUsed, keptScenes, sceneBars, safeName, padName, GROUPS, VERSION } from '../ep2ms-core.js?v=20261208e2ms011';
+import { readProject, soundIndex, analyse, arrangeScenes, buildProject, soundsUsed, keptScenes, sceneBars, safeName, padName, GROUPS, VERSION } from '../ep2ms-core.js?v=20261208e2ms013';
 import { MODELS } from '../../../ep_gm/js/epmodels.js?v=20261204c';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
@@ -20,8 +20,8 @@ setupMode('e2ms');
 
 function data() {
   state.data ??= Promise.all([
-    fetch('../data/c2m-template.mxprj?v=20261208i').then((r) => { if (!r.ok) throw new Error('template: ' + r.status); return r.arrayBuffer(); }),
-    fetch('../data/c2m-plan.json?v=20261208i').then((r) => r.json()),
+    fetch('../data/c2m-template.mxprj?v=20261209a').then((r) => { if (!r.ok) throw new Error('template: ' + r.status); return r.arrayBuffer(); }),
+    fetch('../data/c2m-plan.json?v=20261209a').then((r) => r.json()),
     fetch('../data/mgm-zones.json?v=20261208b').then((r) => r.json()),
     fetch('../data/mgm-kits.json?v=20261208b').then((r) => r.json()),
     fetch('../../ep_gm/data/epgm-manifest.json').then((r) => r.json()),
