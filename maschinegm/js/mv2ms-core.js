@@ -20,7 +20,7 @@ import { guessProgram, guessDrumNotes } from '../../circuitgm/js/song.js';
 import { fillProject, FOLD, PPQ } from './m2ms-core.js?v=20261208lv';
 import { wavInfo, safeName } from './c2ms-core.js?v=20261208h';
 
-export const VERSION = '0.1.3';
+export const VERSION = '0.1.4';
 export const GROUPS = 'ABCDEFGH';
 const ZONES = 16;
 const STEP = PPQ / 4;                            // pattern lengths round up to a 1/16 step
@@ -215,8 +215,8 @@ export const auxFromWet = (m) => (m > 0 ? 0.75 * Math.pow(Math.min(1, m / Math.m
 // A drum-pad send in dB (-70 = off) -> an Aux level
 export const auxFromDb = (db) => (db > -69.9 ? 0.75 * Math.pow(Math.min(1, 10 ** (db / 20)), 1 / 3.5) : 0);
 
-// Headroom: the Move ends in a master limiter, the Maschine+ doesn't, so every group starts 6 dB lower.
-export const HEADROOM_DB = -6;
+// Headroom: the Move ends in a master limiter, the Maschine+ doesn't, so every group starts 13 dB lower (6, then 7 more after Ian's test 5; a stopgap).
+export const HEADROOM_DB = -13;
 // Sends: the send effects now run at Mix 100% (FX_MIX; at the template's 50% a send re-added the dry sound and
 // the wet came back 6 dB lower). Ian judged test 3 (50%, no trim) too wet; 12 dB down keeps test 4's wet level.
 export const SEND_TRIM_DB = -12;
