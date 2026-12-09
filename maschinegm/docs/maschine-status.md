@@ -45,6 +45,12 @@ the shared Template 4 (`data/c2m-template.mxprj`) so every converter can raise i
 Maschine+ save of Template 4 with a Limiter added on the master (to find its rows), then a hardware listen.
 Ian may try a limiter by hand first.
 
+**Move2Maschine is parked (9 Dec).** Its distortion is specific to this converter: GLUE still distorts in the
+Maschine+ output stage after 0.1.3 (GO less so). 0.1.4 drops every group a further 7 dB (`HEADROOM_DB` -13), a
+stopgap matching the -7 dB Ian needed on his mixer. Ian will experiment with levels offline with the web page.
+Also open: projects open on Scene 1 but not at 1.1.1; the fix waits on Ian's "POS A" (untouched) and
+"POS B" (stopped at 1.1.1) saves to find the playhead bytes.
+
 Where levels stand (9 Dec):
 - **Send effects**: Template 4's Plate Reverb (A15) and Beat Delay (A16) ship at Mix 50%, which brings dry sound
   back with each send. Ian chose Mix 100% for send effects. EP2Maschine (0.1.3, PR 64) and Move2Maschine
@@ -55,7 +61,7 @@ Where levels stand (9 Dec):
   - EP2Maschine 0.1.3: 0.75 × (2 × EP FX amount)^(1/3.5).
   - Circuit2Maschine: the Circuit send (0.75 = 0 dB, 0.615 about -6 dB), unchanged.
 - **Group (sound) volume**: the `volume` row in `c2m-plan.json` (zone0 - 725; confirmed on the hardware).
-  - Move2Maschine: Move track volume capped at 0 dB, then -6 dB (`HEADROOM_DB`), and a further -6 dB for a
+  - Move2Maschine: Move track volume capped at 0 dB, then -13 dB (`HEADROOM_DB`, 0.1.4), and a further -6 dB for a
     Drift/Wavetable track played by MaschineGM (`SYNTH_GM_DB`). Pad levels are baked into the sample files
     (the zone + 52 row is not the zone gain).
   - EP2Maschine 0.1.3: every group at -7 dB.
