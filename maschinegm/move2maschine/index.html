@@ -136,9 +136,9 @@ ol.steps li { margin: 4px 0; }
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>Move2Maschine <span>Move Set → Maschine+ project</span> <em class="badge" title="Version of the Move2Maschine code running in this page">For testing · <span id="version">v0.1</span></em></h1>
+    <h1>Move2Maschine <span>Move Set → Maschine+ project</span> <em class="badge" title="Version of the Move2Maschine code running in this page">For testing · <span id="version">v0.1.3</span></em></h1>
     <p class="lede">Load an <b>Ableton Move</b> Set (<code>.ablbundle</code>) and get a project for the Maschine+ (Maschine 3). Each Move track becomes a group, each clip a pattern and each scene a scene, with the same numbers. Drum kits and Samplers play the Set's own samples from pad 1; MoveGM presets and Drift or Wavetable synths play a <b>MaschineGM</b> General MIDI sound.</p>
-    <p class="alpha"><b>For testing.</b> 0.1 hasn't been tried on a Maschine+ yet. Synth sounds aren't converted (they become the nearest MaschineGM sound), and levels and pans aren't carried. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <p class="alpha"><b>For testing.</b> 0.1.3 writes each pad's level into its sample file and sets the reverb and delay to 100% wet, with lower sends. Every group starts 6 dB below the Move (the Move ends in a limiter, the Maschine+ doesn't), and all samples are saved as 24-bit WAVs. Synth sounds aren't converted (they become the nearest MaschineGM sound), and pans aren't carried yet. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
@@ -212,8 +212,9 @@ ol.steps li { margin: 4px 0; }
       <li><b>Samplers:</b> the sample over the whole keyboard, at the Move's pitch.</li>
       <li><b>Synths</b> (Drift, Wavetable) and <b>MoveGM presets:</b> a MaschineGM sound. The synth patches themselves aren't converted.</li>
       <li><b>Reverb and delay:</b> a track's Reverb and Delay effects (and a drum kit's return reverb) set its group's Aux 1 and Aux 2 levels, which go to a Plate Reverb on group A pad 15 and a Beat Delay on pad 16. Other effects aren't copied.</li>
+      <li><b>Levels:</b> each track's volume sets its group's sound volume, and each pad's volume and gain (or a Sampler's) are written into its sample file. Every group starts 6 dB lower for headroom; all samples are saved as 24-bit WAVs.</li>
       <li><b>Tempo:</b> the Set's tempo.</li>
-      <li><b>Not carried yet:</b> track and pad levels and pans, choke groups, sample start and length, the Move's other effects, audio track warping.</li>
+      <li><b>Not carried yet:</b> pans, the Move's main limiter, choke groups, sample start and length, the Move's other effects, audio track warping.</li>
     </ul>
   </section>
 </main>
@@ -221,6 +222,6 @@ ol.steps li { margin: 4px 0; }
 <footer class="wrap sitefoot">
   <p>The Maschine project format was worked out from projects saved by the Maschine software. MaschineGM samples rendered from GeneralUser GS by S. Christian Collins. Not affiliated with Native Instruments or Ableton; "Maschine" and "Maschine+" are Native Instruments' trademarks, "Move" is Ableton's. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/mv2ms/app.js?v=20261208a"></script>
+<script type="module" src="../js/mv2ms/app.js?v=20261209b"></script>
 </body>
 </html>

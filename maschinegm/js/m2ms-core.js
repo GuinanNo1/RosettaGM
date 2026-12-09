@@ -179,6 +179,13 @@ export function fillProject(template, plan, spec) {
     const v = spec.groups[g]?.aux?.[i] ?? 0;
     tv.setFloat32(o, v, true); tv.setFloat32(o + 4, v, true);
   }));
+  // Sound volume and zone gains (Template 4, when the spec has them): floats as the Aux levels, 0.75 = 0 dB
+  plan.groups.forEach((gp, g) => {
+    const grp = spec.groups[g];
+    const put2 = (o, v) => { tv.setFloat32(o, v, true); tv.setFloat32(o + 4, v, true); };
+    if (grp?.volume != null && gp.volume != null) put2(gp.volume, grp.volume);
+    if (gp.gain) grp?.zones?.forEach((zn, k) => { if (zn.gain != null && gp.gain[k] != null) put2(gp.gain[k], zn.gain); });
+  });
   // scene slots (Template 4): spec.scenes[s][g] = pattern index or null
   (plan.scenes || []).forEach((sc, si) => sc.slots.forEach(([s, e, g]) => {
     const k = spec.scenes?.[si]?.[g];

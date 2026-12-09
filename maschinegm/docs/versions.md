@@ -11,9 +11,43 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | MIDI2Maschine | 0.3 | For testing · v0.3 |
 | Circuit2Maschine | 0.5.2 | For testing · v0.5.2 |
 | EP2Maschine | 0.1.1 | For testing · v0.1.1 |
-| Move2Maschine | 0.1 | For testing · v0.1 |
+| Move2Maschine | 0.1.3 | For testing · v0.1.3 |
 | mxprj.js reader | 0.2.1 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
+
+## Move2Maschine 0.1.3 (9 Dec 2026)
+
+- Ian (test 3): GLUE still distorted, meters at 0 dB, much better with the Reverb/Delay returns down. The zone
+  gain row (zone + 52) evidently does nothing, so the drum samples still played at full level:
+  - Pad and Sampler levels are now baked into the sample files (`pcmSample(bytes, db)`: every sample written as
+    24-bit PCM WAV, AIFFs too, named .wav); the zone gain row is left at the template's value.
+  - Send effects at Mix 100% (`FX_MIX`, Ian's choice from EP2Maschine; the template's 50% re-added the dry
+    sound) and sends 12 dB lower (`SEND_TRIM_DB`), which keeps the wet level of the first 0.1.3 build.
+- Ian (GO, test 3): group D (Drift lead -> MaschineGM 081) far too loud. Its Move track sits at +5.1 dB to lift a
+  soft Drift patch; MaschineGM samples are near full scale. Track volumes are now capped at 0 dB, and Drift/
+  Wavetable tracks played by MaschineGM go 6 dB further down (`SYNTH_GM_DB`). Velocities are carried 1:1 (D is
+  mostly 73), so velocity wasn't the cause.
+
+## Move2Maschine 0.1.2 (8 Dec 2026)
+
+- Template 4 now opens on Scene 1 (template from the Circuit2Maschine 0.5.1 branch, PR 56).
+- Ian (test 2): GLUE still very distorted with low mixer levels, GO close but hot. Two fixes:
+  - Headroom: the Move ends in a master limiter and the Maschine+ doesn't, so every group's sound volume
+    starts 6 dB below the Move's track level (`HEADROOM_DB`, `opts.headroom`).
+  - Samples: GLUE's kick, snare and two chord samples are 32-bit float, 96 kHz WAVs (Move resamples).
+    `pcmSample` saves float and WAVE_FORMAT_EXTENSIBLE WAVs as plain 24-bit PCM (same rate and frames).
+    Whether the Maschine+ misreads float WAVs is unconfirmed: GLUE is the test.
+
+## Move2Maschine 0.1.1 (8 Dec 2026)
+
+- Levels (Ian: GLUE and GO played far too loud on the Maschine+ and distorted). 0.1 left every sound and zone at
+  0 dB, but Move pads sit at -12 dB with their own gains and tracks have their own volumes. Now each group's
+  sound volume follows the track volume (Set mixer + the rack chain), and each zone's gain follows its pad's
+  Volume + Voice_Gain + chain volume (a Sampler's Volume + Gain; an audio clip's gain), on the Aux curve
+  (0.75 = 0 dB). `tools/add_c2m_levels.py` adds the offsets to `data/c2m-plan.json` (per group `volume`, `gain`
+  [16]): the sound's level row 725 rows before its first zone and each zone's +52 float row. Both rows are 0.75
+  in Template 4; that they are volume and zone gain is a guess for the hardware test. `fillProject` writes them
+  only when the spec has them, so Circuit2Maschine, EP2Maschine and MIDI2Maschine output is unchanged.
 
 ## Move2Maschine 0.1 (8 Dec 2026)
 
