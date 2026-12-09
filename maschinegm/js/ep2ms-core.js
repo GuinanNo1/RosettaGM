@@ -431,7 +431,7 @@ export function buildProject(template, plan, an, opts = {}) {
   for (const o of FX_MIX) {
     if (o + 8 <= template.length && Math.abs(tv.getFloat32(o, true) - 0.5) < 1e-6 && Math.abs(tv.getFloat32(o + 4, true) - 0.5) < 1e-6) {
       tv.setFloat32(o, 1, true); tv.setFloat32(o + 4, 1, true);
-    } else if (!(o + 8 <= template.length && tv.getFloat32(o, true) === 1)) r.warnings.push('The template\'s reverb/delay Mix isn't where EP2Maschine expects it; left as it is.');
+    } else if (!(o + 8 <= template.length && tv.getFloat32(o, true) === 1)) r.warnings.push("The template's reverb/delay Mix isn't where EP2Maschine expects it; left as it is.");
   }
   const bytes = fillProject(template, plan, { tempo: r.tempo, length: Math.max(4 * PPQ, r.length), groups, scenes: r.scenes, name: r.name });
   return { bytes, ...r };
