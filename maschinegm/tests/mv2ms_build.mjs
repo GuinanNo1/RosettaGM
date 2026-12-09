@@ -42,6 +42,6 @@ if (outDir) {
   const dir = join(outDir, r.name, 'Projects');
   mkdirSync(join(dir, `${r.name} Samples`), { recursive: true });
   writeFileSync(join(dir, `${r.name}.mxprj`), r.bytes);
-  for (const s of samplesUsed(r)) writeFileSync(join(dir, `${r.name} Samples`, s.file), pcmSample(sampleBytes(set, s.uri)));
+  for (const s of samplesUsed(r)) writeFileSync(join(dir, `${r.name} Samples`, s.file), pcmSample(sampleBytes(set, s.uri), s.db));
 }
 process.exit(fail ? 1 : 0);

@@ -11,9 +11,18 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | MIDI2Maschine | 0.3 | For testing · v0.3 |
 | Circuit2Maschine | 0.4.1 | For testing · v0.4.1 |
 | EP2Maschine | 0.1.1 | For testing · v0.1.1 |
-| Move2Maschine | 0.1.2 | For testing · v0.1.2 |
+| Move2Maschine | 0.1.3 | For testing · v0.1.3 |
 | mxprj.js reader | 0.2.1 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
+
+## Move2Maschine 0.1.3 (9 Dec 2026)
+
+- Ian (test 3): GLUE still distorted, meters at 0 dB, much better with the Reverb/Delay returns down. The zone
+  gain row (zone + 52) evidently does nothing, so the drum samples still played at full level:
+  - Pad and Sampler levels are now baked into the sample files (`pcmSample(bytes, db)`: every sample written as
+    24-bit PCM WAV, AIFFs too, named .wav); the zone gain row is left at the template's value.
+  - Sends 6 dB lower (`SEND_TRIM_DB`): the Plate Reverb and Beat Delay run at Mix 50%, so each send adds the
+    dry sound again.
 
 ## Move2Maschine 0.1.2 (8 Dec 2026)
 

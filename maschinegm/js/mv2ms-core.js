@@ -20,7 +20,7 @@ import { guessProgram, guessDrumNotes } from '../../circuitgm/js/song.js';
 import { fillProject, FOLD, PPQ } from './m2ms-core.js?v=20261208lv';
 import { wavInfo, safeName } from './c2ms-core.js?v=20261208h';
 
-export const VERSION = '0.1.2';
+export const VERSION = '0.1.3';
 export const GROUPS = 'ABCDEFGH';
 const ZONES = 16;
 const STEP = PPQ / 4;                            // pattern lengths round up to a 1/16 step
@@ -60,41 +60,71 @@ export function aiffInfo(b) {
 }
 export const audioInfo = (b) => wavInfo(b) || aiffInfo(b);
 
-// A WAV for the Maschine+: 32/64-bit float (Move resamples and recordings) or WAVE_FORMAT_EXTENSIBLE
-// becomes a plain 24-bit PCM WAV (fmt + data only), same rate, channels and frames, so the zones' lengths hold.
-// Anything else (16/24-bit PCM WAV, AIFF) comes back as it is.
-export function pcmSample(b) {
-  if (!b || b.length < 12 || String.fromCharCode(...b.subarray(0, 4)) !== 'RIFF' || String.fromCharCode(...b.subarray(8, 12)) !== 'WAVE') return b;
+// Decode a WAV (PCM 8-32 bit, float 32/64, EXTENSIBLE) or AIFF/AIFC (PCM, sowt, fl32/fl64) to
+// { ch, rate, frames, get(i) -> sample i (interleaved) as -1..1 }; null if it can't.
+function decodeAudio(b) {
+  if (!b || b.length < 12) return null;
   const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
-  let fmt = null, data = null;
-  for (let o = 12; o + 8 <= b.length;) {
-    const id = String.fromCharCode(...b.subarray(o, o + 4)), n = dv.getUint32(o + 4, true);
-    if (id === 'fmt ') {
-      let tag = dv.getUint16(o + 8, true);
-      if (tag === 0xfffe && n >= 40) tag = dv.getUint16(o + 32, true);
-      fmt = { tag, ext: dv.getUint16(o + 8, true) === 0xfffe, ch: dv.getUint16(o + 10, true), rate: dv.getUint32(o + 12, true), bits: dv.getUint16(o + 22, true) };
-    } else if (id === 'data') data = [o + 8, Math.min(n, b.length - o - 8)];
-    o += 8 + n + (n & 1);
+  const tag = (o) => String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
+  let f = null, data = null;
+  if (tag(0) === 'RIFF' && tag(8) === 'WAVE') {
+    for (let o = 12; o + 8 <= b.length;) {
+      const id = tag(o), n = dv.getUint32(o + 4, true);
+      if (id === 'fmt ') {
+        let t = dv.getUint16(o + 8, true);
+        if (t === 0xfffe && n >= 40) t = dv.getUint16(o + 32, true);
+        f = { float: t === 3, ok: t === 1 || t === 3, ch: dv.getUint16(o + 10, true), rate: dv.getUint32(o + 12, true), bits: dv.getUint16(o + 22, true), le: true };
+      } else if (id === 'data') data = [o + 8, Math.min(n, b.length - o - 8)];
+      o += 8 + n + (n & 1);
+    }
+  } else if (tag(0) === 'FORM' && /^AIF[FC]$/.test(tag(8))) {
+    for (let o = 12; o + 8 <= b.length;) {
+      const id = tag(o), n = dv.getUint32(o + 4);
+      if (id === 'COMM') {
+        const exp = dv.getUint16(o + 16) & 0x7fff, hi = dv.getUint32(o + 18);
+        const comp = tag(8) === 'AIFC' && n >= 22 ? tag(o + 26).toLowerCase() : 'none';
+        f = { ch: dv.getUint16(o + 8), bits: dv.getUint16(o + 14), rate: Math.round(hi * 2 ** (exp - 16383 - 31)),
+          float: comp === 'fl32' || comp === 'fl64', le: comp === 'sowt', ok: ['none', 'sowt', 'fl32', 'fl64'].includes(comp) };
+        if (comp === 'fl32') f.bits = 32; if (comp === 'fl64') f.bits = 64;
+      } else if (id === 'SSND') { const off = dv.getUint32(o + 8); data = [o + 16 + off, Math.min(n - 8 - off, b.length - o - 16 - off)]; }
+      o += 8 + n + (n & 1);
+    }
+    if (f) f.aiff = true;
   }
-  if (!fmt || !data || !(fmt.tag === 3 || (fmt.ext && fmt.tag === 1))) return b;
-  const bps = fmt.bits / 8, count = Math.floor(data[1] / bps);
-  const out = new Uint8Array(44 + count * 3 + ((count * 3) & 1));
+  if (!f || !data || !f.ok || !f.ch) return null;
+  const bps = Math.ceil(f.bits / 8), le = f.le, o0 = data[0];
+  const get = (i) => {
+    const o = o0 + i * bps;
+    if (f.float) return bps === 8 ? dv.getFloat64(o, le) : dv.getFloat32(o, le);
+    if (bps === 1) return f.aiff ? dv.getInt8(o) / 128 : (dv.getUint8(o) - 128) / 128;
+    if (bps === 2) return dv.getInt16(o, le) / 32768;
+    if (bps === 3) return (le ? (dv.getUint8(o) | (dv.getUint8(o + 1) << 8) | (dv.getInt8(o + 2) << 16))
+      : ((dv.getInt8(o) << 16) | (dv.getUint8(o + 1) << 8) | dv.getUint8(o + 2))) / 8388608;
+    return dv.getInt32(o, le) / 2147483648;
+  };
+  return { ...f, count: Math.floor(data[1] / bps), get };
+}
+
+// A sample file for the Maschine+: always a plain 24-bit PCM WAV (fmt + data only; same rate, channels and
+// frames, so the zones' lengths hold), with the Move pad's level (db) baked into the audio. Float WAVs (Move
+// resamples) and AIFFs are converted too. A plain PCM WAV at 0 dB comes back as it is. Clips above full scale.
+export function pcmSample(b, db = 0) {
+  const a = decodeAudio(b);
+  if (!a) return b;
+  const plain = !a.aiff && !a.float && (a.bits === 16 || a.bits === 24);
+  if (plain && Math.abs(db) < 0.01) return b;
+  const k = db > -69.9 ? 10 ** (db / 20) : 0;
+  const out = new Uint8Array(44 + a.count * 3 + ((a.count * 3) & 1));
   const ov = new DataView(out.buffer);
   const str = (o, t) => { for (let i = 0; i < 4; i++) out[o + i] = t.charCodeAt(i); };
   str(0, 'RIFF'); ov.setUint32(4, out.length - 8, true); str(8, 'WAVE');
-  str(12, 'fmt '); ov.setUint32(16, 16, true); ov.setUint16(20, 1, true); ov.setUint16(22, fmt.ch, true);
-  ov.setUint32(24, fmt.rate, true); ov.setUint32(28, fmt.rate * fmt.ch * 3, true); ov.setUint16(32, fmt.ch * 3, true); ov.setUint16(34, 24, true);
-  str(36, 'data'); ov.setUint32(40, count * 3, true);
-  for (let i = 0, o = data[0]; i < count; i++, o += bps) {
-    let v;
-    if (fmt.tag === 3) v = (bps === 8 ? dv.getFloat64(o, true) : dv.getFloat32(o, true)) * 8388608;
-    else if (bps === 2) v = dv.getInt16(o, true) * 256;
-    else if (bps === 3) v = (dv.getUint8(o) | (dv.getUint8(o + 1) << 8) | (dv.getInt8(o + 2) << 16));
-    else if (bps === 4) v = dv.getInt32(o, true) / 256;
-    else v = (dv.getUint8(o) - 128) * 65536;
-    v = Math.max(-8388608, Math.min(8388607, Math.round(v || 0)));
-    const k = 44 + i * 3;
-    out[k] = v & 255; out[k + 1] = (v >> 8) & 255; out[k + 2] = (v >> 16) & 255;
+  str(12, 'fmt '); ov.setUint32(16, 16, true); ov.setUint16(20, 1, true); ov.setUint16(22, a.ch, true);
+  ov.setUint32(24, a.rate, true); ov.setUint32(28, a.rate * a.ch * 3, true); ov.setUint16(32, a.ch * 3, true); ov.setUint16(34, 24, true);
+  str(36, 'data'); ov.setUint32(40, a.count * 3, true);
+  for (let i = 0; i < a.count; i++) {
+    const v = Math.max(-8388608, Math.min(8388607, Math.round((a.get(i) * k || 0) * 8388608)));
+    const o = 44 + i * 3;
+    out[o] = v & 255; out[o + 1] = (v >> 8) & 255; out[o + 2] = (v >> 16) & 255;
   }
   return out;
 }
@@ -187,6 +217,10 @@ export const auxFromDb = (db) => (db > -69.9 ? 0.75 * Math.pow(Math.min(1, 10 **
 
 // Headroom: the Move ends in a master limiter, the Maschine+ doesn't, so every group starts 6 dB lower.
 export const HEADROOM_DB = -6;
+// The Template 4 Plate Reverb and Beat Delay pass half their input dry (Mix 50%), so a send adds the dry sound
+// again: sends go 6 dB below the Move's wet amount (Ian, test 3: GLUE much cleaner with the returns down).
+export const SEND_TRIM_DB = -6;
+const trimAux = (f, db) => (f > 0 ? Math.min(1, f * Math.pow(10 ** (db / 20), 1 / 3.5)) : 0);
 // A level in dB -> a Maschine volume/gain float (0.75 = 0 dB, the Aux curve; at most 1.0, about +8.7 dB).
 export const levelFromDb = (db) => (db > -69.9 ? Math.min(1, 0.75 * Math.pow(10 ** (db / 20), 1 / 3.5)) : 0);
 const gainDb = (g) => (g > 0 ? 20 * Math.log10(g) : -70);
@@ -283,7 +317,7 @@ export function spreadZones(blocks) {
     const w = b.hi - b.lo + 1;
     for (let z = 0; z < b.zones; z++) {
       zones.push({ uri: b.uri, root: b.root, lo: b.lo + Math.floor(z * w / b.zones), hi: b.lo + Math.floor((z + 1) * w / b.zones) - 1, loop: null,
-        ...(b.level != null ? { gain: levelFromDb(b.level), db: b.level } : {}) });
+        ...(b.level != null ? { db: b.level } : {}) });
     }
   }
   return { blocks, zones };
@@ -294,8 +328,9 @@ function fileNames(uris) {
   const out = new Map(), used = new Set();
   for (const u of uris) {
     if (out.has(u)) continue;
-    let f = safeName(uriName(u)) || 'Sample.wav';
-    if (!/\.(wav|aiff?|aifc)$/i.test(f)) f += '.wav';
+    // every sample is written as a WAV (pcmSample), so AIFF names become .wav
+    let f = (safeName(uriName(u)) || 'Sample.wav').replace(/\.(aiff?|aifc)$/i, '.wav');
+    if (!/\.wav$/i.test(f)) f += '.wav';
     const [stem, ext] = [f.replace(/\.[^.]+$/, ''), f.slice(f.lastIndexOf('.'))];
     for (let k = 2; used.has(f.toLowerCase()); k++) f = `${stem} ${k}${ext}`;
     used.add(f.toLowerCase());
@@ -317,7 +352,7 @@ export function arrange(an, info, opts = {}) {
   const files = fileNames(an.tracks.flatMap((tr) => [...(tr.pads ?? []).map((p) => p.uri), tr.sample?.uri, ...tr.clips.map((c) => c?.sample)]).filter(Boolean));
   if (an.sceneCount > 16) warnings.push(`The Set has ${an.sceneCount} scenes; scenes 17 and up are left out (the Maschine project has 16).`);
   const groups = an.tracks.map((tr) => {
-    const g = { track: tr, sound: null, zones: null, blocks: [], patterns: Array(max.patterns).fill(null), aux: [tr.reverb, tr.delay], type: 2, gm: false,
+    const g = { track: tr, sound: null, zones: null, blocks: [], patterns: Array(max.patterns).fill(null), aux: [tr.reverb, tr.delay].map((f) => trimAux(f, opts.sendTrim ?? SEND_TRIM_DB)), type: 2, gm: false,
       volume: levelFromDb(tr.volume + (opts.headroom ?? HEADROOM_DB)), db: tr.volume + (opts.headroom ?? HEADROOM_DB) };
     let choice = opts.sounds?.[tr.index] ?? tr.defaultSound;
     if (choice === 'own' && !tr.own) choice = tr.gmGuess;
@@ -471,7 +506,8 @@ export const soundsUsed = (r) => [...new Set(r.groups.filter((g) => g.gm && g.zo
 // The Set's samples the project needs: [{ uri, file }] (saved as Projects/<name> Samples/<file>).
 export function samplesUsed(r) {
   const m = new Map();
-  for (const g of r.groups) if (!g.gm) for (const z of g.zones ?? []) m.set(z.uri, z.path.split('/').pop());
-  return [...m].map(([uri, file]) => ({ uri, file }));
+  // db: the pad's level to bake into the file (the first zone that uses it)
+  for (const g of r.groups) if (!g.gm) for (const z of g.zones ?? []) if (!m.has(z.uri)) m.set(z.uri, { file: z.path.split('/').pop(), db: z.db ?? 0 });
+  return [...m].map(([uri, v]) => ({ uri, ...v }));
 }
 export { safeName as safeNameOf };
