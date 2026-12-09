@@ -54,7 +54,12 @@ def main(argv):
         edits.update(sampler_edits(rows, paths[16 * g:16 * g + 16], zones['1']['name'], zones['1']['zones']))
     d = rows[2][2]
     assert d[:2] == b'\x00\x01' and 0 < d[2] < 64
-    edits[2] = b'\x00' + pstr('Circuit2Maschine') + d[3 + d[2]:]
+    # The playhead: an int right after the name, 0x280dbd in Ian's Template 4, so projects opened away from
+    # 1.1.1 (Ian, 9 Dec). His save stopped at 1.1.1 wrote 0 there. Same byte length: "03 00 00 00" (3-byte 0).
+    rest = d[3 + d[2]:]
+    assert rest[:3] == b'\x00\x00\x00' and rest[3] in (1, 2, 3, 4), rest[:8].hex()
+    rest = rest[:4] + bytes(rest[3]) + rest[4 + rest[3]:]
+    edits[2] = b'\x00' + pstr('Circuit2Maschine') + rest
     # Note Repeat lock: Ian saved Template 4 with the lock on, and projects opened with it on (tests 3, 3b).
     # His "lock off" save of test 3b changed only row 71: "00 01 01 01 01 00 00 00" (value 1, 1) ->
     # "00 00 00 01 01 00 00" (0, 0). Row 59 "... 01 01 00 00" -> "... 00 00 00" as in C2M Base (0.4.1;
