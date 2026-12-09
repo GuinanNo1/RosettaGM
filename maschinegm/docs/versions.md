@@ -21,8 +21,8 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
   gain row (zone + 52) evidently does nothing, so the drum samples still played at full level:
   - Pad and Sampler levels are now baked into the sample files (`pcmSample(bytes, db)`: every sample written as
     24-bit PCM WAV, AIFFs too, named .wav); the zone gain row is left at the template's value.
-  - Sends 6 dB lower (`SEND_TRIM_DB`): the Plate Reverb and Beat Delay run at Mix 50%, so each send adds the
-    dry sound again.
+  - Send effects at Mix 100% (`FX_MIX`, Ian's choice from EP2Maschine; the template's 50% re-added the dry
+    sound) and sends 12 dB lower (`SEND_TRIM_DB`), which keeps the wet level of the first 0.1.3 build.
 - Ian (GO, test 3): group D (Drift lead -> MaschineGM 081) far too loud. Its Move track sits at +5.1 dB to lift a
   soft Drift patch; MaschineGM samples are near full scale. Track volumes are now capped at 0 dB, and Drift/
   Wavetable tracks played by MaschineGM go 6 dB further down (`SYNTH_GM_DB`). Velocities are carried 1:1 (D is

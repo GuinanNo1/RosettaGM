@@ -47,8 +47,8 @@ Reused: `circuitgm/js/vendor/zip.js` (reader), `circuitgm/js/song.js` (`guessPro
   + chain volume -> each zone's gain float (zone + 52); 0.75 x amplitude^(1/3.5), at most 1.0. Row meanings are a guess.
   Ian's test 2: mixer levels then looked right (so the volume row is the sound volume).
 - **0.1.3**: test 3 showed the zone + 52 row isn't the zone gain (GLUE still hit 0 dB). Pad/Sampler levels are
-  baked into the WAVs instead (`pcmSample(bytes, db)`, all samples 24-bit WAV), zone gain row untouched; sends
-  -6 dB (`SEND_TRIM_DB`, the FX run at Mix 50% so a send re-adds the dry sound). Track volume capped at 0 dB; Drift/Wavetable -> MaschineGM a further -6 dB (`SYNTH_GM_DB`).
+  baked into the WAVs instead (`pcmSample(bytes, db)`, all samples 24-bit WAV), zone gain row untouched; Plate
+  Reverb/Beat Delay Mix set to 100% (`FX_MIX` offsets, from the EP2Maschine thread) and sends -12 dB (`SEND_TRIM_DB`). Track volume capped at 0 dB; Drift/Wavetable -> MaschineGM a further -6 dB (`SYNTH_GM_DB`).
 - **Headroom and samples (0.1.2)**: every group volume 6 dB below the Move track (`HEADROOM_DB`; the Move has a master
   limiter). Float/EXTENSIBLE WAVs saved as 24-bit PCM by `pcmSample` (GLUE's kick and snare are 32-bit float, 96 kHz).
 

@@ -217,9 +217,9 @@ export const auxFromDb = (db) => (db > -69.9 ? 0.75 * Math.pow(Math.min(1, 10 **
 
 // Headroom: the Move ends in a master limiter, the Maschine+ doesn't, so every group starts 6 dB lower.
 export const HEADROOM_DB = -6;
-// The Template 4 Plate Reverb and Beat Delay pass half their input dry (Mix 50%), so a send adds the dry sound
-// again: sends go 6 dB below the Move's wet amount (Ian, test 3: GLUE much cleaner with the returns down).
-export const SEND_TRIM_DB = -6;
+// Sends: the send effects now run at Mix 100% (FX_MIX; at the template's 50% a send re-added the dry sound and
+// the wet came back 6 dB lower). Ian judged test 3 (50%, no trim) too wet; 12 dB down keeps test 4's wet level.
+export const SEND_TRIM_DB = -12;
 export const SYNTH_GM_DB = -6;
 const trimAux = (f, db) => (f > 0 ? Math.min(1, f * Math.pow(10 ** (db / 20), 1 / 3.5)) : 0);
 // A level in dB -> a Maschine volume/gain float (0.75 = 0 dB, the Aux curve; at most 1.0, about +8.7 dB).
@@ -489,8 +489,14 @@ export function arrange(an, info, opts = {}) {
 }
 
 // ---------- 4. Build ----------
+// Template 4's send effects: Mix floats (each written twice) of the Plate Reverb (A15) and Beat Delay (A16).
+// 0.5 in the template; Ian (9 Dec, EP2Maschine) set both to 100%, right for send effects. Written only where 0.5.
+const FX_MIX = [497027, 497031, 502663, 502667];
 export function buildProject(template, plan, an, info, opts = {}) {
   if (plan.version !== 2) throw new Error('Move2Maschine needs Template 4 (data/c2m-plan.json)');
+  template = new Uint8Array(template);
+  const tv = new DataView(template.buffer);
+  for (const o of FX_MIX) if (o + 4 <= template.length && tv.getFloat32(o, true) === 0.5) tv.setFloat32(o, 1, true);
   const r = arrange(an, info, { ...opts, max: { patterns: plan.patternsMax, cap: plan.groups[0].cap } });
   const muted = opts.muted ?? new Set();
   const groups = plan.groups.map((gp, gi) => {
