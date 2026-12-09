@@ -10,7 +10,7 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
 | MIDI2Maschine | 0.3 | For testing · v0.3 |
 | Circuit2Maschine | 0.5.2 | For testing · v0.5.2 |
-| EP2Maschine | 0.1.2 | For testing · v0.1.2 |
+| EP2Maschine | 0.1.3 | For testing · v0.1.3 |
 | Move2Maschine | 0.1 | For testing · v0.1 |
 | mxprj.js reader | 0.2.1 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
@@ -21,6 +21,13 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
   Set's samples it plays). Move track 1-4 -> group A-D, clip slot n -> pattern n, scene n -> Scene n, on
   Circuit2Maschine's Template 4. Drum kits and Samplers play the Set's samples; MoveGM presets, Drift and
   Wavetable play MaschineGM sounds; Reverb/Delay inserts set Aux 1/2. Design: `docs/move2maschine-design.md`.
+
+## EP2Maschine 0.1.3 (9 Dec 2026)
+
+- Ian on 0.1.2's Voodoo People: levels still about 10% high; reverb and delay too subtle until he set both effects'
+  Mix to 100% on the Maschine+. His save with Mix 100% showed the Mix floats (Plate Reverb plug-in row + 13, Beat
+  Delay + 35; template offsets 497027 and 502663, each float twice). EP2Maschine now sets both to 1.0 in its copy of
+  Template 4 (the shared template and the other converters are unchanged), and groups sit at -7 dB. Sends as 0.1.2.
 
 ## EP2Maschine 0.1.2 (8 Dec 2026)
 
