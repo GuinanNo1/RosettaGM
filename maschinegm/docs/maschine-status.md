@@ -36,6 +36,32 @@ in MIDI2Maschine). Build: unzip v0.1's `GM Drum Kit.mxsnd` as the template, then
 and the "0" entry of `mgm-zones.json` into `data/`. The zip is v0.1's with the GM Drum Kit swapped for the
 kits; Ian publishes it as release `maschinegm-v0.2`. MIDI2Maschine 0.3 picks the kit in Advanced mode.
 
+## Levels and a master limiter (open idea, Ian 9 Dec 2026)
+
+The Maschine+ has no limiter on its master output; the Move (and most grooveboxes) do. Converted projects
+therefore ship with conservative levels, and Ian found (9 Dec, Move2Maschine GLUE) that raising them on the
+Maschine+ brings the distortion back. **Idea to come back to:** put a Limiter (or Maximizer) on the master of
+the shared Template 4 (`data/c2m-template.mxprj`) so every converter can raise its levels again. That needs a
+Maschine+ save of Template 4 with a Limiter added on the master (to find its rows), then a hardware listen.
+Ian may try a limiter by hand first.
+
+Where levels stand (9 Dec):
+- **Send effects**: Template 4's Plate Reverb (A15) and Beat Delay (A16) ship at Mix 50%, which brings dry sound
+  back with each send. Ian chose Mix 100% for send effects. EP2Maschine (0.1.3, PR 64) and Move2Maschine
+  (0.1.3) set both Mix floats to 1.0 in their own copy (template offsets 497027 and 502663, each float written
+  twice). The shared template and Circuit2Maschine are still at 50%.
+- **Aux levels**: 0.75 = 0 dB, level = 0.75 × amplitude^(1/3.5).
+  - Move2Maschine: the Move's wet amount 12 dB down (`SEND_TRIM_DB`).
+  - EP2Maschine 0.1.3: 0.75 × (2 × EP FX amount)^(1/3.5).
+  - Circuit2Maschine: the Circuit send (0.75 = 0 dB, 0.615 about -6 dB), unchanged.
+- **Group (sound) volume**: the `volume` row in `c2m-plan.json` (zone0 - 725; confirmed on the hardware).
+  - Move2Maschine: Move track volume capped at 0 dB, then -6 dB (`HEADROOM_DB`), and a further -6 dB for a
+    Drift/Wavetable track played by MaschineGM (`SYNTH_GM_DB`). Pad levels are baked into the sample files
+    (the zone + 52 row is not the zone gain).
+  - EP2Maschine 0.1.3: every group at -7 dB.
+  - Circuit2Maschine 0.5.1: rendered synth patches brought down by `RENDER_TRIM_DB` (-12 dB, capped by `RENDER_RMS`);
+    group volume untouched.
+
 ## Next steps
 
 1. Done 7 Dec: Ian's Maschine+ (Maschine 3.7.1) projects read; changes in `maschine-file-format.md`. A 16-zone Sampler sound (Fatpack Bass, `ugly.mxprj`, 7 Dec) decoded: root, key range, velocity and sample per zone; see the format notes. Loop on/start/end, Sampler TYPE and a user WAV's path decoded from Ian's `LOOP.mxprj` (7 Dec). Test 1 (7 Dec): `tools/make_zone_test.py` turns the 16-zone Fatpack Bass in `ugly.mxprj` into "RGM Zones": every zone a looped test tone in the user folder (`Projects/RGM Zones Samples/`), loop on, Sampler ADSR. Ian (7 Dec): it loads, plays, loops hold (loop 44100-57330 shown, ADSR), but monophonic (the template's legato setting). Test 2: polyphony set to 8 voices, and `--gm` zones rendered from GeneralUser GS in stereo by `tools/mgm_render.py` (049 Strings looped, 001 Piano unlooped). Test 2 passed on the Maschine+ (7 Dec). Ian then saved the sound as a preset, "RGM Clean.mxsnd" (no effects; same zone layout, sample paths `Sounds/<name> Samples/…`). `tools/make_mgm_sound.py` turns that template into one .mxsnd per GM program (16 zones over keys 21-108, browser metadata: author RosettaGM, bank MaschineGM). Batch 1 (12 programs) sent to Ian for testing. Test 3 (7 Dec, overnight): `tools/make_note_test.py` rewrites a pattern's notes in place (RGM Scale), and `make_mgm_sound.py 0` writes a GM Drum Kit (notes 36-51, one-shot zones). MIDI2Maschine plan: `midi2maschine-design.md`. 8 Dec: Ian's template arrived (8 groups x 999 notes in a 32-bar clip); `tools/midi2maschine.py` 0.1 fills it; test 4 sent. GM Kit (test 5): `tools/make_mgm_kit.py` swaps GeneralUser GS drums into Ian's clean 909 kit (group A, one zone per pad, Maschine kit order) and converts library sample rows to user-folder rows; Ian saves it as a Group on the Maschine+.
