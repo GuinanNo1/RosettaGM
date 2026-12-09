@@ -20,7 +20,7 @@ import { readWav, GROUPS as EPG, PAD_LABEL, TICKS_PER_BEAT, TICKS_PER_BAR, FX } 
 import { fillProject, PPQ, FOLD } from './m2ms-core.js?v=20261208g';
 
 export { readProject, soundIndex };
-export const VERSION = '0.1.3';
+export const VERSION = '0.1.4';
 // Levels on the Maschine's fader law (Aux and volume floats): 0.75 = 0 dB, 0.75 x amplitude^(1/3.5)
 export const auxLevel = (amp) => (amp > 0 ? 0.75 * Math.pow(amp, 1 / 3.5) : 0);
 const AUX_BOOST = 2;                             // EP FX amount -> send amplitude (0.1.2, Ian: at least 50% more reverb)
