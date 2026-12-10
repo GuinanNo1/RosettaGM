@@ -8,7 +8,7 @@ Each tool page shows its version next to its status badge, so you can tell which
 
 | Tool | Current | Shown as |
 |---|---|---|
-| MIDI2Circuit | 0.18 | alpha 0.18 |
+| MIDI2Circuit | 0.19 | alpha 0.19 |
 | MIDI2Rhythm | 0.28 | For testing · v0.28 |
 | Circuit2MIDI | 0.9 | alpha 0.9 |
 | Circuit2Circuit | 0.6 | For testing · v0.6 |
@@ -19,6 +19,7 @@ Each tool page shows its version next to its status badge, so you can tell which
 Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 
 ## MIDI2Circuit
+- **0.19** (10 Dec 2026): MIDI reading (`js/midifile.js`, shared): tracks that continue one channel one after another (a DAW exporting each region as a track) join into one part with the first track's name; parts whose notes all sit on one instant (regions exported with zero deltas) are left out and named in the errors. With no hi-hat notes (42/44/46) in the drums and at least an eighth of the hits on Ride Cymbal 1 (51), note 51 plays as a closed hi-hat on the Hi-hats track (`rideAsHats` in `js/app.js`). Found with Ian's SMF.mid (Beeps ch 4, Bass Seq ch 5, 909 hats on 51).
 - **0.18** (3 Dec 2026): the preview (a Circuit Tracks pack as the song): Circuit Tracks drums play with their Pitch and Decay as measured in calibration set 9 (3 Dec 2026): Pitch is a playback speed of 0.25 + 0.75 × value / 64 (−24 to +9.55 semitones; the old curve put −12 at 32, the real figure is −8.1), Decay the measured fade times on a sine (the old figures came from a kick that fades by itself). `js/pw/mixlaws.js` `drumRate`, `drumDecaySeconds`. Automation recorded in patterns shorter than 32 steps now plays on the right steps: a position is a sixth of a step in every pattern (confirmed on the Tracks, 3 Dec 2026; `js/vendor/ncs.js` assumed 192 / length positions per step).
 - **0.17** (27 Nov 2026): menu's Patch Editors group renamed Decks & Makers (TracksDECK, was PatchWorker; TracksMAKER, RhythmDECK, RhythmMAKER coming soon). Tool unchanged.
 - **0.16** (21 Nov 2026): menu lists the Ableton Move tools (Devices › Ableton Move, MoveGM, MIDI2Move). Tool unchanged.

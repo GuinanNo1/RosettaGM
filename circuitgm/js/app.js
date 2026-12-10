@@ -261,6 +261,7 @@ async function loadFile(file) {
   try {
     const midi = parseMidi(await file.arrayBuffer());
     if (!midi.sources.length) throw new Error('The file has no notes.');
+    rideAsHats(midi);
     await leavePackSong();
     state.midi = midi;
     state.fileName = file.name.replace(/\.(mid|midi|rmi|kar)$/i, '');
@@ -270,6 +271,19 @@ async function loadFile(file) {
   }
   $('#projpick').hidden = true;
   songLoaded([['File', esc(file.name)]]);
+}
+
+// Some kits (seen in a 909-style export) play the hi-hat on GM note 51, Ride Cymbal 1, which
+// would leave the Hi-hats track empty and crowd Percussion. When the drums have no hi-hat
+// notes (42, 44, 46) at all and at least an eighth of the hits are note 51, note 51 plays
+// as a closed hi-hat on the Hi-hats track.
+function rideAsHats(midi) {
+  const drums = midi.sources.filter((s) => s.isDrum);
+  const notes = drums.flatMap((s) => s.notes);
+  midi.rideAsHats = 0;
+  if (notes.some((n) => n.note === 42 || n.note === 44 || n.note === 46)) return;
+  if (notes.filter((n) => n.note === 51).length * 8 < notes.length) return;
+  for (const n of notes) if (n.note === 51) { n.note = 42; midi.rideAsHats++; }
 }
 
 // A Circuit Tracks or Circuit Rhythm pack as the song: pick one of its projects. Its drum
@@ -854,6 +868,7 @@ function renderWarnings(plan) {
   if (w.merged) out.push(`${w.merged} notes were merged with a note of the same pitch in the same step (a step holds each pitch once; the longer note is kept).${$('#rate').value === 'track' ? (plan.mixed || plan.rate !== 16 ? ' 1/16 steps would keep them apart, at the cost of more projects.' : '') : ' Pattern length Per track keeps notes apart where it can, at the cost of more projects.'}`);
   if (w.drumDropped) out.push(`${w.drumDropped} drum hits were left out where two sounds land on the same step of one drum track (the louder one is kept).`);
   if (w.held) out.push(`${w.held} long notes run past the end of a pattern; they are struck again at the start of the next pattern.`);
+  if (m.rideAsHats) out.push(`The file has no hi-hat notes, so its ${m.rideAsHats} Ride Cymbal 1 hits (note 51) play as closed hi-hats on the Hi-hats track.`);
   if (m.tempoChanges) out.push(`The file has ${m.tempoChanges} tempo changes; the project uses the first tempo throughout.`);
   if (plan.tempoClamped) out.push(`The tempo was limited to the Circuit Tracks range of 40–240 BPM.`);
   if (m.timeSigChanges) out.push(`The file changes time signature; it is arranged as ${m.timeSig.num}/${m.timeSig.den} throughout.`);
@@ -867,6 +882,12 @@ function renderWarnings(plan) {
   // Problems that change what the pack can hold show in simple mode too; the rest are
   // optimisation notes, shown in Advanced.
   state.planErrors = w.tooLong ? ['The song is longer than 64 projects; only the first 64 fit in a pack.'] : [];
+  const cols = m.collapsed ?? [];
+  if (cols.length) {
+    const bar = (tick) => Math.floor(tick / (m.ppq * 4 * m.timeSig.num / m.timeSig.den)) + 1;
+    const list = cols.map((c) => `track ${c.track}${c.name ? ` (${c.name}` : ' ('}${c.name ? ', ' : ''}ch ${c.channel + 1}, bar ${bar(c.tick)}, ${c.notes} notes)`).join('; ');
+    state.planErrors.push(`The file puts every note of ${cols.length > 1 ? `${cols.length} regions` : 'one region'} at a single instant, so ${cols.length > 1 ? 'their' : 'its'} timing is missing and ${cols.length > 1 ? 'they are' : 'it is'} left out: ${list}. This comes from the program that saved the file; joining or flattening those regions before exporting usually fixes it.`);
+  }
   renderErrors();
   updateNameCounts();
 }
