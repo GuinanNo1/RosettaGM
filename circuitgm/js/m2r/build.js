@@ -87,15 +87,23 @@ export function buildRhythmProjects(plan, tracks, template, settings) {
     new DataView(d.buffer).setUint32(0x0c, (settings.colors?.[p.index] ?? 8) % 14, true);
     d[0x34] = plan.tempo;
     d[0x35] = 50;
-    // Scenes: zeroed, then each used scene's chains and its header (stored flag, no mutes),
-    // which sits after its chains (base + 40), as on the Circuit Tracks.
+    // Scenes: zeroed, then each used scene's chains and its header (stored flag, mutes),
+    // which sits after its chains (base + 40), as on the Circuit Tracks. A track with no notes
+    // in a scene is muted in it, and Mute Recall is on, so the scenes recall those mutes.
     d.fill(0, SC_BASE + 1, SC_BASE + 684);
     p.scenes.forEach((sc, s) => {
       const base = SC_BASE + s * 40;
       for (let t = 0; t < 8; t++) { d[base + 8 + t * 4] = sc.chains[t].start; d[base + 9 + t * 4] = sc.chains[t].end; }
       d[base + 40] = 1;
-      d[base + 41] = 0;
+      let mask = 0;
+      for (let t = 0; t < 8; t++) {
+        let silent = true;
+        if (plan.active[t]) for (let i = sc.chains[t].start; i <= sc.chains[t].end; i++) if (p.patterns[t][i]?.steps.length) silent = false;
+        if (silent) mask |= 1 << t;
+      }
+      d[base + 41] = mask;
     });
+    d[TAIL + T_MUTE_RECALL] = 1;
     d[SC_BASE + 648] = 0;
     d[SC_BASE + 649] = p.scenes.length - 1;
     for (let t = 0; t < 8; t++) { d[SC_BASE + 652 + t * 4] = p.scenes[0].chains[t].start; d[SC_BASE + 653 + t * 4] = p.scenes[0].chains[t].end; }

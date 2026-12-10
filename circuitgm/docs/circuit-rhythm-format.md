@@ -34,7 +34,7 @@ A zip, as for the Circuit Tracks, written by Components with deflate compression
 ### Scenes (0x38, 16 × 40 bytes)
 
 - Byte 0: used flag (1 = a scene with something saved). Scene 1's byte 0 is the timing section's spare byte and stays 0, as on the Tracks.
-- Byte 1: **a per-track bit mask (bit t = track t+1), meaning unconfirmed.** In the test project, scene 2 has tracks 3, 4 and 7 set, scenes 3-5 track 7, and scene 8 tracks 3 and 4. It may mute those tracks in that scene. Circuit2MIDI offers it as an option, off by default.
+- Byte 1: **a per-track bit mask (bit t = track t+1), meaning unconfirmed.** In the test project, scene 2 has tracks 3, 4 and 7 set, scenes 3-5 track 7, and scene 8 tracks 3 and 4. It may mute those tracks in that scene (the Circuit Tracks firmware 1.2 stores scene mutes the same way). Circuit2MIDI offers it as an option, off by default; MIDI2Rhythm 0.27 writes it for tracks with no notes in a scene, with Mute Recall on (not yet checked on the hardware).
 - Bytes 2-7: 0.
 - Bytes 8-39: 8 chain entries `[start pattern, end pattern, 0, 0]`, tracks 1-8, patterns numbered from 0.
 
