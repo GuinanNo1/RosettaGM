@@ -570,7 +570,9 @@ export function ownSamples(midi, parts = new Map(), packNames = []) {
 
 // midi: from js/midifile.js. samples: RhythmInstGM sample names (128). kit: 16 kit entries.
 // opts: {
-//   parts: Map(sourceId -> { on: bool, method?: key, sample?: slot }),
+//   parts: Map(sourceId -> { on: bool, method?: key, sample?: slot, track?: 0-7 }),
+//     track pins the part to a Rhythm track (a split part's voices take the tracks after it,
+//     drum tracks likewise); parts pinned to the same track share it.
 //   range: 0 (off, the default: no octave shift, no folding) | 7 | 12 | 18,
 //   maxDrumTracks: 2 | 3 | 4, arpRate: quarters, share: true (lines that never overlap share)
 // }
@@ -581,11 +583,11 @@ export function planTracks(midi, samples, kit, opts = {}) {
   const o = { range: 0, maxDrumTracks: 3, arpRate: 0.25, share: true, autoSplit: true, parts: new Map(), ...opts };
   let res = planCore(midi, samples, kit, o, new Map());
   if (!o.autoSplit) return res;
-  const cands = res.parts.filter((r) => r.on && r.kind === 'chords' && r.method === 'smart' && r.auto && r.voices >= 2)
+  const cands = res.parts.filter((r) => r.on && r.kind === 'chords' && r.method === 'smart' && r.auto && r.voices >= 2 && o.parts.get(r.id)?.track == null)
     .sort((a, b) => b.notes - a.notes);
   const split = new Map();          // part id -> voices
   for (const c of cands) {
-    const free = TRACK_COUNT - res.tracks.length;
+    const free = TRACK_COUNT - res.tracks.filter((t) => t.kind !== 'empty').length;
     if (free <= 0) break;
     // all its voices if they fit, otherwise as many as the free tracks allow (at least 2)
     for (let v = Math.min(c.voices, free + 1); v >= 2; v--) {
@@ -655,6 +657,7 @@ function planCore(midi, samples, kit, o, splitSet) {
       lines.push({
         kind: 'melodic', partId: s.id, voice: raw.length > 1 ? v + 1 : 0, voices: raw.length,
         label: raw.length > 1 ? `${s.name} (voice ${v + 1} of ${raw.length})` : s.name,
+        pin: cfg.track == null ? null : cfg.track + v,
         program: s.program ?? 0,
         notes: notes.map((n) => ({ tick: n.tick, dur: n.dur, vel: n.vel, note: n.note, byte: clamp(72 + n.note - root, 0, 127), sample, part: s.id })),
         median: median(notes.map((n) => n.note)),
@@ -707,10 +710,23 @@ function planCore(midi, samples, kit, o, splitSet) {
     }
     return s;
   };
-  const tracks = [];
-  const dropped = [];
+  // Pinned lines go to their own track first (parts pinned to one track share it); the rest
+  // fill the free tracks as before.
+  const slots = new Array(TRACK_COUNT).fill(null);
+  const drumPin = drums.map((s) => o.parts.get(s.id)).find((c) => c?.on !== false && c?.track != null)?.track;
+  const auto = [];
   for (const l of queue) {
     const occ = occupied(l);
+    const pin = l.kind === 'drum' ? (drumPin == null ? null : drumPin + drumTracks.indexOf(l.drum)) : l.pin;
+    const at = pin != null && pin < TRACK_COUNT ? slots[pin] : undefined;
+    if (at === null) { slots[pin] = { kind: l.kind, lines: [l], occ, pinned: true }; continue; }
+    if (at && at.kind === 'melodic' && l.kind === 'melodic') { at.lines.push(l); for (const x of occ) at.occ.add(x); continue; }
+    auto.push([l, occ]);
+  }
+  const tracks = [];
+  const dropped = [];
+  const free = slots.filter((x) => x === null).length;
+  for (const [l, occ] of auto) {
     let home = null;
     if (o.share && l.kind === 'melodic') {
       home = tracks.find((t) => t.kind === 'melodic' && [...occ].every((x) => !t.occ.has(x)));
@@ -720,7 +736,7 @@ function planCore(midi, samples, kit, o, splitSet) {
       for (const x of occ) home.occ.add(x);
       continue;
     }
-    if (tracks.length >= TRACK_COUNT) { dropped.push(l); continue; }
+    if (tracks.length >= free) { dropped.push(l); continue; }
     tracks.push({ kind: l.kind, lines: [l], occ });
   }
   // Voices of a split part sit on adjacent tracks, top voice first, where the first of them
@@ -737,8 +753,12 @@ function planCore(midi, samples, kit, o, splitSet) {
       : [t];
     for (const x of group) { placed.add(x); ordered.push(x); }
   }
-  tracks.splice(0, tracks.length, ...ordered);
+  for (const t of ordered) slots[slots.indexOf(null)] = t;
+  let last = TRACK_COUNT - 1;
+  while (last >= 0 && !slots[last]) last--;
+  tracks.splice(0, tracks.length, ...slots.slice(0, last + 1).map((t) => t ?? { kind: 'empty', lines: [] }));
   const out = tracks.map((t) => {
+    if (t.kind === 'empty') return { kind: 'empty', label: 'Empty', roles: [], parts: [], drum: null, notes: [], defaultSample: 0 };
     const notes = t.lines.flatMap((l) => l.notes).sort((a, b) => a.tick - b.tick);
     const count = new Map();
     for (const n of notes) count.set(n.sample, (count.get(n.sample) ?? 0) + 1);
