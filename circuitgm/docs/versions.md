@@ -9,7 +9,7 @@ Each tool page shows its version next to its status badge, so you can tell which
 | Tool | Current | Shown as |
 |---|---|---|
 | MIDI2Circuit | 0.18 | alpha 0.18 |
-| MIDI2Rhythm | 0.26 | For testing · v0.26 |
+| MIDI2Rhythm | 0.27 | For testing · v0.27 |
 | Circuit2MIDI | 0.9 | alpha 0.9 |
 | Circuit2Circuit | 0.6 | For testing · v0.6 |
 | CircuitTrim | 0.6 | alpha 0.6 |
@@ -39,7 +39,7 @@ Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 - 0.1 (6 Nov 2026): first public alpha.
 
 ## MIDI2Rhythm
-See `midi2rhythm/help.html` (Versions). 0.1–0.6 on 14 Nov 2026; 0.7 (15 Nov): Circuit packs as the song; 0.8: pack projects keep their layout; 0.9: drum Pitch to Tune, project colours; 0.10: scale-root fix for Tracks notes, scene mute recall copied; 0.11: pack colour names (wrong guess); 0.12: Components' real colour names; 0.13: Pack colour setting removed; 0.14: effects (presets and sends); 0.15: preset names; 0.16: preset tables shared with MIDI2Circuit (`js/fx.js`), packs unchanged; 0.17: Effects as step 5 with send sliders; 0.18: sidechain for all 8 tracks; 0.19: a kept layout keeps the source project's mix (FX, levels, pans, sends, sidechain); 0.20 (21 Nov): moved into RosettaGM, menu changes only; 0.21: Move tools in the menu; 0.22 (27 Nov): Decks & Makers in the menu; 0.23 (2 Dec): packs fit the 228.1 s sample limit, leaving out unused samples; 0.24 (2 Dec): a kept layout keeps a note repeated on several micro-steps of one step; 0.25 (3 Dec): a Tracks drum's Pitch reaches the Rhythm's Tune by semitones (`js/c2c/macros.js` `pitchToTune`), preview drum Pitch/Decay as measured (see help.html). 0.26 (10 Dec): every MIDI part shows its channel; Track column with 1-8 buttons pins a part to a Rhythm track (`cfg.track` in `js/m2r/engine.js` planTracks).
+See `midi2rhythm/help.html` (Versions). 0.1–0.6 on 14 Nov 2026; 0.7 (15 Nov): Circuit packs as the song; 0.8: pack projects keep their layout; 0.9: drum Pitch to Tune, project colours; 0.10: scale-root fix for Tracks notes, scene mute recall copied; 0.11: pack colour names (wrong guess); 0.12: Components' real colour names; 0.13: Pack colour setting removed; 0.14: effects (presets and sends); 0.15: preset names; 0.16: preset tables shared with MIDI2Circuit (`js/fx.js`), packs unchanged; 0.17: Effects as step 5 with send sliders; 0.18: sidechain for all 8 tracks; 0.19: a kept layout keeps the source project's mix (FX, levels, pans, sends, sidechain); 0.20 (21 Nov): moved into RosettaGM, menu changes only; 0.21: Move tools in the menu; 0.22 (27 Nov): Decks & Makers in the menu; 0.23 (2 Dec): packs fit the 228.1 s sample limit, leaving out unused samples; 0.24 (2 Dec): a kept layout keeps a note repeated on several micro-steps of one step; 0.25 (3 Dec): a Tracks drum's Pitch reaches the Rhythm's Tune by semitones (`js/c2c/macros.js` `pitchToTune`), preview drum Pitch/Decay as measured (see help.html). 0.26 (10 Dec): every MIDI part shows its channel; Track column with 1-8 buttons pins a part to a Rhythm track (`cfg.track` in `js/m2r/engine.js` planTracks). 0.27 (10 Dec): re-arranged projects mute each track that has no notes in a scene (scene header byte 1) and switch Mute Recall on (tail +950).
 
 ## Circuit2Circuit
 See `circuit2circuit/help.html` (Versions).
