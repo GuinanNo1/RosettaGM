@@ -15,6 +15,7 @@
 //   and 32 that fits the EP's 98 song positions); identical sections share one EP scene.
 // - Groups: melodic parts alternate A and B, drums go to C (D takes what doesn't fit).
 import { drumMap } from '../../../circuitgm/js/m2r/engine.js';
+import { collapsedNote } from '../../../circuitgm/js/midifile.js?v=20261210smf';
 
 export const DEFAULT_REVERB = 40;
 // GM files often send 127 to the reverb, which a GS synth plays as a moderate wash, not the
@@ -29,6 +30,8 @@ const MAX_POSITIONS = 98;            // song positions, leaving one for the writ
 // program | null }, kit: kit index, sectionBars: 'auto' | n, name }
 export function midiSong(midi, opts = {}) {
   const warnings = [];
+  const col = collapsedNote(midi);
+  if (col) warnings.push(col);
   const ppq = midi.ppq;
   const bar = ppq * 4;                                    // the EP's bar: four beats
   const tracks = [], sounds = [], hits = [], parts = [];

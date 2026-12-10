@@ -8,8 +8,8 @@ import { loadPack } from '../../../circuitgm/js/pack.js';
 import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204u';
 import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204u';
 import { VERSION as M2E_VERSION } from '../midi2ep.js?v=20261204u';
-import { midiSong, midiGroups } from '../sources/midi.js?v=20261204s';
-import { parseMidi } from '../../../circuitgm/js/midifile.js?v=20261204s';
+import { midiSong, midiGroups } from '../sources/midi.js?v=20261210smf';
+import { parseMidi, collapsedNote } from '../../../circuitgm/js/midifile.js?v=20261210smf';
 import { rhythmSong } from '../sources/rhythm.js?v=20261204s';
 import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204s';
 import { renderJobs } from '../../../circuitgm/js/c2c/render.js?v=20261202c2c2';
@@ -129,9 +129,11 @@ async function loadFile(file) {
     $('#project').innerHTML = choices.map((p) => `<option value="${p.slot}">${p.slot + 1}. ${esc(p.name || `Project ${p.slot + 1}`)}</option>`).join('');
     $('#projpick').hidden = false;
     const found = `${file.name}: ${choices.length} project${choices.length > 1 ? 's' : ''} with notes.`;
+    // A MIDI file's regions with no timing (all notes at one instant) are left out: say so here.
+    const lost = pack.midi ? collapsedNote(pack.midi) : '';
     $('#load-status').textContent = found;
     await chooseProject();
-    $('#load-status').textContent = found;
+    $('#load-status').textContent = lost ? `${found} ${lost}` : found;
   } catch (e) {
     $('#load-status').textContent = e.message;
     $('#projpick').hidden = true; $('#step-layout').hidden = true; $('#step-song').hidden = true; $('#step-build').hidden = true;

@@ -135,6 +135,28 @@ M2M.parseMidi = function (u8) {
     }
     trackNames[t] = tname; p = end;
   }
+  // Regions some DAWs export with every event at delta 0 pile their notes onto one instant with
+  // no length: at one tick of one track and channel, at least 4 notes that end where they start,
+  // some pitch more than once. They have no timing left: leave them out and list them (same
+  // rule as circuitgm/js/midifile.js; notes paired in file order within each track, as there).
+  const collapsed = [];
+  { const q = new Map(), flatAt = new Map();
+    for (const e of events) {
+      if (e.type !== 'on' && e.type !== 'off') continue;
+      const k = `${e.trk}:${e.ch}:${e.note}`;
+      if (e.type === 'on') { if (!q.has(k)) q.set(k, []); q.get(k).push(e); continue; }
+      const on = q.get(k)?.shift();
+      if (on && on.tick === e.tick) { const g = `${e.trk}:${e.ch}:${e.tick}`; if (!flatAt.has(g)) flatAt.set(g, []); flatAt.get(g).push([on, e]); }
+    }
+    const drop = new Set();
+    for (const [g, pairs] of flatAt) {
+      if (pairs.length < 4 || new Set(pairs.map(([on]) => on.note)).size === pairs.length) continue;
+      for (const [on, off] of pairs) { drop.add(on); drop.add(off); }
+      const [trk, ch, tick] = g.split(':').map(Number);
+      collapsed.push({ track: trk, channel: ch, name: trackNames[trk] || '', notes: pairs.length, tick });
+    }
+    if (drop.size) { const keep = events.filter(e => !drop.has(e)); events.length = 0; events.push(...keep); }
+    collapsed.sort((a, b) => a.track - b.track || a.tick - b.tick); }
   events.sort((x, y) => x.tick - y.tick || (x.type === 'off' ? -1 : 0) - (y.type === 'off' ? -1 : 0));
   const tempos = events.filter(e => e.type === 'tempo');
   const sig = events.find(e => e.type === 'timesig') || { num: 4, den: 4 };
@@ -151,7 +173,7 @@ M2M.parseMidi = function (u8) {
     if (e.type === 'prog') prog[e.ch] = e.prog;
     else if (e.type === 'on') {
       const k = e.ch * 128 + e.note; if (!open.has(k)) open.set(k, []);
-      open.get(k).push({ ch: e.ch, n: e.note, v: e.vel, t0: e.tick, prog: prog[e.ch] });
+      open.get(k).push({ ch: e.ch, n: e.note, v: e.vel, t0: e.tick, prog: prog[e.ch], trk: e.trk });
       if (chTrack[e.ch] < 0) chTrack[e.ch] = e.trk;
     } else if (e.type === 'off') {
       const q = open.get(e.ch * 128 + e.note); if (q && q.length) { const o = q.shift(); o.t1 = e.tick; notes.push(o); }
@@ -178,7 +200,7 @@ M2M.parseMidi = function (u8) {
     notes: notes.map(x => { const o = { ch: x.ch, n: x.n, v: x.v, t: x.t0 / ppq, d: Math.max(1 / 64, (x.t1 - x.t0) / ppq), prog: x.prog };
       if (x.bend) { o.bend = x.bend; o.bendAvg = x.bendAvg; } return o; }),
     bendRange: range,
-    trackNames, chTrack,
+    trackNames, chTrack, collapsed,
   };
 };
 

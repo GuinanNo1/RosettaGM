@@ -8,7 +8,7 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Tool | Current | Shown as |
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
-| MIDI2Maschine | 0.3 | For testing · v0.3 |
+| MIDI2Maschine | 0.3.1 | For testing · v0.3.1 |
 | Circuit2Maschine | 0.5.3 | For testing · v0.5.3 |
 | EP2Maschine | 0.1.3 | For testing · v0.1.3 |
 | Move2Maschine | 0.1.5 | For testing · v0.1.5 |
@@ -241,3 +241,7 @@ Maschine 2 `.mxprj`; writes scenes in order (or every pattern, row by row) with 
 Drums go to one channel 10 track per group with GM notes guessed from sound names; Battery kits keep
 their own notes; other sounds get a track each and a GM program guessed from names. Picks can be
 changed on the page. Tested on 21 of Ian's projects (Maschine 2.1 to 2.17), MIDI round trip exact.
+
+## MIDI2Maschine 0.3.1 (10 Dec 2026)
+
+- Shared MIDI reader fix from MIDI2Circuit 0.19 (Ian's SMF.mid): regions whose notes all sit on one instant (exported with zero deltas) are left out and named in the warnings; before, their notes piled up on one step of the channel's group.
