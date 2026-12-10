@@ -16,7 +16,7 @@ import { sceneOrder, defaultOrderKind, PPQ } from '../song.js';
 
 // Shown next to "For testing" (from the code actually running, so a stale cached page shows
 // its own version). Bump it, with a line in help.html's version list, on every change.
-export const VERSION = '0.27';
+export const VERSION = '0.28';
 export const VERSION_DATE = '10 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
@@ -428,11 +428,11 @@ function renderParts() {
         : !r.tracks.length ? '<span class="tracktag none">No track left</span>'
         : `${cfg.track == null ? 'Auto' : 'Set by you'}${roles ? ` · ${esc(roles)}` : ''}`;
       const lost = r.on && r.dropped && r.tracks.length ? `<span class="tracktag none">${r.dropped} voice${r.dropped > 1 ? 's' : ''}: no track left</span>` : '';
-      track = `<div class="m2r-tk" role="group" aria-label="Track for ${esc(r.name)}">${btns}</div><span class="small-note">${note}</span>${lost}`;
+      track = `<div class="trackbtns" role="group" aria-label="Track for ${esc(r.name)}">${btns}</div><span class="small-note">${note}</span>${lost}`;
     }
     tr.innerHTML = `<td class="c-play"><button class="playbtn" type="button" data-play="${r.id}" aria-label="Play ${esc(r.name)}" title="Hear this part as the Rhythm will play it">${PLAY_ICON}</button></td><td class="c-on"><input type="checkbox" data-on="${r.id}" ${cfg.on !== false ? 'checked' : ''} aria-label="Use ${esc(r.name)}"></td>
-      <td><div class="pname">${esc(partLabel(r))}</div><div class="psub">${esc(r.instrument)}</div></td>
-      <td class="c-num">${r.notes}</td><td class="c-roll"><canvas class="roll" width="400" height="56" data-roll="${r.id}" aria-label="When ${esc(r.name)} plays"></canvas></td><td>${type}</td><td>${method}</td><td>${sound}</td><td class="adv">${range}</td><td>${track}</td>`;
+      <td><div class="pname">${esc(partLabel(r)).replace(/ \((ch \d+)\)$/, ' <span class="nowrap">($1)</span>')}</div><div class="psub">${esc(r.instrument)}</div></td>
+      <td class="c-track">${track}</td><td class="c-num">${r.notes}</td><td class="c-roll"><canvas class="roll" width="400" height="56" data-roll="${r.id}" aria-label="When ${esc(r.name)} plays"></canvas></td><td>${type}</td><td>${method}</td><td>${sound}</td><td class="adv">${range}</td>`;
     tb.append(tr);
   }
   const len = Math.max(1, state.midi.lengthTicks);
