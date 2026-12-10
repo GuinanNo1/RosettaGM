@@ -176,6 +176,12 @@ canvas.roll { width: 200px; height: 28px; display: block; border-radius: 4px; ba
 .role:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
 .role:disabled { opacity: 0.35; cursor: not-allowed; }
 .role[aria-pressed="true"] { color: #fff; border-color: transparent; }
+/* Track pickers: eight small numbered buttons in two rows of four, each in its track's colour
+   (--c). Pressed = chosen by hand, .auto (outlined) = where the converter put it. */
+.trackbtns { display: grid; grid-template-columns: repeat(4, 24px); gap: 3px; margin-bottom: 3px; }
+.trackbtns .role { min-width: 0; padding: 2px 0; font-size: 0.74rem; }
+.trackbtns .role.auto { border-color: var(--c); color: var(--ink); box-shadow: inset 0 0 0 1px var(--c); }
+.trackbtns .role[aria-pressed="true"] { background: var(--c); color: #fff; }
 .role[data-role="S1"][aria-pressed="true"] { background: var(--s1); }
 .role[data-role="S2"][aria-pressed="true"] { background: var(--s2); }
 .role[data-role="M1"][aria-pressed="true"] { background: var(--m1); }
