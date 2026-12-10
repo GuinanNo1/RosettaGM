@@ -3,7 +3,9 @@
 //           sources: [{ id, name, channel, program, notes: [{ tick, dur, note, vel }],
 //                       cc: { controller: value } as set when the part's first note plays }] }
 // Every (track, channel) pair with notes becomes one source, so type-0 files and
-// multi-channel tracks split into usable parts.
+// multi-channel tracks split into usable parts; tracks that continue a channel one after
+// another join into one source. `collapsed` lists parts left out because the file gives all
+// their notes one instant (no timing).
 
 export const GM_NAMES = [
   'Acoustic Grand Piano', 'Bright Acoustic Piano', 'Electric Grand Piano', 'Honky-tonk Piano',
@@ -56,6 +58,7 @@ export function parseMidi(buffer) {
   const timeSigs = [];    // { tick, num, den }
   const parts = new Map(); // key "track:channel" -> source
   const trackNames = [];
+  const instNames = []; // meta 0x04 (instrument name) per track
   let lengthTicks = 0;
 
   for (let t = 0; t < nTracks && p < d.length; t++) {
@@ -68,6 +71,7 @@ export function parseMidi(buffer) {
     let tick = 0;
     let status = 0;
     let trackName = '';
+    let instName = '';
     const program = new Array(16).fill(-1);
     const bankMsb = new Array(16).fill(0);
     const ccs = Array.from({ length: 16 }, () => ({}));
@@ -98,6 +102,7 @@ export function parseMidi(buffer) {
         if (type === 0x51 && mlen === 3) tempos.push({ tick, bpm: 60000000 / (data[0] << 16 | data[1] << 8 | data[2]) });
         else if (type === 0x58 && mlen >= 2) timeSigs.push({ tick, num: data[0], den: 2 ** data[1] });
         else if (type === 0x03 && !trackName) trackName = decodeText(data);
+        else if (type === 0x04 && !instName) instName = decodeText(data);
         else if (type === 0x2f) break;
         status = 0;
         continue;
@@ -144,6 +149,7 @@ export function parseMidi(buffer) {
       for (const on of stack) on.src.notes.push({ tick: on.tick, dur: Math.max(1, tick - on.tick), note, vel: on.vel });
     }
     trackNames[t] = trackName;
+    instNames[t] = instName;
     lengthTicks = Math.max(lengthTicks, tick);
     p = end;
   }
@@ -151,10 +157,45 @@ export function parseMidi(buffer) {
   tempos.sort((x, y) => x.tick - y.tick);
   timeSigs.sort((x, y) => x.tick - y.tick);
 
-  const sources = [];
+  // Some DAWs (seen in a Logic-style export: one track per region) write a region with every
+  // event at delta 0, so all its notes land on one instant. Such a part has no timing left;
+  // it is left out and reported in `collapsed`. Sign: every note starts on one tick and
+  // some pitch starts there more than once, which a real part can't do.
+  const collapsed = [];
+  const kept = [];
   for (const s of parts.values()) {
     if (!s.notes.length) continue;
     s.notes.sort((x, y) => x.tick - y.tick || x.note - y.note);
+    const t0 = s.notes[0].tick;
+    const pitches = new Set(s.notes.map((n) => n.note));
+    if (s.notes.length > 1 && s.notes.every((n) => n.tick === t0) && pitches.size < s.notes.length) {
+      collapsed.push({ track: s.track, channel: s.channel, name: trackNames[s.track] || '', notes: s.notes.length, tick: t0 });
+      continue;
+    }
+    kept.push(s);
+  }
+  // Tracks that carry on one channel one after another (a DAW exporting each region as its
+  // own track) join into one part: same channel and program, and each starts after the last
+  // one ends (an eighth of a beat of overlap is allowed for release tails), and the same
+  // instrument name (meta 0x04) where both tracks have one.
+  kept.sort((x, y) => x.track - y.track || x.channel - y.channel);
+  const joined = [];
+  const sameInst = (a, b) => !instNames[a] || !instNames[b] || instNames[a] === instNames[b];
+  const lastOn = new Map(); // channel -> part that later regions join
+  for (const s of kept) {
+    const prev = lastOn.get(s.channel);
+    const prevEnd = prev ? Math.max(...prev.notes.map((n) => n.tick + n.dur)) : 0;
+    if (prev && prev.program === s.program && sameInst(prev.track, s.track) && s.notes[0].tick >= prevEnd - ppq / 8 && prev.track !== s.track) {
+      prev.notes.push(...s.notes);
+      prev.joined = (prev.joined ?? 1) + 1;
+      continue;
+    }
+    lastOn.set(s.channel, s);
+    joined.push(s);
+  }
+
+  const sources = [];
+  for (const s of joined) {
     const isDrum = s.channel === 9;
     const tn = trackNames[s.track];
     const inst = isDrum ? 'Drums' : GM_NAMES[s.program] ?? 'Unknown';
@@ -186,6 +227,7 @@ export function parseMidi(buffer) {
     timeSigChanges: timeSigs.filter((s, i) => i > 0 && (s.num !== timeSigs[i - 1].num || s.den !== timeSigs[i - 1].den)).length,
     lengthTicks,
     sources,
+    collapsed,
   };
 }
 
