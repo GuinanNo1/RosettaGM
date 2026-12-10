@@ -5,7 +5,7 @@ import { parseMidi } from '../midifile.js';
 import { setupMode } from '../mode.js';
 import { projectColours, PROJECT_COLOURS } from '../convert.js';
 import { Player } from '../player.js?v=20261203drum';
-import { planTracks, METHODS, ADV_ONLY_METHODS, INST_SLOTS, KIT_FIRST, isUnpitched, rootFromName, drumMap, ownSamples, MAX_OWN } from './engine.js?v=20261116m2r20';
+import { planTracks, METHODS, ADV_ONLY_METHODS, INST_SLOTS, KIT_FIRST, isUnpitched, rootFromName, drumMap, ownSamples, MAX_OWN } from './engine.js?v=20261210track';
 import { loadPack, PRODUCTS } from '../pack.js';
 import { packSong, projectChoices } from '../packsong.js';
 import { arrangeRhythm, playOrder, MAX_PROJECTS } from './arrange.js?v=20261116m2r20';
@@ -16,8 +16,8 @@ import { sceneOrder, defaultOrderKind, PPQ } from '../song.js';
 
 // Shown next to "For testing" (from the code actually running, so a stale cached page shows
 // its own version). Bump it, with a line in help.html's version list, on every change.
-export const VERSION = '0.25';
-export const VERSION_DATE = '3 Dec 2026';
+export const VERSION = '0.26';
+export const VERSION_DATE = '10 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
 const DRUM_KITS = ['Std', 'Room', 'Power', 'Elec', '808', 'Jazz', 'Brush', 'Orch'];
@@ -353,6 +353,14 @@ function trackTag(i, role) {
   return `<span class="tracktag"><span class="sw" style="background:var(--t${i})"></span>Track ${i + 1}${role ? ` <span class="psub">${esc(role)}</span>` : ''}</span>`;
 }
 
+// A MIDI part's name with its channel, e.g. "Bass (ch 2)" (the reader adds the channel only
+// to names that clash). Parts from a Circuit pack are named by their track instead.
+function partLabel(r) {
+  const src = state.midi.sources.find((x) => x.id === r.id);
+  if (fromPack() || src?.channel == null || /\(ch \d+\)$/.test(r.name)) return r.name;
+  return `${r.name} (ch ${src.channel + 1})`;
+}
+
 function renderParts() {
   const tb = $('#parts tbody');
   const names = sampleNames();
@@ -407,8 +415,23 @@ function renderParts() {
       track = r.tracks.map((i) => trackTag(i, state.res.tracks[i].roles.join(', '))).join('<br>');
       if (r.dropped) track += `<span class="tracktag none">${r.dropped} voice${r.dropped > 1 ? 's' : ''}: no track left</span>`;
     } else track = '<span class="tracktag none">No track left</span>';
+    if (!layoutMode()) {
+      // Coloured 1-8 buttons: a pressed one pins the part to that track, an outlined one is where
+      // Auto put it. Clicking the pressed one again goes back to Auto.
+      const btns = Array.from({ length: 8 }, (_, i) => {
+        const pinned = cfg.track === i;
+        const auto = !pinned && r.on && r.tracks.includes(i);
+        return `<button type="button" class="role${auto ? ' auto' : ''}" style="--c:var(--t${i})" data-track="${r.id}" data-t="${i}" aria-pressed="${pinned}" title="${pinned ? `Set to track ${i + 1}; click again for Auto` : `Put ${esc(r.name)} on track ${i + 1}`}">${i + 1}</button>`;
+      }).join('');
+      const roles = r.on && r.tracks.length ? r.tracks.flatMap((i) => state.res.tracks[i].roles).join(', ') : '';
+      const note = !r.on ? 'Left out'
+        : !r.tracks.length ? '<span class="tracktag none">No track left</span>'
+        : `${cfg.track == null ? 'Auto' : 'Set by you'}${roles ? ` · ${esc(roles)}` : ''}`;
+      const lost = r.on && r.dropped && r.tracks.length ? `<span class="tracktag none">${r.dropped} voice${r.dropped > 1 ? 's' : ''}: no track left</span>` : '';
+      track = `<div class="m2r-tk" role="group" aria-label="Track for ${esc(r.name)}">${btns}</div><span class="small-note">${note}</span>${lost}`;
+    }
     tr.innerHTML = `<td class="c-play"><button class="playbtn" type="button" data-play="${r.id}" aria-label="Play ${esc(r.name)}" title="Hear this part as the Rhythm will play it">${PLAY_ICON}</button></td><td class="c-on"><input type="checkbox" data-on="${r.id}" ${cfg.on !== false ? 'checked' : ''} aria-label="Use ${esc(r.name)}"></td>
-      <td><div class="pname">${esc(r.name)}</div><div class="psub">${esc(r.instrument)}</div></td>
+      <td><div class="pname">${esc(partLabel(r))}</div><div class="psub">${esc(r.instrument)}</div></td>
       <td class="c-num">${r.notes}</td><td class="c-roll"><canvas class="roll" width="400" height="56" data-roll="${r.id}" aria-label="When ${esc(r.name)} plays"></canvas></td><td>${type}</td><td>${method}</td><td>${sound}</td><td class="adv">${range}</td><td>${track}</td>`;
     tb.append(tr);
   }
@@ -419,6 +442,12 @@ function renderParts() {
   tb.querySelectorAll('[data-method]').forEach((el) => el.addEventListener('change', () => { state.parts.get(el.dataset.method).method = el.value; recompute(); }));
   tb.querySelectorAll('[data-voices]').forEach((el) => el.addEventListener('change', () => { state.parts.get(el.dataset.voices).voices = el.value === '' ? undefined : Number(el.value); recompute(); }));
   tb.querySelectorAll('[data-sample]').forEach((el) => el.addEventListener('change', () => { state.parts.get(el.dataset.sample).sample = el.value === '' ? undefined : Number(el.value); recompute(); }));
+  tb.querySelectorAll('[data-track]').forEach((el) => el.addEventListener('click', () => {
+    const cfg = state.parts.get(el.dataset.track);
+    const t = Number(el.dataset.t);
+    cfg.track = cfg.track === t ? undefined : t;
+    recompute();
+  }));
   // Arpeggio only in Advanced mode.
   if (!mode.isAdvanced()) tb.querySelectorAll('option.adv-opt').forEach((o) => { if (!o.selected) o.disabled = true; });
 }
@@ -445,7 +474,7 @@ function renderBudget() {
   const t = state.res.tracks;
   box.innerHTML = Array.from({ length: 8 }, (_, i) => {
     const tr = t[i];
-    if (!tr) return `<div class="slot empty"><div class="tn"><span>Track ${i + 1}</span></div><div class="tr">Free</div></div>`;
+    if (!tr || tr.kind === 'empty') return `<div class="slot empty"><div class="tn"><span>Track ${i + 1}</span></div><div class="tr">Free</div></div>`;
     const role = tr.kind === 'drum' ? 'Drums' : tr.roles.join(', ');
     return `<div class="slot" style="border-left-color:var(--t${i})"><div class="tn"><span>Track ${i + 1}</span><span>${esc(role)}</span></div><div class="tl">${esc(tr.label)}</div><div class="tr">${tr.kind === 'timing' ? 'Scene timing only' : `${tr.notes.length} ${layoutMode() ? 'steps' : 'notes'}`}${tr.drum?.dropped ? `, ${tr.drum.dropped} hits clash` : ''}</div></div>`;
   }).join('');
@@ -661,7 +690,7 @@ function renderGrid(a) {
     rows.push({ kind: 'track', t, name: `${t + 1} ${tr.label}` });
     for (const id of tr.parts) {
       const r = state.res.parts.find((x) => x.id === id);
-      if (r) rows.push({ kind: 'src', t, id, name: r.name, sub: r.instrument });
+      if (r) rows.push({ kind: 'src', t, id, name: partLabel(r), sub: r.instrument });
     }
   });
   const labels = document.createElement('div');
