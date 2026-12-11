@@ -97,6 +97,12 @@ the menu's Devices group on every page.
 - Ian doesn't own a Tracker; a friend tests on hardware. Site: overview `trackergm/index.html` ("Coming soon",
   untested and experimental, based on the CE source), home page panel and Devices menu entry (8 Dec 2026).
 
+## Roland T-8: where things are
+
+- Family folder `t8gm/` (T8GM), started 11 Dec 2026. Ian owns a T-8; backups in `~/Documents/Claude/T-8/`.
+  MIDI2T8 (`t8gm/midi2t8/`, 0.1): core `t8gm/js/m2t8-core.js`; handoff `t8gm/docs/t8gm-status.md`; format
+  `t8gm/docs/t8-file-format.md`; test `node t8gm/tests/m2t8_check.mjs [backup dir] [song.mid out dir [slot]]`.
+
 ## SEQTRAK (Yamaha): where things are
 
 - Family folder `seqtrakgm/` (SeqtrakGM), started 8 Dec 2026. Ian doesn't own a SEQTRAK; his friend

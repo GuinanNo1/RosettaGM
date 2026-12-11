@@ -1,0 +1,27 @@
+/* MIDI2T8 page */
+.t8-opts { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 0 0 12px; }
+.t8-opts label { display: flex; gap: 6px; align-items: center; }
+.t8-opts input[type=number] { width: 5em; font: inherit; }
+.t8-opts select { font: inherit; }
+.role[data-role="BS"][aria-pressed="true"] { background: var(--m1); }
+.role[data-role="OFF"][aria-pressed="true"] { background: var(--muted); }
+#drummap select { font: inherit; }
+.t8-pats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.t8-pat { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px 8px; cursor: pointer; background: var(--panel, transparent); }
+.t8-pat:hover { border-color: var(--ink); }
+.t8-pat.now { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.t8-pat h4 { margin: 0 0 4px; font: 600 0.82rem var(--mono); display: flex; justify-content: space-between; gap: 8px; }
+.t8-pat h4 span { color: var(--muted); font-weight: 400; }
+.t8-grid { display: grid; grid-template-columns: 2.6em repeat(var(--n), 7px); grid-auto-rows: 9px; gap: 1px; font: 0.6rem/9px var(--mono); align-items: center; }
+.t8-grid b { font-weight: 500; color: var(--muted); }
+.t8-grid i { width: 7px; height: 9px; background: var(--cell-empty); border-radius: 1px; }
+.t8-grid i.on { background: var(--dr); }
+.t8-grid i.ac { background: var(--ink); }
+.t8-grid i.bs { background: var(--m1); }
+.t8-grid i.tie { background: color-mix(in srgb, var(--m1) 45%, transparent); }
+.t8-grid i.play { outline: 1px solid var(--accent); }
+.summary dl.r2e-summary { grid-column: 1 / -1; display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 4px 0 0; }
+.summary dl.r2e-summary dt { color: var(--muted); }
+.summary dl.r2e-summary dd { margin: 0; }
+h3.r2e-sub { margin: 18px 0 6px; font: 600 1rem var(--head); }
+ol.steps li { margin: 4px 0; }
