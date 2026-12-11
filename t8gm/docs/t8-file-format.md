@@ -48,6 +48,6 @@ Cell: five characters `0`-`9`, `A` = 10: on (0/1), velocity (1-10, default 7), s
 
 ## Still to check on hardware
 
-- Restoring MIDI2T8's files (not done yet).
+- Restoring MIDI2T8's files: WORKS (Ian, 11 Dec 2026: full 128-file RESTORE with 16 new patterns).
 - Whether a RESTORE with only some patterns leaves the others alone (MIDI2T8 merges the user's backup to avoid relying on it).
 - TRIPLET, SCALE, FLAM units, sub-step codes.

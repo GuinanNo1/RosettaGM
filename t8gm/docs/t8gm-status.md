@@ -14,6 +14,6 @@ BACKUP-2 unchanged, BACKUP-3 shuffle 90 on 1-01 and 50 on 1-02). Format notes: `
 
 ## Next
 
-1. Ian restores the test zip; check patterns 4-01..4-16 play, banks 1-3 unchanged, accent/slide/tie feel right.
+1. DONE 11 Dec: Ian restored the test zip (Le Freak in bank 4 over BACKUP-3) on his T-8 and it worked. Still to listen for: accent/slide/tie feel, banks 1-3 unchanged.
 2. T82MIDI (read backups, write GM MIDI).
 3. Circuit/Move/EP -> T-8 via the same core.
