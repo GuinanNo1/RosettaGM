@@ -182,6 +182,13 @@ canvas.roll { width: 200px; height: 28px; display: block; border-radius: 4px; ba
 .trackbtns .role { min-width: 0; padding: 2px 0; font-size: 0.74rem; }
 .trackbtns .role.auto { border-color: var(--c); color: var(--ink); box-shadow: inset 0 0 0 1px var(--c); }
 .trackbtns .role[aria-pressed="true"] { background: var(--c); color: #fff; }
+/* Part pickers with named tracks (MIDI2Circuit, MIDI2Move): the Track column sits right after
+   Part, with buttons as small as the numbered ones above. */
+.picker .c-roles { width: 1%; white-space: nowrap; }
+.picker .roles { display: block; }
+.picker .role { min-width: 0; padding: 2px 5px; font-size: 0.74rem; margin: 0 1px 2px 0; }
+.picker .roles > :not(.role) { display: flex; margin: 3px 0 0; }
+.picker .roles > [hidden] { display: none; }
 .role[data-role="S1"][aria-pressed="true"] { background: var(--s1); }
 .role[data-role="S2"][aria-pressed="true"] { background: var(--s2); }
 .role[data-role="M1"][aria-pressed="true"] { background: var(--m1); }

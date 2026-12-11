@@ -1,4 +1,4 @@
-import { parseMidi, GM_NAMES } from './midifile.js';
+import { parseMidi, GM_NAMES, rideAsHats, collapsedNote } from './midifile.js';
 import { arrange, playOrder, laneOf, partOf, patternBars, projectColours, PROJECT_COLOURS, RATES, TRACKS, KITS, KIT_PARTS, MELODIC_ROLES } from './convert.js';
 import { loadBase, loadBaseFromBuffers, buildProjects, buildPack, composePack, SAMPLE_CAP_S, mixControls } from './build.js?v=20261116mix1';
 import { sourceMix } from './m2r/mix.js?v=20261116mix1';
@@ -273,19 +273,6 @@ async function loadFile(file) {
   songLoaded([['File', esc(file.name)]]);
 }
 
-// Some kits (seen in a 909-style export) play the hi-hat on GM note 51, Ride Cymbal 1, which
-// would leave the Hi-hats track empty and crowd Percussion. When the drums have no hi-hat
-// notes (42, 44, 46) at all and at least an eighth of the hits are note 51, note 51 plays
-// as a closed hi-hat on the Hi-hats track.
-function rideAsHats(midi) {
-  const drums = midi.sources.filter((s) => s.isDrum);
-  const notes = drums.flatMap((s) => s.notes);
-  midi.rideAsHats = 0;
-  if (notes.some((n) => n.note === 42 || n.note === 44 || n.note === 46)) return;
-  if (notes.filter((n) => n.note === 51).length * 8 < notes.length) return;
-  for (const n of notes) if (n.note === 51) { n.note = 42; midi.rideAsHats++; }
-}
-
 // A Circuit Tracks or Circuit Rhythm pack as the song: pick one of its projects. Its drum
 // samples go into the converted pack; a Circuit Tracks pack also becomes the base pack, so
 // its own synth patches are used (the Base pack box can still change that).
@@ -482,9 +469,9 @@ function renderTracks() {
     tr.innerHTML = `
       <td class="c-play"><button class="playbtn" type="button" aria-label="Play ${esc(s.name)}">${PLAY_ICON}</button></td>
       <td><div class="pname">${esc(s.name)}</div><div class="psub">${esc(sub)}</div></td>
+      <td class="c-roles"><div class="roles">${ROLES.map((r) => `<button type="button" class="role" data-role="${r}" title="${ROLE_LABEL[r]}" ${r === 'DR' && !s.isDrum && !s.canDrum ? 'disabled' : ''}>${r === 'DR' ? 'Drums' : r}</button>`).join('')}${s.canDrum ? laneSelect(s) : ''}</div></td>
       <td class="c-num">${s.notes.length}</td>
-      <td class="c-roll"><canvas class="roll" width="400" height="56"></canvas></td>
-      <td class="c-roles"><div class="roles">${ROLES.map((r) => `<button type="button" class="role" data-role="${r}" title="${ROLE_LABEL[r]}" ${r === 'DR' && !s.isDrum && !s.canDrum ? 'disabled' : ''}>${r === 'DR' ? 'Drums' : r}</button>`).join('')}${s.canDrum ? laneSelect(s) : ''}</div></td>`;
+      <td class="c-roll"><canvas class="roll" width="400" height="56"></canvas></td>`;
     tr.querySelector('.playbtn').addEventListener('click', (e) => toggleSourcePlay(s, e.currentTarget));
     tr.querySelector('.lane')?.addEventListener('change', (e) => {
       setLane(s, e.target.value === 'name' ? null : Number(e.target.value));
@@ -882,12 +869,8 @@ function renderWarnings(plan) {
   // Problems that change what the pack can hold show in simple mode too; the rest are
   // optimisation notes, shown in Advanced.
   state.planErrors = w.tooLong ? ['The song is longer than 64 projects; only the first 64 fit in a pack.'] : [];
-  const cols = m.collapsed ?? [];
-  if (cols.length) {
-    const bar = (tick) => Math.floor(tick / (m.ppq * 4 * m.timeSig.num / m.timeSig.den)) + 1;
-    const list = cols.map((c) => `track ${c.track}${c.name ? ` (${c.name}` : ' ('}${c.name ? ', ' : ''}ch ${c.channel + 1}, bar ${bar(c.tick)}, ${c.notes} notes)`).join('; ');
-    state.planErrors.push(`The file puts every note of ${cols.length > 1 ? `${cols.length} regions` : 'one region'} at a single instant, so ${cols.length > 1 ? 'their' : 'its'} timing is missing and ${cols.length > 1 ? 'they are' : 'it is'} left out: ${list}. This comes from the program that saved the file; joining or flattening those regions before exporting usually fixes it.`);
-  }
+  const col = collapsedNote(m);
+  if (col) state.planErrors.push(col);
   renderErrors();
   updateNameCounts();
 }

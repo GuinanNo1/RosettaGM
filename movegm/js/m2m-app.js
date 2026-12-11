@@ -82,6 +82,8 @@ const drop = $('#drop');
 drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
 $('#file').addEventListener('change', e => { if (e.target.files[0]) loadFile(e.target.files[0]); });
 
+const ppqBar = song => song.ppq * 4 * song.sig.num / song.sig.den;   // ticks per bar
+
 async function loadFile(file) {
   stopAll();
   let song;
@@ -94,6 +96,13 @@ async function loadFile(file) {
   const bars = Math.ceil(song.lengthBeats / barBeats());
   const fi = $('#fileinfo'); fi.hidden = false;
   fi.innerHTML = `<b>${esc(file.name)}</b> · ${song.tempo.toFixed(1).replace(/\.0$/, '')} BPM${song.tempoChanges > 1 ? ' (tempo changes: the first tempo is used)' : ''} · ${song.sig.num}/${song.sig.den} · ${bars} bars · ${state.parts.length} parts`;
+  const col = song.collapsed || [];
+  if (col.length) {
+    const barOf = t => Math.floor(t / ppqBar(song)) + 1;
+    const list = col.map(c => `track ${c.track} (${c.name ? `${c.name}, ` : ''}ch ${c.channel + 1}, bar ${barOf(c.tick)}, ${c.notes} notes)`).join('; ');
+    const total = col.reduce((n, c) => n + c.notes, 0);
+    fi.innerHTML += `<ul class="warnings errors"><li>${esc(`The file piles ${total} notes onto single instants with no length, so their timing is missing and they are left out: ${list}. This comes from the program that saved the file (regions exported without their timing); joining or flattening those regions before exporting usually fixes it.`)}</li></ul>`;
+  }
   $('#setname').value = state.fileName.slice(0, 40);
   for (const id of ['#step-tracks', '#step-sounds', '#step-arrange', '#step-build']) $(id).hidden = false;
   renderTracks(); rolesChanged();
@@ -120,11 +129,11 @@ function renderTracks() {
     tr.innerHTML = `
       <td class="c-play"><button class="playbtn" type="button" aria-label="Play ${esc(p.label || p.name)}">${PLAY_ICON}</button></td>
       <td><div class="pname">${esc(p.label || p.name)}</div><div class="psub">${esc(sub)}</div></td>
-      <td class="c-num">${p.count}</td>
-      <td class="c-roll"><canvas class="roll" width="400" height="56"></canvas></td>
       <td class="c-roles"><div class="roles">${ROLES.map(r => `<button type="button" class="role" data-role="${r}" title="${ROLE_LABEL[r]}" ${(r === 'DR') !== !!p.drum ? 'disabled' : ''}>${r === 'DR' ? 'Drums' : r === 'PD' ? 'Pads' : r}</button>`).join('')}
         <span class="padopts adv" hidden><select aria-label="Which track's pads"><option value="auto">on drum track</option><option value="T2">on Track 2</option><option value="T3">on Track 3</option><option value="T4">on Track 4</option></select>
-        <label>× <input type="number" min="1" max="16" aria-label="Number of pads (voices)" title="Pads (voices): 1 for a single line, 3-4 for chords"></label></span></div></td>`;
+        <label>× <input type="number" min="1" max="16" aria-label="Number of pads (voices)" title="Pads (voices): 1 for a single line, 3-4 for chords"></label></span></div></td>
+      <td class="c-num">${p.count}</td>
+      <td class="c-roll"><canvas class="roll" width="400" height="56"></canvas></td>`;
     tr.querySelector('.playbtn').addEventListener('click', e => togglePartPlay(p, e.currentTarget));
     for (const b of tr.querySelectorAll('.role')) b.addEventListener('click', () => {
       const r = b.dataset.role;

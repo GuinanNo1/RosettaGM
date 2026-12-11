@@ -3,10 +3,10 @@
 // The writer is maschinegm/js/m2ms-core.js (also run by maschinegm/tests/m2ms_check.mjs); the
 // template, its byte map and the MaschineGM sounds' zones are in maschinegm/data/. Previews play
 // the EP_GM samples (the same GeneralUser GS sounds) through Maschine2MIDI's SongPreview.
-import { parseMidi, GM_NAMES } from '../../../circuitgm/js/midifile.js';
+import { parseMidi, GM_NAMES, collapsedNote } from '../../../circuitgm/js/midifile.js';
 import { readZip, writeZipDeflate } from '../../../circuitgm/js/vendor/zip.js';
 import { setupMode } from '../../../circuitgm/js/mode.js?v=20261203r2t';
-import { arrange, buildProject, previewSong, soundsUsed, withKits, isKit, VERSION } from '../m2ms-core.js?v=20261208k';
+import { arrange, buildProject, previewSong, soundsUsed, withKits, isKit, VERSION } from '../m2ms-core.js?v=20261210smf';
 import { SongPreview } from '../m2mid/preview.js?v=20261207s';
 import { audio } from '../../../ep_gm/js/e2m/player.js?v=20261207m';
 
@@ -102,7 +102,7 @@ async function render() {
     if (state.playing === 'song') { const at = player.song ? audio().currentTime - player.song.t0 : 0; play($('#play'), null, Math.max(0, at)); }
     renderNeeded();
   }));
-  $('#warnings').innerHTML = r.warnings.map((w) => `<li>${esc(w)}</li>`).join('');
+  $('#warnings').innerHTML = [collapsedNote(state.song), ...r.warnings].filter(Boolean).map((w) => `<li>${esc(w)}</li>`).join('');
   renderNeeded();
   $('#time').textContent = `0:00 / ${fmt(r.length / 960 * 60 / r.tempo)}`;
   $('#build-status').textContent = '';

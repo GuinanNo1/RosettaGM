@@ -1,7 +1,7 @@
 // MIDI2Rhythm page: load a MIDI file, choose and reduce the parts, check the arrangement,
 // hear it, build a Circuit Rhythm pack. The work is done in js/m2r/engine.js (parts and
 // tracks), js/m2r/arrange.js (patterns, scenes, projects) and js/m2r/build.js (pack).
-import { parseMidi } from '../midifile.js';
+import { parseMidi, collapsedNote, rideAsHats } from '../midifile.js';
 import { setupMode } from '../mode.js';
 import { projectColours, PROJECT_COLOURS } from '../convert.js';
 import { Player } from '../player.js?v=20261203drum';
@@ -16,7 +16,7 @@ import { sceneOrder, defaultOrderKind, PPQ } from '../song.js';
 
 // Shown next to "For testing" (from the code actually running, so a stale cached page shows
 // its own version). Bump it, with a line in help.html's version list, on every change.
-export const VERSION = '0.28';
+export const VERSION = '0.29';
 export const VERSION_DATE = '10 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
@@ -213,12 +213,20 @@ function loadError(msg) {
   for (const id of STEPS) $(id).hidden = true;
 }
 
+// Parts the MIDI file gives no timing (all notes at one instant) are left out by parseMidi;
+// say so in the red box without blocking the build.
+function noteCollapsed() {
+  const text = state.midi && state.midi.collapsed ? collapsedNote(state.midi) : '';
+  if (text) $('#errors').insertAdjacentHTML('beforeend', `<li>${esc(text)}</li>`);
+}
+
 async function loadFile(file) {
   player.stop();
   setPlayButton(false);
   try {
     const midi = parseMidi(await file.arrayBuffer());
     if (!midi.sources.length) throw new Error('This MIDI file has no notes.');
+    rideAsHats(midi);
     leavePackSong();
     state.midi = midi;
     state.fileName = file.name;
@@ -518,6 +526,7 @@ function computeLayout() {
   $('#errors').innerHTML = errors.map((e) => `<li>${esc(e)}</li>`).join('');
   $('#build').disabled = !!errors.length;
   $('#play').disabled = !!errors.length;
+  noteCollapsed();
   renderLayoutSummary(plan);
   renderLayoutGrid(plan);
   renderLayoutWarnings(plan);
@@ -626,6 +635,7 @@ function rearrange() {
   $('#errors').innerHTML = errors.map((e) => `<li>${esc(e)}</li>`).join('');
   $('#build').disabled = !!errors.length;
   $('#play').disabled = !!a.error;
+  noteCollapsed();
   if (a.error) {
     $('#summary').innerHTML = ''; $('#warnings').innerHTML = '';
     // Everything muted: keep the grid's labels so tracks can be unmuted.
@@ -831,6 +841,7 @@ function renderWarnings(a) {
   if (w.cut) out.push(`${w.cut} note${w.cut > 1 ? 's' : ''} held past the end of a pattern ${w.cut > 1 ? 'are' : 'is'} cut there.`);
   if (w.beforeStart) out.push(`${w.beforeStart} notes before the first bar were left out.`);
   if (a.tempoClamped) out.push(`The tempo is outside the Rhythm's 40–240 BPM, so it is set to ${a.tempo}.`);
+  if (state.midi.rideAsHats) out.push(`The file has no hi-hat notes, so its ${state.midi.rideAsHats} Ride Cymbal 1 hits (note 51) play as closed hi-hats.`);
   if (state.midi.tempoChanges) out.push(`The file changes tempo ${state.midi.tempoChanges} time${state.midi.tempoChanges > 1 ? 's' : ''}; the pack uses the first tempo throughout.`);
   if (state.midi.timeSigChanges) out.push('The file changes time signature; the pack uses the first one throughout.');
   const folded = state.res.parts.reduce((n, r) => n + (r.on ? r.folded : 0), 0);

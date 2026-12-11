@@ -4,8 +4,8 @@
 //                       cc: { controller: value } as set when the part's first note plays }] }
 // Every (track, channel) pair with notes becomes one source, so type-0 files and
 // multi-channel tracks split into usable parts; tracks that continue a channel one after
-// another join into one source. `collapsed` lists parts left out because the file gives all
-// their notes one instant (no timing).
+// another join into one source. `collapsed` lists notes left out because the file piles them
+// on one instant with no length (no timing).
 
 export const GM_NAMES = [
   'Acoustic Grand Piano', 'Bright Acoustic Piano', 'Electric Grand Piano', 'Honky-tonk Piano',
@@ -157,23 +157,29 @@ export function parseMidi(buffer) {
   tempos.sort((x, y) => x.tick - y.tick);
   timeSigs.sort((x, y) => x.tick - y.tick);
 
-  // Some DAWs (seen in a Logic-style export: one track per region) write a region with every
-  // event at delta 0, so all its notes land on one instant. Such a part has no timing left;
-  // it is left out and reported in `collapsed`. Sign: every note starts on one tick and
-  // some pitch starts there more than once, which a real part can't do.
+  // Some DAWs (seen in a Logic-style export: one track per region) write a region, or the start
+  // of one, with every event at delta 0, so its notes pile up on one instant with no length.
+  // Those notes have no timing left; they are left out and reported in `collapsed`. Sign: at
+  // one tick of one part, at least 4 notes with no length, some pitch among them more than once,
+  // which a real part can't do. Notes there with a real length stay.
   const collapsed = [];
   const kept = [];
   for (const s of parts.values()) {
     if (!s.notes.length) continue;
     s.notes.sort((x, y) => x.tick - y.tick || x.note - y.note);
-    const t0 = s.notes[0].tick;
-    const pitches = new Set(s.notes.map((n) => n.note));
-    if (s.notes.length > 1 && s.notes.every((n) => n.tick === t0) && pitches.size < s.notes.length) {
-      collapsed.push({ track: s.track, channel: s.channel, name: trackNames[s.track] || '', notes: s.notes.length, tick: t0 });
-      continue;
+    const byTick = new Map();
+    for (const n of s.notes) { if (!byTick.has(n.tick)) byTick.set(n.tick, []); byTick.get(n.tick).push(n); }
+    const drop = new Set();
+    for (const [tick, g] of byTick) {
+      const flat = g.filter((n) => n.dur <= 1);
+      if (flat.length < 4 || new Set(flat.map((n) => n.note)).size === flat.length) continue;
+      for (const n of flat) drop.add(n);
+      collapsed.push({ track: s.track, channel: s.channel, name: trackNames[s.track] || '', notes: flat.length, tick });
     }
-    kept.push(s);
+    if (drop.size) s.notes = s.notes.filter((n) => !drop.has(n));
+    if (s.notes.length) kept.push(s);
   }
+  collapsed.sort((x, y) => x.track - y.track || x.tick - y.tick);
   // Tracks that carry on one channel one after another (a DAW exporting each region as its
   // own track) join into one part: same channel and program, and each starts after the last
   // one ends (an eighth of a beat of overlap is allowed for release tails), and the same
@@ -229,6 +235,28 @@ export function parseMidi(buffer) {
     sources,
     collapsed,
   };
+}
+
+// Some kits (seen in a 909-style export) play the hi-hat on GM note 51, Ride Cymbal 1. For
+// targets with their own hi-hat track: when the drums have no hi-hat notes (42, 44, 46) and at
+// least an eighth of the hits are note 51, note 51 becomes 42 (closed hi-hat). Returns the count.
+export function rideAsHats(midi) {
+  const notes = midi.sources.filter((s) => s.isDrum).flatMap((s) => s.notes);
+  midi.rideAsHats = 0;
+  if (notes.some((n) => n.note === 42 || n.note === 44 || n.note === 46)) return 0;
+  if (notes.filter((n) => n.note === 51).length * 8 < notes.length) return 0;
+  for (const n of notes) if (n.note === 51) { n.note = 42; midi.rideAsHats++; }
+  return midi.rideAsHats;
+}
+
+// The warning for notes left out because the file piles them on one instant, or an empty string.
+// `collapsed` is parseMidi's list; ppq and the time signature give the bar.
+export function collapsedNote({ collapsed, ppq, timeSig }) {
+  if (!collapsed?.length) return '';
+  const bar = (tick) => Math.floor(tick / (ppq * 4 * timeSig.num / timeSig.den)) + 1;
+  const list = collapsed.map((c) => `track ${c.track} (${c.name ? `${c.name}, ` : ''}ch ${c.channel + 1}, bar ${bar(c.tick)}, ${c.notes} notes)`).join('; ');
+  const total = collapsed.reduce((n, c) => n + c.notes, 0);
+  return `The file piles ${total} notes onto single instants with no length, so their timing is missing and they are left out: ${list}. This comes from the program that saved the file (regions exported without their timing); joining or flattening those regions before exporting usually fixes it.`;
 }
 
 function decodeText(bytes) {

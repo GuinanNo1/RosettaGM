@@ -22,8 +22,8 @@
 <link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../site.webmanifest?v=2">
-<link rel="stylesheet" href="../../css/app.css?v=20261208menu">
-<link rel="stylesheet" href="../css/m2m.css?v=20261206m2m10">
+<link rel="stylesheet" href="../../css/app.css?v=20261210pick2">
+<link rel="stylesheet" href="../css/m2m.css?v=20261210m2m11">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('movegm-advanced-m2m')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 </head>
 <body>
@@ -100,7 +100,7 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2Move <span>MIDI to Ableton Move converter</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.10</em></h1>
+    <h1>MIDI2Move <span>MIDI to Ableton Move converter</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.11</em></h1>
     <p class="helplinks"><a href="help.html#quickstart">Quickstart</a> · <a href="help.html#guide">User guide</a></p>
     <p class="lede">Turn a General MIDI file into an Ableton Move Set. Pick the parts you want, hear how they'll play, and download an <code>.ablbundle</code> for Move Manager, using the MoveGM sounds.</p>
     <p class="alpha">Alpha 0.10, for testing. Sets open and play in Ableton Live 12; Move hardware testing has started (6 Dec 2026). Keep backups of your Move Sets.</p>
@@ -144,8 +144,8 @@
     <h2><span class="num">2</span> Choose the parts</h2>
     <p class="hint">Give each part a Move track. <b>Drums</b> is a 16-pad drum kit for the GM drum part (channel 10); <b>T1–T4</b> are the Move's four tracks (with drums, the drum kit is Track 1). <b>Pads</b> plays a part on spare drum pads, played chromatically: each pad plays one note at a time, so pads suit bass lines and leads, and extend the four tracks. Send several parts to one track to combine them. ▶ plays a single part.</p>
     <div class="tablewrap">
-      <table class="tracks" id="tracks">
-        <thead><tr><th class="c-play"></th><th>Part</th><th class="c-num">Notes</th><th class="c-roll">Activity</th><th class="c-roles">Move track</th></tr></thead>
+      <table class="tracks picker" id="tracks">
+        <thead><tr><th class="c-play"></th><th>Part</th><th class="c-roles">Move track</th><th class="c-num">Notes</th><th class="c-roll">Activity</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -208,8 +208,8 @@
   <p>Sounds: MoveGM, built from <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins (GeneralUser GS licence). Layout follows <a href="../../circuitgm/midi2circuit/">MIDI2Circuit</a>. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a> Move file format worked out from Move Sets; not affiliated with Ableton. "Ableton", "Move" and "Live" are Ableton's trademarks.</p>
 </footer>
 
-<script src="../js/m2m-core.js?v=20261206m2m10"></script>
-<script src="../js/m2m-manifest.js?v=20261206m2m10"></script>
-<script src="../js/m2m-app.js?v=20261206m2m10"></script>
+<script src="../js/m2m-core.js?v=20261210m2m11"></script>
+<script src="../js/m2m-manifest.js?v=20261210m2m11"></script>
+<script src="../js/m2m-app.js?v=20261210m2m11"></script>
 </body>
 </html>
