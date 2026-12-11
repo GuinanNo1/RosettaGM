@@ -1,0 +1,206 @@
+// MIDI2T8 page: a Standard MIDI File -> Roland T-8 pattern files (zip with BASS/ and RHYTHM/ for
+// the T-8's RESTORE drive), merged over the user's backup when one is added. Writer and arranger:
+// t8gm/js/m2t8-core.js (also run by t8gm/tests/m2t8_check.mjs).
+import { parseMidi, GM_NAMES } from '../../circuitgm/js/midifile.js';
+import { writeZip } from '../../circuitgm/js/vendor/zip.js';
+import { arrange, defaultPicks, drumNotes, files, slotName, slotPath, DRUM_MAP, VOICE_NAMES, SLOTS, VERSION } from './m2t8-core.js?v=20261211a';
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const state = { song: null, file: '', drums: [], bass: '', map: {}, r: null, backup: null };
+$('#version').textContent = `v${VERSION}`;
+$('#start').innerHTML = Array.from({ length: SLOTS }, (_, i) => `<option value="${i}">${slotName(i)}</option>`).join('');
+const showSteps = (on) => document.querySelectorAll('.after-load').forEach((e) => { e.hidden = !on; });
+
+// GM drum names for notes 35-81.
+const DRUM_NAMES = ['Acoustic Bass Drum', 'Bass Drum 1', 'Side Stick', 'Acoustic Snare', 'Hand Clap', 'Electric Snare', 'Low Floor Tom', 'Closed Hi-Hat', 'High Floor Tom', 'Pedal Hi-Hat', 'Low Tom', 'Open Hi-Hat', 'Low-Mid Tom', 'Hi-Mid Tom', 'Crash Cymbal 1', 'High Tom', 'Ride Cymbal 1', 'Chinese Cymbal', 'Ride Bell', 'Tambourine', 'Splash Cymbal', 'Cowbell', 'Crash Cymbal 2', 'Vibraslap', 'Ride Cymbal 2', 'Hi Bongo', 'Low Bongo', 'Mute Hi Conga', 'Open Hi Conga', 'Low Conga', 'High Timbale', 'Low Timbale', 'High Agogo', 'Low Agogo', 'Cabasa', 'Maracas', 'Short Whistle', 'Long Whistle', 'Short Guiro', 'Long Guiro', 'Claves', 'Hi Wood Block', 'Low Wood Block', 'Mute Cuica', 'Open Cuica', 'Mute Triangle', 'Open Triangle'];
+const drumName = (n) => DRUM_NAMES[n - 35] ?? `Note ${n}`;
+const NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const noteName = (n) => `${NOTE[n % 12]}${Math.floor(n / 12) - 1}`;
+
+// ---------- Step 1: the MIDI file ----------
+const drop = $('#drop');
+['dragover', 'dragenter'].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((e) => drop.addEventListener(e, () => drop.classList.remove('over')));
+drop.addEventListener('drop', (ev) => { ev.preventDefault(); if (ev.dataTransfer.files[0]) load(ev.dataTransfer.files[0]); });
+$('#file').addEventListener('change', (ev) => { if (ev.target.files[0]) load(ev.target.files[0]); });
+
+async function load(file) {
+  stop();
+  $('#load-status').textContent = `Reading ${file.name}…`;
+  try {
+    const song = parseMidi(await file.arrayBuffer());
+    if (!song.sources.some((s) => s.notes.length)) throw new Error('This MIDI file has no notes.');
+    Object.assign(state, { song, file: file.name, map: {}, ...defaultPicks(song) });
+    $('#load-status').textContent = '';
+    const bars = Math.ceil(song.lengthTicks / (song.ppq * 4));
+    $('#source').innerHTML = `<dl class="r2e-summary"><dt>File</dt><dd>${esc(file.name)}</dd>
+      <dt>Tempo</dt><dd>${song.tempo.toFixed(1)} BPM</dd><dt>Length</dt><dd>${bars} bars of 4/4</dd>
+      <dt>Parts</dt><dd>${song.sources.filter((s) => s.notes.length).length}</dd></dl>`;
+    renderParts();
+    showSteps(true);
+  } catch (e) {
+    $('#load-status').textContent = `Couldn't read ${file.name}: ${e.message}`;
+    showSteps(false);
+  }
+}
+
+// ---------- Step 2: parts ----------
+function renderParts() {
+  const rows = state.song.sources.filter((s) => s.notes.length).map((s) => {
+    const role = state.drums.includes(s.id) ? 'DR' : state.bass === s.id ? 'BS' : 'OFF';
+    const btn = (r, label, title) => `<button type="button" class="role" data-id="${s.id}" data-role="${r}" aria-pressed="${role === r}" title="${title}">${label}</button>`;
+    const range = s.isDrum ? '' : `${noteName(s.range[0])}–${noteName(s.range[1])}`;
+    return `<tr><td>${esc(s.name)}</td>
+      <td class="c-roles"><div class="roles">${btn('BS', 'Bass', 'Play this part on the T-8 bass')}${btn('DR', 'Drums', 'Play this part on the T-8 drums')}${btn('OFF', 'Off', 'Leave this part out')}</div></td>
+      <td>${s.channel + 1}</td><td>${esc(s.isDrum ? 'Drums' : GM_NAMES[s.program] ?? '')}</td><td class="c-num">${s.notes.length}</td><td>${range}</td></tr>`;
+  });
+  $('#parts tbody').innerHTML = rows.join('');
+  renderDrums();
+}
+$('#parts').addEventListener('click', (ev) => {
+  const b = ev.target.closest('.role'); if (!b) return;
+  const { id, role } = b.dataset;
+  state.drums = state.drums.filter((d) => d !== id);
+  if (state.bass === id) state.bass = '';
+  if (role === 'DR') state.drums.push(id);
+  if (role === 'BS') state.bass = id;                      // one bass part: the old one goes off
+  renderParts();
+});
+
+// ---------- Step 3: drum sounds ----------
+const VOICES = ['BD', 'SD', 'LT', 'HT', 'CH', 'OH'];
+function renderDrums() {
+  const used = drumNotes(state.song, state.drums);
+  $('#drummap tbody').innerHTML = used.length ? used.map(({ note, count }) => {
+    const v = note in state.map ? state.map[note] : DRUM_MAP[note] ?? '';
+    const opts = VOICES.map((k) => `<option value="${k}"${k === v ? ' selected' : ''}>${VOICE_NAMES[k]}</option>`).join('');
+    return `<tr><td>${note} ${esc(drumName(note))}</td><td class="c-num">${count}</td>
+      <td><select data-note="${note}">${opts}<option value=""${v ? '' : ' selected'}>Leave out</option></select></td></tr>`;
+  }).join('') : '<tr><td colspan="3">No part is marked Drums.</td></tr>';
+  update();
+}
+$('#drummap').addEventListener('change', (ev) => { const s = ev.target.closest('select'); if (!s) return; state.map[s.dataset.note] = s.value; update(); });
+
+// ---------- Step 4: arrange and preview ----------
+['start', 'steps', 'frombar', 'shuffle'].forEach((id) => $('#' + id).addEventListener('change', update));
+const opts = () => ({ drums: state.drums, bass: state.bass, map: state.map, start: +$('#start').value, steps: +$('#steps').value, fromBar: Math.max(1, +$('#frombar').value || 1) });
+const shuffle = () => Math.max(0, Math.min(100, Math.round(+$('#shuffle').value || 0)));
+
+function update() {
+  stop();
+  const r = state.r = arrange(state.song, opts());
+  $('#warnings').innerHTML = r.warn.map((w) => `<li>${esc(w)}</li>`).join('');
+  const ROWS = [['AC', 'AC'], ['BD', 'BD'], ['SD', 'SD'], ['LT', 'Tom'], ['HT', 'Clp'], ['CH', 'CH'], ['OH', 'OH']];
+  $('#pats').innerHTML = r.pats.map((p, i) => {
+    let g = '';
+    for (const [k, label] of ROWS) {
+      g += `<b>${label}</b>`;
+      for (let s = 0; s < p.length; s++) g += `<i data-s="${s}" class="${p.rhythm[s][k] ? (k === 'AC' ? 'ac' : 'on') : ''}"></i>`;
+    }
+    g += '<b>Bass</b>';
+    for (let s = 0; s < p.length; s++) { const b = p.bass[s]; g += `<i data-s="${s}" class="${b.state === 1 ? 'bs' : b.state === 2 ? 'tie' : ''}" title="${b.state === 1 ? noteName(b.note) : ''}"></i>`; }
+    const bar = (opts().fromBar - 1) + i * r.per / 16 + 1;
+    return `<div class="t8-pat" data-i="${i}"><h4>${slotName(p.slot)} <span>bar ${bar}</span></h4><div class="t8-grid" style="--n:${p.length}">${g}</div></div>`;
+  }).join('');
+  $('#first-slot').textContent = r.pats.length ? `${slotName(r.pats[0].slot)} to ${slotName(r.pats.at(-1).slot)}` : '';
+  $('#tempo-note').textContent = `${Math.round(r.tempo)} BPM for this song`;
+  $('#play-status').textContent = `${r.pats.length} pattern${r.pats.length === 1 ? '' : 's'}, ${r.drumHits} drum hits, ${r.bassNotes} bass notes.`;
+}
+
+// A small WebAudio stand-in for the T-8, step by step.
+let ctx = null, timer = null, cur = null;
+function stop() { if (timer) clearInterval(timer); timer = null; cur = null; $('#play').textContent = 'Play preview'; document.querySelectorAll('.t8-pat.now').forEach((e) => e.classList.remove('now')); document.querySelectorAll('.t8-grid i.play').forEach((e) => e.classList.remove('play')); }
+$('#play').addEventListener('click', () => (timer ? stop() : play(0)));
+$('#pats').addEventListener('click', (ev) => { const p = ev.target.closest('.t8-pat'); if (p) { stop(); play(+p.dataset.i); } });
+
+function noise(t, dur, gain, type, freq) {
+  const len = Math.ceil(ctx.sampleRate * dur), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+  const g = ctx.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(f).connect(g).connect(ctx.destination); src.start(t);
+}
+function tone(t, f0, f1, dur, gain) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur);
+}
+const DRUM = {
+  BD: (t, a) => tone(t, 150, 45, 0.35, a),
+  SD: (t, a) => { tone(t, 220, 160, 0.1, a * 0.5); noise(t, 0.18, a * 0.6, 'highpass', 1500); },
+  LT: (t, a) => tone(t, 180, 110, 0.3, a * 0.8),
+  HT: (t, a) => { for (const d of [0, 0.012, 0.024]) noise(t + d, 0.12, a * 0.5, 'bandpass', 1200); },
+  CH: (t, a) => noise(t, 0.05, a * 0.35, 'highpass', 7000),
+  OH: (t, a) => noise(t, 0.3, a * 0.3, 'highpass', 6000),
+};
+const hz = (n) => 440 * 2 ** ((n - 69) / 12);
+
+function play(from) {
+  const r = state.r; if (!r?.pats.length) return;
+  ctx ??= new AudioContext(); ctx.resume();
+  const sd = 60 / r.tempo / 4;
+  let pi = from, s = 0, t = ctx.currentTime + 0.05, osc = null, og = null;
+  cur = { pi };
+  $('#play').textContent = 'Stop';
+  const tick = () => {
+    while (t < ctx.currentTime + 0.12) {
+      const p = r.pats[pi];
+      if (!p) { setTimeout(stop, 200); clearInterval(timer); return; }
+      const row = p.rhythm[s], acc = row.AC ? 1.4 : 1;
+      for (const k in DRUM) if (row[k]) DRUM[k](t, Math.min(1, row[k].vel / 10 * 0.7 * acc));
+      const b = p.bass[s];
+      if (b.state === 1) {
+        if (osc && !(osc.slide)) { og.gain.setTargetAtTime(0, t, 0.01); osc.stop(t + 0.1); osc = null; }
+        if (osc) osc.frequency.setTargetAtTime(hz(b.note), t, 0.03);
+        else {
+          osc = ctx.createOscillator(); osc.type = 'sawtooth'; osc.frequency.setValueAtTime(hz(b.note), t);
+          const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = b.accent ? 1400 : 800;
+          og = ctx.createGain(); og.gain.setValueAtTime(b.accent ? 0.3 : 0.2, t);
+          osc.connect(f).connect(og).connect(ctx.destination); osc.start(t);
+        }
+        osc.slide = b.slide;
+      } else if (b.state === 2) { if (osc) osc.slide = b.slide; }
+      else if (osc) { og.gain.setTargetAtTime(0, t, 0.01); osc.stop(t + 0.1); osc = null; }
+      if (osc && !osc.slide && b.state !== 0) {
+        const next = s + 1 < p.length ? p.bass[s + 1] : r.pats[pi + 1]?.bass[0];
+        if (!next || next.state !== 2) { og.gain.setTargetAtTime(0, t + sd * 0.6, 0.01); osc.stop(t + sd); osc = null; }
+      }
+      const at = t, ps = pi, ss = s;
+      setTimeout(() => { if (!timer) return; document.querySelectorAll('.t8-grid i.play').forEach((e) => e.classList.remove('play'));
+        const el = document.querySelector(`.t8-pat[data-i="${ps}"]`); document.querySelectorAll('.t8-pat.now').forEach((e) => e !== el && e.classList.remove('now'));
+        if (el) { el.classList.add('now'); el.querySelectorAll(`i[data-s="${ss}"]`).forEach((e) => e.classList.add('play')); } }, Math.max(0, (at - ctx.currentTime) * 1000));
+      t += sd; s++;
+      if (s >= p.length) { s = 0; pi++; }
+    }
+  };
+  timer = setInterval(tick, 25); tick();
+}
+
+// ---------- Step 5: backup and download ----------
+$('#backup').addEventListener('change', async (ev) => {
+  const m = new Map();
+  for (const f of ev.target.files) {
+    const k = (f.webkitRelativePath || f.name).match(/(BASS|RHYTHM)\/PTN_BANK0[1-4]\/T8_(BASS|RHYTHM)_PTN0[1-4]_\d\d\.PRM$/i);
+    if (k) m.set(k[0].toUpperCase(), await f.text());
+  }
+  const want = Array.from({ length: SLOTS }, (_, i) => [slotPath('bass', i), slotPath('rhythm', i)]).flat();
+  const missing = want.filter((p) => !m.has(p)).length;
+  state.backup = m.size ? m : null;
+  $('#backup-status').textContent = !m.size ? 'No T-8 pattern files found in that folder.'
+    : missing ? `Backup added: ${m.size} pattern files (${missing} missing; those slots get only the new patterns).` : 'Backup added: all 64 patterns.';
+});
+
+$('#build').addEventListener('click', () => {
+  const r = state.r; if (!r?.pats.length) return;
+  const enc = new TextEncoder();
+  const list = files(r, { shuffle: shuffle(), backup: state.backup });
+  const blob = writeZip(list.map((f) => ({ name: f.name, data: enc.encode(f.text) })));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${state.file.replace(/\.(mid|midi|rmi|kar)$/i, '')} T-8.zip`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  $('#build-status').textContent = `Saved ${list.length} pattern files (${r.pats.length} new).`;
+});

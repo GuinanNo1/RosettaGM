@@ -26,6 +26,7 @@ GROUPS = [
                            ("maschinegm/circuit2maschine/", "Circuit2Maschine"),
                            ("maschinegm/ep2maschine/", "EP2Maschine"),
                            ("maschinegm/move2maschine/", "Move2Maschine")]),
+    ("Make for T-8", [("t8gm/midi2t8/", "MIDI2T8")]),
 ]
 
 BLOCK = re.compile(r'(MIDI Converters</button>\n)([ \t]*)<ul[^>]*>.*?\n[ \t]*</ul>', re.S)
