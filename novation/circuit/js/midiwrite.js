@@ -1,5 +1,5 @@
 // Standard MIDI File (type 1) writer for Circuit2MIDI.
-// song: { ppq, tempo (BPM), name, markers: [{ tick, text }],
+// song: { ppq, tempo (BPM), name, markers: [{ tick, text }], timeSig (optional [num, den], default [4, 4]),
 //         tracks: [{ name, ch (1-16), program (0-127 or null), controls (optional: [[cc, value]] at the start),
 //                    events: [{ tick, dur, note, vel }] }] }
 
@@ -20,7 +20,8 @@ function conductor(song) {
   ev.push({ tick: 0, order: 0, bytes: meta(0x03, ascii(song.name || 'Circuit2MIDI')) });
   const usPerQ = Math.round(60000000 / song.tempo);
   ev.push({ tick: 0, order: 1, bytes: meta(0x51, [(usPerQ >> 16) & 255, (usPerQ >> 8) & 255, usPerQ & 255]) });
-  ev.push({ tick: 0, order: 2, bytes: meta(0x58, [4, 2, 24, 8]) });
+  const [num, den] = song.timeSig ?? [4, 4];
+  ev.push({ tick: 0, order: 2, bytes: meta(0x58, [num, Math.log2(den), den === 8 && num % 3 === 0 ? 36 : 24, 8]) });
   for (const m of song.markers ?? []) ev.push({ tick: m.tick, order: 3, bytes: meta(0x06, ascii(m.text)) });
   return encode(ev, song.end ?? 0);
 }
