@@ -231,7 +231,7 @@ const player = createPlayer({
     document.querySelectorAll('.t8-mini[aria-pressed="true"]').forEach((e) => { e.setAttribute('aria-pressed', 'false'); e.textContent = '▶'; e.title = 'Play this pattern'; });
   },
 });
-const stop = () => player.stop();
+function stop() { player.stop(); }
 function play(from, one = false) {
   if (!state.r?.pats.length) return;
   if (player.playing) player.stop();
