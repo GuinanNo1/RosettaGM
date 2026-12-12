@@ -5,7 +5,7 @@
 // sound (data/mgm-zones.json). Mirrors tools/midi2maschine.py, which tests/m2ms_check.mjs checks
 // byte for byte. Design and format notes: ../docs/midi2maschine-design.md.
 
-export const VERSION = '0.3.1';
+export const VERSION = '0.4';
 export const PPQ = 960;
 const TEMPLATE_LEN = 122880;                 // the first template's 32 bars: spare notes go past it
 // GM drum notes beyond the kit's 36-51 -> the closest kit sound
@@ -64,8 +64,11 @@ export function arrange(song, plan, zones, choices = {}) {
     warnings.push(`${order.length} MIDI channels: only the ${plan.groupsMax} with the most notes are kept`);
     order = order.slice(0, plan.groupsMax);
   }
-  const bar = 4 * PPQ;
+  // The pattern ends on a bar line of the song's own meter (12/8: 6 beats a bar), so it loops cleanly.
+  const sig = song.timeSig ?? { num: 4, den: 4 };
+  const bar = (4 * PPQ * sig.num) / sig.den;
   const length = Math.max(bar, Math.ceil(end / bar) * bar);
+  if (sig.num !== 4 || sig.den !== 4) warnings.push(`The song is in ${sig.num}/${sig.den}: the pattern is ${length / bar} bars of ${sig.num}/${sig.den} long. The project opens in 4/4, so set its time signature to ${sig.num}/${sig.den} in Maschine to see the song's bars.`);
   // the drums (channel 10) in group A, the rest busiest first into the groups holding the most notes
   const groups = plan.groups.map((gp, g) => g).sort((a, b) => plan.groups[b].cap - plan.groups[a].cap);
   const slot = {};

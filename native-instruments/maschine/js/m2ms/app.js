@@ -6,7 +6,7 @@
 import { parseMidi, GM_NAMES, collapsedNote } from '../../../../novation/circuit/js/midifile.js';
 import { readZip, writeZipDeflate } from '../../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
-import { arrange, buildProject, previewSong, soundsUsed, withKits, isKit, VERSION } from '../m2ms-core.js?v=20261210smf';
+import { arrange, buildProject, previewSong, soundsUsed, withKits, isKit, VERSION } from '../m2ms-core.js?v=20261212meter';
 import { SongPreview } from '../m2mid/preview.js?v=20261207s';
 import { audio } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
 
@@ -78,7 +78,7 @@ async function render() {
   $('#source').innerHTML = `<dl class="r2e-summary">
     <dt>File</dt><dd>${esc(state.file)}</dd>
     <dt>Tempo</dt><dd>${r.tempo.toFixed(1)} BPM${s.tempoChanges ? ` (${s.tempoChanges} tempo change${s.tempoChanges > 1 ? 's' : ''} not carried)` : ''}</dd>
-    <dt>Length</dt><dd>${r.bars} bar${r.bars > 1 ? 's' : ''} of 4/4${s.timeSig.num !== 4 || s.timeSig.den !== 4 ? ` (the file is in ${s.timeSig.num}/${s.timeSig.den}; Maschine counts bars of 4/4)` : ''}</dd>
+    <dt>Length</dt><dd>${r.bars} bar${r.bars > 1 ? 's' : ''} of ${s.timeSig.num}/${s.timeSig.den}</dd>
     <dt>Parts</dt><dd>${r.parts.length} of ${new Set(s.sources.filter((x) => x.notes.length).map((x) => x.channel)).size} MIDI channel(s)</dd></dl>`;
   $('#map tbody').innerHTML = r.parts.map((p) => {
     const gm = p.ch === 9 ? 'Drums' : `${progs[p.ch] + 1} ${GM_NAMES[progs[p.ch]] ?? ''}`;

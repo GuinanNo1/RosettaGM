@@ -249,6 +249,26 @@ export function rideAsHats(midi) {
   return midi.rideAsHats;
 }
 
+// Bars in the song's own meter, for converters whose target counts steps or 4/4 bars (12 Dec 2026,
+// Ian's RAWM in 12/8: patterns and scenes should start on the song's bar lines).
+// Quarter notes in one bar: 3 for 3/4, 6 for 12/8, 3.5 for 7/8.
+export const barQuarters = (timeSig) => (4 * timeSig.num) / timeSig.den;
+// Steps of 1/grid note in one bar (16 = 16ths), or 0 if a bar isn't a whole number of them.
+export function stepsPerBar(timeSig, grid = 16) {
+  const n = (timeSig.num * grid) / timeSig.den;
+  return Number.isInteger(n) && n >= 1 ? n : 0;
+}
+// The fewest song bars that make a whole number of `unit`-quarter bars (unit 4 = 4/4 bars): 2 for
+// 12/8 (12 quarters = 3 bars of 4/4), 4 for 3/4, 8 for 7/8, 1 for 4/4.
+export function barsPerWhole(timeSig, unit = 4) {
+  const q = barQuarters(timeSig);
+  for (let b = 1; b <= 64; b++) if (Math.abs(((b * q) / unit) - Math.round((b * q) / unit)) < 1e-9) return b;
+  return 1;
+}
+// "12/8", and whether it is 4/4.
+export const meterName = (timeSig) => `${timeSig.num}/${timeSig.den}`;
+export const isFourFour = (timeSig) => timeSig.num === 4 && timeSig.den === 4;
+
 // The warning for notes left out because the file piles them on one instant, or an empty string.
 // `collapsed` is parseMidi's list; ppq and the time signature give the bar.
 export function collapsedNote({ collapsed, ppq, timeSig }) {

@@ -11,11 +11,13 @@
 //   lacks plays the nearest sound of its kind (drumMap).
 // - Level, pan and reverb send from the part's controllers 7 (times 11, expression), 10 and 91
 //   (at REVERB_SCALE) as they are when its first note plays (GM defaults: 100, centre, 40).
-// - The song is cut into sections of opts.sectionBars 4/4 bars (default: the shortest of 8, 16
-//   and 32 that fits the EP's 98 song positions); identical sections share one EP scene.
+// - The song is cut into sections of opts.sectionBars bars of its own meter (default: the shortest
+//   of 8, 16 and 32 that fits the EP's 98 song positions); identical sections share one EP scene.
+//   The EP counts 4/4 bars, so in other meters a section is rounded up to whole EP bars as well
+//   (12/8: an even number of bars, 2 bars = 3 EP bars), and scenes start on the song's bar lines.
 // - Groups: melodic parts alternate A and B, drums go to C (D takes what doesn't fit).
 import { drumMap } from '../../../../novation/circuit/js/m2r/engine.js';
-import { collapsedNote } from '../../../../novation/circuit/js/midifile.js?v=20261210smf';
+import { collapsedNote, barQuarters, barsPerWhole, isFourFour, meterName } from '../../../../novation/circuit/js/midifile.js?v=20261212meter';
 
 export const DEFAULT_REVERB = 40;
 // GM files often send 127 to the reverb, which a GS synth plays as a moderate wash, not the
@@ -33,7 +35,9 @@ export function midiSong(midi, opts = {}) {
   const col = collapsedNote(midi);
   if (col) warnings.push(col);
   const ppq = midi.ppq;
-  const bar = ppq * 4;                                    // the EP's bar: four beats
+  const sig = midi.timeSig;
+  const bar = ppq * barQuarters(sig);                     // one bar of the song's meter
+  const unit = barsPerWhole(sig, 4);                      // fewest song bars that fill whole EP bars
   const tracks = [], sounds = [], hits = [], parts = [];
   const soundOf = new Map();                              // key -> sound index
   const addSound = (key, make) => { if (!soundOf.has(key)) { soundOf.set(key, sounds.length); sounds.push(make()); } return soundOf.get(key); };
@@ -88,9 +92,11 @@ export function midiSong(midi, opts = {}) {
     }
   } else if (drumParts.length) warnings.push('The EP_GM drum kits could not be loaded, so the drums were left out.');
 
-  if (midi.timeSig.num !== midi.timeSig.den) {
-    warnings.push(`The song is in ${midi.timeSig.num}/${midi.timeSig.den}; EP patterns count in 4/4 bars, so scenes may not line up with its bars.`);
+  if (!isFourFour(sig)) {
+    const eg = Math.max(8, unit);
+    warnings.push(`The song is in ${meterName(sig)}. Scenes start on its bar lines and last a whole number of its bars; the EP counts 4/4 bars, so ${eg} bars of ${meterName(sig)} show as a ${eg * barQuarters(sig) / 4}-bar EP pattern.`);
   }
+  if (midi.timeSigChanges) warnings.push(`The time signature changes ${midi.timeSigChanges} time${midi.timeSigChanges > 1 ? 's' : ''}; scenes follow the first one (${meterName(sig)}), so later bar lines may fall inside a scene.`);
   if (midi.tempoChanges) warnings.push(`The song changes tempo ${midi.tempoChanges} times; the EP project plays at the first tempo (${Math.round(midi.tempo)} BPM).`);
 
   // Start at the bar of the first note.
@@ -105,7 +111,8 @@ export function midiSong(midi, opts = {}) {
   // Sections: the shortest length that fits the song positions; identical sections share a scene.
   const asked = Number(opts.sectionBars) || null;
   let sections = [];
-  for (const bars of asked ? [asked] : SECTION_CHOICES) {
+  const whole = (n) => Math.ceil(n / unit) * unit;       // round up to whole EP bars
+  for (const bars of asked ? [whole(asked)] : [...new Set(SECTION_CHOICES.map(whole))]) {
     const len = bars * bar;
     const count = Math.max(1, Math.ceil(end / len));
     const ids = new Map();
@@ -117,10 +124,11 @@ export function midiSong(midi, opts = {}) {
       if (!ids.has(key)) ids.set(key, ids.size);
       sections.push({ id: ids.get(key), label: `Bars ${i * bars + 1}-${(i + 1) * bars}`, tick: t0, length: len, bars });
     }
-    if (sections.length <= MAX_POSITIONS || bars === SECTION_CHOICES.at(-1)) break;
+    if (sections.length <= MAX_POSITIONS || bars >= whole(SECTION_CHOICES.at(-1))) break;
   }
 
-  const song = { name: opts.name ?? 'MIDI song', tempo: midi.tempo, ppq, tracks, sounds, hits, sections, fxOff: false };
+  // barTicks: one bar of the song's meter, for the page's bar numbers (the EP itself counts 4/4).
+  const song = { name: opts.name ?? 'MIDI song', tempo: midi.tempo, ppq, barTicks: bar, tracks, sounds, hits, sections, fxOff: false };
   // Per track, for the page's pickers: { track, part, program | kit, notes }.
   const midiInfo = tracks.map((t, i) => {
     const p = parts.find((x) => x.id === t.part);

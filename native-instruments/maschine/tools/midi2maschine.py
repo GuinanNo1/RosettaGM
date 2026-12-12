@@ -120,12 +120,14 @@ def splice(d, spans_vals):
 def read_midi(path):
     mf = mido.MidiFile(path)
     scale = PPQ / mf.ticks_per_beat
-    tempo, chans, prog, end = None, {}, {}, 0
+    tempo, chans, prog, end, sig = None, {}, {}, 0, None
     for tr in mf.tracks:
         t, on = 0, {}
         for m in tr:
             t += m.time
-            if m.type == 'set_tempo' and tempo is None:
+            if m.type == 'time_signature' and sig is None:
+                sig = (m.numerator, m.denominator)
+            elif m.type == 'set_tempo' and tempo is None:
                 tempo = mido.tempo2bpm(m.tempo)
             elif m.type == 'program_change':
                 prog.setdefault(m.channel, m.program + 1)
@@ -137,7 +139,7 @@ def read_midi(path):
                     s, v = on[k].pop(0)
                     chans.setdefault(m.channel, []).append((round(s * scale), m.note, v, max(1, round((t - s) * scale))))
                     end = max(end, round(t * scale))
-    return tempo or 120.0, chans, prog, end
+    return tempo or 120.0, chans, prog, end, sig or (4, 4)
 
 
 def assign_groups(order, caps):
@@ -202,7 +204,7 @@ def convert(template, manifest, mid, dst, kit=1):
 
     def group_of(i):
         return max([g for g, s in enumerate(starts) if s < i] or [0])
-    tempo, chans, prog, end = read_midi(mid)
+    tempo, chans, prog, end, sig = read_midi(mid)
     warnings = []
     order = sorted(chans, key=lambda c: -len(chans[c]))
     if len(order) > GROUPS:
@@ -210,7 +212,7 @@ def convert(template, manifest, mid, dst, kit=1):
         order = order[:GROUPS]
     caps = [max(len(v) for h, v in lists if group_of(h) == g) for g in range(GROUPS)]
     assign = assign_groups(order, caps)
-    bar = 4 * PPQ
+    bar = 4 * PPQ * sig[0] // sig[1]           # one bar of the song's meter (12/8: 6 beats)
     length = max(bar, -(-end // bar) * bar)
     edits = {}
     names = []

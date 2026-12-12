@@ -2,6 +2,7 @@
 // (and roland/sh-4d/tests/sh4d_check.mjs). Format: roland/sh-4d/docs/sh4d-file-format.md.
 // Parts 0-3 are the synth parts, part 4 the rhythm part (same step layout; notes 36-62 are its
 // instruments, GM-style: 36 kick, 38 snare, 42 closed hat ...).
+import { stepsPerBar } from '../../../novation/circuit/js/midifile.js';
 
 export const VERSION = '0.5';
 export const PATTERNS = 128;
@@ -187,11 +188,22 @@ export function writePatterns(svd, pats, tones, chain = false) {
 }
 
 // ---------- MIDI -> patterns ----------
-// song: parseMidi() result. opts: { assign: { sourceId: part 0-3 }, start: slot, steps: 16|32|64,
-// fromBar (1-based), count (max patterns), name, blank (add an empty 2-bar pattern at the end) }.
+// song: parseMidi() result. opts: { assign: { sourceId: part 0-3 }, start: slot, steps: 16|32|64
+// (read as 1, 2 or 4 bars of the song's meter: 12/8 makes 24 or 48-step patterns), fromBar (1-based), count (max patterns), name, blank (add an empty 2-bar pattern at the end) }.
 export function arrange(song, opts) {
-  const per = opts.steps || 16, q = song.ppq / 4, warn = [];
-  const from = (Math.max(1, opts.fromBar || 1) - 1) * 16;
+  const q = song.ppq / 4, warn = [];
+  // Patterns are whole bars of the song's meter, so each starts on a bar line (12 Dec 2026).
+  const sig = song.timeSig ?? { num: 4, den: 4 };
+  let spb = stepsPerBar(sig, 16);                                     // 16ths in one bar, 0 if not whole
+  if (!spb || spb > 64) {
+    warn.push(`A bar of ${sig.num}/${sig.den} isn't a whole number of 16ths up to 64, so the patterns count bars of 4/4 and bar lines may fall mid-pattern.`);
+    spb = 16;
+  }
+  const bars = Math.max(1, Math.min((opts.steps || 16) / 16, Math.floor(64 / spb)));
+  const per = bars * spb;
+  if (sig.num !== 4 || sig.den !== 4) warn.push(`The song is in ${sig.num}/${sig.den}: each pattern is ${bars} bar${bars > 1 ? 's' : ''} of it (${per} steps).`);
+  if (song.timeSigChanges) warn.push(`The time signature changes ${song.timeSigChanges} time${song.timeSigChanges > 1 ? 's' : ''}; patterns follow the first one (${sig.num}/${sig.den}), so later bar lines may fall mid-pattern.`);
+  const from = (Math.max(1, opts.fromBar || 1) - 1) * spb;
   const total = Math.ceil(song.lengthTicks / q) - from;
   let n = Math.max(1, Math.ceil(total / per));
   const room = PATTERNS - opts.start;
@@ -236,7 +248,7 @@ export function arrange(song, opts) {
   if (dropped) warn.push(`${dropped} note${dropped > 1 ? 's' : ''} left out: more than ${MAX_NOTES} notes at once on one part.`);
   if (offGrid) warn.push(`${offGrid} note${offGrid > 1 ? 's' : ''} between 16ths moved to the nearest step.`);
   if (song.tempo < 40 || song.tempo > 300) warn.push('The SH-4d tempo range is 40 to 300 BPM: the tempo is clamped.');
-  return { pats, warn, notes: written, per };
+  return { pats, warn, notes: written, per, bars, spb };
 }
 
 // ---------- patterns -> MIDI events ----------
