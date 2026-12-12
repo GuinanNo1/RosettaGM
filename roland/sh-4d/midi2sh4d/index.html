@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MIDI2SH4d: MIDI file to Roland SH-4d patterns</title>
+<meta name="description" content="MIDI2SH4d puts a Standard MIDI File into your own Roland SH-4d backup: up to four MIDI parts on the SH-4d's synth parts, each with a tone picked from the SH-4d's tone list. Runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RosettaGM">
+<meta property="og:title" content="MIDI2SH4d: MIDI file to Roland SH-4d patterns">
+<meta property="og:description" content="MIDI2SH4d puts a Standard MIDI File into your own Roland SH-4d backup: up to four MIDI parts on the SH-4d's synth parts, each with a tone picked from the SH-4d's tone list. Runs in your browser.">
+<meta property="og:url" content="https://guinanno1.github.io/RosettaGM/roland/sh-4d/midi2sh4d/">
+<meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RosettaGM logo: the words rosetta GM on a dark stone tablet">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" href="../../../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../../../site.webmanifest?v=2">
+<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
+<link rel="stylesheet" href="../css/sh4d.css?v=20261212a">
+</head>
+<body>
+<nav class="sitenav" aria-label="RosettaGM">
+  <div class="wrap">
+    <a class="brand" href="../../../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../../../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
+    <ul class="navgroups">
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Devices</button>
+        <ul class="navconv">
+          <li class="navhead"><a href="../../../ableton/">Ableton</a></li>
+          <li><a href="../../../ableton/move/">Move</a></li>
+          <li class="navhead"><a href="../../../akai/">Akai Professional</a></li>
+          <li><a href="../../../akai/mpc/">MPC (soon)</a></li>
+          <li class="navhead"><a href="../../../m-vave/">M-Vave</a></li>
+          <li><a href="../../../m-vave/fm-1/">FM-1 (soon)</a></li>
+          <li class="navhead"><a href="../../../native-instruments/">Native Instruments</a></li>
+          <li><a href="../../../native-instruments/maschine/">Maschine and Maschine+</a></li>
+          <li class="navhead"><a href="../../../novation/">Novation</a></li>
+          <li><a href="../../../novation/circuit/">Circuit Tracks and Rhythm</a></li>
+          <li class="navhead"><a href="../../../polyend/">Polyend</a></li>
+          <li><a href="../../../polyend/tracker/">Tracker (soon)</a></li>
+          <li class="navhead"><a href="../../">Roland</a></li>
+          <li><a href="../../t-8/">T-8</a></li>
+          <li><a href="../">SH-4d</a></li>
+          <li class="navhead"><a href="../../../teenage-engineering/">Teenage Engineering</a></li>
+          <li><a href="../../../teenage-engineering/ep/">EP-133, EP-40 and EP-1320</a></li>
+          <li class="navhead"><a href="../../../yamaha/">Yamaha</a></li>
+          <li><a href="../../../yamaha/seqtrak/">SEQTRAK</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">General MIDI Packs</button>
+        <ul>
+          <li><a href="../../../novation/circuit/tracksgm/">TracksGM</a></li>
+          <li><a href="../../../novation/circuit/rhythmgm/">RhythmGM</a></li>
+          <li><a href="../../../ableton/move/pack/">MoveGM</a></li>
+          <li><a href="../../../teenage-engineering/ep/pack/">EP_GM</a></li>
+          <li><a href="../../../native-instruments/maschine/pack/">MaschineGM</a></li>
+        </ul>
+      </li>
+      <li class="navgroup current">
+        <button type="button" aria-haspopup="true">MIDI Converters</button>
+        <ul class="navconv">
+          <li><a href="../../../converters/">Converter finder</a></li>
+          <li class="navhead">Make a MIDI file</li>
+          <li><a href="../../../novation/circuit/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../../../teenage-engineering/ep/ep2midi/">EP2MIDI</a></li>
+          <li><a href="../../../native-instruments/maschine/maschine2midi/">Maschine2MIDI</a></li>
+          <li><a href="../sh4d2midi/">SH4d2MIDI</a></li>
+          <li class="navhead">Make for Move</li>
+          <li><a href="../../../ableton/move/midi2move/">MIDI2Move</a></li>
+          <li><a href="../../../ableton/move/circuit2move/">Circuit2Move</a></li>
+          <li><a href="../../../ableton/move/ep2move/">EP2Move</a></li>
+          <li class="navhead">Make for Maschine</li>
+          <li><a href="../../../native-instruments/maschine/midi2maschine/">MIDI2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/circuit2maschine/">Circuit2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/ep2maschine/">EP2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/move2maschine/">Move2Maschine</a></li>
+          <li class="navhead">Make for Circuit</li>
+          <li><a href="../../../novation/circuit/midi2circuit/">MIDI2Circuit</a></li>
+          <li><a href="../../../novation/circuit/midi2rhythm/">MIDI2Rhythm</a></li>
+          <li><a href="../../../novation/circuit/circuit2circuit/">Circuit2Circuit</a></li>
+          <li class="navhead">Make for T-8</li>
+          <li><a href="../../t-8/midi2t8/">MIDI2T8</a></li>
+          <li class="navhead">Make for SH-4d</li>
+          <li><a href="./" aria-current="page">MIDI2SH4d</a></li>
+          <li class="navhead">Make for EP</li>
+          <li><a href="../../../teenage-engineering/ep/midi2ep/">MIDI2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/ep2ep/">EP2EP</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+        <ul>
+          <li><a href="../../../novation/circuit/tracksdeck/">TracksDECK</a></li>
+          <li><a href="../../../novation/circuit/tracksmaker/">TracksMAKER (soon)</a></li>
+          <li><a href="../../../novation/circuit/rhythmdeck/">RhythmDECK (soon)</a></li>
+          <li><a href="../../../novation/circuit/rhythmmaker/">RhythmMAKER (soon)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Pack Trimming</button>
+        <ul>
+          <li><a href="../../../novation/circuit/circuittrim/">CircuitTrim</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<header class="masthead">
+  <div class="wrap">
+    <h1>MIDI2SH4d <span>MIDI file → Roland SH-4d patterns</span> <em class="badge" title="Version of the MIDI2SH4d code running in this page">For testing · <span id="version">v0.1</span></em></h1>
+    <p class="lede">Put a Standard MIDI File into your own SH-4d backup: pick which MIDI part plays on each of the SH-4d's four synth parts, pick a tone for each part from the SH-4d's tone list, choose the pattern slot, preview, and download the patched backup to restore.</p>
+    <p class="alpha"><b>For testing.</b> A pattern written this way has restored and played on an SH-4d. Writing tones, tempo and lengths over 16 steps is untested on hardware. The rhythm part isn't decoded yet, so drum parts can't be written. Keep your original backup. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" id="step-backup">
+    <h2><span class="num">1</span> Load your SH-4d backup</h2>
+    <label class="drop" id="drop-svd">
+      <input type="file" id="svd" accept=".svd,.SVD">
+      <span class="drop-main">Drop your <code>SH4d.svd</code> here, or <u>choose the file</u></span>
+      <span class="drop-sub">The new patterns go into a copy of this backup; everything else in it stays as it is. Nothing is uploaded.</span>
+    </label>
+    <p class="status" id="svd-status"></p>
+  </section>
+
+  <section class="panel" id="step-load">
+    <h2><span class="num">2</span> Load a MIDI file</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".mid,.midi,.rmi,.kar">
+      <span class="drop-main">Drop a MIDI file here, or <u>choose a file</u></span>
+      <span class="drop-sub">Type 0 or type 1 Standard MIDI Files.</span>
+    </label>
+    <p class="status" id="load-status"></p>
+    <div class="summary" id="source"></div>
+  </section>
+
+  <section class="panel after-load" id="step-parts" hidden>
+    <h2><span class="num">3</span> Pick the parts</h2>
+    <p class="hint">Press <b>1</b> to <b>4</b> to put a MIDI part on that SH-4d synth part; press it again to leave the part out. Several MIDI parts can share one SH-4d part (up to 8 notes at once). The four busiest parts that aren't drums are picked for you. Drum parts (channel 10) can't go to the rhythm part yet.</p>
+    <div class="tablewrap">
+      <table class="tracks" id="parts">
+        <thead><tr><th>MIDI part</th><th class="c-track">SH-4d part</th><th>Channel</th><th>Instrument</th><th class="c-num">Notes</th><th>Range</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel after-load" id="step-tones" hidden>
+    <h2><span class="num">4</span> Pick the tones</h2>
+    <p class="hint">Pick a group (the OSC model, as in the SH-4d's Tone List), then a tone. Each part starts on a preset close to its General MIDI instrument. <b>User tones</b> are the ones in your backup.</p>
+    <div class="tablewrap">
+      <table class="tracks" id="tones">
+        <thead><tr><th>SH-4d part</th><th>MIDI parts</th><th>Tone</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel after-load" id="step-preview" hidden>
+    <h2><span class="num">5</span> Choose the patterns and preview</h2>
+    <div class="sh-opts">
+      <label>First pattern <select id="start"></select></label>
+      <label>Steps per pattern <select id="steps"><option value="16">16 (1 bar)</option><option value="32">32 (2 bars)</option><option value="64" selected>64 (4 bars)</option></select></label>
+      <label>Start at bar <input id="frombar" type="number" min="1" value="1"></label>
+      <label>Patterns <input id="count" type="number" min="1" max="128" placeholder="all"></label>
+      <label>Name <input id="pname" type="text" maxlength="16" size="16"></label>
+    </div>
+    <div class="transport">
+      <button class="btn primary" id="play" type="button">Play preview</button>
+      <span class="status" id="play-status"></span>
+    </div>
+    <p class="hint">The preview plays the notes as they will be written (on the nearest 16th), with simple stand-in sounds. Click a pattern to play from it.</p>
+    <ul class="warnings" id="warnings"></ul>
+    <div class="sh-pats" id="pats"></div>
+  </section>
+
+  <section class="panel after-load" id="step-save" hidden>
+    <h2><span class="num">6</span> Save</h2>
+    <div class="buildrow">
+      <button class="btn primary big" id="build" type="button">Download SH4d.svd</button>
+      <span class="status" id="build-status"></span>
+    </div>
+    <p class="hint">The file must be named <code>SH4d.svd</code> for the SH-4d to restore it, so your browser may save it as <code>SH4d (1).svd</code> if one is already there: rename it, and keep it in its own folder.</p>
+    <h3 class="sh-sub">Back up and restore on the SH-4d</h3>
+    <ol class="hint steps">
+      <li><b>Back up:</b> hold <b>EXIT</b> while you switch the SH-4d on. It shows up on your computer as a drive called <code>SH-4D</code>; its <code>BACKUP</code> folder holds <code>SH4d.svd</code>, your whole SH-4d (patterns, tones, kits and settings).</li>
+      <li><b>Keep copies:</b> every backup and every file from this page has the same name, <code>SH4d.svd</code>, because the SH-4d only restores a file with exactly that name. Keep each one in its own folder with a name that says what it is (for example <code>2026-12-12 before MIDI2SH4d</code>).</li>
+      <li><b>Restore:</b> hold <b>START</b> while you switch the SH-4d on. The drive has room for only one backup file, so delete anything else in it first, then copy exactly one <code>SH4d.svd</code> into the <code>RESTORE</code> folder, eject the drive and press <b>ENTER</b> on the SH-4d.</li>
+      <li>The SH-4d deletes the file from <code>RESTORE</code> once it has restored it, so the copy on your computer is the only one left: keep it.</li>
+    </ol>
+    <h3 class="sh-sub">What comes across</h3>
+    <ul class="hint">
+      <li>Notes on the nearest 16th, up to 8 at once per part, with their velocity. Note lengths are kept as the step's gate; longer notes are tied across steps (cut at the end of a pattern).</li>
+      <li>The pattern's tempo, name, length and the four synth parts' tones. The song is cut into patterns in order from the first slot; chain them on the SH-4d to play the whole song.</li>
+      <li><b>Not carried:</b> drums, controllers and pitch bend, notes between 16ths (moved), the old notes of the four synth parts in the slots written (they're cleared). The rhythm part of those slots stays as it was.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap sitefoot">
+  <p>The SH-4d backup format was decoded by RosettaGM from backups of an SH-4d; tone names are from Roland's SH-4d Reference Manual. Not affiliated with Roland; "SH-4d" is Roland's trademark. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+</footer>
+<script type="module" src="../js/m2sh-app.js?v=20261212a"></script>
+</body>
+</html>

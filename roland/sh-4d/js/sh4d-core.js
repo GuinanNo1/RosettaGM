@@ -1,0 +1,210 @@
+// Roland SH-4d backup (SH4d.svd) reader and pattern writer, shared by MIDI2SH4d and SH4d2MIDI
+// (and roland/sh-4d/tests/sh4d_check.mjs). Format: roland/sh-4d/docs/sh4d-file-format.md.
+// Only the four synth parts of each pattern are read and written; the rhythm part is not decoded.
+
+export const VERSION = '0.1';
+export const PATTERNS = 128;
+export const REC = 18988;           // PRFd record size
+const STEPS_AT = 0x92c, STEP = 52, PART_STEPS = 64 * STEP;
+const TONE_AT = 0x38, TONE_BLOCK = 0x58;
+const LEN_AT = 0x8b2, LEN_BLOCK = 24;
+export const TIE = 101;             // gate value that ties a note into the next step
+export const MAX_NOTES = 8;
+const DEFAULT_TAIL = [0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, ...Array(8).fill(100), ...Array(12).fill(0)];
+
+export const slotName = (i) => `${Math.floor(i / 16) + 1}-${String((i % 16) + 1).padStart(2, '0')}`;
+
+// ---------- Tone list (roland/sh-4d/data/sh4d-tones.json) ----------
+// tones = the parsed JSON. Returns a lookup with every preset as { group, name, cat, msb, lsb, pc }.
+export function toneIndex(tones, userNames = []) {
+  const all = [], byKey = new Map(), byName = new Map();
+  for (const g of tones.groups) for (const [name, cat, lsb, pc] of g.tones) {
+    const t = { group: g.name, name, cat: tones.categories[cat] ?? '', msb: 88, lsb, pc };
+    all.push(t); byKey.set(`88.${lsb}.${pc}`, t); if (!byName.has(name)) byName.set(name, t);
+  }
+  const user = userNames.map((name, i) => ({ group: 'User tones', name: `${String(i + 1).padStart(3, '0')} ${name}`, cat: 'User', msb: 87, lsb: i >> 7, pc: i & 127 }));
+  for (const t of user) byKey.set(`87.${t.lsb}.${t.pc}`, t);
+  const groups = [...tones.groups.map((g) => g.name), ...(user.length ? ['User tones'] : [])];
+  return {
+    all, user, groups,
+    inGroup: (g) => (g === 'User tones' ? user : all.filter((t) => t.group === g)),
+    get: (msb, lsb, pc) => byKey.get(`${msb}.${lsb}.${pc}`) ?? null,
+    byName: (n) => byName.get(n) ?? null,
+  };
+}
+export const toneLabel = (t) => (t ? `${t.name} (${t.group})` : 'Unknown tone');
+
+// A default SH-4d preset for each General MIDI program (by tone name from the manual's list).
+const GM_TONES = [
+  'JD Piano', 'JD Piano', 'JD Piano', 'LoFi Piano Stab', 'E.Piano 1', 'E.Piano 2', 'Digital Harpsico', 'Clavi',
+  'Caramel Box', 'Bell 8', 'Music Box WT', 'Vibration', 'Marimba', 'Marimba Phone', 'Tubolar Bell', 'Harmonic Bars',
+  'Organ 1', 'Organ 2', 'Organ 3', 'Slow Organ', 'Morning Organ', 'Harmonica Lead', 'Harmonica Lead', 'Harmonica Lead',
+  'Clean Guitar WT', 'Clean Guitar WT', 'Clean Guitar WT', 'Clean Guitar WT', 'Drawing Guitar', 'OD-1 Guitar WT', 'Wave Dist Gtr', 'Clean Guitar WT',
+  'JUNO Bass 1', 'JUNO Bass 1', 'JUNO Bass 1', 'JUNO Bass 1', 'Synth Bass 2', 'Synth Bass 2', 'Synth Bass 1', 'Saw&Pulse Bass',
+  'JUNO Strings', 'JUNO Strings', 'JUNO Strings', 'JUNO Bass 1', 'Synth Pad/Str 1', 'Pluck', 'Harp Breeze', 'Mo Drum',
+  'JUNO Strings', 'Synth Pad/Str 1', 'Synth Pad/Str 2', 'Synth Pad/Str 3', 'Synth Pad/Str 4', 'Synth Pad/Str 5', 'Voxylor', 'PulseStack Stab1',
+  'Synth Brass 1', 'Synth Brass 1', 'Synth Brass 2', 'Soft Syn Brass', 'Synth Brass 3', 'Brasscal', 'Brite Syn Brass', 'Synth Brass 4',
+  'Harmonica Lead', 'Harmonica Lead', 'Harmonica Lead', 'Harmonica Lead', 'Flutable', 'Flutable', 'Flutable', 'Flutable',
+  'Flutable', 'Flutable', 'Flutable', 'Flutable', 'Flutable', 'Flutable', 'Whistle', 'Flutable',
+  'Synth Lead 1', 'Synth Lead 2', 'Synth Lead 3', 'Synth Lead 4', 'Synth Lead 5', 'Synth Lead 6', '5th Stack Lead', 'Synth Bass 3',
+  'Synth Pad/Str 6', 'Fragile Pad', 'Pulsating Pad', 'Synth Pad/Str 7', 'Bell Pad ALiVE', 'Synth Pad/Str 8', 'Cinematic', 'HPF Sweep Pad',
+  'Synth FX 1', 'Synth Pad/Str 9', 'Bell 1', 'Synth Pad/Str 10', 'Bell 2', 'Synth FX 2', 'Matrix Sweep FX', 'Synth Seq/Pop 1',
+  'Pluck 2', 'Plastic Pluck', 'Odd Pluck', 'Reso Pluck', 'Soft Bell', 'Harmonica Lead', 'JUNO Strings', 'Flutable',
+  'Bell 9', 'Bot Bell', 'Marimba', 'Broke Box', 'Mo Drum', 'Mo Drum', 'Wheel Drums', 'Switch On',
+  'Synth FX 1', 'Synth FX 2', 'Undulation Rate', 'Matrix Sweep FX', 'Inf Down', 'Minor Riser', 'CollapsedCircuit', 'Synth FX 2',
+];
+export const gmTone = (idx, program) => idx.byName(GM_TONES[program] ?? '') ?? idx.all[0];
+
+// SH-4d tone category -> a General MIDI program for SH4d2MIDI.
+const CAT_GM = { Bell: 14, 'Synth Bass': 38, 'Synth Lead': 81, 'Synth Brass': 62, 'Synth Pad/Str': 89, 'Synth PolyKey': 4, 'Synth FX': 99, 'Synth Seq/Pop': 81, Pulsating: 90, Hit: 55, User: 81 };
+export function gmProgram(t) {
+  if (!t) return 81;
+  const n = t.name.toLowerCase();
+  if (/organ/.test(n)) return 16;
+  if (/piano/.test(n)) return 0;
+  if (/e\.?piano|\bep\b/.test(n)) return 4;
+  if (/clav/.test(n)) return 7;
+  if (/marimba/.test(n)) return 12;
+  if (/guitar|gtr/.test(n)) return 27;
+  if (/string/.test(n)) return 48;
+  if (/flut/.test(n)) return 73;
+  return CAT_GM[t.cat] ?? 81;
+}
+
+// ---------- Backup file ----------
+export function readSvd(buf) {
+  const u8 = new Uint8Array(buf);
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const tag = (o) => String.fromCharCode(...u8.subarray(o, o + 4));
+  if (u8.length < 0x100 || tag(2) !== 'SVD5') throw new Error("This isn't an SH-4d backup (no SVD5 header).");
+  const chunks = {};
+  for (let o = 0x10; o < 0x70; o += 16) chunks[tag(o)] = { at: dv.getUint32(o + 8, true), size: dv.getUint32(o + 12, true) };
+  const p = chunks.PRFd;
+  if (!p || dv.getUint32(p.at, true) !== PATTERNS || dv.getUint32(p.at + 4, true) !== REC) throw new Error('Unexpected SH-4d backup layout (pattern chunk).');
+  const userNames = [];
+  const c = chunks.PATc;
+  if (c && c.size >= 16 + 256 * 0x800) for (let i = 0; i < 256; i++) userNames.push(ascii(u8, c.at + 16 + i * 0x800 + 16, 16));
+  return { u8, base: p.at + 0x10, userNames };
+}
+const ascii = (u8, o, n) => String.fromCharCode(...u8.subarray(o, o + n)).replace(/\0/g, ' ').trimEnd();
+
+export function readPattern(svd, i) {
+  const { u8 } = svd, r = svd.base + i * REC;
+  const parts = [];
+  for (let k = 0; k < 4; k++) {
+    const tb = r + TONE_AT + k * TONE_BLOCK;
+    const len = u8[r + LEN_AT + k * LEN_BLOCK + 2] + 1;
+    const steps = [];
+    for (let s = 0; s < 64; s++) {
+      const o = r + STEPS_AT + k * PART_STEPS + s * STEP, notes = [];
+      for (let j = 0; j < MAX_NOTES; j++) if (u8[o + j] !== 0xff) notes.push({ note: u8[o + j], vel: u8[o + 8 + j], gate: u8[o + 16 + j] });
+      steps.push(notes);
+    }
+    parts.push({ msb: u8[tb + 2], lsb: u8[tb + 3], pc: u8[tb + 4], len, steps });
+  }
+  const tempo = (u8[r + 0x12] | (u8[r + 0x13] << 8)) / 100;
+  return { slot: i, name: ascii(u8, r, 16), tempo, parts };
+}
+
+// Notes of one part as { step, dur (in steps), note, vel }, with tied steps joined.
+export function partNotes(part) {
+  const out = [], open = new Map();               // note -> event still tied
+  for (let s = 0; s < part.len; s++) {
+    const next = new Map();
+    for (const { note, vel, gate } of part.steps[s]) {
+      let e = open.get(note);
+      if (e) { e.dur += 1; open.delete(note); }
+      else { e = { step: s, dur: 1, note, vel }; out.push(e); }
+      if (gate >= TIE && s < part.len - 1) next.set(note, e);
+      else e.dur += Math.min(100, gate) / 100 - 1;
+    }
+    open.clear(); for (const [n, e] of next) open.set(n, e);   // a tie with no continuation just ends
+  }
+  return out;
+}
+export const patternLength = (p) => Math.max(...p.parts.map((pt) => (partNotes(pt).length ? pt.len : 0)), 0) || 16;
+export const isEmpty = (p) => p.parts.every((pt) => pt.steps.slice(0, pt.len).every((s) => !s.length));
+
+// Write patterns (from arrange) into a copy of the backup. tones: [{msb,lsb,pc}] x4 (null = keep).
+export function writePatterns(svd, pats, tones) {
+  const u8 = svd.u8.slice();
+  for (const p of pats) {
+    const r = svd.base + p.slot * REC;
+    const name = (p.name || '').replace(/[^\x20-\x7e]/g, '?').slice(0, 16).padEnd(16, ' ');
+    for (let j = 0; j < 16; j++) u8[r + j] = name.charCodeAt(j);
+    const t = Math.round(Math.max(40, Math.min(300, p.tempo)) * 100);
+    u8[r + 0x12] = t & 255; u8[r + 0x13] = t >> 8;
+    for (let k = 0; k < 4; k++) {
+      const tone = tones?.[k];
+      if (tone) { const tb = r + TONE_AT + k * TONE_BLOCK; u8[tb + 2] = tone.msb; u8[tb + 3] = tone.lsb; u8[tb + 4] = tone.pc; }
+      u8[r + LEN_AT + k * LEN_BLOCK + 2] = p.length - 1;
+      for (let s = 0; s < 64; s++) {
+        const o = r + STEPS_AT + k * PART_STEPS + s * STEP, notes = p.parts[k][s] ?? [];
+        for (let j = 0; j < MAX_NOTES; j++) {
+          const n = notes[j];
+          u8[o + j] = n ? n.note : 0xff; u8[o + 8 + j] = n ? n.vel : 0x50; u8[o + 16 + j] = n ? n.gate : 0x50;
+        }
+        u8.set(DEFAULT_TAIL, o + 24);
+      }
+    }
+  }
+  return u8;
+}
+
+// ---------- MIDI -> patterns ----------
+// song: parseMidi() result. opts: { assign: { sourceId: part 0-3 }, start: slot, steps: 16|32|64,
+// fromBar (1-based), count (max patterns), name }.
+export function arrange(song, opts) {
+  const per = opts.steps || 16, q = song.ppq / 4, warn = [];
+  const from = (Math.max(1, opts.fromBar || 1) - 1) * 16;
+  const total = Math.ceil(song.lengthTicks / q) - from;
+  let n = Math.max(1, Math.ceil(total / per));
+  const room = PATTERNS - opts.start;
+  if (opts.count) n = Math.min(n, opts.count);
+  if (n > room) { warn.push(`The song needs ${n} patterns but only ${room} slots are left after ${slotName(opts.start)}; the rest is cut.`); n = room; }
+  const pats = Array.from({ length: n }, (_, i) => ({
+    slot: opts.start + i, length: per, tempo: song.tempo,
+    name: n > 1 ? `${(opts.name || '').slice(0, 12).trimEnd()} ${String(i + 1).padStart(3, '0')}` : (opts.name || ''),
+    parts: [0, 1, 2, 3].map(() => Array.from({ length: per }, () => [])),
+  }));
+  let dropped = 0, offGrid = 0, written = 0;
+  for (const src of song.sources) {
+    const k = opts.assign[src.id]; if (k == null) continue;
+    for (const e of src.notes) {
+      const exact = e.tick / q, s0 = Math.round(exact) - from;
+      if (Math.abs(exact - Math.round(exact)) > 0.1) offGrid++;
+      if (s0 < 0) continue;
+      const pi = Math.floor(s0 / per); if (pi >= n) continue;
+      const s = s0 % per, cells = pats[pi].parts[k];
+      const dur = Math.max(e.dur / q, 0.05);
+      const len = Math.min(Math.ceil(dur - 1e-6), per - s);       // steps covered, cut at the pattern end
+      if (cells.slice(s, s + len).some((c) => c.some((x) => x.note === e.note))) continue;   // same pitch already sounding
+      if (cells.slice(s, s + len).some((c) => c.length >= MAX_NOTES)) { dropped++; continue; }
+      for (let j = 0; j < len; j++) {
+        const last = j === len - 1, cut = s + len === per && dur > len;
+        const gate = !last ? TIE : cut ? 100 : Math.max(1, Math.min(100, Math.round((dur - j) * 100)));
+        cells[s + j].push({ note: e.note, vel: Math.max(1, Math.min(127, e.vel)), gate });
+      }
+      written++;
+    }
+  }
+  if (dropped) warn.push(`${dropped} note${dropped > 1 ? 's' : ''} left out: more than ${MAX_NOTES} notes at once on one part.`);
+  if (offGrid) warn.push(`${offGrid} note${offGrid > 1 ? 's' : ''} between 16ths moved to the nearest step.`);
+  if (song.tempo < 40 || song.tempo > 300) warn.push('The SH-4d tempo range is 40 to 300 BPM: the tempo is clamped.');
+  return { pats, warn, notes: written, per };
+}
+
+// ---------- patterns -> MIDI events ----------
+// Returns tracks for midiwrite.writeSMF: one per synth part, the pattern played over `len` steps
+// (shorter parts loop to fill it). ppq 96.
+export function patternEvents(p, len, at, ppq = 96) {
+  const q = ppq / 4;
+  return p.parts.map((pt) => {
+    const ev = [], notes = partNotes(pt);
+    if (!notes.length) return ev;
+    for (let off = 0; off < len; off += pt.len)
+      for (const e of notes) if (off + e.step < len)
+        ev.push({ tick: at + (off + e.step) * q, dur: Math.max(1, Math.round(Math.min(e.dur, len - off - e.step) * q)), note: e.note, vel: e.vel });
+    return ev;
+  });
+}

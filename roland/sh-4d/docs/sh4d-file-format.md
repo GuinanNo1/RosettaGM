@@ -65,8 +65,25 @@ on step 1, C4 added on step 2; step 2 then holds C4 + C3 continuation).
   with the length change); step bytes 24-51 (probability, micro-timing?).
 - Tone data per pattern, the other chunks.
 
+## Tools (12 Dec 2026)
+
+MIDI2SH4d (`roland/sh-4d/midi2sh4d/`) and SH4d2MIDI (`roland/sh-4d/sh4d2midi/`)
+use `roland/sh-4d/js/sh4d-core.js` (reader, writer, MIDI arranger, GM->preset
+map). Tone list: `roland/sh-4d/data/sh4d-tones.json` (920 presets from the
+Reference Manual's Tone List p.188-203, grouped by OSC model; MSB 88). User
+tone names come from `PATc`: 256 records of 0x800 bytes from chunk +0x10,
+name 16 ASCII at record +0x10; user tones are MSB 87, assumed LSB = index / 128,
+PC = index % 128 (only LSB 0 seen). Writing a pattern clears all four synth
+parts' 64 steps (bytes 24-51 to the defaults), sets name, tempo, part length
+(+2 of each part block) and tone; the rhythm part and flag bytes are left as
+they were. Test: `node roland/sh-4d/tests/sh4d_check.mjs <SH4d.svd>`.
+
+Hardware test pending: `SH4d.svd` with 3-04..3-07 (Assault on Precinct 13,
+bars 23-38, 64 steps, 90 BPM, ties, tones NothinButTheRain / JUNO Strings x2 /
+Synth Bass 1), in project files `sh4d/midi2sh4d-test-3-04/` and Ian's
+`SH-4D/patched/midi2sh4d-3-04/`. Checks: tones, tempo, 64-step length, ties.
+
 ## Next steps
 
-1. SH4D2MIDI (read synth parts to MIDI), 2. MIDI2SH4D (patch patterns into
-Ian's own backup), then rhythm part and GM tone/kit mapping. Background and
+Rhythm part (drums), pattern chain bytes, SH4dGM user tones (tone format). Background and
 feasibility: Claude Doc "Roland SH-4d as a RosettaGM target".

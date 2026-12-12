@@ -114,6 +114,13 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
   MIDI2T8 (`roland/t-8/midi2t8/`, 0.1): core `roland/t-8/js/m2t8-core.js`; handoff `roland/t-8/docs/t8gm-status.md`; format
   `roland/t-8/docs/t8-file-format.md`; test `node roland/t-8/tests/m2t8_check.mjs [backup dir] [song.mid out dir [slot]]`.
 
+## Roland SH-4d: where things are
+
+- Family folder `roland/sh-4d/` (SH4dGM, names MIDI2SH4d / SH4d2MIDI with lower-case d, Ian 12 Dec 2026).
+  Format and tools: `roland/sh-4d/docs/sh4d-file-format.md`; core `roland/sh-4d/js/sh4d-core.js`; tone list
+  `roland/sh-4d/data/sh4d-tones.json`; test `node roland/sh-4d/tests/sh4d_check.mjs <SH4d.svd>`.
+  Restore only accepts the name `SH4d.svd`; Ian's backups are in `~/Documents/Claude/Roland/SH-4D/`.
+
 ## SEQTRAK (Yamaha): where things are
 
 - Family folder `yamaha/seqtrak/` (SeqtrakGM), started 8 Dec 2026. Ian doesn't own a SEQTRAK; his friend
