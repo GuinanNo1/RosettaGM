@@ -118,7 +118,7 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2SH4d <span>MIDI file → Roland SH-4d patterns</span> <em class="badge" title="Version of the MIDI2SH4d code running in this page">For testing · <span id="version">v0.6.1</span></em></h1>
+    <h1>MIDI2SH4d <span>MIDI file → Roland SH-4d patterns</span> <em class="badge" title="Version of the MIDI2SH4d code running in this page">For testing · <span id="version">v0.7</span></em></h1>
     <p class="lede">Put a Standard MIDI File into your own SH-4d backup: pick which MIDI part plays on each of the SH-4d's four synth parts, pick a tone for each part from the SH-4d's tone list, choose the pattern slot, preview, and download the patched backup to restore.</p>
     <p class="alpha"><b>For testing.</b> A pattern written this way has restored and played on an SH-4d. Tones, tempo, 64-step patterns, ties and chains have played on an SH-4d; drums on the rhythm part are new and untested. Keep your original backup. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
@@ -181,7 +181,8 @@
   <section class="panel after-load" id="step-preview" hidden>
     <h2><span class="num">5</span> Choose, preview and edit the patterns</h2>
     <div class="sh-opts">
-      <label>First pattern <select id="start"></select></label>
+      <label>First pattern: group <select id="start-bank" aria-label="First pattern group"></select></label>
+      <label>Pattern <select id="start-num" aria-label="First pattern number"></select></label>
       <label>Steps per pattern <select id="steps"><option value="16">16 (1 bar)</option><option value="32">32 (2 bars)</option><option value="64" selected>64 (4 bars)</option></select></label>
       <label>Start at bar <input id="frombar" type="number" min="1" value="1"></label>
       <label>Patterns <input id="count" type="number" min="1" max="128" placeholder="all"></label>
@@ -249,6 +250,6 @@
 <footer class="wrap sitefoot">
   <p>The SH-4d backup format was decoded by RosettaGM from backups of an SH-4d; tone names are from Roland's SH-4d Reference Manual. Not affiliated with Roland; "SH-4d" is Roland's trademark. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2sh-app.js?v=20261212fl"></script>
+<script type="module" src="../js/m2sh-app.js?v=20261212bk"></script>
 </body>
 </html>

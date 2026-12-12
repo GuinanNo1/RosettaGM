@@ -4,7 +4,7 @@
 // Format: roland/t-8/docs/t8-file-format.md (first decoded by wcmCloud/Roland-Aira-Compact-T8, MIT;
 // this is our own code). No DOM here, so node tests can run it (roland/t-8/tests/m2t8_build.mjs).
 
-export const VERSION = '0.3.1';
+export const VERSION = '0.4';
 export const STEPS = 32;                   // steps in every file (LENGTH says how many play)
 export const SLOTS = 64;                   // 4 banks x 16 patterns
 
@@ -167,13 +167,25 @@ export function arrange(song, opts) {
 
 // The files for a result: [{ name, text }], merged over the user's backup when given
 // (backup: Map path -> text, paths as slotPath gives them).
-export function files(r, { shuffle = 0, backup = null } = {}) {
+// blank: start from all 64 slots empty (16 steps), so the download is a full set (Ian, 12 Dec 2026).
+export function files(r, { shuffle = 0, backup = null, blank = false } = {}) {
   const out = new Map(backup ?? []);
+  if (blank) for (let i = 0; i < SLOTS; i++) {
+    out.set(slotPath('rhythm', i), writeRhythm({ steps: [] }));
+    out.set(slotPath('bass', i), writeBass({ steps: [] }));
+  }
   for (const p of r.pats) {
     out.set(slotPath('rhythm', p.slot), writeRhythm({ length: p.length, shuffle, steps: p.rhythm }));
     out.set(slotPath('bass', p.slot), writeBass({ length: p.length, steps: p.bass }));
   }
   return [...out].sort(([a], [b]) => a.localeCompare(b)).map(([name, text]) => ({ name, text }));
+}
+
+// True if a backup (Map path -> text) has any drum hit or bass note in that slot.
+export function slotHasNotes(backup, i) {
+  const rh = backup?.get(slotPath('rhythm', i)), bs = backup?.get(slotPath('bass', i));
+  if (rh && readPrm(rh).steps.some((st) => st && Object.values(st).some((v) => !v.startsWith('0')))) return true;
+  return !!bs && readPrm(bs).steps.some((st) => st && st.STATE !== '0');
 }
 
 // GM drum notes used by the chosen drum parts: [{ note, count }], lowest first.
