@@ -117,7 +117,7 @@
      "status": "alpha",
      "statusText": "For testing",
      "kind": "Roland T-8 (AIRA Compact)",
-     "blurb": "MIDI2T8 turns a MIDI file into T-8 patterns: the drum parts on the T-8's six drum sounds and one part on its bass, cut into patterns of up to 32 steps for the T-8's RESTORE drive. Restoring has worked on a T-8."
+     "blurb": "MIDI2t8 turns a MIDI file into T-8 patterns: the drum parts on the T-8's six drum sounds and one part on its bass, cut into patterns of up to 32 steps for the T-8's RESTORE drive. Restoring has worked on a T-8."
     },
     {
      "id": "sh-4d",
@@ -437,7 +437,7 @@
    ]
   },
   {
-   "name": "MIDI2T8",
+   "name": "MIDI2t8",
    "path": "roland/t-8/midi2t8/",
    "kind": "converter",
    "from": [

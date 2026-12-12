@@ -1,15 +1,15 @@
-// MIDI2T8 core: a parsed MIDI song (novation/circuit/js/midifile.js) -> Roland T-8 pattern files (.PRM).
+// MIDI2t8 core: a parsed MIDI song (novation/circuit/js/midifile.js) -> Roland T-8 pattern files (.PRM).
 // The T-8 backs up and restores its 64 patterns as plain-text .PRM files over USB (hold PLAY at
 // power-on): BASS/PTN_BANKbb/T8_BASS_PTNbb_nn.PRM and RHYTHM/PTN_BANKbb/T8_RHYTHM_PTNbb_nn.PRM.
 // Format: roland/t-8/docs/t8-file-format.md (first decoded by wcmCloud/Roland-Aira-Compact-T8, MIT;
 // this is our own code). No DOM here, so node tests can run it (roland/t-8/tests/m2t8_build.mjs).
 
-export const VERSION = '0.1';
+export const VERSION = '0.2';
 export const STEPS = 32;                   // steps in every file (LENGTH says how many play)
 export const SLOTS = 64;                   // 4 banks x 16 patterns
 
 // The T-8's rhythm tracks in file order. AC is the shared accent row. CY is in the file but the
-// T-8 has no cymbal sound, so MIDI2T8 leaves it empty. From the factory patterns: LT plays fills
+// T-8 has no cymbal sound, so MIDI2t8 leaves it empty. From the factory patterns: LT plays fills
 // (the Tom) and HT plays the backbeat on steps 5 and 13 (the Hand Clap).
 export const TRACKS = ['AC', 'BD', 'SD', 'LT', 'HT', 'CY', 'CH', 'OH'];
 export const VOICE_NAMES = { BD: 'Bass Drum', SD: 'Snare Drum', LT: 'Tom', HT: 'Hand Clap', CH: 'Closed Hat', OH: 'Open Hat' };
@@ -91,7 +91,7 @@ export function arrange(song, opts) {
   const per = opts.steps === 16 ? 16 : 32;
   const tps = song.ppq / 4;                                             // ticks per 16th
   const warn = [];
-  if (song.timeSig.num * 4 / song.timeSig.den !== 4) warn.push(`The song is in ${song.timeSig.num}/${song.timeSig.den}; MIDI2T8 counts it in 16ths as if it were 4/4, so bar lines may fall mid-pattern.`);
+  if (song.timeSig.num * 4 / song.timeSig.den !== 4) warn.push(`The song is in ${song.timeSig.num}/${song.timeSig.den}; MIDI2t8 counts it in 16ths as if it were 4/4, so bar lines may fall mid-pattern.`);
   if (song.tempoChanges) warn.push(`The song changes tempo ${song.tempoChanges} time${song.tempoChanges > 1 ? 's' : ''}; T-8 patterns hold no tempo, so set ${Math.round(song.tempo)} BPM on the T-8.`);
 
   const from = Math.max(0, ((opts.fromBar ?? 1) - 1) * 16);              // first 16th used
