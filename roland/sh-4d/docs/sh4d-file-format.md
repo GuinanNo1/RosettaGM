@@ -21,7 +21,10 @@ patched file restored and played on Ian's unit (12 Dec 2026) under that name;
 `backup-3-patched-3-03.SVD`, `SH4d-test.svd` and `TEST.svd` all gave
 "Error!" and ejected the drive. Tools must save as `SH4d.svd`; the site
 should tell users to keep differently named copies in folders and rename (or
-copy the folder's file) before restoring.
+copy the folder's file) before restoring. The SH-4d drive has room for only
+one backup file: a second copy (e.g. one saved outside RESTORE by mistake)
+gives "no space", so restore steps must say to copy exactly one file into
+RESTORE and delete any strays first.
 
 Chunks: `PRFd` (patterns, 0x70), `PATc`, `SYSd`, `RHYa`, `RHIa`, `DIFa`.
 Only `PRFd` is decoded. No checksum: the edits below changed only the bytes
