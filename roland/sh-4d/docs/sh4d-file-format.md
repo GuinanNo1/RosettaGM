@@ -1,7 +1,7 @@
 # Roland SH-4d backup format (handoff, 12 Dec 2026)
 
-Status: research. Synth-part patterns decoded from three backups of Ian's SH-4d
-(firmware 2.00); enough for SH4D2MIDI and MIDI2SH4D. Rhythm part not decoded.
+Status: synth and rhythm parts, tones, kits and pattern chains decoded from backups of Ian's SH-4d
+(firmware 2.00); used by SH4d2MIDI and MIDI2SH4d.
 The SH-4d has no SysEx; the only file route is the whole-unit USB backup
 (hold EXIT at power-on, folder BACKUP) and restore (hold START, copy to
 RESTORE). Test backups stay on Ian's Mac in `~/Documents/Claude/Roland/SH-4D/`
@@ -43,8 +43,8 @@ e.g. 3-01) is record `(B-1)*16 + (N-1)` at `0x80 + index * 18988`.
 | 0x12 | tempo, u16, BPM x 100 (12000 = 120.00) |
 | 0x38 + k*0x58 | synth part k (0-3) block, 88 bytes: +2 tone MSB, +3 LSB, +4 PC (0-based), matching the manual's Tone List (MSB 88 = presets, 87 = user tones); +5 probably part level (default 100) |
 | ~0x8B2 | 5 part blocks, 24 bytes each (4 synth parts + rhythm?). Byte +2 = last step (0x0F = 16 steps, 0x3F = 64). |
-| 0x92C | synth steps: 4 parts x 64 steps x 52 bytes, part k at `0x92C + k*3328` |
-| 0x392C | 0x1100 bytes, probably the rhythm part (not decoded) |
+| 0x92C | steps: 5 parts (4 synth + rhythm) x 64 steps x 52 bytes, part k at `0x92C + k*3328` |
+| 0x3D2C | rhythm part: 64 steps x 52 bytes, same step layout; notes 36-62 = the kit's instruments (GM-style: 36 kick, 38 snare, 42 closed hat); its tone block (5th, +0x38+4*0x58) holds the kit, MSB 86 LSB 64 PC = Rhythm Set List number - 1 |
 
 ### Step (52 bytes)
 
@@ -61,12 +61,41 @@ on step 1, C4 added on step 2; step 2 then holds C4 + C3 continuation).
 
 ## Open
 
-- Rhythm part layout; the 4 flag bytes (+0x0F of part blocks 2-5 went 0 -> 1
+- The 4 flag bytes (+0x0F of part blocks 2-5 went 0 -> 1
   with the length change); step bytes 24-51 (probability, micro-timing?).
 - Tone data per pattern, the other chunks.
 
+## Tools (12 Dec 2026)
+
+MIDI2SH4d (`roland/sh-4d/midi2sh4d/`) and SH4d2MIDI (`roland/sh-4d/sh4d2midi/`)
+use `roland/sh-4d/js/sh4d-core.js` (reader, writer, MIDI arranger, GM->preset
+map). Tone list: `roland/sh-4d/data/sh4d-tones.json` (920 presets from the
+Reference Manual's Tone List p.188-203, grouped by OSC model; MSB 88). User
+tone names come from `PATc`: 256 records of 0x800 bytes from chunk +0x10,
+name 16 ASCII at record +0x10; user tones are MSB 87, assumed LSB = index / 128,
+PC = index % 128 (only LSB 0 seen). Writing a pattern clears all four synth
+parts' 64 steps (bytes 24-51 to the defaults), sets name, tempo, part length
+(+2 of each part block, the rhythm block too) and tone; the rhythm part and flag bytes are left as
+they were. Test: `node roland/sh-4d/tests/sh4d_check.mjs <SH4d.svd>`.
+
+Hardware test pending: `SH4d.svd` with 3-04..3-07 (Assault on Precinct 13,
+bars 23-38, 64 steps, 90 BPM, ties, tones NothinButTheRain / JUNO Strings x2 /
+Synth Bass 1), in project files `sh4d/midi2sh4d-test-3-04/` and Ian's
+`SH-4D/patched/midi2sh4d-3-04/`. Checks: tones, tempo, 64-step length, ties.
+
 ## Next steps
 
-1. SH4D2MIDI (read synth parts to MIDI), 2. MIDI2SH4D (patch patterns into
-Ian's own backup), then rhythm part and GM tone/kit mapping. Background and
+Per-part Scale, user kits (MSB?) and kit instrument names, SH4dGM user tones (tone format). The rhythm part (decoded 12 Dec from factory patterns: notes 36-62 everywhere) is untested on hardware.
+
+Pattern chain (firmware 2.00), decoded from backup-4 (12 Dec 2026: 3-04 Chain
+Length 2, Next Pattern 03-06; 3-06 Chain Length 1, Next NEXT; Pattern Chain ON;
+only 4 bytes changed): record +0x2D = Chain Length (0 = OFF, 1-128, counted in
+rhythm-part cycles), +0x2E = Next Pattern (0 = NEXT, else slot index + 1);
+`SYSd` +0x3F = Pattern Chain (system setting, 1 = ON). Factory patterns have no
+chains. MIDI2SH4d chains the patterns it writes (each once, the last back to
+the first) and turns Pattern Chain on; SH4d2MIDI can save a chain in play order
+(`chainFrom` in the core). Factory record +0x2C (0x0A/0x0F/0x05 on a few
+patterns) is still unknown.
+Also open: per-part Scale (1/8, 1/16, 1/32, triplets) is not read; tools
+assume 1/16. Background and
 feasibility: Claude Doc "Roland SH-4d as a RosettaGM target".
