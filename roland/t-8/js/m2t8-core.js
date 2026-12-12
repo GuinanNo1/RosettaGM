@@ -4,7 +4,7 @@
 // Format: roland/t-8/docs/t8-file-format.md (first decoded by wcmCloud/Roland-Aira-Compact-T8, MIT;
 // this is our own code). No DOM here, so node tests can run it (roland/t-8/tests/m2t8_build.mjs).
 
-export const VERSION = '0.4';
+export const VERSION = '0.4.1';
 export const STEPS = 32;                   // steps in every file (LENGTH says how many play)
 export const SLOTS = 64;                   // 4 banks x 16 patterns
 
@@ -33,19 +33,20 @@ export const slotPath = (kind, i) => {
 
 // ---------- .PRM files ----------
 const digit = (v) => (v >= 10 ? 'A' : String(Math.max(0, Math.round(v))));
-const cell = (c) => (c ? `1${digit(c.vel)}0AA` : '000AA');
+// A cell read from a backup keeps its text (substep and probability digits) until it is edited.
+const cell = (c) => (c ? c.raw ?? `1${digit(c.vel)}0AA` : '000AA');
 
-export function writeRhythm({ length = 16, shuffle = 0, flam = 36, steps }) {
-  const out = [`LENGTH\t= ${length}`, 'SCALE\t= 1', `SHUFFLE\t= ${Math.round(shuffle * 10)}`, `FLAM\t= ${flam}`];
+export function writeRhythm({ length = 16, scale = 1, shuffle = 0, flam = 36, steps }) {
+  const out = [`LENGTH\t= ${length}`, `SCALE\t= ${scale}`, `SHUFFLE\t= ${Math.round(shuffle * 10)}`, `FLAM\t= ${flam}`];
   for (let s = 0; s < STEPS; s++) {
     const row = steps[s] ?? {};
-    out.push(`STEP ${s + 1}\t= ` + TRACKS.map((t) => `${t}=${cell(row[t])}`).join(' '));
+    out.push(`STEP ${s + 1}\t= ` + TRACKS.map((t) => `${t}=${row[t] ? cell(row[t]) : row['~' + t] ?? '000AA'}`).join(' '));
   }
   return out.join('\n') + '\n';
 }
 
-export function writeBass({ length = 16, steps }) {
-  const out = [`LENGTH\t= ${length}`, 'TRIPLET\t= 0'];
+export function writeBass({ length = 16, triplet = 0, steps }) {
+  const out = [`LENGTH\t= ${length}`, `TRIPLET\t= ${triplet}`];
   for (let s = 0; s < STEPS; s++) {
     const st = steps[s] ?? { state: 0 };
     const note = st.note ?? 36;                                     // new off and tie steps say 36
@@ -68,6 +69,49 @@ export function readPrm(text) {
   }
   if ('shuffle' in r) r.shuffle /= 10;
   return r;
+}
+
+// ---------- Pattern objects (T8DECK) ----------
+// A pattern as the editors use it: { slot, length (drums), blen (bass), shuffle (as the T-8 shows
+// it), flam, scale, triplet, rhythm[32] { AC.. OH: { vel 1-10, raw } }, bass[32] { state, note, accent, slide } }.
+export const blankPat = (slot) => ({
+  slot, length: 16, blen: 16, shuffle: 0, flam: 36, scale: 1, triplet: 0,
+  rhythm: Array.from({ length: STEPS }, () => ({})),
+  bass: Array.from({ length: STEPS }, () => ({ state: 0 })),
+});
+const vel = (ch) => (ch === 'A' ? 10 : +ch);
+export function patFromPrm(slot, rhText, bsText) {
+  const p = blankPat(slot);
+  if (rhText) {
+    const r = readPrm(rhText);
+    Object.assign(p, { length: r.length || 16, shuffle: r.shuffle ?? 0, flam: r.flam ?? 36, scale: r.scale ?? 1 });
+    r.steps.forEach((st, i) => { if (st && i < STEPS) for (const k of TRACKS) {
+      if (st[k]?.[0] === '1') p.rhythm[i][k] = { vel: vel(st[k][1]), raw: st[k] };
+      else if (st[k] && st[k] !== '000AA') p.rhythm[i]['~' + k] = st[k];   // an off cell's other digits, kept as they were
+    } });
+  }
+  if (bsText) {
+    const r = readPrm(bsText);
+    Object.assign(p, { blen: r.length || 16, triplet: r.triplet ?? 0 });
+    r.steps.forEach((st, i) => {
+      if (st && i < STEPS) p.bass[i] = { state: +st.STATE || 0, note: +st.NOTE || 36, accent: st.ACCENT === '1', slide: st.SLIDE === '1' };
+    });
+  }
+  return p;
+}
+export const writePat = (p) => ({
+  rhythm: writeRhythm({ length: p.length, scale: p.scale, shuffle: p.shuffle, flam: p.flam, steps: p.rhythm }),
+  bass: writeBass({ length: p.blen ?? p.length, triplet: p.triplet, steps: p.bass }),
+});
+
+// A T-8 BACKUP folder from a folder picker (File objects): Map path -> text, paths as slotPath gives them.
+export async function readBackup(fileList) {
+  const m = new Map();
+  for (const f of fileList) {
+    const k = (f.webkitRelativePath || f.name).match(/(BASS|RHYTHM)\/PTN_BANK0[1-4]\/T8_(BASS|RHYTHM)_PTN0[1-4]_\d\d\.PRM$/i);
+    if (k) m.set(k[0].toUpperCase(), await f.text());
+  }
+  return m;
 }
 
 // ---------- MIDI -> patterns ----------
