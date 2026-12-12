@@ -14,3 +14,4 @@
 | MIDI2SH4d | 0.6 | 12 Dec 2026 | Pattern views: Edit single pattern (group + number pickers, Pattern name box written into the file, step grid per part with looped Play/Stop, Clear, Undo) and View all patterns (Advanced only). |
 | MIDI2SH4d | 0.6.1 | 12 Dec 2026 | Play preview follows the pattern playing: View all patterns scrolls to it, Edit single pattern switches to it. |
 | MIDI2SH4d | 0.7 | 12 Dec 2026 | First pattern is two pickers: group, then number (with the pattern's name, • if it holds notes). |
+| MIDI2SH4d | 0.8 | 12 Dec 2026 | Patterns follow the song's time signature: Pattern length is 1, 2 or 4 bars of the song's meter (12/8: 24 or 48 steps; 4 bars don't fit 64 steps, so 2), First bar counts the song's bars, and every pattern starts on a bar line. Shared helpers in `novation/circuit/js/midifile.js`. |

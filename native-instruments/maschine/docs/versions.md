@@ -8,7 +8,7 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Tool | Current | Shown as |
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
-| MIDI2Maschine | 0.3.1 | For testing · v0.3.1 |
+| MIDI2Maschine | 0.4 | For testing · v0.4 |
 | Circuit2Maschine | 0.5.3 | For testing · v0.5.3 |
 | EP2Maschine | 0.1.3 | For testing · v0.1.3 |
 | Move2Maschine | 0.1.5 | For testing · v0.1.5 |
@@ -245,3 +245,7 @@ changed on the page. Tested on 21 of Ian's projects (Maschine 2.1 to 2.17), MIDI
 ## MIDI2Maschine 0.3.1 (10 Dec 2026)
 
 - Shared MIDI reader fix from MIDI2Circuit 0.19 (Ian's SMF.mid): regions whose notes all sit on one instant (exported with zero deltas) are left out and named in the warnings; before, their notes piled up on one step of the channel's group.
+
+## MIDI2Maschine 0.4 (12 Dec 2026)
+
+- The pattern length follows the song's time signature: it ends on one of the song's own bar lines (12/8: bars of 6 beats), so it loops cleanly; before, it was rounded up to bars of 4/4. The page shows the length in the song's bars, and a warning says to set the project's time signature in Maschine (the template opens in 4/4). `tools/midi2maschine.py` does the same, so `tests/m2ms_check.mjs` still compares byte for byte.

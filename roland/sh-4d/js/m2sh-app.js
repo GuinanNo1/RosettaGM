@@ -3,8 +3,8 @@
 import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
-import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, gmTone, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261212pv';
-const VERSION = '0.7';      // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
+import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, gmTone, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261212meter';
+const VERSION = '0.8';      // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
 import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName } from './sh4d-ui.js?v=20261212pv';
 
 const $ = (s) => document.querySelector(s);
@@ -54,9 +54,9 @@ dropZone($('#drop'), $('#file'), async (file) => {
     for (const s of song.sources) if (s.isDrum && s.notes.length) state.assign[s.id] = 4;      // drums on the rhythm part
     $('#pname').value = file.name.replace(/\.(mid|midi|rmi|kar)$/i, '').replace(/[^\x20-\x7e]/g, '').slice(0, 16);
     $('#load-status').textContent = '';
-    const bars = Math.ceil(song.lengthTicks / (song.ppq * 4));
+    const sig = song.timeSig, bars = Math.ceil(song.lengthTicks / (song.ppq * 4 * sig.num / sig.den));
     $('#source').innerHTML = `<dl class="sh-summary"><dt>File</dt><dd>${esc(file.name)}</dd>
-      <dt>Tempo</dt><dd>${song.tempo.toFixed(1)} BPM</dd><dt>Length</dt><dd>${bars} bars of 4/4</dd>
+      <dt>Tempo</dt><dd>${song.tempo.toFixed(1)} BPM</dd><dt>Length</dt><dd>${bars} bars of ${sig.num}/${sig.den}</dd>
       <dt>Parts</dt><dd>${song.sources.filter((s) => s.notes.length).length}</dd></dl>`;
     if (state.svd) renderParts();
   } catch (e) { state.song = null; $('#load-status').textContent = `Couldn't read ${file.name}: ${e.message}`; }
@@ -141,7 +141,7 @@ function renderPats() {
   state.preview.forEach((pv, i) => {
     const p = r.pats[i], el = document.createElement('div');
     el.className = 'sh-pat'; el.dataset.i = i;
-    const bar = p.blank ? 'blank, 2 bars: the chain stops here' : `bar ${(Math.max(1, +$('#frombar').value || 1)) + i * r.per / 16}`;
+    const bar = p.blank ? 'blank, 2 bars: the chain stops here' : `bar ${(Math.max(1, +$('#frombar').value || 1)) + i * r.bars}`;
     const ed = state.orig[p.slot] ? ' <em class="sh-edited">edited</em>' : '';
     el.innerHTML = `<h4>${slotName(p.slot)} ${esc(p.name)}${ed} <span>${bar}</span></h4><canvas></canvas>
       <p class="tones">${tones.map((t, k) => (pv.parts[k].length ? `<i style="color:var(${PART_VARS[k]})">${k === 4 ? 'R' : k + 1}</i> ${esc(t?.name ?? (k === 4 ? 'kit kept' : ''))}` : '')).filter(Boolean).join(' · ') || 'No notes'}</p>`;

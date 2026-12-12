@@ -121,7 +121,7 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2EP <span>MIDI file → EP converter</span> <em class="badge" title="Version of the MIDI2EP code running in this page">Experimental · <span id="version">v0.4</span></em></h1>
+    <h1>MIDI2EP <span>MIDI file → EP converter</span> <em class="badge" title="Version of the MIDI2EP code running in this page">Experimental · <span id="version">v0.5</span></em></h1>
     <p class="lede">Turn a General MIDI file into an EP-40 project (or, experimentally, an EP-133 or EP-1320 project). Each part plays one instrument from the EP_GM sound set on one pad, in key mode at its real notes; the drum channel plays an EP_GM drum kit, one pad per drum sound. The song is cut into scenes of 8 bars (identical ones are shared) and played in song mode. Each part's volume, pan and reverb send come across.</p>
     <p class="alpha">New and not yet tried on an EP-40: built on the writer Rhythm2EP and Tracks2EP share, which is tested on an EP-40 with OS 2.5.1. Back up your EP projects with the EP sample tool first, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
   </div>
@@ -149,7 +149,7 @@
     <div class="projpick" id="projpick" hidden>
       <div class="field" hidden><label for="project">Project</label><select id="project"></select></div>
       <div class="field adv"><label for="sectionbars">Scene length</label>
-        <select id="sectionbars" title="The song is cut into scenes of this many bars; identical scenes are shared">
+        <select id="sectionbars" title="The song is cut into scenes of this many bars of its own meter (12/8 counts 12/8 bars); identical scenes are shared">
           <option value="auto" selected>8 bars (longer if the song needs it)</option>
           <option value="4">4 bars</option><option value="8">8 bars</option><option value="16">16 bars</option><option value="32">32 bars</option>
         </select></div>
@@ -247,6 +247,6 @@
   <p>The EP file format was worked out from device backups and hardware tests. The instruments and drum kits are EP_GM, made from <a href="https://schristiancollins.com/generaluser.php">GeneralUser GS</a> by S. Christian Collins. Not affiliated with Teenage Engineering; "EP-40", "EP-133", "EP-1320" and "Riddim" are Teenage Engineering's trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
 
-<script type="module" src="../js/r2e/app.js?v=20261210smf"></script>
+<script type="module" src="../js/r2e/app.js?v=20261212meter"></script>
 </body>
 </html>

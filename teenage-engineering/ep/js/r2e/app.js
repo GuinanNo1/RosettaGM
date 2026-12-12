@@ -7,9 +7,9 @@ import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t
 import { loadPack } from '../../../../novation/circuit/js/pack.js';
 import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204u';
 import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204u';
-import { VERSION as M2E_VERSION } from '../midi2ep.js?v=20261204u';
-import { midiSong, midiGroups } from '../sources/midi.js?v=20261210smf';
-import { parseMidi, collapsedNote } from '../../../../novation/circuit/js/midifile.js?v=20261210smf';
+import { VERSION as M2E_VERSION } from '../midi2ep.js?v=20261212meter';
+import { midiSong, midiGroups } from '../sources/midi.js?v=20261212meter';
+import { parseMidi, collapsedNote } from '../../../../novation/circuit/js/midifile.js?v=20261212meter';
 import { rhythmSong } from '../sources/rhythm.js?v=20261204s';
 import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204s';
 import { renderJobs } from '../../../../novation/circuit/js/c2c/render.js?v=20261202c2c2';
@@ -426,7 +426,7 @@ function renderSong() {
   $('#song-summary').innerHTML = [
     stat(new Set(s.sections.map((x) => x.id)).size, 'scenes'),
     stat(s.sections.length, 'song mode steps'),
-    stat(Math.round(end / (s.ppq * 4)), 'bars'),
+    stat(Math.round(end / (s.barTicks ?? s.ppq * 4)), 'bars'),
     stat(mmss(secs(end)), 'length'),
     stat(`${rows.filter((t) => !state.trackOff.has(t)).length} of ${rows.length}`, 'tracks playing'),
     stat(kept.length, 'notes'),
@@ -446,7 +446,7 @@ function renderSong() {
   s.sections.forEach((sc, k) => {
     const col = document.createElement('div');
     col.className = `col${k ? ' sec-start' : ''}`;
-    let html = `<div class="hd">${sc.id + 1}</div><div class="hd">${Math.round(sc.tick / (s.ppq * 4)) + 1}</div>`;
+    let html = `<div class="hd">${sc.id + 1}</div><div class="hd">${Math.round(sc.tick / (s.barTicks ?? s.ppq * 4)) + 1}</div>`;
     for (const t of rows) {
       const g = GROUPS[state.groups[t]];
       const has = s.hits.some((h) => h.track === t && h.tick >= sc.tick && h.tick < sc.tick + sc.length);
