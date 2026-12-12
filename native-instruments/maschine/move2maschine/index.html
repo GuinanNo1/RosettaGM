@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MaschineGM Move Set to Maschine+ Project (Move2Maschine)</title>
+<meta name="description" content="Move2Maschine turns an Ableton Move Set into a Maschine+ project (Maschine 3): each Move track becomes a group, each clip a pattern and each scene a scene, playing the Set's own samples or a MaschineGM sound. Runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RosettaGM">
+<meta property="og:title" content="MaschineGM Move Set to Maschine+ Project (Move2Maschine)">
+<meta property="og:description" content="Move2Maschine turns an Ableton Move Set into a Maschine+ project (Maschine 3): each Move track becomes a group, each clip a pattern and each scene a scene, playing the Set's own samples or a MaschineGM sound. Runs in your browser.">
+<meta property="og:url" content="https://guinanno1.github.io/RosettaGM/native-instruments/maschine/move2maschine/">
+<meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RosettaGM logo: the words rosetta GM on a dark stone tablet">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" href="../../../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../../../site.webmanifest?v=2">
+<script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-mv2ms')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
+<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
+<link rel="stylesheet" href="../../../teenage-engineering/ep/css/r2e.css?v=20261204b">
+<style>
+.summary dl.r2e-summary { grid-column: 1 / -1; display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 4px 0 0; }
+.summary dl.r2e-summary dt { color: var(--muted, inherit); }
+.summary dl.r2e-summary dd { margin: 0; }
+.m2ms-map select { font: inherit; max-width: 100%; }
+.m2ms-map td { vertical-align: middle; }
+.m2ms-map .gtag { font: 600 0.8rem var(--mono); }
+.m2ms-map .short { color: var(--muted, inherit); font-size: .9em; }
+.m2ms-name input { font: inherit; padding: 4px 8px; min-width: 16em; max-width: 100%; }
+ol.steps li { margin: 4px 0; }
+.m2ms-map .play { min-width: 2.2em; padding: 2px 8px; }
+.m2ms-map .play.on, #play.on { background: var(--accent); color: #fff; }
+.m2ms-mix { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.m2ms-mix button { font: inherit; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); cursor: pointer; }
+.m2ms-mix button[aria-pressed="true"] { text-decoration: line-through; opacity: .55; }
+.m2ms-bar { height: 8px; border-radius: 4px; background: var(--soft); border: 1px solid var(--line); overflow: hidden; margin: 8px 0; cursor: pointer; }
+.m2ms-bar span { display: block; height: 100%; width: 0; background: var(--accent); }
+.m2ms-pack { margin: 8px 0; }
+.m2ms-pack .hint { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.m2ms-pack .btn { white-space: nowrap; }
+.m2ms-map tr.idle td { color: var(--muted); }
+.m2ms-map .fx { color: var(--muted, inherit); font-size: .9em; }
+/* Scene grid (as Circuit2Maschine's); Maschine group colours A-H */
+:root { --mgA: #2b8fd6; --mgB: #e08a1e; --mgC: #8a5cf6; --mgD: #1aa3a3; --mgE: #c2477a; --mgF: #6b8e23; --mgG: #5a6acf; --mgH: #b5651d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mgA: #55acf0; --mgB: #f2a541; --mgC: #a685ff; --mgD: #3cc9c9; --mgE: #e0709c; --mgF: #93b84a; --mgG: #8592ea; --mgH: #d98b4a; } }
+:root[data-theme="dark"] { --mgA: #55acf0; --mgB: #f2a541; --mgC: #a685ff; --mgD: #3cc9c9; --mgE: #e0709c; --mgF: #93b84a; --mgG: #8592ea; --mgH: #d98b4a; }
+.grid .col.scene { width: 46px; }
+.grid .col.scene .hd { justify-content: center; }
+.grid .col .hd.go { cursor: pointer; text-decoration: underline dotted; }
+.grid .row-label .gtag { font: 600 0.68rem var(--mono); color: var(--muted); }
+.grid .row-label .snd { color: var(--muted); font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
+.cell.chain { font-size: 0.68rem; letter-spacing: -0.02em; }
+.cell.quiet { color: var(--muted); background: var(--cell-empty); }
+.grid .row-label .solo.on { background: var(--ink); color: var(--panel); }
+@media (max-width: 560px) { .grid .row-label .snd { display: none; } }
+</style>
+</head>
+<body>
+<nav class="sitenav" aria-label="RosettaGM">
+  <div class="wrap">
+    <a class="brand" href="../../../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../../../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
+    <ul class="navgroups">
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Devices</button>
+        <ul class="navconv">
+          <li class="navhead"><a href="../../../ableton/">Ableton</a></li>
+          <li><a href="../../../ableton/move/">Move</a></li>
+          <li class="navhead"><a href="../../../akai/">Akai Professional</a></li>
+          <li><a href="../../../akai/mpc/">MPC (soon)</a></li>
+          <li class="navhead"><a href="../../../m-vave/">M-Vave</a></li>
+          <li><a href="../../../m-vave/fm-1/">FM-1 (soon)</a></li>
+          <li class="navhead"><a href="../../">Native Instruments</a></li>
+          <li><a href="../">Maschine and Maschine+</a></li>
+          <li class="navhead"><a href="../../../novation/">Novation</a></li>
+          <li><a href="../../../novation/circuit/">Circuit Tracks and Rhythm</a></li>
+          <li class="navhead"><a href="../../../polyend/">Polyend</a></li>
+          <li><a href="../../../polyend/tracker/">Tracker (soon)</a></li>
+          <li class="navhead"><a href="../../../roland/">Roland</a></li>
+          <li><a href="../../../roland/t-8/">T-8</a></li>
+          <li><a href="../../../roland/sh-4d/">SH-4d (soon)</a></li>
+          <li class="navhead"><a href="../../../teenage-engineering/">Teenage Engineering</a></li>
+          <li><a href="../../../teenage-engineering/ep/">EP-133, EP-40 and EP-1320</a></li>
+          <li class="navhead"><a href="../../../yamaha/">Yamaha</a></li>
+          <li><a href="../../../yamaha/seqtrak/">SEQTRAK</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">General MIDI Packs</button>
+        <ul>
+          <li><a href="../../../novation/circuit/tracksgm/">TracksGM</a></li>
+          <li><a href="../../../novation/circuit/rhythmgm/">RhythmGM</a></li>
+          <li><a href="../../../ableton/move/pack/">MoveGM</a></li>
+          <li><a href="../../../teenage-engineering/ep/pack/">EP_GM</a></li>
+          <li><a href="../pack/">MaschineGM</a></li>
+        </ul>
+      </li>
+      <li class="navgroup current">
+        <button type="button" aria-haspopup="true">MIDI Converters</button>
+        <ul class="navconv">
+          <li><a href="../../../converters/">Converter finder</a></li>
+          <li class="navhead">Make a MIDI file</li>
+          <li><a href="../../../novation/circuit/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../../../teenage-engineering/ep/ep2midi/">EP2MIDI</a></li>
+          <li><a href="../maschine2midi/">Maschine2MIDI</a></li>
+          <li class="navhead">Make for Move</li>
+          <li><a href="../../../ableton/move/midi2move/">MIDI2Move</a></li>
+          <li><a href="../../../ableton/move/circuit2move/">Circuit2Move</a></li>
+          <li><a href="../../../ableton/move/ep2move/">EP2Move</a></li>
+          <li class="navhead">Make for Maschine</li>
+          <li><a href="../midi2maschine/">MIDI2Maschine</a></li>
+          <li><a href="../circuit2maschine/">Circuit2Maschine</a></li>
+          <li><a href="../ep2maschine/">EP2Maschine</a></li>
+          <li><a href="./" aria-current="page">Move2Maschine</a></li>
+          <li class="navhead">Make for Circuit</li>
+          <li><a href="../../../novation/circuit/midi2circuit/">MIDI2Circuit</a></li>
+          <li><a href="../../../novation/circuit/midi2rhythm/">MIDI2Rhythm</a></li>
+          <li><a href="../../../novation/circuit/circuit2circuit/">Circuit2Circuit</a></li>
+          <li class="navhead">Make for T-8</li>
+          <li><a href="../../../roland/t-8/midi2t8/">MIDI2T8</a></li>
+          <li class="navhead">Make for EP</li>
+          <li><a href="../../../teenage-engineering/ep/midi2ep/">MIDI2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/ep2ep/">EP2EP</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+        <ul>
+          <li><a href="../../../novation/circuit/tracksdeck/">TracksDECK</a></li>
+          <li><a href="../../../novation/circuit/tracksmaker/">TracksMAKER (soon)</a></li>
+          <li><a href="../../../novation/circuit/rhythmdeck/">RhythmDECK (soon)</a></li>
+          <li><a href="../../../novation/circuit/rhythmmaker/">RhythmMAKER (soon)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Pack Trimming</button>
+        <ul>
+          <li><a href="../../../novation/circuit/circuittrim/">CircuitTrim</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<header class="masthead">
+  <div class="wrap">
+    <h1>Move2Maschine <span>Move Set → Maschine+ project</span> <em class="badge" title="Version of the Move2Maschine code running in this page">For testing · <span id="version">v0.1.5</span></em></h1>
+    <p class="lede">Load an <b>Ableton Move</b> Set (<code>.ablbundle</code>) and get a project for the Maschine+ (Maschine 3). Each Move track becomes a group, each clip a pattern and each scene a scene, with the same numbers. Drum kits and Samplers play the Set's own samples from pad 1; MoveGM presets and Drift or Wavetable synths play a <b>MaschineGM</b> General MIDI sound.</p>
+    <p class="alpha"><b>For testing.</b> 0.1.3 writes each pad's level into its sample file and sets the reverb and delay to 100% wet, with lower sends. Every group starts 13 dB below the Move (the Move ends in a limiter, the Maschine+ doesn't), and all samples are saved as 24-bit WAVs. Synth sounds aren't converted (they become the nearest MaschineGM sound), and pans aren't carried yet. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" id="step-load">
+    <h2><span class="num">1</span> Load a Move Set</h2>
+    <div class="modebar">
+      <label class="modeswitch big" title="Simple shows the main choices; Advanced shows every setting">
+        <span class="ms-simple">Simple</span>
+        <input type="checkbox" id="advanced" role="switch" aria-label="Advanced mode">
+        <span class="ms-adv">Advanced</span>
+      </label>
+      <p class="modenote simple-only">You're in <b>simple mode</b>: Move2Maschine picks each group's sound for you. Try <b>Advanced</b> to choose between the Set's own samples and a MaschineGM sound for each track, and to see where each sample sits on the keyboard.</p>
+      <p class="modenote adv">You're in <b>Advanced mode</b>: every setting is shown. Switch back to Simple at any time; your picks are kept and still applied.</p>
+      <p class="modenote changed" id="mode-changed" hidden></p>
+    </div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".ablbundle,.zip">
+      <span class="drop-main">Drop a Move Set (<code>.ablbundle</code>) here, or <u>choose a file</u></span>
+      <span class="drop-sub">Download one from Move Manager (<code>move.local</code>, Sets tab). Nothing is uploaded; everything runs in your browser.</span>
+    </label>
+    <p class="status" id="load-status"></p>
+    <div class="summary" id="source" hidden></div>
+  </section>
+
+  <section class="panel after-load" id="step-groups" hidden>
+    <h2><span class="num">2</span> Check the groups</h2>
+    <p class="hint">Move tracks 1 to 4 become groups A to D (E to H stay free). A drum kit puts each pad's sample on its own key, pad 1 on C1 (36) as on the Move. A Sampler plays its sample over the keyboard at the Move's pitch. Presets from the MoveGM pack play the MaschineGM sound with the same General MIDI number (and the MoveGM kit plays GM Kit 001 Standard), which sounds better: multisampled and in stereo. Drift and Wavetable synths can't be copied, so they play the MaschineGM sound closest to the preset's name or folder<span class="adv">; pick another, or the Set's own samples, in the Sound column</span>. ▶ plays a group on its own.</p>
+    <p class="hint" id="play-status" role="status"></p>
+    <div class="tablewrap">
+      <table class="tracks r2e-pads m2ms-map" id="map">
+        <thead><tr><th></th><th>Group</th><th>Move track</th><th>Sound</th><th>Effects</th><th class="c-num">Notes</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <ul class="warnings" id="warnings"></ul>
+  </section>
+
+  <section class="panel after-load" id="step-song" hidden>
+    <h2><span class="num">3</span> Preview the scenes</h2>
+    <div class="transport">
+      <button class="btn primary" id="play" type="button">Play preview</button>
+      <span class="time" id="time">0:00</span>
+    </div>
+    <div class="m2ms-bar" id="bar" title="Click to play from here"><span></span></div>
+    <div class="gridwrap"><div class="grid" id="grid"></div></div>
+    <p class="hint">One column per Move scene that has clips, numbered as on the Move (click a number to play from there). Each cell is a clip, which becomes the group's pattern with the same number; a blank cell is an empty clip slot. The preview plays each scene once, as long as its longest clip (shorter clips loop, as on the Move). Click a cell to leave that clip out of its scene, or a group's dot to mute the group everywhere; muted parts are silent in the preview and get no notes in the project. <b>S</b> plays a group on its own.</p>
+    <p class="hint">The preview plays the Set's samples dry, without the Move's or the Maschine's effects. MaschineGM sounds play the same GeneralUser GS sounds through the <a href="../../../teenage-engineering/ep/pack/">EP_GM</a> samples.</p>
+  </section>
+
+  <section class="panel after-load" id="step-save" hidden>
+    <h2><span class="num">4</span> Save the project</h2>
+    <p class="m2ms-name"><label for="name">Project name</label><br><input id="name" type="text" maxlength="60"></p>
+    <div class="buildrow">
+      <button class="btn primary big" id="build" type="button">Download project (zip)</button>
+      <span class="status" id="build-status"></span>
+    </div>
+    <h3 class="r2e-sub">On the Maschine+</h3>
+    <p class="hint" id="needs" hidden>This project plays these MaschineGM sounds, which must be in the <code>Sounds</code> folder of your Maschine user folder (<code>Native Instruments/Maschine 3/Sounds/</code>), each as its <code>.mxsnd</code> file and its <code>… Samples</code> folder: <span id="needed"></span>. If you don't have them yet, <a href="https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.2/MaschineGM-v0.2.zip">download the MaschineGM pack</a> (v0.2, zip, 309 MB) and copy the contents of its <code>Sounds</code> folder there once.</p>
+    <ol class="hint steps">
+      <li>Unzip the download. Its <code>Projects</code> folder holds the project and a "… Samples" folder with the Set's samples it plays.</li>
+      <li>Put the Maschine+ in Storage mode and copy both into <code>Native Instruments/Maschine 3/Projects/</code> on the SD card.</li>
+      <li>On the Maschine+, open the project from the browser (<i>USER › Projects</i>). In Ideas view, Scene 1-8 are the Move's scenes 1-8. Press a scene, then play.</li>
+      <li>Each group's patterns use the Move's clip slots: pattern 3 is the clip in scene 3. Unused slots are named Empty.</li>
+    </ol>
+    <h3 class="r2e-sub">What comes across</h3>
+    <ul class="hint">
+      <li><b>Notes:</b> pitch, velocity, start and length of every note in each clip's loop. Per-note pitch bend and other automation are left out, and so is groove (swing).</li>
+      <li><b>Clips and scenes:</b> clip <i>n</i> of a track is pattern <i>n</i> of its group, as long as the clip's loop; Move scene <i>n</i> is Maschine Scene <i>n</i>.</li>
+      <li><b>Drum kits:</b> each pad's sample on its own key with its transpose. Pads in A-H-D mode play the sample (one shot); if the kit has A-S-R pads, notes last as long as on the Move.</li>
+      <li><b>Samplers:</b> the sample over the whole keyboard, at the Move's pitch.</li>
+      <li><b>Synths</b> (Drift, Wavetable) and <b>MoveGM presets:</b> a MaschineGM sound. The synth patches themselves aren't converted.</li>
+      <li><b>Reverb and delay:</b> a track's Reverb and Delay effects (and a drum kit's return reverb) set its group's Aux 1 and Aux 2 levels, which go to a Plate Reverb on group A pad 15 and a Beat Delay on pad 16. Other effects aren't copied.</li>
+      <li><b>Levels:</b> each track's volume sets its group's sound volume, and each pad's volume and gain (or a Sampler's) are written into its sample file. Every group starts 13 dB lower for headroom; all samples are saved as 24-bit WAVs.</li>
+      <li><b>Tempo:</b> the Set's tempo.</li>
+      <li><b>Not carried yet:</b> pans, the Move's main limiter, choke groups, sample start and length, the Move's other effects, audio track warping.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap sitefoot">
+  <p>The Maschine project format was worked out from projects saved by the Maschine software. MaschineGM samples rendered from GeneralUser GS by S. Christian Collins. Not affiliated with Native Instruments or Ableton; "Maschine" and "Maschine+" are Native Instruments' trademarks, "Move" is Ableton's. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+</footer>
+<script type="module" src="../js/mv2ms/app.js?v=20261209p0"></script>
+</body>
+</html>

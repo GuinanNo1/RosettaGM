@@ -467,3 +467,19 @@ table.convgrid th { color: var(--ink); background: color-mix(in srgb, var(--ink)
 table.convgrid td { color: var(--muted); }
 table.convgrid td.same { background: color-mix(in srgb, var(--ink) 3%, transparent); }
 table.convgrid small { display: block; font: 500 0.78rem var(--body, inherit); color: var(--muted); }
+
+/* Home and manufacturer pages: one card per manufacturer, its devices inside (tools/build_site.py) */
+.card.maker h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0; }
+.card.maker .device { display: flex; flex-direction: column; gap: 8px; }
+.card.maker .device + .device { border-top: 1px solid var(--line); padding-top: 14px; }
+.card.maker h3 { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; margin: 0; font: 700 1.25rem var(--head); }
+.card.maker h3 a { color: inherit; text-decoration: none; }
+.card.maker h3 a:hover { color: var(--accent); }
+.card.maker .kind { margin: -4px 0 0; }
+.card.maker .links { margin-top: 0; }
+.makerjump { margin: 0; font-weight: 600; }
+.navgroup > ul > .navhead:first-child { border-top: 0; margin-top: 0; padding-top: 4px; }
+.navgroups .navgroup > ul .navhead a { display: inline; padding: 0; border-radius: 0; font: inherit; color: inherit; text-decoration: none; }
+.navgroups .navgroup > ul .navhead a:hover, .navgroups .navgroup > ul .navhead a:focus-visible { color: var(--accent); background: none; text-decoration: underline; }
+.card.maker h2 a::after { content: " \2192"; font-size: 0.85em; opacity: 0.6; }
+.card.maker .makerlink { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); }

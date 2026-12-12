@@ -1,0 +1,488 @@
+{
+ "_comment": "The one list of manufacturers, devices and tools. After editing, run: python3 tools/build_site.py (from the repo root). It rebuilds the menu on every page, the home page device list, the Converter finder grid, the manufacturer pages, placeholder device pages and the redirects from old addresses.",
+ "site": "https://guinanno1.github.io/RosettaGM/",
+ "makers": [
+  {
+   "id": "ableton",
+   "name": "Ableton",
+   "devices": [
+    {
+     "id": "move",
+     "path": "ableton/move/",
+     "name": "Move",
+     "menu": "Move",
+     "family": "Move<span class=\"gm\">GM</span>",
+     "status": "alpha",
+     "statusText": "For testing",
+     "kind": "Ableton Move",
+     "blurb": "A General MIDI sound pack for the Ableton Move (128 instruments, 12 drum kits and 23 Drift synths), with converters that turn a MIDI file, an EP project or a Circuit project into a Move Set. The pack and MIDI2Move Sets play on Move hardware."
+    }
+   ]
+  },
+  {
+   "id": "akai",
+   "name": "Akai Professional",
+   "devices": [
+    {
+     "id": "mpc",
+     "path": "akai/mpc/",
+     "name": "MPC",
+     "menu": "MPC (soon)",
+     "status": "soon",
+     "statusText": "Planned",
+     "kind": "Akai MPC Sample, MPC One and other MPCs",
+     "blurb": "Converters between MPC projects and MIDI files, and General MIDI sounds as MPC programs. Research has started: the first step is reading projects saved by the free MPC software.",
+     "placeholder": true
+    }
+   ]
+  },
+  {
+   "id": "m-vave",
+   "name": "M-Vave",
+   "devices": [
+    {
+     "id": "fm-1",
+     "path": "m-vave/fm-1/",
+     "name": "FM-1",
+     "menu": "FM-1 (soon)",
+     "status": "soon",
+     "statusText": "On hold",
+     "kind": "M-Vave FM-1",
+     "blurb": "General MIDI tools for the M-Vave FM-1. On hold until a target firmware is chosen.",
+     "placeholder": true
+    }
+   ]
+  },
+  {
+   "id": "native-instruments",
+   "name": "Native Instruments",
+   "devices": [
+    {
+     "id": "maschine",
+     "path": "native-instruments/maschine/",
+     "name": "Maschine",
+     "menu": "Maschine and Maschine+",
+     "family": "Maschine<span class=\"gm\">GM</span>",
+     "status": "alpha",
+     "statusText": "For testing",
+     "kind": "Maschine 2, Maschine+ and Mk3",
+     "blurb": "Maschine2MIDI turns a Maschine project (.mxprj) into a General MIDI file, and MIDI2Maschine, Circuit2Maschine, EP2Maschine and Move2Maschine make Maschine projects that play the MaschineGM sound pack. Reading is tested on projects from Maschine 2.1 to 2.17 and a Maschine+ on Maschine 3.7.1."
+    }
+   ]
+  },
+  {
+   "id": "novation",
+   "name": "Novation",
+   "devices": [
+    {
+     "id": "circuit",
+     "path": "novation/circuit/",
+     "name": "Circuit Tracks and Circuit Rhythm",
+     "menu": "Circuit Tracks and Rhythm",
+     "family": "Circuit<span class=\"gm\">GM</span>",
+     "status": "ready",
+     "statusText": "Ready",
+     "kind": "Novation Circuit Tracks and Circuit Rhythm",
+     "blurb": "General MIDI sound packs for both Circuits, converters from MIDI files to Circuit packs and back, a player and editor for Circuit Tracks packs (TracksDECK), and a pack trimmer."
+    }
+   ]
+  },
+  {
+   "id": "polyend",
+   "name": "Polyend",
+   "devices": [
+    {
+     "id": "tracker",
+     "path": "polyend/tracker/",
+     "name": "Tracker",
+     "menu": "Tracker (soon)",
+     "family": "Tracker<span class=\"gm\">GM</span>",
+     "status": "soon",
+     "statusText": "Coming soon",
+     "kind": "Polyend Tracker, Tracker+ and Tracker Mini",
+     "blurb": "A General MIDI sound pack of Tracker instruments, with MIDI2Tracker and Tracker2MIDI. Nothing has been tested on a real Tracker yet: every build is experimental and based on the public source of Polyend's Tracker Community Edition firmware."
+    }
+   ]
+  },
+  {
+   "id": "roland",
+   "name": "Roland",
+   "devices": [
+    {
+     "id": "t-8",
+     "path": "roland/t-8/",
+     "name": "T-8",
+     "menu": "T-8",
+     "family": "T8<span class=\"gm\">GM</span>",
+     "status": "alpha",
+     "statusText": "For testing",
+     "kind": "Roland T-8 (AIRA Compact)",
+     "blurb": "MIDI2T8 turns a MIDI file into T-8 patterns: the drum parts on the T-8's six drum sounds and one part on its bass, cut into patterns of up to 32 steps for the T-8's RESTORE drive. Restoring has worked on a T-8."
+    },
+    {
+     "id": "sh-4d",
+     "path": "roland/sh-4d/",
+     "name": "SH-4d",
+     "menu": "SH-4d (soon)",
+     "status": "soon",
+     "statusText": "Planned",
+     "kind": "Roland SH-4d",
+     "blurb": "Converters between SH-4d patterns and MIDI files, through the SH-4d's USB backup. Research has started: the backup format isn't documented, so the first step is comparing backups.",
+     "placeholder": true
+    }
+   ]
+  },
+  {
+   "id": "teenage-engineering",
+   "name": "Teenage Engineering",
+   "devices": [
+    {
+     "id": "ep",
+     "path": "teenage-engineering/ep/",
+     "name": "EP series",
+     "menu": "EP-133, EP-40 and EP-1320",
+     "family": "EP_<span class=\"gm\">GM</span>",
+     "status": "alpha",
+     "statusText": "For testing",
+     "kind": "EP-133 K.O. II, EP-40 Riddim, EP-1320 Medieval",
+     "blurb": "Converters that turn Circuit projects and MIDI files into EP projects with their samples, ready for TE's EP sample tool, and EP projects back into MIDI. The EP_GM sound set gives MIDI parts General MIDI instruments as multisamples with sustain loops. Tested on an EP-40."
+    }
+   ]
+  },
+  {
+   "id": "yamaha",
+   "name": "Yamaha",
+   "devices": [
+    {
+     "id": "seqtrak",
+     "path": "yamaha/seqtrak/",
+     "name": "SEQTRAK",
+     "menu": "SEQTRAK",
+     "family": "Seqtrak<span class=\"gm\">GM</span>",
+     "status": "alpha",
+     "statusText": "Early research",
+     "kind": "Yamaha SEQTRAK",
+     "blurb": "The SEQTRAK is read and written over USB MIDI rather than through files, so its tools are pages that talk to a connected unit. First step: SEQTRAK Probe, a read-only page that reports a SEQTRAK's projects and saves a log. Not yet tried on hardware."
+    }
+   ]
+  }
+ ],
+ "formats": [
+  {
+   "id": "midi",
+   "label": "MIDI file",
+   "menu": "Make a MIDI file"
+  },
+  {
+   "id": "circuit-tracks",
+   "label": "Circuit Tracks",
+   "device": "circuit"
+  },
+  {
+   "id": "circuit-rhythm",
+   "label": "Circuit Rhythm",
+   "device": "circuit"
+  },
+  {
+   "id": "move",
+   "label": "Move",
+   "device": "move"
+  },
+  {
+   "id": "ep",
+   "label": "EP",
+   "device": "ep"
+  },
+  {
+   "id": "maschine",
+   "label": "Maschine",
+   "device": "maschine"
+  },
+  {
+   "id": "t-8",
+   "label": "T-8",
+   "device": "t-8"
+  }
+ ],
+ "deviceMenu": {
+  "circuit": "Circuit",
+  "move": "Move",
+  "ep": "EP",
+  "maschine": "Maschine",
+  "t-8": "T-8"
+ },
+ "tools": [
+  {
+   "name": "TracksGM",
+   "path": "novation/circuit/tracksgm/",
+   "kind": "pack"
+  },
+  {
+   "name": "RhythmGM",
+   "path": "novation/circuit/rhythmgm/",
+   "kind": "pack"
+  },
+  {
+   "name": "MoveGM",
+   "path": "ableton/move/pack/",
+   "kind": "pack"
+  },
+  {
+   "name": "EP_GM",
+   "path": "teenage-engineering/ep/pack/",
+   "kind": "pack"
+  },
+  {
+   "name": "MaschineGM",
+   "path": "native-instruments/maschine/pack/",
+   "kind": "pack"
+  },
+  {
+   "name": "Circuit2MIDI",
+   "path": "novation/circuit/circuit2midi/",
+   "kind": "converter",
+   "from": [
+    "circuit-tracks",
+    "circuit-rhythm"
+   ],
+   "to": [
+    "midi"
+   ]
+  },
+  {
+   "name": "EP2MIDI",
+   "path": "teenage-engineering/ep/ep2midi/",
+   "kind": "converter",
+   "from": [
+    "ep"
+   ],
+   "to": [
+    "midi"
+   ]
+  },
+  {
+   "name": "Maschine2MIDI",
+   "path": "native-instruments/maschine/maschine2midi/",
+   "kind": "converter",
+   "from": [
+    "maschine"
+   ],
+   "to": [
+    "midi"
+   ]
+  },
+  {
+   "name": "MIDI2Circuit",
+   "path": "novation/circuit/midi2circuit/",
+   "kind": "converter",
+   "from": [
+    "midi"
+   ],
+   "to": [
+    "circuit-tracks"
+   ]
+  },
+  {
+   "name": "MIDI2Rhythm",
+   "path": "novation/circuit/midi2rhythm/",
+   "kind": "converter",
+   "from": [
+    "midi"
+   ],
+   "to": [
+    "circuit-rhythm"
+   ]
+  },
+  {
+   "name": "Circuit2Circuit",
+   "path": "novation/circuit/circuit2circuit/",
+   "kind": "converter",
+   "from": [
+    "circuit-tracks",
+    "circuit-rhythm"
+   ],
+   "to": [
+    "circuit-tracks",
+    "circuit-rhythm"
+   ]
+  },
+  {
+   "name": "MIDI2Move",
+   "path": "ableton/move/midi2move/",
+   "kind": "converter",
+   "from": [
+    "midi"
+   ],
+   "to": [
+    "move"
+   ]
+  },
+  {
+   "name": "Circuit2Move",
+   "path": "ableton/move/circuit2move/",
+   "kind": "converter",
+   "from": [
+    "circuit-tracks",
+    "circuit-rhythm"
+   ],
+   "to": [
+    "move"
+   ]
+  },
+  {
+   "name": "EP2Move",
+   "path": "ableton/move/ep2move/",
+   "kind": "converter",
+   "from": [
+    "ep"
+   ],
+   "to": [
+    "move"
+   ]
+  },
+  {
+   "name": "MIDI2EP",
+   "path": "teenage-engineering/ep/midi2ep/",
+   "kind": "converter",
+   "from": [
+    "midi"
+   ],
+   "to": [
+    "ep"
+   ]
+  },
+  {
+   "name": "Tracks2EP",
+   "path": "teenage-engineering/ep/tracks2ep/",
+   "kind": "converter",
+   "from": [
+    "circuit-tracks"
+   ],
+   "to": [
+    "ep"
+   ]
+  },
+  {
+   "name": "Rhythm2EP",
+   "path": "teenage-engineering/ep/rhythm2ep/",
+   "kind": "converter",
+   "from": [
+    "circuit-rhythm"
+   ],
+   "to": [
+    "ep"
+   ]
+  },
+  {
+   "name": "EP2EP",
+   "path": "teenage-engineering/ep/ep2ep/",
+   "kind": "converter",
+   "from": [
+    "ep"
+   ],
+   "to": [
+    "ep"
+   ],
+   "note": "to another EP model"
+  },
+  {
+   "name": "MIDI2Maschine",
+   "path": "native-instruments/maschine/midi2maschine/",
+   "kind": "converter",
+   "from": [
+    "midi"
+   ],
+   "to": [
+    "maschine"
+   ]
+  },
+  {
+   "name": "Circuit2Maschine",
+   "path": "native-instruments/maschine/circuit2maschine/",
+   "kind": "converter",
+   "from": [
+    "circuit-tracks",
+    "circuit-rhythm"
+   ],
+   "to": [
+    "maschine"
+   ]
+  },
+  {
+   "name": "EP2Maschine",
+   "path": "native-instruments/maschine/ep2maschine/",
+   "kind": "converter",
+   "from": [
+    "ep"
+   ],
+   "to": [
+    "maschine"
+   ]
+  },
+  {
+   "name": "Move2Maschine",
+   "path": "native-instruments/maschine/move2maschine/",
+   "kind": "converter",
+   "from": [
+    "move"
+   ],
+   "to": [
+    "maschine"
+   ]
+  },
+  {
+   "name": "MIDI2T8",
+   "path": "roland/t-8/midi2t8/",
+   "kind": "converter",
+   "from": [
+    "midi"
+   ],
+   "to": [
+    "t-8"
+   ]
+  },
+  {
+   "name": "TracksDECK",
+   "path": "novation/circuit/tracksdeck/",
+   "kind": "deck"
+  },
+  {
+   "name": "TracksMAKER",
+   "path": "novation/circuit/tracksmaker/",
+   "kind": "deck",
+   "soon": true
+  },
+  {
+   "name": "RhythmDECK",
+   "path": "novation/circuit/rhythmdeck/",
+   "kind": "deck",
+   "soon": true
+  },
+  {
+   "name": "RhythmMAKER",
+   "path": "novation/circuit/rhythmmaker/",
+   "kind": "deck",
+   "soon": true
+  },
+  {
+   "name": "CircuitTrim",
+   "path": "novation/circuit/circuittrim/",
+   "kind": "trim"
+  },
+  {
+   "name": "SEQTRAK Probe",
+   "path": "yamaha/seqtrak/probe/",
+   "kind": "other"
+  }
+ ],
+ "moved": {
+  "circuitgm/": "novation/circuit/",
+  "movegm/": "ableton/move/",
+  "ep_gm/": "teenage-engineering/ep/",
+  "epgm/": "teenage-engineering/ep/",
+  "maschinegm/": "native-instruments/maschine/",
+  "seqtrakgm/": "yamaha/seqtrak/",
+  "trackergm/": "polyend/tracker/",
+  "t8gm/": "roland/t-8/"
+ }
+}

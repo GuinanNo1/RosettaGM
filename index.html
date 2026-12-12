@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261208menu">
+<link rel="stylesheet" href="css/app.css?v=20261212maker2">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -31,24 +31,36 @@
     <ul class="navgroups">
       <li class="navgroup">
         <button type="button" aria-haspopup="true">Devices</button>
-        <ul>
-          <li><a href="circuitgm/">Novation Circuit (CircuitGM)</a></li>
-          <li><a href="movegm/">Ableton Move (MoveGM)</a></li>
-          <li><a href="ep_gm/">Teenage Engineering EP (EP_GM)</a></li>
-          <li><a href="maschinegm/">Native Instruments Maschine (MaschineGM)</a></li>
-          <li><a href="seqtrakgm/">Yamaha SEQTRAK (SeqtrakGM)</a></li>
-          <li><a href="trackergm/">Polyend Tracker (TrackerGM)</a></li>
-          <li><a href="t8gm/">Roland T-8 (T8GM)</a></li>
+        <ul class="navconv">
+          <li class="navhead"><a href="ableton/">Ableton</a></li>
+          <li><a href="ableton/move/">Move</a></li>
+          <li class="navhead"><a href="akai/">Akai Professional</a></li>
+          <li><a href="akai/mpc/">MPC (soon)</a></li>
+          <li class="navhead"><a href="m-vave/">M-Vave</a></li>
+          <li><a href="m-vave/fm-1/">FM-1 (soon)</a></li>
+          <li class="navhead"><a href="native-instruments/">Native Instruments</a></li>
+          <li><a href="native-instruments/maschine/">Maschine and Maschine+</a></li>
+          <li class="navhead"><a href="novation/">Novation</a></li>
+          <li><a href="novation/circuit/">Circuit Tracks and Rhythm</a></li>
+          <li class="navhead"><a href="polyend/">Polyend</a></li>
+          <li><a href="polyend/tracker/">Tracker (soon)</a></li>
+          <li class="navhead"><a href="roland/">Roland</a></li>
+          <li><a href="roland/t-8/">T-8</a></li>
+          <li><a href="roland/sh-4d/">SH-4d (soon)</a></li>
+          <li class="navhead"><a href="teenage-engineering/">Teenage Engineering</a></li>
+          <li><a href="teenage-engineering/ep/">EP-133, EP-40 and EP-1320</a></li>
+          <li class="navhead"><a href="yamaha/">Yamaha</a></li>
+          <li><a href="yamaha/seqtrak/">SEQTRAK</a></li>
         </ul>
       </li>
       <li class="navgroup">
         <button type="button" aria-haspopup="true">General MIDI Packs</button>
         <ul>
-          <li><a href="circuitgm/tracksgm/">TracksGM</a></li>
-          <li><a href="circuitgm/rhythmgm/">RhythmGM</a></li>
-          <li><a href="movegm/pack/">MoveGM</a></li>
-          <li><a href="ep_gm/pack/">EP_GM</a></li>
-          <li><a href="maschinegm/pack/">MaschineGM</a></li>
+          <li><a href="novation/circuit/tracksgm/">TracksGM</a></li>
+          <li><a href="novation/circuit/rhythmgm/">RhythmGM</a></li>
+          <li><a href="ableton/move/pack/">MoveGM</a></li>
+          <li><a href="teenage-engineering/ep/pack/">EP_GM</a></li>
+          <li><a href="native-instruments/maschine/pack/">MaschineGM</a></li>
         </ul>
       </li>
       <li class="navgroup">
@@ -56,44 +68,44 @@
         <ul class="navconv">
           <li><a href="converters/">Converter finder</a></li>
           <li class="navhead">Make a MIDI file</li>
-          <li><a href="circuitgm/circuit2midi/">Circuit2MIDI</a></li>
-          <li><a href="ep_gm/ep2midi/">EP2MIDI</a></li>
-          <li><a href="maschinegm/maschine2midi/">Maschine2MIDI</a></li>
-          <li class="navhead">Make for Circuit</li>
-          <li><a href="circuitgm/midi2circuit/">MIDI2Circuit</a></li>
-          <li><a href="circuitgm/midi2rhythm/">MIDI2Rhythm</a></li>
-          <li><a href="circuitgm/circuit2circuit/">Circuit2Circuit</a></li>
+          <li><a href="novation/circuit/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="teenage-engineering/ep/ep2midi/">EP2MIDI</a></li>
+          <li><a href="native-instruments/maschine/maschine2midi/">Maschine2MIDI</a></li>
           <li class="navhead">Make for Move</li>
-          <li><a href="movegm/midi2move/">MIDI2Move</a></li>
-          <li><a href="movegm/circuit2move/">Circuit2Move</a></li>
-          <li><a href="movegm/ep2move/">EP2Move</a></li>
-          <li class="navhead">Make for EP</li>
-          <li><a href="ep_gm/midi2ep/">MIDI2EP</a></li>
-          <li><a href="ep_gm/tracks2ep/">Tracks2EP</a></li>
-          <li><a href="ep_gm/rhythm2ep/">Rhythm2EP</a></li>
-          <li><a href="ep_gm/ep2ep/">EP2EP</a></li>
+          <li><a href="ableton/move/midi2move/">MIDI2Move</a></li>
+          <li><a href="ableton/move/circuit2move/">Circuit2Move</a></li>
+          <li><a href="ableton/move/ep2move/">EP2Move</a></li>
           <li class="navhead">Make for Maschine</li>
-          <li><a href="maschinegm/midi2maschine/">MIDI2Maschine</a></li>
-          <li><a href="maschinegm/circuit2maschine/">Circuit2Maschine</a></li>
-          <li><a href="maschinegm/ep2maschine/">EP2Maschine</a></li>
-          <li><a href="maschinegm/move2maschine/">Move2Maschine</a></li>
+          <li><a href="native-instruments/maschine/midi2maschine/">MIDI2Maschine</a></li>
+          <li><a href="native-instruments/maschine/circuit2maschine/">Circuit2Maschine</a></li>
+          <li><a href="native-instruments/maschine/ep2maschine/">EP2Maschine</a></li>
+          <li><a href="native-instruments/maschine/move2maschine/">Move2Maschine</a></li>
+          <li class="navhead">Make for Circuit</li>
+          <li><a href="novation/circuit/midi2circuit/">MIDI2Circuit</a></li>
+          <li><a href="novation/circuit/midi2rhythm/">MIDI2Rhythm</a></li>
+          <li><a href="novation/circuit/circuit2circuit/">Circuit2Circuit</a></li>
           <li class="navhead">Make for T-8</li>
-          <li><a href="t8gm/midi2t8/">MIDI2T8</a></li>
+          <li><a href="roland/t-8/midi2t8/">MIDI2T8</a></li>
+          <li class="navhead">Make for EP</li>
+          <li><a href="teenage-engineering/ep/midi2ep/">MIDI2EP</a></li>
+          <li><a href="teenage-engineering/ep/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="teenage-engineering/ep/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="teenage-engineering/ep/ep2ep/">EP2EP</a></li>
         </ul>
       </li>
       <li class="navgroup">
         <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
         <ul>
-          <li><a href="circuitgm/tracksdeck/">TracksDECK</a></li>
-          <li><a href="circuitgm/tracksmaker/">TracksMAKER (soon)</a></li>
-          <li><a href="circuitgm/rhythmdeck/">RhythmDECK (soon)</a></li>
-          <li><a href="circuitgm/rhythmmaker/">RhythmMAKER (soon)</a></li>
+          <li><a href="novation/circuit/tracksdeck/">TracksDECK</a></li>
+          <li><a href="novation/circuit/tracksmaker/">TracksMAKER (soon)</a></li>
+          <li><a href="novation/circuit/rhythmdeck/">RhythmDECK (soon)</a></li>
+          <li><a href="novation/circuit/rhythmmaker/">RhythmMAKER (soon)</a></li>
         </ul>
       </li>
       <li class="navgroup">
         <button type="button" aria-haspopup="true">Pack Trimming</button>
         <ul>
-          <li><a href="circuitgm/circuittrim/">CircuitTrim</a></li>
+          <li><a href="novation/circuit/circuittrim/">CircuitTrim</a></li>
         </ul>
       </li>
     </ul>
@@ -108,66 +120,118 @@
 </header>
 
 <main class="wrap">
-  <p class="section-title">Devices</p>
-  <div class="cards">
-    <section class="panel card">
-      <h2><a href="circuitgm/">Circuit<span class="gm">GM</span></a> <span class="status-tag ready">Ready</span></h2>
-      <p class="kind">Novation Circuit Tracks and Circuit Rhythm</p>
-      <p>General MIDI sound packs for both Circuits, converters from MIDI files to Circuit packs and back, a player and editor for Circuit Tracks packs (TracksDECK), and a pack trimmer.</p>
-      <p class="links"><a href="circuitgm/">All CircuitGM packs and tools</a></p>
-      <p class="links">Packs: <a href="circuitgm/tracksgm/">TracksGM</a> · <a href="circuitgm/rhythmgm/">RhythmGM</a><br>
-        Tools: <a href="circuitgm/midi2circuit/">MIDI2Circuit</a> · <a href="circuitgm/midi2rhythm/">MIDI2Rhythm</a> · <a href="circuitgm/circuit2midi/">Circuit2MIDI</a> · <a href="circuitgm/circuit2circuit/">Circuit2Circuit</a> · <a href="circuitgm/circuittrim/">CircuitTrim</a><br>
-        Players/Editors: <a href="circuitgm/tracksdeck/">TracksDECK</a> · <a href="circuitgm/tracksmaker/">TracksMAKER</a> (soon) · <a href="circuitgm/rhythmdeck/">RhythmDECK</a> (soon) · <a href="circuitgm/rhythmmaker/">RhythmMAKER</a> (soon)</p>
+  <p class="section-title">Devices by manufacturer</p>
+  <!-- devices -->
+  <div class="cards makers">
+    <section class="panel card maker" id="ableton">
+      <h2><a href="ableton/">Ableton</a></h2>
+      <section class="device">
+        <h3><a href="ableton/move/">Move<span class="gm">GM</span></a> <span class="status-tag alpha">For testing</span></h3>
+        <p class="kind">Ableton Move</p>
+        <p>A General MIDI sound pack for the Ableton Move (128 instruments, 12 drum kits and 23 Drift synths), with converters that turn a MIDI file, an EP project or a Circuit project into a Move Set. The pack and MIDI2Move Sets play on Move hardware.</p>
+        <p class="links">Pack: <a href="ableton/move/pack/">MoveGM</a><br>Tools: <a href="ableton/move/midi2move/">MIDI2Move</a> · <a href="ableton/move/circuit2move/">Circuit2Move</a> · <a href="ableton/move/ep2move/">EP2Move</a><br>Also from Move: <a href="native-instruments/maschine/move2maschine/">Move2Maschine</a></p>
+        <p class="links"><a href="ableton/move/">All MoveGM packs and tools →</a></p>
+      </section>
+      <p class="links makerlink"><a href="ableton/">Ableton page →</a></p>
     </section>
-    <section class="panel card">
-      <h2><a href="movegm/">Move<span class="gm">GM</span></a> <span class="status-tag alpha">For testing</span></h2>
-      <p class="kind">Ableton Move</p>
-      <p>A General MIDI sound pack for the Ableton Move (128 instruments, 12 drum kits and 23 Drift synths), with MIDI2Move, EP2Move and Circuit2Move, which turn a MIDI file, an EP project or a Circuit project into a Move Set. The pack and MIDI2Move Sets play on Move hardware (Ian's tests, 6 Dec 2026).</p>
-      <p class="links"><a href="movegm/">All MoveGM packs and tools</a></p>
-      <p class="links">Pack: <a href="movegm/pack/">MoveGM</a><br>
-        Tools: <a href="movegm/midi2move/">MIDI2Move</a> · <a href="movegm/ep2move/">EP2Move</a> · <a href="movegm/circuit2move/">Circuit2Move</a></p>
+    <section class="panel card maker" id="akai">
+      <h2><a href="akai/">Akai Professional</a></h2>
+      <section class="device">
+        <h3><a href="akai/mpc/">MPC</a> <span class="status-tag soon">Planned</span></h3>
+        <p class="kind">Akai MPC Sample, MPC One and other MPCs</p>
+        <p>Converters between MPC projects and MIDI files, and General MIDI sounds as MPC programs. Research has started: the first step is reading projects saved by the free MPC software.</p>
+        <p class="links"><a href="akai/mpc/">About MPC →</a></p>
+      </section>
+      <p class="links makerlink"><a href="akai/">Akai Professional page →</a></p>
     </section>
-    <section class="panel card">
-      <h2><a href="ep_gm/">EP_<span class="gm">GM</span></a> <span class="status-tag alpha">For testing</span></h2>
-      <p class="kind">Teenage Engineering EP-40 Riddim (EP series)</p>
-      <p>Rhythm2EP, Tracks2EP and MIDI2EP turn Circuit Rhythm and Circuit Tracks projects and MIDI files into EP-40 projects with their samples, ready for TE's EP sample tool. The EP_GM sound set gives MIDI parts General MIDI instruments as multisamples with sustain loops. Tested on an EP-40.</p>
-      <p class="links"><a href="ep_gm/">All EP_GM tools</a></p>
-      <p class="links">Pack: <a href="ep_gm/pack/">EP_GM</a><br>Tools: <a href="ep_gm/rhythm2ep/">Rhythm2EP</a> · <a href="ep_gm/tracks2ep/">Tracks2EP</a> · <a href="ep_gm/midi2ep/">MIDI2EP</a> · <a href="ep_gm/ep2ep/">EP2EP</a> · <a href="ep_gm/ep2midi/">EP2MIDI</a> · <a href="movegm/ep2move/">EP2Move</a> · <a href="maschinegm/ep2maschine/">EP2Maschine</a>, <a href="maschinegm/move2maschine/">Move2Maschine</a></p>
+    <section class="panel card maker" id="m-vave">
+      <h2><a href="m-vave/">M-Vave</a></h2>
+      <section class="device">
+        <h3><a href="m-vave/fm-1/">FM-1</a> <span class="status-tag soon">On hold</span></h3>
+        <p class="kind">M-Vave FM-1</p>
+        <p>General MIDI tools for the M-Vave FM-1. On hold until a target firmware is chosen.</p>
+        <p class="links"><a href="m-vave/fm-1/">About FM-1 →</a></p>
+      </section>
+      <p class="links makerlink"><a href="m-vave/">M-Vave page →</a></p>
     </section>
-    <section class="panel card">
-      <h2><a href="maschinegm/">Maschine<span class="gm">GM</span></a> <span class="status-tag alpha">For testing</span></h2>
-      <p class="kind">Native Instruments Maschine (Maschine 2, Maschine+, Mk3)</p>
-      <p>Maschine2MIDI turns a Maschine project (.mxprj) into a General MIDI file: scenes in order, drum sounds on channel 10 with a GM drum note guessed from each name, and a guessed GM instrument for every other sound. Tested on projects saved by Maschine 2.1 to 2.17 and by a Maschine+ on Maschine 3.7.1.</p>
-      <p class="links"><a href="maschinegm/">All MaschineGM packs and tools</a></p>
-      <p class="links">Pack: <a href="maschinegm/pack/">MaschineGM</a><br>
-        Tools: <a href="maschinegm/maschine2midi/">Maschine2MIDI</a>, <a href="maschinegm/midi2maschine/">MIDI2Maschine</a>, <a href="maschinegm/circuit2maschine/">Circuit2Maschine</a>, <a href="maschinegm/ep2maschine/">EP2Maschine</a></p>
+    <section class="panel card maker" id="native-instruments">
+      <h2><a href="native-instruments/">Native Instruments</a></h2>
+      <section class="device">
+        <h3><a href="native-instruments/maschine/">Maschine<span class="gm">GM</span></a> <span class="status-tag alpha">For testing</span></h3>
+        <p class="kind">Maschine 2, Maschine+ and Mk3</p>
+        <p>Maschine2MIDI turns a Maschine project (.mxprj) into a General MIDI file, and MIDI2Maschine, Circuit2Maschine, EP2Maschine and Move2Maschine make Maschine projects that play the MaschineGM sound pack. Reading is tested on projects from Maschine 2.1 to 2.17 and a Maschine+ on Maschine 3.7.1.</p>
+        <p class="links">Pack: <a href="native-instruments/maschine/pack/">MaschineGM</a><br>Tools: <a href="native-instruments/maschine/maschine2midi/">Maschine2MIDI</a> · <a href="native-instruments/maschine/midi2maschine/">MIDI2Maschine</a> · <a href="native-instruments/maschine/circuit2maschine/">Circuit2Maschine</a> · <a href="native-instruments/maschine/ep2maschine/">EP2Maschine</a> · <a href="native-instruments/maschine/move2maschine/">Move2Maschine</a></p>
+        <p class="links"><a href="native-instruments/maschine/">All MaschineGM packs and tools →</a></p>
+      </section>
+      <p class="links makerlink"><a href="native-instruments/">Native Instruments page →</a></p>
     </section>
-    <section class="panel card">
-      <h2><a href="seqtrakgm/">Seqtrak<span class="gm">GM</span></a> <span class="status-tag alpha">Early research</span></h2>
-      <p class="kind">Yamaha SEQTRAK</p>
-      <p>The SEQTRAK is read and written over USB MIDI rather than through files, so its tools will be pages that talk to a connected unit. First step: SEQTRAK Probe, a read-only page that reports a SEQTRAK's projects, tracks, sounds, patterns and scenes and saves a log. Not yet tried on hardware.</p>
-      <p class="links"><a href="seqtrakgm/">All SeqtrakGM tools</a></p>
-      <p class="links">Tools: <a href="seqtrakgm/probe/">SEQTRAK Probe</a></p>
+    <section class="panel card maker" id="novation">
+      <h2><a href="novation/">Novation</a></h2>
+      <section class="device">
+        <h3><a href="novation/circuit/">Circuit<span class="gm">GM</span></a> <span class="status-tag ready">Ready</span></h3>
+        <p class="kind">Novation Circuit Tracks and Circuit Rhythm</p>
+        <p>General MIDI sound packs for both Circuits, converters from MIDI files to Circuit packs and back, a player and editor for Circuit Tracks packs (TracksDECK), and a pack trimmer.</p>
+        <p class="links">Packs: <a href="novation/circuit/tracksgm/">TracksGM</a> · <a href="novation/circuit/rhythmgm/">RhythmGM</a><br>Tools: <a href="novation/circuit/circuit2midi/">Circuit2MIDI</a> · <a href="novation/circuit/midi2circuit/">MIDI2Circuit</a> · <a href="novation/circuit/midi2rhythm/">MIDI2Rhythm</a> · <a href="novation/circuit/circuit2circuit/">Circuit2Circuit</a> · <a href="novation/circuit/circuittrim/">CircuitTrim</a><br>Players and editors: <a href="novation/circuit/tracksdeck/">TracksDECK</a> · <a href="novation/circuit/tracksmaker/">TracksMAKER</a> (soon) · <a href="novation/circuit/rhythmdeck/">RhythmDECK</a> (soon) · <a href="novation/circuit/rhythmmaker/">RhythmMAKER</a> (soon)<br>Also from Circuit: <a href="ableton/move/circuit2move/">Circuit2Move</a> · <a href="teenage-engineering/ep/tracks2ep/">Tracks2EP</a> · <a href="teenage-engineering/ep/rhythm2ep/">Rhythm2EP</a> · <a href="native-instruments/maschine/circuit2maschine/">Circuit2Maschine</a></p>
+        <p class="links"><a href="novation/circuit/">All CircuitGM packs and tools →</a></p>
+      </section>
+      <p class="links makerlink"><a href="novation/">Novation page →</a></p>
     </section>
-    <section class="panel card">
-      <h2><a href="t8gm/">T8<span class="gm">GM</span></a> <span class="status-tag alpha">For testing</span></h2>
-      <p class="kind">Roland T-8 (AIRA Compact)</p>
-      <p>MIDI2T8 turns a MIDI file into T-8 patterns: the drum parts on the T-8's six drum sounds, one part on its bass, cut into patterns of up to 32 steps for the T-8's RESTORE drive. Restoring has worked on a T-8.</p>
-      <p class="links"><a href="t8gm/">All T8GM tools</a></p>
-      <p class="links">Tools: <a href="t8gm/midi2t8/">MIDI2T8</a></p>
+    <section class="panel card maker" id="polyend">
+      <h2><a href="polyend/">Polyend</a></h2>
+      <section class="device">
+        <h3><a href="polyend/tracker/">Tracker<span class="gm">GM</span></a> <span class="status-tag soon">Coming soon</span></h3>
+        <p class="kind">Polyend Tracker, Tracker+ and Tracker Mini</p>
+        <p>A General MIDI sound pack of Tracker instruments, with MIDI2Tracker and Tracker2MIDI. Nothing has been tested on a real Tracker yet: every build is experimental and based on the public source of Polyend&#x27;s Tracker Community Edition firmware.</p>
+        <p class="links"><a href="polyend/tracker/">About TrackerGM →</a></p>
+      </section>
+      <p class="links makerlink"><a href="polyend/">Polyend page →</a></p>
     </section>
-    <section class="panel card">
-      <h2><a href="trackergm/">Tracker<span class="gm">GM</span></a> <span class="status-tag soon">Coming soon</span></h2>
-      <p class="kind">Polyend Tracker, Tracker+ and Tracker Mini</p>
-      <p>A General MIDI sound pack of Tracker instruments, with MIDI2Tracker and Tracker2MIDI to turn MIDI files into Tracker projects and back. No part of it has been tested on a real Tracker yet: every build is experimental and based on the public source code and documentation of Polyend's Tracker Community Edition firmware.</p>
-      <p class="links"><a href="trackergm/">About TrackerGM</a></p>
+    <section class="panel card maker" id="roland">
+      <h2><a href="roland/">Roland</a></h2>
+      <section class="device">
+        <h3><a href="roland/t-8/">T8<span class="gm">GM</span></a> <span class="status-tag alpha">For testing</span></h3>
+        <p class="kind">Roland T-8 (AIRA Compact)</p>
+        <p>MIDI2T8 turns a MIDI file into T-8 patterns: the drum parts on the T-8&#x27;s six drum sounds and one part on its bass, cut into patterns of up to 32 steps for the T-8&#x27;s RESTORE drive. Restoring has worked on a T-8.</p>
+        <p class="links">Tools: <a href="roland/t-8/midi2t8/">MIDI2T8</a></p>
+        <p class="links"><a href="roland/t-8/">All T8GM packs and tools →</a></p>
+      </section>
+      <section class="device">
+        <h3><a href="roland/sh-4d/">SH-4d</a> <span class="status-tag soon">Planned</span></h3>
+        <p class="kind">Roland SH-4d</p>
+        <p>Converters between SH-4d patterns and MIDI files, through the SH-4d&#x27;s USB backup. Research has started: the backup format isn&#x27;t documented, so the first step is comparing backups.</p>
+        <p class="links"><a href="roland/sh-4d/">About SH-4d →</a></p>
+      </section>
+      <p class="links makerlink"><a href="roland/">Roland page →</a></p>
+    </section>
+    <section class="panel card maker" id="teenage-engineering">
+      <h2><a href="teenage-engineering/">Teenage Engineering</a></h2>
+      <section class="device">
+        <h3><a href="teenage-engineering/ep/">EP_<span class="gm">GM</span></a> <span class="status-tag alpha">For testing</span></h3>
+        <p class="kind">EP-133 K.O. II, EP-40 Riddim, EP-1320 Medieval</p>
+        <p>Converters that turn Circuit projects and MIDI files into EP projects with their samples, ready for TE&#x27;s EP sample tool, and EP projects back into MIDI. The EP_GM sound set gives MIDI parts General MIDI instruments as multisamples with sustain loops. Tested on an EP-40.</p>
+        <p class="links">Pack: <a href="teenage-engineering/ep/pack/">EP_GM</a><br>Tools: <a href="teenage-engineering/ep/ep2midi/">EP2MIDI</a> · <a href="teenage-engineering/ep/midi2ep/">MIDI2EP</a> · <a href="teenage-engineering/ep/tracks2ep/">Tracks2EP</a> · <a href="teenage-engineering/ep/rhythm2ep/">Rhythm2EP</a> · <a href="teenage-engineering/ep/ep2ep/">EP2EP</a><br>Also from EP: <a href="ableton/move/ep2move/">EP2Move</a> · <a href="native-instruments/maschine/ep2maschine/">EP2Maschine</a></p>
+        <p class="links"><a href="teenage-engineering/ep/">All EP_GM packs and tools →</a></p>
+      </section>
+      <p class="links makerlink"><a href="teenage-engineering/">Teenage Engineering page →</a></p>
+    </section>
+    <section class="panel card maker" id="yamaha">
+      <h2><a href="yamaha/">Yamaha</a></h2>
+      <section class="device">
+        <h3><a href="yamaha/seqtrak/">Seqtrak<span class="gm">GM</span></a> <span class="status-tag alpha">Early research</span></h3>
+        <p class="kind">Yamaha SEQTRAK</p>
+        <p>The SEQTRAK is read and written over USB MIDI rather than through files, so its tools are pages that talk to a connected unit. First step: SEQTRAK Probe, a read-only page that reports a SEQTRAK&#x27;s projects and saves a log. Not yet tried on hardware.</p>
+        <p class="links">Tools: <a href="yamaha/seqtrak/probe/">SEQTRAK Probe</a></p>
+        <p class="links"><a href="yamaha/seqtrak/">All SeqtrakGM packs and tools →</a></p>
+      </section>
+      <p class="links makerlink"><a href="yamaha/">Yamaha page →</a></p>
     </section>
   </div>
+  <!-- /devices -->
 </main>
 
 <footer class="wrap sitefoot">
   <p>Samples: <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins. Circuit project-format code and research: <a href="https://github.com/namirsab/circuit-tracks-tools">circuit-tracks-tools</a> by Namir Sayed-Ahmad Baraza, and <a href="https://github.com/Ondrysak/ncstool">ncstool</a>.</p>
-  <p>Not affiliated with Novation, Focusrite or Ableton; "Circuit Tracks", "Circuit Rhythm" and "Components" are trademarks of Focusrite, and "Move" and "Live" of Ableton; not affiliated with Yamaha ("SEQTRAK" is a trademark of Yamaha Corporation) or Polyend; not affiliated with Roland ("T-8" is a trademark of Roland). <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+  <p>Not affiliated with Ableton, Akai Professional, M-Vave, Native Instruments, Novation or Focusrite, Polyend, Roland, Teenage Engineering or Yamaha. Product names such as "Circuit Tracks", "Move", "Maschine", "EP-40", "Tracker", "T-8" and "SEQTRAK" are trademarks of their owners. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
 </body>
 </html>
