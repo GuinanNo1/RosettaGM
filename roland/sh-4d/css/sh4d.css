@@ -38,3 +38,6 @@ ol.steps li { margin: 4px 0; }
 .sh-edgrid { --cw: 13px; --ch: 15px; gap: 1px; }
 .sh-edgrid b { font-size: 0.66rem; }
 #ed-vel { width: 4.5em; font: inherit; }
+/* SH4dGM tone map page */
+.gmmap td.c-num, .gmmap th.c-num { text-align: right; font-variant-numeric: tabular-nums; }
+.gmmap tr.fam th { text-align: left; text-transform: none; letter-spacing: 0; font: 600 0.9rem var(--head); color: var(--ink); }

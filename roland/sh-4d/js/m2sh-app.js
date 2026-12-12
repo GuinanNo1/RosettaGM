@@ -3,9 +3,9 @@
 import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
-import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, gmTone, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261212meter';
-const VERSION = '0.8';      // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
-import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName } from './sh4d-ui.js?v=20261212pv';
+import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, gmTone, gmKit, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261212gm';
+const VERSION = '0.9';      // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
+import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName } from './sh4d-ui.js?v=20261212gm';
 
 const $ = (s) => document.querySelector(s);
 const state = { tones: null, svd: null, idx: null, slots: [], song: null, file: '', assign: {}, picked: [null, null, null, null], r: null, orig: {}, edPart: 0 };
@@ -85,7 +85,13 @@ $('#parts').addEventListener('click', (ev) => {
 
 // ---------- Step 4: tones ----------
 const sourcesOn = (k) => state.song.sources.filter((s) => state.assign[s.id] === k);
-const toneFor = (k) => state.picked[k] ?? (k < 4 && sourcesOn(k)[0] ? gmTone(state.idx, sourcesOn(k)[0].program) : null);
+// Default (SH4dGM): the GM program's preset on parts 1-4, the GS kit's preset kit on R; 'keep' = the pattern's own kit.
+const toneFor = (k) => {
+  const p = state.picked[k], s = sourcesOn(k)[0];
+  if (p === 'keep') return null;
+  if (p) return p;
+  return s ? (k < 4 ? gmTone(state.idx, s.program) : gmKit(state.idx, s.program)) : null;
+};
 function renderTones() {
   const tb = $('#tones tbody'); tb.innerHTML = '';
   for (let k = 0; k < 5; k++) {
@@ -94,8 +100,9 @@ function renderTones() {
     if (src.length && k === 4) {
       const sel = document.createElement('select');
       sel.setAttribute('aria-label', 'Rhythm kit');
-      sel.innerHTML = `<option value="">Keep the pattern's kit</option>` + state.idx.kits.map((t) => `<option value="${t.pc}"${state.picked[4] === t ? ' selected' : ''}>${String(t.pc + 1).padStart(2, '0')} ${esc(t.name)}</option>`).join('');
-      sel.addEventListener('change', () => { state.picked[4] = sel.value === '' ? null : state.idx.kits[+sel.value]; update(); });
+      const cur = toneFor(4);
+      sel.innerHTML = `<option value="keep"${cur ? '' : ' selected'}>Keep the pattern's kit</option>` + state.idx.kits.map((t) => `<option value="${t.pc}"${cur === t ? ' selected' : ''}>${String(t.pc + 1).padStart(2, '0')} ${esc(t.name)}</option>`).join('');
+      sel.addEventListener('change', () => { state.picked[4] = sel.value === 'keep' ? 'keep' : state.idx.kits[+sel.value]; update(); });
       tr.lastElementChild.append(sel);
     } else if (src.length) tr.lastElementChild.append(tonePicker(state.idx, toneFor(k), (t) => { state.picked[k] = t; update(); }));
     else tr.lastElementChild.innerHTML = '<span class="small-note">Kept as it is</span>';
