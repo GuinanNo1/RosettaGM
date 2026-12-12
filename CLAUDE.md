@@ -113,6 +113,9 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
 - Family folder `roland/t-8/` (T8GM), started 11 Dec 2026. Ian owns a T-8; backups in `~/Documents/Claude/T-8/`.
   MIDI2t8 (`roland/t-8/midi2t8/`, 0.1): core `roland/t-8/js/m2t8-core.js`; handoff `roland/t-8/docs/t8gm-status.md`; format
   `roland/t-8/docs/t8-file-format.md`; test `node roland/t-8/tests/m2t8_check.mjs [backup dir] [song.mid out dir [slot]]`.
+  t82MIDI (`roland/t-8/t82midi/`, 0.1, 12 Dec 2026): core `roland/t-8/js/t2m-core.js`; test `node roland/t-8/tests/t2m_check.mjs [backup dir]`.
+  t8DECK (`roland/t-8/t8deck/`, 0.1, 12 Dec 2026): pattern editor (drum grid, bass piano roll) over blank patterns or a backup;
+  app `roland/t-8/js/t8deck-app.js`, shared player `roland/t-8/js/t8-play.js` (also t82MIDI); test `node roland/t-8/tests/t8deck_check.mjs [backup dir]`.
 
 ## Roland SH-4d: where things are
 
