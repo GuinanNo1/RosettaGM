@@ -40,14 +40,14 @@ STEP 1	= AC=170AA BD=170AA SD=000AA LT=000AA HT=070AA CY=000AA CH=000AA OH=000AA
 
 Rows: AC (accent, whole step), BD, SD, LT, HT, CY, CH, OH. The T-8 has six drum sounds; from the
 factory patterns LT is the **Tom** (fills) and HT the **Hand Clap** (steps 5 and 13). CY has no T-8
-sound (20 hits in the factory set): MIDI2T8 leaves it empty.
+sound (20 hits in the factory set): MIDI2t8 leaves it empty.
 
 Cell: five characters `0`-`9`, `A` = 10: on (0/1), velocity (1-10, default 7), sub step (0 off,
 1 = 1/2, 2 = 1/3, 3 = 1/4, 4 = flam), probability (x10 %), sub step probability. Off cells are
-`000AA` or `00000`. Only on/velocity are confirmed by MIDI2T8's use so far.
+`000AA` or `00000`. Only on/velocity are confirmed by MIDI2t8's use so far.
 
 ## Still to check on hardware
 
-- Restoring MIDI2T8's files: WORKS (Ian, 11 Dec 2026: full 128-file RESTORE with 16 new patterns).
-- Whether a RESTORE with only some patterns leaves the others alone (MIDI2T8 merges the user's backup to avoid relying on it).
+- Restoring MIDI2t8's files: WORKS (Ian, 11 Dec 2026: full 128-file RESTORE with 16 new patterns).
+- Whether a RESTORE with only some patterns leaves the others alone (MIDI2t8 merges the user's backup to avoid relying on it).
 - TRIPLET, SCALE, FLAM units, sub-step codes.
