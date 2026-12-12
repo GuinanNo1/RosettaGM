@@ -11,6 +11,15 @@
 - Core `roland/sh-4d/js/sh4d-core.js`, UI bits `sh4d-ui.js`, tone + kit list `data/sh4d-tones.json`,
   format `docs/sh4d-file-format.md`, test `node roland/sh-4d/tests/sh4d_check.mjs <SH4d.svd>`.
 
+## MIDI2SH4d 0.6 (pattern views, 12 Dec)
+
+Step 5 has two views (`js/patview.js` at the repo root, shared with MIDI2t8; styles `.viewtabs`,
+`.patpick`, `.pgrid` in `css/app.css`): **Edit single pattern** (group + number pickers, Pattern name
+box written to the 16 name bytes, part buttons 1-4/R, piano-roll grid: click adds a one-step note at
+gate 80, click on a note removes it with its ties; looped Play/Stop, Clear part, Undo) in Simple and
+Advanced, and **View all patterns** in Advanced only. Edits change the arranged pattern objects, so
+the preview and the saved file pick them up; any rebuild drops them. Untested on hardware.
+
 ## Confirmed on Ian's SH-4d (fw 2.00, 12 Dec)
 
 Restore under the name SH4d.svd; 64-step patterns, tempo, tones, ties; a 4-pattern chain + silent

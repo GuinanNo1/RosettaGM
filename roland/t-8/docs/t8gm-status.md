@@ -3,6 +3,14 @@
 Started 11 Dec 2026. Ian owns a T-8; his backups are in `~/Documents/Claude/T-8/` (BACKUP-1 factory,
 BACKUP-2 unchanged, BACKUP-3 shuffle 90 on 1-01 and 50 on 1-02). Format notes: `t8-file-format.md`.
 
+## MIDI2t8 0.3 (12 Dec 2026)
+
+- Simple/Advanced switch (shared `mode.js`, key `m2t8`). Step 4 "Preview and edit" has two views
+  (`js/patview.js` at the repo root, shared with MIDI2SH4d): **Edit single pattern** (bank + number
+  pickers, the 0.2 grid editor, looped Play/Stop) in both modes, and **View all patterns** in Advanced
+  only. Save is step 5 again. No pattern name box: the .PRM files have no name field (checked against
+  all 128 files of Ian's backups: only LENGTH/TRIPLET or LENGTH/SCALE/SHUFFLE/FLAM and STEP lines).
+
 ## MIDI2t8 0.2 (12 Dec 2026)
 
 - Visible name is MIDI2t8 (lower-case t, Ian); URLs and file names unchanged.
