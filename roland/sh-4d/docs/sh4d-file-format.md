@@ -24,7 +24,8 @@ should tell users to keep differently named copies in folders and rename (or
 copy the folder's file) before restoring. The SH-4d drive has room for only
 one backup file: a second copy (e.g. one saved outside RESTORE by mistake)
 gives "no space", so restore steps must say to copy exactly one file into
-RESTORE and delete any strays first.
+RESTORE and delete any strays first. After a restore the unit deletes the
+file from RESTORE, so users must keep their own copy on the computer.
 
 Chunks: `PRFd` (patterns, 0x70), `PATc`, `SYSd`, `RHYa`, `RHIa`, `DIFa`.
 Only `PRFd` is decoded. No checksum: the edits below changed only the bytes
