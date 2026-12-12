@@ -24,7 +24,7 @@
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-c2sh')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 <link rel="stylesheet" href="../../../css/app.css?v=20261212pv">
-<link rel="stylesheet" href="../css/sh4d.css?v=20261212c2sh">
+<link rel="stylesheet" href="../css/sh4d.css?v=20261212c2sh2">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -63,6 +63,7 @@
           <li><a href="../../../ableton/move/pack/">MoveGM</a></li>
           <li><a href="../../../teenage-engineering/ep/pack/">EP_GM</a></li>
           <li><a href="../../../native-instruments/maschine/pack/">MaschineGM</a></li>
+          <li><a href="../pack/">SH4dGM</a></li>
         </ul>
       </li>
       <li class="navgroup current">
@@ -121,7 +122,7 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>Circuit2SH4d <span>Circuit project → Roland SH-4d patterns</span> <em class="badge" title="Version of the Circuit2SH4d code running in this page">For testing · <span id="version">v0.1</span></em></h1>
+    <h1>Circuit2SH4d <span>Circuit project → Roland SH-4d patterns</span> <em class="badge" title="Version of the Circuit2SH4d code running in this page">For testing · <span id="version">v0.1.1</span></em></h1>
     <p class="lede">Put a Circuit Tracks or Circuit Rhythm project into your own SH-4d backup: Synth 1, Synth 2, MIDI 1 and MIDI 2 play on the SH-4d's four synth parts and the drum tracks on its rhythm part. The project's scenes are played in order and cut into a chain of SH-4d patterns. Pick the tones, choose the first pattern slot, preview, and download the patched backup to restore.</p>
     <p class="alpha"><b>For testing.</b> Circuit2SH4d writes patterns the same way as <a href="../midi2sh4d/">MIDI2SH4d</a>, whose files have played on an SH-4d; Circuit projects themselves are untested on the hardware. Keep your original backup. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
@@ -178,7 +179,7 @@
 
   <section class="panel after-load" id="step-tones" hidden>
     <h2><span class="num">4</span> Pick the tones</h2>
-    <p class="hint">Pick a group (the OSC model, as in the SH-4d's Tone List), then a tone. Each part starts on a preset close to its Circuit sound (TracksGM patches by General MIDI number, other patches and samples by name; MIDI 1 and 2 get a bass or a lead by their range). <b>User tones</b> are the ones in your backup. The rhythm part keeps the pattern's kit unless you pick one of the 49 preset kits.</p>
+    <p class="hint">Pick a group (the OSC model, as in the SH-4d's Tone List), then a tone. Each part starts on the SH4dGM preset for its Circuit sound's General MIDI instrument (TracksGM patches by number, other patches and samples by name; MIDI 1 and 2 get a bass or a lead by their range). <b>User tones</b> are the ones in your backup. The rhythm part starts on SH4dGM's Standard kit; pick another of the 49 preset kits or keep the pattern's own.</p>
     <div class="tablewrap">
       <table class="tracks" id="tones">
         <thead><tr><th>SH-4d part</th><th>Circuit tracks</th><th>Tone or kit</th></tr></thead>
@@ -259,6 +260,6 @@
 <footer class="wrap sitefoot">
   <p>Circuit packs are read with CircuitGM's reader. The SH-4d backup format was decoded by RosettaGM from backups of an SH-4d; tone names are from Roland's SH-4d Reference Manual. Not affiliated with Roland or Novation; "SH-4d" is Roland's trademark and "Circuit" Novation's. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/c2sh-app.js?v=20261212c2sh"></script>
+<script type="module" src="../js/c2sh-app.js?v=20261212c2sh2"></script>
 </body>
 </html>

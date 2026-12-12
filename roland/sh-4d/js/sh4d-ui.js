@@ -1,6 +1,6 @@
 // Shared page bits for MIDI2SH4d and SH4d2MIDI: tone picker (group, then name), pattern roll
 // drawing and a small WebAudio preview player.
-import { toneLabel } from './sh4d-core.js?v=20261212pv';
+import { toneLabel } from './sh4d-core.js?v=20261212gm';
 import { SongPreview } from '../../../native-instruments/maschine/js/m2mid/preview.js?v=20261207s';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -9,10 +9,13 @@ export const partName = (k) => (k === 4 ? 'Rhythm' : `Part ${k + 1}`);
 const NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 export const noteName = (n) => `${NOTE[n % 12]}${Math.floor(n / 12) - 1}`;
 
+// Loads the tone list and, beside it, the SH4dGM map (sh4d-gm.json) as tones.gm.
 export async function loadTones(url) {
-  const r = await fetch(url);
+  const [r, g] = await Promise.all([fetch(url), fetch(new URL('sh4d-gm.json?v=20261212gm', url))]);
   if (!r.ok) throw new Error(`Couldn't load the tone list (${r.status}).`);
-  return r.json();
+  const tones = await r.json();
+  if (g.ok) tones.gm = await g.json();
+  return tones;
 }
 
 // Tone picker: <select group> + <select tone>; onChange(tone) when either changes.

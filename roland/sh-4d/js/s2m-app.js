@@ -2,9 +2,9 @@
 // Reader: roland/sh-4d/js/sh4d-core.js; MIDI writer: novation/circuit/js/midiwrite.js.
 import { writeSMF } from '../../../novation/circuit/js/midiwrite.js';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
-import { readSvd, readPattern, isEmpty, chainFrom, partNotes, patternLength, patternEvents, toneIndex, toneLabel, gmProgram, slotName, PATTERNS, VERSION } from './sh4d-core.js?v=20261212pv';
+import { readSvd, readPattern, isEmpty, chainFrom, partNotes, patternLength, patternEvents, toneIndex, toneLabel, gmProgram, kitProgram, slotName, PATTERNS, VERSION } from './sh4d-core.js?v=20261212gm';
 import { GM_NAMES } from '../../../novation/circuit/js/midifile.js';
-import { esc, loadTones, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName } from './sh4d-ui.js?v=20261212pv';
+import { esc, loadTones, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName } from './sh4d-ui.js?v=20261212gm';
 
 const $ = (s) => document.querySelector(s);
 const PPQ = 96;
@@ -111,7 +111,7 @@ function collectTracks(pats) {
       patternEvents(p, len, at, PPQ).forEach((ev, k) => {
         if (!ev.length) return;
         const t = toneOf(p.parts[k]), key = `${k}|${t ? `${t.msb}.${t.lsb}.${t.pc}` : '?'}`;
-        if (!tracks.has(key)) tracks.set(key, { key, k, drums: k === 4, name: `${partName(k)}: ${toneLabel(t)}`, program: k === 4 ? 0 : state.gm[key] ?? gmProgram(t), events: [] });
+        if (!tracks.has(key)) tracks.set(key, { key, k, drums: k === 4, name: `${partName(k)}: ${toneLabel(t)}`, program: k === 4 ? kitProgram(state.idx, t) : state.gm[key] ?? gmProgram(t, state.idx), events: [] });
         tracks.get(key).events.push(...ev);
       });
       at += len * PPQ / 4;
@@ -125,7 +125,8 @@ function buildMidi(pats, name) {
   const { tracks, markers, end } = collectTracks(pats);
   const chans = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16];
   let i = 0;
-  for (const t of tracks) if (t.drums) { t.ch = 10; t.program = null; } else t.ch = chans[i++ % chans.length];
+  // Drums: channel 10, program = the GS kit SH4dGM maps the SH-4d kit to (none if it isn't in the map).
+  for (const t of tracks) t.ch = t.drums ? 10 : chans[i++ % chans.length];
   return writeSMF({ ppq: PPQ, tempo: pats[0].p.tempo, name, markers, end, tracks });
 }
 

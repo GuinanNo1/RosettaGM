@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { loadPack } from '../../../novation/circuit/js/pack.js';
-import { readSvd, readPattern, partNotes, writePatterns, arrange, toneIndex, gmTone, toneLabel, slotName, chainFrom, RHYTHM } from '../js/sh4d-core.js';
+import { readSvd, readPattern, partNotes, writePatterns, arrange, toneIndex, gmTone, gmKit, toneLabel, slotName, chainFrom, RHYTHM } from '../js/sh4d-core.js';
 import { circuitSong, defaultAssign, orderLabel } from '../js/c2sh-core.js';
 
 const [svdFile, packArg, out, first = '4-01', steps = '64'] = process.argv.slice(2);
@@ -14,6 +14,7 @@ let fail = 0;
 const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } };
 const [b, n] = first.split('-').map(Number), start = (b - 1) * 16 + n - 1;
 const tones = JSON.parse(readFileSync(new URL('../data/sh4d-tones.json', import.meta.url)));
+tones.gm = JSON.parse(readFileSync(new URL('../data/sh4d-gm.json', import.meta.url)));
 const svd = readSvd(readFileSync(svdFile));
 const idx = toneIndex(tones, svd.userNames);
 const [file, proj] = packArg.split('@');
@@ -26,7 +27,7 @@ for (const entry of pack.projects) {
   const assign = defaultAssign(cs);
   const r = arrange(cs, { assign, start, steps: +steps, name: cs.name.slice(0, 16), blank: true });   // as the page's default (Simple)
   const parts = [0, 1, 2, 3, 4].map((k) => cs.sources.filter((s) => assign[s.id] === k));
-  const tn = parts.map((src, k) => (!src.length ? null : k === RHYTHM ? null : gmTone(idx, src[0].program)));
+  const tn = parts.map((src, k) => (!src.length ? null : k === RHYTHM ? gmKit(idx, 0) : gmTone(idx, src[0].program)));   // as the page (SH4dGM)
   console.log(`== ${basename(file)} P${entry.slot + 1} "${cs.name}" ${pack.product}, ${orderLabel(cs.order)}, ${cs.tempo} BPM: ${r.pats.length} patterns from ${slotName(start)} (last blank), ${r.notes} notes`);
   parts.forEach((src, k) => src.length && console.log(`   ${k === RHYTHM ? 'R' : k + 1}: ${src.map((s) => `${s.name} (${s.notes.length})`).join(', ')}${tn[k] ? ` -> ${toneLabel(tn[k])}` : ''}`));
   for (const w of [...cs.warn, ...r.warn]) console.log('   warn:', w);
