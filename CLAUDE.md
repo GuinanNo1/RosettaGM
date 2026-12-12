@@ -123,6 +123,9 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
   Format and tools: `roland/sh-4d/docs/sh4d-file-format.md`; core `roland/sh-4d/js/sh4d-core.js`; tone list
   `roland/sh-4d/data/sh4d-tones.json`; test `node roland/sh-4d/tests/sh4d_check.mjs <SH4d.svd>`.
   Restore only accepts the name `SH4d.svd`; Ian's backups are in `~/Documents/Claude/Roland/SH-4D/`.
+  Circuit2SH4d (`roland/sh-4d/circuit2sh4d/`, 0.1, 12 Dec 2026): core `roland/sh-4d/js/c2sh-core.js` renders a Circuit
+  project into a MIDI-like song for sh4d-core's `arrange`/`writePatterns`; handoff in `roland/sh-4d/docs/sh4d-handoff.md`;
+  test `node roland/sh-4d/tests/c2sh_build.mjs <SH4d.svd> <pack[@n]> [out.svd] [first slot]`.
 
 ## SEQTRAK (Yamaha): where things are
 

@@ -38,3 +38,13 @@ ol.steps li { margin: 4px 0; }
 .sh-edgrid { --cw: 13px; --ch: 15px; gap: 1px; }
 .sh-edgrid b { font-size: 0.66rem; }
 #ed-vel { width: 4.5em; font: inherit; }
+
+/* Circuit2SH4d: project buttons (as Circuit2Move's) */
+.projlist { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.proj { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: baseline; text-align: left; min-width: 200px;
+  padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; }
+.proj:hover { border-color: var(--accent); }
+.proj[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.proj .pn { grid-row: span 2; font: 600 1.3rem var(--head); color: var(--muted); }
+.proj .pt { font-weight: 600; }
+.proj .pm { color: var(--muted); font-size: 0.85rem; }
