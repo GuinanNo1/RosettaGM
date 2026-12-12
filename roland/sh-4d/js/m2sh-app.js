@@ -2,11 +2,13 @@
 // Reader/writer and arranger: roland/sh-4d/js/sh4d-core.js (also run by tests/sh4d_check.mjs).
 import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
-import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, gmTone, toneLabel, slotName, PATTERNS, VERSION } from './sh4d-core.js?v=20261212e';
-import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName } from './sh4d-ui.js?v=20261212e';
+import { patternPicker, viewSwitch } from '../../../js/patview.js?v=20261212pv';
+import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, gmTone, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261212pv';
+const VERSION = '0.6';     // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
+import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName } from './sh4d-ui.js?v=20261212pv';
 
 const $ = (s) => document.querySelector(s);
-const state = { tones: null, svd: null, idx: null, slots: [], song: null, file: '', assign: {}, picked: [null, null, null, null], r: null };
+const state = { tones: null, svd: null, idx: null, slots: [], song: null, file: '', assign: {}, picked: [null, null, null, null], r: null, orig: {}, edPart: 0 };
 $('#version').textContent = `v${VERSION}`;
 setupMode('m2sh');
 const showSteps = () => document.querySelectorAll('.after-load').forEach((e) => { e.hidden = !(state.svd && state.song); });
@@ -106,7 +108,13 @@ function renderTones() {
 ['start', 'steps', 'frombar', 'count', 'pname', 'chain', 'blank'].forEach((id) => $('#' + id).addEventListener('change', update));
 const player = makePlayer((pi, s) => {
   document.querySelectorAll('.sh-pat').forEach((el) => el.classList.toggle('now', +el.dataset.i === pi));
-}, () => { $('#play').textContent = 'Play preview'; document.querySelectorAll('.sh-pat.now').forEach((e) => e.classList.remove('now')); });
+  document.querySelectorAll('#ed-grid button.play').forEach((e) => e.classList.remove('play'));
+  if (state.r?.pats[pi] === editPat()) document.querySelectorAll(`#ed-grid button[data-s="${s}"]`).forEach((e) => e.classList.add('play'));
+}, () => {
+  $('#play').textContent = 'Play preview'; $('#ed-play').setAttribute('aria-pressed', 'false');
+  document.querySelectorAll('.sh-pat.now').forEach((e) => e.classList.remove('now'));
+  document.querySelectorAll('#ed-grid button.play').forEach((e) => e.classList.remove('play'));
+});
 
 // Notes of an arranged pattern as { step, dur, note, vel } per part (ties joined), for roll and preview.
 function cellsToNotes(cells) {
@@ -123,6 +131,23 @@ function cellsToNotes(cells) {
   return out;
 }
 
+const previewOf = (p) => ({ len: p.length, tempo: p.tempo, parts: p.parts.map(cellsToNotes) });
+function renderPats() {
+  const r = state.r;
+  const tones = [0, 1, 2, 3, 4].map(toneFor);
+  const box = $('#pats'); box.innerHTML = '';
+  state.preview.forEach((pv, i) => {
+    const p = r.pats[i], el = document.createElement('div');
+    el.className = 'sh-pat'; el.dataset.i = i;
+    const bar = p.blank ? 'blank, 2 bars: the chain stops here' : `bar ${(Math.max(1, +$('#frombar').value || 1)) + i * r.per / 16}`;
+    const ed = state.orig[p.slot] ? ' <em class="sh-edited">edited</em>' : '';
+    el.innerHTML = `<h4>${slotName(p.slot)} ${esc(p.name)}${ed} <span>${bar}</span></h4><canvas></canvas>
+      <p class="tones">${tones.map((t, k) => (pv.parts[k].length ? `<i style="color:var(${PART_VARS[k]})">${k === 4 ? 'R' : k + 1}</i> ${esc(t?.name ?? (k === 4 ? 'kit kept' : ''))}` : '')).filter(Boolean).join(' · ') || 'No notes'}</p>`;
+    drawRoll(el.querySelector('canvas'), pv.parts, pv.len);
+    box.append(el);
+  });
+}
+
 function update() {
   player.stop();
   if (!state.svd || !state.song) return;
@@ -137,23 +162,115 @@ function update() {
   if (over.length) warn.unshift(`${over.length === 1 ? 'Pattern' : 'Patterns'} ${over.join(', ')} already ${over.length === 1 ? 'holds' : 'hold'} notes: the four synth parts there will be replaced.`);
   if (!Object.keys(state.assign).length) warn.unshift('No MIDI part is on an SH-4d part yet.');
   $('#warnings').innerHTML = warn.map((w) => `<li>${esc(w)}</li>`).join('');
-  const tones = [0, 1, 2, 3, 4].map(toneFor);
-  state.preview = r.pats.map((p) => ({ len: p.length, tempo: p.tempo, parts: p.parts.map(cellsToNotes) }));
-  const box = $('#pats'); box.innerHTML = '';
-  state.preview.forEach((pv, i) => {
-    const p = r.pats[i], el = document.createElement('div');
-    el.className = 'sh-pat'; el.dataset.i = i;
-    const bar = p.blank ? 'blank, 2 bars: the chain stops here' : `bar ${(Math.max(1, +$('#frombar').value || 1)) + i * r.per / 16}`;
-    el.innerHTML = `<h4>${slotName(p.slot)} ${esc(p.name)} <span>${bar}</span></h4><canvas></canvas>
-      <p class="tones">${tones.map((t, k) => (pv.parts[k].length ? `<i style="color:var(${PART_VARS[k]})">${k === 4 ? 'R' : k + 1}</i> ${esc(t?.name ?? (k === 4 ? 'kit kept' : ''))}` : '')).filter(Boolean).join(' · ') || 'No notes'}</p>`;
-    drawRoll(el.querySelector('canvas'), pv.parts, pv.len);
-    box.append(el);
-  });
+  state.orig = {};                                           // a rebuild drops hand edits
+  state.preview = r.pats.map(previewOf);
+  renderPats();
+  picker.set(r.pats.map((p) => p.slot));
+  renderEditor();
   $('#play-status').textContent = `${r.pats.length} pattern${r.pats.length === 1 ? '' : 's'} (${slotName(r.pats[0].slot)}${r.pats.length > 1 ? ` to ${slotName(r.pats.at(-1).slot)}` : ''}), ${r.notes} notes, ${Math.round(r.pats[0].tempo)} BPM.`;
   $('#blank').disabled = !$('#chain').checked;
 }
-$('#play').addEventListener('click', () => { if (player.playing) player.stop(); else { $('#play').textContent = 'Stop'; player.play(state.preview); } });
-$('#pats').addEventListener('click', (ev) => { const p = ev.target.closest('.sh-pat'); if (p) { $('#play').textContent = 'Stop'; player.play(state.preview, +p.dataset.i); } });
+$('#play').addEventListener('click', () => { if (player.playing) player.stop(); else { player.stop(); $('#play').textContent = 'Stop'; player.play(state.preview); } });
+$('#pats').addEventListener('click', (ev) => { const p = ev.target.closest('.sh-pat'); if (p) { player.stop(); $('#play').textContent = 'Stop'; player.play(state.preview, +p.dataset.i); } });
+
+// ---------- Pattern views: edit a single pattern (always) / view all patterns (Advanced) ----------
+const picker = patternPicker($('#ed-bank'), $('#ed-num'), () => { renderEditor(); if (player.looping >= 0) edLoop(); });
+viewSwitch($('#views'), () => { if (state.r) renderEditor(); });
+const editPat = () => state.r?.pats.find((p) => p.slot === picker.slot());
+const clone = (p) => JSON.parse(JSON.stringify(p));
+// GM drum names for the rhythm part's notes 35-62 (the SH-4d kit plays notes 36-62).
+const DRUMS = ['Acoustic Bass Drum', 'Bass Drum 1', 'Side Stick', 'Acoustic Snare', 'Hand Clap', 'Electric Snare', 'Low Floor Tom', 'Closed Hi-Hat', 'High Floor Tom', 'Pedal Hi-Hat', 'Low Tom', 'Open Hi-Hat', 'Low-Mid Tom', 'Hi-Mid Tom', 'Crash Cymbal 1', 'High Tom', 'Ride Cymbal 1', 'Chinese Cymbal', 'Ride Bell', 'Tambourine', 'Splash Cymbal', 'Cowbell', 'Crash Cymbal 2', 'Vibraslap', 'Ride Cymbal 2', 'Hi Bongo', 'Low Bongo', 'Mute Hi Conga'];
+$('#ed-parts').innerHTML = [0, 1, 2, 3, 4].map((k) => `<button type="button" class="role" style="--c:var(${PART_VARS[k]})" data-k="${k}" aria-pressed="${k === 0}" title="Edit ${partName(k)}">${k === 4 ? 'R' : k + 1}</button>`).join('');
+$('#ed-parts').addEventListener('click', (ev) => { const b = ev.target.closest('[data-k]'); if (!b) return; state.edPart = +b.dataset.k; renderEditor(); });
+
+// Rows shown for a part: the rhythm part's 27 kit notes; a synth part's notes with room around
+// them, at least two octaves (C3-B4 when empty).
+function rowsFor(p, k) {
+  if (k === RHYTHM) return Array.from({ length: 27 }, (_, i) => 62 - i);
+  const ns = p.parts[k].flat().map((n) => n.note);
+  let lo = ns.length ? Math.min(...ns) - 2 : 48, hi = ns.length ? Math.max(...ns) + 2 : 71;
+  while (hi - lo < 23) { hi++; if (hi - lo < 23) lo--; }
+  lo = Math.max(0, lo); hi = Math.min(127, hi);
+  return Array.from({ length: hi - lo + 1 }, (_, i) => hi - i);
+}
+const held = (cells, s, note) => s > 0 && cells[s - 1].some((n) => n.note === note && n.gate >= TIE);
+
+function renderEditor() {
+  const p = editPat(), grid = $('#ed-grid');
+  if (!p) { grid.innerHTML = ''; return; }
+  if (document.activeElement !== $('#ed-name')) $('#ed-name').value = p.name;
+  const k = state.edPart, cells = p.parts[k];
+  document.querySelectorAll('#ed-parts [data-k]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.k === k)));
+  let g = '<b></b>';
+  for (let s = 0; s < p.length; s++) g += `<u class="${s % 4 ? '' : 'beat'}">${s % 4 ? '' : s + 1}</u>`;
+  for (const note of rowsFor(p, k)) {
+    const label = k === RHYTHM ? `${note} ${DRUMS[note - 35]}` : noteName(note);
+    g += `<b class="${k !== RHYTHM && note % 12 === 0 ? 'oct' : ''}" title="${esc(label)}">${esc(label)}</b>`;
+    for (let s = 0; s < p.length; s++) {
+      const n = cells[s].find((x) => x.note === note);
+      const cls = n ? (held(cells, s, note) ? 'tie' : 'on') : '';
+      g += `<button type="button" data-s="${s}" data-n="${note}" class="${cls}${s % 4 ? '' : ' beat'}" title="${esc(label)}, step ${s + 1}${n ? `, velocity ${n.vel}` : ''}" aria-pressed="${!!n}"></button>`;
+    }
+  }
+  grid.style.setProperty('--n', p.length);
+  grid.style.setProperty('--c', `var(${PART_VARS[k]})`);
+  grid.style.setProperty('--lab', k === RHYTHM ? '9.5em' : '3.2em');
+  grid.innerHTML = g;
+  $('#ed-reset').disabled = !state.orig[p.slot];
+  $('#ed-status').textContent = '';
+}
+
+// An edit changes the arranged pattern in place (the download writes it) and its preview entry
+// (a running preview hears it on the next pass).
+function changed(p, before) {
+  if (!state.orig[p.slot]) state.orig[p.slot] = before;
+  state.preview[state.r.pats.indexOf(p)] = previewOf(p);
+  renderPats(); renderEditor();
+}
+$('#ed-grid').addEventListener('click', (ev) => {
+  const btn = ev.target.closest('button'), p = editPat(); if (!btn || !p) return;
+  const before = clone(p), cells = p.parts[state.edPart], note = +btn.dataset.n;
+  let s = +btn.dataset.s;
+  if (cells[s].some((x) => x.note === note)) {               // remove the whole (tied) note
+    while (held(cells, s, note)) s--;
+    for (let go = true; go && s < cells.length; s++) {
+      const i = cells[s].findIndex((x) => x.note === note); if (i < 0) break;
+      go = cells[s][i].gate >= TIE; cells[s].splice(i, 1);
+    }
+  } else {
+    if (cells[s].length >= MAX_NOTES) { $('#ed-status').textContent = `Step ${s + 1} already has ${MAX_NOTES} notes.`; return; }
+    if (held(cells, s, note)) return;
+    cells[s].push({ note, vel: Math.max(1, Math.min(127, Math.round(+$('#ed-vel').value || 100))), gate: 80 });
+  }
+  changed(p, before);
+});
+$('#ed-name').addEventListener('input', () => {
+  const p = editPat(); if (!p) return;
+  const before = clone(p);
+  p.name = $('#ed-name').value.replace(/[^\x20-\x7e]/g, '').slice(0, 16);
+  changed(p, before);
+});
+$('#ed-clear').addEventListener('click', () => {
+  const p = editPat(); if (!p) return; const before = clone(p);
+  p.parts[state.edPart] = p.parts[state.edPart].map(() => []);
+  changed(p, before);
+});
+$('#ed-reset').addEventListener('click', () => {
+  const p = editPat(); if (!p || !state.orig[p.slot]) return;
+  Object.assign(p, state.orig[p.slot]); delete state.orig[p.slot];
+  state.preview[state.r.pats.indexOf(p)] = previewOf(p);
+  $('#ed-name').value = p.name;
+  renderPats(); renderEditor();
+});
+// Play loops the pattern being edited; picking another pattern while it loops moves the loop there.
+const edLoop = () => {
+  const p = editPat(); if (!p) return;
+  player.stop(); player.play(state.preview, state.r.pats.indexOf(p), true);
+  $('#ed-play').setAttribute('aria-pressed', 'true');
+};
+$('#ed-play').addEventListener('click', edLoop);
+$('#ed-stop').addEventListener('click', () => player.stop());
+
 
 // ---------- Step 6: save ----------
 $('#build').addEventListener('click', () => {

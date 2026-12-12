@@ -3,7 +3,10 @@
 // roland/t-8/js/m2t8-core.js (also run by roland/t-8/tests/m2t8_check.mjs).
 import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
-import { arrange, defaultPicks, drumNotes, files, slotName, slotPath, DRUM_MAP, VOICE_NAMES, SLOTS, VERSION } from './m2t8-core.js?v=20261212a';
+import { setupMode } from '../../../novation/circuit/js/mode.js';
+import { patternPicker, viewSwitch } from '../../../js/patview.js?v=20261212pv';
+import { arrange, defaultPicks, drumNotes, files, slotName, slotPath, DRUM_MAP, VOICE_NAMES, SLOTS, VERSION } from './m2t8-core.js?v=20261212pv';
+setupMode('m2t8');
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -118,30 +121,16 @@ function renderPats() {
 
 // ---------- Advanced: edit a pattern by hand ----------
 const clone = (p) => JSON.parse(JSON.stringify(p));
-const advanced = () => $('#advanced').checked;
-$('#advanced').addEventListener('change', () => {
-  $('#step-edit').hidden = !advanced();
-  $('#save-num').textContent = advanced() ? '6' : '5';
-  if (advanced()) renderEditPicker();
-});
-const editPat = () => state.r?.pats.find((p) => p.slot === +$('#ed-bank').value * 16 + +$('#ed-num').value);
+// Pattern views: "Edit single pattern" (always) and "View all patterns" (Advanced only).
+const picker = patternPicker($('#ed-bank'), $('#ed-num'), () => { state.edStep = 0; renderEditor(); if (loopOne >= 0) edLoop(); });
+viewSwitch($('#views'));
+const editPat = () => state.r?.pats.find((p) => p.slot === picker.slot());
 function renderEditPicker() {
-  if (!state.r || !advanced()) return;
-  const slots = state.r.pats.map((p) => p.slot);
-  const banks = [...new Set(slots.map((x) => Math.floor(x / 16)))];
-  const keepB = +$('#ed-bank').value;
-  $('#ed-bank').innerHTML = banks.map((b) => `<option value="${b}"${b === keepB ? ' selected' : ''}>${b + 1}</option>`).join('');
-  renderEditNums();
-}
-function renderEditNums() {
-  const b = +$('#ed-bank').value, keep = +$('#ed-num').value;
-  const nums = state.r.pats.map((p) => p.slot).filter((x) => Math.floor(x / 16) === b).map((x) => x % 16);
-  $('#ed-num').innerHTML = nums.map((n) => `<option value="${n}"${n === keep ? ' selected' : ''}>${String(n + 1).padStart(2, '0')}</option>`).join('');
+  if (!state.r) return;
+  picker.set(state.r.pats.map((p) => p.slot));
   state.edStep = 0;
   renderEditor();
 }
-$('#ed-bank').addEventListener('change', renderEditNums);
-$('#ed-num').addEventListener('change', () => { state.edStep = 0; renderEditor(); });
 
 function renderEditor() {
   const p = editPat();
@@ -215,7 +204,6 @@ $('#ed-reset').addEventListener('click', () => {
 const edLoop = () => { const p = editPat(); if (!p) return; stop(); play(state.r.pats.indexOf(p), true); $('#ed-play').setAttribute('aria-pressed', 'true'); };
 $('#ed-play').addEventListener('click', edLoop);
 $('#ed-stop').addEventListener('click', stop);
-['ed-bank', 'ed-num'].forEach((id) => $('#' + id).addEventListener('change', () => { if (loopOne >= 0) edLoop(); }));
 
 // A small WebAudio stand-in for the T-8, step by step. Every sound of one playback goes through
 // its own bus, so stopping cuts held bass notes and sounds already scheduled ahead.

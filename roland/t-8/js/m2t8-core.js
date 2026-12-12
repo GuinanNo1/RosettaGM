@@ -4,7 +4,7 @@
 // Format: roland/t-8/docs/t8-file-format.md (first decoded by wcmCloud/Roland-Aira-Compact-T8, MIT;
 // this is our own code). No DOM here, so node tests can run it (roland/t-8/tests/m2t8_build.mjs).
 
-export const VERSION = '0.2';
+export const VERSION = '0.3';
 export const STEPS = 32;                   // steps in every file (LENGTH says how many play)
 export const SLOTS = 64;                   // 4 banks x 16 patterns
 

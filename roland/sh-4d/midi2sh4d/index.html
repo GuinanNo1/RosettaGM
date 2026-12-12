@@ -23,8 +23,8 @@
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-m2sh')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
-<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
-<link rel="stylesheet" href="../css/sh4d.css?v=20261212e">
+<link rel="stylesheet" href="../../../css/app.css?v=20261212pv">
+<link rel="stylesheet" href="../css/sh4d.css?v=20261212pv">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -118,7 +118,7 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2SH4d <span>MIDI file → Roland SH-4d patterns</span> <em class="badge" title="Version of the MIDI2SH4d code running in this page">For testing · <span id="version">v0.5</span></em></h1>
+    <h1>MIDI2SH4d <span>MIDI file → Roland SH-4d patterns</span> <em class="badge" title="Version of the MIDI2SH4d code running in this page">For testing · <span id="version">v0.6</span></em></h1>
     <p class="lede">Put a Standard MIDI File into your own SH-4d backup: pick which MIDI part plays on each of the SH-4d's four synth parts, pick a tone for each part from the SH-4d's tone list, choose the pattern slot, preview, and download the patched backup to restore.</p>
     <p class="alpha"><b>For testing.</b> A pattern written this way has restored and played on an SH-4d. Tones, tempo, 64-step patterns, ties and chains have played on an SH-4d; drums on the rhythm part are new and untested. Keep your original backup. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
@@ -133,7 +133,7 @@
         <input type="checkbox" id="advanced" role="switch" aria-label="Advanced mode">
         <span class="ms-adv">Advanced</span>
       </label>
-      <p class="modenote simple-only">You're in <b>simple mode</b>: the new patterns are chained and end on a blank 2-bar pattern so you can stop playback. Try <b>Advanced</b> for the chain settings.</p>
+      <p class="modenote simple-only">You're in <b>simple mode</b>: the new patterns are chained and end on a blank 2-bar pattern so you can stop playback, and you see and edit one pattern at a time. Try <b>Advanced</b> for the chain settings and a view of all the patterns.</p>
       <p class="modenote adv">You're in <b>Advanced mode</b>: every setting is shown. Switch back to Simple at any time; your picks are kept and still applied.</p>
       <p class="modenote changed" id="mode-changed" hidden></p>
     </div>
@@ -179,13 +179,13 @@
   </section>
 
   <section class="panel after-load" id="step-preview" hidden>
-    <h2><span class="num">5</span> Choose the patterns and preview</h2>
+    <h2><span class="num">5</span> Choose, preview and edit the patterns</h2>
     <div class="sh-opts">
       <label>First pattern <select id="start"></select></label>
       <label>Steps per pattern <select id="steps"><option value="16">16 (1 bar)</option><option value="32">32 (2 bars)</option><option value="64" selected>64 (4 bars)</option></select></label>
       <label>Start at bar <input id="frombar" type="number" min="1" value="1"></label>
       <label>Patterns <input id="count" type="number" min="1" max="128" placeholder="all"></label>
-      <label>Name <input id="pname" type="text" maxlength="16" size="16"></label>
+      <label title="The new patterns are named from this, with a number">Name <input id="pname" type="text" maxlength="16" size="16"></label>
       <label class="adv" title="Each new pattern plays once, then the next. Also turns the SH-4d's Pattern Chain setting on."><input type="checkbox" id="chain" checked> Chain the patterns</label>
       <label class="adv" title="An empty 2-bar pattern after the song, where the chain stops (it loops silently), so you can stop playback. Off: the last pattern goes back to the first."><input type="checkbox" id="blank" checked> End with a blank 2-bar pattern</label>
     </div>
@@ -193,9 +193,33 @@
       <button class="btn primary" id="play" type="button">Play preview</button>
       <span class="status" id="play-status"></span>
     </div>
-    <p class="hint">The preview plays the notes as they will be written (on the nearest 16th), with simple stand-in sounds. Click a pattern to play from it.</p>
     <ul class="warnings" id="warnings"></ul>
-    <div class="sh-pats" id="pats"></div>
+    <div class="viewtabs adv" id="views" role="group" aria-label="Pattern view">
+      <button type="button" data-view="edit" aria-pressed="true">Edit single pattern</button>
+      <button type="button" data-view="all" aria-pressed="false">View all patterns</button>
+    </div>
+    <div data-pane="edit">
+      <div class="patpick">
+        <label>Group <select id="ed-bank"></select></label>
+        <label>Pattern <select id="ed-num"></select></label>
+        <label>Pattern name <input id="ed-name" type="text" maxlength="16" size="16" spellcheck="false"></label>
+        <span class="pp-transport">
+          <button class="btn primary pp-play" id="ed-play" type="button" aria-pressed="false" title="Loop this pattern">▶ Play</button>
+          <button class="btn" id="ed-stop" type="button" title="Stop">■ Stop</button>
+        </span>
+      </div>
+      <div class="patpick">
+        <span>Part</span><div class="trackbtns sh-five" id="ed-parts" role="group" aria-label="SH-4d part to edit"></div>
+        <label>New notes at velocity <input id="ed-vel" type="number" min="1" max="127" value="100"></label>
+      </div>
+      <p class="hint">Pick a pattern by group and number, and a part. Click an empty cell to add a one-step note, click a note to remove it (a held note goes as a whole). Up to 8 notes per step. Edits and the pattern name are played and go into the saved file; changing parts, tones or the settings above rebuilds the patterns and drops them.</p>
+      <div class="tablewrap"><div class="pgrid sh-edgrid" id="ed-grid"></div></div>
+      <p><button class="btn" id="ed-clear" type="button">Clear this part</button> <button class="btn" id="ed-reset" type="button">Undo my edits to this pattern</button> <span class="status" id="ed-status"></span></p>
+    </div>
+    <div data-pane="all" hidden>
+      <p class="hint">The preview plays the notes as they will be written (on the nearest 16th), with simple stand-in sounds. Click a pattern to play from it.</p>
+      <div class="sh-pats" id="pats"></div>
+    </div>
   </section>
 
   <section class="panel after-load" id="step-save" hidden>
@@ -225,6 +249,6 @@
 <footer class="wrap sitefoot">
   <p>The SH-4d backup format was decoded by RosettaGM from backups of an SH-4d; tone names are from Roland's SH-4d Reference Manual. Not affiliated with Roland; "SH-4d" is Roland's trademark. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2sh-app.js?v=20261212e"></script>
+<script type="module" src="../js/m2sh-app.js?v=20261212pv"></script>
 </body>
 </html>

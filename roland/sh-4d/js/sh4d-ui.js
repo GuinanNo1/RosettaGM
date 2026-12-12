@@ -1,6 +1,6 @@
 // Shared page bits for MIDI2SH4d and SH4d2MIDI: tone picker (group, then name), pattern roll
 // drawing and a small WebAudio preview player.
-import { toneLabel } from './sh4d-core.js?v=20261212e';
+import { toneLabel } from './sh4d-core.js?v=20261212pv';
 import { SongPreview } from '../../../native-instruments/maschine/js/m2mid/preview.js?v=20261207s';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -53,10 +53,12 @@ export function drawRoll(canvas, parts, len) {
 }
 
 
-// Preview: pats = [{ len, tempo, parts: [[{ step, dur, note, vel }] x4] }]. onPos(patIndex, step).
+// Preview: pats = [{ len, tempo, parts: [[{ step, dur, note, vel }] x5] }]. onPos(patIndex, step).
+// play(pats, from, loop): loop = repeat pattern `from` until stopped. pats[i] is read each step,
+// so replacing it (an edit) is heard on the next pass.
 const WAVES = ['sawtooth', 'square', 'triangle', 'sawtooth'];
 export function makePlayer(onPos, onEnd) {
-  let ctx = null, timer = null;
+  let ctx = null, timer = null, loopAt = -1;
   const stop = () => { if (timer) clearInterval(timer); timer = null; onEnd?.(); };
   const drum = (t, e) => {
     const g = ctx.createGain(), v = 0.08 + (e.vel / 127) * 0.15;
@@ -83,7 +85,8 @@ export function makePlayer(onPos, onEnd) {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.008); g.gain.setValueAtTime(v, end - 0.02); g.gain.linearRampToValueAtTime(0, end);
     o.connect(f).connect(g).connect(ctx.destination); o.start(t); o.stop(end + 0.02);
   };
-  const play = (pats, from = 0) => {
+  const play = (pats, from = 0, loop = false) => {
+    loopAt = loop ? from : -1;
     if (timer) clearInterval(timer); timer = null;
     if (!pats?.length) return onEnd?.();
     ctx ??= new AudioContext(); ctx.resume();
@@ -97,12 +100,12 @@ export function makePlayer(onPos, onEnd) {
         const a = pi, b = s;
         setTimeout(() => timer && onPos(a, b), Math.max(0, (t - ctx.currentTime) * 1000));
         t += sd; s++;
-        if (s >= p.len) { s = 0; pi++; }
+        if (s >= p.len) { s = 0; if (!loop) pi++; }
       }
     };
     timer = setInterval(tick, 25); tick();
   };
-  return { play, stop, get playing() { return !!timer; } };
+  return { play, stop, get playing() { return !!timer; }, get looping() { return !!timer && loopAt >= 0 ? loopAt : -1; } };
 }
 
 export function download(data, name, type = 'application/octet-stream') {
