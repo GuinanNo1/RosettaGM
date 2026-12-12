@@ -38,7 +38,7 @@ const fakeMidi = () => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
   await ctx.addInitScript(fakeMidi);
   const page = await ctx.newPage();
-  page.on('console', (m) => { if (m.type() === 'error' && !/ERR_|fonts\.test(m.text())) errors.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/ERR_|fonts\./.test(m.text())) errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(e.message));
   const open = async () => { await page.goto('http://localhost:8765/novation/circuit/tracksdeck/?tracksmode'); await page.waitForFunction(() => window.tracksdeck?.S.pack && document.querySelectorAll('#patchlist li[data-slot]').length === 128); };
   await open();

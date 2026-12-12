@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
   const errors = [];
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const p = await ctx.newPage();
-  p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|fonts\.test(m.text())) errors.push(m.text()); });
+  p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|fonts\./.test(m.text())) errors.push(m.text()); });
   p.on('pageerror', (e) => errors.push(e.message));
   const open = async () => {
     await p.goto('http://localhost:8765/novation/circuit/tracksdeck/');

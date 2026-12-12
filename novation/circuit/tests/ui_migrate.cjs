@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
   const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) fails.push(what); };
   const errors = [];
   const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|fonts\.test(m.text())) errors.push(m.text()); });
+  p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|fonts\./.test(m.text())) errors.push(m.text()); });
   p.on('pageerror', (e) => errors.push(e.message));
 
   // Seed the old data from another page on the same site, as PatchWorker 0.29 left it.

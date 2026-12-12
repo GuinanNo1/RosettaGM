@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
   const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) fails.push(what); };
   const errors = [];
   const p = await (await browser.newContext({ viewport: { width: 1400, height: 1000 } })).newPage();
-  p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|fonts\.test(m.text())) errors.push(m.text()); });
+  p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|fonts\./.test(m.text())) errors.push(m.text()); });
   p.on('pageerror', (e) => errors.push(e.message));
   await p.goto('http://localhost:8765/novation/circuit/tracksdeck/');
   await p.evaluate(() => { indexedDB.deleteDatabase('circuitgm-tracksdeck'); localStorage.clear(); });

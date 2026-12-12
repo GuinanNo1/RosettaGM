@@ -17,7 +17,7 @@ RosettaGM grew out of the CircuitGM repository (21 Nov 2026) and keeps its full 
 
 ## Hosting on GitHub Pages
 
-The site is static (HTML, CSS and JavaScript modules), with no build step. In **Settings → Pages**, set **Source** to *Deploy from a branch*, choose `main` and the `/ (root)` folder, then **Save**. After a minute or two it is live at `https://guinanno1.github.io/RosettaGM/`.
+The site is static (HTML, CSS and JavaScript modules). Generated parts are committed, so GitHub Pages needs no build step. In **Settings → Pages**, set **Source** to *Deploy from a branch*, choose `main` and the `/ (root)` folder, then **Save**. After a minute or two it is live at `https://guinanno1.github.io/RosettaGM/`.
 
 ## Running it on your own computer
 
@@ -36,7 +36,9 @@ Each device family has its own folder with its pages, code, data, docs and tests
 
 | Path | What it is |
 |---|---|
-| `index.html` | The RosettaGM home page (all device families). |
+| `index.html` | The RosettaGM home page (devices by manufacturer). |
+| `data/site.json`, `tools/build_site.py` | The list of manufacturers, devices and tools, and the script that builds menus, home cards, the Converter finder, manufacturer pages and redirects from it. |
+| `converters/` | The Converter finder. |
 | `css/app.css`, `favicon.svg` (with `favicon.ico`, the PNG icons and `site.webmanifest`) | Styles shared by every page, including the site menu, and the site icons. |
 | `img/brand/` | RosettaGM logos, each with a dark-mode version: mark (the stone), horizontal (stone beside the text), stacked (text on the stone), vertical (stone above the text); SVG, text set in Montserrat Bold (OFL) as outlines. `rosetta-gm-stone.svg` is the crack-free mark used in the menu and favicons. |
 | `novation/circuit/` | CircuitGM: Novation Circuit Tracks and Circuit Rhythm packs and tools ([README](novation/circuit/README.md)). |
@@ -47,7 +49,7 @@ Each device family has its own folder with its pages, code, data, docs and tests
 | `roland/t-8/` | T8GM: Roland T-8 pattern files and MIDI2T8 ([README](roland/t-8/README.md)). |
 | `yamaha/seqtrak/` | SeqtrakGM: Yamaha SEQTRAK research and the read-only SEQTRAK Probe ([README](yamaha/seqtrak/README.md)). |
 
-A new groovebox gets its own `<device>gm/` folder with an `index.html` overview, and an entry in the menu's Devices group on every page.
+Device folders sit under their manufacturer (`<maker>/<device>/`). The menus, home page cards, Converter finder grid, manufacturer pages and redirects from the old addresses are all generated from one list, [`data/site.json`](data/site.json): edit it and run `python3 tools/build_site.py` from the repo root. A new groovebox is one entry there plus its own folder. See [`docs/site-structure.md`](docs/site-structure.md).
 
 ## Credits and licences
 

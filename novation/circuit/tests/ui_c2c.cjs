@@ -71,7 +71,7 @@ const fs = require('fs');
   await page.waitForTimeout(200);
   await ready();
   const warn = (await page.textContent('#warnings')).replace(/\s+/g, ' ');
-  ok(/28 steps, 2 with several notes, 2 given Tune locks/.test(warn), `mono line warning: ${/Mono line[^.]*\.exec(warn)?.[0]}`);
+  ok(/28 steps, 2 with several notes, 2 given Tune locks/.test(warn), `mono line warning: ${/Mono line[^.]*\./.exec(warn)?.[0]}`);
   console.log('  budget:', (await page.$$eval('#budget .slot', (s) => s.map((x) => x.innerText.replace(/\s+/g, ' ')))).join(' | '));
   await page.screenshot({ path: `${shots}/c2c-advanced-mono.png`, fullPage: true });
   [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('#build')]);

@@ -6,17 +6,28 @@ Circuit Tracks and Rhythm) and **MoveGM** (Ableton Move: the MoveGM pack and
 MIDI2Move). The repo started from CircuitGM's history on 21 Nov 2026; the old
 GuinanNo1/CircuitGM repo only redirects here.
 
-Layout: one folder per device family, so new grooveboxes slot in without
-touching the others. `novation/circuit/` holds the Circuit pages (`tracksgm/`,
-`midi2circuit/`, …), plus its own `js/`, `css/`, `data/`, `docs/` and
-`tests/`; `ableton/move/` holds the Move pack page (`pack/`), `midi2move/`, and
-its own `js/`, `css/`, `data/`, `docs/`, `tools/` and `tests/`.
-Tool pages are two levels deep: `../../css/app.css` (shared, at the root),
-`../js/…` and `../css/…` (the family's own). Only code used by more than one
-family goes at the root (`css/app.css`; a `js/shared/` when Move starts sharing
-the MIDI reader). `index.html` is the RosettaGM home; each family's
-`index.html` is its overview. A new family gets `<device>gm/` and an entry in
-the menu's Devices group on every page.
+Layout (12 Dec 2026, Ian: grouped by manufacturer before the site goes public):
+one folder per manufacturer, one per device family inside it, so URLs read
+`/<maker>/<device>/<tool>/` (`novation/circuit/`, `ableton/move/`,
+`teenage-engineering/ep/`, `native-instruments/maschine/`, `polyend/tracker/`,
+`roland/t-8/`, `yamaha/seqtrak/`). Each family folder holds its tool pages
+(`midi2circuit/`, `pack/`, …) and its own `js/`, `css/`, `data/`, `docs/`,
+`tools/` and `tests/`. Tool pages are three levels deep: `../../../css/app.css`
+(shared, at the root), `../js/…` and `../css/…` (the family's own). Only code
+used by more than one family goes at the root. `index.html` is the RosettaGM
+home; `<maker>/index.html` is generated; each family's `index.html` is its overview.
+The old family folders (`circuitgm/`, `movegm/`, `ep_gm/`, `epgm/`, `maschinegm/`,
+`seqtrakgm/`, `trackergm/`, `t8gm/`) hold only generated redirect pages: never
+add files there. Never move a published page again without a redirect.
+
+**One list builds the site:** `data/site.json` (makers, devices, tools, converter
+formats, moved folders). After changing it, run `python3 tools/build_site.py`
+from the repo root: it rewrites the menu on every page, the home page device
+cards, the Converter finder grid, the manufacturer pages, placeholder pages for
+planned devices, and the redirects. A new device = an entry in `site.json` (with
+`"placeholder": true` until it has a page of its own) plus its folder; a new
+tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
+`docs/site-structure.md`.
 
 ## Move: where things are
 
@@ -140,7 +151,7 @@ hardware recordings stay local; the repo only describes the method.
 - `novation/circuit/docs/circuit-tracks-file-formats.md`,
   `novation/circuit/docs/circuit-rhythm-format.md`: file formats, byte offsets, what
   has been confirmed on the hardware.
-- `<family>/docs/versions.md`: the version shown on each tool page of that family.
+- `<maker>/<device>/docs/versions.md`: the version shown on each tool page of that family.
 - `README.md`: RosettaGM layout; `novation/circuit/README.md`: Circuit files and test
   commands (run from `novation/circuit/`, with the repo root served on port 8765).
 
@@ -151,13 +162,10 @@ hardware recordings stay local; the repo only describes the method.
 - Ian is red/green colour blind: refer to Components' pack/project colours by
   palette number 1–14, left to right (top row 1–7, bottom row 8–14), not
   by colour name.
-- The site menu is the same on every page (five dropdown groups: Devices,
-  General MIDI Packs, MIDI Converters, Decks & Makers, Pack Trimming); add a
-  new tool to it on all pages, including TracksDECK's `topnav` and the
-  RosettaGM home page. The MIDI Converters dropdown is generated: add a converter
-  to `GROUPS` in `tools/menu_converters.py` (grouped by the device it makes files
-  for), run `python3 tools/menu_converters.py` from the repo root, and add it to
-  the grid on the Converter finder page (`converters/index.html`).
+- The site menu is the same on every page (five dropdown groups: Devices by
+  manufacturer, General MIDI Packs, MIDI Converters, Decks & Makers, Pack
+  Trimming), including TracksDECK's `topnav`. It is generated: edit
+  `data/site.json` and run `python3 tools/build_site.py`; never hand-edit menus.
 - Decks & Makers naming (27 Nov 2026): `<Device>DECK` is the offline player
   and editor (TracksDECK, was PatchWorker), `<Device>MAKER` the live editor
   over USB (TracksMAKER; RhythmDECK, RhythmMAKER; later MoveDECK / MoveMAKER).

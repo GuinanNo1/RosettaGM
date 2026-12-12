@@ -16,7 +16,7 @@ const fs = require('fs');
   for (const [name, vp] of [['desktop', { width: 1400, height: 950 }], ['phone', { width: 390, height: 844 }]]) {
     const ctx = await browser.newContext({ viewport: vp });
     const p = await ctx.newPage();
-    p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|fonts\.test(m.text())) errors.push(`${name}: ${m.text()}`); });
+    p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|fonts\./.test(m.text())) errors.push(`${name}: ${m.text()}`); });
     p.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
     await p.goto('http://localhost:8765/novation/circuit/tracksdeck/');
     await p.evaluate(() => indexedDB.deleteDatabase('circuitgm-tracksdeck'));

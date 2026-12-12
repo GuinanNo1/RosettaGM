@@ -78,7 +78,7 @@ const usedScenes = (proj) => (proj.scenes ?? []).filter((s) => s.clips.some((c) 
 // with; archive version 20 shows a save by Maschine 3 (desktop, or a Maschine+ on OS 2 and later).
 function savedWith(proj) {
   const v = proj.maschineVersion || 'unknown version';
-  if (proj.archiveVersion >= 20 && !/^3\.test(v)) return `Maschine 3 (the project was made with Maschine ${v})`;
+  if (proj.archiveVersion >= 20 && !/^3\./.test(v)) return `Maschine 3 (the project was made with Maschine ${v})`;
   return `Maschine ${v}`;
 }
 
