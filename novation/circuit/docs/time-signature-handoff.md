@@ -12,7 +12,10 @@ song's meter, and sections and scenes start on bar lines. Checked with Ian's RAW
   8 patterns).
 - MIDI2Move writes the Set's `timeSignature` (schema 1.8.3) and sizes sections in bars, and
   MIDI2t8 0.5 (PR 85) uses 8th-note steps for 6/8, 9/8 and 12/8. MIDI2EP, MIDI2Maschine and
-  MIDI2SH4d still count in 4/4 bars (they warn about it). Fixing those is still an open choice for Ian.
+  MIDI2SH4d still counted in 4/4 bars. Ian chose (12 Dec 2026) to bar-align all three in one PR,
+  with shared helpers in `novation/circuit/js/midifile.js` (`barQuarters`, `stepsPerBar`,
+  `barsPerWhole`): MIDI2EP scenes in whole song bars (rounded to whole EP bars), MIDI2Maschine's
+  pattern ending on a song bar line, MIDI2SH4d patterns of whole song bars.
 
 ## What Ian hit on the hardware (not a meter problem)
 
