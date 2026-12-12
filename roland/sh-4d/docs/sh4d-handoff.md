@@ -86,3 +86,29 @@ mutes on, swing off) into a parseMidi-shaped song, so `arrange` and `writePatter
   Untested on hardware.
 - Open: pattern per scene (one scene never shares a pattern with the next; repeated scenes via
   Chain Length), swing, 1/8 or triplet patterns, drum note editing on the page.
+
+## Move2SH4d 0.1 (12 Dec)
+
+`roland/sh-4d/move2sh4d/`, core `js/mv2sh-core.js`, page `js/mv2sh-app.js` (a copy of Circuit2SH4d's page with
+step 2 swapped for a Move Set + scene order). The Set is read with Move2Maschine's `readSet`/`analyse`
+(`native-instruments/maschine/js/mv2ms-core.js`); `moveSong` plays the scenes into a parseMidi-shaped song
+for `arrange`/`writePatterns`.
+
+- Scenes: every scene with notes on tracks 1-4, in order (Advanced: all scenes, or "1-4, 2x2"). A scene lasts
+  its longest clip (loop region) rounded up to whole bars; shorter clips loop; empty slots are silence.
+  Time signature from Song.abl `timeSignature`.
+- Parts: melodic track n -> part n; drum kit tracks -> R; muted tracks start left out; audio tracks and
+  tracks 5+ are left out (warned).
+- Drums: pad receiving note -> GM note: MoveGM kit samples by name (`MGM_K001_<gm>_`), others by
+  `guessDrumNotes` on the sample name (with "HH Op" / "hh1" spellings fixed up); notes outside 36-62 get a
+  free kit note (warned).
+- Tones: SH4dGM `gmTone` of Move2Maschine's `gmGuess` (MoveGM number, else preset name/folder); kit
+  `gmKit` of the MoveGM kit (Standard otherwise).
+- Test: `node roland/sh-4d/tests/mv2sh_build.mjs <SH4d.svd> <set.ablbundle> [out.svd] [5-01] [64] [name]`.
+  Passes on the Circuit2Move 0.3 and Big Fun EP2Move test Sets (project files `movegm/`).
+- Hardware test file: project files `sh4d/move2sh4d-test-5-01/SH4d.svd` (+ README with restore steps) =
+  Circuit2SH4d's test file + Blue Monday (C2Move test 4 Set) at 5-01..5-15 and Big Fun (EP2Move 0.7) at
+  6-01..7-01, blanks last. Untested on hardware. Move Sets are Ian's: never commit them.
+- Open: a Set made on the Move itself (Drift/Wavetable tracks, real drum kits) not tried yet; pattern per
+  scene (a scene can start mid-pattern when it isn't a multiple of the pattern length); the default first
+  slot is the first empty one from 3-01, which may run into used slots (warned).
