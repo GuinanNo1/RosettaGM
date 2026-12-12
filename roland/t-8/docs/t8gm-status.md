@@ -3,7 +3,20 @@
 Started 11 Dec 2026. Ian owns a T-8; his backups are in `~/Documents/Claude/T-8/` (BACKUP-1 factory,
 BACKUP-2 unchanged, BACKUP-3 shuffle 90 on 1-01 and 50 on 1-02). Format notes: `t8-file-format.md`.
 
-## MIDI2T8 0.1 (`roland/t-8/midi2t8/`, for testing)
+## MIDI2t8 0.2 (12 Dec 2026)
+
+- Visible name is MIDI2t8 (lower-case t, Ian); URLs and file names unchanged.
+- Preview: every playback goes through its own gain bus, so Stop or clicking another pattern cuts
+  held bass notes (0.1 left a held note droning forever). A tie at the start of a pattern now sounds
+  the note it continues. Each pattern has a ▶ button that loops that pattern alone.
+- Backup reminder box at the top of the Save step.
+- Advanced (checkbox under the preview): step 5 "Edit a pattern": bank + number pickers, a big step
+  grid (drum cells toggle at a chosen velocity; bass step click selects, second click cycles
+  Off/Note/Tie; note, accent, slide controls), looped Play/Stop, Clear, Undo. Edits change the
+  arranged pattern objects in place (so the running preview and the download pick them up);
+  any rebuild (parts, drum map, step 4 settings) drops them. Save becomes step 6.
+
+## MIDI2t8 0.1 (`roland/t-8/midi2t8/`, for testing)
 
 - Core `roland/t-8/js/m2t8-core.js`, page `roland/t-8/js/m2t8-app.js`. Test: `node roland/t-8/tests/m2t8_check.mjs [backup dir] [song.mid out dir [slot 1-64]]`.
 - Part picker (Bass / Drums / Off), GM drum note -> T-8 sound table with per-note override, start

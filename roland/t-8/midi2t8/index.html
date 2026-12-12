@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MIDI2T8: MIDI file to Roland T-8 patterns</title>
-<meta name="description" content="MIDI2T8 turns a Standard MIDI File into Roland T-8 patterns: the drums on the T-8's six drum sounds and one part on its bass, as pattern files for the T-8's RESTORE drive. Runs in your browser.">
+<title>MIDI2t8: MIDI file to Roland T-8 patterns</title>
+<meta name="description" content="MIDI2t8 turns a Standard MIDI File into Roland T-8 patterns: the drums on the T-8's six drum sounds and one part on its bass, as pattern files for the T-8's RESTORE drive. Runs in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RosettaGM">
-<meta property="og:title" content="MIDI2T8: MIDI file to Roland T-8 patterns">
-<meta property="og:description" content="MIDI2T8 turns a Standard MIDI File into Roland T-8 patterns: the drums on the T-8's six drum sounds and one part on its bass, as pattern files for the T-8's RESTORE drive. Runs in your browser.">
+<meta property="og:title" content="MIDI2t8: MIDI file to Roland T-8 patterns">
+<meta property="og:description" content="MIDI2t8 turns a Standard MIDI File into Roland T-8 patterns: the drums on the T-8's six drum sounds and one part on its bass, as pattern files for the T-8's RESTORE drive. Runs in your browser.">
 <meta property="og:url" content="https://guinanno1.github.io/RosettaGM/roland/t-8/midi2t8/">
 <meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
-<link rel="stylesheet" href="../css/t8.css?v=20261211a">
+<link rel="stylesheet" href="../css/t8.css?v=20261212a">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -86,7 +86,7 @@
           <li><a href="../../../novation/circuit/midi2rhythm/">MIDI2Rhythm</a></li>
           <li><a href="../../../novation/circuit/circuit2circuit/">Circuit2Circuit</a></li>
           <li class="navhead">Make for T-8</li>
-          <li><a href="./" aria-current="page">MIDI2T8</a></li>
+          <li><a href="./" aria-current="page">MIDI2t8</a></li>
           <li class="navhead">Make for EP</li>
           <li><a href="../../../teenage-engineering/ep/midi2ep/">MIDI2EP</a></li>
           <li><a href="../../../teenage-engineering/ep/tracks2ep/">Tracks2EP</a></li>
@@ -114,9 +114,9 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2T8 <span>MIDI file → Roland T-8 patterns</span> <em class="badge" title="Version of the MIDI2T8 code running in this page">For testing · <span id="version">v0.1</span></em></h1>
+    <h1>MIDI2t8 <span>MIDI file → Roland T-8 patterns</span> <em class="badge" title="Version of the MIDI2t8 code running in this page">For testing · <span id="version">v0.2</span></em></h1>
     <p class="lede">Load a Standard MIDI File and get patterns for the Roland T-8. The drum parts play on the T-8's six drum sounds and the part you pick plays on its bass. The song is cut into patterns of up to 32 steps, in order from the slot you choose, as the pattern files the T-8 reads from its <code>RESTORE</code> drive.</p>
-    <p class="alpha"><b>For testing.</b> Restoring MIDI2T8's patterns has worked on a T-8 (a 16-pattern song, merged into a full backup); the shuffle setting is confirmed on hardware. Back up your T-8 before restoring. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <p class="alpha"><b>For testing.</b> Restoring MIDI2t8's patterns has worked on a T-8 (a 16-pattern song, merged into a full backup); the shuffle setting is confirmed on hardware. <b>Back up all your T-8 patterns before restoring</b> (see step 5). Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
@@ -166,13 +166,40 @@
       <button class="btn primary" id="play" type="button">Play preview</button>
       <span class="status" id="play-status"></span>
     </div>
-    <p class="hint">The preview plays what will be written to the T-8, with simple stand-in sounds and without shuffle. Click a pattern to play from it.</p>
+    <p class="hint">The preview plays what will be written to the T-8, with simple stand-in sounds and without shuffle. Press ▶ on a pattern to loop just that pattern, or click anywhere else on a pattern to play the song from there.</p>
     <ul class="warnings" id="warnings"></ul>
     <div class="t8-pats" id="pats"></div>
+    <p class="t8-adv"><label><input type="checkbox" id="advanced"> <b>Advanced:</b> edit patterns by hand</label></p>
+  </section>
+
+  <section class="panel" id="step-edit" hidden>
+    <h2><span class="num">5</span> Edit a pattern <span class="t8-advtag">Advanced</span></h2>
+    <p class="hint">Pick a pattern by bank and number, then click the grid. A drum step turns on with the velocity below, or off. Click a bass step to pick it, click it again to go Off → Note → Tie, and set its note, accent and slide below. Edits show in the preview and go into the download. Changing parts, drum sounds or the settings in step 4 rebuilds the patterns and drops your edits.</p>
+    <div class="t8-opts">
+      <label>Bank <select id="ed-bank"></select></label>
+      <label>Pattern <select id="ed-num"></select></label>
+      <span class="t8-transport">
+        <button class="btn primary" id="ed-play" type="button" aria-pressed="false" title="Loop this pattern">▶ Play</button>
+        <button class="btn" id="ed-stop" type="button" title="Stop">■ Stop</button>
+      </span>
+    </div>
+    <div class="tablewrap"><div class="t8-edgrid" id="ed-grid"></div></div>
+    <div class="t8-opts t8-edctl">
+      <label>New drum hits at velocity <select id="ed-vel"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option value="10">10</option></select></label>
+      <span class="t8-bassctl"><b>Bass <span id="ed-step"></span>:</b>
+        <select id="ed-state" aria-label="Bass step"><option value="0">Off</option><option value="1">Note</option><option value="2">Tie</option></select>
+        <select id="ed-note" aria-label="Bass note"></select>
+        <label><input type="checkbox" id="ed-accent"> Accent</label>
+        <label><input type="checkbox" id="ed-slide"> Slide</label></span>
+    </div>
+    <p><button class="btn" id="ed-clear" type="button">Clear this pattern</button> <button class="btn" id="ed-reset" type="button">Undo my edits to this pattern</button></p>
   </section>
 
   <section class="panel after-load" id="step-save" hidden>
-    <h2><span class="num">5</span> Save the patterns</h2>
+    <h2><span class="num" id="save-num">5</span> Save the patterns</h2>
+    <div class="t8-backup-note" role="note">
+      <b>Back up all your patterns first.</b> Restoring overwrites patterns on the T-8, and it can't be undone. Before you copy anything to the T-8, hold <b>PLAY</b> while you switch it on and copy the whole <code>BACKUP</code> folder from the <code>T-8</code> drive to your computer. Keep that copy: restoring it later puts all 64 of your patterns back.
+    </div>
     <p class="hint">Recommended: add the <code>BACKUP</code> folder from your T-8 first. The download then holds all 64 patterns: yours, with the new ones in place. Without it, the download holds only the new patterns.</p>
     <p><label class="btn" for="backup">Add my T-8 backup folder…</label> <input type="file" id="backup" webkitdirectory hidden> <span class="status" id="backup-status">No backup added.</span></p>
     <div class="buildrow">
@@ -181,7 +208,7 @@
     </div>
     <h3 class="r2e-sub">On the T-8</h3>
     <ol class="hint steps">
-      <li>Back up first: hold <b>PLAY</b> while you switch the T-8 on. It shows up on your computer as a drive called <code>T-8</code>. Copy its <code>BACKUP</code> folder somewhere safe.</li>
+      <li><b>Back up first</b>, if you haven't: hold <b>PLAY</b> while you switch the T-8 on. It shows up on your computer as a drive called <code>T-8</code>. Copy its <code>BACKUP</code> folder somewhere safe.</li>
       <li>Unzip the download and copy its <code>BASS</code> and <code>RHYTHM</code> folders into the drive's <code>RESTORE</code> folder.</li>
       <li>Eject the drive, then press <b>ACCENT</b> on the T-8 to load the patterns.</li>
       <li>Set the tempo on the T-8 (<span id="tempo-note"></span>): patterns don't store it. Play the new patterns in order from <span id="first-slot"></span>.</li>
@@ -198,6 +225,6 @@
 <footer class="wrap sitefoot">
   <p>The T-8 pattern format was first decoded by <a href="https://github.com/wcmCloud/Roland-Aira-Compact-T8">Roland-Aira-Compact-T8</a> and checked against backups from a T-8. Not affiliated with Roland; "T-8" and "AIRA Compact" are Roland's trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2t8-app.js?v=20261211a"></script>
+<script type="module" src="../js/m2t8-app.js?v=20261212a"></script>
 </body>
 </html>

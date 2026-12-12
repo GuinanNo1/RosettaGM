@@ -111,7 +111,7 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
 ## Roland T-8: where things are
 
 - Family folder `roland/t-8/` (T8GM), started 11 Dec 2026. Ian owns a T-8; backups in `~/Documents/Claude/T-8/`.
-  MIDI2T8 (`roland/t-8/midi2t8/`, 0.1): core `roland/t-8/js/m2t8-core.js`; handoff `roland/t-8/docs/t8gm-status.md`; format
+  MIDI2t8 (`roland/t-8/midi2t8/`, 0.1): core `roland/t-8/js/m2t8-core.js`; handoff `roland/t-8/docs/t8gm-status.md`; format
   `roland/t-8/docs/t8-file-format.md`; test `node roland/t-8/tests/m2t8_check.mjs [backup dir] [song.mid out dir [slot]]`.
 
 ## SEQTRAK (Yamaha): where things are

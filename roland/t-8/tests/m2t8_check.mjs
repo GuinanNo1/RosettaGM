@@ -1,4 +1,4 @@
-// MIDI2T8 checks. usage (repo root):
+// MIDI2t8 checks. usage (repo root):
 //   node roland/t-8/tests/m2t8_check.mjs                          self-test on a generated song
 //   node roland/t-8/tests/m2t8_check.mjs <backup dir>             also: every factory file reads back and
 //                                                           rewrites to the same steps
