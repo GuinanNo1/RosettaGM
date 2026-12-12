@@ -158,6 +158,9 @@ hardware recordings stay local; the repo only describes the method.
 - `novation/circuit/docs/circuit-tracks-file-formats.md`,
   `novation/circuit/docs/circuit-rhythm-format.md`: file formats, byte offsets, what
   has been confirmed on the hardware.
+- `novation/circuit/docs/time-signature-handoff.md`: 12/8 and odd meters in MIDI2Circuit and
+  MIDI2Rhythm (already bar-aligned), project switching on the Tracks, the parked "one pattern
+  per project" option.
 - `<maker>/<device>/docs/versions.md`: the version shown on each tool page of that family.
 - `README.md`: RosettaGM layout; `novation/circuit/README.md`: Circuit files and test
   commands (run from `novation/circuit/`, with the repo root served on port 8765).
