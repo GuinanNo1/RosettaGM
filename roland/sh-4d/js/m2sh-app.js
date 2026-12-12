@@ -2,9 +2,9 @@
 // Reader/writer and arranger: roland/sh-4d/js/sh4d-core.js (also run by tests/sh4d_check.mjs).
 import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
-import { patternPicker, viewSwitch } from '../../../js/patview.js?v=20261212pv';
+import { patternPicker, viewSwitch, patternFollower } from '../../../js/patview.js?v=20261212fl';
 import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, gmTone, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261212pv';
-const VERSION = '0.6';     // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
+const VERSION = '0.6.1';    // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
 import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName } from './sh4d-ui.js?v=20261212pv';
 
 const $ = (s) => document.querySelector(s);
@@ -108,10 +108,11 @@ function renderTones() {
 ['start', 'steps', 'frombar', 'count', 'pname', 'chain', 'blank'].forEach((id) => $('#' + id).addEventListener('change', update));
 const player = makePlayer((pi, s) => {
   document.querySelectorAll('.sh-pat').forEach((el) => el.classList.toggle('now', +el.dataset.i === pi));
+  if (state.r?.pats[pi]) follow.at(pi, state.r.pats[pi].slot, document.querySelector(`.sh-pat[data-i="${pi}"]`));
   document.querySelectorAll('#ed-grid button.play').forEach((e) => e.classList.remove('play'));
   if (state.r?.pats[pi] === editPat()) document.querySelectorAll(`#ed-grid button[data-s="${s}"]`).forEach((e) => e.classList.add('play'));
 }, () => {
-  $('#play').textContent = 'Play preview'; $('#ed-play').setAttribute('aria-pressed', 'false');
+  $('#play').textContent = 'Play preview'; $('#ed-play').setAttribute('aria-pressed', 'false'); follow.reset();
   document.querySelectorAll('.sh-pat.now').forEach((e) => e.classList.remove('now'));
   document.querySelectorAll('#ed-grid button.play').forEach((e) => e.classList.remove('play'));
 });
@@ -175,7 +176,8 @@ $('#pats').addEventListener('click', (ev) => { const p = ev.target.closest('.sh-
 
 // ---------- Pattern views: edit a single pattern (always) / view all patterns (Advanced) ----------
 const picker = patternPicker($('#ed-bank'), $('#ed-num'), () => { renderEditor(); if (player.looping >= 0) edLoop(); });
-viewSwitch($('#views'), () => { if (state.r) renderEditor(); });
+const views = viewSwitch($('#views'), () => { if (state.r) renderEditor(); });
+const follow = patternFollower(views, picker);   // the view keeps up with the pattern playing
 const editPat = () => state.r?.pats.find((p) => p.slot === picker.slot());
 const clone = (p) => JSON.parse(JSON.stringify(p));
 // GM drum names for the rhythm part's notes 35-62 (the SH-4d kit plays notes 36-62).

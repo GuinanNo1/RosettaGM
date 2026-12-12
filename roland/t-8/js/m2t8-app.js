@@ -4,8 +4,8 @@
 import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
-import { patternPicker, viewSwitch } from '../../../js/patview.js?v=20261212pv';
-import { arrange, defaultPicks, drumNotes, files, slotName, slotPath, DRUM_MAP, VOICE_NAMES, SLOTS, VERSION } from './m2t8-core.js?v=20261212pv';
+import { patternPicker, viewSwitch, patternFollower } from '../../../js/patview.js?v=20261212fl';
+import { arrange, defaultPicks, drumNotes, files, slotName, slotPath, DRUM_MAP, VOICE_NAMES, SLOTS, VERSION } from './m2t8-core.js?v=20261212fl';
 setupMode('m2t8');
 
 const $ = (s) => document.querySelector(s);
@@ -123,7 +123,8 @@ function renderPats() {
 const clone = (p) => JSON.parse(JSON.stringify(p));
 // Pattern views: "Edit single pattern" (always) and "View all patterns" (Advanced only).
 const picker = patternPicker($('#ed-bank'), $('#ed-num'), () => { state.edStep = 0; renderEditor(); if (loopOne >= 0) edLoop(); });
-viewSwitch($('#views'));
+const views = viewSwitch($('#views'));
+const follow = patternFollower(views, picker);   // the view keeps up with the pattern playing
 const editPat = () => state.r?.pats.find((p) => p.slot === picker.slot());
 function renderEditPicker() {
   if (!state.r) return;
@@ -211,7 +212,7 @@ let ctx = null, timer = null, bus = null, loopOne = -1;
 function stop() {
   if (timer) clearInterval(timer); timer = null;
   if (bus) { const b = bus; b.gain.setTargetAtTime(0, ctx.currentTime, 0.01); setTimeout(() => b.disconnect(), 100); bus = null; }
-  loopOne = -1;
+  loopOne = -1; follow.reset();
   $('#play').textContent = 'Play preview';
   document.querySelectorAll('.t8-pat.now').forEach((e) => e.classList.remove('now'));
   document.querySelectorAll('.t8-grid i.play, #ed-grid button.play').forEach((e) => e.classList.remove('play'));
@@ -304,6 +305,7 @@ function play(from, one = false) {
       const myBus = bus;
       setTimeout(() => { if (!timer || bus !== myBus) return; document.querySelectorAll('.t8-grid i.play').forEach((e) => e.classList.remove('play'));
         const el = document.querySelector(`.t8-pat[data-i="${ps}"]`); document.querySelectorAll('.t8-pat.now').forEach((e) => e !== el && e.classList.remove('now'));
+        follow.at(ps, state.r.pats[ps].slot, el);
         if (el) { el.classList.add('now'); el.querySelectorAll(`i[data-s="${ss}"]`).forEach((e) => e.classList.add('play')); }
         document.querySelectorAll('#ed-grid button.play').forEach((e) => e.classList.remove('play'));
         if (editPat() === state.r.pats[ps]) document.querySelectorAll(`#ed-grid button[data-s="${ss}"]`).forEach((e) => e.classList.add('play')); }, Math.max(0, (at - ctx.currentTime) * 1000));

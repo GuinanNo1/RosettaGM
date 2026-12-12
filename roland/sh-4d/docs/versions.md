@@ -12,3 +12,4 @@
 | MIDI2SH4d | 0.5 | 12 Dec 2026 | Drums on the rhythm part (R), kit picker (49 preset kits). |
 | SH4d2MIDI | 0.4 | 12 Dec 2026 | Rhythm part to channel 10. |
 | MIDI2SH4d | 0.6 | 12 Dec 2026 | Pattern views: Edit single pattern (group + number pickers, Pattern name box written into the file, step grid per part with looped Play/Stop, Clear, Undo) and View all patterns (Advanced only). |
+| MIDI2SH4d | 0.6.1 | 12 Dec 2026 | Play preview follows the pattern playing: View all patterns scrolls to it, Edit single pattern switches to it. |

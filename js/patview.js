@@ -46,3 +46,23 @@ export function viewSwitch(bar, onChange) {
   show(document.documentElement.classList.contains('simple') ? 'edit' : view);
   return { get view() { return view; }, show };
 }
+
+// Follow the pattern that is playing (Ian, 12 Dec 2026). Call at(index, slot, card) on every
+// step; it acts only when the pattern changes. In "View all patterns" it scrolls that pattern's
+// card into view, unless the whole list is off screen (the user scrolled away on purpose); in
+// "Edit single pattern" it moves the pickers to it. reset() when playback stops.
+export function patternFollower(views, picker) {
+  let last = -1;
+  const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+  return {
+    at(i, slot, card) {
+      if (i === last) return;
+      last = i;
+      if (views.view === 'all') {
+        const box = card?.parentElement?.getBoundingClientRect();
+        if (box && box.bottom > 0 && box.top < innerHeight) card.scrollIntoView({ block: 'nearest', behavior: smooth() });
+      } else if (picker.slot() !== slot) picker.select(slot);
+    },
+    reset() { last = -1; },
+  };
+}
