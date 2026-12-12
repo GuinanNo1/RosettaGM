@@ -1,7 +1,7 @@
 # Roland SH-4d backup format (handoff, 12 Dec 2026)
 
 Status: synth and rhythm parts, tones, kits and pattern chains decoded from backups of Ian's SH-4d
-(firmware 2.00); enough for SH4D2MIDI and MIDI2SH4D. Rhythm part not decoded.
+(firmware 2.00); used by SH4d2MIDI and MIDI2SH4d.
 The SH-4d has no SysEx; the only file route is the whole-unit USB backup
 (hold EXIT at power-on, folder BACKUP) and restore (hold START, copy to
 RESTORE). Test backups stay on Ian's Mac in `~/Documents/Claude/Roland/SH-4D/`
