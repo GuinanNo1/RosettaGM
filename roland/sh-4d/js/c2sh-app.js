@@ -4,12 +4,12 @@
 import { GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { loadPack } from '../../../novation/circuit/js/pack.js?v=20261206c2mv3';
 import { GM_DRUMS } from '../../../novation/circuit/js/song.js';
-import { circuitSong, defaultAssign, orderLabel } from './c2sh-core.js?v=20261212c2sh2';
+import { circuitSong, circuitSamples, defaultAssign, orderLabel } from './c2sh-core.js?v=20261213';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
-import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, gmTone, gmKit, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261212gm';
-const VERSION = '0.1.1';    // Circuit2SH4d
-import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName } from './sh4d-ui.js?v=20261212gm';
+import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, sourceTone, gmKit, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261213';
+const VERSION = '0.2';    // Circuit2SH4d
+import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName } from './sh4d-ui.js?v=20261213';
 
 const $ = (s) => document.querySelector(s);
 const state = { pack: null, entry: null, tones: null, svd: null, idx: null, slots: [], song: null, file: '', assign: {}, picked: [null, null, null, null], r: null, orig: {}, edPart: 0 };
@@ -51,6 +51,7 @@ dropZone($('#drop'), $('#file'), async (file) => {
     const pack = await loadPack(await file.arrayBuffer(), file.name);
     const projects = pack.projects.filter((p) => !p.empty && !p.error);
     state.pack = pack; state.file = file.name;
+    state.sampleInfo = await circuitSamples(pack);   // pitch + brightness: tuned drum samples, unnamed drums
     $('#load-status').textContent = `${pack.info.label} pack${pack.name ? ` "${pack.name}"` : ''}: ${projects.length} project${projects.length === 1 ? '' : 's'} with notes.`;
     const box = $('#projects'); box.innerHTML = '';
     for (const e of projects) {
@@ -71,7 +72,7 @@ function pickProject(entry, keepOrder = false) {
   player.stop();
   try {
     const kind = keepOrder ? $('#order').value : undefined;
-    const song = circuitSong(state.pack, entry, { orderKind: kind, customOrder: $('#custom').value });
+    const song = circuitSong(state.pack, entry, { orderKind: kind, customOrder: $('#custom').value, sampleInfo: state.sampleInfo });
     state.entry = entry; state.song = song; state.picked = [null, null, null, null];
     state.assign = defaultAssign(song);
     $('#order').value = song.orderKind;
@@ -123,7 +124,7 @@ const toneFor = (k) => {
   const p = state.picked[k], s = sourcesOn(k)[0];
   if (p === 'keep') return null;
   if (p) return p;
-  return s ? (k < 4 ? gmTone(state.idx, s.program) : gmKit(state.idx, s.program)) : null;
+  return s ? (k < 4 ? sourceTone(state.idx, s) : gmKit(state.idx, s.program)) : null;
 };
 function renderTones() {
   const tb = $('#tones tbody'); tb.innerHTML = '';

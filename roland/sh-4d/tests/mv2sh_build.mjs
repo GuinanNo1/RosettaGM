@@ -3,8 +3,8 @@
 // Builds the Set into a copy of the backup, reads the patterns back and checks the notes, the chain and the tones.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
-import { readSvd, readPattern, partNotes, writePatterns, arrange, toneIndex, gmTone, gmKit, toneLabel, slotName, chainFrom, RHYTHM } from '../js/sh4d-core.js?v=20261212gm';
-import { readSet, moveSong, defaultAssign, orderLabel } from '../js/mv2sh-core.js';
+import { readSvd, readPattern, partNotes, writePatterns, arrange, toneIndex, sourceTone, gmKit, toneLabel, slotName, chainFrom, RHYTHM } from '../js/sh4d-core.js?v=20261213';
+import { readSet, moveSong, defaultAssign, orderLabel } from '../js/mv2sh-core.js?v=20261213';
 
 const [svdFile, setFile, out, first = '5-01', steps = '64', pname] = process.argv.slice(2);
 if (!setFile) { console.log('usage: see the top of this file'); process.exit(1); }
@@ -21,7 +21,7 @@ const ms = moveSong(set);
 const assign = defaultAssign(ms);
 const r = arrange(ms, { assign, start, steps: +steps, name: (pname || ms.name).slice(0, 16), blank: true });   // as the page's default (Simple)
 const parts = [0, 1, 2, 3, 4].map((k) => ms.sources.filter((s) => assign[s.id] === k));
-const tn = parts.map((src, k) => (!src.length ? null : k === RHYTHM ? gmKit(idx, src[0].program) : gmTone(idx, src[0].program)));
+const tn = parts.map((src, k) => (!src.length ? null : k === RHYTHM ? gmKit(idx, src[0].program) : sourceTone(idx, src[0])));
 console.log(`== ${basename(setFile)} "${ms.name}", ${orderLabel(ms.order)} of ${ms.sceneCount}, ${ms.tempo} BPM, ${ms.timeSig.num}/${ms.timeSig.den}: ${r.pats.length} patterns from ${slotName(start)} (last blank), ${r.notes} notes`);
 parts.forEach((src, k) => src.length && console.log(`   ${k === RHYTHM ? 'R' : k + 1}: ${src.map((s) => `${s.name} (${s.notes.length}, GM ${s.program + 1})`).join(', ')}${tn[k] ? ` -> ${toneLabel(tn[k])}` : ''}`));
 for (const w of [...ms.warn, ...r.warn]) console.log('   warn:', w);

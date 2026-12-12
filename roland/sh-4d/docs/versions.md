@@ -21,3 +21,8 @@
 | Circuit2SH4d | 0.1 | 12 Dec 2026 | First version, for testing: a Circuit Tracks or Rhythm project's scene order rendered and cut into chained patterns (MIDI2SH4d's arranger and writer); Synth 1, Synth 2, MIDI 1, MIDI 2 on parts 1-4, drums on R with each sample on a kit instrument (GM 36-62); tone per part from the Circuit sound; scene order in Advanced. |
 | Circuit2SH4d | 0.1.1 | 12 Dec 2026 | SH4dGM defaults: tones from the SH4dGM map, rhythm part on its Standard kit (Keep the pattern's kit still an option). |
 | Move2SH4d | 0.1 | 12 Dec 2026 | First version, for testing: a Move Set's scenes in order (longest clip per scene, shorter clips loop) cut into chained patterns (MIDI2SH4d's arranger and writer); melodic track n on part n, drum kits on R with each pad on a kit instrument (GM 36-62); SH4dGM tones; scene order in Advanced. |
+| Circuit2SH4d | 0.2 | 13 Dec 2026 | Drum tracks whose samples play a tune (two or more pitched, non-drum samples, pitch detected from the audio) go to a free synth part (or the part with fewest notes, warned) with a GM tone from the sample name; unnamed drum samples get a kit instrument by brightness; chordal parts get poly tones. |
+| Move2SH4d | 0.2 | 13 Dec 2026 | Same for kit pads (tuned pads to a synth part; unnamed pads by brightness, Blue Monday's hats were on a tom); chordal parts get poly tones. |
+| MIDI2SH4d | 0.9.1 | 13 Dec 2026 | Parts that play chords swap a Synth Lead/Synth Bass default for the SH4dGM poly tone. |
+| SH4d2MIDI | 0.6.1 | 13 Dec 2026 | SH4dGM map 0.2. |
+| SH4dGM map | 0.2 | 13 Dec 2026 | Synth Bass 1 -> JUNO Bass 2 (Ian: the old pick sounded like a fifth), Pizzicato Strings -> Pluck 2; `poly` table (shown on the page) for parts that play chords. |

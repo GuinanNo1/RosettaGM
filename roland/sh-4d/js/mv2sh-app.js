@@ -3,12 +3,12 @@
 // MIDI-like song by mv2sh-core.js, then cut into patterns by sh4d-core.js (tests/mv2sh_build.mjs runs the same path).
 import { GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { GM_DRUMS } from '../../../novation/circuit/js/song.js';
-import { readSet, moveSong, defaultAssign, orderLabel } from './mv2sh-core.js?v=20261212mv2sh';
+import { readSet, moveSong, defaultAssign, orderLabel } from './mv2sh-core.js?v=20261213';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
-import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, gmTone, gmKit, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261212gm';
-const VERSION = '0.1';    // Move2SH4d
-import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName } from './sh4d-ui.js?v=20261212gm';
+import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, sourceTone, gmKit, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261213';
+const VERSION = '0.2';    // Move2SH4d
+import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName } from './sh4d-ui.js?v=20261213';
 
 const $ = (s) => document.querySelector(s);
 const state = { set: null, tones: null, svd: null, idx: null, slots: [], song: null, file: '', assign: {}, picked: [null, null, null, null], r: null, orig: {}, edPart: 0 };
@@ -109,7 +109,7 @@ const toneFor = (k) => {
   const p = state.picked[k], s = sourcesOn(k)[0];
   if (p === 'keep') return null;
   if (p) return p;
-  return s ? (k < 4 ? gmTone(state.idx, s.program) : gmKit(state.idx, s.program)) : null;
+  return s ? (k < 4 ? sourceTone(state.idx, s) : gmKit(state.idx, s.program)) : null;
 };
 function renderTones() {
   const tb = $('#tones tbody'); tb.innerHTML = '';

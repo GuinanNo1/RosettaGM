@@ -112,3 +112,33 @@ for `arrange`/`writePatterns`.
 - Open: a Set made on the Move itself (Drift/Wavetable tracks, real drum kits) not tried yet; pattern per
   scene (a scene can start mid-pattern when it isn't a multiple of the pattern length); the default first
   slot is the first empty one from 3-01, which may run into used slots (warned).
+
+## Hardware results and fixes (13 Dec, Circuit2SH4d 0.2, Move2SH4d 0.2, SH4dGM 0.2)
+
+Ian played the 0.1 test file: all three songs chain and stop correctly. Fixed in this round:
+- **Tuned drum samples** (I Feel Love's Clav1-4 on Circuit Drum 2): `js/drum-pitch.js` decodes each sample
+  (WAV only), finds a steady pitch (YIN at 20 ms and 90 ms after the peak, must agree) and `melodicSamples`
+  calls a kit melodic when two or more samples that aren't named like drums (`DRUMISH`), at most 2 s long,
+  have different pitches. Those hits become their own source (`drumLine`, id `c<n>m` / `m<n>m`) at the
+  detected pitch (+ Move pad transpose), tone from `guessProgram(name)`; `freePart` puts it on a free part,
+  else on the part with the fewest notes if that has fewer than the tune (warned). Circuit needs
+  `await circuitSamples(pack)` passed as `sampleInfo`. I Feel Love's clav detects as C2-G2: could be an
+  octave off (ask Ian).
+- **Unnamed drum samples** (Blue Monday's "PCM" hats landed on a tom): `brightNote` picks by zero crossings
+  per second (>= 8000 hats/cymbals, >= 1500 snare/clap/rim, else kick/toms), before the old pools.
+- **Chords on a mono tone** (Blue Monday's Square Lead): `isChordal(notes)` (sh4d-core; >10% of notes start
+  over another) and `sourceTone(idx, s)`: a Synth Lead/Synth Bass pick gives way to the `poly` table in
+  `sh4d-gm.json`. Assumes those categories are mono-ish; unverified per tone.
+- **Bass**: GM 39 Synth Bass 1 -> JUNO Bass 2; Pizzicato -> Pluck 2 (unauditioned).
+- **Blue Monday short**: nothing lost. The Move Set has 8 scenes played once; the same notes (1202) as the
+  Circuit project's chain. Repeats are the player's: Advanced scene order ("1-4, 2x2") already does them.
+- Test file: project files `sh4d/convert-test-0.2/SH4d.svd` (+ README): 4-01 I Feel Love, 5-01 Blue Monday,
+  6-01 Big Fun. Untested on hardware.
+
+## Later (Ian's asks, not built)
+
+- Pattern preview that shows repeated sections and lets Ian copy, paste, cut and repeat patterns (scenes) to
+  rebuild a song's repeats, for Circuit2SH4d and Move2SH4d.
+- Sound previews of SH-4d tones: the unit can't export audio, so this needs a short recording of each preset
+  (or at least the SH4dGM picks) made on Ian's SH-4d.
+- Long phrase samples on drum tracks (Blue Monday's KraftChoirLong, BM Arp, BMHooky) still play a kit sound.
