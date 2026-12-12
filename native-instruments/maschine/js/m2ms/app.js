@@ -6,7 +6,7 @@
 import { parseMidi, GM_NAMES, collapsedNote } from '../../../../novation/circuit/js/midifile.js';
 import { readZip, writeZipDeflate } from '../../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
-import { arrange, buildProject, previewSong, soundsUsed, withKits, isKit, SECTION_BARS, VERSION } from '../m2ms-core.js?v=20261212pat';
+import { arrange, buildProject, previewSong, soundsUsed, withKits, isKit, SECTION_BARS, VERSION } from '../m2ms-core.js?v=20261212pat2';
 import { SongPreview } from '../m2mid/preview.js?v=20261207s';
 import { audio } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
 
@@ -48,7 +48,9 @@ async function planFor() {
   const bars = sectionBars();
   return bars ? { ...d, ...(await t4()), bars } : { ...d, bars: 0 };
 }
-$('#bars').innerHTML = '<option value="0">One long pattern (whole song)</option>' + SECTION_BARS.map((b) => `<option value="${b}">${b} bar${b > 1 ? 's' : ''}</option>`).join('');
+// Advanced splits at 16 bars by default; the labels name the song's meter once a file is loaded
+const barsOptions = (meter = '') => { const v = $('#bars').value || '16'; $('#bars').innerHTML = SECTION_BARS.map((b) => `<option value="${b}">${b} bar${b > 1 ? 's' : ''}${meter ? ` of ${meter}` : ''}</option>`).join('') + '<option value="0">One long pattern (whole song)</option>'; $('#bars').value = v; };
+barsOptions();
 $('#bars').addEventListener('change', () => { if (state.song) { stopAll(); state.cellMutes = new Set(); render(); } });
 document.querySelector('#advanced').addEventListener('change', () => { if (state.song && Number($('#bars').value)) { stopAll(); state.cellMutes = new Set(); render(); } });
 
@@ -90,6 +92,7 @@ const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(
 async function render() {
   const { plan, zones, bars } = await planFor();
   const r = state.r = arrange(state.song, plan, zones, state.choices, { bars, cellMutes: state.cellMutes });
+  barsOptions(r.meter);
   const s = state.song;
   const progs = {};
   for (const src of s.sources) if (!(src.channel in progs)) progs[src.channel] = src.program;

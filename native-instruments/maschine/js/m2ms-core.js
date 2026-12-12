@@ -5,7 +5,7 @@
 // sound (data/mgm-zones.json). Mirrors tools/midi2maschine.py, which tests/m2ms_check.mjs checks
 // byte for byte. Design and format notes: ../docs/midi2maschine-design.md.
 
-export const VERSION = '0.5';
+export const VERSION = '0.5.1';
 export const PPQ = 960;
 const TEMPLATE_LEN = 122880;                 // the first template's 32 bars: spare notes go past it
 // GM drum notes beyond the kit's 36-51 -> the closest kit sound
@@ -83,7 +83,7 @@ export function arrange(song, plan, zones, choices = {}, opts = {}) {
   // Sections: Template 4 cuts the song into opts.bars-bar patterns, at most one per scene
   let total = length / bar, per;
   if (split) {
-    const want = SECTION_BARS.includes(opts.bars) ? opts.bars : 8;
+    const want = SECTION_BARS.includes(opts.bars) ? opts.bars : 16;
     const max = plan.scenesMax ?? plan.patternsMax ?? 16;
     per = SECTION_BARS.find((b) => b >= want && Math.ceil(total / b) <= max);
     if (per == null) {
