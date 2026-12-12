@@ -7,9 +7,9 @@ MIDI2Move). The repo started from CircuitGM's history on 21 Nov 2026; the old
 GuinanNo1/CircuitGM repo only redirects here.
 
 Layout: one folder per device family, so new grooveboxes slot in without
-touching the others. `circuitgm/` holds the Circuit pages (`tracksgm/`,
+touching the others. `novation/circuit/` holds the Circuit pages (`tracksgm/`,
 `midi2circuit/`, …), plus its own `js/`, `css/`, `data/`, `docs/` and
-`tests/`; `movegm/` holds the Move pack page (`pack/`), `midi2move/`, and
+`tests/`; `ableton/move/` holds the Move pack page (`pack/`), `midi2move/`, and
 its own `js/`, `css/`, `data/`, `docs/`, `tools/` and `tests/`.
 Tool pages are two levels deep: `../../css/app.css` (shared, at the root),
 `../js/…` and `../css/…` (the family's own). Only code used by more than one
@@ -20,10 +20,10 @@ the menu's Devices group on every page.
 
 ## Move: where things are
 
-- Format research: `movegm/docs/Move-File-Format-Notes.md`,
+- Format research: `ableton/move/docs/Move-File-Format-Notes.md`,
   `Move-Effects-Reference.md`, `MoveGM-build-notes.md`, `MIDI2Move-design.md`.
   Read these before changing any Move file writer.
-- The MoveGM pack is in two places: unzipped in `movegm/pack/MoveGM/` (MIDI2Move
+- The MoveGM pack is in two places: unzipped in `ableton/move/pack/MoveGM/` (MIDI2Move
   fetches presets from there by default) and as the release asset
   `MoveGM-v0.4.zip` (tag `movegm-v0.4`, the pack page's download). Update both
   together. Only `.ablpresetbundle` files go inside `MoveGM/` (move.local rejects
@@ -32,85 +32,85 @@ the menu's Devices group on every page.
   GraphQL, which is blocked). Working copies, test Sets and the commercial packs
   used for research live in `~/Documents/Claude/Ableton Move Lab/` on Ian's
   Mac; the claude.ai Project "Ableton Move" has the handoff.
-- EP2Move (`movegm/ep2move/`, 6 Dec 2026): EP `.ppak` -> Move Sets, EP2MIDI's reader + MIDI2Move's
-  writer; handoff `movegm/docs/ep2move-status.md`.
+- EP2Move (`ableton/move/ep2move/`, 6 Dec 2026): EP `.ppak` -> Move Sets, EP2MIDI's reader + MIDI2Move's
+  writer; handoff `ableton/move/docs/ep2move-status.md`.
   Effects (Default Reverb unless picked under Advanced) go through `M2M.fxDevice` / `addKitSend` / `addInsert` in `m2m-core.js`;
-  templates `movegm/data/move-fx-templates.json`.
-- After a MoveGM rebuild: copy `movegm-manifest.json` to `movegm/data/`, run
-  `python3 movegm/tools/make_m2m_manifest.py`, bump MIDI2Move's version.
-- Circuit2Move (`movegm/circuit2move/`, alpha 0.3, 6 Dec 2026; one Set per song via `M2M.fitScenes`, reverb via `M2M.addKitSend`/`addInsert`, both shared with EP2Move): `movegm/js/c2mv-core.js` reads packs with
-  `circuitgm/js/pack.js` + `song.js` and writes with `m2m-core.js`; handoff `movegm/docs/Circuit2Move-design.md`;
-  test `node movegm/tests/c2mv_build.mjs <pack[@n]>`.
+  templates `ableton/move/data/move-fx-templates.json`.
+- After a MoveGM rebuild: copy `movegm-manifest.json` to `ableton/move/data/`, run
+  `python3 ableton/move/tools/make_m2m_manifest.py`, bump MIDI2Move's version.
+- Circuit2Move (`ableton/move/circuit2move/`, alpha 0.3, 6 Dec 2026; one Set per song via `M2M.fitScenes`, reverb via `M2M.addKitSend`/`addInsert`, both shared with EP2Move): `ableton/move/js/c2mv-core.js` reads packs with
+  `novation/circuit/js/pack.js` + `song.js` and writes with `m2m-core.js`; handoff `ableton/move/docs/Circuit2Move-design.md`;
+  test `node ableton/move/tests/c2mv_build.mjs <pack[@n]>`.
 - Moving large files from Ian's Mac into this container is slow; ask him to
   attach big binaries to a GitHub release instead.
 
 ## EP series (Teenage Engineering): where things are
 
 - Naming (3 Dec 2026, Ian): the family and its GM sound pack are **EP_GM** in text
-  (folder and URLs: `ep_gm/`, renamed from `epgm/` on 4 Dec 2026 at Ian's request; `epgm/` keeps redirect pages). Tools: Rhythm2EP,
+  (folder and URLs: `teenage-engineering/ep/`, renamed from `epgm/` on 4 Dec 2026 at Ian's request; `epgm/` keeps redirect pages). Tools: Rhythm2EP,
   MIDI2EP, EP2MIDI, Deck2EP, EP2Makers.
-- Latest EP series handoff (all tools, open items): `ep_gm/docs/ep-handoff-2026-12-05.md` (previous: `ep-handoff-2026-12-04.md`).
-- `ep_gm/docs/rhythm2ep-status.md` is the Rhythm2EP handoff: what's verified on the
+- Latest EP series handoff (all tools, open items): `teenage-engineering/ep/docs/ep-handoff-2026-12-05.md` (previous: `ep-handoff-2026-12-04.md`).
+- `teenage-engineering/ep/docs/rhythm2ep-status.md` is the Rhythm2EP handoff: what's verified on the
   EP-40, open issues and next steps. Start there.
-- `ep_gm/docs/ep-file-formats.md` has the format notes and hardware test results;
-  read it before changing `ep_gm/js/`. Ian owns an EP-40 only, so EP-133 and
+- `teenage-engineering/ep/docs/ep-file-formats.md` has the format notes and hardware test results;
+  read it before changing `teenage-engineering/ep/js/`. Ian owns an EP-40 only, so EP-133 and
   EP-1320 writing is untested.
-- Saving for another EP model: `ep_gm/js/epmodels.js` (meta.json and pad length per model) is
-  used by the shared writer (Rhythm2EP's "Save for") and by EP2EP (`ep_gm/ep2ep/`). Only
+- Saving for another EP model: `teenage-engineering/ep/js/epmodels.js` (meta.json and pad length per model) is
+  used by the shared writer (Rhythm2EP's "Save for") and by EP2EP (`teenage-engineering/ep/ep2ep/`). Only
   EP-133 to EP-40 is hardware-tested (4 Dec 2026); label every other direction experimental.
-  EP2EP handoff: `ep_gm/docs/ep2ep-status.md`.
-- Tracks2EP (`ep_gm/tracks2ep/`, 4 Dec 2026) shares Rhythm2EP's page script and writer; its
-  handoff is `ep_gm/docs/tracks2ep-status.md`.
-- MIDI2EP (`ep_gm/midi2ep/`, 4 Dec 2026): same page script and writer; reader `ep_gm/js/sources/midi.js`;
-  handoff `ep_gm/docs/midi2ep-status.md`.
-- EP2MIDI (`ep_gm/ep2midi/`, 5 Dec 2026): `ep_gm/js/ep2midi.js` reads a `.ppak` and writes MIDI with
-  `circuitgm/js/midiwrite.js`; handoff `ep_gm/docs/ep2midi-status.md`.
+  EP2EP handoff: `teenage-engineering/ep/docs/ep2ep-status.md`.
+- Tracks2EP (`teenage-engineering/ep/tracks2ep/`, 4 Dec 2026) shares Rhythm2EP's page script and writer; its
+  handoff is `teenage-engineering/ep/docs/tracks2ep-status.md`.
+- MIDI2EP (`teenage-engineering/ep/midi2ep/`, 4 Dec 2026): same page script and writer; reader `teenage-engineering/ep/js/sources/midi.js`;
+  handoff `teenage-engineering/ep/docs/midi2ep-status.md`.
+- EP2MIDI (`teenage-engineering/ep/ep2midi/`, 5 Dec 2026): `teenage-engineering/ep/js/ep2midi.js` reads a `.ppak` and writes MIDI with
+  `novation/circuit/js/midiwrite.js`; handoff `teenage-engineering/ep/docs/ep2midi-status.md`.
 - EP_GM sound set (GM instruments as EP-40 multisamples with GeneralUser GS loops):
-  `ep_gm/tools/make_epgm.py`, `ep_gm/pack/EP_GM/`; handoff `ep_gm/docs/epgm-status.md`. Pack page
-  `ep_gm/pack/index.html` (script `ep_gm/js/epgm-pack.js`: previews, downloads, starter .ppak builder).
+  `teenage-engineering/ep/tools/make_epgm.py`, `teenage-engineering/ep/pack/EP_GM/`; handoff `teenage-engineering/ep/docs/epgm-status.md`. Pack page
+  `teenage-engineering/ep/pack/index.html` (script `teenage-engineering/ep/js/epgm-pack.js`: previews, downloads, starter .ppak builder).
 - Never copy code from ep133-export-to-daw (AGPL-3.0); RosettaGM is MPL-2.0.
 - Ian's EP test files and the EP-40 manual are in `~/Documents/Claude/TeenEngine/`
   on his Mac. Backup file names carry the unit's serial: keep them out of the repo.
 
 ## Maschine (Native Instruments): where things are
 
-- Family folder `maschinegm/` (MaschineGM), started 4 Dec 2026. First tool: Maschine2MIDI
-  (`maschinegm/maschine2midi/`, for testing 0.1, 6 Dec 2026; reader `maschinegm/js/mxprj.js`, converter
-  `maschinegm/js/maschine2midi.js`). Start with `maschinegm/docs/maschine-status.md` (handoff and plan) and
-  `maschinegm/docs/maschine-file-format.md`; tests in `maschinegm/tests/`.
-- EP2Maschine (`maschinegm/ep2maschine/`, 0.1, 8 Dec 2026): EP2MIDI's reader + Circuit2Maschine's Template 4 writer;
-  handoff `maschinegm/docs/ep2maschine-design.md`; test `node maschinegm/tests/ep2ms_build.mjs <file.ppak>`.
-- Move2Maschine (`maschinegm/move2maschine/`, for testing 0.1, 8 Dec 2026): Move Sets on Circuit2Maschine's Template 4;
-  core `maschinegm/js/mv2ms-core.js`, handoff `maschinegm/docs/move2maschine-design.md`, test `node maschinegm/tests/mv2ms_build.mjs <set>`.
+- Family folder `native-instruments/maschine/` (MaschineGM), started 4 Dec 2026. First tool: Maschine2MIDI
+  (`native-instruments/maschine/maschine2midi/`, for testing 0.1, 6 Dec 2026; reader `native-instruments/maschine/js/mxprj.js`, converter
+  `native-instruments/maschine/js/maschine2midi.js`). Start with `native-instruments/maschine/docs/maschine-status.md` (handoff and plan) and
+  `native-instruments/maschine/docs/maschine-file-format.md`; tests in `native-instruments/maschine/tests/`.
+- EP2Maschine (`native-instruments/maschine/ep2maschine/`, 0.1, 8 Dec 2026): EP2MIDI's reader + Circuit2Maschine's Template 4 writer;
+  handoff `native-instruments/maschine/docs/ep2maschine-design.md`; test `node native-instruments/maschine/tests/ep2ms_build.mjs <file.ppak>`.
+- Move2Maschine (`native-instruments/maschine/move2maschine/`, for testing 0.1, 8 Dec 2026): Move Sets on Circuit2Maschine's Template 4;
+  core `native-instruments/maschine/js/mv2ms-core.js`, handoff `native-instruments/maschine/docs/move2maschine-design.md`, test `node native-instruments/maschine/tests/mv2ms_build.mjs <set>`.
 - Ian's sample projects are in `~/Documents/Claude/Maschine/Maschine Projects/` on his Mac
   (read only; keep them and their samples out of the repo).
 - ConvertWithMoss (LGPL-3.0) was read for the NI container layout; never copy its code.
 
 ## Polyend Tracker: where things are
 
-- Family folder `trackergm/` (TrackerGM), started 8 Dec 2026: Tracker, Tracker+, Tracker Mini on the
+- Family folder `polyend/tracker/` (TrackerGM), started 8 Dec 2026: Tracker, Tracker+, Tracker Mini on the
   Community Edition firmware (github.com/polyend/tracker-ce, MIT). Formats come from the CE source, not
-  reverse-engineering: `trackergm/docs/tracker-file-format.md`; reader/writer `trackergm/js/ptfile.js`;
-  handoff and plan `trackergm/docs/trackergm-status.md`. Test: `node trackergm/tests/tracker_format.mjs`.
-- After a CE update, re-run `python3 trackergm/tools/dump_layout.py <tracker-ce>` (arm-none-eabi-g++)
+  reverse-engineering: `polyend/tracker/docs/tracker-file-format.md`; reader/writer `polyend/tracker/js/ptfile.js`;
+  handoff and plan `polyend/tracker/docs/trackergm-status.md`. Test: `node polyend/tracker/tests/tracker_format.mjs`.
+- After a CE update, re-run `python3 polyend/tracker/tools/dump_layout.py <tracker-ce>` (arm-none-eabi-g++)
   and the test. Copy no CE code into the repo.
-- Ian doesn't own a Tracker; a friend tests on hardware. Site: overview `trackergm/index.html` ("Coming soon",
+- Ian doesn't own a Tracker; a friend tests on hardware. Site: overview `polyend/tracker/index.html` ("Coming soon",
   untested and experimental, based on the CE source), home page panel and Devices menu entry (8 Dec 2026).
 
 ## Roland T-8: where things are
 
-- Family folder `t8gm/` (T8GM), started 11 Dec 2026. Ian owns a T-8; backups in `~/Documents/Claude/T-8/`.
-  MIDI2T8 (`t8gm/midi2t8/`, 0.1): core `t8gm/js/m2t8-core.js`; handoff `t8gm/docs/t8gm-status.md`; format
-  `t8gm/docs/t8-file-format.md`; test `node t8gm/tests/m2t8_check.mjs [backup dir] [song.mid out dir [slot]]`.
+- Family folder `roland/t-8/` (T8GM), started 11 Dec 2026. Ian owns a T-8; backups in `~/Documents/Claude/T-8/`.
+  MIDI2T8 (`roland/t-8/midi2t8/`, 0.1): core `roland/t-8/js/m2t8-core.js`; handoff `roland/t-8/docs/t8gm-status.md`; format
+  `roland/t-8/docs/t8-file-format.md`; test `node roland/t-8/tests/m2t8_check.mjs [backup dir] [song.mid out dir [slot]]`.
 
 ## SEQTRAK (Yamaha): where things are
 
-- Family folder `seqtrakgm/` (SeqtrakGM), started 8 Dec 2026. Ian doesn't own a SEQTRAK; his friend
-  James tests. Start with `seqtrakgm/docs/seqtrak-status.md` (findings, plan, what to ask James).
+- Family folder `yamaha/seqtrak/` (SeqtrakGM), started 8 Dec 2026. Ian doesn't own a SEQTRAK; his friend
+  James tests. Start with `yamaha/seqtrak/docs/seqtrak-status.md` (findings, plan, what to ask James).
 - No user-made project file: tools are live Web MIDI SysEx pages. Protocol source:
-  github.com/jaeggerr/seqtrak-docs (MIT; credit it). SEQTRAK Probe (`seqtrakgm/probe/`) is read
-  only: `isReadOnly()` in `seqtrakgm/js/stk-sysex.js` whitelists reads; keep it that way.
-- Tests: `node seqtrakgm/tests/stk_sysex_check.mjs`; `node seqtrakgm/tests/probe_page_check.mjs`
+  github.com/jaeggerr/seqtrak-docs (MIT; credit it). SEQTRAK Probe (`yamaha/seqtrak/probe/`) is read
+  only: `isReadOnly()` in `yamaha/seqtrak/js/stk-sysex.js` whitelists reads; keep it that way.
+- Tests: `node yamaha/seqtrak/tests/stk_sysex_check.mjs`; `node yamaha/seqtrak/tests/probe_page_check.mjs`
   (repo root on port 8765) runs the page against `tests/fake-seqtrak.js`.
 
 ## Circuit: check the official guides before reverse-engineering
@@ -137,12 +137,12 @@ hardware recordings stay local; the repo only describes the method.
 
 ## Where things are documented in the repo
 
-- `circuitgm/docs/circuit-tracks-file-formats.md`,
-  `circuitgm/docs/circuit-rhythm-format.md`: file formats, byte offsets, what
+- `novation/circuit/docs/circuit-tracks-file-formats.md`,
+  `novation/circuit/docs/circuit-rhythm-format.md`: file formats, byte offsets, what
   has been confirmed on the hardware.
 - `<family>/docs/versions.md`: the version shown on each tool page of that family.
-- `README.md`: RosettaGM layout; `circuitgm/README.md`: Circuit files and test
-  commands (run from `circuitgm/`, with the repo root served on port 8765).
+- `README.md`: RosettaGM layout; `novation/circuit/README.md`: Circuit files and test
+  commands (run from `novation/circuit/`, with the repo root served on port 8765).
 
 ## Conventions
 

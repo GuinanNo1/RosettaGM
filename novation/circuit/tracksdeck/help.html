@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TracksDECK help</title>
+<meta name="description" content="How to use TracksDECK, the CircuitGM offline player and editor for Novation Circuit Tracks packs: play and edit projects, edit synth patches in the browser, play them from a MIDI keyboard, and save .syx patches and packs.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RosettaGM">
+<meta property="og:title" content="TracksDECK help">
+<meta property="og:description" content="How to use TracksDECK, the CircuitGM offline player and editor for Novation Circuit Tracks packs: play and edit projects, edit synth patches in the browser, play them from a MIDI keyboard, and save .syx patches and packs.">
+<meta property="og:url" content="https://guinanno1.github.io/RosettaGM/novation/circuit/tracksdeck/help.html">
+<meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RosettaGM logo: the words rosetta GM on a dark stone tablet">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../../../site.webmanifest?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../css/tracksdeck.css?v=20261208menu">
+</head>
+<body class="doc">
+<nav class="topnav" aria-label="RosettaGM">
+  <a class="brand" href="../../../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../../../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
+  <ul class="navgroups">
+    <li class="navgroup">
+      <button type="button" aria-haspopup="true">Devices</button>
+      <ul>
+        <li><a href="../">Novation Circuit (CircuitGM)</a></li>
+        <li><a href="../../../ableton/move/">Ableton Move (MoveGM)</a></li>
+        <li><a href="../../../teenage-engineering/ep/">Teenage Engineering EP (EP_GM)</a></li>
+        <li><a href="../../../native-instruments/maschine/">Native Instruments Maschine (MaschineGM)</a></li>
+        <li><a href="../../../yamaha/seqtrak/">Yamaha SEQTRAK (SeqtrakGM)</a></li>
+        <li><a href="../../../polyend/tracker/">Polyend Tracker (TrackerGM)</a></li>
+        <li><a href="../../../roland/t-8/">Roland T-8 (T8GM)</a></li>
+      </ul>
+    </li>
+    <li class="navgroup">
+      <button type="button" aria-haspopup="true">General MIDI Packs</button>
+      <ul>
+        <li><a href="../tracksgm/">TracksGM</a></li>
+        <li><a href="../rhythmgm/">RhythmGM</a></li>
+        <li><a href="../../../ableton/move/pack/">MoveGM</a></li>
+        <li><a href="../../../teenage-engineering/ep/pack/">EP_GM</a></li>
+        <li><a href="../../../native-instruments/maschine/pack/">MaschineGM</a></li>
+      </ul>
+    </li>
+    <li class="navgroup">
+      <button type="button" aria-haspopup="true">MIDI Converters</button>
+      <ul class="navconv">
+        <li><a href="../../../converters/">Converter finder</a></li>
+        <li class="navhead">Make a MIDI file</li>
+        <li><a href="../circuit2midi/">Circuit2MIDI</a></li>
+        <li><a href="../../../teenage-engineering/ep/ep2midi/">EP2MIDI</a></li>
+        <li><a href="../../../native-instruments/maschine/maschine2midi/">Maschine2MIDI</a></li>
+        <li class="navhead">Make for Circuit</li>
+        <li><a href="../midi2circuit/">MIDI2Circuit</a></li>
+        <li><a href="../midi2rhythm/">MIDI2Rhythm</a></li>
+        <li><a href="../circuit2circuit/">Circuit2Circuit</a></li>
+        <li class="navhead">Make for Move</li>
+        <li><a href="../../../ableton/move/midi2move/">MIDI2Move</a></li>
+        <li><a href="../../../ableton/move/circuit2move/">Circuit2Move</a></li>
+        <li><a href="../../../ableton/move/ep2move/">EP2Move</a></li>
+        <li class="navhead">Make for EP</li>
+        <li><a href="../../../teenage-engineering/ep/midi2ep/">MIDI2EP</a></li>
+        <li><a href="../../../teenage-engineering/ep/tracks2ep/">Tracks2EP</a></li>
+        <li><a href="../../../teenage-engineering/ep/rhythm2ep/">Rhythm2EP</a></li>
+        <li><a href="../../../teenage-engineering/ep/ep2ep/">EP2EP</a></li>
+        <li class="navhead">Make for Maschine</li>
+        <li><a href="../../../native-instruments/maschine/midi2maschine/">MIDI2Maschine</a></li>
+        <li><a href="../../../native-instruments/maschine/circuit2maschine/">Circuit2Maschine</a></li>
+        <li><a href="../../../native-instruments/maschine/ep2maschine/">EP2Maschine</a></li>
+        <li><a href="../../../native-instruments/maschine/move2maschine/">Move2Maschine</a></li>
+        <li class="navhead">Make for T-8</li>
+        <li><a href="../../../roland/t-8/midi2t8/">MIDI2T8</a></li>
+      </ul>
+    </li>
+    <li class="navgroup current">
+      <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+      <ul>
+        <li><a href="./">TracksDECK</a></li>
+        <li><a href="../tracksmaker/">TracksMAKER (soon)</a></li>
+        <li><a href="../rhythmdeck/">RhythmDECK (soon)</a></li>
+        <li><a href="../rhythmmaker/">RhythmMAKER (soon)</a></li>
+      </ul>
+    </li>
+    <li class="navgroup">
+      <button type="button" aria-haspopup="true">Pack Trimming</button>
+      <ul>
+        <li><a href="../circuittrim/">CircuitTrim</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+<main class="docwrap">
+  <p><a href="./">← Back to TracksDECK</a></p>
+  <h1>TracksDECK help</h1>
+  <p>TracksDECK plays and edits Novation Circuit Tracks packs, with no hardware needed: the page plays the projects and synth patches itself. It opens with the <a href="../tracksgm/">TracksGM</a> pack, plays the projects in a pack so you can hear patches in context, and what you make goes out as <code>.syx</code> patches or a whole <code>.circuittrackspack</code> to load with Novation Components. Nothing is uploaded: files stay on your computer.</p>
+  <p>TracksDECK was called PatchWorker up to v0.29 (renamed 27 Nov 2026, when it had grown well beyond patch editing). Sessions saved under the old name open as before.</p>
+  <p>Since v0.9 TracksDECK works offline only: the browser is the synth, and a MIDI keyboard (a Circuit Tracks too) just plays it. Editing a Circuit Tracks directly over USB, as Components does, is planned as a separate page, <a href="../tracksmaker/">TracksMAKER</a> (coming soon).</p>
+
+  <h2 id="quickstart">Quick start</h2>
+  <ol>
+    <li>Pick a patch from the list on the left. The menu beside its search box chooses what the list shows: <b>Patches</b>, <b>Changed patches</b>, <b>Samples</b> (click one to hear it, click again to stop) or <b>Projects</b> (click one to load it, ▶ or a double-click to play it).</li>
+    <li>Play it: click the keys along the bottom, type on the <code>A</code> row of your keyboard (<code>W E T Y U</code> are the black keys, <code>Z</code> / <code>X</code> change octave), or press <code>Space</code> to run a loop while you edit. <b>Keys S / M / L</b> in the bottom bar sets the keyboard's size.</li>
+    <li>Turn knobs: drag up or down. Hold <code>Shift</code> for fine steps, scroll over a knob, or use the arrow keys. Double-click a knob to reset it. Click the number under a knob to type a value.</li>
+    <li><b>Download pack</b> saves the whole pack with your edits, ready to send to the Circuit Tracks with Novation Components. <b>Patch ▾ → Download .syx</b> saves just the current patch.</li>
+  </ol>
+  <p>Projects play with their recorded knob movements (automation): drum pitch, decay, distortion and EQ, track levels, pans and FX sends, and the synths' macros, each held until the next recorded value. Macro movements turn the browser synth's macros only while the project plays; the patch itself is not changed.</p>
+  <p>Edits go straight into the pack in your browser, and your session is kept there, so closing the tab does not lose it. An orange dot marks every patch changed since the pack was opened. <b>Undo</b> (<code>Ctrl/Cmd+Z</code>) works per patch, <b>Compare</b> (hold it) plays the patch as the pack had it, and <b>Patch ▾ → Revert</b> puts it back (Undo brings your changes back again).</p>
+
+  <h2 id="saving">Saved, unsaved, and the Unsaved edits tray</h2>
+  <p>The tag under the patch name says <b>Saved</b> or <b>Edited · not saved</b>. A patch is unsaved when you have changed it and not downloaded it since, as part of the pack (<b>Download pack</b>), a bank (<b>Bank .syx</b>) or its own <code>.syx</code>. While it is unsaved, <b>Save .syx</b> and <b>Download pack</b> sit beside the tag.</p>
+  <p>Every unsaved patch is listed under <b>Unsaved edits</b> on the left (the number is how many), newest first, with where it came from and when you changed it. Each has <b>Open</b>, <b>.syx</b> (download just that patch) and <b>Discard</b> (put it back as it was last saved; open it and press Undo to bring your edit back). <b>Save all as .syx bank</b> downloads them all in one file, which you can open here again or load with Components.</p>
+  <p>Saving is your decision. When you choose another patch while the one you are on has unsaved changes, TracksDECK asks once: <b>Save .syx</b>, <b>Download pack</b>, <b>Not now</b> (it stays in Unsaved edits) or <b>Stay on this patch</b>. It doesn't ask again about the same patch until you change it again. Tick <b>Don't ask again</b> to stop the question; the box <b>Ask to save when I leave a changed patch</b> in the Unsaved edits tray turns it back on.</p>
+  <p>Duplicating onto a slot, starting from the Initial Patch and reverting don't ask: Undo brings back what was there. The other question is before <b>Open pack…</b> or <b>Load TracksGM</b> would replace unsaved edits: it says how many, and offers to save them as a <code>.syx</code> bank first.</p>
+
+  <h2 id="midikeys">Playing from a MIDI keyboard or a Circuit Tracks</h2>
+  <ol>
+    <li>Use Chrome, Edge or another browser with Web MIDI. Click <b>Use MIDI keyboard</b> at the top right and allow MIDI when the browser asks. TracksDECK then picks up any keyboard you plug in, and turns this on by itself on later visits.</li>
+    <li>Notes play the patch you are editing, with their velocity. The sustain pedal works. Nothing is sent back to the keyboard.</li>
+    <li>A <b>Circuit Tracks</b> works as a keyboard too. Play from its <b>MIDI 1</b> track (channel 3) to edit and hear Synth 1, or its <b>MIDI 2</b> track (channel 4) for Synth 2: these tracks send notes without playing the Circuit Tracks' own synths, so you only hear the browser. Playing from its Synth 1 or Synth 2 track also works, but then you hear the Circuit Tracks' synth as well; turn its volume down. MIDI 1 and MIDI 2 must be on their default channels (3 and 4), and MIDI note Tx on in its Setup view.</li>
+    <li>Notes on any other channel play whichever synth is chosen with <b>Synth 1 / Synth 2</b> in the patch bar.</li>
+  </ol>
+
+  <h2 id="pages">The three pages</h2>
+  <p>The pages and controls follow Novation Components' Synth editor.</p>
+  <table>
+    <tr><th>Main</th><td>Oscillators 1 and 2 (wave, Index / pulse width, Interpolate, VSync, Cents, Semitones, Density, Detune, pitch-bend range), Mixer, Filter (type, Bypass routing, Frequency, Resonance, Q, Key Track, Env 2 &gt; Freq, Drive and drive type), Envelopes 1 Amp / 2 Filter / 3 Mod, and LFOs 1 and 2.</td></tr>
+    <tr><th>Effects</th><td>Chorus / Phaser, three-band Equaliser, Distortion, and Voice (Mono, Auto-Glide or Poly, Portamento, Pre-Glide, Keyboard Octave).</td></tr>
+    <tr><th>Modulation</th><td>What the selected macro controls (up to four destinations, each with Start, End and Depth), and the 20-row mod matrix.</td></tr>
+  </table>
+  <p>The eight <b>Macros</b> sit above every page. Their positions are saved in the patch. Click a macro to select it; the Modulation page then shows its destinations. The line under each knob names what it controls.</p>
+  <p>Values shown with <code>~</code> (Hz, ms, dB) are measured from a real Circuit Tracks, so "Frequency ~650 Hz" is what the hardware does at that setting. A <code>Sync</code> box swaps a rate knob to tempo-locked note lengths.</p>
+
+  <h2 id="tracks">The TRACKS panel and playing projects</h2>
+  <p>The <b>TRACKS / EDITOR</b> switch at the left of the patch bar swaps the editor's pages for a panel laid out like the Circuit Tracks' top panel (User Guide page 15): Master Volume, the eight macro knobs and Master Filter along the top; Scales, ▼ ▲, 1-16/17-32, Tempo/Swing, Clear, Duplicate, Save, Projects and Shift above the pads; Preset, the eight track buttons and Patterns; Note, Velocity, Gate and Pattern Settings down the left; Mixer, FX, Record and <b>Play at the bottom right</b>. The patch bar and status line stay; a strip under the pads names the view (the Circuit Tracks has no display). Buttons for parts not built yet are dimmed or say so.</p>
+  <p><b>More room:</b> the <b>‹</b> button at the top of the pack column (or the <b>\</b> key) hides the column to a thin strip; <b>›</b> or \ shows it again, and the page remembers your choice. With the column hidden the panel sits in the middle of the space and, on a big enough window, grows: the pads, piano roll and lane get bigger as far as the window's height lets the pads fit (on a 1440 × 900 laptop it stays the same size).</p>
+  <p><b>Second legends</b> work as on the hardware. A secondary view opens with Shift + the button, or by pressing the button again while in its view: Gate → Micro Step, Pattern Settings → Probability, FX → Side Chain (Note → Expand and Projects → Packs come later). Shift + Tempo/Swing taps the tempo. Shift is your computer's Shift key, or click <b>Shift</b> to arm it for the next button or pad. <b>▼ ▲</b> turn pages in Preset, Projects and Patterns views and change the octave in Note view. <b>Master Filter</b> filters the project playing (left low-pass, right high-pass, double-click for off); <b>Master Volume</b> is the page volume.</p>
+  <p>To hear your patches in a song, open a pack that has projects (TracksGM has none). The quickest way: choose a project under <b>Project</b> in the bottom bar (next to Loop) and press its ▶. In the TRACKS panel you can also go to <b>Projects</b>, press a project, then ▶ or <code>Space</code>. It loops until you stop it (▶ again, <code>Space</code> or <code>Esc</code>), and keeps playing if you switch between TRACKS and EDITOR. Once a project is loaded, <code>Space</code> plays and stops it instead of the editor's loop (the Loop ▶ still works). Synth 1 and Synth 2 play the pack's patches as you edit them, so every change is heard in the song. The editor opens the patch the chosen synth plays; choosing Synth 1 / Synth 2 (the patch bar, the track buttons, or a MIDI keyboard on channel 3 / 4) switches to that synth's patch. Choosing another patch, in the list or in Preset view, gives that synth the new patch to play, as the Circuit Tracks' Preset view does.</p>
+  <h3 id="editing">Editing steps and saving projects</h3>
+  <p>The step views work as in the Circuit Tracks User Guide (pages 38 to 55 and 75). The top two rows are the steps of the pattern the track plays (while playing, the pattern under the play head); a number on each pad gives the step. Edits are heard straight away. The status strip says <b>edited, not saved</b> until you save, and <b>Revert project</b> under the pads drops the edits.</p>
+  <ul>
+    <li><b>Note</b>, Synth 1 / 2 and MIDI 1 / 2: press a step to choose it (it turns red, and when stopped plays its notes). The keys of its notes turn red with a white dot; press a key to add that note to the step, or press a red key to remove it (up to 6 notes a step). Press the step again, or <code>Esc</code>, to play the keys normally. On the hardware you hold the step pad while pressing keys; a mouse can't hold one pad and click another, so here one click chooses the step (holding works too on a touch screen). A new note takes the velocity set at the bottom of the page (96 with Fixed Velocity), and the gate and micro step of notes already on the step. The keys follow the project's scale (see Scales below).</li>
+    <li><b>Note</b>, Drum 1 to 4 (User Guide pages 24 and 60 to 62): the bottom two rows are 16 of the pack's 64 samples, in the order of Preset view; ▼ ▲ show the other three pages. The track's active sample is bright. <b>Tap</b> a sample pad to make it the track's sample (you hear it, and the project plays it on every hit without a sample of its own); <b>hold</b> it to only hear it. Tap a step to add a hit with the track's sample, tap it again to remove it. A step can have <b>its own sample</b> (a sample flip, shown pink): hold a sample pad until it turns red, then press steps to give them that sample (press the sample pad again or <code>Esc</code> to finish); or hold a step until it turns red, then tap the sample pad it should play. <b>Holding a step</b> lights its sample red on the sample pads, turning to its page, as on the hardware. The pads show slot numbers only; hover a sample pad or a step to read the sample's name in the status strip (Preset view lists the names). A mouse can't hold one pad while clicking another, so a long press arms the pad instead and it stays armed.</li>
+    <li><b>Velocity</b>: press a step, then one of the 16 pads below: pad 1 is 8, pad 12 is 96, pad 16 is 127. With notes of different velocities on a step, bright pads show the lowest and dim pads the highest. <b>Shift + Velocity</b> turns Fixed Velocity on or off.</li>
+    <li><b>Gate</b> (synth and MIDI tracks): press a step, then the pad for how many steps its notes sound. Press the highest lit pad again to shorten the gate by a sixth of a step; after five presses it is whole again.</li>
+    <li><b>Micro Step</b> (User Guide pp. 48-51, 66): each step is six micro steps. On a drum track Gate view is its Micro Step view: press a step, then pads 17-22 turn its micro steps 1-6 on or off (all six lit dimly, the ones that play brightly). Several can be on, and each one plays the hit, all at the step's velocity, sample and probability. A micro step on an empty step adds a hit there. On a synth or MIDI track press Gate again for Micro Step view. Pads 25-30 are the step's notes, in the order they were added (all chosen to start with; click one to choose only it, Shift-click to choose several, and each plays when pressed). Pads 17-22 set when the chosen notes start (1 on the step, 2-6 one to five sixths late), and pad 24 ties the step forward (set the gate long enough to reach the next note).</li>
+    <li><b>Probability</b> (Shift + Pattern Settings, or press it again): press a step, then one of the 8 pads on row 3: 8 pads 100%, 4 pads 50%, 1 pad 12.5%.</li>
+    <li><b>Pattern Settings</b>: press a step to make it the pattern's last step (sand). Hold Shift (or click <b>Shift</b> first) to see and move the first step. Row 3 is the sync rate (1/4 to 1/32T; 1/16 is the default), pads 29 to 32 the play order (forward, reverse, ping-pong, random). Steps outside the pattern are dark, or dim red if something is stored there.</li>
+    <li><b>Clear</b>: click it to turn it on (red), then press steps to clear them (their notes or hit go and their probability returns to 100%). Click Clear again or <code>Esc</code> to turn it off. With Clear on, <b>1-16/17-32</b> puts the pattern back to 16 steps (steps 17 to 32 are kept, unheard).</li>
+    <li><b>Duplicate</b>: click it to turn it on, press the step to copy, then each step to copy it to. With Duplicate on, <b>1-16/17-32</b> copies steps 1 to 16 (and their automation) to 17 to 32.</li>
+    <li><b>1-16/17-32</b>: a pattern of 16 steps becomes 32 steps; after that it shows steps 1 to 16 (blue) or 17 to 32 (orange).</li>
+  </ul>
+  <p><b>Scales</b> (User Guide pages 30 to 32): rows 1 and 2 choose the root note, laid out as one octave of a piano (bright pads are the notes in the scale, the root is sand); rows 3 and 4 choose one of the 16 scales. Note view's keyboard follows them: with Chromatic it is a one-octave piano; with any other scale each of the two rows holds eight notes of the scale rising from the root, and the top row starts on the last note of the bottom row (the root pads are paler). The scale and root belong to the project and are saved with it. Changing the root transposes the project's synth and MIDI notes. Changing the scale is not destructive: a note that is not in the new scale plays the nearest note in it, and choosing the old scale again plays it as before. (Which way a note exactly halfway goes is not in the guide: TracksDECK goes down, to be checked on a Circuit Tracks.) With no project loaded, Scales only sets the keyboard, which starts as Chromatic.</p>
+  <p><b>Piano roll and drum grid</b> (not on the Circuit Tracks, which has no screen): in Note view, the <b>Piano roll</b> button under the pads (<b>Drum grid</b> on a drum track) shows the pattern instead of the pads; <b>Pads</b> (or Note) goes back. In Patterns view, <b>double-click a pattern</b> to open it there; press Patterns to go back. They edit the same pattern as the pads, and Save keeps the changes.</p>
+  <ul>
+    <li><b>Piano roll</b> (Synth 1 / 2, MIDI 1 / 2): one row per note (only the scale's notes unless the scale is Chromatic), one column per step (32 for a longer pattern; steps outside the pattern are shaded). Click an empty cell to add a note, dragging right to make it longer; drag a note to move it; drag its right edge to change its length (whole steps, or sixths of a step with Shift held); click a note to remove it; scroll the mouse wheel over a note to change its velocity (shown by its brightness). Click a key on the left to hear it. ▼ ▲ scroll an octave. A step holds up to 6 notes.</li>
+    <li><b>Drum grid</b>: Drum 1 to 4 in rows, each the pattern its track plays (shown on the left with the track's sample). Click a cell to add a hit with the track's sample, or remove one; scroll the wheel over a hit for its velocity. Pink hits play a sample of their own, with its number on the cell; hover for the name. Change samples in Note view.</li>
+  </ul>
+  <p><b>Record mode</b> (User Guide pages 35 to 37, 62 to 64 and 71). Press <b>Record</b> (or the <b>R</b> key) to turn it on: the button lights and the step cursor turns red and thicker. Press it again to stop; hold it for more than half a second and Record mode ends when you let go, to punch in and out. While the project plays:</p>
+  <ul>
+    <li><b>Notes</b> you play on Synth 1, Synth 2, MIDI 1 or MIDI 2 in Note or Expanded Note view (the pads, the computer keys or a MIDI keyboard) go into the pattern the track is playing, with your velocity and a gate as long as you held the key. A note outside the scale takes the nearest one in it. You hear them from the next time round; playback doesn't stop.</li>
+    <li><b>Drum hits</b>: in a drum track's Note view, a sample pad records a hit with that sample (a sample flip when it isn't the track's own sample).</li>
+    <li><b>Knobs</b>: turning a macro knob (Synth 1 or 2, when the project plays the patch being edited), or a level, pan or send knob in Mixer or FX view, records the movement. As on the hardware, from the moment you turn it the knob's value is written all the way along until Record mode ends: stop recording before the pattern comes round again, or the knob's last value replaces what you recorded. The project's own knob positions and levels don't change.</li>
+  </ul>
+  <p><b>Rec Quantise</b>: Shift + Record turns it on or off (remembered). On, recorded notes and hits land on the nearest step; off, on the nearest micro step (a sixth of a step). Hold Shift to see which: Record's legend says Quantise on or off. Stopped, in Record mode, with a step chosen in Note view, turning a macro knob writes its value on that step. Drum macro knobs (pitch, decay, distortion, EQ) aren't recorded yet. Save keeps what you record; Revert project drops it.</p>
+  <p><b>Automation lane</b> (0.20), under the piano roll and the drum grid, on the same steps: the knob movements recorded in the pattern shown (on the Circuit Tracks, turning a knob while recording; User Guide page 70). In the drum grid it shows the selected drum's pattern. The list above it chooses which one: for a synth its <b>Macros 1 to 8</b>, each labelled with what it controls in the patch the synth plays, then <b>Level</b>, <b>Pan</b>, <b>Reverb send</b> and <b>Delay send</b>; for a drum <b>Pitch</b>, <b>Decay</b>, <b>Distortion</b>, <b>EQ</b>, the sends, <b>Level</b> and <b>Pan</b>. A • marks the ones with values in this pattern.</p>
+  <ul>
+    <li>A bar is a recorded value (0 at the bottom, 127 at the top). Thin bars are a knob recording's finer positions within a step. A dashed line shows where the last value holds until the next one; the fainter line at the start is the pattern's last value, carried round as it loops.</li>
+    <li><b>Drag</b> across the lane to draw a value on each step you pass; hold <b>Shift</b> to draw on sixths of a step. <b>Double-click</b> a step to clear it (the value before it then holds over it). Hovering shows the step's value in the display.</li>
+    <li>Changes are heard at once and are project edits: <b>Save</b> keeps them.</li>
+    <li>While the song plays, the macro knobs turn with the recorded movements (outlined while they do) and go back to the project's positions when it stops.</li>
+  </ul>
+  <p><b>Expanded Note view</b>: press <b>Note</b> again (or Shift + Note) for a four-row keyboard, two more octaves of the scale (with Chromatic, two octaves of piano). Press Note again to go back.</p>
+  <p><b>Mixer view: levels and pans</b> (User Guide pages 88 and 89). In Mixer view the eight macro knobs set the level of each track (Synth 1, Synth 2, MIDI 1, MIDI 2, Drum 1 to 4), lit in the track's colour and dimmer as the level drops. Press <b>▼</b> to make them pan controls (white in the centre, bluer to the left, pinker to the right; the value shows as L, C or R) and <b>▲</b> to go back to levels; the arrow you can press is lit. Under the pads, each track has a vertical level fader with a pan slider below it, showing the same values; double-click one for 100 or the centre. Levels and pans belong to the project: loading a project sets them as it was saved, and <b>Save</b> keeps them (Revert project puts them back). With <b>Clear</b> on, turning a knob deletes that track's recorded level movements (or pan movements, in pan mode) in the pattern it is playing; in pan mode, turning it clockwise puts the track back in the centre. While the song plays, the knobs and faders follow the track's recorded level and pan movements, as the hardware's knob lights do: a followed knob and a followed fader glow, and the fader's value is highlighted. Turning a knob or dragging a fader then still sets the project's own value, which is heard again when the recording stops moving it; when the song stops they show the project's values. MIDI 1 and 2 levels and pans are saved for the Circuit Tracks but don't change the browser's sketch of those tracks.</p>
+  <p><b>Mixer view: scene mutes</b> (Circuit Tracks firmware 1.2). Each scene keeps the mutes it was stored with. <b>Pad 9</b> (the first pad of the second row) is <b>Mute recall</b>: lit bright white, each scene brings back its saved mutes as it starts (and when you choose it), so a chain of scenes can bring tracks in and out; dim, scenes leave the mutes as they are. You can still mute or unmute a track by hand while a scene plays; that holds until the next scene starts. Mute recall is saved with the project.</p>
+  <p><b>Mixer view: storing scenes</b> (User Guide pages 81-84). Choose the patterns (or chains of patterns) each track should play in <b>Patterns</b> view, set the mutes, then in Mixer view hold <b>Shift</b> (the scene pads turn gold, stored ones bright) and click a scene pad: the scene keeps those patterns and mutes, and its pad lights white. As on the hardware this doesn't select the scene or change the scene chain. <b>Clear</b> on, then a scene pad, puts a scene back to pattern 1 for every track with no mutes. <b>Duplicate</b> on, a scene pad, then other scene pads, copies the first scene to each. As Shift stores, chain scenes with ⌘/Alt-click (or hold one pad and press another on a touch screen). Save keeps the scenes; Revert drops the changes.</p>
+  <p><b>Mixer view: the pulsing scene</b> (User Guide page 83). The scene you chose last pulses bright and dim, with a ring, while the patterns selected match the ones stored in it. Choose other patterns in Patterns view and it stops; choose the same ones again and it pulses again. Only the scene chosen last does this: picking another scene's patterns by hand doesn't light that scene. Storing the selection in the scene chosen last makes it pulse. Once you choose patterns by hand a scene chain stops playing, so a chain's first scene stays unlit until you choose a scene again. The scene playing now is lit green but doesn't pulse.</p>
+  <p><b>FX view</b> (User Guide pages 90 to 92). Press <b>FX</b>. Rows 1 and 2 are the 16 delay presets (peach), row 3 the 8 reverb presets (cream); the project's own are bright. A project has one reverb and one delay; pressing a preset chooses it and also makes the macro knobs that effect's <b>send</b> for each track (the knob brightens as the send rises), as on the hardware: the knobs follow the last kind of preset pressed. Under the pads, a fader for each track shows and sets the same sends (double-click for 0); <b>Reverb sends / Delay sends</b> switches the faders and the knobs between the two without changing the preset. <b>Pad 25</b> turns FX on or off (off bypasses reverb and delay; the sends are kept). With <b>Clear</b> on, turning a knob deletes that track's recorded send movements in the pattern it plays. While the song plays, the knobs and faders follow recorded send movements, as in Mixer view. MIDI 1 and 2 sends are saved for the Circuit Tracks' rear inputs but not heard in the browser.</p>
+  <p><b>Side Chain view</b> (User Guide pages 93 and 94). Press FX again, or Shift + FX. Row 3 is Synth 1 and row 4 Synth 2: <b>Off</b> (bright red when off) or presets 1 to 7, each a different way for a drum to duck the synth. Pads 5 to 8 on the top row choose which drum does it, for the track whose preset you pressed last. <b>▼</b> shows MIDI 1 and 2 (the rear inputs on the hardware; saved but not heard here), <b>▲</b> goes back. A muted drum doesn't duck anything.</p>
+  <p><b>Save</b> as on the hardware (User Guide page 60): press <b>Save</b> once (it flashes), then again to save over the project loaded. To save to another slot, go to <b>Projects</b>, press Save, then the pad of the slot (the original keeps the version saved before). A project is saved with its steps and pattern settings, its scale and root, the tempo and swing, each track's level and pan and the Mute recall setting and the scenes stored (Mixer view), the reverb and delay presets, sends, FX on/off and side chains (FX and Side Chain views), the patch each synth plays (its slot and the project's own copy of it), and what plays: the scene chain (Mixer view) and the patterns each track plays (Patterns view). Loading the project brings those back; patterns chosen by hand play as chosen, while a project saved on the hardware partway through its scene chain (the Tracks saves the scene playing) plays the chain from its first scene. Choosing scenes or patterns doesn't count as an unsaved edit on its own. Save puts the project into the browser's copy of the pack: it is kept between visits, but <b>nothing is written to disk</b>. Your pack file stays as it was until you use <b>Download pack</b>, which writes a new file. In Projects view a dot marks a project with unsaved edits, an orange ring one saved here. The current mutes, the patterns chosen in Patterns view and the scene chain are not saved by Save itself: store the patterns and mutes in a scene to keep them.</p>
+  <p><b>Project copies.</b> A project keeps its own copy of each synth's patch, which can differ from the pack's patch in the same slot. When it really differs (not just in the macro knob positions), the song plays the copy, so the editor edits the copy while that project is loaded: <b>Project copy</b> shows next to the patch name. Changes to it are project edits, with their own undo: <b>Save</b> on the TRACKS panel keeps them, and the pack's patch is not touched. <b>Save to pack slot…</b> (under the patch name, or in the Patch menu) puts the copy into a pack slot, the project's own slot unless you choose another; the project then plays that pack patch (save the project to keep it). <b>Edit the pack's patch</b> shows the slot's own patch instead, while the song goes on playing the copy; <b>Edit the project copy</b> goes back.</p>
+  <p>The sound is the browser synth, the pack's own drum samples and the project's mixer, reverb, delay, drum settings and sidechain as measured on a real Circuit Tracks. MIDI 1 and MIDI 2, which play other gear from the Circuit Tracks, are sketched with a simple tone.</p>
+  <table>
+    <tr><th>Note</th><td>Top two rows: the 16 steps of the pattern the track is playing (lit where a step plays something), with the play head; see <a href="#editing">Editing steps</a>. Synth 1 or 2: the bottom two rows are a keyboard that plays the patch, using the octave and velocity at the bottom of the page. Drum 1 to 4: the bottom-left pads play the drum's sample.</td></tr>
+    <tr><th>Velocity, Gate, Probability, Pattern Settings</th><td>Steps on the top rows; the chosen step's value, or the pattern's length, rate and play order, below. See <a href="#editing">Editing steps</a>.</td></tr>
+    <tr><th>Preset</th><td>Synth 1 or 2: the pack's 128 patches as four pages of 32 pads. The lit pad is the patch being edited; press a pad to edit that patch (it plays while you hold the pad, and the synth plays it in the project). An orange dot marks a changed patch, as in the patch list. <b>Duplicate to pad…</b> then a pad copies the patch being edited there and opens the copy for editing; Undo brings back what was there. <b>Revert</b> puts back the pack's version.<br>Drum 1 to 4: the pack's 64 samples as two pages. Press a pad to choose the drum's sample and hear it; loading a project sets each drum to the project's sample.</td></tr>
+    <tr><th>Projects</th><td>The pack's 64 project slots as two pages; saved projects are blue, the loaded one white. A dot marks unsaved edits, an orange ring a project saved here. After Save, every pad flashes: press one to save there.</td></tr>
+    <tr><th>Patterns</th><td>One column per track, patterns 1 to 4 down the rows (the second page has 5 to 8). Lit pads are the patterns each track plays, and a white ring shows the one playing now. Click a pattern to play it; hold it and press another (or Shift-click) to chain the patterns between them. This replaces the scene until you choose a scene again.</td></tr>
+    <tr><th>Mixer</th><td>Top row: mute each track. Pad 9: Mute recall (lit: scenes bring back their saved mutes). Bottom two rows: the 16 scenes (white: saved in the project; green: in the scene chain; filled green: playing; pulsing with a ring: the scene chosen last, while the patterns selected match it). Click a scene to play it; hold it and press another (or ⌘/Alt-click) to chain the scenes between them. Shift-click a scene to store the patterns playing now and the current mutes in it; Clear + scene clears it; Duplicate, a scene, then other scenes copies it. The sliders under the pads set each track's level (the Circuit Tracks' default is 100).</td></tr>
+    <tr><th>FX</th><td>Rows 1-2: delay presets 1-16; row 3: reverb presets 1-8 (bright: the project's). Pressing one makes the macro knobs (and the faders under the pads) that effect's sends. Pad 25: FX on/off.</td></tr>
+    <tr><th>Side Chain</th><td>Rows 3-4: Synth 1 and Synth 2 side chain, Off or presets 1-7 (▼: MIDI 1 and 2). Pads 5-8: the drum that ducks the track whose preset was pressed last.</td></tr>
+    <tr><th>Tempo</th><td>Tempo (40 to 240 BPM, also the <b>Tempo</b> box at the bottom), swing (20 to 80%) and <b>Tap</b>.</td></tr>
+  </table>
+
+  <h2 id="tracks-later">Editing a Circuit Tracks directly</h2>
+  <p>Earlier test versions could link to a Circuit Tracks and edit what its synths were playing (Live, Get, Save to Tracks). That is switched off from v0.9: TracksDECK is the offline studio, and editing the machine live is planned for <a href="../tracksmaker/">TracksMAKER</a> (coming soon). Novation Components already does it in the meantime. To put your patches on the Circuit Tracks, download the pack (or <code>.syx</code> files) here and send them with Components.</p>
+
+  <h2 id="files">Files</h2>
+  <table>
+    <tr><th>Open pack…</th><td>Opens a <code>.circuittrackspack</code> from Components. Samples and projects are kept exactly as they are.</td></tr>
+    <tr><th>Download pack</th><td>Writes a new pack file with your patch edits and the projects saved on the TRACKS panel. It asks for the pack's name (up to 16 characters, the name Components shows), suggesting a new one such as "Blue Monday 2" so the pack you opened is never confused with the edited one; the file goes to your Downloads folder under that name (the browser adds a number rather than replace a file already there). If a project in the pack plays a patch you changed, TracksDECK offers to update that project's own copy of the patch too: projects carry their own copy of each synth patch, and only copies that still matched the pack are touched.</td></tr>
+    <tr><th>Open .syx…</th><td>Loads one patch, or a bank of many, into the slots you choose. Patches from the original Circuit load too. You can also drop <code>.syx</code> and pack files anywhere on the page.</td></tr>
+    <tr><th>Download .syx</th><td>The current patch as a 350-byte SysEx file (also <b>Save .syx</b> beside the status tag).</td></tr>
+    <tr><th>Bank .syx</th><td>All 128 patches in one file.</td></tr>
+    <tr><th>Load TracksGM</th><td>Clears the session and starts again from the TracksGM pack (after a warning if you have unsaved edits).</td></tr>
+  </table>
+
+  <h2 id="sound">How close is the browser sound?</h2>
+  <p>The browser synth is an approximation, built on the Web Audio synth from <a href="https://github.com/namirsab/circuit-tracks-tools">circuit-tracks-tools</a> by Namir Sayed-Ahmad Baraza, with its parameter curves replaced by CircuitGM's measurements of a real Circuit Tracks (filter cutoff and resonance, envelope times, velocity response, oscillator, noise and ring-modulation levels, LFO rate, modulation depth to pitch and filter, EQ, and Pre / Post FX level). It is good for shaping a sound; the hardware has the last word. Known differences:</p>
+  <ul>
+    <li>The wavetable waves (Sine Table to Random Collection) are stand-in shapes. The Sine Table and the pulse and blend tables follow the measured behaviour; the vocal and random tables only resemble it.</li>
+    <li>When both oscillators play exactly the same pitch (same Semitones and Cents, no Density), the Circuit Tracks lets them sit at whatever point in their cycles earlier notes left them, so the same patch can come out louder or quieter, fuller or thinner, from one time to the next. The browser always uses the middle case.</li>
+    <li>At the top of the Resonance range the hardware's 24 dB filters and 12 dB band-pass ring by themselves; the browser stays just short of that.</li>
+    <li>Controls marked with a small orange ring (Q, pitch-bend range, LFO Slew) change the patch but not the browser sound. The same goes for Common Sync, and for mod matrix rows aimed at V-Sync, Pulse Width, Drive, LFO Rate and envelope Decay.</li>
+    <li><b>Keyboard Octave</b> sets the octave the Circuit Tracks' own pads and patch preview start in. It does not shift notes played from this page or over MIDI, on the hardware or in the browser. Both play MIDI note 60 (middle C) at 261.6 Hz.</li>
+    <li>Distortion, filter drive and phaser are simpler than the hardware's. The chorus is measured (stereo, as on the Tracks); its Delay below 64 and its Feedback are estimates.</li>
+    <li>How far a macro moves its destination is not yet measured on hardware, so macro ranges are estimates.</li>
+  </ul>
+  <p>Every byte of a patch is kept, including anything TracksDECK does not show, so a patch saved here is exactly what you edited plus what was already there.</p>
+
+  <h2 id="trouble">If something is not working</h2>
+  <ul>
+    <li><b>No sound in the browser:</b> click a key once (browsers only start audio after a click), and check Volume.</li>
+    <li><b>A MIDI keyboard plays nothing:</b> check that the top right says <b>Keyboard:</b> and its name. Safari has no Web MIDI. For a Circuit Tracks, switch on MIDI note Tx in its Setup view.</li>
+    <li><b>You hear the Circuit Tracks as well as the browser:</b> play from its MIDI 1 or MIDI 2 track, or turn its volume down.</li>
+  </ul>
+  <p>TracksDECK is v0.32 (for testing): keep copies of your packs, and please report problems on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>. Not affiliated with Novation or Focusrite.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MoveGM: General MIDI for the Ableton Move</title>
+<meta name="description" content="MoveGM: a General MIDI sound pack for the Ableton Move, and MIDI2Move, which turns MIDI files into Move Sets.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RosettaGM">
+<meta property="og:title" content="MoveGM: General MIDI for the Ableton Move">
+<meta property="og:description" content="MoveGM: a General MIDI sound pack for the Ableton Move, and MIDI2Move, which turns MIDI files into Move Sets.">
+<meta property="og:url" content="https://guinanno1.github.io/RosettaGM/ableton/move/">
+<meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RosettaGM logo: the words rosetta GM on a dark stone tablet">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../../site.webmanifest?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../css/app.css?v=20261208menu">
+</head>
+<body>
+<nav class="sitenav" aria-label="RosettaGM">
+  <div class="wrap">
+    <a class="brand" href="../../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
+    <ul class="navgroups">
+      <li class="navgroup current">
+        <button type="button" aria-haspopup="true">Devices</button>
+        <ul>
+          <li><a href="../../novation/circuit/">Novation Circuit (CircuitGM)</a></li>
+          <li><a href="./" aria-current="page">Ableton Move (MoveGM)</a></li>
+          <li><a href="../../teenage-engineering/ep/">Teenage Engineering EP (EP_GM)</a></li>
+          <li><a href="../../native-instruments/maschine/">Native Instruments Maschine (MaschineGM)</a></li>
+          <li><a href="../../yamaha/seqtrak/">Yamaha SEQTRAK (SeqtrakGM)</a></li>
+          <li><a href="../../polyend/tracker/">Polyend Tracker (TrackerGM)</a></li>
+          <li><a href="../../roland/t-8/">Roland T-8 (T8GM)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">General MIDI Packs</button>
+        <ul>
+          <li><a href="../../novation/circuit/tracksgm/">TracksGM</a></li>
+          <li><a href="../../novation/circuit/rhythmgm/">RhythmGM</a></li>
+          <li><a href="pack/">MoveGM</a></li>
+          <li><a href="../../teenage-engineering/ep/pack/">EP_GM</a></li>
+          <li><a href="../../native-instruments/maschine/pack/">MaschineGM</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">MIDI Converters</button>
+        <ul class="navconv">
+          <li><a href="../../converters/">Converter finder</a></li>
+          <li class="navhead">Make a MIDI file</li>
+          <li><a href="../../novation/circuit/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../../teenage-engineering/ep/ep2midi/">EP2MIDI</a></li>
+          <li><a href="../../native-instruments/maschine/maschine2midi/">Maschine2MIDI</a></li>
+          <li class="navhead">Make for Circuit</li>
+          <li><a href="../../novation/circuit/midi2circuit/">MIDI2Circuit</a></li>
+          <li><a href="../../novation/circuit/midi2rhythm/">MIDI2Rhythm</a></li>
+          <li><a href="../../novation/circuit/circuit2circuit/">Circuit2Circuit</a></li>
+          <li class="navhead">Make for Move</li>
+          <li><a href="midi2move/">MIDI2Move</a></li>
+          <li><a href="circuit2move/">Circuit2Move</a></li>
+          <li><a href="ep2move/">EP2Move</a></li>
+          <li class="navhead">Make for EP</li>
+          <li><a href="../../teenage-engineering/ep/midi2ep/">MIDI2EP</a></li>
+          <li><a href="../../teenage-engineering/ep/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../../teenage-engineering/ep/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="../../teenage-engineering/ep/ep2ep/">EP2EP</a></li>
+          <li class="navhead">Make for Maschine</li>
+          <li><a href="../../native-instruments/maschine/midi2maschine/">MIDI2Maschine</a></li>
+          <li><a href="../../native-instruments/maschine/circuit2maschine/">Circuit2Maschine</a></li>
+          <li><a href="../../native-instruments/maschine/ep2maschine/">EP2Maschine</a></li>
+          <li><a href="../../native-instruments/maschine/move2maschine/">Move2Maschine</a></li>
+          <li class="navhead">Make for T-8</li>
+          <li><a href="../../roland/t-8/midi2t8/">MIDI2T8</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+        <ul>
+          <li><a href="../../novation/circuit/tracksdeck/">TracksDECK</a></li>
+          <li><a href="../../novation/circuit/tracksmaker/">TracksMAKER (soon)</a></li>
+          <li><a href="../../novation/circuit/rhythmdeck/">RhythmDECK (soon)</a></li>
+          <li><a href="../../novation/circuit/rhythmmaker/">RhythmMAKER (soon)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Pack Trimming</button>
+        <ul>
+          <li><a href="../../novation/circuit/circuittrim/">CircuitTrim</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>Move<span class="gm">GM</span> <span>General MIDI for the Ableton Move</span></h1>
+    <p class="lede">A General MIDI sound pack for the Ableton Move, and a converter that turns MIDI files into Move Sets that use it. Part of RosettaGM, which uses General MIDI as a common language between grooveboxes.</p>
+    <p class="alpha">For testing. Everything here opens and plays in Ableton Live 12, but hasn't yet been tried on Move hardware. Keep backups of your Move Sets.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="section-title">General MIDI pack</p>
+  <div class="cards">
+    <section class="panel card">
+      <h2><a href="pack/">Move<span class="gm">GM</span></a> <span class="status-tag alpha">v0.4</span></h2>
+      <p class="kind">Sound pack for Move Manager</p>
+      <p>All 128 General MIDI instruments as Move presets, 12 drum kits laid out for General MIDI drum parts, and 23 Drift synths as alternatives for the synth sounds. Built from GeneralUser GS.</p>
+      <p class="links"><a href="pack/">Pack page</a> · <a href="pack/#download">Download</a> · <a href="pack/audition.html">Audition the sounds</a></p>
+    </section>
+  </div>
+  <p class="section-title">Converters</p>
+  <div class="cards">
+    <section class="panel card">
+      <h2><a href="midi2move/">MIDI2Move</a> <span class="status-tag alpha">alpha 0.11</span></h2>
+      <p class="kind">MIDI file → Move Set</p>
+      <p>Turns a General MIDI file into a Move Set (<code>.ablbundle</code>) using the MoveGM sounds: drums on the kit, up to four instrument tracks, extra lines played on spare drum pads, and long songs split into scenes. Preview it in the browser first.</p>
+      <p class="links"><a href="midi2move/">Open</a> · <a href="midi2move/help.html#quickstart">Quickstart</a> · <a href="midi2move/help.html#guide">User guide</a></p>
+    </section>
+    <section class="panel card">
+      <h2><a href="ep2move/">EP2Move</a> <span class="status-tag alpha">alpha 0.9</span></h2>
+      <p class="kind">EP project (.ppak) → Move Set</p>
+      <p>Turns a Teenage Engineering EP-40, EP-133 or EP-1320 project into Move Sets: the EP's four groups on the Move's four tracks, its scenes as Move scenes, and each pad's own sample on a Move pad. EP_GM instruments play their MoveGM preset.</p>
+      <p class="links"><a href="ep2move/">Open</a></p>
+    </section>
+    <section class="panel card">
+      <h2><a href="circuit2move/">Circuit2Move</a> <span class="status-tag alpha">alpha 0.3</span></h2>
+      <p class="kind">Circuit Tracks or Rhythm project → Move Set</p>
+      <p>Turns a project from a Novation Circuit Tracks or Circuit Rhythm pack into one Move Set: Circuit scenes become Move scenes (joined when there are more than 8), pattern chains become clips, drums and Rhythm samples keep the pack's own samples on Move's pads, and synths get MoveGM sounds.</p>
+      <p class="links"><a href="circuit2move/">Open</a> · <a href="circuit2move/help.html#quickstart">Quickstart</a> · <a href="circuit2move/help.html#guide">User guide</a></p>
+    </section>
+  </div>
+</main>
+<footer class="wrap sitefoot">
+  <p>Sounds built from <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins, under its licence (free to use and modify, credit required, not for sale). The Move file format was worked out from Move Sets.</p>
+  <p>Not affiliated with Ableton; "Ableton", "Move" and "Live" are Ableton's trademarks. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+</footer>
+</body>
+</html>

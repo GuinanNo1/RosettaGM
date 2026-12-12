@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MaschineGM: Native Instruments Maschine tools (RosettaGM)</title>
+<meta name="description" content="Tools for Native Instruments Maschine projects (Maschine Mk3, Maschine+, Maschine 2 and 3 software): Maschine2MIDI turns a Maschine project into a General MIDI file.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RosettaGM">
+<meta property="og:title" content="MaschineGM: Native Instruments Maschine tools (RosettaGM)">
+<meta property="og:description" content="Tools for Native Instruments Maschine projects (Maschine Mk3, Maschine+, Maschine 2 and 3 software): Maschine2MIDI turns a Maschine project into a General MIDI file.">
+<meta property="og:url" content="https://guinanno1.github.io/RosettaGM/native-instruments/maschine/">
+<meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RosettaGM logo: the words rosetta GM on a dark stone tablet">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../../site.webmanifest?v=2">
+<link rel="stylesheet" href="../../css/app.css?v=20261208menu">
+</head>
+<body>
+<nav class="sitenav" aria-label="RosettaGM">
+  <div class="wrap">
+    <a class="brand" href="../../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
+    <ul class="navgroups">
+      <li class="navgroup current">
+        <button type="button" aria-haspopup="true">Devices</button>
+        <ul>
+          <li><a href="../../novation/circuit/">Novation Circuit (CircuitGM)</a></li>
+          <li><a href="../../ableton/move/">Ableton Move (MoveGM)</a></li>
+          <li><a href="../../teenage-engineering/ep/">Teenage Engineering EP (EP_GM)</a></li>
+          <li><a href="./" aria-current="page">Native Instruments Maschine (MaschineGM)</a></li>
+          <li><a href="../../yamaha/seqtrak/">Yamaha SEQTRAK (SeqtrakGM)</a></li>
+          <li><a href="../../polyend/tracker/">Polyend Tracker (TrackerGM)</a></li>
+          <li><a href="../../roland/t-8/">Roland T-8 (T8GM)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">General MIDI Packs</button>
+        <ul>
+          <li><a href="../../novation/circuit/tracksgm/">TracksGM</a></li>
+          <li><a href="../../novation/circuit/rhythmgm/">RhythmGM</a></li>
+          <li><a href="../../ableton/move/pack/">MoveGM</a></li>
+          <li><a href="../../teenage-engineering/ep/pack/">EP_GM</a></li>
+          <li><a href="pack/">MaschineGM</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">MIDI Converters</button>
+        <ul class="navconv">
+          <li><a href="../../converters/">Converter finder</a></li>
+          <li class="navhead">Make a MIDI file</li>
+          <li><a href="../../novation/circuit/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../../teenage-engineering/ep/ep2midi/">EP2MIDI</a></li>
+          <li><a href="maschine2midi/">Maschine2MIDI</a></li>
+          <li class="navhead">Make for Circuit</li>
+          <li><a href="../../novation/circuit/midi2circuit/">MIDI2Circuit</a></li>
+          <li><a href="../../novation/circuit/midi2rhythm/">MIDI2Rhythm</a></li>
+          <li><a href="../../novation/circuit/circuit2circuit/">Circuit2Circuit</a></li>
+          <li class="navhead">Make for Move</li>
+          <li><a href="../../ableton/move/midi2move/">MIDI2Move</a></li>
+          <li><a href="../../ableton/move/circuit2move/">Circuit2Move</a></li>
+          <li><a href="../../ableton/move/ep2move/">EP2Move</a></li>
+          <li class="navhead">Make for EP</li>
+          <li><a href="../../teenage-engineering/ep/midi2ep/">MIDI2EP</a></li>
+          <li><a href="../../teenage-engineering/ep/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../../teenage-engineering/ep/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="../../teenage-engineering/ep/ep2ep/">EP2EP</a></li>
+          <li class="navhead">Make for Maschine</li>
+          <li><a href="midi2maschine/">MIDI2Maschine</a></li>
+          <li><a href="circuit2maschine/">Circuit2Maschine</a></li>
+          <li><a href="ep2maschine/">EP2Maschine</a></li>
+          <li><a href="move2maschine/">Move2Maschine</a></li>
+          <li class="navhead">Make for T-8</li>
+          <li><a href="../../roland/t-8/midi2t8/">MIDI2T8</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+        <ul>
+          <li><a href="../../novation/circuit/tracksdeck/">TracksDECK</a></li>
+          <li><a href="../../novation/circuit/tracksmaker/">TracksMAKER (soon)</a></li>
+          <li><a href="../../novation/circuit/rhythmdeck/">RhythmDECK (soon)</a></li>
+          <li><a href="../../novation/circuit/rhythmmaker/">RhythmMAKER (soon)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Pack Trimming</button>
+        <ul>
+          <li><a href="../../novation/circuit/circuittrim/">CircuitTrim</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>Maschine<span class="gm">GM</span> <span>Native Instruments Maschine</span></h1>
+    <p class="lede">Tools for projects made with Native Instruments' Maschine: the Maschine Mk3 and other controllers with the Maschine 2 or 3 software, and the standalone Maschine+. Maschine2MIDI reads a Maschine project (<code>.mxprj</code>) and writes a General MIDI file, so a Maschine song can go on to the other RosettaGM converters (MIDI2Circuit, MIDI2Move, MIDI2EP) or into any DAW. MIDI2Maschine goes the other way: a MIDI file in, a Maschine+ project out, on the MaschineGM sounds. Circuit2Maschine does the same for a Novation Circuit Rhythm or Tracks project, and EP2Maschine for a Teenage Engineering EP project, each with its own samples. Part of RosettaGM, which uses General MIDI as a common language between grooveboxes.</p>
+    <p class="alpha">For testing. Maschine's project format is undocumented; what we know is in the <a href="https://github.com/GuinanNo1/RosettaGM/blob/main/native-instruments/maschine/docs/maschine-file-format.md">format notes</a>, worked out from projects saved by Maschine 2.1 to 2.17 and by a Maschine+ running Maschine 3.7.1.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="section-title">Packs</p>
+  <div class="cards">
+    <section class="panel card">
+      <h2><a href="pack/">Maschine<span class="gm">GM</span></a> <span class="status-tag alpha">For testing · v0.2</span></h2>
+      <p class="kind">General MIDI sounds for the Maschine+ (.mxsnd)</p>
+      <p>All 128 General MIDI instruments as looped stereo multisamples from GeneralUser GS, plus 8 GM drum kits (Standard, Room, Power, Electronic, TR-808, Jazz, Brush, Orchestra). MIDI2Maschine and Circuit2Maschine projects play them from your Maschine user folder.</p>
+      <p class="links"><a href="pack/">Open</a> · <a href="https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.2/MaschineGM-v0.2.zip">Download</a> (zip, 309 MB)</p>
+    </section>
+  </div>
+  <p class="section-title">Converters</p>
+  <div class="cards">
+    <section class="panel card">
+      <h2><a href="maschine2midi/">Maschine2MIDI</a> <span class="status-tag alpha">For testing · v0.3.2</span></h2>
+      <p class="kind">Maschine project (.mxprj) → MIDI file</p>
+      <p>Turns a Maschine 2 project into a Standard MIDI File: scenes in order (or every pattern), each group's drum sounds on a drum track with General MIDI drum notes guessed from their names, and each melodic sound or plug-in on its own track and channel. The page lists every sound's samples.</p>
+      <p class="links"><a href="maschine2midi/">Open</a></p>
+    </section>
+    <section class="panel card">
+      <h2><a href="midi2maschine/">MIDI2Maschine</a> <span class="status-tag alpha">For testing · v0.3.1</span></h2>
+      <p class="kind">MIDI file → Maschine+ project (.mxprj)</p>
+      <p>Turns a Standard MIDI File into a Maschine 3 project for the Maschine+: up to 8 parts, each a group playing a MaschineGM sound (General MIDI instruments as looped stereo multisamples from GeneralUser GS), with channel 10 on one of 8 GM drum kits.</p>
+      <p class="links"><a href="midi2maschine/">Open</a> · <a href="pack/">MaschineGM pack</a> (302 MB)</p>
+    </section>
+    <section class="panel card">
+      <h2><a href="circuit2maschine/">Circuit2Maschine</a> <span class="status-tag alpha">For testing · v0.5.3</span></h2>
+      <p class="kind">Circuit Rhythm or Tracks pack → Maschine+ project (.mxprj)</p>
+      <p>Turns a Novation Circuit Rhythm or Circuit Tracks project into a Maschine 3 project for the Maschine+: each Circuit track becomes a group, sample tracks playing the pack's own samples from pad 1 and synth or MIDI tracks a MaschineGM sound, and the song (its scene chain) plays from bar 1.</p>
+      <p class="links"><a href="circuit2maschine/">Open</a></p>
+    </section>
+    <section class="panel card">
+      <h2><a href="ep2maschine/">EP2Maschine</a> <span class="status-tag alpha">For testing · v0.1.3</span></h2>
+      <p class="kind">EP project (.ppak) → Maschine+ project (.mxprj)</p>
+      <p>Turns a Teenage Engineering EP-133, EP-40 or EP-1320 project into a Maschine 3 project for the Maschine+: each EP group's drum pads become a kit group, each pitched pad a group of its own, with the EP's samples (EP_GM sounds on their MaschineGM match), and EP patterns and scenes keep their numbers.</p>
+      <p class="links"><a href="ep2maschine/">Open</a></p>
+    </section>
+    <section class="panel card">
+      <h2><a href="move2maschine/">Move2Maschine</a> <span class="status-tag alpha">For testing · v0.1.5</span></h2>
+      <p class="kind">Ableton Move Set (.ablbundle) → Maschine+ project (.mxprj)</p>
+      <p>Turns an Ableton Move Set into a Maschine 3 project for the Maschine+: each Move track becomes a group, each clip a pattern and each scene a scene with the same numbers. Drum kits and Samplers play the Set's own samples from pad 1; MoveGM presets and Drift or Wavetable synths play a MaschineGM sound.</p>
+      <p class="links"><a href="move2maschine/">Open</a></p>
+    </section>
+  </div>
+</main>
+<footer class="wrap sitefoot">
+  <p>The Maschine project format was worked out from projects saved by the Maschine software. Not affiliated with Native Instruments; "Maschine", "Maschine+", "Battery", "Massive", "Kontakt" and "Reaktor" are their trademarks. Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+</footer>
+</body>
+</html>

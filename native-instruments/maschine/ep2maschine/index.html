@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MaschineGM EP to Maschine+ Project (EP2Maschine)</title>
+<meta name="description" content="EP2Maschine turns a Teenage Engineering EP-133, EP-40 or EP-1320 project (.ppak) into a Maschine+ project (Maschine 3): drum pads become kit groups, pitched pads get groups of their own, EP patterns and scenes become Maschine patterns and scenes. Runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RosettaGM">
+<meta property="og:title" content="MaschineGM EP to Maschine+ Project (EP2Maschine)">
+<meta property="og:description" content="EP2Maschine turns a Teenage Engineering EP-133, EP-40 or EP-1320 project (.ppak) into a Maschine+ project (Maschine 3): drum pads become kit groups, pitched pads get groups of their own, EP patterns and scenes become Maschine patterns and scenes. Runs in your browser.">
+<meta property="og:url" content="https://guinanno1.github.io/RosettaGM/native-instruments/maschine/ep2maschine/">
+<meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RosettaGM logo: the words rosetta GM on a dark stone tablet">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" href="../../../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../../../site.webmanifest?v=2">
+<script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-e2ms')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
+<link rel="stylesheet" href="../../../css/app.css?v=20261208menu">
+<link rel="stylesheet" href="../../../teenage-engineering/ep/css/r2e.css?v=20261204b">
+<style>
+.summary dl.r2e-summary { grid-column: 1 / -1; display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 4px 0 0; }
+.summary dl.r2e-summary dt { color: var(--muted, inherit); }
+.summary dl.r2e-summary dd { margin: 0; }
+.m2ms-map select { font: inherit; max-width: 100%; }
+.m2ms-map td { vertical-align: middle; }
+.m2ms-map .gtag { font: 600 0.8rem var(--mono); }
+.m2ms-map .short { color: var(--muted, inherit); font-size: .9em; }
+.m2ms-name input { font: inherit; padding: 4px 8px; min-width: 16em; max-width: 100%; }
+ol.steps li { margin: 4px 0; }
+.m2ms-map .play { min-width: 2.2em; padding: 2px 8px; }
+.m2ms-map .play.on, #play.on { background: var(--accent); color: #fff; }
+.m2ms-mix { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.m2ms-mix button { font: inherit; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); cursor: pointer; }
+.m2ms-mix button[aria-pressed="true"] { text-decoration: line-through; opacity: .55; }
+.m2ms-bar { height: 8px; border-radius: 4px; background: var(--soft); border: 1px solid var(--line); overflow: hidden; margin: 8px 0; cursor: pointer; }
+.m2ms-bar span { display: block; height: 100%; width: 0; background: var(--accent); }
+.m2ms-pack { margin: 8px 0; }
+.m2ms-pack .hint { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.m2ms-pack .btn { white-space: nowrap; }
+.proj { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: baseline; text-align: left; min-width: 200px;
+  padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel, var(--soft)); color: var(--ink); font: inherit; cursor: pointer; }
+.projlist { display: flex; flex-wrap: wrap; gap: 8px; }
+.proj:hover { border-color: var(--accent); }
+.proj[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.proj .pn { grid-row: span 2; font: 600 1.3rem var(--head); color: var(--muted); }
+.proj .pt { font-weight: 600; }
+.proj .pm { color: var(--muted); font-size: 0.85rem; }
+.m2ms-map tr.idle td { color: var(--muted); }
+.m2ms-map td:nth-child(5) { white-space: nowrap; }
+/*unused*/.c2ms-order { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; margin: 8px 0; }
+/*unused*/.c2ms-order select, /*unused*/.c2ms-order input { font: inherit; padding: 3px 6px; }
+/* Song grid (as Maschine2MIDI's, with Circuit2MIDI's scene columns); Maschine group colours A-H */
+:root { --mgA: #2b8fd6; --mgB: #e08a1e; --mgC: #8a5cf6; --mgD: #1aa3a3; --mgE: #c2477a; --mgF: #6b8e23; --mgG: #5a6acf; --mgH: #b5651d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mgA: #55acf0; --mgB: #f2a541; --mgC: #a685ff; --mgD: #3cc9c9; --mgE: #e0709c; --mgF: #93b84a; --mgG: #8592ea; --mgH: #d98b4a; } }
+:root[data-theme="dark"] { --mgA: #55acf0; --mgB: #f2a541; --mgC: #a685ff; --mgD: #3cc9c9; --mgE: #e0709c; --mgF: #93b84a; --mgG: #8592ea; --mgH: #d98b4a; }
+.grid .col.scene { width: 46px; }
+.grid .col.scene .hd { justify-content: center; }
+.grid .col .hd.go { cursor: pointer; text-decoration: underline dotted; }
+.grid .row-label .gtag { font: 600 0.68rem var(--mono); color: var(--muted); }
+.grid .row-label .snd { color: var(--muted); font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
+.cell.chain { font-size: 0.68rem; letter-spacing: -0.02em; }
+.cell.quiet { color: var(--muted); background: var(--cell-empty); }
+.grid .row-label .solo.on { background: var(--ink); color: var(--panel); }
+@media (max-width: 560px) { .grid .row-label .snd { display: none; } }
+.e2ms-opts { display: grid; gap: 6px; margin: 8px 0; }
+.e2ms-opts label { display: flex; gap: 8px; align-items: baseline; }
+.m2ms-map .pads { font: 500 0.85rem var(--mono); }
+</style>
+</head>
+<body>
+<nav class="sitenav" aria-label="RosettaGM">
+  <div class="wrap">
+    <a class="brand" href="../../../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../../../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
+    <ul class="navgroups">
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Devices</button>
+        <ul>
+          <li><a href="../../../novation/circuit/">Novation Circuit (CircuitGM)</a></li>
+          <li><a href="../../../ableton/move/">Ableton Move (MoveGM)</a></li>
+          <li><a href="../../../teenage-engineering/ep/">Teenage Engineering EP (EP_GM)</a></li>
+          <li><a href="../">Native Instruments Maschine (MaschineGM)</a></li>
+          <li><a href="../../../yamaha/seqtrak/">Yamaha SEQTRAK (SeqtrakGM)</a></li>
+          <li><a href="../../../polyend/tracker/">Polyend Tracker (TrackerGM)</a></li>
+          <li><a href="../../../roland/t-8/">Roland T-8 (T8GM)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">General MIDI Packs</button>
+        <ul>
+          <li><a href="../../../novation/circuit/tracksgm/">TracksGM</a></li>
+          <li><a href="../../../novation/circuit/rhythmgm/">RhythmGM</a></li>
+          <li><a href="../../../ableton/move/pack/">MoveGM</a></li>
+          <li><a href="../../../teenage-engineering/ep/pack/">EP_GM</a></li>
+          <li><a href="../pack/">MaschineGM</a></li>
+        </ul>
+      </li>
+      <li class="navgroup current">
+        <button type="button" aria-haspopup="true">MIDI Converters</button>
+        <ul class="navconv">
+          <li><a href="../../../converters/">Converter finder</a></li>
+          <li class="navhead">Make a MIDI file</li>
+          <li><a href="../../../novation/circuit/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../../../teenage-engineering/ep/ep2midi/">EP2MIDI</a></li>
+          <li><a href="../maschine2midi/">Maschine2MIDI</a></li>
+          <li class="navhead">Make for Circuit</li>
+          <li><a href="../../../novation/circuit/midi2circuit/">MIDI2Circuit</a></li>
+          <li><a href="../../../novation/circuit/midi2rhythm/">MIDI2Rhythm</a></li>
+          <li><a href="../../../novation/circuit/circuit2circuit/">Circuit2Circuit</a></li>
+          <li class="navhead">Make for Move</li>
+          <li><a href="../../../ableton/move/midi2move/">MIDI2Move</a></li>
+          <li><a href="../../../ableton/move/circuit2move/">Circuit2Move</a></li>
+          <li><a href="../../../ableton/move/ep2move/">EP2Move</a></li>
+          <li class="navhead">Make for EP</li>
+          <li><a href="../../../teenage-engineering/ep/midi2ep/">MIDI2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/ep2ep/">EP2EP</a></li>
+          <li class="navhead">Make for Maschine</li>
+          <li><a href="../midi2maschine/">MIDI2Maschine</a></li>
+          <li><a href="../circuit2maschine/">Circuit2Maschine</a></li>
+          <li><a href="./" aria-current="page">EP2Maschine</a></li>
+          <li><a href="../move2maschine/">Move2Maschine</a></li>
+          <li class="navhead">Make for T-8</li>
+          <li><a href="../../../roland/t-8/midi2t8/">MIDI2T8</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+        <ul>
+          <li><a href="../../../novation/circuit/tracksdeck/">TracksDECK</a></li>
+          <li><a href="../../../novation/circuit/tracksmaker/">TracksMAKER (soon)</a></li>
+          <li><a href="../../../novation/circuit/rhythmdeck/">RhythmDECK (soon)</a></li>
+          <li><a href="../../../novation/circuit/rhythmmaker/">RhythmMAKER (soon)</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Pack Trimming</button>
+        <ul>
+          <li><a href="../../../novation/circuit/circuittrim/">CircuitTrim</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<header class="masthead">
+  <div class="wrap">
+    <h1>EP2Maschine <span>EP → Maschine+ project</span> <em class="badge" title="Version of the EP2Maschine code running in this page">For testing · <span id="version">v0.1.3</span></em></h1>
+    <p class="lede">Load a <b>Teenage Engineering EP</b> project backup (<code>.ppak</code> from the EP-133, EP-40 or EP-1320) and get a project for the Maschine+ (Maschine 3). Each EP group's drum pads become one Maschine group, a kit with a key per pad. Each pitched pad gets a group of its own and plays the EP's note numbers. EP patterns and scenes keep their numbers. The EP's own samples come along, and <b>EP_GM</b> sounds play the matching <b>MaschineGM</b> sounds.</p>
+    <p class="alpha"><b>For testing.</b> 0.1 hasn't been tried on a Maschine+ yet. It writes into the same Maschine+ project template as Circuit2Maschine 0.4, which has passed on the hardware. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" id="step-load">
+    <h2><span class="num">1</span> Load an EP project</h2>
+    <div class="modebar">
+      <label class="modeswitch big" title="Simple shows the main choices; Advanced shows every setting">
+        <span class="ms-simple">Simple</span>
+        <input type="checkbox" id="advanced" role="switch" aria-label="Advanced mode">
+        <span class="ms-adv">Advanced</span>
+      </label>
+      <p class="modenote simple-only">You're in <b>simple mode</b>: EP2Maschine picks the groups and sounds for you. Try <b>Advanced</b> to play EP_GM sounds from the EP's own samples, say that your EP has the EP_GM full backup loaded, or pick the MaschineGM sound for each instrument.</p>
+      <p class="modenote adv">You're in <b>Advanced mode</b>: every setting is shown. Switch back to Simple at any time; your picks are kept and still applied.</p>
+      <p class="modenote changed" id="mode-changed" hidden></p>
+    </div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".ppak,.zip">
+      <span class="drop-main">Drop a <code>.ppak</code> here, or <u>choose a file</u></span>
+      <span class="drop-sub">A <code>.ppak</code> saved with TE's EP sample tool, or one made by Rhythm2EP, Tracks2EP or MIDI2EP. Nothing is uploaded; everything runs in your browser.</span>
+    </label>
+    <p class="status" id="load-status"></p>
+    <div class="summary" id="source"></div>
+    <div class="adv e2ms-opts">
+      <label><input type="checkbox" id="gmsounds" checked> EP_GM sounds play the matching MaschineGM sound (uncheck to use the EP's own samples)</label>
+      <label><input type="checkbox" id="fullbackup"> My EP has the EP_GM full backup loaded (sounds 1-256 count as EP_GM even when the backup doesn't carry them)</label>
+    </div>
+  </section>
+
+  <section class="panel after-load" id="step-groups" hidden>
+    <h2><span class="num">2</span> Check the groups</h2>
+    <p class="hint">The Maschine project has 8 groups, A to H. Each EP group's drum pads (one-shot pads, and pads that only play their root note) share one group: pad 1 of that group is a Sampler with a key for each EP pad, on the General MIDI drum notes (kick 36, snare 38, closed hat 42…). Each pitched pad gets its own group, playing the EP's note numbers. When there are more than 8 parts, the quietest parts of the busiest EP group share a group, each pad on its own range of keys. ▶ plays a group on its own.</p>
+    <p class="hint" id="play-status" role="status"></p>
+    <div class="tablewrap">
+      <table class="tracks r2e-pads m2ms-map" id="map">
+        <thead><tr><th></th><th>Group</th><th>EP pads</th><th>Sound</th><th>Plays</th><th class="c-num">Notes</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <ul class="warnings" id="warnings"></ul>
+  </section>
+
+  <section class="panel after-load" id="step-song" hidden>
+    <h2><span class="num">3</span> Preview the song</h2>
+    <div class="transport">
+      <button class="btn primary" id="play" type="button">Play preview</button>
+      <span class="time" id="time">0:00</span>
+    </div>
+    <div class="m2ms-bar" id="bar" title="Click to play from here"><span></span></div>
+    <div class="gridwrap"><div class="grid" id="grid"></div></div>
+    <p class="hint">One column per EP scene, in the order the song plays them (the numbers are the Maschine scene numbers; click one to play from there). Each cell shows the EP pattern the group plays there, such as <b>B3</b> for group B's pattern 3; it is the same number on the Maschine. A blank cell plays nothing. Click a cell to mute that group in that scene, or a group's dot to mute it everywhere; muted parts are silent in the preview and get no notes in the project. <b>S</b> plays a group on its own.</p>
+    <p class="hint">The preview plays dry, without the EP's or the Maschine's effects. MaschineGM sounds play through the <a href="../../../teenage-engineering/ep/pack/">EP_GM</a> samples (the same GeneralUser GS sounds).</p>
+  </section>
+
+  <section class="panel after-load" id="step-save" hidden>
+    <h2><span class="num">4</span> Save the project</h2>
+    <p class="m2ms-name"><label for="name">Project name</label><br><input id="name" type="text" maxlength="60"></p>
+    <div class="buildrow">
+      <button class="btn primary big" id="build" type="button">Download project (zip)</button>
+      <span class="status" id="build-status"></span>
+    </div>
+    <h3 class="r2e-sub">On the Maschine+</h3>
+    <p class="hint" id="needs" hidden>This project plays these MaschineGM sounds, which must be in the <code>Sounds</code> folder of your Maschine user folder (<code>Native Instruments/Maschine 3/Sounds/</code>), each as its <code>.mxsnd</code> file and its <code>… Samples</code> folder: <span id="needed"></span>. If you don't have them yet, <a href="https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.2/MaschineGM-v0.2.zip">download the MaschineGM pack</a> (v0.2, zip, 309 MB; the drum kits are new in v0.2) and copy the contents of its <code>Sounds</code> folder there once.</p>
+    <ol class="hint steps">
+      <li>Unzip the download. Its <code>Projects</code> folder holds the project and, when it uses the EP's own samples, a "… Samples" folder with them.</li>
+      <li>Put the Maschine+ in Storage mode and copy both into <code>Native Instruments/Maschine 3/Projects/</code> on the SD card.</li>
+      <li>On the Maschine+, open the project from the browser (<i>USER › Projects</i>). In Ideas view, Scene <i>n</i> is the EP's scene <i>n</i>. Press a scene, then play.</li>
+      <li>Each group's patterns keep the EP's numbers: pattern 3 of a group made from EP group B is the EP's B3, and is named "B3". Unused slots are named Empty.</li>
+    </ol>
+    <h3 class="r2e-sub">What comes across</h3>
+    <ul class="hint">
+      <li><b>Notes:</b> every note of the patterns the song plays, with its pitch, velocity, timing and length. Each pad's volume sets its notes' velocities, relative to the loudest pad in its group.</li>
+      <li><b>Sounds:</b> the EP's samples, unchanged, with each pad's pitch setting. A multisample (such as an EP_GM sound) keeps its key ranges and sustain loops, and a pad in loop mode loops its sample. EP_GM sounds play the matching MaschineGM instrument or drum kit<span class="adv"> (unless you uncheck that in step 1)</span>.</li>
+      <li><b>Tempo:</b> the project's tempo.</li>
+      <li><b>Scenes and patterns:</b> EP scene <i>n</i> is Maschine Scene <i>n</i>, and pattern <i>n</i> of a group is Maschine pattern <i>n</i>. A pattern keeps its own length and loops inside a longer scene, as on the EP. The Maschine project has 16 scenes and 16 patterns per group: with more, scenes are renumbered in the order they play and the rest are left out.</li>
+      <li><b>Effects:</b> when the EP's master effect is the reverb or the delay, each EP group's FX amount sets its groups' Aux 1 level (to a Plate Reverb on group A pad 15) or Aux 2 level (to a Beat Delay on pad 16). The other EP effects aren't carried.</li>
+      <li><b>Not carried yet:</b> the song order (start each scene yourself, or build a song in the Arranger), group levels and pans, recorded knob and fader moves, trim, attack and release, time stretch.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap sitefoot">
+  <p>The Maschine project format was worked out from projects saved by the Maschine software; the EP formats from EP backups. MaschineGM and EP_GM samples rendered from GeneralUser GS by S. Christian Collins. Not affiliated with Native Instruments or Teenage Engineering; "Maschine" and "Maschine+" are Native Instruments' trademarks, "EP-133", "EP-40" and "EP-1320" are Teenage Engineering's. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+</footer>
+<script type="module" src="../js/ep2ms/app.js?v=20261209p0"></script>
+</body>
+</html>
