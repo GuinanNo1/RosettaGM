@@ -1,4 +1,4 @@
-{"_comment":"SH-4d preset tones from the Roland SH-4d Reference Manual (eng02), Tone List p.188-203, grouped by OSC model as in the manual. Each tone: [name, category number, LSB, PC (0-based)]; MSB is 88 for all presets.","categories":{"14":"Bell","21":"Synth Bass","34":"Synth Lead","35":"Synth Brass","36":"Synth Pad/Str","38":"Synth PolyKey","39":"Synth FX","40":"Synth Seq/Pop","42":"Pulsating","44":"Hit"},"groups":[
+{"_comment":"SH-4d preset tones from the Roland SH-4d Reference Manual (eng02), Tone List p.188-203, grouped by OSC model as in the manual. Each tone: [name, category number, LSB, PC (0-based)]; MSB is 88 for all presets. kits: the Rhythm Set List (p.204), MSB 86, LSB 64, PC = index.","categories":{"14":"Bell","21":"Synth Bass","34":"Synth Lead","35":"Synth Brass","36":"Synth Pad/Str","38":"Synth PolyKey","39":"Synth FX","40":"Synth Seq/Pop","42":"Pulsating","44":"Hit"},"groups":[
 {"name":"SH-4d","tones":[["Brilliant",38,64,0],
 ["Synth Bass 1",21,64,1],
 ["Synth Lead 1",34,64,2],
@@ -918,4 +918,5 @@
 ["Organ 1",38,77,7],
 ["Organ 2",38,77,8],
 ["Organ 3",38,77,9],
-["Nasty Bass",21,77,10]]}]}
+["Nasty Bass",21,77,10]]}],
+"kits":["Synthesized Kit", "IDM Kit", "Chill-Hop Kit", "Thumper Kit", "Techno Kit", "Drum & Step", "Old Machine Kit", "Big Breaks Kit", "Machine Kit", "Toy Kit", "DG Kit", "908 Kit", "Euro Modular Kit", "Friendship Kit", "Plastic Kit", "Mod Kit", "Dark GB Kit", "Power X0X", "Elektro Exp. Kit", "Club Floor Kit", "Noise & Sines", "Lo-Fi or Not Kit", "TR-707 Kit", "Heartbeat Kit", "Trap Kit", "Gully Kit", "WT Jam", "Punchy", "Phat Tech", "Mixture Kit", "Hard Kit", "Nod Kit", "Ambi Kit", "Industrial Kit", "Experimental Kit", "Hard Groove Kit", "Jungle Kit", "Hard Psy Kit", "Ambient Kit", "FXM Kick", "Saturated Kit", "DnB 808", "DnB B", "TR-909 Kit", "Bedroom Lofi Kit", "Tech House Kit", "Afro Kit", "Popping Up", "9090 Kit"]}

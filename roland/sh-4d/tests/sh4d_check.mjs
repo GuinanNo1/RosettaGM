@@ -56,6 +56,21 @@ ok(c1.chain.len === 1 && c1.chain.next === 127 && c2.chain.len === 1 && c2.chain
 ok(c1.rhythmLen === 16, 'rhythm part length = pattern length');
 const cf = chainFrom(cb, 126);
 ok(cf.seq.length === 2 && cf.loop === 126, `chainFrom: ${JSON.stringify(cf)}`);
+const rb = arrange(song, { assign, start: 120, steps: 16, name: 'CHECK', blank: true });
+const bb = readSvd(writePatterns(svd, rb.pats, [null, null, null, null], true)), endp = readPattern(bb, 122);
+ok(rb.pats.length === 3 && endp.name === 'CHECK END' && endp.chain.len === 0 && endp.rhythmLen === 32 && isEmpty(endp) && readPattern(bb, 121).chain.len === 1, 'closing blank pattern');
+ok(JSON.stringify(chainFrom(bb, 120)) === JSON.stringify({ seq: [{ slot: 120, times: 1 }, { slot: 121, times: 1 }, { slot: 122, times: 1 }], loop: null }), 'chain stops on the blank');
+// Drums on the rhythm part: GM 35 -> 36, notes above 62 left out.
+const dsmf = writeSMF({ ppq: q, tempo: 120, name: 'd', tracks: [{ name: 'Dr', ch: 10, program: 0, events: [
+  { tick: 0, dur: 10, note: 35, vel: 120 }, { tick: 4 * s16, dur: 10, note: 38, vel: 100 }, { tick: 2 * s16, dur: 10, note: 42, vel: 70 }, { tick: 6 * s16, dur: 10, note: 70, vel: 70 }] }] });
+const ds = parseMidi(dsmf.buffer), drs = ds.sources.find((x) => x.notes.length);
+const dr = arrange(ds, { assign: { [drs.id]: 4 }, start: 125, steps: 16, name: 'DRUMS' });
+const dp = readPattern(readSvd(writePatterns(svd, dr.pats, [null, null, null, null, idx.kits[22]])), 125);
+const hits = partNotes(dp.parts[4]).map((e) => `${e.step}:${e.note}:${e.vel}`).join(' ');
+ok(hits === '0:36:120 2:42:70 4:38:100' && dr.warn.some((w) => w.includes('drum hit')), `rhythm part: ${hits}`);
+ok(toneLabel(idx.get(dp.parts[4].msb, dp.parts[4].lsb, dp.parts[4].pc)) === 'TR-707 Kit (Rhythm kits)', 'kit written');
+const f = readPattern(svd, 0);
+console.log(`1-01 rhythm: ${toneLabel(idx.get(f.parts[4].msb, f.parts[4].lsb, f.parts[4].pc))}, ${partNotes(f.parts[4]).length} hits over ${f.rhythmLen} steps`);
 const tr = patternEvents(b, patternLength(b), 0);
 ok(tr[0].length === 8 && tr[1].length === 4, `MIDI events ${tr.map((t) => t.length)}`);
 

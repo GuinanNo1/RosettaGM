@@ -8,3 +8,6 @@
 | SH4d2MIDI | 0.2 | 12 Dec 2026 | Track table: General MIDI instrument per track, with ▶ preview. |
 | MIDI2SH4d | 0.3 | 12 Dec 2026 | Chain the patterns (Chain Length 1, last goes back to the first, Pattern Chain on). |
 | SH4d2MIDI | 0.3 | 12 Dec 2026 | Save a pattern chain in play order. |
+| MIDI2SH4d | 0.4 | 12 Dec 2026 | Simple/Advanced; closing blank 2-bar pattern (Advanced, on by default) where the chain stops. |
+| MIDI2SH4d | 0.5 | 12 Dec 2026 | Drums on the rhythm part (R), kit picker (49 preset kits). |
+| SH4d2MIDI | 0.4 | 12 Dec 2026 | Rhythm part to channel 10. |

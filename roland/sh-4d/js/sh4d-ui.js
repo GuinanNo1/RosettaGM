@@ -1,10 +1,11 @@
 // Shared page bits for MIDI2SH4d and SH4d2MIDI: tone picker (group, then name), pattern roll
 // drawing and a small WebAudio preview player.
-import { toneLabel } from './sh4d-core.js?v=20261212c';
+import { toneLabel } from './sh4d-core.js?v=20261212e';
 import { SongPreview } from '../../../native-instruments/maschine/js/m2mid/preview.js?v=20261207s';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export const PART_VARS = ['--s1', '--s2', '--m1', '--m2'];
+export const PART_VARS = ['--s1', '--s2', '--m1', '--m2', '--dr'];
+export const partName = (k) => (k === 4 ? 'Rhythm' : `Part ${k + 1}`);
 const NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 export const noteName = (n) => `${NOTE[n % 12]}${Math.floor(n / 12) - 1}`;
 
@@ -35,7 +36,7 @@ export function tonePicker(idx, tone, onChange) {
 // Draw a pattern: parts[k] = [{ step, dur, note }], len steps. Part lanes stacked.
 export function drawRoll(canvas, parts, len) {
   const cs = getComputedStyle(document.documentElement);
-  const W = canvas.width = Math.max(160, len * 6), lane = 22, H = canvas.height = lane * 4;
+  const W = canvas.width = Math.max(160, len * 6), lane = 18, H = canvas.height = lane * 5;
   const c = canvas.getContext('2d');
   c.fillStyle = cs.getPropertyValue('--cell-empty'); c.fillRect(0, 0, W, H);
   c.fillStyle = cs.getPropertyValue('--line') || '#888';
@@ -57,7 +58,24 @@ const WAVES = ['sawtooth', 'square', 'triangle', 'sawtooth'];
 export function makePlayer(onPos, onEnd) {
   let ctx = null, timer = null;
   const stop = () => { if (timer) clearInterval(timer); timer = null; onEnd?.(); };
+  const drum = (t, e) => {
+    const g = ctx.createGain(), v = 0.08 + (e.vel / 127) * 0.15;
+    if (e.note <= 36 || e.note === 41 || e.note === 43 || e.note === 45 || e.note === 47) {      // kick, toms
+      const o = ctx.createOscillator(), f0 = e.note <= 36 ? 140 : 90 + (e.note - 41) * 25;
+      o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 / 3, t + 0.25);
+      g.gain.setValueAtTime(v * 2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.3); return;
+    }
+    const dur = e.note === 46 || e.note >= 49 ? 0.3 : e.note === 42 || e.note === 44 ? 0.05 : 0.15;
+    const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter();
+    src.buffer = buf; f.type = 'highpass'; f.frequency.value = e.note === 38 || e.note === 40 || e.note === 39 ? 1500 : 6000;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f).connect(g).connect(ctx.destination); src.start(t);
+  };
   const voice = (t, k, e, sd) => {
+    if (k === 4) return drum(t, e);
     const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     o.type = WAVES[k]; o.frequency.value = 440 * 2 ** ((e.note - 69) / 12);
     f.type = 'lowpass'; f.frequency.value = 900 + e.vel * 20;

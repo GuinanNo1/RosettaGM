@@ -1,8 +1,9 @@
 // Roland SH-4d backup (SH4d.svd) reader and pattern writer, shared by MIDI2SH4d and SH4d2MIDI
 // (and roland/sh-4d/tests/sh4d_check.mjs). Format: roland/sh-4d/docs/sh4d-file-format.md.
-// Only the four synth parts of each pattern are read and written; the rhythm part is not decoded.
+// Parts 0-3 are the synth parts, part 4 the rhythm part (same step layout; notes 36-62 are its
+// instruments, GM-style: 36 kick, 38 snare, 42 closed hat ...).
 
-export const VERSION = '0.3';
+export const VERSION = '0.5';
 export const PATTERNS = 128;
 export const REC = 18988;           // PRFd record size
 const STEPS_AT = 0x92c, STEP = 52, PART_STEPS = 64 * STEP;
@@ -11,6 +12,8 @@ const LEN_AT = 0x8b2, LEN_BLOCK = 24;
 const CHAIN_AT = 0x2d;
 export const TIE = 101;             // gate value that ties a note into the next step
 export const MAX_NOTES = 8;
+export const RHYTHM = 4, PARTS = 5;
+export const DRUM_LO = 36, DRUM_HI = 62;
 const DEFAULT_TAIL = [0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, ...Array(8).fill(100), ...Array(12).fill(0)];
 
 export const slotName = (i) => `${Math.floor(i / 16) + 1}-${String((i % 16) + 1).padStart(2, '0')}`;
@@ -25,9 +28,11 @@ export function toneIndex(tones, userNames = []) {
   }
   const user = userNames.map((name, i) => ({ group: 'User tones', name: `${String(i + 1).padStart(3, '0')} ${name}`, cat: 'User', msb: 87, lsb: i >> 7, pc: i & 127 }));
   for (const t of user) byKey.set(`87.${t.lsb}.${t.pc}`, t);
+  const kits = (tones.kits ?? []).map((name, pc) => ({ group: 'Rhythm kits', name, cat: 'Kit', msb: 86, lsb: 64, pc }));
+  for (const t of kits) byKey.set(`86.64.${t.pc}`, t);
   const groups = [...tones.groups.map((g) => g.name), ...(user.length ? ['User tones'] : [])];
   return {
-    all, user, groups,
+    all, user, groups, kits,
     inGroup: (g) => (g === 'User tones' ? user : all.filter((t) => t.group === g)),
     get: (msb, lsb, pc) => byKey.get(`${msb}.${lsb}.${pc}`) ?? null,
     byName: (n) => byName.get(n) ?? null,
@@ -93,7 +98,7 @@ const ascii = (u8, o, n) => String.fromCharCode(...u8.subarray(o, o + n)).replac
 export function readPattern(svd, i) {
   const { u8 } = svd, r = svd.base + i * REC;
   const parts = [];
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < PARTS; k++) {
     const tb = r + TONE_AT + k * TONE_BLOCK;
     const len = u8[r + LEN_AT + k * LEN_BLOCK + 2] + 1;
     const steps = [];
@@ -146,20 +151,25 @@ export function chainFrom(svd, from) {
 }
 
 // Write patterns (from arrange) into a copy of the backup. tones: [{msb,lsb,pc}] x4 (null = keep).
-// chain: link the patterns (each plays once, the last goes back to the first) and turn Pattern Chain on.
+// chain: link the patterns (each plays once, the last goes back to the first, or the chain stops on a
+// closing blank pattern) and turn Pattern Chain on.
 export function writePatterns(svd, pats, tones, chain = false) {
   const u8 = svd.u8.slice();
   if (chain && pats.length > 1 && svd.sysChain != null) u8[svd.sysChain] = 1;
   pats.forEach((p, n) => {
     const r = svd.base + p.slot * REC;
-    if (chain && pats.length > 1) { u8[r + CHAIN_AT] = 1; u8[r + CHAIN_AT + 1] = n === pats.length - 1 ? pats[0].slot + 1 : 0; }
+    // A closing blank pattern has Chain Length OFF, so the chain stops on it (silent, looping).
+    if (chain && pats.length > 1) {
+      const last = n === pats.length - 1;
+      u8[r + CHAIN_AT] = last && p.blank ? 0 : 1;
+      u8[r + CHAIN_AT + 1] = last && !p.blank ? pats[0].slot + 1 : 0;
+    }
     const name = (p.name || '').replace(/[^\x20-\x7e]/g, '?').slice(0, 16).padEnd(16, ' ');
     for (let j = 0; j < 16; j++) u8[r + j] = name.charCodeAt(j);
     const t = Math.round(Math.max(40, Math.min(300, p.tempo)) * 100);
     u8[r + 0x12] = t & 255; u8[r + 0x13] = t >> 8;
-    // Rhythm part (5th block) gets the same length: a pattern chain counts rhythm-part cycles.
-    u8[r + LEN_AT + 4 * LEN_BLOCK + 2] = p.length - 1;
-    for (let k = 0; k < 4; k++) {
+    // All five parts get the pattern's length (a pattern chain counts rhythm-part cycles).
+    for (let k = 0; k < PARTS; k++) {
       const tone = tones?.[k];
       if (tone) { const tb = r + TONE_AT + k * TONE_BLOCK; u8[tb + 2] = tone.msb; u8[tb + 3] = tone.lsb; u8[tb + 4] = tone.pc; }
       u8[r + LEN_AT + k * LEN_BLOCK + 2] = p.length - 1;
@@ -178,7 +188,7 @@ export function writePatterns(svd, pats, tones, chain = false) {
 
 // ---------- MIDI -> patterns ----------
 // song: parseMidi() result. opts: { assign: { sourceId: part 0-3 }, start: slot, steps: 16|32|64,
-// fromBar (1-based), count (max patterns), name }.
+// fromBar (1-based), count (max patterns), name, blank (add an empty 2-bar pattern at the end) }.
 export function arrange(song, opts) {
   const per = opts.steps || 16, q = song.ppq / 4, warn = [];
   const from = (Math.max(1, opts.fromBar || 1) - 1) * 16;
@@ -190,12 +200,18 @@ export function arrange(song, opts) {
   const pats = Array.from({ length: n }, (_, i) => ({
     slot: opts.start + i, length: per, tempo: song.tempo,
     name: n > 1 ? `${(opts.name || '').slice(0, 12).trimEnd()} ${String(i + 1).padStart(3, '0')}` : (opts.name || ''),
-    parts: [0, 1, 2, 3].map(() => Array.from({ length: per }, () => [])),
+    parts: [0, 1, 2, 3, 4].map(() => Array.from({ length: per }, () => [])),
   }));
-  let dropped = 0, offGrid = 0, written = 0;
+  let dropped = 0, offGrid = 0, written = 0, noDrum = 0;
   for (const src of song.sources) {
     const k = opts.assign[src.id]; if (k == null) continue;
-    for (const e of src.notes) {
+    for (const e0 of src.notes) {
+      let e = e0;
+      if (k === RHYTHM) {                                  // one step per hit, on the kit's notes 36-62
+        const note = e.note === 35 ? 36 : e.note;
+        if (note < DRUM_LO || note > DRUM_HI) { noDrum++; continue; }
+        e = { ...e, note, dur: Math.min(e.dur, q * 0.8) };
+      }
       const exact = e.tick / q, s0 = Math.round(exact) - from;
       if (Math.abs(exact - Math.round(exact)) > 0.1) offGrid++;
       if (s0 < 0) continue;
@@ -213,6 +229,10 @@ export function arrange(song, opts) {
       written++;
     }
   }
+  if (opts.blank && pats.length < room) pats.push({ slot: opts.start + pats.length, length: 32, tempo: song.tempo, blank: true,
+    name: `${(opts.name || '').slice(0, 12).trimEnd()} END`.trim(), parts: [0, 1, 2, 3, 4].map(() => Array.from({ length: 32 }, () => [])) });
+  else if (opts.blank) warn.push('No slot left for the closing blank pattern.');
+  if (noDrum) warn.push(`${noDrum} drum hit${noDrum > 1 ? 's' : ''} left out: notes outside 35-62 have no rhythm instrument.`);
   if (dropped) warn.push(`${dropped} note${dropped > 1 ? 's' : ''} left out: more than ${MAX_NOTES} notes at once on one part.`);
   if (offGrid) warn.push(`${offGrid} note${offGrid > 1 ? 's' : ''} between 16ths moved to the nearest step.`);
   if (song.tempo < 40 || song.tempo > 300) warn.push('The SH-4d tempo range is 40 to 300 BPM: the tempo is clamped.');

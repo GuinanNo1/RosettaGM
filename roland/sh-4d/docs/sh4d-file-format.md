@@ -1,6 +1,6 @@
 # Roland SH-4d backup format (handoff, 12 Dec 2026)
 
-Status: research. Synth-part patterns decoded from three backups of Ian's SH-4d
+Status: synth and rhythm parts, tones, kits and pattern chains decoded from backups of Ian's SH-4d
 (firmware 2.00); enough for SH4D2MIDI and MIDI2SH4D. Rhythm part not decoded.
 The SH-4d has no SysEx; the only file route is the whole-unit USB backup
 (hold EXIT at power-on, folder BACKUP) and restore (hold START, copy to
@@ -43,8 +43,8 @@ e.g. 3-01) is record `(B-1)*16 + (N-1)` at `0x80 + index * 18988`.
 | 0x12 | tempo, u16, BPM x 100 (12000 = 120.00) |
 | 0x38 + k*0x58 | synth part k (0-3) block, 88 bytes: +2 tone MSB, +3 LSB, +4 PC (0-based), matching the manual's Tone List (MSB 88 = presets, 87 = user tones); +5 probably part level (default 100) |
 | ~0x8B2 | 5 part blocks, 24 bytes each (4 synth parts + rhythm?). Byte +2 = last step (0x0F = 16 steps, 0x3F = 64). |
-| 0x92C | synth steps: 4 parts x 64 steps x 52 bytes, part k at `0x92C + k*3328` |
-| 0x392C | 0x1100 bytes, probably the rhythm part (not decoded) |
+| 0x92C | steps: 5 parts (4 synth + rhythm) x 64 steps x 52 bytes, part k at `0x92C + k*3328` |
+| 0x3D2C | rhythm part: 64 steps x 52 bytes, same step layout; notes 36-62 = the kit's instruments (GM-style: 36 kick, 38 snare, 42 closed hat); its tone block (5th, +0x38+4*0x58) holds the kit, MSB 86 LSB 64 PC = Rhythm Set List number - 1 |
 
 ### Step (52 bytes)
 
@@ -61,7 +61,7 @@ on step 1, C4 added on step 2; step 2 then holds C4 + C3 continuation).
 
 ## Open
 
-- Rhythm part layout; the 4 flag bytes (+0x0F of part blocks 2-5 went 0 -> 1
+- The 4 flag bytes (+0x0F of part blocks 2-5 went 0 -> 1
   with the length change); step bytes 24-51 (probability, micro-timing?).
 - Tone data per pattern, the other chunks.
 
@@ -85,7 +85,7 @@ Synth Bass 1), in project files `sh4d/midi2sh4d-test-3-04/` and Ian's
 
 ## Next steps
 
-Rhythm part (drums), per-part Scale, SH4dGM user tones (tone format).
+Per-part Scale, user kits (MSB?) and kit instrument names, SH4dGM user tones (tone format). The rhythm part (decoded 12 Dec from factory patterns: notes 36-62 everywhere) is untested on hardware.
 
 Pattern chain (firmware 2.00), decoded from backup-4 (12 Dec 2026: 3-04 Chain
 Length 2, Next Pattern 03-06; 3-06 Chain Length 1, Next NEXT; Pattern Chain ON;

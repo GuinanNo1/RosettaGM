@@ -22,8 +22,9 @@
 <link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
+<script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-m2sh')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 <link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
-<link rel="stylesheet" href="../css/sh4d.css?v=20261212c">
+<link rel="stylesheet" href="../css/sh4d.css?v=20261212e">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -117,15 +118,25 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2SH4d <span>MIDI file → Roland SH-4d patterns</span> <em class="badge" title="Version of the MIDI2SH4d code running in this page">For testing · <span id="version">v0.3</span></em></h1>
+    <h1>MIDI2SH4d <span>MIDI file → Roland SH-4d patterns</span> <em class="badge" title="Version of the MIDI2SH4d code running in this page">For testing · <span id="version">v0.5</span></em></h1>
     <p class="lede">Put a Standard MIDI File into your own SH-4d backup: pick which MIDI part plays on each of the SH-4d's four synth parts, pick a tone for each part from the SH-4d's tone list, choose the pattern slot, preview, and download the patched backup to restore.</p>
-    <p class="alpha"><b>For testing.</b> A pattern written this way has restored and played on an SH-4d. Writing tones, tempo and lengths over 16 steps is untested on hardware. The rhythm part isn't decoded yet, so drum parts can't be written. Keep your original backup. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <p class="alpha"><b>For testing.</b> A pattern written this way has restored and played on an SH-4d. Tones, tempo, 64-step patterns, ties and chains have played on an SH-4d; drums on the rhythm part are new and untested. Keep your original backup. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
 <main class="wrap">
   <section class="panel" id="step-backup">
     <h2><span class="num">1</span> Load your SH-4d backup</h2>
+    <div class="modebar">
+      <label class="modeswitch big" title="Simple shows the main choices; Advanced shows every setting">
+        <span class="ms-simple">Simple</span>
+        <input type="checkbox" id="advanced" role="switch" aria-label="Advanced mode">
+        <span class="ms-adv">Advanced</span>
+      </label>
+      <p class="modenote simple-only">You're in <b>simple mode</b>: the new patterns are chained and end on a blank 2-bar pattern so you can stop playback. Try <b>Advanced</b> for the chain settings.</p>
+      <p class="modenote adv">You're in <b>Advanced mode</b>: every setting is shown. Switch back to Simple at any time; your picks are kept and still applied.</p>
+      <p class="modenote changed" id="mode-changed" hidden></p>
+    </div>
     <label class="drop" id="drop-svd">
       <input type="file" id="svd" accept=".svd,.SVD">
       <span class="drop-main">Drop your <code>SH4d.svd</code> here, or <u>choose the file</u></span>
@@ -147,7 +158,7 @@
 
   <section class="panel after-load" id="step-parts" hidden>
     <h2><span class="num">3</span> Pick the parts</h2>
-    <p class="hint">Press <b>1</b> to <b>4</b> to put a MIDI part on that SH-4d synth part; press it again to leave the part out. Several MIDI parts can share one SH-4d part (up to 8 notes at once). The four busiest parts that aren't drums are picked for you. Press ▶ to hear a part with its General MIDI sound. Drum parts (channel 10) can't go to the rhythm part yet.</p>
+    <p class="hint">Press <b>1</b> to <b>4</b> to put a MIDI part on that SH-4d synth part, or <b>R</b> for the rhythm part; press it again to leave the part out. Several MIDI parts can share one SH-4d part (up to 8 notes at once). The four busiest parts that aren't drums are picked for you, and drum parts (channel 10) go to R. On R, General MIDI drum notes 35 to 62 play the kit's instruments (36 kick, 38 snare, 42 closed hat …); others are left out. Press ▶ to hear a part with its General MIDI sound.</p>
     <div class="tablewrap">
       <table class="tracks" id="parts">
         <thead><tr><th>MIDI part</th><th class="c-track">SH-4d part</th><th>Channel</th><th>Instrument</th><th class="c-num">Notes</th><th>Range</th></tr></thead>
@@ -158,10 +169,10 @@
 
   <section class="panel after-load" id="step-tones" hidden>
     <h2><span class="num">4</span> Pick the tones</h2>
-    <p class="hint">Pick a group (the OSC model, as in the SH-4d's Tone List), then a tone. Each part starts on a preset close to its General MIDI instrument. <b>User tones</b> are the ones in your backup.</p>
+    <p class="hint">Pick a group (the OSC model, as in the SH-4d's Tone List), then a tone. Each part starts on a preset close to its General MIDI instrument. <b>User tones</b> are the ones in your backup. The rhythm part keeps the pattern's kit unless you pick one of the 49 preset kits.</p>
     <div class="tablewrap">
       <table class="tracks" id="tones">
-        <thead><tr><th>SH-4d part</th><th>MIDI parts</th><th>Tone</th></tr></thead>
+        <thead><tr><th>SH-4d part</th><th>MIDI parts</th><th>Tone or kit</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -175,7 +186,8 @@
       <label>Start at bar <input id="frombar" type="number" min="1" value="1"></label>
       <label>Patterns <input id="count" type="number" min="1" max="128" placeholder="all"></label>
       <label>Name <input id="pname" type="text" maxlength="16" size="16"></label>
-      <label title="Each new pattern plays once, then the next; the last goes back to the first. Also turns the SH-4d's Pattern Chain setting on."><input type="checkbox" id="chain" checked> Chain the patterns</label>
+      <label class="adv" title="Each new pattern plays once, then the next. Also turns the SH-4d's Pattern Chain setting on."><input type="checkbox" id="chain" checked> Chain the patterns</label>
+      <label class="adv" title="An empty 2-bar pattern after the song, where the chain stops (it loops silently), so you can stop playback. Off: the last pattern goes back to the first."><input type="checkbox" id="blank" checked> End with a blank 2-bar pattern</label>
     </div>
     <div class="transport">
       <button class="btn primary" id="play" type="button">Play preview</button>
@@ -203,8 +215,9 @@
     <h3 class="sh-sub">What comes across</h3>
     <ul class="hint">
       <li>Notes on the nearest 16th, up to 8 at once per part, with their velocity. Note lengths are kept as the step's gate; longer notes are tied across steps (cut at the end of a pattern).</li>
-      <li>The pattern's tempo, name, length and the four synth parts' tones. The song is cut into patterns in order from the first slot. With <b>Chain the patterns</b> on, they're linked as a pattern chain (SH-4d firmware 2.00): each plays once, then the next, and the last goes back to the first; Pattern Chain is switched on in the backup's settings. Start the first pattern to play the whole song.</li>
-      <li><b>Not carried:</b> drums, controllers and pitch bend, notes between 16ths (moved), the old notes of the four synth parts in the slots written (they're cleared). The rhythm part of those slots keeps its notes, but its length is set to the pattern's (a pattern chain counts rhythm-part cycles).</li>
+      <li>The pattern's tempo, name, length and the four synth parts' tones. The song is cut into patterns in order from the first slot. With <b>Chain the patterns</b> on, they're linked as a pattern chain (SH-4d firmware 2.00): each plays once, then the next, and the chain stops on a blank 2-bar pattern after the song (in Advanced mode you can leave that out, so the last pattern goes back to the first); Pattern Chain is switched on in the backup's settings. Start the first pattern to play the whole song.</li>
+      <li>Drums on the rhythm part: one step per hit, with velocity, on the kit's instruments (General MIDI notes 35 to 62).</li>
+      <li><b>Not carried:</b> controllers and pitch bend, notes between 16ths (moved), drum notes above 62. All five parts of the slots written are replaced, notes included.</li>
     </ul>
   </section>
 </main>
@@ -212,6 +225,6 @@
 <footer class="wrap sitefoot">
   <p>The SH-4d backup format was decoded by RosettaGM from backups of an SH-4d; tone names are from Roland's SH-4d Reference Manual. Not affiliated with Roland; "SH-4d" is Roland's trademark. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2sh-app.js?v=20261212c"></script>
+<script type="module" src="../js/m2sh-app.js?v=20261212e"></script>
 </body>
 </html>
