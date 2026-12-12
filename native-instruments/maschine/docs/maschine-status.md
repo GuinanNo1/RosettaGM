@@ -26,6 +26,20 @@ Handoff for the Native Instruments Maschine workstream (Maschine Mk3, Maschine+ 
 - Not decoded: Arranger sections, mixer, effects, automation, MIDI controller events, swing, choke groups, Maschine 1 `.mprj` (the page asks for a resave in Maschine 2).
 - 960 ticks per quarter note is still inferred; it matches every pattern length seen.
 
+## MIDI2Maschine 0.5: patterns and song grid (12 Dec 2026)
+
+- Simple (and Advanced "One long pattern") is unchanged: Template 3, the whole song as each group's Pattern 1.
+- Advanced "Pattern length" 1/2/4/8/16/32 bars of the song's meter: Template 4 (`data/c2m-template.mxprj`,
+  shared with Circuit2Maschine), section n = Pattern n of each group in Scene n, named "Bars 1-8"; empty
+  sections leave the scene slot empty. Over 16 sections the next longer length is used; over 16 x 32 bars the
+  rest is cut (warned). 1,024 notes per pattern. The arranger still holds Template 4's single section, so scenes
+  are played in Ideas view.
+- Song grid (groups x sections) with cell and group mutes, solo, play from a column; in long-pattern mode the
+  columns are just bar ranges of Pattern 1.
+- Hardware test 8: project files `maschinegm/tests/MIDI2Maschine-test8-patterns.zip` (awaiting Ian).
+  Test: `node native-instruments/maschine/tests/m2ms_sections.mjs [song.mid|-] [bars] [out-dir]`.
+- Open: write the arranger (scene order) once a template with 16 sections exists; same gap as Circuit2Maschine.
+
 ## MaschineGM pack v0.2 (8 Dec 2026)
 
 Eight drum kits from GeneralUser GS replace v0.1's single GM Drum Kit: GM Kit 001 Standard (v0.1's samples),

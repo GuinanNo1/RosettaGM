@@ -6,13 +6,13 @@
 import { parseMidi, GM_NAMES, collapsedNote } from '../../../../novation/circuit/js/midifile.js';
 import { readZip, writeZipDeflate } from '../../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
-import { arrange, buildProject, previewSong, soundsUsed, withKits, isKit, VERSION } from '../m2ms-core.js?v=20261212meter';
+import { arrange, buildProject, previewSong, soundsUsed, withKits, isKit, SECTION_BARS, VERSION } from '../m2ms-core.js?v=20261212pat';
 import { SongPreview } from '../m2mid/preview.js?v=20261207s';
 import { audio } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const state = { song: null, file: '', choices: {}, muted: new Set(), data: null, r: null, pack: null, playing: null };
+const state = { song: null, file: '', choices: {}, muted: new Set(), cellMutes: new Set(), data: null, t4: null, r: null, pack: null, playing: null };
 const player = new SongPreview();
 const showSteps = (on) => document.querySelectorAll('.after-load').forEach((e) => { e.hidden = !on; });
 $('#version').textContent = `v${VERSION}`;
@@ -33,6 +33,24 @@ function data() {
   return state.data;
 }
 data().catch(() => {});
+// Template 4 (16 patterns x 16 scenes per group, shared with Circuit2Maschine), for "patterns of N bars"
+function t4() {
+  state.t4 ??= Promise.all([
+    fetch('../data/c2m-template.mxprj?v=20261209p0').then((r) => { if (!r.ok) throw new Error('template: ' + r.status); return r.arrayBuffer(); }),
+    fetch('../data/c2m-plan.json?v=20261209a').then((r) => r.json()),
+  ]).then(([t, plan]) => ({ template: new Uint8Array(t), plan }));
+  return state.t4;
+}
+// Pattern length (Advanced): 0 = the whole song as one pattern (Simple), else bars per pattern
+const sectionBars = () => (document.documentElement.classList.contains('simple') ? 0 : Number($('#bars').value) || 0);
+async function planFor() {
+  const d = await data();
+  const bars = sectionBars();
+  return bars ? { ...d, ...(await t4()), bars } : { ...d, bars: 0 };
+}
+$('#bars').innerHTML = '<option value="0">One long pattern (whole song)</option>' + SECTION_BARS.map((b) => `<option value="${b}">${b} bar${b > 1 ? 's' : ''}</option>`).join('');
+$('#bars').addEventListener('change', () => { if (state.song) { stopAll(); state.cellMutes = new Set(); render(); } });
+document.querySelector('#advanced').addEventListener('change', () => { if (state.song && Number($('#bars').value)) { stopAll(); state.cellMutes = new Set(); render(); } });
 
 // ---------- Step 1: the MIDI file ----------
 const drop = $('#drop');
@@ -48,7 +66,7 @@ async function load(file) {
     const song = parseMidi(await file.arrayBuffer());
     await data();
     if (!song.sources.some((s) => s.notes.length)) throw new Error('This MIDI file has no notes.');
-    Object.assign(state, { song, file: file.name, choices: {}, muted: new Set() });
+    Object.assign(state, { song, file: file.name, choices: {}, muted: new Set(), cellMutes: new Set() });
     $('#name').value = file.name.replace(/\.(mid|midi|rmi|kar)$/i, '').replace(/[\\/:*?"<>|]/g, '_').slice(0, 60);
     $('#load-status').textContent = '';
     await render();
@@ -70,20 +88,21 @@ const soundOptions = (zones, key, drums) => {
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 async function render() {
-  const { plan, zones } = await data();
-  const r = state.r = arrange(state.song, plan, zones, state.choices);
+  const { plan, zones, bars } = await planFor();
+  const r = state.r = arrange(state.song, plan, zones, state.choices, { bars, cellMutes: state.cellMutes });
   const s = state.song;
   const progs = {};
   for (const src of s.sources) if (!(src.channel in progs)) progs[src.channel] = src.program;
   $('#source').innerHTML = `<dl class="r2e-summary">
     <dt>File</dt><dd>${esc(state.file)}</dd>
     <dt>Tempo</dt><dd>${r.tempo.toFixed(1)} BPM${s.tempoChanges ? ` (${s.tempoChanges} tempo change${s.tempoChanges > 1 ? 's' : ''} not carried)` : ''}</dd>
-    <dt>Length</dt><dd>${r.bars} bar${r.bars > 1 ? 's' : ''} of ${s.timeSig.num}/${s.timeSig.den}</dd>
+    <dt>Length</dt><dd>${r.bars} bar${r.bars > 1 ? 's' : ''} of ${r.meter}</dd>
+    <dt>Patterns</dt><dd>${r.split ? `${r.sections.length} per group, ${r.per} bar${r.per > 1 ? 's' : ''} each, in Scenes 1 to ${r.sections.length}` : 'one per group, the whole song, in Scene 1'}</dd>
     <dt>Parts</dt><dd>${r.parts.length} of ${new Set(s.sources.filter((x) => x.notes.length).map((x) => x.channel)).size} MIDI channel(s)</dd></dl>`;
   $('#map tbody').innerHTML = r.parts.map((p) => {
     const gm = p.ch === 9 ? 'Drums' : `${progs[p.ch] + 1} ${GM_NAMES[progs[p.ch]] ?? ''}`;
     return `<tr><td><button class="btn play" type="button" data-solo="${p.ch}" title="Play this part on its own" aria-label="Play group ${'ABCDEFGH'[p.group]}'s part">▶</button></td>
-      <td><span class="gtag">${'ABCDEFGH'[p.group]}</span> <span class="short">Pattern 1</span></td>
+      <td><span class="gtag">${'ABCDEFGH'[p.group]}</span> <span class="short">${r.split ? `Patterns 1-${r.sections.length}` : 'Pattern 1'}</span></td>
       <td>${p.ch + 1} <span class="short">${esc(gm)}</span></td>
       <td><span class="simple-only">${esc(p.sound)}</span><select class="adv" data-ch="${p.ch}" aria-label="MaschineGM sound for channel ${p.ch + 1}">${soundOptions(zones, p.key, p.ch === 9)}</select></td>
       <td class="c-num">${p.notes.length < p.total ? `${p.notes.length} of ${p.total}` : p.total}</td></tr>`;
@@ -94,19 +113,60 @@ async function render() {
     render();
   }));
   $('#map tbody').querySelectorAll('[data-solo]').forEach((b) => b.addEventListener('click', () => play(b, Number(b.dataset.solo))));
-  $('#mix').innerHTML = r.parts.map((p) => `<button type="button" data-ch="${p.ch}" aria-pressed="${state.muted.has(p.ch)}" title="Mute or unmute this part">${'ABCDEFGH'[p.group]}: ${esc(p.sound)}</button>`).join('');
-  $('#mix').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-    const ch = Number(b.dataset.ch);
-    if (state.muted.has(ch)) state.muted.delete(ch); else state.muted.add(ch);
-    b.setAttribute('aria-pressed', String(state.muted.has(ch)));
-    if (state.playing === 'song') { const at = player.song ? audio().currentTime - player.song.t0 : 0; play($('#play'), null, Math.max(0, at)); }
-    renderNeeded();
-  }));
+  drawGrid();
   $('#warnings').innerHTML = [collapsedNote(state.song), ...r.warnings].filter(Boolean).map((w) => `<li>${esc(w)}</li>`).join('');
   renderNeeded();
   $('#time').textContent = `0:00 / ${fmt(r.length / 960 * 60 / r.tempo)}`;
   $('#build-status').textContent = '';
 }
+
+// ---------- The song grid: sections (patterns) x groups; a cell is one group's notes in that section ----------
+const G = 'ABCDEFGH';
+let nowCol = -1;
+function drawGrid() {
+  const r = state.r;
+  let html = `<div class="labels">${r.split ? '<div class="row-label head">Scene</div><div class="row-label head">Bar</div>' : '<div class="row-label head">Bar</div>'}`;
+  r.parts.forEach((p) => {
+    const off = state.muted.has(p.ch), g = G[p.group];
+    html += `<div class="row-label"><button type="button" class="dot${off ? ' off' : ''}" style="--c:var(--mg${g})" aria-pressed="${!off}" data-off="${p.ch}" title="${off ? 'Unmute' : 'Mute'} group ${g} everywhere (preview and project)"></button><span class="gtag">${g}</span><span class="nm" title="MIDI channel ${p.ch + 1}: ${esc(p.sound)}">${esc(p.sound)}</span><span class="snd">ch ${p.ch + 1}</span><button type="button" class="solo" data-solo="${p.ch}" title="Play this group on its own">S</button></div>`;
+  });
+  html += '</div>';
+  r.sections.forEach((sec, si) => {
+    const to = sec.from + sec.bars - 1;
+    html += `<div class="col scene" data-col="${si}"><div class="hd go" data-from="${si}" title="${r.split ? `Scene ${si + 1}, bars ${sec.from}-${to}` : `Bars ${sec.from}-${to}`}: play from here">${r.split ? si + 1 : sec.from}</div>${r.split ? `<div class="hd">${sec.from}</div>` : ''}`;
+    r.parts.forEach((p) => {
+      const n = p.cells[si], g = G[p.group];
+      const where = `Group ${g} (${p.sound}), bars ${sec.from}-${to}`;
+      if (!n) { html += `<span class="cell empty" title="${esc(where)}: no notes${r.split ? ', empty scene slot' : ''}"></span>`; return; }
+      const muted = state.muted.has(p.ch) || state.cellMutes.has(`${si}|${p.group}`);
+      const label = r.split ? String(si + 1) : '';
+      html += `<button type="button" class="cell${muted ? ' muted' : ''}" data-cell="${si}|${p.group}" data-ch="${p.ch}" style="${muted ? '' : `background:var(--mg${g})`}" title="${esc(where)}: ${r.split ? `Pattern ${si + 1}, ` : ''}${n} note${n === 1 ? '' : 's'}${muted ? ' (muted: click to unmute)' : ' (click to mute here)'}">${muted ? '' : label}</button>`;
+    });
+    html += '</div>';
+  });
+  $('#grid').innerHTML = html;
+  nowCol = -1;
+}
+function markNow(i) {
+  if (i === nowCol) return;
+  nowCol = i;
+  document.querySelectorAll('#grid .col').forEach((c) => c.classList.toggle('now', Number(c.dataset.col) === i));
+}
+const secsAt = (tick) => tick / 960 * 60 / state.r.tempo;
+$('#grid').addEventListener('click', async (ev) => {
+  const d = ev.target.closest('[data-off]'), c = ev.target.closest('[data-cell]');
+  const solo = ev.target.closest('[data-solo]'), from = ev.target.closest('[data-from]');
+  if (solo) { play(solo, Number(solo.dataset.solo)); return; }
+  if (from) { state.playing = null; play($('#play'), null, secsAt(state.r.sections[Number(from.dataset.from)].start)); return; }
+  if (d) { const ch = Number(d.dataset.off); if (state.muted.has(ch)) state.muted.delete(ch); else state.muted.add(ch); }
+  else if (c) { if (state.muted.has(Number(c.dataset.ch))) return; const k = c.dataset.cell; if (state.cellMutes.has(k)) state.cellMutes.delete(k); else state.cellMutes.add(k); }
+  else return;
+  const at = state.playing === 'song' && player.song ? audio().currentTime - player.song.t0 : null;
+  const sy = window.scrollY;
+  await render();
+  window.scrollTo(0, sy);
+  if (at != null) { state.playing = null; play($('#play'), null, Math.max(0, at)); }
+});
 
 function renderNeeded() {
   $('#needed').innerHTML = soundsUsed(state.r).map((n) => `<b>${esc(n)}</b>`).join(', ');
@@ -120,6 +180,7 @@ function stopAll() {
   document.querySelectorAll('.play.on, #play.on').forEach((b) => b.classList.remove('on'));
   $('#play').textContent = 'Play preview';
   $('#bar span').style.width = '0';
+  markNow(-1);
 }
 
 // solo: a MIDI channel (one part) or null (the whole song, without muted parts)
@@ -141,6 +202,8 @@ async function play(btn, solo, from = 0) {
         if (solo != null) return;
         $('#time').textContent = `${fmt(t)} / ${fmt(secs)}`;
         $('#bar span').style.width = `${Math.min(100, t / secs * 100)}%`;
+        const tick = t * r.tempo / 60 * 960;
+        markNow(r.sections.findIndex((sec) => tick >= sec.start && tick < sec.start + sec.length));
       },
       onEnd: () => stopAll(),
     });
@@ -217,8 +280,8 @@ $('#build').addEventListener('click', async () => {
   if (withSounds && !state.pack) { $('#build-status').textContent = 'Choose your MaschineGM pack zip or Sounds folder first (or untick "Put the sounds… into the zip").'; return; }
   $('#build-status').textContent = 'Building…';
   try {
-    const { template, plan, zones } = await data();
-    const r = buildProject(template, plan, zones, state.song, { name, choices: state.choices, muted: state.muted });
+    const { template, plan, zones, bars } = await planFor();
+    const r = buildProject(template, plan, zones, state.song, { name, choices: state.choices, muted: state.muted, bars, cellMutes: state.cellMutes });
     const used = soundsUsed(r);
     const entries = [{ name: `Projects/${name}.mxprj`, data: r.bytes }];
     let missing = [];
@@ -239,8 +302,13 @@ $('#build').addEventListener('click', async () => {
       '',
       'The MaschineGM pack: https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.2/MaschineGM-v0.2.zip',
       '',
+      r.split
+        ? `The song is cut into ${r.sections.length} patterns of ${r.per} bars: Pattern n of each group plays in Scene n. Play the scenes in order in Ideas view (or arrange them in Song view).`
+        : 'Each group plays the whole song as its Pattern 1, in Scene 1.',
+      '',
       'Groups:',
       ...r.parts.map((p) => `  ${'ABCDEFGH'[p.group]}: MIDI channel ${p.ch + 1} -> ${p.sound} (${state.muted.has(p.ch) ? 'muted, no notes' : `${p.notes.length} notes`})`),
+      ...(state.cellMutes.size ? ['', `Muted on the page: ${[...state.cellMutes].map((k) => { const [si, g] = k.split('|').map(Number); const sec = r.sections[si]; return `${'ABCDEFGH'[g]} in bars ${sec.from}-${sec.from + sec.bars - 1}`; }).join(', ')}.`] : []),
       ...(r.warnings.length ? ['', 'Warnings:', ...r.warnings.map((w) => `  ${w}`)] : []),
       '',
       'MaschineGM samples are rendered from GeneralUser GS by S. Christian Collins.',
@@ -255,7 +323,7 @@ $('#build').addEventListener('click', async () => {
     a.download = `${name} (MIDI2Maschine).zip`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    $('#build-status').textContent = `Saved ${a.download}: ${r.bars} bars, ${r.parts.length} group(s)` +
+    $('#build-status').textContent = `Saved ${a.download}: ${r.bars} bars${r.split ? ` in ${r.sections.length} patterns` : ''}, ${r.parts.length} group(s)` +
       (withSounds ? `, ${used.length - missing.length} sound(s) included${missing.length ? ` (not found in your pack: ${missing.join(', ')})` : ''}.` : '.');
   } catch (e) {
     $('#build-status').textContent = `Couldn't build the project: ${e.message}`;
