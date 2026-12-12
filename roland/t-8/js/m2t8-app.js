@@ -5,7 +5,7 @@ import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
-import { arrange, defaultPicks, drumNotes, files, slotHasNotes, slotName, slotPath, DRUM_MAP, VOICE_NAMES, SLOTS, VERSION } from './m2t8-core.js?v=20261212bk';
+import { arrange, autoGrid, stepsPerBar, defaultPicks, drumNotes, files, slotHasNotes, slotName, slotPath, DRUM_MAP, VOICE_NAMES, SLOTS, VERSION } from './m2t8-core.js?v=20261212t8g';
 setupMode('m2t8');
 
 const $ = (s) => document.querySelector(s);
@@ -37,9 +37,12 @@ async function load(file) {
     if (!song.sources.some((s) => s.notes.length)) throw new Error('This MIDI file has no notes.');
     Object.assign(state, { song, file: file.name, map: {}, ...defaultPicks(song) });
     $('#load-status').textContent = '';
-    const bars = Math.ceil(song.lengthTicks / (song.ppq * 4));
+    const sig = `${song.timeSig.num}/${song.timeSig.den}`;
+    const bars = Math.ceil(song.lengthTicks / (song.ppq * 4 * song.timeSig.num / song.timeSig.den));
+    $('#grid').value = String(autoGrid(song));
+    lengthLabels();
     $('#source').innerHTML = `<dl class="r2e-summary"><dt>File</dt><dd>${esc(file.name)}</dd>
-      <dt>Tempo</dt><dd>${song.tempo.toFixed(1)} BPM</dd><dt>Length</dt><dd>${bars} bars of 4/4</dd>
+      <dt>Tempo</dt><dd>${song.tempo.toFixed(1)} BPM</dd><dt>Length</dt><dd>${bars} bars of ${sig}</dd>
       <dt>Parts</dt><dd>${song.sources.filter((s) => s.notes.length).length}</dd></dl>`;
     renderParts();
     showSteps(true);
@@ -87,8 +90,19 @@ function renderDrums() {
 $('#drummap').addEventListener('change', (ev) => { const s = ev.target.closest('select'); if (!s) return; state.map[s.dataset.note] = s.value; update(); });
 
 // ---------- Step 4: arrange and preview ----------
-['steps', 'frombar', 'shuffle'].forEach((id) => $('#' + id).addEventListener('change', update));
-const opts = () => ({ drums: state.drums, bass: state.bass, map: state.map, start: startPick.value, steps: +$('#steps').value, fromBar: Math.max(1, +$('#frombar').value || 1) });
+// Pattern length in bars; the labels give the steps for this song's meter and step size.
+function lengthLabels() {
+  const spb = stepsPerBar(state.song, +$('#grid').value) || 16;
+  for (const o of $('#bars').options) {
+    const n = +o.value * spb;
+    o.textContent = `${o.value} bar${o.value > 1 ? 's' : ''} (${n} steps)`;
+    o.disabled = n > 32;
+  }
+  if ($('#bars').selectedOptions[0]?.disabled) $('#bars').value = '1';
+}
+$('#grid').addEventListener('change', () => { lengthLabels(); update(); });
+['bars', 'frombar', 'shuffle'].forEach((id) => $('#' + id).addEventListener('change', update));
+const opts = () => ({ drums: state.drums, bass: state.bass, map: state.map, start: startPick.value, bars: +$('#bars').value, grid: +$('#grid').value, fromBar: Math.max(1, +$('#frombar').value || 1) });
 const shuffle = () => Math.max(0, Math.min(100, Math.round(+$('#shuffle').value || 0)));
 
 function update() {
@@ -101,7 +115,7 @@ function update() {
   $('#warnings').innerHTML = warn.map((w) => `<li>${esc(w)}</li>`).join('');
   renderPats();
   $('#first-slot').textContent = r.pats.length ? `${slotName(r.pats[0].slot)} to ${slotName(r.pats.at(-1).slot)}` : '';
-  $('#tempo-note').textContent = `${Math.round(r.tempo)} BPM for this song`;
+  $('#tempo-note').textContent = `${Math.round(r.tempo)} BPM for this song${r.grid === 8 ? ' (steps are 8ths)' : ''}`;
   $('#play-status').textContent = `${r.pats.length} pattern${r.pats.length === 1 ? '' : 's'}, ${r.drumHits} drum hits, ${r.bassNotes} bass notes.`;
   renderEditPicker();
 }
@@ -117,7 +131,7 @@ function renderPats() {
     }
     g += '<b>Bass</b>';
     for (let s = 0; s < p.length; s++) { const b = p.bass[s]; g += `<i data-s="${s}" class="${b.state === 1 ? 'bs' : b.state === 2 ? 'tie' : ''}" title="${b.state === 1 ? noteName(b.note) : ''}"></i>`; }
-    const bar = (opts().fromBar - 1) + i * r.per / 16 + 1;
+    const bar = (opts().fromBar - 1) + i * r.bars + 1;
     const ed = state.orig[p.slot] ? ' <em class="t8-edited">edited</em>' : '';
     return `<div class="t8-pat" data-i="${i}"><h4><button type="button" class="t8-mini" data-i="${i}" aria-pressed="false" title="Play this pattern">▶</button>${slotName(p.slot)}${ed} <span>bar ${bar}</span></h4><div class="t8-grid" style="--n:${p.length}">${g}</div></div>`;
   }).join('');

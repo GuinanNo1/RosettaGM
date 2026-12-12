@@ -4,7 +4,7 @@
 // Format: roland/t-8/docs/t8-file-format.md (first decoded by wcmCloud/Roland-Aira-Compact-T8, MIT;
 // this is our own code). No DOM here, so node tests can run it (roland/t-8/tests/m2t8_build.mjs).
 
-export const VERSION = '0.4';
+export const VERSION = '0.5';
 export const STEPS = 32;                   // steps in every file (LENGTH says how many play)
 export const SLOTS = 64;                   // 4 banks x 16 patterns
 
@@ -85,16 +85,40 @@ export function defaultPicks(song) {
   };
 }
 
-// opts: { drums: [ids], bass: id, start: slot 0-63, steps: 16|32, fromBar: 1-based,
+// The step grid for a song: 16ths, or 8ths for compound meters (6/8, 9/8, 12/8), where a 16th grid
+// leaves every other step empty and splits bars mid-pattern (Ian's RAWM SMF in 12/8, 12 Dec 2026).
+export function autoGrid(song) {
+  const { num, den } = song.timeSig;
+  return den === 8 && num % 3 === 0 ? 8 : 16;
+}
+// Steps in one bar on a grid (8 or 16), or 0 if a bar isn't a whole number of steps.
+export function stepsPerBar(song, grid) {
+  const n = song.timeSig.num * grid / song.timeSig.den;
+  return Number.isInteger(n) && n >= 1 ? n : 0;
+}
+
+// opts: { drums: [ids], bass: id, start: slot 0-63, bars: 1|2 (or steps: 16|32, read as 1|2 bars),
+//         grid: 16|8 (step = 16th or 8th note; default autoGrid), fromBar: 1-based,
 //         map: { gmNote: voice or '' } overrides DRUM_MAP }
 export function arrange(song, opts) {
-  const per = opts.steps === 16 ? 16 : 32;
-  const tps = song.ppq / 4;                                             // ticks per 16th
   const warn = [];
-  if (song.timeSig.num * 4 / song.timeSig.den !== 4) warn.push(`The song is in ${song.timeSig.num}/${song.timeSig.den}; MIDI2t8 counts it in 16ths as if it were 4/4, so bar lines may fall mid-pattern.`);
-  if (song.tempoChanges) warn.push(`The song changes tempo ${song.tempoChanges} time${song.tempoChanges > 1 ? 's' : ''}; T-8 patterns hold no tempo, so set ${Math.round(song.tempo)} BPM on the T-8.`);
+  const sig = `${song.timeSig.num}/${song.timeSig.den}`;
+  let grid = opts.grid === 8 || opts.grid === 16 ? opts.grid : autoGrid(song);
+  if (!stepsPerBar(song, grid)) grid = 16;
+  let spb = stepsPerBar(song, grid);
+  if (!spb || spb > STEPS) {
+    warn.push(`A bar of ${sig} doesn't fit a T-8 pattern, so MIDI2t8 counts it in 16ths as if it were 4/4 and bar lines may fall mid-pattern.`);
+    grid = 16; spb = 16;
+  }
+  const bars = Math.min(opts.bars ?? (opts.steps === 16 ? 1 : 2), Math.floor(STEPS / spb)) || 1;
+  const per = bars * spb;                                               // steps per pattern
+  const tps = song.ppq * 4 / grid;                                      // ticks per step
+  const tempo = song.tempo * grid / 16;                                 // T-8 tempo counts 16ths
+  if (grid === 8) warn.push(`Each T-8 step is an 8th note (the song is in ${sig}), so set the T-8 to ${Math.round(tempo)} BPM, half the MIDI file's ${Math.round(song.tempo)}.`);
+  if (song.timeSigChanges) warn.push(`The time signature changes ${song.timeSigChanges} time${song.timeSigChanges > 1 ? 's' : ''}; patterns follow the first one (${sig}), so later bar lines may fall mid-pattern.`);
+  if (song.tempoChanges) warn.push(`The song changes tempo ${song.tempoChanges} time${song.tempoChanges > 1 ? 's' : ''}; T-8 patterns hold no tempo, so set ${Math.round(tempo)} BPM on the T-8.`);
 
-  const from = Math.max(0, ((opts.fromBar ?? 1) - 1) * 16);              // first 16th used
+  const from = Math.max(0, ((opts.fromBar ?? 1) - 1) * spb);             // first step used
   const totalSteps = Math.max(1, Math.ceil(song.lengthTicks / tps) - from);
   const wanted = Math.ceil(totalSteps / per);
   const room = SLOTS - opts.start;
@@ -108,7 +132,7 @@ export function arrange(song, opts) {
   }));
   const at = (step) => { const k = step - from; if (k < 0) return null; const p = pats[Math.floor(k / per)]; return p ? [p, k % per] : null; };
 
-  // Drums: quantise each hit to the nearest 16th; loudest hit wins a cell.
+  // Drums: quantise each hit to the nearest step; loudest hit wins a cell.
   const dropped = {}; let off = 0, drumHits = 0;
   for (const src of song.sources.filter((s) => opts.drums.includes(s.id))) {
     for (const n of src.notes) {
@@ -128,7 +152,7 @@ export function arrange(song, opts) {
   const d = Object.entries(dropped);
   if (d.length) warn.push(`Drum notes left out (no T-8 sound, or set to Leave out): ${d.map(([k, c]) => `note ${k} (${c})`).join(', ')}.`);
 
-  // Bass: one note per step (the lowest wins), held 16ths become ties, legato notes slide.
+  // Bass: one note per step (the lowest wins), held steps become ties, legato notes slide.
   const bs = song.sources.find((s) => s.id === opts.bass);
   let shifted = 0, clashes = 0;
   if (bs) {
@@ -160,9 +184,9 @@ export function arrange(song, opts) {
     if (shifted) warn.push(`${shifted} bass note${shifted > 1 ? 's were' : ' was'} moved by octaves into the T-8's range (C0 to C5, MIDI 12 to 72).`);
     if (clashes) warn.push(`${clashes} bass note${clashes > 1 ? 's' : ''} landed on a step that already had a note (the T-8 bass plays one note at a time) and ${clashes > 1 ? 'were' : 'was'} left out.`);
   }
-  if (off) warn.push(`${off} note${off > 1 ? 's' : ''} sat between 16ths (swing, triplets or played timing) and moved to the nearest step.`);
+  if (off) warn.push(`${off} note${off > 1 ? 's' : ''} sat between ${grid === 8 ? '8ths' : '16ths'} (swing, triplets or played timing) and moved to the nearest step.`);
 
-  return { pats, warn, drumHits, bassNotes: bs ? bs.notes.length - clashes : 0, tempo: song.tempo, per, wanted };
+  return { pats, warn, drumHits, bassNotes: bs ? bs.notes.length - clashes : 0, tempo, per, spb, bars, grid, wanted };
 }
 
 // The files for a result: [{ name, text }], merged over the user's backup when given
