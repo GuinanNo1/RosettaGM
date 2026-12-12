@@ -20,6 +20,32 @@ gate 80, click on a note removes it with its ties; looped Play/Stop, Clear part,
 Advanced, and **View all patterns** in Advanced only. Edits change the arranged pattern objects, so
 the preview and the saved file pick them up; any rebuild drops them. Untested on hardware.
 
+## SH4dGM map 0.1 (12 Dec, phase 1)
+
+- `roland/sh-4d/data/sh4d-gm.json`: `tones[p]` = [GM name, OSC model group, tone name] for GM program p
+  (0-based; group + name because a few names, e.g. Dist Lead 1, appear in two groups); `kits` = [GS kit
+  program, GS name, SH-4d kit]: Standard 1 Big Breaks, Room 9 Ambi, Power 17 Hard, Electronic 25
+  Synthesized, TR-808 26 Trap, Jazz 33 Chill-Hop, Brush 41 Bedroom Lofi, Orchestra 49 Ambient, SFX 57
+  Experimental. Programs between kits use the kit below.
+- `loadTones` (sh4d-ui.js) loads it beside the tone list as `tones.gm`; `toneIndex` resolves it to
+  `idx.gm` / `idx.gmKits`; `gmTone`, `gmKit`, `kitProgram`, `gmProgram(t, idx)` (reverse: first GM
+  program mapped to the tone, else the old category guess) in sh4d-core.js. The old hard-coded GM_TONES
+  list is gone.
+- MIDI2SH4d 0.9 defaults to it (kit too; "Keep the pattern's kit" stays in the menu); SH4d2MIDI 0.6
+  uses it backwards, and writes the GS kit program on channel 10 for mapped kits.
+- Page `roland/sh-4d/pack/` (menu: General MIDI Packs > SH4dGM) lists both tables with MSB/LSB/PC.
+- Picked from names and categories only: nothing auditioned. Avoided NothinButTheRain, Chord-model tones
+  (they play chords from one note) and wind/noise names. Least sure: the FX/SFX range (97-104, 121-128),
+  saxes and reeds (65-72), and the kits (which preset kit is closest to an acoustic GM kit). Ian:
+  audition and send swaps; edit the JSON only (test checks every entry exists).
+- Phase 2 (128 GM user tones) needs the user tone format (PATc, 0x800 bytes per tone). Backups wanted
+  from Ian, each after ONE change saved to a user tone, starting from the same backup: (a) save preset
+  JD Piano unchanged to user tone 001 and name it "AAAA"; (b) same but Cutoff turned to 0; (c) same but
+  a different OSC model preset (e.g. JUNO Bass 1) in 001; (d) Level changed; (e) a user kit saved, if
+  user kits are wanted. Note the exact knob values. With those, a writer can copy preset parameters into
+  user slots (preset parameters themselves are not in the backup, so each GM tone would start from a
+  hand-saved user tone or decoded parameters).
+
 ## Confirmed on Ian's SH-4d (fw 2.00, 12 Dec)
 
 Restore under the name SH4d.svd; 64-step patterns, tempo, tones, ties; a 4-pattern chain + silent
@@ -37,5 +63,5 @@ Ian's Mac `~/Documents/Claude/Roland/SH-4D/`: backup-1..4.SVD (backup-4 = chain 
   default; a rain/noise pad). Check whether a default tone is noisy if it happens again.
 - Per-part Scale (1/8, 1/32, triplets) not read; tools assume 1/16.
 - User kits (MSB?) and kit instrument names; motion/CC data; step bytes 24-51.
-- SH4dGM: 128 GM user tones and GM kits need the tone format (PATc records, 0x800 bytes each).
+- SH4dGM phase 2: 128 GM user tones need the tone format (see the SH4dGM section above for the backups needed).
 - Circuit2SH4d / Move2SH4d could reuse `arrange`/`writePatterns`.

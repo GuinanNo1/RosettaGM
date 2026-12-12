@@ -4,7 +4,7 @@
 // instruments, GM-style: 36 kick, 38 snare, 42 closed hat ...).
 import { stepsPerBar } from '../../../novation/circuit/js/midifile.js';
 
-export const VERSION = '0.5';
+export const VERSION = '0.6';
 export const PATTERNS = 128;
 export const REC = 18988;           // PRFd record size
 const STEPS_AT = 0x92c, STEP = 52, PART_STEPS = 64 * STEP;
@@ -32,8 +32,11 @@ export function toneIndex(tones, userNames = []) {
   const kits = (tones.kits ?? []).map((name, pc) => ({ group: 'Rhythm kits', name, cat: 'Kit', msb: 86, lsb: 64, pc }));
   for (const t of kits) byKey.set(`86.64.${t.pc}`, t);
   const groups = [...tones.groups.map((g) => g.name), ...(user.length ? ['User tones'] : [])];
+  const find = (group, name) => all.find((t) => t.group === group && t.name === name) ?? null;
+  const gm = (tones.gm?.tones ?? []).map(([, group, name]) => find(group, name));
+  const gmKits = (tones.gm?.kits ?? []).map(([program, gsName, name]) => ({ program, gsName, kit: kits.find((k) => k.name === name) ?? null })).filter((k) => k.kit);
   return {
-    all, user, groups, kits,
+    all, user, groups, kits, gm, gmKits,
     inGroup: (g) => (g === 'User tones' ? user : all.filter((t) => t.group === g)),
     get: (msb, lsb, pc) => byKey.get(`${msb}.${lsb}.${pc}`) ?? null,
     byName: (n) => byName.get(n) ?? null,
@@ -41,31 +44,19 @@ export function toneIndex(tones, userNames = []) {
 }
 export const toneLabel = (t) => (t ? `${t.name} (${t.group})` : 'Unknown tone');
 
-// A default SH-4d preset for each General MIDI program (by tone name from the manual's list).
-const GM_TONES = [
-  'JD Piano', 'JD Piano', 'JD Piano', 'LoFi Piano Stab', 'E.Piano 1', 'E.Piano 2', 'Digital Harpsico', 'Clavi',
-  'Caramel Box', 'Bell 8', 'Music Box WT', 'Vibration', 'Marimba', 'Marimba Phone', 'Tubolar Bell', 'Harmonic Bars',
-  'Organ 1', 'Organ 2', 'Organ 3', 'Slow Organ', 'Morning Organ', 'Harmonica Lead', 'Harmonica Lead', 'Harmonica Lead',
-  'Clean Guitar WT', 'Clean Guitar WT', 'Clean Guitar WT', 'Clean Guitar WT', 'Drawing Guitar', 'OD-1 Guitar WT', 'Wave Dist Gtr', 'Clean Guitar WT',
-  'JUNO Bass 1', 'JUNO Bass 1', 'JUNO Bass 1', 'JUNO Bass 1', 'Synth Bass 2', 'Synth Bass 2', 'Synth Bass 1', 'Saw&Pulse Bass',
-  'JUNO Strings', 'JUNO Strings', 'JUNO Strings', 'JUNO Bass 1', 'Synth Pad/Str 1', 'Pluck', 'Harp Breeze', 'Mo Drum',
-  'JUNO Strings', 'Synth Pad/Str 1', 'Synth Pad/Str 2', 'Synth Pad/Str 3', 'Synth Pad/Str 4', 'Synth Pad/Str 5', 'Voxylor', 'PulseStack Stab1',
-  'Synth Brass 1', 'Synth Brass 1', 'Synth Brass 2', 'Soft Syn Brass', 'Synth Brass 3', 'Brasscal', 'Brite Syn Brass', 'Synth Brass 4',
-  'Harmonica Lead', 'Harmonica Lead', 'Harmonica Lead', 'Harmonica Lead', 'Flutable', 'Flutable', 'Flutable', 'Flutable',
-  'Flutable', 'Flutable', 'Flutable', 'Flutable', 'Flutable', 'Flutable', 'Whistle', 'Flutable',
-  'Synth Lead 1', 'Synth Lead 2', 'Synth Lead 3', 'Synth Lead 4', 'Synth Lead 5', 'Synth Lead 6', '5th Stack Lead', 'Synth Bass 3',
-  'Synth Pad/Str 6', 'Fragile Pad', 'Pulsating Pad', 'Synth Pad/Str 7', 'Bell Pad ALiVE', 'Synth Pad/Str 8', 'Cinematic', 'HPF Sweep Pad',
-  'Synth FX 1', 'Synth Pad/Str 9', 'Bell 1', 'Synth Pad/Str 10', 'Bell 2', 'Synth FX 2', 'Matrix Sweep FX', 'Synth Seq/Pop 1',
-  'Pluck 2', 'Plastic Pluck', 'Odd Pluck', 'Reso Pluck', 'Soft Bell', 'Harmonica Lead', 'JUNO Strings', 'Flutable',
-  'Bell 9', 'Bot Bell', 'Marimba', 'Broke Box', 'Mo Drum', 'Mo Drum', 'Wheel Drums', 'Switch On',
-  'Synth FX 1', 'Synth FX 2', 'Undulation Rate', 'Matrix Sweep FX', 'Inf Down', 'Minor Riser', 'CollapsedCircuit', 'Synth FX 2',
-];
-export const gmTone = (idx, program) => idx.byName(GM_TONES[program] ?? '') ?? idx.all[0];
+// SH4dGM (roland/sh-4d/data/sh4d-gm.json, passed to toneIndex as tones.gm): the default preset for each
+// General MIDI program and the preset kit for each GS drum kit program.
+export const gmTone = (idx, program) => idx.gm[program] ?? idx.all[0];
+export const gmKit = (idx, program = 0) => idx.gmKits.filter((k) => k.program <= program).pop()?.kit ?? idx.kits[0] ?? null;
+// GS drum kit program for an SH-4d kit (SH4dGM reverse map), or null if it isn't in the map.
+export const kitProgram = (idx, t) => (t ? idx.gmKits.find((k) => k.kit === t)?.program ?? null : null);
 
 // SH-4d tone category -> a General MIDI program for SH4d2MIDI.
 const CAT_GM = { Bell: 14, 'Synth Bass': 38, 'Synth Lead': 81, 'Synth Brass': 62, 'Synth Pad/Str': 89, 'Synth PolyKey': 4, 'Synth FX': 99, 'Synth Seq/Pop': 81, Pulsating: 90, Hit: 55, User: 81 };
-export function gmProgram(t) {
+export function gmProgram(t, idx) {
   if (!t) return 81;
+  const back = idx ? idx.gm.indexOf(t) : -1;   // the first GM program SH4dGM maps to this tone
+  if (back >= 0) return back;
   const n = t.name.toLowerCase();
   if (/organ/.test(n)) return 16;
   if (/piano/.test(n)) return 0;

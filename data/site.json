@@ -127,7 +127,7 @@
      "status": "alpha",
      "statusText": "For testing",
      "kind": "Roland SH-4d",
-     "blurb": "MIDI2SH4d puts a MIDI file into your own SH-4d backup, with a tone for each of the four synth parts picked from the SH-4d's tone list; SH4d2MIDI saves the backup's patterns as a MIDI file. Restoring a patched backup has worked on an SH-4d.",
+     "blurb": "MIDI2SH4d puts a MIDI file into your own SH-4d backup, with a tone for each of the four synth parts (by default the SH4dGM preset for its General MIDI instrument) and a rhythm kit; SH4d2MIDI saves the backup's patterns as a MIDI file. Restoring a patched backup has worked on an SH-4d.",
      "family": "SH4d<span class=\"gm\">GM</span>"
     }
    ]
@@ -241,6 +241,11 @@
   {
    "name": "MaschineGM",
    "path": "native-instruments/maschine/pack/",
+   "kind": "pack"
+  },
+  {
+   "name": "SH4dGM",
+   "path": "roland/sh-4d/pack/",
    "kind": "pack"
   },
   {

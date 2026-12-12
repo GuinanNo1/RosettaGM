@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseMidi } from '../../../novation/circuit/js/midifile.js';
 import { writeSMF } from '../../../novation/circuit/js/midiwrite.js';
-import { readSvd, readPattern, chainFrom, partNotes, writePatterns, arrange, toneIndex, gmTone, toneLabel, patternEvents, patternLength, isEmpty, slotName, TIE } from '../js/sh4d-core.js';
+import { readSvd, readPattern, chainFrom, partNotes, writePatterns, arrange, toneIndex, gmTone, gmKit, kitProgram, gmProgram, toneLabel, patternEvents, patternLength, isEmpty, slotName, TIE } from '../js/sh4d-core.js';
 
 const [file, a2, a3, a4, a5] = process.argv.slice(2);
 if (!file) { console.log('usage: see the top of this file'); process.exit(1); }
@@ -15,10 +15,17 @@ const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } };
 const slotOf = (s) => { const [b, n] = s.split('-').map(Number); return (b - 1) * 16 + n - 1; };
 
 const tones = JSON.parse(readFileSync(new URL('../data/sh4d-tones.json', import.meta.url)));
+tones.gm = JSON.parse(readFileSync(new URL('../data/sh4d-gm.json', import.meta.url)));
 const svd = readSvd(readFileSync(file));
 const idx = toneIndex(tones, svd.userNames);
 ok(idx.all.length === 920, `tone list has ${idx.all.length} presets, expected 920`);
 ok(gmTone(idx, 0).name === 'JD Piano' && gmTone(idx, 38).name === 'Synth Bass 1', 'GM default tones');
+// SH4dGM: all 128 programs resolve, none is the hissing NothinButTheRain, kits and reverse maps line up.
+ok(idx.gm.length === 128 && idx.gm.every(Boolean), 'SH4dGM: 128 tones, all in the tone list');
+ok(!idx.gm.some((t) => t.name === 'NothinButTheRain'), 'SH4dGM avoids NothinButTheRain');
+ok(idx.gmKits.length === tones.gm.kits.length, 'SH4dGM: every kit is in the kit list');
+ok(gmKit(idx, 0).name === 'Big Breaks Kit' && gmKit(idx, 26).name === 'Trap Kit' && kitProgram(idx, gmKit(idx, 33)) === 32, 'SH4dGM kits');
+ok(idx.gm.every((t, p) => idx.gm[gmProgram(t, idx)] === t), 'SH4dGM reverse map');
 
 // Read: factory pattern 1-01 and every pattern's tones resolve.
 const p0 = readPattern(svd, 0);

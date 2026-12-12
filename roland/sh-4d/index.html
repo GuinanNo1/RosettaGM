@@ -61,6 +61,7 @@
           <li><a href="../../ableton/move/pack/">MoveGM</a></li>
           <li><a href="../../teenage-engineering/ep/pack/">EP_GM</a></li>
           <li><a href="../../native-instruments/maschine/pack/">MaschineGM</a></li>
+          <li><a href="pack/">SH4dGM</a></li>
         </ul>
       </li>
       <li class="navgroup">
@@ -121,7 +122,7 @@
   <div class="wrap">
     <h1>SH4d<span class="gm">GM</span> <span>Roland SH-4d</span></h1>
     <p class="lede">RosettaGM for Roland's SH-4d synthesizer. The SH-4d has no SysEx, but its USB backup (one file, <code>SH4d.svd</code>) holds all 128 patterns, so MIDI files can go into your own backup and patterns can come out as MIDI files, in your browser. Part of RosettaGM, which uses General MIDI as a common language between grooveboxes.</p>
-    <p class="alpha"><b>For testing.</b> The four synth parts of each pattern are decoded and a patched backup has restored on an SH-4d. The rhythm part isn't decoded yet.</p>
+    <p class="alpha"><b>For testing.</b> The four synth parts and the rhythm part of each pattern are decoded, and patched backups have restored on an SH-4d.</p>
   </div>
 </header>
 
@@ -140,9 +141,10 @@
       <p class="links"><a href="sh4d2midi/">Open SH4d2MIDI</a></p>
     </section>
     <section class="panel card">
-      <h2>SH4dGM tones <span class="status-tag soon">Coming soon</span></h2>
-      <p class="kind">General MIDI tone set</p>
-      <p>128 user tones matching the General MIDI instruments. Until then, MIDI2SH4d picks the closest preset for each General MIDI instrument.</p>
+      <h2><a href="pack/">SH4dGM tone map</a> <span class="status-tag alpha">For testing</span></h2>
+      <p class="kind">General MIDI → SH-4d presets</p>
+      <p>The SH-4d preset tone for each of the 128 General MIDI instruments and a preset kit for each General MIDI drum kit, with the bank and program numbers. MIDI2SH4d and SH4d2MIDI use it by default. 128 General MIDI user tones of our own come later.</p>
+      <p class="links"><a href="pack/">Open the tone map</a></p>
     </section>
   </div>
   <section class="panel">

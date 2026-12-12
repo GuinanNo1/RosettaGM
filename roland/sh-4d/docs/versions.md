@@ -15,3 +15,6 @@
 | MIDI2SH4d | 0.6.1 | 12 Dec 2026 | Play preview follows the pattern playing: View all patterns scrolls to it, Edit single pattern switches to it. |
 | MIDI2SH4d | 0.7 | 12 Dec 2026 | First pattern is two pickers: group, then number (with the pattern's name, • if it holds notes). |
 | MIDI2SH4d | 0.8 | 12 Dec 2026 | Patterns follow the song's time signature: Pattern length is 1, 2 or 4 bars of the song's meter (12/8: 24 or 48 steps; 4 bars don't fit 64 steps, so 2), First bar counts the song's bars, and every pattern starts on a bar line. Shared helpers in `novation/circuit/js/midifile.js`. |
+| MIDI2SH4d | 0.9 | 12 Dec 2026 | SH4dGM defaults: each part starts on the SH4dGM preset for its General MIDI program; the rhythm part starts on the SH4dGM kit for the file's GS drum kit (Keep the pattern's kit is still an option). |
+| SH4d2MIDI | 0.6 | 12 Dec 2026 | General MIDI instrument per track from the SH4dGM map backwards (category guess for tones not in the map); drum track gets the GS kit program for mapped kits. |
+| SH4dGM map | 0.1 | 12 Dec 2026 | `data/sh4d-gm.json` and the tone map page `roland/sh-4d/pack/`: 128 GM programs and 9 GS drum kits to SH-4d presets, picked by name and category (not yet auditioned). |
