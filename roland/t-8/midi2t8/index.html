@@ -24,7 +24,7 @@
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-m2t8')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 <link rel="stylesheet" href="../../../css/app.css?v=20261212pv">
-<link rel="stylesheet" href="../css/t8.css?v=20261212bk">
+<link rel="stylesheet" href="../css/t8.css?v=20261212t8g">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -118,8 +118,8 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2t8 <span>MIDI file → Roland T-8 patterns</span> <em class="badge" title="Version of the MIDI2t8 code running in this page">For testing · <span id="version">v0.4</span></em></h1>
-    <p class="lede">Load a Standard MIDI File and get patterns for the Roland T-8. The drum parts play on the T-8's six drum sounds and the part you pick plays on its bass. The song is cut into patterns of up to 32 steps, in order from the slot you choose, as the pattern files the T-8 reads from its <code>RESTORE</code> drive.</p>
+    <h1>MIDI2t8 <span>MIDI file → Roland T-8 patterns</span> <em class="badge" title="Version of the MIDI2t8 code running in this page">For testing · <span id="version">v0.5</span></em></h1>
+    <p class="lede">Load a Standard MIDI File and get patterns for the Roland T-8. The drum parts play on the T-8's six drum sounds and the part you pick plays on its bass. The song is cut into patterns of one or two bars (up to 32 steps; 16th-note steps, or 8th-note steps for 6/8, 9/8 and 12/8), in order from the slot you choose, as the pattern files the T-8 reads from its <code>RESTORE</code> drive.</p>
     <p class="alpha"><b>For testing.</b> Restoring MIDI2t8's patterns has worked on a T-8 (a 16-pattern song, merged into a full backup); the shuffle setting is confirmed on hardware. <b>Back up all your T-8 patterns before restoring</b> (see step 5). Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
@@ -178,7 +178,8 @@
     <div class="t8-opts">
       <label>First pattern: bank <select id="start-bank" aria-label="First pattern bank"></select></label>
       <label>Pattern <select id="start-num" aria-label="First pattern number"></select></label>
-      <label>Steps per pattern <select id="steps"><option value="32">32 (2 bars)</option><option value="16">16 (1 bar)</option></select></label>
+      <label>Each step is <select id="grid"><option value="16">a 16th note</option><option value="8">an 8th note</option></select></label>
+      <label>Pattern length <select id="bars"><option value="2">2 bars (32 steps)</option><option value="1">1 bar (16 steps)</option></select></label>
       <label>Start at bar <input id="frombar" type="number" min="1" value="1"></label>
       <label>Shuffle <input id="shuffle" type="number" min="0" max="100" value="0"></label>
     </div>
@@ -237,9 +238,9 @@
     </ol>
     <h3 class="r2e-sub">What comes across</h3>
     <ul class="hint">
-      <li><b>Drums:</b> each hit on the nearest 16th, with its velocity (the T-8's 1 to 10). Hits at velocity 112 or more also set the step's accent.</li>
-      <li><b>Bass:</b> one note per 16th. A held note continues on the next steps as ties, a note that runs into the next one slides, and velocity 112 or more sets the accent. Notes are moved by octaves into the T-8's range (MIDI 12 to 72).</li>
-      <li><b>Not carried:</b> tempo, notes between 16ths (moved to the nearest one), triplets, the T-8's sound settings (they're on its knobs, not in the patterns).</li>
+      <li><b>Drums:</b> each hit on the nearest step, with its velocity (the T-8's 1 to 10). Hits at velocity 112 or more also set the step's accent.</li>
+      <li><b>Bass:</b> one note per step. A held note continues on the next steps as ties, a note that runs into the next one slides, and velocity 112 or more sets the accent. Notes are moved by octaves into the T-8's range (MIDI 12 to 72).</li>
+      <li><b>Not carried:</b> tempo, notes between steps (moved to the nearest one), triplets, the T-8's sound settings (they're on its knobs, not in the patterns).</li>
     </ul>
   </section>
 </main>
@@ -247,6 +248,6 @@
 <footer class="wrap sitefoot">
   <p>The T-8 pattern format was first decoded by <a href="https://github.com/wcmCloud/Roland-Aira-Compact-T8">Roland-Aira-Compact-T8</a> and checked against backups from a T-8. Not affiliated with Roland; "T-8" and "AIRA Compact" are Roland's trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2t8-app.js?v=20261212bk"></script>
+<script type="module" src="../js/m2t8-app.js?v=20261212t8g"></script>
 </body>
 </html>

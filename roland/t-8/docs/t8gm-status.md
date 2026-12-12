@@ -3,6 +3,15 @@
 Started 11 Dec 2026. Ian owns a T-8; his backups are in `~/Documents/Claude/T-8/` (BACKUP-1 factory,
 BACKUP-2 unchanged, BACKUP-3 shuffle 90 on 1-01 and 50 on 1-02). Format notes: `t8-file-format.md`.
 
+## MIDI2t8 0.5 (12 Dec 2026)
+
+- Ian's RAWM SMF (12/8, 179 BPM, every note on an 8th) came out with hits on every other step, so each
+  32-step pattern held only 16 real steps and bar lines fell mid-pattern. Now `arrange` takes `grid`
+  (16 or 8; `autoGrid` picks 8 for 6/8, 9/8, 12/8) and `bars` (1 or 2; old `steps: 16|32` still read).
+  Pattern length = bars x steps per bar (12/8 on 8ths: 12 or 24 steps). With 8th steps the T-8 tempo
+  is half the MIDI tempo (warned and shown in the Save step). Beat numbers in the editor grid still
+  bold every 4th step (shared `js/patview.js`, left alone).
+
 ## MIDI2t8 0.3 (12 Dec 2026)
 
 - Simple/Advanced switch (shared `mode.js`, key `m2t8`). Step 4 "Preview and edit" has two views

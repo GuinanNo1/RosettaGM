@@ -2,6 +2,7 @@
 
 | Tool | Version | Date | Notes |
 |---|---|---|---|
+| MIDI2t8 | 0.5 | 12 Dec 2026 | Patterns follow the song's meter: Pattern length is 1 or 2 bars (steps shown per song), and 6/8, 9/8 and 12/8 songs use 8th-note steps (Each step is: 16th / 8th) with the T-8 tempo halved. Fixes Ian's 12/8 RAWM SMF, which came out with every other step empty. |
 | MIDI2t8 | 0.4 | 12 Dec 2026 | Step 1: Start from my T-8 backup (ticked; folder picker moved up from step 5, slots with notes marked • and warned) or untick for 64 blank patterns (download is a full set). First pattern is two pickers: bank, then number. |
 | MIDI2t8 | 0.3.1 | 12 Dec 2026 | Play preview follows the pattern playing: View all patterns scrolls to it, Edit single pattern switches to it. |
 | MIDI2t8 | 0.3 | 12 Dec 2026 | Simple/Advanced switch; step 4 has two views: Edit single pattern (bank + number pickers, grid, looped Play/Stop; shown in Simple too) and View all patterns (Advanced only). No name box: T-8 pattern files hold no name. |
