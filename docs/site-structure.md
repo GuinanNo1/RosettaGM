@@ -23,7 +23,7 @@ Handoff for the reorganisation Ian asked for before sharing the site publicly.
 - **One list:** `data/site.json` holds makers, devices, tools, converter
   formats and the old-to-new folder map. `tools/build_site.py` (replaces
   `tools/menu_converters.py`) builds from it: the menu on every page, the home
-  page cards (one card per manufacturer, its devices inside), the Converter
+  page cards (one card per manufacturer, its devices inside, each with an "All … packs and tools" link to its device page and a link to the manufacturer page; menu maker headings link there too), the Converter
   finder grid, `<maker>/index.html`, placeholder pages for planned devices and
   the redirects. Generated pages say so in a comment at the top.
 - Manufacturers are in alphabetical order (Ableton, Akai Professional, M-Vave,
