@@ -37,9 +37,19 @@
 ol.steps li { margin: 4px 0; }
 .m2ms-map .play { min-width: 2.2em; padding: 2px 8px; }
 .m2ms-map .play.on, #play.on { background: var(--accent); color: #fff; }
-.m2ms-mix { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-.m2ms-mix button { font: inherit; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); cursor: pointer; }
-.m2ms-mix button[aria-pressed="true"] { text-decoration: line-through; opacity: .55; }
+.m2ms-bars { margin: 8px 0; }
+.m2ms-bars select { font: inherit; padding: 3px 6px; }
+/* Song grid (as Circuit2Maschine's); Maschine group colours A-H */
+:root { --mgA: #2b8fd6; --mgB: #e08a1e; --mgC: #8a5cf6; --mgD: #1aa3a3; --mgE: #c2477a; --mgF: #6b8e23; --mgG: #5a6acf; --mgH: #b5651d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mgA: #55acf0; --mgB: #f2a541; --mgC: #a685ff; --mgD: #3cc9c9; --mgE: #e0709c; --mgF: #93b84a; --mgG: #8592ea; --mgH: #d98b4a; } }
+:root[data-theme="dark"] { --mgA: #55acf0; --mgB: #f2a541; --mgC: #a685ff; --mgD: #3cc9c9; --mgE: #e0709c; --mgF: #93b84a; --mgG: #8592ea; --mgH: #d98b4a; }
+.grid .col.scene { width: 46px; }
+.grid .col.scene .hd { justify-content: center; }
+.grid .col .hd.go { cursor: pointer; text-decoration: underline dotted; }
+.grid .row-label .gtag { font: 600 0.68rem var(--mono); color: var(--muted); }
+.grid .row-label .snd { color: var(--muted); font-size: 0.72rem; white-space: nowrap; }
+.grid .row-label .solo.on { background: var(--ink); color: var(--panel); }
+@media (max-width: 560px) { .grid .row-label .snd { display: none; } }
 .m2ms-bar { height: 8px; border-radius: 4px; background: var(--soft); border: 1px solid var(--line); overflow: hidden; margin: 8px 0; cursor: pointer; }
 .m2ms-bar span { display: block; height: 100%; width: 0; background: var(--accent); }
 .m2ms-pack { margin: 8px 0; }
@@ -141,9 +151,9 @@ ol.steps li { margin: 4px 0; }
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2Maschine <span>MIDI file → Maschine+ project</span> <em class="badge" title="Version of the MIDI2Maschine code running in this page">For testing · <span id="version">v0.4</span></em></h1>
+    <h1>MIDI2Maschine <span>MIDI file → Maschine+ project</span> <em class="badge" title="Version of the MIDI2Maschine code running in this page">For testing · <span id="version">v0.5</span></em></h1>
     <p class="lede">Load a Standard MIDI File and get a project for the Maschine+ (Maschine 3). Each MIDI channel becomes a group playing a <b>MaschineGM</b> sound: General MIDI instruments as looped stereo multisamples from GeneralUser GS, and a GM drum kit for channel 10 (Standard, or another of the 8 kits in Advanced mode). The project points at the MaschineGM sounds in your Maschine user folder, so it holds no samples of its own.</p>
-    <p class="alpha"><b>For testing.</b> Tested on a Maschine+ running Maschine 3.7.1 with Ode to Joy (five parts, 8 and 40 bars) on an earlier template. Limits for now: 8 parts, about 6,000 notes per part, one tempo, and the whole song as one pattern per group. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <p class="alpha"><b>For testing.</b> Tested on a Maschine+ running Maschine 3.7.1 with Ode to Joy (five parts, 8 and 40 bars) on an earlier template. Limits for now: 8 parts, about 6,000 notes per part (1,024 per pattern when the song is cut into patterns), one tempo. Cutting the song into patterns (Advanced) is new in 0.5 and not tested on the hardware yet. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
@@ -189,8 +199,10 @@ ol.steps li { margin: 4px 0; }
       <span class="time" id="time">0:00</span>
     </div>
     <div class="m2ms-bar" id="bar" title="Click to play from here"><span></span></div>
-    <p class="hint">The song is one section: each group's Pattern 1 plays from bar 1 to the end. Click a part to mute it; a muted part is silent in the preview and gets no notes in the project (its group keeps its sound).</p>
-    <div class="m2ms-mix" id="mix"></div>
+    <p class="adv m2ms-bars"><label for="bars">Pattern length</label><br><select id="bars" aria-describedby="bars-hint"></select>
+      <span class="hint" id="bars-hint" style="display:block;margin-top:6px">One long pattern keeps the whole song in each group's Pattern 1. Shorter patterns are easier to edit on the Maschine: the song is cut every so many bars (of its own time signature), and section <i>n</i> becomes Pattern <i>n</i> of each group, all in Scene <i>n</i>, as Circuit2Maschine does. A pattern holds up to 1,024 notes and a project 16 scenes, so a long song gets longer patterns.</span></p>
+    <p class="hint">Each row is a group, each column a stretch of the song (<span class="simple-only">a few bars of the one long pattern</span><span class="adv">a scene when the song is cut into patterns, otherwise a few bars of the one long pattern</span>). A coloured cell has notes. Click a cell to mute that group there, or a group's dot to mute it everywhere: muted notes are silent in the preview and left out of the project (the group keeps its sound). Click a column's number to play from there; S plays a group on its own.</p>
+    <div class="gridwrap"><div class="grid" id="grid"></div></div>
     <p class="hint">The preview plays the same General MIDI sounds rendered from GeneralUser GS as the MaschineGM pack, through the <a href="../../../teenage-engineering/ep/pack/">EP_GM</a> samples, without the Maschine's own effects.</p>
   </section>
 
@@ -209,13 +221,13 @@ ol.steps li { margin: 4px 0; }
     <ol class="hint steps">
       <li>The project needs these MaschineGM sounds in the <code>Sounds</code> folder of your Maschine user folder (on the SD card: <code>Native Instruments/Maschine 3/Sounds/</code>), each as its <code>.mxsnd</code> file and its <code>… Samples</code> folder: <span id="needed"></span>. If you don't have them yet, <a href="https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.2/MaschineGM-v0.2.zip">download the MaschineGM pack</a> (v0.2, zip, 309 MB, all 136 sounds) and copy the contents of its <code>Sounds</code> folder there once.</li>
       <li>Unzip the download and copy its <code>Projects</code> folder into the same Maschine user folder (put the Maschine+ in Storage mode first).</li>
-      <li>On the Maschine+, open the project from the browser (<i>USER › Projects</i>) and press play. The song plays from bar 1: each group's Pattern 1, all in Scene 1.</li>
+      <li>On the Maschine+, open the project from the browser (<i>USER › Projects</i>) and press play. With one long pattern the song plays from bar 1: each group's Pattern 1, all in Scene 1.<span class="adv"> With shorter patterns, Scene 1 holds the first section; play Scenes 1, 2, 3… in order in Ideas view, or line them up in Song view (the arranger isn't written yet).</span></li>
     </ol>
     <h3 class="r2e-sub">What comes across</h3>
     <ul class="hint">
-      <li><b>Notes:</b> position, length, pitch and velocity, at Maschine's 960 ticks a beat. The project lasts the song's length in whole bars of 4/4.</li>
+      <li><b>Notes:</b> position, length, pitch and velocity, at Maschine's 960 ticks a beat. The project lasts the song's length in whole bars of its time signature.</li>
       <li><b>Tempo:</b> the song's first tempo.</li>
-      <li><b>Not carried yet:</b> tempo changes, time signatures, controllers (volume, pan, sustain pedal, pitch bend), more than 8 channels.</li>
+      <li><b>Not carried yet:</b> tempo changes, the time signature setting (the bars follow it, but the project opens in 4/4), controllers (volume, pan, sustain pedal, pitch bend), more than 8 channels.</li>
     </ul>
   </section>
 </main>
@@ -223,6 +235,6 @@ ol.steps li { margin: 4px 0; }
 <footer class="wrap sitefoot">
   <p>The Maschine project format was worked out from projects saved by the Maschine software. Samples rendered from GeneralUser GS by S. Christian Collins. Not affiliated with Native Instruments; "Maschine" and "Maschine+" are their trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2ms/app.js?v=20261212meter"></script>
+<script type="module" src="../js/m2ms/app.js?v=20261212pat"></script>
 </body>
 </html>

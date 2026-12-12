@@ -5,7 +5,7 @@
 // sound (data/mgm-zones.json). Mirrors tools/midi2maschine.py, which tests/m2ms_check.mjs checks
 // byte for byte. Design and format notes: ../docs/midi2maschine-design.md.
 
-export const VERSION = '0.4';
+export const VERSION = '0.5';
 export const PPQ = 960;
 const TEMPLATE_LEN = 122880;                 // the first template's 32 bars: spare notes go past it
 // GM drum notes beyond the kit's 36-51 -> the closest kit sound
@@ -55,10 +55,20 @@ export function withKits(zones, kits) {
 
 const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3] - b[3];
 
+// Pattern lengths (Advanced): one long pattern (0), or sections of this many bars of the song's meter.
+export const SECTION_BARS = [1, 2, 4, 8, 16, 32];
+const GRID_BARS = [4, 8, 16, 32, 64];        // the preview grid's columns for one long pattern
+
 // The plan for this song without writing: which channel goes where, with warnings.
-export function arrange(song, plan, zones, choices = {}) {
+// plan: data/m2m-plan.json (Template 3: one long pattern per group) or data/c2m-plan.json (Template 4:
+// 16 patterns x 16 scenes; the song is cut into sections of opts.bars bars, section n = Pattern n in
+// Scene n). Both get r.sections, the preview grid's columns; opts.cellMutes ("section|group") leave
+// that group's notes out of that section (in Template 4 its scene slot stays empty too).
+export function arrange(song, plan, zones, choices = {}, opts = {}) {
   const { tempo, chans, prog, end, seen } = songParts(song);
   const warnings = [];
+  const split = !!plan.patterns || !!plan.groups[0].patterns;
+  const cellMutes = opts.cellMutes ?? new Set();
   let order = seen.filter((c) => chans[c].length).sort((a, b) => chans[b].length - chans[a].length);
   if (order.length > plan.groupsMax) {
     warnings.push(`${order.length} MIDI channels: only the ${plan.groupsMax} with the most notes are kept`);
@@ -67,8 +77,23 @@ export function arrange(song, plan, zones, choices = {}) {
   // The pattern ends on a bar line of the song's own meter (12/8: 6 beats a bar), so it loops cleanly.
   const sig = song.timeSig ?? { num: 4, den: 4 };
   const bar = (4 * PPQ * sig.num) / sig.den;
-  const length = Math.max(bar, Math.ceil(end / bar) * bar);
-  if (sig.num !== 4 || sig.den !== 4) warnings.push(`The song is in ${sig.num}/${sig.den}: the pattern is ${length / bar} bars of ${sig.num}/${sig.den} long. The project opens in 4/4, so set its time signature to ${sig.num}/${sig.den} in Maschine to see the song's bars.`);
+  let length = Math.max(bar, Math.ceil(end / bar) * bar);
+  const meter = `${sig.num}/${sig.den}`;
+  if (meter !== '4/4') warnings.push(`The song is in ${meter}: ${split ? 'each pattern is a whole number of' : `the pattern is ${length / bar}`} bars of ${meter}. The project opens in 4/4, so set its time signature to ${meter} in Maschine to see the song's bars.`);
+  // Sections: Template 4 cuts the song into opts.bars-bar patterns, at most one per scene
+  let total = length / bar, per;
+  if (split) {
+    const want = SECTION_BARS.includes(opts.bars) ? opts.bars : 8;
+    const max = plan.scenesMax ?? plan.patternsMax ?? 16;
+    per = SECTION_BARS.find((b) => b >= want && Math.ceil(total / b) <= max);
+    if (per == null) {
+      per = SECTION_BARS[SECTION_BARS.length - 1];
+      warnings.push(`The song is ${total} bars: ${max} patterns of ${per} bars hold only the first ${max * per}; the rest is left out.`);
+      total = max * per; length = total * bar;
+    } else if (per !== want) warnings.push(`${Math.ceil(total / want)} patterns of ${want} bar${want > 1 ? 's' : ''} would need more than the Maschine's ${max} scenes: patterns are ${per} bars instead.`);
+  } else per = GRID_BARS.find((b) => total / b <= 24) ?? Math.ceil(total / 24);
+  const sections = [];
+  for (let b = 0; b < total; b += per) sections.push({ from: b + 1, bars: Math.min(per, total - b), start: b * bar, length: Math.min(per, total - b) * bar });
   // the drums (channel 10) in group A, the rest busiest first into the groups holding the most notes
   const groups = plan.groups.map((gp, g) => g).sort((a, b) => plan.groups[b].cap - plan.groups[a].cap);
   const slot = {};
@@ -82,34 +107,63 @@ export function arrange(song, plan, zones, choices = {}) {
       warnings.push(`Channel ${ch + 1}: no MaschineGM sound for program ${key}; using 001 Grand Piano`);
       key = '1';
     }
-    let notes = chans[ch].slice().sort(cmp);
+    let notes = chans[ch].slice().sort(cmp).filter((n) => n[0] < length);
     const kit = isKit(key);
     if (kit) notes = notes.map(([p, n, v, l]) => [p, FOLD[n] ?? (n >= 36 && n <= 51 ? n : 39), v, l]);
-    const cap = plan.groups[g].cap;
-    if (notes.length > cap) {
-      warnings.push(`Channel ${ch + 1}: ${notes.length} notes, only the first ${cap} fit in group ${'ABCDEFGH'[g]}`);
-      notes = notes.slice(0, cap);
+    const cap = plan.groups[g].cap, G = 'ABCDEFGH'[g];
+    const part = { ch, group: g, key, sound: zones[key].name, drums: kit, total: chans[ch].length };
+    if (split) {
+      // one pattern per section: notes from its start, cut at its end, at most cap of them
+      part.patterns = sections.map((sec, si) => {
+        let pn = notes.filter((n) => n[0] >= sec.start && n[0] < sec.start + sec.length)
+          .map(([p, n, v, l]) => [p - sec.start, n, v, Math.max(1, Math.min(l, sec.start + sec.length - p))]);
+        if (pn.length > cap) {
+          warnings.push(`Channel ${ch + 1}: bars ${sec.from}-${sec.from + sec.bars - 1} have ${pn.length} notes, only the first ${cap} fit in a pattern; try shorter patterns.`);
+          pn = pn.slice(0, cap);
+        }
+        return pn;
+      });
+      part.cells = part.patterns.map((pn) => pn.length);
+      notes = part.patterns.flatMap((pn, si) => (cellMutes.has(`${si}|${g}`) ? [] : pn.map(([p, n, v, l]) => [p + sections[si].start, n, v, l])));
+    } else {
+      part.cells = sections.map((sec) => notes.filter((n) => n[0] >= sec.start && n[0] < sec.start + sec.length).length);
+      notes = notes.filter((n) => !cellMutes.has(`${sections.findIndex((sec) => n[0] < sec.start + sec.length)}|${g}`));
+      if (notes.length > cap) {
+        warnings.push(`Channel ${ch + 1}: ${notes.length} notes, only the first ${cap} fit in group ${G}`);
+        notes = notes.slice(0, cap);
+      }
     }
-    return { ch, group: g, key, sound: zones[key].name, drums: kit, notes, total: chans[ch].length };
+    part.notes = notes;
+    return part;
   });
   parts.sort((a, b) => a.group - b.group);
-  return { tempo, length, bars: length / bar, parts, warnings };
+  return { tempo, length, bars: total, meter, split, per, sections, parts, warnings };
 }
 
-// Build the project. template: Uint8Array of data/m2m-template.mxprj.
+// Build the project. template: Uint8Array of data/m2m-template.mxprj (one long pattern) or
+// data/c2m-template.mxprj with data/c2m-plan.json (patterns of opts.bars bars as scenes).
 // muted: MIDI channels whose group keeps its sound but gets no notes (the page's mutes).
-export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschine', choices = {}, muted = new Set() } = {}) {
-  const r = arrange(song, plan, zones, choices);
+export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschine', choices = {}, muted = new Set(), bars, cellMutes } = {}) {
+  const r = arrange(song, plan, zones, choices, { bars, cellMutes });
   const groups = plan.groups.map((gp, g) => {
     const part = r.parts.find((p) => p.group === g);
     if (!part) return null;
     const snd = zones[part.key];
-    return {
+    const out = {
       name: snd.name, type: part.drums ? 0 : 2, notes: muted.has(part.ch) ? [] : part.notes,
       zones: snd.zones.map((zn) => ({ ...zn, path: `Sounds/${snd.name} Samples/${zn.file}` })),
     };
+    if (r.split) {
+      out.notes = [];
+      out.patterns = part.patterns.map((pn, si) => (pn.length && !muted.has(part.ch) && !cellMutes?.has(`${si}|${g}`)
+        ? { name: `Bars ${r.sections[si].from}-${r.sections[si].from + r.sections[si].bars - 1}`, length: r.sections[si].length, notes: pn }
+        : null));
+    }
+    return out;
   });
-  return { bytes: fillProject(template, plan, { tempo: r.tempo, length: r.length, groups, name }), ...r };
+  const spec = { tempo: r.tempo, length: r.length, groups, name };
+  if (r.split) spec.scenes = r.sections.map((sec, si) => groups.map((grp) => (grp?.patterns[si] ? si : null)));
+  return { bytes: fillProject(template, plan, spec), ...r };
 }
 
 // The writer under MIDI2Maschine and Circuit2Maschine: fill the template's spans in place.

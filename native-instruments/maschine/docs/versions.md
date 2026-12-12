@@ -8,12 +8,22 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Tool | Current | Shown as |
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
-| MIDI2Maschine | 0.4 | For testing · v0.4 |
+| MIDI2Maschine | 0.5 | For testing · v0.5 |
 | Circuit2Maschine | 0.5.3 | For testing · v0.5.3 |
 | EP2Maschine | 0.1.3 | For testing · v0.1.3 |
 | Move2Maschine | 0.1.5 | For testing · v0.1.5 |
 | mxprj.js reader | 0.2.1 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
+
+## MIDI2Maschine 0.5 (12 Dec 2026)
+
+- Advanced: Pattern length. "One long pattern" (the default, and Simple) is unchanged (byte for byte). 1, 2, 4,
+  8, 16 or 32 bars of the song's meter cut the song on Template 4 (`data/c2m-template.mxprj`, shared with
+  Circuit2Maschine): section n = Pattern n of each group, in Scene n; a group with no notes there leaves the
+  slot empty. More than 16 sections picks the next longer length (warned); past 16 x 32 bars the rest is cut.
+  1,024 notes per pattern. Notes are cut at the section end. Arranger not written (play scenes in Ideas view).
+- Song grid (as Circuit2Maschine's) replaces the mute buttons: groups x sections, cell mutes, group mutes,
+  solo, play from a column. Test: `node native-instruments/maschine/tests/m2ms_sections.mjs [song.mid|-] [bars] [out]`.
 
 ## Move2Maschine 0.1.5 (9 Dec 2026)
 
