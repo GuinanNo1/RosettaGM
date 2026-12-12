@@ -29,7 +29,7 @@ Handoff for the Native Instruments Maschine workstream (Maschine Mk3, Maschine+ 
 ## MIDI2Maschine 0.5: patterns and song grid (12 Dec 2026)
 
 - Simple (and Advanced "One long pattern") is unchanged: Template 3, the whole song as each group's Pattern 1.
-- Advanced "Pattern length" 1/2/4/8/16/32 bars of the song's meter: Template 4 (`data/c2m-template.mxprj`,
+- Advanced "Pattern length" (default 16 since 0.5.1) 1/2/4/8/16/32 bars of the song's meter: Template 4 (`data/c2m-template.mxprj`,
   shared with Circuit2Maschine), section n = Pattern n of each group in Scene n, named "Bars 1-8"; empty
   sections leave the scene slot empty. Over 16 sections the next longer length is used; over 16 x 32 bars the
   rest is cut (warned). 1,024 notes per pattern. The arranger still holds Template 4's single section, so scenes

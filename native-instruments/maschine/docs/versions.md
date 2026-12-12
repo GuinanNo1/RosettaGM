@@ -8,12 +8,17 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Tool | Current | Shown as |
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
-| MIDI2Maschine | 0.5 | For testing · v0.5 |
+| MIDI2Maschine | 0.5.1 | For testing · v0.5.1 |
 | Circuit2Maschine | 0.5.3 | For testing · v0.5.3 |
 | EP2Maschine | 0.1.3 | For testing · v0.1.3 |
 | Move2Maschine | 0.1.5 | For testing · v0.1.5 |
 | mxprj.js reader | 0.2.1 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
+
+## MIDI2Maschine 0.5.1 (12 Dec 2026)
+
+- Ian: Advanced splits by default at 16 bars (labels read "16 bars of 4/4", the song's meter); "One long pattern"
+  is the last option; Simple never splits. The Pattern length control moved to the top of step 3.
 
 ## MIDI2Maschine 0.5 (12 Dec 2026)
 
