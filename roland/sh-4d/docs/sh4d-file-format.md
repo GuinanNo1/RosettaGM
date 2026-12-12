@@ -18,7 +18,7 @@ RESTORE). Test backups stay on Ian's Mac in `~/Documents/Claude/Roland/SH-4D/`
 
 Chunks: `PRFd` (patterns, 0x70), `PATc`, `SYSd`, `RHYa`, `RHIa`, `DIFa`.
 Only `PRFd` is decoded. No checksum: the edits below changed only the bytes
-listed, and the unit accepted nothing else (restore not yet tested with a
+listed (restore not yet tested with a
 patched file: **do that first** before building a writer).
 
 ## Patterns (PRFd)
