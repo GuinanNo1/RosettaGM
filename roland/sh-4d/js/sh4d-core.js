@@ -2,12 +2,13 @@
 // (and roland/sh-4d/tests/sh4d_check.mjs). Format: roland/sh-4d/docs/sh4d-file-format.md.
 // Only the four synth parts of each pattern are read and written; the rhythm part is not decoded.
 
-export const VERSION = '0.2';
+export const VERSION = '0.3';
 export const PATTERNS = 128;
 export const REC = 18988;           // PRFd record size
 const STEPS_AT = 0x92c, STEP = 52, PART_STEPS = 64 * STEP;
 const TONE_AT = 0x38, TONE_BLOCK = 0x58;
 const LEN_AT = 0x8b2, LEN_BLOCK = 24;
+const CHAIN_AT = 0x2d;
 export const TIE = 101;             // gate value that ties a note into the next step
 export const MAX_NOTES = 8;
 const DEFAULT_TAIL = [0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, ...Array(8).fill(100), ...Array(12).fill(0)];
@@ -84,7 +85,8 @@ export function readSvd(buf) {
   const userNames = [];
   const c = chunks.PATc;
   if (c && c.size >= 16 + 256 * 0x800) for (let i = 0; i < 256; i++) userNames.push(ascii(u8, c.at + 16 + i * 0x800 + 16, 16));
-  return { u8, base: p.at + 0x10, userNames };
+  const sys = chunks.SYSd?.at;
+  return { u8, base: p.at + 0x10, userNames, sysChain: sys != null ? sys + 0x3f : null, chainOn: sys != null && u8[sys + 0x3f] === 1 };
 }
 const ascii = (u8, o, n) => String.fromCharCode(...u8.subarray(o, o + n)).replace(/\0/g, ' ').trimEnd();
 
@@ -103,7 +105,10 @@ export function readPattern(svd, i) {
     parts.push({ msb: u8[tb + 2], lsb: u8[tb + 3], pc: u8[tb + 4], len, steps });
   }
   const tempo = (u8[r + 0x12] | (u8[r + 0x13] << 8)) / 100;
-  return { slot: i, name: ascii(u8, r, 16), tempo, parts };
+  // Pattern chain (firmware 2.00): +0x2D Chain Length (0 = OFF, 1-128, in rhythm-part cycles),
+  // +0x2E Next Pattern (0 = NEXT, else slot + 1). Rhythm part length: 5th length block.
+  const chain = { len: u8[r + CHAIN_AT], next: u8[r + CHAIN_AT + 1] ? u8[r + CHAIN_AT + 1] - 1 : (i + 1) % PATTERNS };
+  return { slot: i, name: ascii(u8, r, 16), tempo, parts, chain, rhythmLen: u8[r + LEN_AT + 4 * LEN_BLOCK + 2] + 1 };
 }
 
 // Notes of one part as { step, dur (in steps), note, vel }, with tied steps joined.
@@ -125,11 +130,29 @@ export function partNotes(part) {
 export const patternLength = (p) => Math.max(...p.parts.map((pt) => (partNotes(pt).length ? pt.len : 0)), 0) || 16;
 export const isEmpty = (p) => p.parts.every((pt) => pt.steps.slice(0, pt.len).every((s) => !s.length));
 
+// The order a chain plays from slot `from`: [{ slot, times }] until it stops (Chain Length OFF)
+// or loops back (loop = the slot it would go back to).
+export function chainFrom(svd, from) {
+  const seq = [], seen = new Set();
+  let i = from;
+  while (!seen.has(i)) {
+    seen.add(i);
+    const p = readPattern(svd, i);
+    if (!p.chain.len) { seq.push({ slot: i, times: 1 }); return { seq, loop: null }; }
+    seq.push({ slot: i, times: p.chain.len });
+    i = p.chain.next;
+  }
+  return { seq, loop: i };
+}
+
 // Write patterns (from arrange) into a copy of the backup. tones: [{msb,lsb,pc}] x4 (null = keep).
-export function writePatterns(svd, pats, tones) {
+// chain: link the patterns (each plays once, the last goes back to the first) and turn Pattern Chain on.
+export function writePatterns(svd, pats, tones, chain = false) {
   const u8 = svd.u8.slice();
-  for (const p of pats) {
+  if (chain && pats.length > 1 && svd.sysChain != null) u8[svd.sysChain] = 1;
+  pats.forEach((p, n) => {
     const r = svd.base + p.slot * REC;
+    if (chain && pats.length > 1) { u8[r + CHAIN_AT] = 1; u8[r + CHAIN_AT + 1] = n === pats.length - 1 ? pats[0].slot + 1 : 0; }
     const name = (p.name || '').replace(/[^\x20-\x7e]/g, '?').slice(0, 16).padEnd(16, ' ');
     for (let j = 0; j < 16; j++) u8[r + j] = name.charCodeAt(j);
     const t = Math.round(Math.max(40, Math.min(300, p.tempo)) * 100);
@@ -149,7 +172,7 @@ export function writePatterns(svd, pats, tones) {
         u8.set(DEFAULT_TAIL, o + 24);
       }
     }
-  }
+  });
   return u8;
 }
 

@@ -1,14 +1,14 @@
 // MIDI2SH4d page: a Standard MIDI File patched into the user's own SH-4d backup (SH4d.svd).
 // Reader/writer and arranger: roland/sh-4d/js/sh4d-core.js (also run by tests/sh4d_check.mjs).
 import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
-import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, gmTone, toneLabel, slotName, PATTERNS, VERSION } from './sh4d-core.js?v=20261212b';
-import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS } from './sh4d-ui.js?v=20261212b';
+import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, gmTone, toneLabel, slotName, PATTERNS, VERSION } from './sh4d-core.js?v=20261212c';
+import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS } from './sh4d-ui.js?v=20261212c';
 
 const $ = (s) => document.querySelector(s);
 const state = { tones: null, svd: null, idx: null, slots: [], song: null, file: '', assign: {}, picked: [null, null, null, null], r: null };
 $('#version').textContent = `v${VERSION}`;
 const showSteps = () => document.querySelectorAll('.after-load').forEach((e) => { e.hidden = !(state.svd && state.song); });
-const tonesReady = loadTones(new URL('../data/sh4d-tones.json?v=20261212b', import.meta.url)).then((t) => (state.tones = t));
+const tonesReady = loadTones(new URL('../data/sh4d-tones.json?v=20261212c', import.meta.url)).then((t) => (state.tones = t));
 
 function dropZone(zone, input, fn) {
   ['dragover', 'dragenter'].forEach((e) => zone.addEventListener(e, (ev) => { ev.preventDefault(); zone.classList.add('over'); }));
@@ -95,7 +95,7 @@ function renderTones() {
 }
 
 // ---------- Step 5: arrange and preview ----------
-['start', 'steps', 'frombar', 'count', 'pname'].forEach((id) => $('#' + id).addEventListener('change', update));
+['start', 'steps', 'frombar', 'count', 'pname', 'chain'].forEach((id) => $('#' + id).addEventListener('change', update));
 const player = makePlayer((pi, s) => {
   document.querySelectorAll('.sh-pat').forEach((el) => el.classList.toggle('now', +el.dataset.i === pi));
 }, () => { $('#play').textContent = 'Play preview'; document.querySelectorAll('.sh-pat.now').forEach((e) => e.classList.remove('now')); });
@@ -150,7 +150,8 @@ $('#pats').addEventListener('click', (ev) => { const p = ev.target.closest('.sh-
 $('#build').addEventListener('click', () => {
   const r = state.r; if (!r?.pats.length) return;
   const tones = [0, 1, 2, 3].map((k) => (sourcesOn(k).length ? toneFor(k) : null));
-  const out = writePatterns(state.svd, r.pats, tones);
+  const chain = $('#chain').checked && r.pats.length > 1;
+  const out = writePatterns(state.svd, r.pats, tones, chain);
   download(out, 'SH4d.svd');
-  $('#build-status').textContent = `Saved SH4d.svd with ${r.pats.length} new pattern${r.pats.length === 1 ? '' : 's'} (${slotName(r.pats[0].slot)}…). Tones: ${tones.map((t, k) => (t ? `${k + 1} ${toneLabel(t)}` : null)).filter(Boolean).join(', ')}.`;
+  $('#build-status').textContent = `Saved SH4d.svd with ${r.pats.length} new pattern${r.pats.length === 1 ? '' : 's'} (${slotName(r.pats[0].slot)}…)${chain ? ', chained' : ''}. Tones: ${tones.map((t, k) => (t ? `${k + 1} ${toneLabel(t)}` : null)).filter(Boolean).join(', ')}.`;
 });

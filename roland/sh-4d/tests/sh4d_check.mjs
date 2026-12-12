@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseMidi } from '../../../novation/circuit/js/midifile.js';
 import { writeSMF } from '../../../novation/circuit/js/midiwrite.js';
-import { readSvd, readPattern, partNotes, writePatterns, arrange, toneIndex, gmTone, toneLabel, patternEvents, patternLength, isEmpty, slotName, TIE } from '../js/sh4d-core.js';
+import { readSvd, readPattern, chainFrom, partNotes, writePatterns, arrange, toneIndex, gmTone, toneLabel, patternEvents, patternLength, isEmpty, slotName, TIE } from '../js/sh4d-core.js';
 
 const [file, a2, a3, a4, a5] = process.argv.slice(2);
 if (!file) { console.log('usage: see the top of this file'); process.exit(1); }
@@ -50,6 +50,12 @@ ok(long && long.step === 14 && long.dur === 2, 'note cut at the pattern end');
 let diff = 0;
 for (let i = 0; i < out.length; i++) if (out[i] !== svd.u8[i]) { diff++; const rel = i - back.base; if (rel < 126 * 18988 || rel >= 128 * 18988) { fail++; console.log('FAIL byte outside the written patterns', i.toString(16)); break; } }
 console.log(`write/read-back: ${diff} bytes changed in 1-15..1-16 copies`);
+const ch = writePatterns(svd, r.pats, [null, null, null, null], true), cb = readSvd(ch);
+const c1 = readPattern(cb, 126), c2 = readPattern(cb, 127);
+ok(c1.chain.len === 1 && c1.chain.next === 127 && c2.chain.len === 1 && c2.chain.next === 126 && cb.chainOn, `chain written: ${JSON.stringify([c1.chain, c2.chain, cb.chainOn])}`);
+ok(c1.rhythmLen === 16, 'rhythm part length = pattern length');
+const cf = chainFrom(cb, 126);
+ok(cf.seq.length === 2 && cf.loop === 126, `chainFrom: ${JSON.stringify(cf)}`);
 const tr = patternEvents(b, patternLength(b), 0);
 ok(tr[0].length === 8 && tr[1].length === 4, `MIDI events ${tr.map((t) => t.length)}`);
 

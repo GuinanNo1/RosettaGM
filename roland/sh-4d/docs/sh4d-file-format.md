@@ -85,13 +85,17 @@ Synth Bass 1), in project files `sh4d/midi2sh4d-test-3-04/` and Ian's
 
 ## Next steps
 
-Rhythm part (drums), pattern chain bytes, SH4dGM user tones (tone format).
+Rhythm part (drums), per-part Scale, SH4dGM user tones (tone format).
 
-Pattern chain (firmware 2.00, PATTERN SETTINGS: Chain Length OFF/1-128 counted
-in rhythm-part cycles, Next Pattern NEXT/01-01..08-16, Pattern Chain ON/OFF is
-a system setting). Not decoded: needs a backup with known chain values.
-Candidate bytes: factory patterns 1-02, 1-13, 1-15..1-17 have a non-zero byte
-at record +0x2C (0x0A, 0x0F, 0x05) and `01 00 57 00 00 64` at +0x30.
+Pattern chain (firmware 2.00), decoded from backup-4 (12 Dec 2026: 3-04 Chain
+Length 2, Next Pattern 03-06; 3-06 Chain Length 1, Next NEXT; Pattern Chain ON;
+only 4 bytes changed): record +0x2D = Chain Length (0 = OFF, 1-128, counted in
+rhythm-part cycles), +0x2E = Next Pattern (0 = NEXT, else slot index + 1);
+`SYSd` +0x3F = Pattern Chain (system setting, 1 = ON). Factory patterns have no
+chains. MIDI2SH4d chains the patterns it writes (each once, the last back to
+the first) and turns Pattern Chain on; SH4d2MIDI can save a chain in play order
+(`chainFrom` in the core). Factory record +0x2C (0x0A/0x0F/0x05 on a few
+patterns) is still unknown.
 Also open: per-part Scale (1/8, 1/16, 1/32, triplets) is not read; tools
 assume 1/16. Background and
 feasibility: Claude Doc "Roland SH-4d as a RosettaGM target".
