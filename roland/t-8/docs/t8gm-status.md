@@ -3,6 +3,22 @@
 Started 11 Dec 2026. Ian owns a T-8; his backups are in `~/Documents/Claude/T-8/` (BACKUP-1 factory,
 BACKUP-2 unchanged, BACKUP-3 shuffle 90 on 1-01 and 50 on 1-02). Format notes: `t8-file-format.md`.
 
+## t8DECK 0.1 (`roland/t-8/t8deck/`, 12 Dec 2026)
+
+- Ian asked for an explicit editor rather than editing through MIDI2t8 (name t8DECK, his pick: DECK = offline
+  player and editor). Page script `roland/t-8/js/t8deck-app.js`; menu entry under Decks & Makers via `data/site.json`.
+- Starts with 64 blank patterns; "Load my T-8 BACKUP folder" reads a backup (`readBackup` in `m2t8-core.js`)
+  into pattern objects (`patFromPrm`; `writePat` writes them back). Patterns not edited are written byte for
+  byte from the backup; edited ones keep every cell's other digits (substep, probability, off cells' digits, CY).
+  Checked: Ian's BACKUP-3 bank 1 reads and writes back unchanged (`node roland/t-8/tests/t8deck_check.mjs <backup dir>`).
+- Drum grid (MIDI2t8's), bass piano roll C0-C5 (press to add, drag to hold with ties, click a start to delete,
+  click another row on the same step for a new pitch), Accent and Slide lanes, separate drum and bass LENGTH
+  (the T-8 files have one each; the preview plays the bass looped inside the drum length), shuffle, copy/paste,
+  clear, undo, looped Play, Play on with Follow, preview tempo.
+- Preview player `roland/t-8/js/t8-play.js`, shared with t82MIDI (MIDI2t8 still has its own copy inline).
+- Untested on hardware. Open: shuffle range (0-100 assumed), FLAM/TRIPLET not editable (kept as loaded),
+  substep/probability not editable.
+
 ## t82MIDI 0.1 (`roland/t-8/t82midi/`, 12 Dec 2026)
 
 - Core `roland/t-8/js/t2m-core.js` (decode a backup, build the MIDI song), page `roland/t-8/js/t2m-app.js`, preview

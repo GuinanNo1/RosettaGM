@@ -117,7 +117,7 @@
      "status": "alpha",
      "statusText": "For testing",
      "kind": "Roland T-8 (AIRA Compact)",
-     "blurb": "MIDI2t8 turns a MIDI file into T-8 patterns: the drum parts on the T-8's six drum sounds and one part on its bass, cut into patterns of up to 32 steps for the T-8's RESTORE drive. Restoring has worked on a T-8. t82MIDI saves the patterns in a T-8 backup as a General MIDI file."
+     "blurb": "MIDI2t8 turns a MIDI file into T-8 patterns: the drum parts on the T-8's six drum sounds and one part on its bass, cut into patterns of up to 32 steps for the T-8's RESTORE drive. Restoring has worked on a T-8. t82MIDI saves the patterns in a T-8 backup as a General MIDI file. t8DECK makes and edits all 64 patterns, with a drum grid and a bass piano roll."
     },
     {
      "id": "sh-4d",
@@ -502,6 +502,11 @@
    "path": "novation/circuit/rhythmmaker/",
    "kind": "deck",
    "soon": true
+  },
+  {
+   "name": "t8DECK",
+   "path": "roland/t-8/t8deck/",
+   "kind": "deck"
   },
   {
    "name": "CircuitTrim",
