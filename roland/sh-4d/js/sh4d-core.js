@@ -2,7 +2,7 @@
 // (and roland/sh-4d/tests/sh4d_check.mjs). Format: roland/sh-4d/docs/sh4d-file-format.md.
 // Only the four synth parts of each pattern are read and written; the rhythm part is not decoded.
 
-export const VERSION = '0.1';
+export const VERSION = '0.2';
 export const PATTERNS = 128;
 export const REC = 18988;           // PRFd record size
 const STEPS_AT = 0x92c, STEP = 52, PART_STEPS = 64 * STEP;
@@ -134,6 +134,8 @@ export function writePatterns(svd, pats, tones) {
     for (let j = 0; j < 16; j++) u8[r + j] = name.charCodeAt(j);
     const t = Math.round(Math.max(40, Math.min(300, p.tempo)) * 100);
     u8[r + 0x12] = t & 255; u8[r + 0x13] = t >> 8;
+    // Rhythm part (5th block) gets the same length: a pattern chain counts rhythm-part cycles.
+    u8[r + LEN_AT + 4 * LEN_BLOCK + 2] = p.length - 1;
     for (let k = 0; k < 4; k++) {
       const tone = tones?.[k];
       if (tone) { const tb = r + TONE_AT + k * TONE_BLOCK; u8[tb + 2] = tone.msb; u8[tb + 3] = tone.lsb; u8[tb + 4] = tone.pc; }

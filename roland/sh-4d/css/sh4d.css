@@ -29,3 +29,6 @@
 h3.sh-sub { margin: 18px 0 6px; font: 600 1rem var(--head); }
 ol.steps li { margin: 4px 0; }
 .small-note { font-size: 0.8rem; color: var(--muted); }
+#tracks td:last-child, #parts td:nth-child(4) { white-space: nowrap; }
+#tracks select { font: inherit; margin-left: 6px; }
+.playbtn { vertical-align: middle; }

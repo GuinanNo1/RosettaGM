@@ -1,14 +1,14 @@
 // MIDI2SH4d page: a Standard MIDI File patched into the user's own SH-4d backup (SH4d.svd).
 // Reader/writer and arranger: roland/sh-4d/js/sh4d-core.js (also run by tests/sh4d_check.mjs).
 import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
-import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, gmTone, toneLabel, slotName, PATTERNS, VERSION } from './sh4d-core.js?v=20261212a';
-import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, PART_VARS } from './sh4d-ui.js?v=20261212a';
+import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, gmTone, toneLabel, slotName, PATTERNS, VERSION } from './sh4d-core.js?v=20261212b';
+import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS } from './sh4d-ui.js?v=20261212b';
 
 const $ = (s) => document.querySelector(s);
 const state = { tones: null, svd: null, idx: null, slots: [], song: null, file: '', assign: {}, picked: [null, null, null, null], r: null };
 $('#version').textContent = `v${VERSION}`;
 const showSteps = () => document.querySelectorAll('.after-load').forEach((e) => { e.hidden = !(state.svd && state.song); });
-const tonesReady = loadTones(new URL('../data/sh4d-tones.json?v=20261212a', import.meta.url)).then((t) => (state.tones = t));
+const tonesReady = loadTones(new URL('../data/sh4d-tones.json?v=20261212b', import.meta.url)).then((t) => (state.tones = t));
 
 function dropZone(zone, input, fn) {
   ['dragover', 'dragenter'].forEach((e) => zone.addEventListener(e, (ev) => { ev.preventDefault(); zone.classList.add('over'); }));
@@ -60,16 +60,19 @@ dropZone($('#drop'), $('#file'), async (file) => {
 
 // ---------- Step 3: parts ----------
 function renderParts() {
+  stopGm();
   $('#parts tbody').innerHTML = state.song.sources.filter((s) => s.notes.length).map((s) => {
     const k = state.assign[s.id];
     const btns = s.isDrum ? '<span class="small-note">Drums: not yet</span>'
       : `<div class="trackbtns" role="group" aria-label="SH-4d part for ${esc(s.name)}">${[0, 1, 2, 3].map((i) => `<button type="button" class="role" style="--c:var(${PART_VARS[i]})" data-id="${s.id}" data-k="${i}" aria-pressed="${k === i}" title="${k === i ? 'Click again to leave this part out' : `Play ${esc(s.name)} on SH-4d part ${i + 1}`}">${i + 1}</button>`).join('')}</div>`;
     const range = s.isDrum ? '' : `${noteName(s.range[0])}–${noteName(s.range[1])}`;
-    return `<tr><td>${esc(s.name)}</td><td class="c-track">${btns}</td><td>${s.channel + 1}</td><td>${esc(s.isDrum ? 'Drums' : GM_NAMES[s.program] ?? '')}</td><td class="c-num">${s.notes.length}</td><td>${range}</td></tr>`;
+    return `<tr><td>${esc(s.name)}</td><td class="c-track">${btns}</td><td>${s.channel + 1}</td><td><button class="playbtn" type="button" data-gm="${s.id}" aria-label="Play ${esc(s.name)} with General MIDI sounds" title="Hear this part with its General MIDI sound">${PLAY_ICON}</button> ${esc(s.isDrum ? 'Drums' : GM_NAMES[s.program] ?? '')}</td><td class="c-num">${s.notes.length}</td><td>${range}</td></tr>`;
   }).join('');
   renderTones();
 }
 $('#parts').addEventListener('click', (ev) => {
+  const g = ev.target.closest('[data-gm]');
+  if (g) { const s = state.song.sources.find((x) => x.id === g.dataset.gm); playGm(g, { events: s.notes, ppq: state.song.ppq, tempo: state.song.tempo, program: s.program, drums: s.isDrum }); return; }
   const b = ev.target.closest('.role'); if (!b) return;
   const { id } = b.dataset, k = +b.dataset.k;
   if (state.assign[id] === k) delete state.assign[id]; else state.assign[id] = k;

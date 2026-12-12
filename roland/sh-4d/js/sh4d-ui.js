@@ -1,6 +1,7 @@
 // Shared page bits for MIDI2SH4d and SH4d2MIDI: tone picker (group, then name), pattern roll
 // drawing and a small WebAudio preview player.
-import { toneLabel } from './sh4d-core.js?v=20261212a';
+import { toneLabel } from './sh4d-core.js?v=20261212b';
+import { SongPreview } from '../../../native-instruments/maschine/js/m2mid/preview.js?v=20261207s';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const PART_VARS = ['--s1', '--s2', '--m1', '--m2'];
@@ -91,4 +92,22 @@ export function download(data, name, type = 'application/octet-stream') {
   a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type }));
   a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+// General MIDI preview of one part (EP_GM samples, as in Maschine2MIDI): btn toggles it.
+// events: [{ tick, dur, note, vel }] at ppq; program 0-127 (EP_GM's index is 1-based), or drums.
+export const PLAY_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
+const STOP_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8"/></svg>';
+const gm = new SongPreview();
+let gmBtn = null;
+export function stopGm() { gm.stop(); if (gmBtn) { gmBtn.innerHTML = PLAY_ICON; gmBtn.classList.remove('on'); } gmBtn = null; }
+export async function playGm(btn, { events, ppq, tempo, program, drums = false }) {
+  const again = gmBtn === btn;
+  stopGm();
+  if (again || !events.length) return;
+  gmBtn = btn; btn.innerHTML = STOP_ICON; btn.classList.add('on');
+  const beats = Math.max(...events.map((e) => e.tick + e.dur)) / ppq + 1;
+  const ok = await gm.start({ ppq, beats, tracks: [{ key: 'p', kind: drums ? 'drums' : 'inst', gmProgram: program + 1, events }] },
+    { tempo, solo: 'p', onEnd: () => { if (gmBtn === btn) stopGm(); } });
+  if (!ok && gmBtn === btn) stopGm();
 }

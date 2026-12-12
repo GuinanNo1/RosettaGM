@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
-<link rel="stylesheet" href="../css/sh4d.css?v=20261212a">
+<link rel="stylesheet" href="../css/sh4d.css?v=20261212b">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -117,7 +117,7 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2SH4d <span>MIDI file → Roland SH-4d patterns</span> <em class="badge" title="Version of the MIDI2SH4d code running in this page">For testing · <span id="version">v0.1</span></em></h1>
+    <h1>MIDI2SH4d <span>MIDI file → Roland SH-4d patterns</span> <em class="badge" title="Version of the MIDI2SH4d code running in this page">For testing · <span id="version">v0.2</span></em></h1>
     <p class="lede">Put a Standard MIDI File into your own SH-4d backup: pick which MIDI part plays on each of the SH-4d's four synth parts, pick a tone for each part from the SH-4d's tone list, choose the pattern slot, preview, and download the patched backup to restore.</p>
     <p class="alpha"><b>For testing.</b> A pattern written this way has restored and played on an SH-4d. Writing tones, tempo and lengths over 16 steps is untested on hardware. The rhythm part isn't decoded yet, so drum parts can't be written. Keep your original backup. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
@@ -147,7 +147,7 @@
 
   <section class="panel after-load" id="step-parts" hidden>
     <h2><span class="num">3</span> Pick the parts</h2>
-    <p class="hint">Press <b>1</b> to <b>4</b> to put a MIDI part on that SH-4d synth part; press it again to leave the part out. Several MIDI parts can share one SH-4d part (up to 8 notes at once). The four busiest parts that aren't drums are picked for you. Drum parts (channel 10) can't go to the rhythm part yet.</p>
+    <p class="hint">Press <b>1</b> to <b>4</b> to put a MIDI part on that SH-4d synth part; press it again to leave the part out. Several MIDI parts can share one SH-4d part (up to 8 notes at once). The four busiest parts that aren't drums are picked for you. Press ▶ to hear a part with its General MIDI sound. Drum parts (channel 10) can't go to the rhythm part yet.</p>
     <div class="tablewrap">
       <table class="tracks" id="parts">
         <thead><tr><th>MIDI part</th><th class="c-track">SH-4d part</th><th>Channel</th><th>Instrument</th><th class="c-num">Notes</th><th>Range</th></tr></thead>
@@ -203,7 +203,7 @@
     <ul class="hint">
       <li>Notes on the nearest 16th, up to 8 at once per part, with their velocity. Note lengths are kept as the step's gate; longer notes are tied across steps (cut at the end of a pattern).</li>
       <li>The pattern's tempo, name, length and the four synth parts' tones. The song is cut into patterns in order from the first slot; chain them on the SH-4d to play the whole song.</li>
-      <li><b>Not carried:</b> drums, controllers and pitch bend, notes between 16ths (moved), the old notes of the four synth parts in the slots written (they're cleared). The rhythm part of those slots stays as it was.</li>
+      <li><b>Not carried:</b> drums, controllers and pitch bend, notes between 16ths (moved), the old notes of the four synth parts in the slots written (they're cleared). The rhythm part of those slots keeps its notes, but its length is set to the pattern's (a pattern chain counts rhythm-part cycles).</li>
     </ul>
   </section>
 </main>
@@ -211,6 +211,6 @@
 <footer class="wrap sitefoot">
   <p>The SH-4d backup format was decoded by RosettaGM from backups of an SH-4d; tone names are from Roland's SH-4d Reference Manual. Not affiliated with Roland; "SH-4d" is Roland's trademark. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2sh-app.js?v=20261212a"></script>
+<script type="module" src="../js/m2sh-app.js?v=20261212b"></script>
 </body>
 </html>

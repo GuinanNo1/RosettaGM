@@ -75,7 +75,7 @@ tone names come from `PATc`: 256 records of 0x800 bytes from chunk +0x10,
 name 16 ASCII at record +0x10; user tones are MSB 87, assumed LSB = index / 128,
 PC = index % 128 (only LSB 0 seen). Writing a pattern clears all four synth
 parts' 64 steps (bytes 24-51 to the defaults), sets name, tempo, part length
-(+2 of each part block) and tone; the rhythm part and flag bytes are left as
+(+2 of each part block, the rhythm block too) and tone; the rhythm part and flag bytes are left as
 they were. Test: `node roland/sh-4d/tests/sh4d_check.mjs <SH4d.svd>`.
 
 Hardware test pending: `SH4d.svd` with 3-04..3-07 (Assault on Precinct 13,
@@ -85,5 +85,13 @@ Synth Bass 1), in project files `sh4d/midi2sh4d-test-3-04/` and Ian's
 
 ## Next steps
 
-Rhythm part (drums), pattern chain bytes, SH4dGM user tones (tone format). Background and
+Rhythm part (drums), pattern chain bytes, SH4dGM user tones (tone format).
+
+Pattern chain (firmware 2.00, PATTERN SETTINGS: Chain Length OFF/1-128 counted
+in rhythm-part cycles, Next Pattern NEXT/01-01..08-16, Pattern Chain ON/OFF is
+a system setting). Not decoded: needs a backup with known chain values.
+Candidate bytes: factory patterns 1-02, 1-13, 1-15..1-17 have a non-zero byte
+at record +0x2C (0x0A, 0x0F, 0x05) and `01 00 57 00 00 64` at +0x30.
+Also open: per-part Scale (1/8, 1/16, 1/32, triplets) is not read; tools
+assume 1/16. Background and
 feasibility: Claude Doc "Roland SH-4d as a RosettaGM target".

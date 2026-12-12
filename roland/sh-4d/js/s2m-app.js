@@ -2,14 +2,15 @@
 // Reader: roland/sh-4d/js/sh4d-core.js; MIDI writer: novation/circuit/js/midiwrite.js.
 import { writeSMF } from '../../../novation/circuit/js/midiwrite.js';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
-import { readSvd, readPattern, isEmpty, partNotes, patternLength, patternEvents, toneIndex, toneLabel, gmProgram, slotName, PATTERNS, VERSION } from './sh4d-core.js?v=20261212a';
-import { esc, loadTones, drawRoll, makePlayer, download, PART_VARS } from './sh4d-ui.js?v=20261212a';
+import { readSvd, readPattern, isEmpty, partNotes, patternLength, patternEvents, toneIndex, toneLabel, gmProgram, slotName, PATTERNS, VERSION } from './sh4d-core.js?v=20261212b';
+import { GM_NAMES } from '../../../novation/circuit/js/midifile.js';
+import { esc, loadTones, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS } from './sh4d-ui.js?v=20261212b';
 
 const $ = (s) => document.querySelector(s);
 const PPQ = 96;
-const state = { tones: null, svd: null, idx: null, pats: [], on: new Set(), file: '' };
+const state = { tones: null, svd: null, idx: null, pats: [], on: new Set(), file: '', gm: {} };   // gm: track key -> GM program picked
 $('#version').textContent = `v${VERSION}`;
-const tonesReady = loadTones(new URL('../data/sh4d-tones.json?v=20261212a', import.meta.url)).then((t) => (state.tones = t));
+const tonesReady = loadTones(new URL('../data/sh4d-tones.json?v=20261212b', import.meta.url)).then((t) => (state.tones = t));
 
 const zone = $('#drop-svd');
 ['dragover', 'dragenter'].forEach((e) => zone.addEventListener(e, (ev) => { ev.preventDefault(); zone.classList.add('over'); }));
@@ -84,12 +85,12 @@ function update() {
   $('#warnings').innerHTML = warn.map((w) => `<li>${esc(w)}</li>`).join('');
   $('#play-status').textContent = pats.length ? `${pats.length} pattern${pats.length === 1 ? '' : 's'}.` : 'Tick at least one pattern.';
   $('#build').disabled = !pats.length;
+  renderTracks(pats);
 }
 
-// One MIDI file from patterns: a track per (part, tone), markers at each pattern.
-function buildMidi(pats, name) {
+// Tracks for a list of patterns: one per (part, tone), with a marker at each pattern.
+function collectTracks(pats) {
   const rep = +$('#repeat').value, tracks = new Map(), markers = [];
-  const chans = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16];
   let at = 0;
   for (const p of pats) {
     const len = patternLength(p);
@@ -98,16 +99,39 @@ function buildMidi(pats, name) {
       patternEvents(p, len, at, PPQ).forEach((ev, k) => {
         if (!ev.length) return;
         const t = toneOf(p.parts[k]), key = `${k}|${t ? `${t.msb}.${t.lsb}.${t.pc}` : '?'}`;
-        if (!tracks.has(key)) tracks.set(key, { k, name: `Part ${k + 1}: ${toneLabel(t)}`, program: gmProgram(t), events: [] });
+        if (!tracks.has(key)) tracks.set(key, { key, k, name: `Part ${k + 1}: ${toneLabel(t)}`, program: state.gm[key] ?? gmProgram(t), events: [] });
         tracks.get(key).events.push(...ev);
       });
       at += len * PPQ / 4;
     }
   }
-  const list = [...tracks.values()].sort((a, b) => a.k - b.k);
-  list.forEach((t, i) => { t.ch = chans[i % chans.length]; });
-  return writeSMF({ ppq: PPQ, tempo: pats[0].tempo, name, markers, end: at, tracks: list });
+  return { tracks: [...tracks.values()].sort((a, b) => a.k - b.k), markers, end: at };
 }
+
+// One MIDI file from patterns, channels 1-9 and 11-16.
+function buildMidi(pats, name) {
+  const { tracks, markers, end } = collectTracks(pats);
+  const chans = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16];
+  tracks.forEach((t, i) => { t.ch = chans[i % chans.length]; });
+  return writeSMF({ ppq: PPQ, tempo: pats[0].tempo, name, markers, end, tracks });
+}
+
+// The track list with a General MIDI instrument picker and preview per track.
+function renderTracks(pats) {
+  stopGm();
+  const { tracks } = pats.length ? collectTracks(pats) : { tracks: [] };
+  state.tracks = tracks;
+  const opts = (sel) => GM_NAMES.map((n, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${i + 1} ${esc(n)}</option>`).join('');
+  $('#tracks tbody').innerHTML = tracks.map((t) => `<tr><td><span class="partdot" style="--c:var(${PART_VARS[t.k]})"></span>${esc(t.name)}</td><td class="c-num">${t.events.length}</td>
+    <td><button class="playbtn" type="button" data-gm="${esc(t.key)}" aria-label="Play ${esc(t.name)} with its General MIDI sound" title="Hear this track with its General MIDI sound">${PLAY_ICON}</button>
+    <select data-prog="${esc(t.key)}" aria-label="General MIDI instrument for ${esc(t.name)}">${opts(t.program)}</select></td></tr>`).join('');
+}
+$('#tracks').addEventListener('change', (ev) => { const s = ev.target.closest('[data-prog]'); if (!s) return; state.gm[s.dataset.prog] = +s.value; const t = state.tracks.find((x) => x.key === s.dataset.prog); if (t) t.program = +s.value; stopGm(); });
+$('#tracks').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-gm]'); if (!b) return;
+  const t = state.tracks.find((x) => x.key === b.dataset.gm);
+  if (t) playGm(b, { events: t.events, ppq: PPQ, tempo: chosen()[0]?.tempo ?? 120, program: t.program });
+});
 
 $('#build').addEventListener('click', () => {
   const pats = chosen(); if (!pats.length) return;
