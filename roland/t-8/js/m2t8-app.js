@@ -7,7 +7,7 @@ import { arrange, defaultPicks, drumNotes, files, slotName, slotPath, DRUM_MAP, 
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const state = { song: null, file: '', drums: [], bass: '', map: {}, r: null, backup: null };
+const state = { song: null, file: '', drums: [], bass: '', map: {}, r: null, backup: null, orig: {}, edStep: 0 };
 $('#version').textContent = `v${VERSION}`;
 $('#start').innerHTML = Array.from({ length: SLOTS }, (_, i) => `<option value="${i}">${slotName(i)}</option>`).join('');
 const showSteps = (on) => document.querySelectorAll('.after-load').forEach((e) => { e.hidden = !on; });
@@ -90,8 +90,18 @@ const shuffle = () => Math.max(0, Math.min(100, Math.round(+$('#shuffle').value 
 function update() {
   stop();
   const r = state.r = arrange(state.song, opts());
+  state.orig = {};                                           // a rebuild drops hand edits
   $('#warnings').innerHTML = r.warn.map((w) => `<li>${esc(w)}</li>`).join('');
-  const ROWS = [['AC', 'AC'], ['BD', 'BD'], ['SD', 'SD'], ['LT', 'Tom'], ['HT', 'Clp'], ['CH', 'CH'], ['OH', 'OH']];
+  renderPats();
+  $('#first-slot').textContent = r.pats.length ? `${slotName(r.pats[0].slot)} to ${slotName(r.pats.at(-1).slot)}` : '';
+  $('#tempo-note').textContent = `${Math.round(r.tempo)} BPM for this song`;
+  $('#play-status').textContent = `${r.pats.length} pattern${r.pats.length === 1 ? '' : 's'}, ${r.drumHits} drum hits, ${r.bassNotes} bass notes.`;
+  renderEditPicker();
+}
+
+const ROWS = [['AC', 'AC'], ['BD', 'BD'], ['SD', 'SD'], ['LT', 'Tom'], ['HT', 'Clp'], ['CH', 'CH'], ['OH', 'OH']];
+function renderPats() {
+  const r = state.r;
   $('#pats').innerHTML = r.pats.map((p, i) => {
     let g = '';
     for (const [k, label] of ROWS) {
@@ -101,12 +111,111 @@ function update() {
     g += '<b>Bass</b>';
     for (let s = 0; s < p.length; s++) { const b = p.bass[s]; g += `<i data-s="${s}" class="${b.state === 1 ? 'bs' : b.state === 2 ? 'tie' : ''}" title="${b.state === 1 ? noteName(b.note) : ''}"></i>`; }
     const bar = (opts().fromBar - 1) + i * r.per / 16 + 1;
-    return `<div class="t8-pat" data-i="${i}"><h4><button type="button" class="t8-mini" data-i="${i}" aria-pressed="false" title="Play this pattern">▶</button>${slotName(p.slot)} <span>bar ${bar}</span></h4><div class="t8-grid" style="--n:${p.length}">${g}</div></div>`;
+    const ed = state.orig[p.slot] ? ' <em class="t8-edited">edited</em>' : '';
+    return `<div class="t8-pat" data-i="${i}"><h4><button type="button" class="t8-mini" data-i="${i}" aria-pressed="false" title="Play this pattern">▶</button>${slotName(p.slot)}${ed} <span>bar ${bar}</span></h4><div class="t8-grid" style="--n:${p.length}">${g}</div></div>`;
   }).join('');
-  $('#first-slot').textContent = r.pats.length ? `${slotName(r.pats[0].slot)} to ${slotName(r.pats.at(-1).slot)}` : '';
-  $('#tempo-note').textContent = `${Math.round(r.tempo)} BPM for this song`;
-  $('#play-status').textContent = `${r.pats.length} pattern${r.pats.length === 1 ? '' : 's'}, ${r.drumHits} drum hits, ${r.bassNotes} bass notes.`;
 }
+
+// ---------- Advanced: edit a pattern by hand ----------
+const clone = (p) => JSON.parse(JSON.stringify(p));
+const advanced = () => $('#advanced').checked;
+$('#advanced').addEventListener('change', () => {
+  $('#step-edit').hidden = !advanced();
+  $('#save-num').textContent = advanced() ? '6' : '5';
+  if (advanced()) renderEditPicker();
+});
+const editPat = () => state.r?.pats.find((p) => p.slot === +$('#ed-bank').value * 16 + +$('#ed-num').value);
+function renderEditPicker() {
+  if (!state.r || !advanced()) return;
+  const slots = state.r.pats.map((p) => p.slot);
+  const banks = [...new Set(slots.map((x) => Math.floor(x / 16)))];
+  const keepB = +$('#ed-bank').value;
+  $('#ed-bank').innerHTML = banks.map((b) => `<option value="${b}"${b === keepB ? ' selected' : ''}>${b + 1}</option>`).join('');
+  renderEditNums();
+}
+function renderEditNums() {
+  const b = +$('#ed-bank').value, keep = +$('#ed-num').value;
+  const nums = state.r.pats.map((p) => p.slot).filter((x) => Math.floor(x / 16) === b).map((x) => x % 16);
+  $('#ed-num').innerHTML = nums.map((n) => `<option value="${n}"${n === keep ? ' selected' : ''}>${String(n + 1).padStart(2, '0')}</option>`).join('');
+  state.edStep = 0;
+  renderEditor();
+}
+$('#ed-bank').addEventListener('change', renderEditNums);
+$('#ed-num').addEventListener('change', () => { state.edStep = 0; renderEditor(); });
+
+function renderEditor() {
+  const p = editPat();
+  if (!p) { $('#ed-grid').innerHTML = ''; return; }
+  let g = '<b></b>';
+  for (let s = 0; s < p.length; s++) g += `<u class="${s % 4 ? '' : 'beat'}">${s + 1}</u>`;
+  for (const [k, label] of ROWS) {
+    g += `<b>${label}</b>`;
+    for (let s = 0; s < p.length; s++) {
+      const c = p.rhythm[s][k];
+      g += `<button type="button" data-k="${k}" data-s="${s}" class="${c ? (k === 'AC' ? 'ac' : 'on') : ''}${s % 4 ? '' : ' beat'}" title="${label} step ${s + 1}${c && k !== 'AC' ? `, velocity ${c.vel}` : ''}" aria-pressed="${!!c}">${c && k !== 'AC' ? (c.vel >= 10 ? 'A' : c.vel) : ''}</button>`;
+    }
+  }
+  g += '<b>Bass</b>';
+  for (let s = 0; s < p.length; s++) {
+    const b = p.bass[s];
+    g += `<button type="button" data-k="BS" data-s="${s}" class="${b.state === 1 ? 'bs' : b.state === 2 ? 'tie' : ''}${s === state.edStep ? ' sel' : ''}${s % 4 ? '' : ' beat'}" title="Bass step ${s + 1}">${b.state === 1 ? noteName(b.note).replace('#', '♯') : b.state === 2 ? '–' : ''}${b.accent ? '!' : ''}${b.slide ? '/' : ''}</button>`;
+  }
+  $('#ed-grid').style.setProperty('--n', p.length);
+  $('#ed-grid').innerHTML = g;
+  const b = p.bass[state.edStep] ?? { state: 0 };
+  $('#ed-step').textContent = `step ${state.edStep + 1}`;
+  $('#ed-state').value = String(b.state);
+  $('#ed-note').value = String(b.state === 1 ? b.note : lastNote(p, state.edStep));
+  $('#ed-note').disabled = b.state !== 1;
+  $('#ed-accent').checked = !!b.accent; $('#ed-accent').disabled = b.state !== 1;
+  $('#ed-slide').checked = !!b.slide; $('#ed-slide').disabled = b.state === 0;
+  $('#ed-reset').disabled = !state.orig[p.slot];
+}
+const lastNote = (p, s) => { for (let i = s; i >= 0; i--) if (p.bass[i].state === 1) return p.bass[i].note; return 36; };
+$('#ed-note').innerHTML = Array.from({ length: 61 }, (_, i) => `<option value="${i + 12}">${noteName(i + 12)}</option>`).join('');
+
+// Changes only touch the pattern objects, so a running preview picks them up on its next pass.
+function changed(p, before) { if (!state.orig[p.slot]) state.orig[p.slot] = before; renderPats(); renderEditor(); }
+
+$('#ed-grid').addEventListener('click', (ev) => {
+  const btn = ev.target.closest('button'); const p = editPat(); if (!btn || !p) return;
+  const before = clone(p), s = +btn.dataset.s, k = btn.dataset.k;
+  if (k === 'BS') {
+    if (s === state.edStep) {                                // second click: off -> note -> tie -> off
+      const b = p.bass[s];
+      p.bass[s] = b.state === 0 ? { state: 1, note: lastNote(p, s) } : b.state === 1 ? { state: 2 } : { state: 0 };
+      changed(p, before);
+    } else { state.edStep = s; renderEditor(); }
+    return;
+  }
+  const row = p.rhythm[s];
+  if (row[k]) delete row[k]; else row[k] = { vel: k === 'AC' ? 7 : +$('#ed-vel').value };
+  changed(p, before);
+});
+$('#ed-state').addEventListener('change', () => {
+  const p = editPat(); if (!p) return; const before = clone(p), s = state.edStep, v = +$('#ed-state').value;
+  p.bass[s] = v === 1 ? { state: 1, note: lastNote(p, s) } : { state: v };
+  changed(p, before);
+});
+$('#ed-note').addEventListener('change', () => { const p = editPat(); if (!p) return; const before = clone(p); p.bass[state.edStep].note = +$('#ed-note').value; changed(p, before); });
+$('#ed-accent').addEventListener('change', () => { const p = editPat(); if (!p) return; const before = clone(p); p.bass[state.edStep].accent = $('#ed-accent').checked; changed(p, before); });
+$('#ed-slide').addEventListener('change', () => { const p = editPat(); if (!p) return; const before = clone(p); p.bass[state.edStep].slide = $('#ed-slide').checked; changed(p, before); });
+$('#ed-clear').addEventListener('click', () => {
+  const p = editPat(); if (!p) return; const before = clone(p);
+  p.rhythm = p.rhythm.map(() => ({})); p.bass = p.bass.map(() => ({ state: 0 }));
+  changed(p, before);
+});
+$('#ed-reset').addEventListener('click', () => {
+  const p = editPat(); if (!p || !state.orig[p.slot]) return;
+  Object.assign(p, state.orig[p.slot]); delete state.orig[p.slot];
+  renderPats(); renderEditor();
+});
+// Editor transport: Play loops the pattern being edited, Stop stops; picking another pattern while
+// it loops moves the loop there.
+const edLoop = () => { const p = editPat(); if (!p) return; stop(); play(state.r.pats.indexOf(p), true); $('#ed-play').setAttribute('aria-pressed', 'true'); };
+$('#ed-play').addEventListener('click', edLoop);
+$('#ed-stop').addEventListener('click', stop);
+['ed-bank', 'ed-num'].forEach((id) => $('#' + id).addEventListener('change', () => { if (loopOne >= 0) edLoop(); }));
 
 // A small WebAudio stand-in for the T-8, step by step. Every sound of one playback goes through
 // its own bus, so stopping cuts held bass notes and sounds already scheduled ahead.
@@ -117,7 +226,8 @@ function stop() {
   loopOne = -1;
   $('#play').textContent = 'Play preview';
   document.querySelectorAll('.t8-pat.now').forEach((e) => e.classList.remove('now'));
-  document.querySelectorAll('.t8-grid i.play').forEach((e) => e.classList.remove('play'));
+  document.querySelectorAll('.t8-grid i.play, #ed-grid button.play').forEach((e) => e.classList.remove('play'));
+  $('#ed-play').setAttribute('aria-pressed', 'false');
   document.querySelectorAll('.t8-mini[aria-pressed="true"]').forEach((e) => { e.setAttribute('aria-pressed', 'false'); e.textContent = '▶'; e.title = 'Play this pattern'; });
 }
 $('#play').addEventListener('click', () => (timer ? stop() : play(0)));
@@ -206,7 +316,9 @@ function play(from, one = false) {
       const myBus = bus;
       setTimeout(() => { if (!timer || bus !== myBus) return; document.querySelectorAll('.t8-grid i.play').forEach((e) => e.classList.remove('play'));
         const el = document.querySelector(`.t8-pat[data-i="${ps}"]`); document.querySelectorAll('.t8-pat.now').forEach((e) => e !== el && e.classList.remove('now'));
-        if (el) { el.classList.add('now'); el.querySelectorAll(`i[data-s="${ss}"]`).forEach((e) => e.classList.add('play')); } }, Math.max(0, (at - ctx.currentTime) * 1000));
+        if (el) { el.classList.add('now'); el.querySelectorAll(`i[data-s="${ss}"]`).forEach((e) => e.classList.add('play')); }
+        document.querySelectorAll('#ed-grid button.play').forEach((e) => e.classList.remove('play'));
+        if (editPat() === state.r.pats[ps]) document.querySelectorAll(`#ed-grid button[data-s="${ss}"]`).forEach((e) => e.classList.add('play')); }, Math.max(0, (at - ctx.currentTime) * 1000));
       t += sd; s++;
       if (s >= p.length) {
         s = 0; if (!one) pi++;
