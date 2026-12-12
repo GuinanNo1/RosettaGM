@@ -39,3 +39,24 @@ Ian's Mac `~/Documents/Claude/Roland/SH-4D/`: backup-1..4.SVD (backup-4 = chain 
 - User kits (MSB?) and kit instrument names; motion/CC data; step bytes 24-51.
 - SH4dGM: 128 GM user tones and GM kits need the tone format (PATc records, 0x800 bytes each).
 - Circuit2SH4d / Move2SH4d could reuse `arrange`/`writePatterns`.
+
+## Circuit2SH4d 0.1 (12 Dec)
+
+`roland/sh-4d/circuit2sh4d/`, core `js/c2sh-core.js`, page `js/c2sh-app.js` (a copy of MIDI2SH4d's page
+with step 2 swapped for pack + project + scene order). The project's scene order (chain by default;
+Advanced: every used scene or "1-4, 2x2") is rendered with CircuitGM's `songOf`/`renderSong` (scene
+mutes on, swing off) into a parseMidi-shaped song, so `arrange` and `writePatterns` are MIDI2SH4d's.
+
+- Parts: Synth 1, Synth 2, MIDI 1, MIDI 2 -> 1-4; Drum 1-4 -> R. Circuit Rhythm: unpitched tracks -> R,
+  pitched -> 1-4, per-octave renders of one sound ("juno strings 2 F6", C4 = 60) share a part and
+  are shifted to real pitch.
+- Drums: GM note per sample from Circuit2MIDI's name guess; notes outside 36-62 go to the drum
+  track's usual instrument (D1 kick, D2 snare, D3 closed hat, D4 clap) or a free kit note (warned).
+- Tones: `gmTone` of the TracksGM patch number / `guessProgram(name)`; MIDI 1/2 bass if the line is
+  below C4, else lead. When SH4dGM lands, change `gmTone` (or its table) and both tools follow.
+- Test: `node roland/sh-4d/tests/c2sh_build.mjs <SH4d.svd> <pack[@n]> [out.svd] [4-01] [64]`.
+- Hardware test file: project files `sh4d/circuit2sh4d-test-4-01/SH4d.svd` = the confirmed
+  MIDI2SH4d test backup + I Feel Love (I Feel Love DL pack, project 1) at 4-01..4-10 (4-10 blank).
+  Untested on hardware.
+- Open: pattern per scene (one scene never shares a pattern with the next; repeated scenes via
+  Chain Length), swing, 1/8 or triplet patterns, drum note editing on the page.
