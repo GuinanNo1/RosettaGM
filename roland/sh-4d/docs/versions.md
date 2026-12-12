@@ -18,3 +18,5 @@
 | MIDI2SH4d | 0.9 | 12 Dec 2026 | SH4dGM defaults: each part starts on the SH4dGM preset for its General MIDI program; the rhythm part starts on the SH4dGM kit for the file's GS drum kit (Keep the pattern's kit is still an option). |
 | SH4d2MIDI | 0.6 | 12 Dec 2026 | General MIDI instrument per track from the SH4dGM map backwards (category guess for tones not in the map); drum track gets the GS kit program for mapped kits. |
 | SH4dGM map | 0.1 | 12 Dec 2026 | `data/sh4d-gm.json` and the tone map page `roland/sh-4d/pack/`: 128 GM programs and 9 GS drum kits to SH-4d presets, picked by name and category (not yet auditioned). |
+| Circuit2SH4d | 0.1 | 12 Dec 2026 | First version, for testing: a Circuit Tracks or Rhythm project's scene order rendered and cut into chained patterns (MIDI2SH4d's arranger and writer); Synth 1, Synth 2, MIDI 1, MIDI 2 on parts 1-4, drums on R with each sample on a kit instrument (GM 36-62); tone per part from the Circuit sound; scene order in Advanced. |
+| Circuit2SH4d | 0.1.1 | 12 Dec 2026 | SH4dGM defaults: tones from the SH4dGM map, rhythm part on its Standard kit (Keep the pattern's kit still an option). |
