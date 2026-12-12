@@ -13,3 +13,4 @@
 | SH4d2MIDI | 0.4 | 12 Dec 2026 | Rhythm part to channel 10. |
 | MIDI2SH4d | 0.6 | 12 Dec 2026 | Pattern views: Edit single pattern (group + number pickers, Pattern name box written into the file, step grid per part with looped Play/Stop, Clear, Undo) and View all patterns (Advanced only). |
 | MIDI2SH4d | 0.6.1 | 12 Dec 2026 | Play preview follows the pattern playing: View all patterns scrolls to it, Edit single pattern switches to it. |
+| MIDI2SH4d | 0.7 | 12 Dec 2026 | First pattern is two pickers: group, then number (with the pattern's name, • if it holds notes). |

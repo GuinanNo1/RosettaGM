@@ -2,9 +2,9 @@
 // Reader/writer and arranger: roland/sh-4d/js/sh4d-core.js (also run by tests/sh4d_check.mjs).
 import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
-import { patternPicker, viewSwitch, patternFollower } from '../../../js/patview.js?v=20261212fl';
+import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
 import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, gmTone, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261212pv';
-const VERSION = '0.6.1';    // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
+const VERSION = '0.7';      // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
 import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName } from './sh4d-ui.js?v=20261212pv';
 
 const $ = (s) => document.querySelector(s);
@@ -31,7 +31,7 @@ dropZone($('#drop-svd'), $('#svd'), async (file) => {
     state.slots = Array.from({ length: PATTERNS }, (_, i) => { const p = readPattern(svd, i); return { name: p.name, used: !isEmpty(p) }; });
     const used = state.slots.filter((s) => s.used).length;
     const first = Math.max(0, state.slots.findIndex((s, i) => !s.used && i >= 32));
-    $('#start').innerHTML = state.slots.map((s, i) => `<option value="${i}"${i === first ? ' selected' : ''}>${slotName(i)} ${esc(s.name)}${s.used ? ' •' : ''}</option>`).join('');
+    startPick.fill(state.slots.map((s) => `${esc(s.name)}${s.used ? ' •' : ''}`), first);
     $('#svd-status').textContent = `SH-4d backup read: ${used} of 128 patterns hold notes (marked • in the pattern list).${/^sh4d\.svd$/i.test(file.name) ? '' : ' Note: the file you save will be named SH4d.svd.'}`;
     state.picked = [null, null, null, null];
     if (state.song) renderParts();
@@ -105,7 +105,8 @@ function renderTones() {
 }
 
 // ---------- Step 5: arrange and preview ----------
-['start', 'steps', 'frombar', 'count', 'pname', 'chain', 'blank'].forEach((id) => $('#' + id).addEventListener('change', update));
+const startPick = startPicker($('#start-bank'), $('#start-num'), () => update());
+['steps', 'frombar', 'count', 'pname', 'chain', 'blank'].forEach((id) => $('#' + id).addEventListener('change', update));
 const player = makePlayer((pi, s) => {
   document.querySelectorAll('.sh-pat').forEach((el) => el.classList.toggle('now', +el.dataset.i === pi));
   if (state.r?.pats[pi]) follow.at(pi, state.r.pats[pi].slot, document.querySelector(`.sh-pat[data-i="${pi}"]`));
@@ -152,7 +153,7 @@ function renderPats() {
 function update() {
   player.stop();
   if (!state.svd || !state.song) return;
-  const start = +$('#start').value;
+  const start = startPick.value;
   const r = state.r = arrange(state.song, {
     assign: state.assign, start, steps: +$('#steps').value, fromBar: Math.max(1, +$('#frombar').value || 1),
     count: Math.max(0, +$('#count').value || 0), name: $('#pname').value,

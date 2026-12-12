@@ -4,15 +4,16 @@
 import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
-import { patternPicker, viewSwitch, patternFollower } from '../../../js/patview.js?v=20261212fl';
-import { arrange, defaultPicks, drumNotes, files, slotName, slotPath, DRUM_MAP, VOICE_NAMES, SLOTS, VERSION } from './m2t8-core.js?v=20261212fl';
+import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
+import { arrange, defaultPicks, drumNotes, files, slotHasNotes, slotName, slotPath, DRUM_MAP, VOICE_NAMES, SLOTS, VERSION } from './m2t8-core.js?v=20261212bk';
 setupMode('m2t8');
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const state = { song: null, file: '', drums: [], bass: '', map: {}, r: null, backup: null, orig: {}, edStep: 0 };
 $('#version').textContent = `v${VERSION}`;
-$('#start').innerHTML = Array.from({ length: SLOTS }, (_, i) => `<option value="${i}">${slotName(i)}</option>`).join('');
+const startPick = startPicker($('#start-bank'), $('#start-num'), () => { if (state.song) update(); });
+startPick.fill(Array(SLOTS).fill(''));
 const showSteps = (on) => document.querySelectorAll('.after-load').forEach((e) => { e.hidden = !on; });
 
 // GM drum names for notes 35-81.
@@ -86,15 +87,18 @@ function renderDrums() {
 $('#drummap').addEventListener('change', (ev) => { const s = ev.target.closest('select'); if (!s) return; state.map[s.dataset.note] = s.value; update(); });
 
 // ---------- Step 4: arrange and preview ----------
-['start', 'steps', 'frombar', 'shuffle'].forEach((id) => $('#' + id).addEventListener('change', update));
-const opts = () => ({ drums: state.drums, bass: state.bass, map: state.map, start: +$('#start').value, steps: +$('#steps').value, fromBar: Math.max(1, +$('#frombar').value || 1) });
+['steps', 'frombar', 'shuffle'].forEach((id) => $('#' + id).addEventListener('change', update));
+const opts = () => ({ drums: state.drums, bass: state.bass, map: state.map, start: startPick.value, steps: +$('#steps').value, fromBar: Math.max(1, +$('#frombar').value || 1) });
 const shuffle = () => Math.max(0, Math.min(100, Math.round(+$('#shuffle').value || 0)));
 
 function update() {
   stop();
   const r = state.r = arrange(state.song, opts());
   state.orig = {};                                           // a rebuild drops hand edits
-  $('#warnings').innerHTML = r.warn.map((w) => `<li>${esc(w)}</li>`).join('');
+  const over = state.backup ? r.pats.filter((p) => slotHasNotes(state.backup, p.slot)).map((p) => slotName(p.slot)) : [];
+  const warn = [...r.warn];
+  if (over.length) warn.unshift(`${over.length === 1 ? 'Pattern' : 'Patterns'} ${over.join(', ')} in your backup already ${over.length === 1 ? 'holds' : 'hold'} notes: the new ${over.length === 1 ? 'pattern replaces it' : 'patterns replace them'}.`);
+  $('#warnings').innerHTML = warn.map((w) => `<li>${esc(w)}</li>`).join('');
   renderPats();
   $('#first-slot').textContent = r.pats.length ? `${slotName(r.pats[0].slot)} to ${slotName(r.pats.at(-1).slot)}` : '';
   $('#tempo-note').textContent = `${Math.round(r.tempo)} BPM for this song`;
@@ -319,7 +323,20 @@ function play(from, one = false) {
   timer = setInterval(tick, 25); tick();
 }
 
-// ---------- Step 5: backup and download ----------
+// ---------- Step 1 (start from): a T-8 backup, or 64 blank patterns ----------
+const useBackup = () => $('#use-backup').checked;
+function startNote() {
+  $('#backup-pick').hidden = !useBackup();
+  $('#save-note').innerHTML = !useBackup()
+    ? 'You started with <b>64 blank patterns</b>: the download holds all 64, the new ones and blank ones. Restoring it replaces <b>every</b> pattern on the T-8.'
+    : state.backup ? 'You started from <b>your T-8 backup</b>: the download holds all 64 patterns, yours with the new ones in place.'
+    : 'No backup added yet (step 1): the download holds only the new patterns.';
+}
+$('#use-backup').addEventListener('change', () => {
+  if (!useBackup()) { state.backup = null; $('#backup').value = ''; $('#backup-status').textContent = 'No backup added.'; startPick.fill(Array(SLOTS).fill(''), startPick.value); }
+  startNote(); if (state.song) update();
+});
+startNote();
 $('#backup').addEventListener('change', async (ev) => {
   const m = new Map();
   for (const f of ev.target.files) {
@@ -331,12 +348,18 @@ $('#backup').addEventListener('change', async (ev) => {
   state.backup = m.size ? m : null;
   $('#backup-status').textContent = !m.size ? 'No T-8 pattern files found in that folder.'
     : missing ? `Backup added: ${m.size} pattern files (${missing} missing; those slots get only the new patterns).` : 'Backup added: all 64 patterns.';
+  const marks = Array.from({ length: SLOTS }, (_, i) => (slotHasNotes(state.backup, i) ? '•' : ''));
+  if (state.backup) $('#backup-status').textContent += ` ${marks.filter(Boolean).length} hold notes (marked • in the First pattern list).`;
+  startPick.fill(marks, startPick.value);
+  startNote(); if (state.song) update();
 });
+
+// ---------- Step 5: download ----------
 
 $('#build').addEventListener('click', () => {
   const r = state.r; if (!r?.pats.length) return;
   const enc = new TextEncoder();
-  const list = files(r, { shuffle: shuffle(), backup: state.backup });
+  const list = files(r, { shuffle: shuffle(), backup: state.backup, blank: !useBackup() });
   const blob = writeZip(list.map((f) => ({ name: f.name, data: enc.encode(f.text) })));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);

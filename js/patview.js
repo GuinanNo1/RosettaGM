@@ -66,3 +66,28 @@ export function patternFollower(views, picker) {
     reset() { last = -1; },
   };
 }
+
+// "First pattern" as two pickers (Ian, 12 Dec 2026): bank (or group), then number within it.
+// fill(labels, first): labels[i] is the text after the number for slot i ('' for none).
+// value: the slot (0-based). onChange() when either picker changes.
+export function startPicker(bankSel, numSel, onChange, per = 16) {
+  let labels = [];
+  const fillNums = (keep) => {
+    const b = +bankSel.value;
+    numSel.innerHTML = Array.from({ length: per }, (_, n) => {
+      const t = labels[b * per + n];
+      return `<option value="${n}"${n === keep ? ' selected' : ''}>${String(n + 1).padStart(2, '0')}${t ? ' ' + t : ''}</option>`;
+    }).join('');
+  };
+  const api = {
+    get value() { return +bankSel.value * per + +numSel.value; },
+    fill(list, first = 0) {
+      labels = list;
+      bankSel.innerHTML = Array.from({ length: Math.ceil(list.length / per) }, (_, b) => `<option value="${b}">${b + 1}</option>`).join('');
+      bankSel.value = String(Math.floor(first / per)); fillNums(first % per);
+    },
+  };
+  bankSel.addEventListener('change', () => { fillNums(+numSel.value); onChange(); });
+  numSel.addEventListener('change', onChange);
+  return api;
+}

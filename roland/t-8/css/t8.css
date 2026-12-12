@@ -36,3 +36,7 @@ ol.steps li { margin: 4px 0; }
 
 .t8-bassctl { display: inline-flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
 .t8-bassctl select { font: inherit; }
+.t8-startfrom { margin: 0 0 12px; }
+.t8-startfrom > label { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.t8-startfrom p { margin: 6px 0; }
+.t8-startfrom .small-note { color: var(--muted); font-weight: 400; }
