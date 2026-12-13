@@ -1,16 +1,127 @@
 // SH4dGM tone map page: lists roland/sh-4d/data/sh4d-gm.json with each tone's bank select and program.
-import { loadTones, esc } from './sh4d-ui.js?v=20261213';
+// ▶ SH-4d plays the recording of the picked preset (audio/tones/), ▶ GM plays the General MIDI sound it
+// stands for (EP_GM samples). "Try" opens a Model + Sound picker in the row: a different pick goes on the
+// swap list at the bottom (kept in this browser only; the map itself doesn't change).
+import { loadTones, esc, tonePicker, loadToneAudio, toneAudioBtn, stopToneAudio, playGm, stopGm, PLAY_ICON } from './sh4d-ui.js?v=20261213t';
 import { toneIndex } from './sh4d-core.js?v=20261213t';
 
 const FAMILIES = ['Piano', 'Chromatic Percussion', 'Organ', 'Guitar', 'Bass', 'Strings', 'Ensemble', 'Brass', 'Reed', 'Pipe', 'Synth Lead', 'Synth Pad', 'Synth Effects', 'Ethnic', 'Percussive', 'Sound Effects'];
 const num = (n) => `<td class="c-num">${n}</td>`;
+const pad3 = (n) => String(n).padStart(3, '0');
+const KEY = 'rosettagm-sh4dgm-swaps';
 
-const tones = await loadTones(new URL('../data/sh4d-tones.json?v=20261212e', import.meta.url));
+const [tones] = await Promise.all([
+  loadTones(new URL('../data/sh4d-tones.json?v=20261212e', import.meta.url)),
+  loadToneAudio(new URL('../audio/tones/index.json', import.meta.url)),
+]);
 const idx = toneIndex(tones);
 document.querySelector('#version').textContent = `v${tones.gm.version}`;
-document.querySelector('#gm-tones tbody').innerHTML = idx.gm.map((t, p) => {
-  const head = p % 8 ? '' : `<tr class="fam"><th colspan="7">${String(p + 1).padStart(3, '0')}-${String(p + 8).padStart(3, '0')} ${FAMILIES[p / 8]}</th></tr>`;
-  return `${head}<tr><td>${String(p + 1).padStart(3, '0')} ${esc(tones.gm.tones[p][0])}</td><td>${esc(t.name)}</td><td>${esc(t.group)}</td><td>${esc(t.cat)}</td>${num(t.msb)}${num(t.lsb)}${num(t.pc + 1)}</tr>`;
+
+// GM reference phrase: a short C major line for melodic sounds (bass an octave down), a beat for kits.
+const PPQ = 4;
+const phrase = (p) => {
+  const lo = p >= 32 && p < 40 ? -24 : p >= 40 && p < 48 && p !== 45 ? 0 : -12;
+  return [60, 64, 67, 72, 67, 64].map((n, i) => ({ tick: i * 2, dur: 2, note: n + 12 + lo, vel: 100 }))
+    .concat([{ tick: 12, dur: 8, note: 60 + 12 + lo, vel: 100 }, { tick: 12, dur: 8, note: 64 + 12 + lo, vel: 90 }, { tick: 12, dur: 8, note: 67 + 12 + lo, vel: 90 }]);
+};
+const BEAT = [0, 4, 8, 12].flatMap((s) => [{ tick: s, dur: 1, note: s % 8 ? 38 : 36, vel: 110 }, { tick: s, dur: 1, note: 42, vel: 80 }, { tick: s + 2, dur: 1, note: 42, vel: 70 }]);
+const gmBtn = (program, drums) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'playbtn gmplay'; b.innerHTML = PLAY_ICON;
+  b.title = 'Hear the General MIDI sound this stands for (EP_GM samples)';
+  b.addEventListener('click', () => { stopToneAudio(); playGm(b, { events: drums ? BEAT : phrase(program), ppq: PPQ, tempo: 110, program, drums }); });
+  return b;
+};
+const shBtn = (getTone) => {
+  const b = toneAudioBtn(getTone);
+  b.classList.add('shplay'); b.title = 'Hear the SH-4d preset (recorded on an SH-4d)';
+  b.addEventListener('click', () => stopGm(), true);
+  return b;
+};
+
+// Swap list: { "t:<program>" | "k:<program>": { group, name } } in localStorage.
+let swaps = {};
+try { swaps = JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {}; } catch { swaps = {}; }
+const saveSwaps = () => { try { localStorage.setItem(KEY, JSON.stringify(swaps)); } catch { /* private mode */ } drawSwaps(); };
+
+function tryCell(td, key, mapped, kit) {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'btn trybtn'; btn.textContent = 'Try…';
+  btn.title = kit ? 'Try another SH-4d kit for this drum kit' : 'Try another SH-4d tone for this instrument';
+  const open = () => {
+    btn.remove();
+    const saved = swaps[key];
+    let cur = kit ? (saved && idx.kits.find((k) => k.name === saved.name)) || mapped
+      : (saved && idx.all.find((t) => t.group === saved.group && t.name === saved.name)) || mapped;
+    const set = (t) => {
+      cur = t; play.sync();
+      if (t === mapped) delete swaps[key]; else swaps[key] = { group: t.group, name: t.name };
+      td.closest('tr').classList.toggle('swapped', t !== mapped); saveSwaps();
+    };
+    const play = shBtn(() => cur);
+    let pick;
+    if (kit) {
+      pick = document.createElement('select');
+      pick.setAttribute('aria-label', 'Try another kit');
+      pick.innerHTML = idx.kits.map((k) => `<option value="${k.pc}"${k === cur ? ' selected' : ''}>${String(k.pc + 1).padStart(2, '0')} ${esc(k.name)}</option>`).join('');
+      pick.addEventListener('change', () => set(idx.kits[+pick.value]));
+    } else pick = tonePicker(idx, cur, set);
+    const back = document.createElement('button');
+    back.type = 'button'; back.className = 'btn trybtn'; back.textContent = 'Map pick'; back.title = 'Go back to the map\'s pick';
+    back.addEventListener('click', () => { td.replaceChildren(); set(mapped); tryCell(td, key, mapped, kit); });
+    const row = document.createElement('div'); row.className = 'tryrow'; row.append(play, pick, back);
+    td.append(row);
+  };
+  btn.addEventListener('click', open);
+  td.append(btn);
+  if (swaps[key]) { open(); td.closest('tr').classList.add('swapped'); }
+}
+
+// GM instruments
+const tbody = document.querySelector('#gm-tones tbody');
+tbody.innerHTML = idx.gm.map((t, p) => {
+  const head = p % 8 ? '' : `<tr class="fam"><th colspan="9">${pad3(p + 1)}-${pad3(p + 8)} ${FAMILIES[p / 8]}</th></tr>`;
+  return `${head}<tr data-p="${p}"><td class="c-play"></td><td>${pad3(p + 1)} ${esc(tones.gm.tones[p][0])}</td><td>${esc(t.name)}</td><td>${esc(t.group)}</td><td>${esc(t.cat)}</td>${num(t.msb)}${num(t.lsb)}${num(t.pc + 1)}<td class="c-try"></td></tr>`;
 }).join('');
-document.querySelector('#gm-kits tbody').innerHTML = idx.gmKits.map((k) => `<tr><td>${String(k.program + 1).padStart(3, '0')} ${esc(k.gsName)}</td><td>${String(k.kit.pc + 1).padStart(2, '0')} ${esc(k.kit.name)}</td>${num(k.kit.pc + 1)}</tr>`).join('');
-document.querySelector('#gm-poly tbody').innerHTML = idx.gmPoly.map(({ program: p, tone: t }) => `<tr><td>${String(p + 1).padStart(3, '0')} ${esc(tones.gm.tones[p][0])}</td><td>${esc(t.name)}</td><td>${esc(t.group)}</td>${num(t.msb)}${num(t.lsb)}${num(t.pc + 1)}</tr>`).join('');
+for (const tr of tbody.querySelectorAll('tr[data-p]')) {
+  const p = +tr.dataset.p, t = idx.gm[p];
+  tr.querySelector('.c-play').append(shBtn(() => t), gmBtn(p, false));
+  tryCell(tr.querySelector('.c-try'), `t:${p}`, t, false);
+}
+
+// Chord (poly) tones
+const poly = document.querySelector('#gm-poly tbody');
+poly.innerHTML = idx.gmPoly.map(({ program: p, tone: t }) => `<tr><td class="c-play"></td><td>${pad3(p + 1)} ${esc(tones.gm.tones[p][0])}</td><td>${esc(t.name)}</td><td>${esc(t.group)}</td>${num(t.msb)}${num(t.lsb)}${num(t.pc + 1)}</tr>`).join('');
+[...poly.rows].forEach((tr, i) => tr.querySelector('.c-play').append(shBtn(() => idx.gmPoly[i].tone)));
+
+// Kits
+const kits = document.querySelector('#gm-kits tbody');
+kits.innerHTML = idx.gmKits.map((k) => `<tr><td class="c-play"></td><td>${pad3(k.program + 1)} ${esc(k.gsName)}</td><td>${String(k.kit.pc + 1).padStart(2, '0')} ${esc(k.kit.name)}</td>${num(k.kit.pc + 1)}<td class="c-try"></td></tr>`).join('');
+[...kits.rows].forEach((tr, i) => {
+  const k = idx.gmKits[i];
+  tr.querySelector('.c-play').append(shBtn(() => k.kit), gmBtn(k.program, true));
+  tryCell(tr.querySelector('.c-try'), `k:${k.program}`, k.kit, true);
+});
+
+// Swap list
+const swapText = () => Object.keys(swaps).sort((a, b) => (a[0] === b[0] ? +a.slice(2) - +b.slice(2) : a[0] === 't' ? -1 : 1)).map((key) => {
+  const p = +key.slice(2), s = swaps[key];
+  if (key[0] === 'k') return `Kit ${pad3(p + 1)} ${idx.gmKits.find((k) => k.program === p)?.gsName}: ${idx.gmKits.find((k) => k.program === p)?.kit.name} -> ${s.name}`;
+  return `${pad3(p + 1)} ${tones.gm.tones[p][0]}: ${idx.gm[p].name} (${idx.gm[p].group}) -> ${s.name} (${s.group})`;
+}).join('\n');
+function drawSwaps() {
+  const text = swapText();
+  document.querySelector('#swaplist').textContent = text || 'No swaps yet. Press Try… on a row and pick another sound.';
+  document.querySelector('#swapcopy').disabled = document.querySelector('#swapclear').disabled = !text;
+}
+document.querySelector('#swapcopy').addEventListener('click', async (e) => {
+  try { await navigator.clipboard.writeText(swapText()); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Select the list and copy'; }
+  setTimeout(() => { e.target.textContent = 'Copy list'; }, 2000);
+});
+document.querySelector('#swapclear').addEventListener('click', () => {
+  swaps = {}; saveSwaps();
+  for (const td of document.querySelectorAll('td.c-try')) { const tr = td.closest('tr'); tr.classList.remove('swapped'); td.replaceChildren(); }
+  [...tbody.querySelectorAll('tr[data-p]')].forEach((tr) => tryCell(tr.querySelector('.c-try'), `t:${tr.dataset.p}`, idx.gm[+tr.dataset.p], false));
+  [...kits.rows].forEach((tr, i) => tryCell(tr.querySelector('.c-try'), `k:${idx.gmKits[i].program}`, idx.gmKits[i].kit, true));
+});
+drawSwaps();
