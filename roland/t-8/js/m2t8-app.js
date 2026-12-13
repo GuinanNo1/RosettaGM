@@ -5,12 +5,13 @@ import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
-import { arrange, autoGrid, stepsPerBar, defaultPicks, drumNotes, files, slotHasNotes, slotName, slotPath, DRUM_MAP, VOICE_NAMES, SLOTS, VERSION } from './m2t8-core.js?v=20261212t8g';
+import { createPlayer } from './t8-play.js?v=20261213ed';
+import { arrange, autoGrid, stepsPerBar, defaultPicks, drumNotes, files, slotHasNotes, slotName, slotPath, DRUM_MAP, VOICE_NAMES, SLOTS, VERSION } from './m2t8-core.js?v=20261213ed';
 setupMode('m2t8');
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const state = { song: null, file: '', drums: [], bass: '', map: {}, r: null, backup: null, orig: {}, edStep: 0 };
+const state = { song: null, file: '', drums: [], bass: '', map: {}, r: null, backup: null, orig: {}, edStep: 0, undo: [], clip: null };
 $('#version').textContent = `v${VERSION}`;
 const startPick = startPicker($('#start-bank'), $('#start-num'), () => { if (state.song) update(); });
 startPick.fill(Array(SLOTS).fill(''));
@@ -108,7 +109,7 @@ const shuffle = () => Math.max(0, Math.min(100, Math.round(+$('#shuffle').value 
 function update() {
   stop();
   const r = state.r = arrange(state.song, opts());
-  state.orig = {};                                           // a rebuild drops hand edits
+  state.orig = {}; state.undo = [];                          // a rebuild drops hand edits
   const over = state.backup ? r.pats.filter((p) => slotHasNotes(state.backup, p.slot)).map((p) => slotName(p.slot)) : [];
   const warn = [...r.warn];
   if (over.length) warn.unshift(`${over.length === 1 ? 'Pattern' : 'Patterns'} ${over.join(', ')} in your backup already ${over.length === 1 ? 'holds' : 'hold'} notes: the new ${over.length === 1 ? 'pattern replaces it' : 'patterns replace them'}.`);
@@ -140,7 +141,7 @@ function renderPats() {
 // ---------- Advanced: edit a pattern by hand ----------
 const clone = (p) => JSON.parse(JSON.stringify(p));
 // Pattern views: "Edit single pattern" (always) and "View all patterns" (Advanced only).
-const picker = patternPicker($('#ed-bank'), $('#ed-num'), () => { state.edStep = 0; renderEditor(); if (loopOne >= 0) edLoop(); });
+const picker = patternPicker($('#ed-bank'), $('#ed-num'), () => { state.edStep = 0; renderEditor(); if (player.looping >= 0) edLoop(); });
 const views = viewSwitch($('#views'));
 const follow = patternFollower(views, picker);   // the view keeps up with the pattern playing
 const editPat = () => state.r?.pats.find((p) => p.slot === picker.slot());
@@ -178,12 +179,18 @@ function renderEditor() {
   $('#ed-accent').checked = !!b.accent; $('#ed-accent').disabled = b.state !== 1;
   $('#ed-slide').checked = !!b.slide; $('#ed-slide').disabled = b.state === 0;
   $('#ed-reset').disabled = !state.orig[p.slot];
+  $('#ed-undo').disabled = !state.undo.length;
 }
 const lastNote = (p, s) => { for (let i = s; i >= 0; i--) if (p.bass[i].state === 1) return p.bass[i].note; return 36; };
 $('#ed-note').innerHTML = Array.from({ length: 61 }, (_, i) => `<option value="${i + 12}">${noteName(i + 12)}</option>`).join('');
 
 // Changes only touch the pattern objects, so a running preview picks them up on its next pass.
-function changed(p, before) { if (!state.orig[p.slot]) state.orig[p.slot] = before; renderPats(); renderEditor(); }
+function changed(p, before) {
+  if (!state.orig[p.slot]) state.orig[p.slot] = before;
+  state.undo.push({ slot: p.slot, p: before });
+  if (state.undo.length > 200) state.undo.shift();
+  renderPats(); renderEditor();
+}
 
 $('#ed-grid').addEventListener('click', (ev) => {
   const btn = ev.target.closest('button'); const p = editPat(); if (!btn || !p) return;
@@ -208,134 +215,89 @@ $('#ed-state').addEventListener('change', () => {
 $('#ed-note').addEventListener('change', () => { const p = editPat(); if (!p) return; const before = clone(p); p.bass[state.edStep].note = +$('#ed-note').value; changed(p, before); });
 $('#ed-accent').addEventListener('change', () => { const p = editPat(); if (!p) return; const before = clone(p); p.bass[state.edStep].accent = $('#ed-accent').checked; changed(p, before); });
 $('#ed-slide').addEventListener('change', () => { const p = editPat(); if (!p) return; const before = clone(p); p.bass[state.edStep].slide = $('#ed-slide').checked; changed(p, before); });
+// Copy, Paste, Clear, Undo: the same bar as t8DECK. Undo steps back through every edit, in any
+// pattern (it switches to that pattern); a rebuild empties it.
 $('#ed-clear').addEventListener('click', () => {
   const p = editPat(); if (!p) return; const before = clone(p);
   p.rhythm = p.rhythm.map(() => ({})); p.bass = p.bass.map(() => ({ state: 0 }));
   changed(p, before);
 });
+$('#ed-copy').addEventListener('click', () => {
+  const p = editPat(); if (!p) return;
+  state.clip = clone(p); $('#ed-paste').disabled = false;
+  $('#ed-status').textContent = `Copied ${slotName(p.slot)}.`;
+});
+$('#ed-paste').addEventListener('click', () => {
+  const p = editPat(); if (!p || !state.clip) return; const before = clone(p);
+  Object.assign(p, clone(state.clip), { slot: p.slot });
+  $('#ed-status').textContent = `Pasted into ${slotName(p.slot)}.`;
+  changed(p, before);
+});
+$('#ed-undo').addEventListener('click', () => {
+  const u = state.undo.pop(); if (!u) return;
+  const p = state.r?.pats.find((x) => x.slot === u.slot); if (!p) return;
+  Object.assign(p, u.p);
+  if (state.orig[p.slot] && JSON.stringify(p) === JSON.stringify(state.orig[p.slot])) delete state.orig[p.slot];
+  if (picker.slot() !== p.slot) picker.select(p.slot);
+  $('#ed-status').textContent = '';
+  renderPats(); renderEditor();
+});
 $('#ed-reset').addEventListener('click', () => {
   const p = editPat(); if (!p || !state.orig[p.slot]) return;
+  state.undo.push({ slot: p.slot, p: clone(p) });
   Object.assign(p, state.orig[p.slot]); delete state.orig[p.slot];
   renderPats(); renderEditor();
 });
-// Editor transport: Play loops the pattern being edited, Stop stops; picking another pattern while
-// it loops moves the loop there.
-const edLoop = () => { const p = editPat(); if (!p) return; stop(); play(state.r.pats.indexOf(p), true); $('#ed-play').setAttribute('aria-pressed', 'true'); };
+// Editor transport (as in t8DECK): Play loops the pattern being edited, Play on plays it and the
+// patterns after it, Stop stops; picking another pattern while one loops moves the loop there.
+// Follow (on by default) keeps the view on the pattern playing.
+const edLoop = () => { const p = editPat(); if (p) play(state.r.pats.indexOf(p), true); };
 $('#ed-play').addEventListener('click', edLoop);
+$('#ed-playon').addEventListener('click', () => { const p = editPat(); if (p) play(state.r.pats.indexOf(p)); });
 $('#ed-stop').addEventListener('click', stop);
 
-// A small WebAudio stand-in for the T-8, step by step. Every sound of one playback goes through
-// its own bus, so stopping cuts held bass notes and sounds already scheduled ahead.
-let ctx = null, timer = null, bus = null, loopOne = -1;
-function stop() {
-  if (timer) clearInterval(timer); timer = null;
-  if (bus) { const b = bus; b.gain.setTargetAtTime(0, ctx.currentTime, 0.01); setTimeout(() => b.disconnect(), 100); bus = null; }
-  loopOne = -1; follow.reset();
-  $('#play').textContent = 'Play preview';
-  document.querySelectorAll('.t8-pat.now').forEach((e) => e.classList.remove('now'));
-  document.querySelectorAll('.t8-grid i.play, #ed-grid button.play').forEach((e) => e.classList.remove('play'));
-  $('#ed-play').setAttribute('aria-pressed', 'false');
-  document.querySelectorAll('.t8-mini[aria-pressed="true"]').forEach((e) => { e.setAttribute('aria-pressed', 'false'); e.textContent = '▶'; e.title = 'Play this pattern'; });
-}
-$('#play').addEventListener('click', () => (timer ? stop() : play(0)));
-$('#pats').addEventListener('click', (ev) => {
-  const mini = ev.target.closest('.t8-mini');
-  if (mini) { const i = +mini.dataset.i, was = loopOne === i; stop(); if (!was) play(i, true); return; }
-  const p = ev.target.closest('.t8-pat'); if (p) { stop(); play(+p.dataset.i); }
+// The preview player is t8DECK's (t8-play.js): it reads the pattern objects on every step, so
+// edits are heard on the next pass.
+const player = createPlayer({
+  pats: () => state.r?.pats ?? [],
+  tempo: () => state.r.tempo,
+  onStep(pi, s) {
+    const p = state.r.pats[pi]; if (!p) return;
+    document.querySelectorAll('.t8-grid i.play, #ed-grid button.play').forEach((e) => e.classList.remove('play'));
+    const el = document.querySelector(`.t8-pat[data-i="${pi}"]`);
+    document.querySelectorAll('.t8-pat.now').forEach((e) => e !== el && e.classList.remove('now'));
+    if ($('#ed-follow').checked) follow.at(pi, p.slot, el);
+    if (el) { el.classList.add('now'); el.querySelectorAll(`i[data-s="${s}"]`).forEach((e) => e.classList.add('play')); }
+    if (editPat() === p) document.querySelectorAll(`#ed-grid button[data-s="${s}"]`).forEach((e) => e.classList.add('play'));
+  },
+  onStop() {
+    follow.reset();
+    $('#play').textContent = 'Play preview';
+    document.querySelectorAll('.t8-pat.now').forEach((e) => e.classList.remove('now'));
+    document.querySelectorAll('.t8-grid i.play, #ed-grid button.play').forEach((e) => e.classList.remove('play'));
+    $('#ed-play').setAttribute('aria-pressed', 'false'); $('#ed-playon').setAttribute('aria-pressed', 'false');
+    document.querySelectorAll('.t8-mini[aria-pressed="true"]').forEach((e) => { e.setAttribute('aria-pressed', 'false'); e.textContent = '▶'; e.title = 'Play this pattern'; });
+  },
 });
-
-function noise(t, dur, gain, type, freq) {
-  const len = Math.ceil(ctx.sampleRate * dur), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-  const src = ctx.createBufferSource(); src.buffer = buf;
-  const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq;
-  const g = ctx.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  src.connect(f).connect(g).connect(bus); src.start(t);
-}
-function tone(t, f0, f1, dur, gain) {
-  const o = ctx.createOscillator(), g = ctx.createGain();
-  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.connect(g).connect(bus); o.start(t); o.stop(t + dur);
-}
-const DRUM = {
-  BD: (t, a) => tone(t, 150, 45, 0.35, a),
-  SD: (t, a) => { tone(t, 220, 160, 0.1, a * 0.5); noise(t, 0.18, a * 0.6, 'highpass', 1500); },
-  LT: (t, a) => tone(t, 180, 110, 0.3, a * 0.8),
-  HT: (t, a) => { for (const d of [0, 0.012, 0.024]) noise(t + d, 0.12, a * 0.5, 'bandpass', 1200); },
-  CH: (t, a) => noise(t, 0.05, a * 0.35, 'highpass', 7000),
-  OH: (t, a) => noise(t, 0.3, a * 0.3, 'highpass', 6000),
-};
-const hz = (n) => 440 * 2 ** ((n - 69) / 12);
-
-// The note a tie continues: walk back to the step that started it.
-function tiedNote(pi, s) {
-  const pats = state.r.pats;
-  for (;;) {
-    if (--s < 0) { if (--pi < 0) return null; s = pats[pi].length - 1; }
-    const b = pats[pi].bass[s];
-    if (b.state === 1) return b;
-    if (b.state !== 2) return null;
-  }
-}
-
+function stop() { player.stop(); }
 // Play from pattern `from` to the end, or (one) loop that pattern until stopped.
 function play(from, one = false) {
-  const r = state.r; if (!r?.pats.length) return;
-  ctx ??= new AudioContext(); ctx.resume();
-  bus = ctx.createGain(); bus.connect(ctx.destination);
-  const sd = 60 / r.tempo / 4;
-  let pi = from, s = 0, t = ctx.currentTime + 0.05, osc = null, og = null;
+  if (!state.r?.pats.length) return;
+  player.stop(); player.play(from, one);
+  $('#play').textContent = 'Stop';
+  const ed = editPat() === state.r.pats[from];
   if (one) {
-    loopOne = from;
     const m = document.querySelector(`.t8-mini[data-i="${from}"]`);
     if (m) { m.setAttribute('aria-pressed', 'true'); m.textContent = '■'; m.title = 'Stop'; }
-  }
-  $('#play').textContent = 'Stop';
-  const startNote = (b, t) => {
-    osc = ctx.createOscillator(); osc.type = 'sawtooth'; osc.frequency.setValueAtTime(hz(b.note), t);
-    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = b.accent ? 1400 : 800;
-    og = ctx.createGain(); og.gain.setValueAtTime(b.accent ? 0.3 : 0.2, t);
-    osc.connect(f).connect(og).connect(bus); osc.start(t);
-  };
-  const tick = () => {
-    while (t < ctx.currentTime + 0.12) {
-      const p = r.pats[pi];
-      if (!p) { const b = bus; clearInterval(timer); setTimeout(() => { if (bus === b) stop(); }, Math.max(0, (t - ctx.currentTime) * 1000) + 300); return; }
-      const row = p.rhythm[s], acc = row.AC ? 1.4 : 1;
-      for (const k in DRUM) if (row[k]) DRUM[k](t, Math.min(1, row[k].vel / 10 * 0.7 * acc));
-      const b = p.bass[s];
-      if (b.state === 1) {
-        if (osc && !(osc.slide)) { og.gain.setTargetAtTime(0, t, 0.01); osc.stop(t + 0.1); osc = null; }
-        if (osc) osc.frequency.setTargetAtTime(hz(b.note), t, 0.03);
-        else startNote(b, t);
-        osc.slide = b.slide;
-      } else if (b.state === 2) {
-        if (!osc) { const from = tiedNote(pi, s); if (from) startNote(from, t); }   // starting mid-note
-        if (osc) osc.slide = b.slide;
-      }
-      else if (osc) { og.gain.setTargetAtTime(0, t, 0.01); osc.stop(t + 0.1); osc = null; }
-      if (osc && !osc.slide && b.state !== 0) {
-        const next = s + 1 < p.length ? p.bass[s + 1] : one ? null : r.pats[pi + 1]?.bass[0];
-        if (!next || next.state !== 2) { og.gain.setTargetAtTime(0, t + sd * 0.6, 0.01); osc.stop(t + sd); osc = null; }
-      }
-      const at = t, ps = pi, ss = s;
-      const myBus = bus;
-      setTimeout(() => { if (!timer || bus !== myBus) return; document.querySelectorAll('.t8-grid i.play').forEach((e) => e.classList.remove('play'));
-        const el = document.querySelector(`.t8-pat[data-i="${ps}"]`); document.querySelectorAll('.t8-pat.now').forEach((e) => e !== el && e.classList.remove('now'));
-        follow.at(ps, state.r.pats[ps].slot, el);
-        if (el) { el.classList.add('now'); el.querySelectorAll(`i[data-s="${ss}"]`).forEach((e) => e.classList.add('play')); }
-        document.querySelectorAll('#ed-grid button.play').forEach((e) => e.classList.remove('play'));
-        if (editPat() === state.r.pats[ps]) document.querySelectorAll(`#ed-grid button[data-s="${ss}"]`).forEach((e) => e.classList.add('play')); }, Math.max(0, (at - ctx.currentTime) * 1000));
-      t += sd; s++;
-      if (s >= p.length) {
-        s = 0; if (!one) pi++;
-        if (osc && (one || !r.pats[pi]) && osc.slide) { og.gain.setTargetAtTime(0, t, 0.01); osc.stop(t + 0.1); osc = null; }   // nothing to slide into
-      }
-    }
-  };
-  timer = setInterval(tick, 25); tick();
+    if (ed) $('#ed-play').setAttribute('aria-pressed', 'true');
+  } else if (ed) $('#ed-playon').setAttribute('aria-pressed', 'true');
 }
+$('#play').addEventListener('click', () => (player.playing ? stop() : play(0)));
+$('#pats').addEventListener('click', (ev) => {
+  const mini = ev.target.closest('.t8-mini');
+  if (mini) { const i = +mini.dataset.i, was = player.looping === i; stop(); if (!was) play(i, true); return; }
+  const p = ev.target.closest('.t8-pat'); if (p) play(+p.dataset.i);
+});
 
 // ---------- Step 1 (start from): a T-8 backup, or 64 blank patterns ----------
 const useBackup = () => $('#use-backup').checked;
