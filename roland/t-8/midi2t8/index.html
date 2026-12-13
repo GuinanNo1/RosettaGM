@@ -24,7 +24,7 @@
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-m2t8')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 <link rel="stylesheet" href="../../../css/app.css?v=20261212pv">
-<link rel="stylesheet" href="../css/t8.css?v=20261212t8g">
+<link rel="stylesheet" href="../css/t8.css?v=20261213ed">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -204,10 +204,13 @@
         <label>Pattern <select id="ed-num"></select></label>
         <span class="pp-transport">
           <button class="btn primary pp-play" id="ed-play" type="button" aria-pressed="false" title="Loop this pattern">▶ Play</button>
+          <button class="btn pp-play" id="ed-playon" type="button" aria-pressed="false" title="Play this pattern and the ones after it, in order">▶▶ Play on</button>
           <button class="btn" id="ed-stop" type="button" title="Stop">■ Stop</button>
         </span>
+        <label title="While playing, show each pattern as it plays"><input type="checkbox" id="ed-follow" checked> Follow</label>
       </div>
-      <p class="hint">Pick a pattern by bank and number, then click the grid. A drum step turns on with the velocity below, or off. Click a bass step to pick it, click it again to go Off → Note → Tie, and set its note, accent and slide below. Edits are played and go into the download; changing parts, drum sounds or the settings above rebuilds the patterns and drops them. T-8 patterns have no names, so there's no name box here.</p>
+      <p class="t8-patbar"><button class="btn" id="ed-copy" type="button">Copy</button> <button class="btn" id="ed-paste" type="button" disabled>Paste</button> <button class="btn" id="ed-clear" type="button">Clear</button> <button class="btn" id="ed-undo" type="button" disabled>Undo</button> <button class="btn" id="ed-reset" type="button" title="Put this pattern back as MIDI2t8 converted it">Reset to converted</button> <span class="status" id="ed-status"></span></p>
+      <p class="hint">Pick a pattern by bank and number, then click the grid. <b>Play</b> loops the pattern, <b>Play on</b> plays it and the patterns after it. Copy a pattern and paste it into another; Undo steps back through your edits. A drum step turns on with the velocity below, or off. Click a bass step to pick it, click it again to go Off → Note → Tie, and set its note, accent and slide below. Edits are played and go into the download; changing parts, drum sounds or the settings above rebuilds the patterns and drops them. T-8 patterns have no names, so there's no name box here.</p>
       <div class="tablewrap"><div class="pgrid" id="ed-grid"></div></div>
       <div class="t8-opts t8-edctl">
         <label>New drum hits at velocity <select id="ed-vel"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option value="10">10</option></select></label>
@@ -217,7 +220,6 @@
           <label><input type="checkbox" id="ed-accent"> Accent</label>
           <label><input type="checkbox" id="ed-slide"> Slide</label></span>
       </div>
-      <p><button class="btn" id="ed-clear" type="button">Clear this pattern</button> <button class="btn" id="ed-reset" type="button">Undo my edits to this pattern</button></p>
     </div>
     <div data-pane="all" hidden>
       <p class="hint">The preview plays what will be written to the T-8, with simple stand-in sounds and without shuffle. Press ▶ on a pattern to loop just that pattern, or click anywhere else on a pattern to play the song from there.</p>
@@ -254,6 +256,6 @@
 <footer class="wrap sitefoot">
   <p>The T-8 pattern format was first decoded by <a href="https://github.com/wcmCloud/Roland-Aira-Compact-T8">Roland-Aira-Compact-T8</a> and checked against backups from a T-8. Not affiliated with Roland; "T-8" and "AIRA Compact" are Roland's trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2t8-app.js?v=20261212t8g"></script>
+<script type="module" src="../js/m2t8-app.js?v=20261213ed"></script>
 </body>
 </html>

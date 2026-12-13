@@ -35,6 +35,14 @@ BACKUP-2 unchanged, BACKUP-3 shuffle 90 on 1-01 and 50 on 1-02). Format notes: `
 - Tempo typed in (patterns hold none); 8th-note steps double the MIDI tempo and write 6/8, 9/8 or 12/8 when the length fits.
 - Not carried: shuffle (warned), probability. Untested by Ian so far.
 
+## MIDI2t8 0.6 (13 Dec 2026)
+
+- Ian asked for t8DECK's edit controls in MIDI2t8's pattern editor: **▶▶ Play on** (plays the edited pattern and the
+  ones after it) with a **Follow** box (also governs Play preview), and **Copy / Paste / Clear / Undo** (undo stack of
+  up to 200 edits across patterns; Undo switches to the pattern it changes; a rebuild empties it). "Reset to converted"
+  (was "Undo my edits to this pattern") kept. MIDI2t8's inline player is gone: it uses `t8-play.js` like t8DECK and
+  t82MIDI. The bass is still edited on the step row (t8DECK's piano roll not ported). Untested on hardware.
+
 ## MIDI2t8 0.5 (12 Dec 2026)
 
 - Ian's RAWM SMF (12/8, 179 BPM, every note on an 8th) came out with hits on every other step, so each
