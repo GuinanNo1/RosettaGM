@@ -83,7 +83,8 @@ function tryCell(td, key, mapped, kit) {
   if (swaps[key]) { open(); td.closest('tr').classList.add('swapped'); }
 }
 
-// Suggestions by sound (data/sh4d-gm-suggest.json, tools/rank_sh4dgm.py): the 3 closest presets to the
+// Suggestions by sound (data/sh4d-gm-suggest.json, tools/rank_sh4dgm.py; hidden in 0.3.1: Ian found
+// them worse than the name picks, 14 Dec 2026): the 3 closest presets to the
 // EP_GM sample, each with ▶ and Use (puts it on the swap list, like picking it with Try…).
 const sugTones = (p) => (suggest.programs[p] ?? []).map(([g, n]) => idx.all.find((x) => x.group === g && x.name === n)).filter(Boolean);
 function useSwap(tr, p, t) {
@@ -107,14 +108,13 @@ function sugCell(tr, p, mapped) {
 // GM instruments
 const tbody = document.querySelector('#gm-tones tbody');
 tbody.innerHTML = idx.gm.map((t, p) => {
-  const head = p % 8 ? '' : `<tr class="fam"><th colspan="10">${pad3(p + 1)}-${pad3(p + 8)} ${FAMILIES[p / 8]}</th></tr>`;
-  return `${head}<tr data-p="${p}"><td class="c-play"></td><td>${pad3(p + 1)} ${esc(tones.gm.tones[p][0])}</td><td>${esc(t.name)}</td><td>${esc(t.group)}</td><td>${esc(t.cat)}</td>${num(t.msb)}${num(t.lsb)}${num(t.pc + 1)}<td class="c-sug"></td><td class="c-try"></td></tr>`;
+  const head = p % 8 ? '' : `<tr class="fam"><th colspan="9">${pad3(p + 1)}-${pad3(p + 8)} ${FAMILIES[p / 8]}</th></tr>`;
+  return `${head}<tr data-p="${p}"><td class="c-play"></td><td>${pad3(p + 1)} ${esc(tones.gm.tones[p][0])}</td><td>${esc(t.name)}</td><td>${esc(t.group)}</td><td>${esc(t.cat)}</td>${num(t.msb)}${num(t.lsb)}${num(t.pc + 1)}<td class="c-try"></td></tr>`;
 }).join('');
 for (const tr of tbody.querySelectorAll('tr[data-p]')) {
   const p = +tr.dataset.p, t = idx.gm[p];
   tr.querySelector('.c-play').append(shBtn(() => t), gmBtn(p, false));
   tryCell(tr.querySelector('.c-try'), `t:${p}`, t, false);
-  sugCell(tr, p, t);
 }
 
 // Chord (poly) tones
@@ -153,12 +153,6 @@ document.querySelector('#swapclear').addEventListener('click', () => {
   [...kits.rows].forEach((tr, i) => tryCell(tr.querySelector('.c-try'), `k:${idx.gmKits[i].program}`, idx.gmKits[i].kit, true));
 });
 drawSwaps();
-document.querySelector('#sug-all').addEventListener('click', () => {
-  for (const tr of tbody.querySelectorAll('tr[data-p]')) {
-    const p = +tr.dataset.p, top = sugTones(p)[0];
-    if (top && !loadSwaps()[`t:${p}`] && top !== idx.gm[p]) useSwap(tr, p, top);
-  }
-});
 
 // Save session: each unique preset the map uses (swaps applied), in General MIDI order, goes to user
 // tone 129 onwards; RosettaGM writes the 128 GM user tones (001-128) from them (SH4dGM phase 2,
