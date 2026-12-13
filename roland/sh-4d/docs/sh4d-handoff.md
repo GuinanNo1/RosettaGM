@@ -57,10 +57,17 @@ Ian's Mac `~/Documents/Claude/Roland/SH-4D/`: backup-1..4.SVD (backup-4 = chain 
 `patched/midi2sh4d-3-04/SH4d.svd` (Assault on Precinct 13 bars 23-38, 3-04..3-08); project files
 `sh4d/`.
 
+## Recorded tone previews in the converters (13 Dec, PR 98)
+
+MIDI2SH4d 0.10, Circuit2SH4d 0.3 and Move2SH4d 0.3: the tone picker reads **Model** (OSC model group)
+then **Sound**, with a ▶ per part that plays the SH-4d recording of the picked tone (rhythm part: the
+kit's groove), from `audio/tones/index.json` via `loadToneAudio` / `toneAudioBtn` in `sh4d-ui.js` (as in
+SH4dDECK). Hidden for user tones and "Keep the pattern's kit" (no recording). SH4d2MIDI 0.7: ▶ before
+each track name plays the SH-4d tone or kit; the GM ▶ stays by the instrument picker.
+
 ## Open / next
 
-- Tone previews: recording script and steps in `docs/sh4d-tone-recording.md` (13 Dec); output goes to
-  `roland/sh-4d/audio/tones/` (index.json keyed MSB.LSB.PC, read by sh4d-ui.js for SH4dDECK).
+- Tone previews: done (PR 96 recordings; ▶ in SH4dDECK and all converters). Script in `docs/sh4d-tone-recording.md`.
 
 - Hiss heard after the test: the test file used NothinButTheRain (picked by hand in the test, not a
   default; a rain/noise pad). Check whether a default tone is noisy if it happens again.

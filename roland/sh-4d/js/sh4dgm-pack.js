@@ -1,6 +1,6 @@
 // SH4dGM tone map page: lists roland/sh-4d/data/sh4d-gm.json with each tone's bank select and program.
 import { loadTones, esc } from './sh4d-ui.js?v=20261213';
-import { toneIndex } from './sh4d-core.js?v=20261213';
+import { toneIndex } from './sh4d-core.js?v=20261213t';
 
 const FAMILIES = ['Piano', 'Chromatic Percussion', 'Organ', 'Guitar', 'Bass', 'Strings', 'Ensemble', 'Brass', 'Reed', 'Pipe', 'Synth Lead', 'Synth Pad', 'Synth Effects', 'Ethnic', 'Percussive', 'Sound Effects'];
 const num = (n) => `<td class="c-num">${n}</td>`;

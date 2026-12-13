@@ -6,7 +6,7 @@
 // rhythm part (each pad on a GM drum note 36-62), audio tracks left out.
 import { readSet, analyse, sampleBytes } from '../../../native-instruments/maschine/js/mv2ms-core.js?v=20261212mv2sh';
 import { guessDrumNotes, guessProgram } from '../../../novation/circuit/js/song.js';
-import { RHYTHM, DRUM_LO, DRUM_HI, isChordal } from './sh4d-core.js?v=20261213';
+import { RHYTHM, DRUM_LO, DRUM_HI, isChordal } from './sh4d-core.js?v=20261213t';
 import { samplePitch, sampleBrightness, melodicSamples, brightNote, freePart } from './drum-pitch.js?v=20261213';
 
 export const VERSION = '0.2';

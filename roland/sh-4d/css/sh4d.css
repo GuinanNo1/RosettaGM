@@ -33,7 +33,10 @@ ol.steps li { margin: 4px 0; }
 #tracks select { font: inherit; margin-left: 6px; }
 .playbtn { vertical-align: middle; }
 .trackbtns.sh-five { grid-template-columns: repeat(5, 24px); }
-#parts .playbtn, #tracks .playbtn { display: inline-flex; margin-right: 6px; }
+#parts .playbtn, #tracks .playbtn, #tones .playbtn { display: inline-flex; margin-right: 6px; }
+.playbtn[hidden] { display: none !important; }
+#tones .sh-tone { display: inline-flex; vertical-align: middle; }
+#tones td:last-child { white-space: nowrap; }
 .sh-edited { font: italic 400 0.72rem var(--body, inherit); color: var(--accent); }
 .sh-edgrid { --cw: 13px; --ch: 15px; gap: 1px; }
 .sh-edgrid b { font-size: 0.66rem; }
