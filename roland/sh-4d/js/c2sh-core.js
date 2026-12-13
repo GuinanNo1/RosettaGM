@@ -5,21 +5,44 @@
 // Default parts (Ian, 12 Dec 2026): Synth 1, Synth 2, MIDI 1, MIDI 2 -> synth parts 1-4, the drum
 // tracks -> the rhythm part (GM drum notes from the samples' names, as Circuit2MIDI).
 import {
-  songOf, renderSong, sceneOrder, defaultOrderKind, defaultMapping, ensureDrumNotes, noteFor, usedScenes, PPQ,
+  songOf, renderSong, sceneOrder, defaultOrderKind, defaultMapping, ensureDrumNotes, noteFor, usedScenes, guessProgram, PPQ,
 } from '../../../novation/circuit/js/song.js';
-import { RHYTHM } from './sh4d-core.js';
+import { RHYTHM, isChordal } from './sh4d-core.js?v=20261213';
+import { samplePitch, sampleBrightness, melodicSamples, brightNote, freePart } from './drum-pitch.js?v=20261213';
 
-export const VERSION = '0.1';
+export const VERSION = '0.2';
+
+// Pitch and brightness of the pack's samples (for melodic drum samples and unnamed drum sounds):
+// Map slot -> { pitch, bright }. Pass it to circuitSong as sampleInfo.
+export async function circuitSamples(pack) {
+  const out = new Map();
+  for (const s of pack.samples) {
+    if (!s.present) continue;
+    try {
+      const b = new Uint8Array(await pack.zip.get(s.url)());
+      out.set(s.slot, { pitch: samplePitch(b), bright: sampleBrightness(b) });
+    } catch { /* unreadable sample: no info */ }
+  }
+  return out;
+}
 const NOTE_SUFFIX = /\s([A-G][#b]?)(-?\d)$/;
 
 // orderKind: 'chain' | 'used' | 'custom' (with customOrder text, "1-4, 2x2"), as Circuit2MIDI.
-export function circuitSong(pack, entry, { orderKind, customOrder = '' } = {}) {
+export function circuitSong(pack, entry, { orderKind, customOrder = '', sampleInfo = null } = {}) {
   const song = songOf(pack, entry);
   const rhythm = pack.product === 'circuit-rhythm';
   const mapping = defaultMapping(song, pack);
   mapping.tracks.forEach((m) => { m.on = true; });
   ensureDrumNotes(song, mapping);
-  const moved = fitDrums(song, mapping, rhythm);
+  // Drum tracks whose samples play a tune (at least two pitched, non-drum samples): those samples go to a
+  // synth part at their own pitch.
+  const melodic = new Map();   // track index -> Map slot -> note
+  if (sampleInfo) for (const tr of song.tracks) {
+    if (mapping.tracks[tr.index].mode !== 'drums') continue;
+    const mel = melodicSamples(trackSlots(tr).map((slot) => ({ key: slot, name: song.sampleName(slot), pitch: sampleInfo.get(slot)?.pitch })));
+    if (mel.size) melodic.set(tr.index, mel);
+  }
+  const moved = fitDrums(song, mapping, rhythm, sampleInfo, melodic);
   const kind = orderKind || defaultOrderKind(song);
   const order = sceneOrder(song, kind, customOrder);
   const r = renderSong(song, { order, sceneMutes: true, swing: false });
@@ -31,11 +54,23 @@ export function circuitSong(pack, entry, { orderKind, customOrder = '' } = {}) {
   const sources = [];
   for (const tr of song.tracks) {
     const m = mapping.tracks[tr.index];
-    const notes = [];
+    const notes = [], line = [], mel = melodic.get(tr.index);
     for (const h of r.hits) {
       if (h.track !== tr.index) continue;
+      if (mel?.has(h.sample)) { line.push({ tick: h.tick, dur: Math.max(1, Math.round(h.dur)), note: mel.get(h.sample), vel: h.vel, slot: h.sample }); continue; }
       const note = noteFor(h, m, mapping);
       if (note != null) notes.push({ tick: h.tick, dur: Math.max(1, Math.round(h.dur)), note, vel: h.vel });
+    }
+    if (line.length) {
+      const names = [...new Set(line.map((n) => song.sampleName(n.slot)))];
+      let lo = 127, hi = 0;
+      for (const n of line) { lo = Math.min(lo, n.note); hi = Math.max(hi, n.note); delete n.slot; }
+      sources.push({
+        id: `c${tr.index}m`, track: tr.index, kind: tr.kind, label: tr.label, sound: names.join(', '), drumLine: true,
+        name: `${tr.label}: ${names.join(', ')} (tuned samples)`, channel: m.ch - 1, program: guessProgram(names[0], 80),
+        isDrum: false, notes: line, range: [lo, hi], group: `#${tr.index}m`, chordal: isChordal(line),
+      });
+      warn.push(`${tr.label} plays a tune with ${names.join(', ')}: those samples go to a synth part at their own pitch (detected from the samples), not the rhythm part.`);
     }
     if (!notes.length) continue;
     const isDrum = m.mode === 'drums';
@@ -52,7 +87,7 @@ export function circuitSong(pack, entry, { orderKind, customOrder = '' } = {}) {
     sources.push({
       id: `c${tr.index}`, track: tr.index, kind: tr.kind, label: tr.label, sound: tr.sound,
       name: tr.sound ? `${tr.label}: ${tr.sound}` : tr.label, channel: isDrum ? 9 : m.ch - 1,
-      program, isDrum, notes, range: [lo, hi], group: tr.sound.replace(NOTE_SUFFIX, '').trim().toLowerCase() || `#${tr.index}`,
+      program, isDrum, notes, range: [lo, hi], chordal: !isDrum && isChordal(notes), group: tr.sound.replace(NOTE_SUFFIX, '').trim().toLowerCase() || `#${tr.index}`,
     });
   }
   return {
@@ -66,18 +101,24 @@ export function circuitSong(pack, entry, { orderKind, customOrder = '' } = {}) {
 // 4 clap/open hat) or else a free percussion note in range. Returns how many samples moved.
 const TRACK_PREF = { 4: [36, 35], 5: [38, 40, 37], 6: [42, 44, 46], 7: [39, 46, 37] };
 const POOL = [37, 39, 40, 41, 43, 45, 47, 48, 50, 54, 56, 60, 61, 62, 58, 44, 46, 49, 51, 52, 53, 55, 57, 59];
-function fitDrums(song, mapping, rhythm) {
+const trackSlots = (tr) => {
+  const slots = new Set();
+  for (const p of tr.patterns) for (const s of p.steps) for (const h of s.hits) if (h.sample != null) slots.add(h.sample);
+  return [...slots].sort((a, b) => a - b);
+};
+// Samples with no drum name get a kit instrument by brightness when the pack's samples were read
+// (13 Dec 2026: Blue Monday's unnamed hats landed on a tom).
+function fitDrums(song, mapping, rhythm, info, melodic) {
   const dn = mapping.drumNotes, taken = new Set(Object.values(dn).filter((n) => n >= 35 && n <= 62).map((n) => (n === 35 ? 36 : n)));
   let moved = 0;
   for (const tr of song.tracks) {
     if (mapping.tracks[tr.index].mode !== 'drums') continue;
-    const slots = new Set();
-    for (const p of tr.patterns) for (const s of p.steps) for (const h of s.hits) if (h.sample != null) slots.add(h.sample);
-    for (const slot of slots) {
+    for (const slot of trackSlots(tr)) {
+      if (melodic.get(tr.index)?.has(slot)) continue;
       const n = dn[slot];
       if (n != null && n >= 35 && n <= 62) continue;
       const pref = rhythm ? [] : TRACK_PREF[tr.index] ?? [];
-      const note = pref.find((x) => !taken.has(x)) ?? POOL.find((x) => !taken.has(x)) ?? pref[0] ?? 37;
+      const note = brightNote(info?.get(slot)?.bright, taken) ?? pref.find((x) => !taken.has(x)) ?? POOL.find((x) => !taken.has(x)) ?? pref[0] ?? 37;
       dn[slot] = note; taken.add(note); moved++;
     }
   }
@@ -91,12 +132,14 @@ export function defaultAssign(cs) {
   const assign = {}, groups = new Map();
   for (const s of cs.sources) {
     if (s.isDrum) assign[s.id] = RHYTHM;
+    else if (s.drumLine) continue;
     else if (!cs.rhythm && s.track < 4) assign[s.id] = s.track;
     else if (cs.rhythm) {
       if (!groups.has(s.group) && groups.size < 4) groups.set(s.group, groups.size);
       if (groups.has(s.group)) assign[s.id] = groups.get(s.group);
     }
   }
+  for (const s of cs.sources) if (s.drumLine) freePart(cs.sources, assign, s, cs.warn);
   return assign;
 }
 

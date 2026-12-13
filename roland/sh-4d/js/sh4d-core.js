@@ -4,7 +4,7 @@
 // instruments, GM-style: 36 kick, 38 snare, 42 closed hat ...).
 import { stepsPerBar } from '../../../novation/circuit/js/midifile.js';
 
-export const VERSION = '0.6';
+export const VERSION = '0.6.1';
 export const PATTERNS = 128;
 export const REC = 18988;           // PRFd record size
 const STEPS_AT = 0x92c, STEP = 52, PART_STEPS = 64 * STEP;
@@ -34,9 +34,10 @@ export function toneIndex(tones, userNames = []) {
   const groups = [...tones.groups.map((g) => g.name), ...(user.length ? ['User tones'] : [])];
   const find = (group, name) => all.find((t) => t.group === group && t.name === name) ?? null;
   const gm = (tones.gm?.tones ?? []).map(([, group, name]) => find(group, name));
+  const gmPoly = (tones.gm?.poly ?? []).map(([program, group, name]) => ({ program, tone: find(group, name) })).filter((p) => p.tone);
   const gmKits = (tones.gm?.kits ?? []).map(([program, gsName, name]) => ({ program, gsName, kit: kits.find((k) => k.name === name) ?? null })).filter((k) => k.kit);
   return {
-    all, user, groups, kits, gm, gmKits,
+    all, user, groups, kits, gm, gmKits, gmPoly,
     inGroup: (g) => (g === 'User tones' ? user : all.filter((t) => t.group === g)),
     get: (msb, lsb, pc) => byKey.get(`${msb}.${lsb}.${pc}`) ?? null,
     byName: (n) => byName.get(n) ?? null,
@@ -46,7 +47,30 @@ export const toneLabel = (t) => (t ? `${t.name} (${t.group})` : 'Unknown tone');
 
 // SH4dGM (roland/sh-4d/data/sh4d-gm.json, passed to toneIndex as tones.gm): the default preset for each
 // General MIDI program and the preset kit for each GS drum kit program.
-export const gmTone = (idx, program) => idx.gm[program] ?? idx.all[0];
+// chordal: the part plays chords, so a Synth Lead or Synth Bass pick (often mono) gives way to the map's
+// poly tone for that range of programs (13 Dec 2026: Blue Monday's chords on a mono lead lost notes).
+const MONO_CATS = new Set(['Synth Lead', 'Synth Bass']);
+export function gmTone(idx, program, chordal = false) {
+  const t = idx.gm[program] ?? idx.all[0];
+  if (!chordal || !MONO_CATS.has(t.cat)) return t;
+  return idx.gmPoly?.filter((p) => p.program <= program).pop()?.tone ?? t;
+}
+// A source's default tone: its GM program's pick, poly when it plays chords (source.chordal).
+export const sourceTone = (idx, s) => gmTone(idx, s.program, s.chordal ??= isChordal(s.notes));
+
+// Is a part's line chordal (notes sounding together)? notes: [{ tick, dur }]. True when more than a tenth
+// of the notes start while another note of the line still sounds or at the same tick.
+export function isChordal(notes) {
+  if (!notes?.length) return false;
+  const s = [...notes].sort((a, b) => a.tick - b.tick);
+  let over = 0, end = -1, endTick = -1;
+  for (let i = 0; i < s.length; i++) {
+    if (i && (s[i].tick === s[i - 1].tick || s[i].tick < end)) over++;
+    if (s[i].tick + s[i].dur > end) { end = s[i].tick + s[i].dur; endTick = s[i].tick; }
+  }
+  return endTick >= 0 && over > s.length * 0.1;
+}
+
 export const gmKit = (idx, program = 0) => idx.gmKits.filter((k) => k.program <= program).pop()?.kit ?? idx.kits[0] ?? null;
 // GS drum kit program for an SH-4d kit (SH4dGM reverse map), or null if it isn't in the map.
 export const kitProgram = (idx, t) => (t ? idx.gmKits.find((k) => k.kit === t)?.program ?? null : null);

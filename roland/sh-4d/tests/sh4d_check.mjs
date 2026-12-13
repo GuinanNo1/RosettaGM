@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseMidi } from '../../../novation/circuit/js/midifile.js';
 import { writeSMF } from '../../../novation/circuit/js/midiwrite.js';
-import { readSvd, readPattern, chainFrom, partNotes, writePatterns, arrange, toneIndex, gmTone, gmKit, kitProgram, gmProgram, toneLabel, patternEvents, patternLength, isEmpty, slotName, TIE } from '../js/sh4d-core.js';
+import { readSvd, readPattern, chainFrom, partNotes, writePatterns, arrange, toneIndex, gmTone, gmKit, kitProgram, gmProgram, toneLabel, patternEvents, patternLength, isEmpty, slotName, TIE } from '../js/sh4d-core.js?v=20261213';
 
 const [file, a2, a3, a4, a5] = process.argv.slice(2);
 if (!file) { console.log('usage: see the top of this file'); process.exit(1); }
@@ -19,7 +19,7 @@ tones.gm = JSON.parse(readFileSync(new URL('../data/sh4d-gm.json', import.meta.u
 const svd = readSvd(readFileSync(file));
 const idx = toneIndex(tones, svd.userNames);
 ok(idx.all.length === 920, `tone list has ${idx.all.length} presets, expected 920`);
-ok(gmTone(idx, 0).name === 'JD Piano' && gmTone(idx, 38).name === 'Synth Bass 1', 'GM default tones');
+ok(gmTone(idx, 0).name === 'JD Piano' && gmTone(idx, 38).name === 'JUNO Bass 2' && gmTone(idx, 80, true).name === 'Clean Square WT' && gmTone(idx, 0, true).name === 'JD Piano', 'GM default tones');
 // SH4dGM: all 128 programs resolve, none is the hissing NothinButTheRain, kits and reverse maps line up.
 ok(idx.gm.length === 128 && idx.gm.every(Boolean), 'SH4dGM: 128 tones, all in the tone list');
 ok(!idx.gm.some((t) => t.name === 'NothinButTheRain'), 'SH4dGM avoids NothinButTheRain');
@@ -48,7 +48,7 @@ ok(r.pats.length === 2 && r.notes === 20, `arrange: ${r.pats.length} patterns, $
 const out = writePatterns(svd, r.pats, [gmTone(idx, 38), gmTone(idx, 0), null, null]);
 const back = readSvd(out), b = readPattern(back, 126);
 ok(b.name === 'CHECK 001' && b.tempo === 128, `name/tempo read back: "${b.name}" ${b.tempo}`);
-ok(toneLabel(idx.get(b.parts[0].msb, b.parts[0].lsb, b.parts[0].pc)).startsWith('Synth Bass 1'), 'tone read back');
+ok(toneLabel(idx.get(b.parts[0].msb, b.parts[0].lsb, b.parts[0].pc)).startsWith('JUNO Bass 2'), 'tone read back');
 const chord = partNotes(b.parts[1]).filter((e) => e.step === 0);
 ok(chord.length === 3 && chord.every((e) => Math.abs(e.dur - 3.5) < 0.01), `chord with ties: ${JSON.stringify(chord)}`);
 ok(b.parts[1].steps[0][0].gate === TIE && b.parts[1].steps[3][0].gate === 50, 'tie gates');
