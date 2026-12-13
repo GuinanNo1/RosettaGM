@@ -55,12 +55,46 @@ ol.steps li { margin: 4px 0; }
 .proj .pt { font-weight: 600; }
 .proj .pm { color: var(--muted); font-size: 0.85rem; }
 
-/* SH4dDECK */
-.sh-mix td, .sh-mix th { vertical-align: middle; }
-.sh-mix input[type=number] { width: 4.2em; font: inherit; }
-.sh-mix td { white-space: nowrap; }
-.sh-mix .c-tone { min-width: 18em; }
-.sh-mix .c-tone .sh-tone { display: inline-flex; }
-.sh-mix .c-oct { white-space: nowrap; }
-.sh-mix .c-oct .btn { min-width: 2em; padding: 2px 6px; margin-right: 4px; }
+/* SH4dDECK: mixer laid out like the SH-4d's MIXER screen (a column per part, faders) */
+.sh-mixwrap { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
+.sh-mixer { border-collapse: separate; border-spacing: 6px 0; min-width: 860px; width: 100%; table-layout: fixed; }
+.sh-mixer th[scope=row] { width: 6.2em; text-align: left; font: 600 0.78rem var(--head); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); position: sticky; left: 0; background: var(--panel); z-index: 1; padding-right: 6px; }
+.sh-mixer td, .sh-mixer thead th { background: color-mix(in srgb, var(--c, var(--muted)) 7%, var(--panel)); padding: 6px 8px; vertical-align: middle; }
+.sh-mixer thead th { border-top: 4px solid var(--c, var(--muted)); border-radius: 8px 8px 0 0; text-align: center; padding-top: 8px; }
+.sh-mixer tbody tr:last-child td { border-radius: 0 0 8px 8px; padding-bottom: 10px; }
+.sh-mixer thead th:first-child { background: none; border: 0; }
+.sh-mixer .sh-master { width: 5.5em; --c: var(--ink); }
+.sh-partno { display: block; font: 700 1.5rem/1 var(--head); color: var(--c); }
+.sh-partname { display: block; font: 600 0.85rem var(--head); }
+.sh-mixer thead .small-note { display: block; font-weight: 400; }
+.sh-mute { margin-top: 6px; font: 600 0.78rem var(--head); padding: 3px 10px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; min-width: 6.5em; }
+.sh-mute[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.sh-mute.mixed { border-style: dashed; }
+.sh-tonerow td { vertical-align: top; }
+.sh-tonerow .sh-tone { display: flex; flex-direction: column; gap: 4px; }
+.sh-tonerow select { width: 100%; min-width: 0 !important; font: inherit; font-size: 0.85rem; }
+.sh-tonerow .playbtn { margin-bottom: 4px; }
+.sh-mixer .btn.small { min-width: 2.2em; padding: 2px 6px; margin-right: 4px; }
+.sh-fader { display: flex; align-items: center; gap: 6px; }
+.sh-fader input[type=range] { flex: 1; min-width: 0; accent-color: var(--c); margin: 0; }
+.sh-fader input[type=number] { width: 3.6em; font: inherit; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.sh-fader.vert { flex-direction: column; }
+.sh-fader.vert input[type=range] { writing-mode: vertical-lr; direction: rtl; height: 150px; width: 28px; flex: none; }
+.sh-fader.mixed input[type=range] { opacity: 0.45; }
+.sh-pantext { font: 500 0.75rem var(--mono); color: var(--muted); width: 2.6em; }
+.sh-levelrow td { padding-top: 12px; padding-bottom: 12px; }
+.sh-sep td, .sh-sep th { border-top: 1px dashed var(--line); padding-top: 10px; }
 .sh-pat.playing { border-color: var(--accent); }
+.sh-scope-pat[hidden] { display: none; }
+.sh-scope-pat { display: inline-flex; gap: 10px; }
+.sh-fader input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; height: 22px; cursor: pointer; }
+.sh-fader input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--cell-empty); box-shadow: inset 0 0 0 1px var(--line); }
+.sh-fader input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--cell-empty); box-shadow: inset 0 0 0 1px var(--line); }
+.sh-fader input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: var(--c); border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--c); }
+.sh-fader input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 2px solid var(--panel); }
+.sh-fader.vert input[type=range] { height: 150px; width: 22px; }
+.sh-fader.vert input[type=range]::-webkit-slider-runnable-track { width: 10px; height: auto; border-radius: 5px; }
+.sh-fader.vert input[type=range]::-webkit-slider-thumb { width: 30px; height: 14px; margin-top: 0; margin-left: -10px; border-radius: 3px; }
+.sh-fader.vert input[type=range]::-moz-range-track { width: 10px; height: auto; }
+.sh-fader.vert input[type=range]::-moz-range-thumb { width: 26px; height: 12px; border-radius: 3px; }
+.sh-fader.pan input[type=number] { display: none; }

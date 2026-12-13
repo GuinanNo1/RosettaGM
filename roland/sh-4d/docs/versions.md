@@ -28,6 +28,7 @@
 | SH4dGM map | 0.2 | 13 Dec 2026 | Synth Bass 1 -> JUNO Bass 2 (Ian: the old pick sounded like a fifth), Pizzicato Strings -> Pluck 2; `poly` table (shown on the page) for parts that play chords. |
 | SH4dDECK | 0.1 | 13 Dec 2026 | First version, for testing: pattern chains (and single patterns) from a backup; per part tone/kit, octave, Level, Pan, Mute, Reverb/Chorus/Delay sends and Pattern Level, for the whole chain or one pattern; rough Play sketch; Undo; saves SH4d.svd. Mixer offsets from factory patterns, unconfirmed. Hook for recorded tone previews (`audio/tones/index.json`). |
 | SH4dDECK | 0.2 | 13 Dec 2026 | Mixer bytes confirmed with a backup saved on the SH-4d: Chorus and Reverb sends were swapped (fixed); Mix level column added (MIXER volume). |
+| SH4dDECK | 0.3 | 13 Dec 2026 | Mixer laid out like the SH-4d's MIXER screen: a column per part (1-4, R) plus Pattern, vertical Level faders, sliders for pan, sends and part level, Mute buttons; pattern picker split into bank + number. |
 | MIDI2SH4d | 0.10 | 13 Dec 2026 | Tone picker reads Model, then Sound; ▶ beside each part's tone or kit plays the recording made on an SH-4d (`audio/tones/`). |
 | Circuit2SH4d | 0.3 | 13 Dec 2026 | Same Model/Sound picker with the recorded SH-4d ▶ per part. |
 | Move2SH4d | 0.3 | 13 Dec 2026 | Same Model/Sound picker with the recorded SH-4d ▶ per part. |
