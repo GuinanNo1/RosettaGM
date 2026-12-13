@@ -61,3 +61,10 @@ USB Out Lev 100 (higher clipped the kits; the Volume knob doesn't change USB). A
 kit grooves came out clean. Hits: note 61 is empty in 40 kits (silent, left out of the index); 9 hits
 were flagged noisy because the previous cymbal was still ringing (hits now start with All Sound Off),
 and 3 clipped. `--flagged` re-records noisy/clipped takes and adds the new notes 35 and 62 (~3 min).
+
+## In the repo (13 Dec 2026)
+
+`roland/sh-4d/audio/tones/`: index.json (969 tones + kit grooves, 1,285 kit hits), tones/, kits/,
+previews.json (23 MB). After `--flagged`, 3 hits still clip (Club Floor 53, Machine 48, Thumper 57) at any
+USB level: the sounds peak at full scale inside the SH-4d; the files are levelled below -1 dBFS. Thumper 58
+has a drone. To update: rerun the script, zip `previews/` without `wav/`, replace this folder.
