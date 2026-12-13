@@ -59,6 +59,9 @@ Ian's Mac `~/Documents/Claude/Roland/SH-4D/`: backup-1..4.SVD (backup-4 = chain 
 
 ## Open / next
 
+- Tone previews: recording script and steps in `docs/sh4d-tone-recording.md` (13 Dec); output goes to
+  `roland/sh-4d/audio/tones/` (index.json keyed MSB.LSB.PC, read by sh4d-ui.js for SH4dDECK).
+
 - Hiss heard after the test: the test file used NothinButTheRain (picked by hand in the test, not a
   default; a rain/noise pad). Check whether a default tone is noisy if it happens again.
 - Per-part Scale (1/8, 1/32, triplets) not read; tools assume 1/16.
