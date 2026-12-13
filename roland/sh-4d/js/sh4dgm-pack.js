@@ -42,7 +42,8 @@ const shBtn = (getTone) => {
 // Swap list: { "t:<program>" | "k:<program>": { group, name } } in localStorage.
 let swaps = {};
 try { swaps = JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {}; } catch { swaps = {}; }
-const saveSwaps = () => { try { localStorage.setItem(KEY, JSON.stringify(swaps)); } catch { /* private mode */ } drawSwaps(); };
+const saveSwaps = () => { try { localStorage.setItem(KEY, JSON.stringify(swaps)); } catch { /* private mode */ } drawSwaps(); onSwapsChanged(); };
+let onSwapsChanged = () => {};
 
 function tryCell(td, key, mapped, kit) {
   const btn = document.createElement('button');
@@ -125,3 +126,57 @@ document.querySelector('#swapclear').addEventListener('click', () => {
   [...kits.rows].forEach((tr, i) => tryCell(tr.querySelector('.c-try'), `k:${idx.gmKits[i].program}`, idx.gmKits[i].kit, true));
 });
 drawSwaps();
+
+// Save session: each unique preset the map uses (swaps applied), in General MIDI order, goes to user
+// tone 129 onwards; RosettaGM writes the 128 GM user tones (001-128) from them (SH4dGM phase 2,
+// docs/sh4d-file-format.md "User tones"). Send = bank select MSB/LSB + program change on part 1's channel.
+const SS_FIRST = 128;   // 0-based user tone 129
+const ssTone = (p) => {
+  const s = swaps[`t:${p}`];
+  return (s && idx.all.find((t) => t.group === s.group && t.name === s.name)) || idx.gm[p];
+};
+let ssRows = [], ssAt = 0, midiOut = null, midiAccess = null;
+const ssBody = document.querySelector('#ss-list tbody'), ssStatus = document.querySelector('#ss-status');
+function drawSave() {
+  const byTone = new Map();
+  for (let p = 0; p < 128; p++) { const t = ssTone(p); if (!t) continue; if (!byTone.has(t)) byTone.set(t, []); byTone.get(t).push(p); }
+  ssRows = [...byTone].map(([t, ps], i) => ({ slot: SS_FIRST + i, t, ps }));
+  ssAt = Math.min(ssAt, ssRows.length - 1);
+  ssBody.innerHTML = ssRows.map((r, i) => `<tr data-i="${i}"${i === ssAt ? ' class="ss-cur"' : ''}>${num(pad3(r.slot + 1))}<td>${esc(r.t.name)}</td><td>${esc(r.t.group)}</td><td>${r.ps.map((p) => `${pad3(p + 1)} ${esc(tones.gm.tones[p][0])}`).join(', ')}</td>${num(r.t.msb)}${num(r.t.lsb)}${num(r.t.pc + 1)}</tr>`).join('');
+}
+const ssText = () => ssRows.map((r) => `${pad3(r.slot + 1)}\t${r.t.group}\t${r.t.name}\t${r.ps.map((p) => p + 1).join(',')}`).join('\n');
+const ch = document.querySelector('#ss-ch'), outSel = document.querySelector('#ss-out');
+ch.innerHTML = Array.from({ length: 16 }, (_, i) => `<option value="${i}">${i + 1}</option>`).join('');
+function listOuts() {
+  const outs = [...midiAccess.outputs.values()];
+  outSel.innerHTML = outs.length ? outs.map((o) => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('') : '<option value="">No MIDI outputs</option>';
+  const sh = outs.find((o) => /sh-?4d/i.test(o.name));
+  if (sh) outSel.value = sh.id;
+  midiOut = midiAccess.outputs.get(outSel.value) ?? null;
+}
+document.querySelector('#ss-connect').addEventListener('click', async () => {
+  if (!navigator.requestMIDIAccess) { ssStatus.textContent = 'This browser has no Web MIDI: use Chrome or Edge.'; return; }
+  try { midiAccess = await navigator.requestMIDIAccess(); } catch { ssStatus.textContent = 'MIDI access was refused.'; return; }
+  midiAccess.onstatechange = listOuts; listOuts();
+  ssStatus.textContent = midiOut ? `Connected to ${midiOut.name}.` : 'No MIDI output found: is the SH-4d plugged in?';
+});
+outSel.addEventListener('change', () => { midiOut = midiAccess?.outputs.get(outSel.value) ?? null; });
+function ssSend() {
+  const r = ssRows[ssAt];
+  for (const tr of ssBody.rows) tr.classList.toggle('ss-cur', +tr.dataset.i === ssAt);
+  ssBody.rows[ssAt]?.scrollIntoView({ block: 'nearest' });
+  if (!midiOut) { ssStatus.textContent = 'Connect first.'; return; }
+  const c = +ch.value;
+  midiOut.send([0xb0 | c, 0, r.t.msb, 0xb0 | c, 32, r.t.lsb, 0xc0 | c, r.t.pc]);
+  ssStatus.textContent = `Sent ${r.t.name}: save it to user tone ${pad3(r.slot + 1)} (${ssAt + 1} of ${ssRows.length}).`;
+}
+document.querySelector('#ss-send').addEventListener('click', ssSend);
+document.querySelector('#ss-next').addEventListener('click', () => { ssAt = Math.min(ssAt + 1, ssRows.length - 1); ssSend(); });
+document.querySelector('#ss-prev').addEventListener('click', () => { ssAt = Math.max(ssAt - 1, 0); ssSend(); });
+ssBody.addEventListener('click', (e) => { const tr = e.target.closest('tr[data-i]'); if (tr) { ssAt = +tr.dataset.i; ssSend(); } });
+document.querySelector('#ss-copy').addEventListener('click', async (e) => {
+  try { await navigator.clipboard.writeText(ssText()); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Copy failed'; }
+  setTimeout(() => { e.target.textContent = 'Copy list'; }, 2000);
+});
+drawSave();
+onSwapsChanged = drawSave;
