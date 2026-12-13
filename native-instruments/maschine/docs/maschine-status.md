@@ -41,7 +41,9 @@ Handoff for the Native Instruments Maschine workstream (Maschine Mk3, Maschine+ 
 - 0.6 (13 Dec): the project opens in the song's time signature (numerator 1-16 over 2/4/8/16; format notes
   "Time signature"). Move2Maschine 0.1.6 passes the Set's `timeSignature` too. Hardware test 9: project files
   `maschinegm/tests/MIDI2Maschine-test9-rawm-12-8.zip` (bars 33-48 of Ian's RAWM, private: never in the repo;
-  4-bar patterns and one pattern, both 12/8): awaiting Ian.
+  4-bar patterns and one pattern, both 12/8): PASSED (Ian, 13 Dec): both open in 12/8 and scenes played in
+  order sound right. Open: the MIDI2Maschine output still distorts on the Maschine+ (Ian to troubleshoot;
+  see "Levels and a master limiter" below).
   Test: `node native-instruments/maschine/tests/m2ms_sections.mjs - 4 - 12/8`.
   Test: `node native-instruments/maschine/tests/m2ms_sections.mjs [song.mid|-] [bars] [out-dir]`.
 - **Later: write the Arranger** (scene order, so scenes chain into the song) once a template with 16 sections

@@ -101,7 +101,7 @@ file), each a run of portable ints `0, value, value, previous, 0, 0`:
   shape (59 and 226) changed from `[2, 2, 0]` and `[1, 1, 0]` to `[0, 0, 2]` and `[0, 0, 1]`: unknown,
   probably something else touched in Settings. Pattern lengths stay in ticks; only the bar ruler changes.
 - MIDI2Maschine 0.6 writes both values in place (same length, the third int left at 0); `js/mxprj.js` reads
-  `timeSig`. Not yet confirmed that the Maschine+ opens such a project in 12/8 (hardware test 9).
+  `timeSig`. Confirmed on Ian's Maschine+ 3.7.1 (hardware test 9, 13 Dec): the project opens in 12/8.
 
 ## Maschine 1 `.mprj`
 
