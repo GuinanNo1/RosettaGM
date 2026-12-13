@@ -80,7 +80,8 @@ sends the list; apply it to `data/sh4d-gm.json` only.
   default; a rain/noise pad). Check whether a default tone is noisy if it happens again.
 - Per-part Scale (1/8, 1/32, triplets) not read; tools assume 1/16.
 - User kits (MSB?) and kit instrument names; motion/CC data; step bytes 24-51.
-- SH4dGM phase 2: 128 GM user tones need the tone format (see the SH4dGM section above for the backups needed).
+- SH4dGM phase 2: 128 GM user tones need the tone format. Plan, first findings and Ian's one-session
+  backup list (slots 201-225): `docs/sh4d-tone-decode-plan.md` (13 Dec; replaces the (a)-(e) list above).
 - Circuit2SH4d / Move2SH4d could reuse `arrange`/`writePatterns`.
 
 ## Circuit2SH4d 0.1 (12 Dec)
