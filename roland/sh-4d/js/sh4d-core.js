@@ -107,7 +107,7 @@ export function readSvd(buf) {
   const c = chunks.PATc;
   if (c && c.size >= 16 + 256 * 0x800) for (let i = 0; i < 256; i++) userNames.push(ascii(u8, c.at + 16 + i * 0x800 + 16, 16));
   const sys = chunks.SYSd?.at;
-  return { u8, base: p.at + 0x10, userNames, sysChain: sys != null ? sys + 0x3f : null, chainOn: sys != null && u8[sys + 0x3f] === 1 };
+  return { u8, base: p.at + 0x10, patc: c && c.size >= 16 + 256 * 0x800 ? c.at : null, userNames, sysChain: sys != null ? sys + 0x3f : null, chainOn: sys != null && u8[sys + 0x3f] === 1 };
 }
 const ascii = (u8, o, n) => String.fromCharCode(...u8.subarray(o, o + n)).replace(/\0/g, ' ').trimEnd();
 
@@ -343,4 +343,69 @@ export function patternGroups(svd) {
   for (const p of pats) if (p.chain.len && !used.has(p.slot)) add(p.slot);     // closed loops
   for (const p of pats) if (!used.has(p.slot) && !isEmpty(p)) groups.push({ slots: [p.slot], loop: null, chain: false });
   return groups.sort((a, b) => b.chain - a.chain || a.slots[0] - b.slots[0]);
+}
+
+// ---------- User tones (PATc) ----------
+// 256 records of 0x800 bytes from PATc +0x10 (MSB 87). Decoded 14 Dec 2026 from Ian's backup-6-tones
+// (INIT TONE + one change per slot; see docs/sh4d-file-format.md "User tones"). Each sound setting is
+// stored twice: once in the panel layer (0x5A0-0x7CF) and once in each of four partial blocks of the
+// engine layer. setTone writes both. Panel offsets hold for every OSC model except Wavetable and
+// Drawing, which lay the panel layer out differently (not decoded: toneFields refuses them).
+export const TONE_REC = 0x800, USER_TONES = 256;
+export const TONE_MODELS = { 16: 'SH-4d', 17: 'SH-3d', 18: 'Sync', 19: 'SH-101d', 20: 'Cross FM', 21: 'Ring', 22: 'Wavetable', 23: 'Drawing', 25: 'JUNO-106', 26: 'PCM', 27: 'Step', 28: 'Harmonic' };
+const P4 = (at, stride) => [0, 1, 2, 3].map((k) => at + k * stride);
+// size 1 = byte (signed if lo < 0), 2 = u16 LE. eng = engine-layer copies (one per partial).
+export const TONE_FIELDS = {
+  level: { at: 0x24, size: 1, lo: 0, hi: 127 },
+  octave: { at: 0x2b, size: 1, lo: -3, hi: 3 },
+  poly: { at: 0x2e, size: 1, lo: 0, hi: 1 },           // 1 POLY (INIT), 0 MONO
+  porta: { at: 0x31, size: 1, lo: 0, hi: 1 },
+  cutoff: { at: 0x6bc, size: 2, lo: 0, hi: 1023, eng: P4(0x100, 0x7c) },
+  res: { at: 0x6be, size: 2, lo: 0, hi: 1023, eng: P4(0x106, 0x7c) },
+  filterType: { at: 0x6ca, size: 1, lo: 0, hi: 2, eng: P4(0x5ee, 0x24), engAdd: 6 }, // 0 LPF, 1 BPF (2 HPF assumed)
+  filterEnv: { at: 0x6cb, size: 1, lo: -63, hi: 63, eng: P4(0x328, 0x18) },
+  filterAttack: { at: 0x6c2, size: 2, lo: 0, hi: 1023, eng: P4(0x32e, 0x18) },
+  ampAttack: { at: 0x6a6, size: 2, lo: 0, hi: 1023, eng: P4(0x38a, 0x10) },
+  ampDecay: { at: 0x6a8, size: 2, lo: 0, hi: 1023, eng: P4(0x38e, 0x10) },
+  ampSustain: { at: 0x6aa, size: 2, lo: 0, hi: 1023, eng: P4(0x396, 0x10) },
+  ampRelease: { at: 0x6ac, size: 2, lo: 0, hi: 1023, eng: P4(0x390, 0x10) },
+  lfoPitch: { at: 0x68b, size: 1, lo: -100, hi: 100, eng: P4(0x40b, 0x68) },
+  osc1: { at: 0x671, size: 1, lo: 0, hi: 127, eng: [0xd8] },
+  osc2: { at: 0x672, size: 1, lo: 0, hi: 127, eng: [0x154] },
+  osc3: { at: 0x673, size: 1, lo: 0, hi: 127, eng: [0x1d0] },
+  osc4: { at: 0x674, size: 1, lo: 0, hi: 127, eng: [0x24c] },
+};
+const PANEL_FREE = new Set(['level', 'octave', 'poly', 'porta']);  // header fields, same for every model
+const toneAt = (svd, n) => {
+  if (svd.patc == null) throw new Error('This backup has no user tone chunk.');
+  if (n < 0 || n >= USER_TONES) throw new Error(`User tone ${n + 1} is out of range.`);
+  return svd.patc + 16 + n * TONE_REC;
+};
+const getF = (u8, o, f) => (f.size === 2 ? u8[o] | (u8[o + 1] << 8) : f.lo < 0 && u8[o] > 127 ? u8[o] - 256 : u8[o]);
+const putF = (u8, o, f, v) => { u8[o] = v & 255; if (f.size === 2) u8[o + 1] = (v >> 8) & 255; };
+export const toneModel = (svd, n) => svd.u8[toneAt(svd, n) + 8];
+export const panelKnown = (model) => model !== 22 && model !== 23;
+// n: 0-based user tone. Returns { slot, name, model, modelName, ...fields } (panel values).
+export function readTone(svd, n) {
+  const u8 = svd.u8, r = toneAt(svd, n), model = u8[r + 8];
+  const t = { slot: n, name: ascii(u8, r + 16, 16), model, modelName: TONE_MODELS[model] ?? `model ${model}` };
+  for (const [k, f] of Object.entries(TONE_FIELDS)) if (PANEL_FREE.has(k) || panelKnown(model)) t[k] = getF(u8, r + f.at, f);
+  return t;
+}
+export function setToneName(svd, n, name) {
+  const r = toneAt(svd, n);
+  for (let i = 0; i < 16; i++) svd.u8[r + 16 + i] = i < name.length ? name.charCodeAt(i) & 0x7f : 0x20;
+}
+// layer: 'both' (default), 'panel' or 'engine' (the last two only for hardware tests).
+export function setTone(svd, n, field, value, layer = 'both') {
+  const f = TONE_FIELDS[field], u8 = svd.u8, r = toneAt(svd, n);
+  if (!f) throw new Error(`Unknown tone field ${field}.`);
+  if (!PANEL_FREE.has(field) && !panelKnown(u8[r + 8])) throw new Error(`${field} isn't decoded for ${TONE_MODELS[u8[r + 8]]} tones yet.`);
+  const v = Math.max(f.lo, Math.min(f.hi, Math.round(value)));
+  if (layer !== 'engine') putF(u8, r + f.at, f, v);
+  if (layer !== 'panel') for (const o of f.eng ?? []) putF(u8, r + o, f, v + (f.engAdd ?? 0));
+}
+// Copy user tone `from` (0-based) over user tone `to`, optionally from another backup.
+export function copyTone(svd, from, to, src = svd) {
+  svd.u8.set(src.u8.subarray(toneAt(src, from), toneAt(src, from) + TONE_REC), toneAt(svd, to));
 }
