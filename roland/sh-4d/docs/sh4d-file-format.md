@@ -99,3 +99,24 @@ patterns) is still unknown.
 Also open: per-part Scale (1/8, 1/16, 1/32, triplets) is not read; tools
 assume 1/16. Background and
 feasibility: Claude Doc "Roland SH-4d as a RosettaGM target".
+
+## Mixer settings (SH4dDECK; confirmed 13 Dec 2026 with Ian's backup-5)
+
+backup-5 = convert-test-0.2 restored, then on 4-01: Part 1 Mix Level 40, Part 2 muted, Part 3 Reverb Send 33,
+Part 4 Chorus 55 / Delay 77, PATTERN SETTINGS Part 1 Level 60, Pan L20 (Part 4 Level ended at 127). 13 bytes changed:
+
+| Where | Field | Status |
+|---|---|---|
+| tone block (+0x38 + k*0x58) +5 | part Level (PATTERN SETTINGS; synth 100, rhythm 50) | confirmed |
+| tone block +6 | Pan, signed byte (-64..63; L20 = 0xEC) | confirmed |
+| tone block +0x1A / +0x1B / +0x1C | Chorus / Reverb / Delay Send (synth 0, rhythm 127) | confirmed |
+| tone block +0x4F | Mix Level (MIXER, default 127) | confirmed |
+| part block (0x8B2 + k*24) +0x0D | Mute Sw (0/1) | confirmed |
+| record +0x10 | Pattern Level (default 100) | guess |
+| part block +0x07 / +0x08 / +0x09 | Scale (1 = 1/16) / Play Mode / Gate Offset (+128) | guess |
+
+Also changed, probably UI state (left alone by the tools): record +0x2A 0 -> 3 (current part?), tone block 0
++0x4E 1 -> 0 and block 3 +0x4E 0 -> 1, record +0x3D0 1 -> 0 and +0x424 0 -> 1 (inside the 0x54-byte blocks from
+0x22C, which look like effect blocks: type, switch, 16-bit parameters; pattern MFX/chorus/delay/reverb, not decoded).
+`readMix` / `setMix` / `transposePart` / `patternGroups` in sh4d-core.js; test
+`node roland/sh-4d/tests/sh4ddeck_check.mjs <SH4d.svd> [backup-5.svd]`.

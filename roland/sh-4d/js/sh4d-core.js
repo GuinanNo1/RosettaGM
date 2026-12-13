@@ -280,3 +280,67 @@ export function patternEvents(p, len, at, ppq = 96) {
     return ev;
   });
 }
+
+// ---------- Mixer settings (SH4dDECK) ----------
+// Per part k (0-3 synth, 4 rhythm), confirmed with Ian's before/after backup (13 Dec 2026, pattern 4-01):
+// tone block +5 part Level (PATTERN SETTINGS; synth default 100, rhythm 50), +6 Pan (signed, -64..63),
+// +0x1A Chorus, +0x1B Reverb, +0x1C Delay Send (synth default 0, rhythm 127: the rhythm instruments'
+// own sends are multiplied by it), +0x4F Mix Level (MIXER, default 127); part block (0x8B2 + k*24)
+// +0x0D Mute Sw (0/1). Pattern Level at record +0x10 (default 100) is still a guess from factory patterns.
+const MUTE_AT = 0x0d, PAT_LEVEL_AT = 0x10;
+export const MIX_FIELDS = {
+  level: { at: (k) => TONE_AT + k * TONE_BLOCK + 5, lo: 0, hi: 127 },
+  pan: { at: (k) => TONE_AT + k * TONE_BLOCK + 6, lo: -64, hi: 63, signed: true },
+  mix: { at: (k) => TONE_AT + k * TONE_BLOCK + 0x4f, lo: 0, hi: 127 },
+  cho: { at: (k) => TONE_AT + k * TONE_BLOCK + 0x1a, lo: 0, hi: 127 },
+  rev: { at: (k) => TONE_AT + k * TONE_BLOCK + 0x1b, lo: 0, hi: 127 },
+  dly: { at: (k) => TONE_AT + k * TONE_BLOCK + 0x1c, lo: 0, hi: 127 },
+  mute: { at: (k) => LEN_AT + k * LEN_BLOCK + MUTE_AT, lo: 0, hi: 1 },
+};
+export function readMix(svd, i) {
+  const { u8 } = svd, r = svd.base + i * REC;
+  const parts = [];
+  for (let k = 0; k < PARTS; k++) {
+    const tb = r + TONE_AT + k * TONE_BLOCK, m = { msb: u8[tb + 2], lsb: u8[tb + 3], pc: u8[tb + 4] };
+    for (const [f, d] of Object.entries(MIX_FIELDS)) { const v = u8[r + d.at(k)]; m[f] = d.signed && v > 127 ? v - 256 : v; }
+    parts.push(m);
+  }
+  return { level: u8[r + PAT_LEVEL_AT], parts };
+}
+// Change one setting in place. field: a MIX_FIELDS key, 'tone' (value {msb,lsb,pc}) or 'patLevel' (k ignored).
+export function setMix(svd, i, k, field, value) {
+  const { u8 } = svd, r = svd.base + i * REC;
+  if (field === 'tone') { const tb = r + TONE_AT + k * TONE_BLOCK; u8[tb + 2] = value.msb; u8[tb + 3] = value.lsb; u8[tb + 4] = value.pc; return; }
+  if (field === 'patLevel') { u8[r + PAT_LEVEL_AT] = Math.max(0, Math.min(127, value | 0)); return; }
+  const d = MIX_FIELDS[field];
+  const v = Math.max(d.lo, Math.min(d.hi, Math.round(value)));
+  u8[r + d.at(k)] = v & 255;
+}
+// Move every note of synth part k (0-3) by `by` semitones. Returns false (and changes nothing) if a
+// note would leave 0-127.
+export function transposePart(svd, i, k, by) {
+  const { u8 } = svd, at = svd.base + i * REC + STEPS_AT + k * PART_STEPS;
+  for (let s = 0; s < 64; s++) for (let j = 0; j < MAX_NOTES; j++) {
+    const n = u8[at + s * STEP + j];
+    if (n !== 0xff && (n + by < 0 || n + by > 127)) return false;
+  }
+  for (let s = 0; s < 64; s++) for (let j = 0; j < MAX_NOTES; j++) { const o = at + s * STEP + j; if (u8[o] !== 0xff) u8[o] += by; }
+  return true;
+}
+// Groups of patterns that play together: each pattern chain (from the pattern no other chained
+// pattern leads to) in play order, then every other pattern with notes on its own.
+// Returns [{ slots: [slot...], loop: slot|null, chain: bool }].
+export function patternGroups(svd) {
+  const pats = Array.from({ length: PATTERNS }, (_, i) => readPattern(svd, i));
+  const target = new Set(pats.filter((p) => p.chain.len).map((p) => p.chain.next));
+  const groups = [], used = new Set();
+  const add = (from) => {
+    const { seq, loop } = chainFrom(svd, from);
+    const slots = seq.map((x) => x.slot).filter((s) => !used.has(s));
+    if (slots.length > 1) { slots.forEach((s) => used.add(s)); groups.push({ slots, loop, chain: true }); }
+  };
+  for (const p of pats) if (p.chain.len && !target.has(p.slot)) add(p.slot);   // chain heads
+  for (const p of pats) if (p.chain.len && !used.has(p.slot)) add(p.slot);     // closed loops
+  for (const p of pats) if (!used.has(p.slot) && !isEmpty(p)) groups.push({ slots: [p.slot], loop: null, chain: false });
+  return groups.sort((a, b) => b.chain - a.chain || a.slots[0] - b.slots[0]);
+}
