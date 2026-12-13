@@ -31,10 +31,14 @@ MIDI2SH4d and the SH4dGM page. Runs on the Mac with the SH-4d on USB (class-comp
    only changes the current pattern's tones in memory.
 4. **Mac**: plug the SH-4d in by USB. If macOS asks whether Terminal may use the microphone, allow it
    (System Settings > Privacy & Security > Microphone > Terminal).
+   Recording through a mixer instead of the SH-4d's own USB audio: add `--audio <name> --inputs <ch>`
+   to every command below. Ian's rig: SH-4d into a Behringer Flow 8 on channels 5+6 at 0 dB, so
+   `--audio Flow --inputs 5,6`. The script levels each file itself, so the gain only has to stay
+   clear of clipping (takes that hit 0 dBFS are flagged `clipped`).
 5. **Check devices**: `~/sh4d-rec/bin/python ~/Documents/Claude/Roland/SH-4D/recording/record_sh4d_tones.py --list`
-   (the SH-4d should be in both lists).
+   (the SH-4d should be under MIDI, and the SH-4d or Flow 8 under audio).
 6. **Test run**: same command with `--test` (3 tones + 1 kit, under a minute). Listen to the files in
-   `~/Documents/Claude/Roland/SH-4D/previews/`. Too quiet or distorted: change USB Out Lev and rerun
+   `~/Documents/Claude/Roland/SH-4D/previews/`. Distorted or `clipped`: lower the gain (USB Out Lev, or the mixer channel) and rerun
    with `--test --redo`.
 7. **Full run**: same command with no options. About 1 h 45 min (tones ~70 min, kit grooves ~4 min,
    kit hits ~30 min); `--no-hits` skips the hits. Don't touch the SH-4d while it runs. Ctrl-C stops;

@@ -16,6 +16,7 @@ Needs: python3, then  pip install mido python-rtmidi sounddevice numpy
 Encodes with macOS's built-in afconvert (or ffmpeg if present; otherwise keeps WAV).
 
   python3 record_sh4d_tones.py --list            # show MIDI and audio devices
+  python3 record_sh4d_tones.py --audio Flow --inputs 5,6 --test   # via a Flow 8, channels 5+6
   python3 record_sh4d_tones.py --test            # record 3 tones + 1 kit, to check levels
   python3 record_sh4d_tones.py                   # everything (about 1 h 45 min)
   python3 record_sh4d_tones.py --only tones      # tones | kits | hits
@@ -73,8 +74,11 @@ class Rig:
         aname = pick([d['name'] for _, d in devs], args.audio, 'audio input')
         self.dev, info = next((i, d) for i, d in devs if d['name'] == aname)
         self.rate = int(args.rate or info['default_samplerate'])
-        self.chans = min(2, info['max_input_channels'])
-        print(f'MIDI: {name}\nAudio: {aname} ({self.rate} Hz, {self.chans} ch)')
+        self.inputs = [int(c) - 1 for c in (args.inputs or '1,2').split(',')]
+        if max(self.inputs) >= info['max_input_channels']:
+            sys.exit(f'{aname} has {info["max_input_channels"]} inputs; --inputs {args.inputs} is out of range.')
+        self.chans = max(self.inputs) + 1
+        print(f'MIDI: {name}\nAudio: {aname} inputs {",".join(str(c + 1) for c in self.inputs)} ({self.rate} Hz)')
 
     def send(self, kind, ch, **kw):
         if self.fake:
@@ -113,7 +117,7 @@ class Rig:
             time.sleep(max(0, at - (time.monotonic() - t0)))
             self.send(kind, ch, **kw)
         self.sd.wait()
-        return buf
+        return buf[:, self.inputs]
 
 
 def pick(names, want, what):
@@ -134,7 +138,7 @@ def process(np, buf, rate, hold):
     mono = buf.mean(axis=1)
     floor = float(np.sqrt(np.mean(mono[: pre - int(0.03 * rate)] ** 2)) + 1e-12)
     peak = float(np.abs(buf).max())
-    info = {'noisy': db(floor) > -50, 'silent': db(peak) < -55}
+    info = {'noisy': db(floor) > -50, 'silent': db(peak) < -55, 'clipped': db(peak) > -0.1}
     win = int(0.02 * rate)
     env = np.sqrt(np.convolve(mono ** 2, np.ones(win) / win, mode='same'))
     gate = max(10 ** (-60 / 20), floor * 2.0, peak * 10 ** (-50 / 20))
@@ -229,7 +233,8 @@ def main():
     ap.add_argument('--redo', action='store_true', help='record again even if the file exists')
     ap.add_argument('--out', default=DEFAULT_OUT)
     ap.add_argument('--midi', help='MIDI output name (part of it)')
-    ap.add_argument('--audio', help='audio input name (part of it)')
+    ap.add_argument('--audio', help='audio input name (part of it), e.g. Flow; default: the SH-4d\'s USB audio')
+    ap.add_argument('--inputs', help='input channels to record, 1-based: "5,6" (stereo) or "5" (mono); default 1,2')
     ap.add_argument('--rate', type=int, help='sample rate (default: the device default)')
     ap.add_argument('--part-ch', type=int, default=1, help='SH-4d Part 1 MIDI channel (default 1)')
     ap.add_argument('--kit-ch', type=int, default=10, help='SH-4d Part R MIDI channel (default 10)')
@@ -296,12 +301,12 @@ def main():
             a, info = process(np, buf, rate, hold)
             fname = save(np, a, rate, os.path.join(args.out, 'wav', rel + '.wav'), os.path.join(args.out, rel + '.m4a'))
             manifest[key] = dict(meta, kind=kind, file=fname, **info)
-            flags = ' '.join(f for f in ('stereo', 'noisy', 'silent') if info.get(f))
+            flags = ' '.join(f for f in ('stereo', 'noisy', 'silent', 'clipped') if info.get(f))
             print(f'[{i}/{len(left)}] {label}: {info["seconds"]} s {flags}')
             silent_run = silent_run + 1 if info['silent'] and kind != 'hit' else 0
             if silent_run >= 3:
                 sys.exit('Three silent recordings in a row: check the MIDI channels (Part 1 = 1, Part R = 10), '
-                         'Rx PC / Rx Bank ON, and that the SH-4d is the Mac\'s audio input. Nothing is lost; run again.')
+                         'Rx PC / Rx Bank ON, and --audio / --inputs (try --list). Nothing is lost; run again.')
             if i % 10 == 0:
                 json.dump(manifest, open(man_path, 'w'), indent=0)
     except KeyboardInterrupt:
@@ -315,6 +320,9 @@ def main():
         silent = [m['name'] for m in manifest.values() if m.get('silent')]
         if noisy:
             print('Noisy before the note (hiss or drone):', ', '.join(sorted(set(noisy))))
+        clipped = [m['name'] for m in manifest.values() if m.get('clipped')]
+        if clipped:
+            print('Clipped (lower the input gain, then --redo these):', ', '.join(sorted(set(clipped))))
         if silent:
             print('Silent (check these):', ', '.join(sorted(set(silent))))
         print('Part 1 is back on "Brilliant". Don\'t save the pattern.')
