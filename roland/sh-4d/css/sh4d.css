@@ -98,3 +98,15 @@ ol.steps li { margin: 4px 0; }
 .sh-fader.vert input[type=range]::-moz-range-track { width: 10px; height: auto; }
 .sh-fader.vert input[type=range]::-moz-range-thumb { width: 26px; height: 12px; border-radius: 3px; }
 .sh-fader.pan input[type=number] { display: none; }
+/* SH4dGM page: ▶ SH-4d / ▶ GM, Try… pickers, swap list */
+.gmmap td.c-play { white-space: nowrap; }
+.gmmap .shplay, .gmmap .gmplay { display: inline-flex; align-items: center; gap: 4px; width: auto; border-radius: 15px; padding: 0 10px; margin-right: 4px; }
+.gmmap .shplay::after { content: 'SH-4d'; font-size: 0.75rem; }
+.gmmap .gmplay::after { content: 'GM'; font-size: 0.75rem; }
+.gmmap td.c-try { min-width: 8em; }
+.gmmap .tryrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.gmmap .tryrow select { font: inherit; font-size: 0.85rem; }
+.gmmap .tryrow .sh-tone select:last-child { min-width: 10em; }
+.gmmap .btn.trybtn { font-size: 0.8rem; padding: 3px 10px; }
+.gmmap tr.swapped td { background: var(--warn-bg); }
+.swaplist { white-space: pre-wrap; font: 0.85rem/1.5 var(--mono, monospace); padding: 10px; border: 1px solid var(--line, #8884); border-radius: 6px; min-height: 2.5em; }

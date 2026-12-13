@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
-<link rel="stylesheet" href="../css/sh4d.css?v=20261213">
+<link rel="stylesheet" href="../css/sh4d.css?v=20261213p">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -124,9 +124,10 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>SH4d<span class="gm">GM</span> <span>General MIDI tone map for the Roland SH-4d</span> <em class="badge" title="Version of the SH4dGM map">For testing · <span id="version">v0.2</span></em></h1>
+    <h1>SH4d<span class="gm">GM</span> <span>General MIDI tone map for the Roland SH-4d</span> <em class="badge" title="Versions of the SH4dGM map and of this page">For testing · map <span id="version">v0.2</span> · page 0.2</em></h1>
     <p class="lede">The SH-4d preset tone that RosettaGM uses for each of the 128 General MIDI instruments, and the preset rhythm kit for each General MIDI drum kit. <a href="../midi2sh4d/">MIDI2SH4d</a> starts each part on these, and <a href="../sh4d2midi/">SH4d2MIDI</a> uses the same map backwards. You can also dial a tone in by hand: the numbers are the SH-4d's bank select (MSB, LSB) and program change.</p>
     <p class="alpha">Picked from the names and categories in the SH-4d Reference Manual's Tone List, not yet auditioned one by one on an SH-4d. 128 General MIDI user tones of our own come later.</p>
+    <p class="small-note">Audition the map: <b>▶ SH-4d</b> plays the preset as recorded on an SH-4d, <b>▶ GM</b> plays the General MIDI sound it stands for (EP_GM samples). <b>Try…</b> opens a picker on that row so you can hear other presets; a different pick goes on the <a href="#swaps">swap list</a> at the bottom, kept in this browser only.</p>
   </div>
 </header>
 
@@ -134,22 +135,28 @@
   <section class="panel">
     <h2>General MIDI instruments</h2>
     <p class="small-note">Synth parts 1-4 play these on MIDI channels 1-4 of the SH-4d (bank select MSB 88 for all presets). Program numbers count from 1, as in the manual.</p>
-    <div class="tablewrap"><table class="tracks gmmap" id="gm-tones"><thead><tr><th>General MIDI instrument</th><th>SH-4d tone</th><th>OSC model</th><th>Category</th><th class="c-num">MSB</th><th class="c-num">LSB</th><th class="c-num">PC</th></tr></thead><tbody></tbody></table></div>
+    <div class="tablewrap"><table class="tracks gmmap" id="gm-tones"><thead><tr><th class="c-play">Hear</th><th>General MIDI instrument</th><th>SH-4d tone</th><th>OSC model</th><th>Category</th><th class="c-num">MSB</th><th class="c-num">LSB</th><th class="c-num">PC</th><th>Try another</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section class="panel">
     <h2>Parts that play chords</h2>
     <p class="small-note">Synth Lead and Synth Bass tones often play one note at a time, so a part that plays chords swaps them for these polyphonic tones (General MIDI instruments from the one named up to the next row).</p>
-    <div class="tablewrap"><table class="tracks gmmap" id="gm-poly"><thead><tr><th>From General MIDI instrument</th><th>SH-4d tone</th><th>OSC model</th><th class="c-num">MSB</th><th class="c-num">LSB</th><th class="c-num">PC</th></tr></thead><tbody></tbody></table></div>
+    <div class="tablewrap"><table class="tracks gmmap" id="gm-poly"><thead><tr><th class="c-play">Hear</th><th>From General MIDI instrument</th><th>SH-4d tone</th><th>OSC model</th><th class="c-num">MSB</th><th class="c-num">LSB</th><th class="c-num">PC</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section class="panel">
     <h2>Drum kits</h2>
     <p class="small-note">The rhythm part (R) plays these (bank select MSB 86, LSB 64). A General MIDI file's drum kit is the program on channel 10; kits in between use the kit above them in this list.</p>
-    <div class="tablewrap"><table class="tracks gmmap" id="gm-kits"><thead><tr><th>General MIDI drum kit</th><th>SH-4d kit</th><th class="c-num">PC</th></tr></thead><tbody></tbody></table></div>
+    <div class="tablewrap"><table class="tracks gmmap" id="gm-kits"><thead><tr><th class="c-play">Hear</th><th>General MIDI drum kit</th><th>SH-4d kit</th><th class="c-num">PC</th><th>Try another</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section class="panel" id="swaps">
+    <h2>Your swap list</h2>
+    <p class="small-note">Rows where you picked a different sound with Try…, as "map pick -> your pick". Copy the list into the chat or an issue to change the map. Kept in this browser until you clear it.</p>
+    <pre class="swaplist" id="swaplist"></pre>
+    <p class="btnrow"><button type="button" class="btn" id="swapcopy">Copy list</button> <button type="button" class="btn" id="swapclear">Clear</button></p>
   </section>
 </main>
 <footer class="wrap sitefoot">
   <p>Not affiliated with Roland; product names are trademarks of their owners. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/sh4dgm-pack.js?v=20261213"></script>
+<script type="module" src="../js/sh4dgm-pack.js?v=20261213p"></script>
 </body>
 </html>

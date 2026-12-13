@@ -33,3 +33,4 @@
 | Circuit2SH4d | 0.3 | 13 Dec 2026 | Same Model/Sound picker with the recorded SH-4d ▶ per part. |
 | Move2SH4d | 0.3 | 13 Dec 2026 | Same Model/Sound picker with the recorded SH-4d ▶ per part. |
 | SH4d2MIDI | 0.7 | 13 Dec 2026 | ▶ before each track's name plays the SH-4d tone or kit itself (recorded on an SH-4d); the GM ▶ stays beside the instrument picker. |
+| SH4dGM page | 0.2 | 13 Dec 2026 | ▶ SH-4d (recorded preset) and ▶ GM (EP_GM reference) on every General MIDI instrument, chord tone and drum kit; Try… opens a Model/Sound (or kit) picker per row, and different picks collect in a swap list (this browser only) to copy out. The map itself is unchanged. |

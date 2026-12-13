@@ -65,6 +65,13 @@ kit's groove), from `audio/tones/index.json` via `loadToneAudio` / `toneAudioBtn
 SH4dDECK). Hidden for user tones and "Keep the pattern's kit" (no recording). SH4d2MIDI 0.7: ▶ before
 each track name plays the SH-4d tone or kit; the GM ▶ stays by the instrument picker.
 
+## SH4dGM page 0.2 (13 Dec, audition)
+
+`roland/sh-4d/pack/` (script `js/sh4dgm-pack.js`): ▶ SH-4d (recording) and ▶ GM (EP_GM phrase or beat) per row;
+Try… opens a Model/Sound or kit picker; picks that differ from the map are kept in localStorage
+(`rosettagm-sh4dgm-swaps`) and listed as "map pick -> your pick" with Copy list. Ian audits the set there and
+sends the list; apply it to `data/sh4d-gm.json` only.
+
 ## Open / next
 
 - Tone previews: done (PR 96 recordings; ▶ in SH4dDECK and all converters). Script in `docs/sh4d-tone-recording.md`.
