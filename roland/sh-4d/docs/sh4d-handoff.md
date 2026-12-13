@@ -86,3 +86,16 @@ mutes on, swing off) into a parseMidi-shaped song, so `arrange` and `writePatter
   Untested on hardware.
 - Open: pattern per scene (one scene never shares a pattern with the next; repeated scenes via
   Chain Length), swing, 1/8 or triplet patterns, drum note editing on the page.
+
+## SH4dDECK 0.1 (13 Dec)
+
+`roland/sh-4d/sh4ddeck/`, page `js/sh4ddeck-app.js`, core additions in `sh4d-core.js` (`patternGroups`,
+`readMix`, `setMix`, `transposePart`). Loads SH4d.svd, lists chains first, then single patterns; per
+part tone (kit for R), octave -/+, Level, Pan, Mute, Reverb/Chorus/Delay sends, Pattern Level, for
+the whole chain or one pattern (pick a roll); Undo; rough Play sketch skipping muted parts; saves
+SH4d.svd. Mixer offsets are guesses from factory patterns (format doc, "Mixer settings") until Ian's
+backup-5 confirms them. Tone audio: `loadToneAudio`/`toneAudioBtn` in sh4d-ui.js read
+`roland/sh-4d/audio/tones/index.json` ({ base, tones: {"MSB.LSB.PC": path}, hits }) from the
+recording thread (script `roland/sh-4d/tools/record_sh4d_tones.py`); ▶ appears only for listed tones.
+Next: confirm mixer bytes, decode pattern FX types (record 0x22C-0x4FF), Mix Level, copy/paste
+patterns to repeat sections (Ian's ask), drum hit previews.

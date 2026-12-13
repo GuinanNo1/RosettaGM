@@ -51,3 +51,13 @@ ol.steps li { margin: 4px 0; }
 .proj .pn { grid-row: span 2; font: 600 1.3rem var(--head); color: var(--muted); }
 .proj .pt { font-weight: 600; }
 .proj .pm { color: var(--muted); font-size: 0.85rem; }
+
+/* SH4dDECK */
+.sh-mix td, .sh-mix th { vertical-align: middle; }
+.sh-mix input[type=number] { width: 4.2em; font: inherit; }
+.sh-mix td { white-space: nowrap; }
+.sh-mix .c-tone { min-width: 18em; }
+.sh-mix .c-tone .sh-tone { display: inline-flex; }
+.sh-mix .c-oct { white-space: nowrap; }
+.sh-mix .c-oct .btn { min-width: 2em; padding: 2px 6px; margin-right: 4px; }
+.sh-pat.playing { border-color: var(--accent); }

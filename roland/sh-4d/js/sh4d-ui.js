@@ -135,3 +135,34 @@ export async function playGm(btn, { events, ppq, tempo, program, drums = false }
     { tempo, solo: 'p', onEnd: () => { if (gmBtn === btn) stopGm(); } });
   if (!ok && gmBtn === btn) stopGm();
 }
+
+// Tone audio previews (recordings of the SH-4d's own tones, made separately). Manifest at
+// roland/sh-4d/audio/tones/index.json: { base?: url prefix, tones: { "MSB.LSB.PC": file } } (PC 0-based,
+// kits as 86.64.PC). Until it exists, toneAudioBtn returns an empty, hidden button.
+let toneAudio = null, toneEl = null, toneBtn = null;
+export async function loadToneAudio(url) {
+  try {
+    const r = await fetch(url); if (!r.ok) return (toneAudio = {});
+    const j = await r.json();
+    const base = j.base ? new URL(j.base, url) : new URL('.', url);
+    toneAudio = Object.fromEntries(Object.entries(j.tones ?? {}).map(([k, f]) => [k, new URL(f, base).href]));
+  } catch { toneAudio = {}; }
+  return toneAudio;
+}
+export const hasToneAudio = (t) => !!(t && toneAudio?.[`${t.msb}.${t.lsb}.${t.pc}`]);
+export function stopToneAudio() { toneEl?.pause(); if (toneBtn) { toneBtn.innerHTML = PLAY_ICON; toneBtn.classList.remove('on'); } toneBtn = null; }
+// A ▶ button for tone t (getTone() is read on each press, so the button follows the picker).
+export function toneAudioBtn(getTone) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'playbtn'; b.innerHTML = PLAY_ICON; b.title = 'Hear this tone (recorded on an SH-4d)';
+  const sync = () => { b.hidden = !hasToneAudio(getTone()); };
+  b.addEventListener('click', () => {
+    const again = toneBtn === b; stopToneAudio(); if (again) return;
+    const t = getTone(); if (!hasToneAudio(t)) return;
+    toneEl ??= new Audio(); toneEl.src = toneAudio[`${t.msb}.${t.lsb}.${t.pc}`]; toneEl.onended = () => { if (toneBtn === b) stopToneAudio(); };
+    toneEl.play().catch(() => stopToneAudio());
+    toneBtn = b; b.classList.add('on'); b.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8"/></svg>';
+  });
+  sync(); b.sync = sync;
+  return b;
+}

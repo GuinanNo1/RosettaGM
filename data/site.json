@@ -127,7 +127,7 @@
      "status": "alpha",
      "statusText": "For testing",
      "kind": "Roland SH-4d",
-     "blurb": "MIDI2SH4d puts a MIDI file into your own SH-4d backup, with a tone for each of the four synth parts (by default the SH4dGM preset for its General MIDI instrument) and a rhythm kit; SH4d2MIDI saves the backup's patterns as a MIDI file. Restoring a patched backup has worked on an SH-4d.",
+     "blurb": "MIDI2SH4d puts a MIDI file into your own SH-4d backup, with a tone for each of the four synth parts (by default the SH4dGM preset for its General MIDI instrument) and a rhythm kit; SH4d2MIDI saves the backup's patterns as a MIDI file; SH4dDECK changes tones, levels, mutes and effect sends across a pattern chain. Restoring a patched backup has worked on an SH-4d.",
      "family": "SH4d<span class=\"gm\">GM</span>"
     }
    ]
@@ -523,6 +523,11 @@
   {
    "name": "t8DECK",
    "path": "roland/t-8/t8deck/",
+   "kind": "deck"
+  },
+  {
+   "name": "SH4dDECK",
+   "path": "roland/sh-4d/sh4ddeck/",
    "kind": "deck"
   },
   {
