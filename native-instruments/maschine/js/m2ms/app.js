@@ -6,7 +6,7 @@
 import { parseMidi, GM_NAMES, collapsedNote } from '../../../../novation/circuit/js/midifile.js';
 import { readZip, writeZipDeflate } from '../../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
-import { arrange, buildProject, previewSong, soundsUsed, withKits, isKit, SECTION_BARS, VERSION } from '../m2ms-core.js?v=20261212pat2';
+import { arrange, buildProject, previewSong, soundsUsed, withKits, isKit, SECTION_BARS, VERSION } from '../m2ms-core.js?v=20261213ts';
 import { SongPreview } from '../m2mid/preview.js?v=20261207s';
 import { audio } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
 

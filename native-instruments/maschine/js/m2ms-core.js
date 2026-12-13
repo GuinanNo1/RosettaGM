@@ -5,7 +5,7 @@
 // sound (data/mgm-zones.json). Mirrors tools/midi2maschine.py, which tests/m2ms_check.mjs checks
 // byte for byte. Design and format notes: ../docs/midi2maschine-design.md.
 
-export const VERSION = '0.5.1';
+export const VERSION = '0.6';
 export const PPQ = 960;
 const TEMPLATE_LEN = 122880;                 // the first template's 32 bars: spare notes go past it
 // GM drum notes beyond the kit's 36-51 -> the closest kit sound
@@ -79,7 +79,8 @@ export function arrange(song, plan, zones, choices = {}, opts = {}) {
   const bar = (4 * PPQ * sig.num) / sig.den;
   let length = Math.max(bar, Math.ceil(end / bar) * bar);
   const meter = `${sig.num}/${sig.den}`;
-  if (meter !== '4/4') warnings.push(`The song is in ${meter}: ${split ? 'each pattern is a whole number of' : `the pattern is ${length / bar}`} bars of ${meter}. The project opens in 4/4, so set its time signature to ${meter} in Maschine to see the song's bars.`);
+  const sigOk = MASCHINE_DENS.includes(sig.den) && sig.num >= 1 && sig.num <= 16;
+  if (meter !== '4/4') warnings.push(`The song is in ${meter}: ${split ? 'each pattern is a whole number of' : `the pattern is ${length / bar}`} bars of ${meter}. ${sigOk ? `The project's time signature is set to ${meter}.` : `The Maschine can't show ${meter}, so the project opens in 4/4.`}`);
   // Sections: Template 4 cuts the song into opts.bars-bar patterns, at most one per scene
   let total = length / bar, per;
   if (split) {
@@ -137,7 +138,7 @@ export function arrange(song, plan, zones, choices = {}, opts = {}) {
     return part;
   });
   parts.sort((a, b) => a.group - b.group);
-  return { tempo, length, bars: total, meter, split, per, sections, parts, warnings };
+  return { tempo, timeSig: sigOk ? sig : null, length, bars: total, meter, split, per, sections, parts, warnings };
 }
 
 // Build the project. template: Uint8Array of data/m2m-template.mxprj (one long pattern) or
@@ -161,9 +162,25 @@ export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschin
     }
     return out;
   });
-  const spec = { tempo: r.tempo, length: r.length, groups, name };
+  const spec = { tempo: r.tempo, timeSig: r.timeSig, length: r.length, groups, name };
   if (r.split) spec.scenes = r.sections.map((sec, si) => groups.map((grp) => (grp?.patterns[si] ? si : null)));
   return { bytes: fillProject(template, plan, spec), ...r };
+}
+
+// Time signature (Ian's 12/8 save, 13 Dec 2026): two parameter rows a few objects after the tempo, each
+// "00 <value> <value> <previous> 00 00" in portable ints. Numerator 1-16 at tempo + 34; denominator as
+// log2 (4 -> 2, 8 -> 3) at tempo + 50. Both templates hold 4/4 there ("01 04 01 04 00", "01 02 01 02 00"),
+// so the values are rewritten in place (same length); the "previous" int stays 0.
+export const MASCHINE_DENS = [2, 4, 8, 16];   // log2 1-4 (a 0 would be one byte shorter)
+export function setTimeSig(bytes, tempoAt, sig) {
+  const num = tempoAt + 34, den = tempoAt + 50;
+  const is44 = (o, v) => [0, 1, v, 1, v, 0].every((x, k) => bytes[o + k] === x);
+  if (!is44(num, 4) || !is44(den, 2)) throw new Error('the template has no time signature where expected');
+  const d = MASCHINE_DENS.indexOf(sig.den);
+  if (d < 0 || !(sig.num >= 1 && sig.num <= 16)) return false;
+  bytes[num + 2] = bytes[num + 4] = sig.num;
+  bytes[den + 2] = bytes[den + 4] = d + 1;
+  return true;
 }
 
 // The writer under MIDI2Maschine and Circuit2Maschine: fill the template's spans in place.
@@ -178,6 +195,7 @@ export function fillProject(template, plan, spec) {
   template = template.slice();                 // the tempo: two floats, written before splicing
   const tv = new DataView(template.buffer);
   tv.setFloat32(plan.tempo, spec.tempo, true); tv.setFloat32(plan.tempo + 4, spec.tempo, true);
+  if (spec.timeSig) setTimeSig(template, plan.tempo, spec.timeSig);
   const spans = [];                            // [start, end, bytes]
   const put = (s, bytes) => spans.push([s[0], s[1], bytes]);
   const park = Math.max(spec.length, TEMPLATE_LEN);

@@ -11,7 +11,7 @@
 // Part of RosettaGM (MPL-2.0). Written from our own reading of Ian's project files; no third-party
 // code is used.
 
-export const VERSION = '0.2.1';
+export const VERSION = '0.2.2';
 export const TICKS_PER_BEAT = 960;
 
 const te = new TextDecoder('utf-8');
@@ -238,7 +238,17 @@ export function readMxprj(buffer) {
   const dv = new DataView(arc.buffer, arc.byteOffset, arc.byteLength);
   for (let o = 0x26; o < 0x200; o++) {
     const v = dv.getFloat32(o, true);
-    if (v >= 20 && v <= 400 && dv.getUint32(o, true) === dv.getUint32(o + 4, true)) { out.tempo = Math.round(v * 1000) / 1000; break; }
+    if (v >= 20 && v <= 400 && dv.getUint32(o, true) === dv.getUint32(o + 4, true)) {
+      out.tempo = Math.round(v * 1000) / 1000;
+      // time signature: ints "0 num num prev 0 0" at tempo + 34, four refs, then "0 log2(den) log2(den)"
+      // (a Maschine save adds the previous value as a third int, so walk the ints: 6, then 4 refs, then 3)
+      let q = o + 34;
+      const next = () => { const n = arc[q]; let v = 0; for (let k = n; k > 0; k--) v = v * 256 + arc[q + k]; q += 1 + n; return v; };
+      const a = Array.from({ length: 13 }, next);
+      const num = a[0] === 0 && a[1] === a[2] ? a[1] : 0, den = a[10] === 0 && a[11] === a[12] ? a[11] : 0;
+      if (num >= 1 && num <= 16 && den >= 1 && den <= 5) out.timeSig = { num, den: 2 ** den };
+      break;
+    }
   }
 
   const noteClass = classId(arc, 'NoteEvent');

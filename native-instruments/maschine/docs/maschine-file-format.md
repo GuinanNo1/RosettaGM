@@ -69,7 +69,7 @@ Classes named in Ian's projects: Sampler, PluginHost, NoteEvent, MidiEvent, Floa
 
 What the dumper reads (**seen** unless marked):
 
-- **Header**: project name (an empty string when the project was never named), then the tempo as a float written twice (the third nearby float is something else).
+- **Header**: project name (an empty string when the project was never named), then the tempo as a float written twice (the third nearby float is something else). The **time signature** follows the tempo (see below).
 - **Groups** (Maschine's eight-per-bank groups). Each group holds 16 sound slots. Empty slots have no name row; a named sound with a Sampler is about 1,000 rows. The group's own name row comes after its 16 sounds, followed by the group's effects and then its patterns (**seen**; how the groups are counted is **unknown**, so the dumper finds them through their patterns).
 - **Sounds**: name, then the device chain.
   - A **Sampler** device holds one or more sample paths: absolute (`/Users/…/DnB Samples/Kick Drum.wav`), relative to the factory library (`Samples/Drums/Kick/Kick LowDown 2.wav`), or `file:///` URLs. Several paths mean velocity layers (grunge: V24 to V127). Sample length in frames appears soon after (`02 ac 97` = 38,828).
@@ -81,7 +81,27 @@ What the dumper reads (**seen** unless marked):
 - **Sound and group names**: a sound's name sits a fixed number of rows after its object id (the distance is the same for every sound in a file, e.g. 644 in DnB). A group's name is a plain string between its last sound's name and its first pattern table; unnamed groups show as A1 … H1, A2 … as in Maschine.
 - **Arrangement**: the Arranger's sections (scene order, repeats, lengths) are **not decoded**; Maschine2MIDI plays scenes in table order.
 
-Not decoded yet: mixer levels, pan and sends, sound tuning and envelopes, swing, time signature, choke and link groups, pad colours, MIDI and audio routing, automation (`FloatModulationEvent`), MIDI events (skipped), audio tracks.
+Not decoded yet: mixer levels, pan and sends, sound tuning and envelopes, swing, choke and link groups, pad colours, MIDI and audio routing, automation (`FloatModulationEvent`), MIDI events (skipped), audio tracks.
+
+## Time signature (seen 13 Dec 2026, Maschine+ 3.7.1)
+
+From Ian's save of MIDI2Maschine test 8's 12/8 project before and after setting the project's time
+signature to 12/8 in Settings. Two parameter objects a few rows after the tempo row (rows 12 and 16 in that
+file), each a run of portable ints `0, value, value, previous, 0, 0`:
+
+| | 4/4 (template) | 12/8 (Ian's save) |
+|---|---|---|
+| numerator, tempo + 34 | `00 01 04 01 04 00 00 00` | `00 01 0c 01 0c 01 0b 00 00` |
+| denominator, tempo + 50 in the templates | `00 01 02 01 02 00 00 00` | `00 01 03 01 03 01 04 00 00` |
+
+- The numerator is stored as is (1-16); the denominator as its log2 (4 -> 2, 8 -> 3).
+- Between the two: four object refs (`01 0d 01 0e 01 0f 01 10` in the templates).
+- The third int looks like the previous value (Ian turned the numerator 4 -> ... -> 11 -> 12, and the
+  denominator past 16 back to 8); it is 0 in a project that was never changed. Two other rows of the same
+  shape (59 and 226) changed from `[2, 2, 0]` and `[1, 1, 0]` to `[0, 0, 2]` and `[0, 0, 1]`: unknown,
+  probably something else touched in Settings. Pattern lengths stay in ticks; only the bar ruler changes.
+- MIDI2Maschine 0.6 writes both values in place (same length, the third int left at 0); `js/mxprj.js` reads
+  `timeSig`. Confirmed on Ian's Maschine+ 3.7.1 (hardware test 9, 13 Dec): the project opens in 12/8.
 
 ## Maschine 1 `.mprj`
 
