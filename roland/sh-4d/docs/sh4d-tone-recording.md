@@ -10,7 +10,7 @@ MIDI2SH4d and the SH4dGM page. Runs on the Mac with the SH-4d on USB (class-comp
   (C2 for Synth Bass, a C-E-G triad for Pad/Str, PolyKey and Brass, C4 otherwise), plus up to 2.2 s
   of release. Files `tones/t-<LSB>-<PC>.m4a`.
 - Kits on Part R: MSB 86 LSB 64 PC, a one-bar groove at 110 BPM (`kits/kit-<PC>.m4a`) and one hit per
-  instrument, notes 36-61 (`kits/<PC>/<note>.m4a`).
+  instrument, notes 35-62 (`kits/<PC>/<note>.m4a`).
 - Each take: 0.25 s pre-roll (if it's already loud, the tone is flagged `noisy`: hiss or drone, like
   NothinButTheRain), trimmed at the end of the release, levelled to about -20 dBFS RMS with peaks under
   -1 dBFS, short fades, mono unless the left and right channels really differ, AAC 56 kbps (mono) or 80 kbps
@@ -54,3 +54,10 @@ The script reads `../data/sh4d-tones.json`, or `sh4d-tones.json` beside it (the 
 Written without the hardware: device names, the SH-4d's USB audio rate and channel count, and the
 levels are unchecked until the first `--test` run. `--fake` (hidden) runs the pipeline with a sine
 in place of the SH-4d.
+
+## First full run (13 Dec 2026)
+
+USB Out Lev 100 (higher clipped the kits; the Volume knob doesn't change USB). All 920 tones and 49
+kit grooves came out clean. Hits: note 61 is empty in 40 kits (silent, left out of the index); 9 hits
+were flagged noisy because the previous cymbal was still ringing (hits now start with All Sound Off),
+and 3 clipped. `--flagged` re-records noisy/clipped takes and adds the new notes 35 and 62 (~3 min).

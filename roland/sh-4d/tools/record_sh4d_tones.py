@@ -21,6 +21,7 @@ Encodes with macOS's built-in afconvert (or ffmpeg if present; otherwise keeps W
   python3 record_sh4d_tones.py                   # everything (about 1 h 45 min)
   python3 record_sh4d_tones.py --only tones      # tones | kits | hits
   python3 record_sh4d_tones.py --group JUNO-106  # one OSC model group
+  python3 record_sh4d_tones.py --flagged         # redo takes flagged noisy or clipped
 
 Output (default ~/Documents/Claude/Roland/SH-4D/previews/):
   tones/t-<LSB>-<PC>.m4a   kits/kit-<PC>.m4a   kits/<PC>/<note>.m4a
@@ -47,7 +48,7 @@ GROOVE = [  # (8th-note step, notes) at 110 BPM: one bar
     (0, [36, 42]), (1, [42]), (2, [38, 42]), (3, [42]),
     (4, [36, 42]), (5, [36, 42]), (6, [38, 39, 42]), (7, [46])]
 GROOVE_BPM = 110
-HIT_NOTES = range(36, 62)
+HIT_NOTES = range(35, 63)          # kits use 36-60 plus a few outside; silent ones are left out
 
 
 def db(x):
@@ -231,6 +232,7 @@ def main():
     ap.add_argument('--group', help='only this OSC model group, e.g. JUNO-106')
     ap.add_argument('--no-hits', action='store_true', help='skip the per-instrument kit hits')
     ap.add_argument('--redo', action='store_true', help='record again even if the file exists')
+    ap.add_argument('--flagged', action='store_true', help='record again only takes flagged noisy or clipped')
     ap.add_argument('--out', default=DEFAULT_OUT)
     ap.add_argument('--midi', help='MIDI output name (part of it)')
     ap.add_argument('--audio', help='audio input name (part of it), e.g. Flow; default: the SH-4d\'s USB audio')
@@ -255,7 +257,8 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     man_path = os.path.join(args.out, 'previews.json')
     manifest = json.load(open(man_path)) if os.path.exists(man_path) else {}
-    left = [j for j in todo if args.redo or j[0] not in manifest
+    flagged = lambda k: k in manifest and (manifest[k].get('noisy') or manifest[k].get('clipped'))
+    left = [j for j in todo if args.redo or (args.flagged and flagged(j[0])) or j[0] not in manifest
             or not os.path.exists(os.path.join(args.out, os.path.dirname(j[3]), manifest[j[0]]['file']))]
     est = sum({'tone': PRE + HOLD + TAIL + SETTLE + 0.2, 'kit': 4.4, 'hit': 1.5}[j[1]] for j in left)
     print(f'{len(left)} of {len(todo)} to record, about {est / 60:.0f} min. Output: {args.out}')
@@ -294,6 +297,8 @@ def main():
                     buf = rig.record(PRE + hold + 1.5, ev)
                 else:
                     n = meta['note']
+                    rig.silence()                  # cut the last hit's tail (cymbals ring on)
+                    time.sleep(0.15)
                     ev = [(PRE, 'note_on', rig.kit_ch, dict(note=n, velocity=VEL)),
                           (PRE + 0.1, 'note_off', rig.kit_ch, dict(note=n, velocity=0))]
                     hold = 0.1
@@ -316,15 +321,16 @@ def main():
         write_index(manifest, args.out)
         rig.silence()
         rig.program(rig.part_ch, TONE_MSB, *QUIET_TONE)
-        noisy = [m['name'] for m in manifest.values() if m.get('noisy')]
-        silent = [m['name'] for m in manifest.values() if m.get('silent')]
+        lab = lambda m: m['name'] + (f' note {m["note"]}' if m['kind'] == 'hit' else '')
+        noisy = [lab(m) for m in manifest.values() if m.get('noisy')]
+        silent = [lab(m) for m in manifest.values() if m.get('silent')]
         if noisy:
             print('Noisy before the note (hiss or drone):', ', '.join(sorted(set(noisy))))
-        clipped = [m['name'] for m in manifest.values() if m.get('clipped')]
+        clipped = [lab(m) for m in manifest.values() if m.get('clipped')]
         if clipped:
             print('Clipped (lower the input gain, then --redo these):', ', '.join(sorted(set(clipped))))
         if silent:
-            print('Silent (check these):', ', '.join(sorted(set(silent))))
+            print(f'Silent: {len(silent)} (normal for kit notes with no instrument; left out of index.json)')
         print('Part 1 is back on "Brilliant". Don\'t save the pattern.')
 
 
