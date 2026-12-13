@@ -40,9 +40,13 @@ const shBtn = (getTone) => {
 };
 
 // Swap list: { "t:<program>" | "k:<program>": { group, name } } in localStorage.
-let swaps = {};
-try { swaps = JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {}; } catch { swaps = {}; }
+// Each change re-reads the stored list and changes only its own row, so a second tab of this page
+// can't overwrite picks made in the first (0.3: picks were lost that way); other tabs redraw on 'storage'.
+const loadSwaps = () => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {}; } catch { return {}; } };
+let swaps = loadSwaps();
 const saveSwaps = () => { try { localStorage.setItem(KEY, JSON.stringify(swaps)); } catch { /* private mode */ } drawSwaps(); onSwapsChanged(); };
+const setSwap = (key, v) => { swaps = loadSwaps(); if (v) swaps[key] = v; else delete swaps[key]; saveSwaps(); };
+addEventListener('storage', (e) => { if (e.key === KEY) { swaps = loadSwaps(); drawSwaps(); onSwapsChanged(); } });
 let onSwapsChanged = () => {};
 
 function tryCell(td, key, mapped, kit) {
@@ -56,8 +60,8 @@ function tryCell(td, key, mapped, kit) {
       : (saved && idx.all.find((t) => t.group === saved.group && t.name === saved.name)) || mapped;
     const set = (t) => {
       cur = t; play.sync();
-      if (t === mapped) delete swaps[key]; else swaps[key] = { group: t.group, name: t.name };
-      td.closest('tr').classList.toggle('swapped', t !== mapped); saveSwaps();
+      setSwap(key, t === mapped ? null : { group: t.group, name: t.name });
+      td.closest('tr').classList.toggle('swapped', t !== mapped);
     };
     const play = shBtn(() => cur);
     let pick;
@@ -68,7 +72,7 @@ function tryCell(td, key, mapped, kit) {
       pick.addEventListener('change', () => set(idx.kits[+pick.value]));
     } else pick = tonePicker(idx, cur, set);
     const back = document.createElement('button');
-    back.type = 'button'; back.className = 'btn trybtn'; back.textContent = 'Map pick'; back.title = 'Go back to the map\'s pick';
+    back.type = 'button'; back.className = 'btn trybtn'; back.textContent = 'Undo swap'; back.title = 'Remove this row from your swap list and go back to the map\'s pick (to compare, use ▶ SH-4d in the Hear column instead)';
     back.addEventListener('click', () => { td.replaceChildren(); set(mapped); tryCell(td, key, mapped, kit); });
     const row = document.createElement('div'); row.className = 'tryrow'; row.append(play, pick, back);
     td.append(row);
