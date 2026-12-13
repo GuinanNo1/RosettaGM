@@ -10,8 +10,9 @@ const num = (n) => `<td class="c-num">${n}</td>`;
 const pad3 = (n) => String(n).padStart(3, '0');
 const KEY = 'rosettagm-sh4dgm-swaps';
 
-const [tones] = await Promise.all([
+const [tones, suggest] = await Promise.all([
   loadTones(new URL('../data/sh4d-tones.json?v=20261212e', import.meta.url)),
+  fetch(new URL('../data/sh4d-gm-suggest.json?v=20261214a', import.meta.url)).then((r) => (r.ok ? r.json() : { programs: [] })).catch(() => ({ programs: [] })),
   loadToneAudio(new URL('../audio/tones/index.json', import.meta.url)),
 ]);
 const idx = toneIndex(tones);
@@ -40,9 +41,14 @@ const shBtn = (getTone) => {
 };
 
 // Swap list: { "t:<program>" | "k:<program>": { group, name } } in localStorage.
-let swaps = {};
-try { swaps = JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {}; } catch { swaps = {}; }
-const saveSwaps = () => { try { localStorage.setItem(KEY, JSON.stringify(swaps)); } catch { /* private mode */ } drawSwaps(); };
+// Each change re-reads the stored list and changes only its own row, so a second tab of this page
+// can't overwrite picks made in the first (0.3: picks were lost that way); other tabs redraw on 'storage'.
+const loadSwaps = () => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {}; } catch { return {}; } };
+let swaps = loadSwaps();
+const saveSwaps = () => { try { localStorage.setItem(KEY, JSON.stringify(swaps)); } catch { /* private mode */ } drawSwaps(); onSwapsChanged(); };
+const setSwap = (key, v) => { swaps = loadSwaps(); if (v) swaps[key] = v; else delete swaps[key]; saveSwaps(); };
+addEventListener('storage', (e) => { if (e.key === KEY) { swaps = loadSwaps(); drawSwaps(); onSwapsChanged(); } });
+let onSwapsChanged = () => {};
 
 function tryCell(td, key, mapped, kit) {
   const btn = document.createElement('button');
@@ -55,8 +61,8 @@ function tryCell(td, key, mapped, kit) {
       : (saved && idx.all.find((t) => t.group === saved.group && t.name === saved.name)) || mapped;
     const set = (t) => {
       cur = t; play.sync();
-      if (t === mapped) delete swaps[key]; else swaps[key] = { group: t.group, name: t.name };
-      td.closest('tr').classList.toggle('swapped', t !== mapped); saveSwaps();
+      setSwap(key, t === mapped ? null : { group: t.group, name: t.name });
+      td.closest('tr').classList.toggle('swapped', t !== mapped);
     };
     const play = shBtn(() => cur);
     let pick;
@@ -67,7 +73,7 @@ function tryCell(td, key, mapped, kit) {
       pick.addEventListener('change', () => set(idx.kits[+pick.value]));
     } else pick = tonePicker(idx, cur, set);
     const back = document.createElement('button');
-    back.type = 'button'; back.className = 'btn trybtn'; back.textContent = 'Map pick'; back.title = 'Go back to the map\'s pick';
+    back.type = 'button'; back.className = 'btn trybtn'; back.textContent = 'Undo swap'; back.title = 'Remove this row from your swap list and go back to the map\'s pick (to compare, use ▶ SH-4d in the Hear column instead)';
     back.addEventListener('click', () => { td.replaceChildren(); set(mapped); tryCell(td, key, mapped, kit); });
     const row = document.createElement('div'); row.className = 'tryrow'; row.append(play, pick, back);
     td.append(row);
@@ -77,16 +83,38 @@ function tryCell(td, key, mapped, kit) {
   if (swaps[key]) { open(); td.closest('tr').classList.add('swapped'); }
 }
 
+// Suggestions by sound (data/sh4d-gm-suggest.json, tools/rank_sh4dgm.py): the 3 closest presets to the
+// EP_GM sample, each with ▶ and Use (puts it on the swap list, like picking it with Try…).
+const sugTones = (p) => (suggest.programs[p] ?? []).map(([g, n]) => idx.all.find((x) => x.group === g && x.name === n)).filter(Boolean);
+function useSwap(tr, p, t) {
+  const mapped = idx.gm[p], td = tr.querySelector('.c-try');
+  setSwap(`t:${p}`, t === mapped ? null : { group: t.group, name: t.name });
+  td.replaceChildren(); tr.classList.toggle('swapped', t !== mapped); tryCell(td, `t:${p}`, mapped, false);
+}
+function sugCell(tr, p, mapped) {
+  const td = tr.querySelector('.c-sug');
+  sugTones(p).slice(0, 3).forEach((t, i) => {
+    const row = document.createElement('div'); row.className = 'sugrow';
+    const use = document.createElement('button');
+    use.type = 'button'; use.className = 'btn trybtn'; use.textContent = t === mapped ? 'Map pick' : 'Use';
+    use.disabled = t === mapped; use.title = `Use ${t.name} (${t.group}) for this instrument: it goes on your swap list`;
+    use.addEventListener('click', () => useSwap(tr, p, t));
+    const label = document.createElement('span'); label.textContent = `${i + 1} ${t.name} · ${t.group}`;
+    row.append(shBtn(() => t), label, use); td.append(row);
+  });
+}
+
 // GM instruments
 const tbody = document.querySelector('#gm-tones tbody');
 tbody.innerHTML = idx.gm.map((t, p) => {
-  const head = p % 8 ? '' : `<tr class="fam"><th colspan="9">${pad3(p + 1)}-${pad3(p + 8)} ${FAMILIES[p / 8]}</th></tr>`;
-  return `${head}<tr data-p="${p}"><td class="c-play"></td><td>${pad3(p + 1)} ${esc(tones.gm.tones[p][0])}</td><td>${esc(t.name)}</td><td>${esc(t.group)}</td><td>${esc(t.cat)}</td>${num(t.msb)}${num(t.lsb)}${num(t.pc + 1)}<td class="c-try"></td></tr>`;
+  const head = p % 8 ? '' : `<tr class="fam"><th colspan="10">${pad3(p + 1)}-${pad3(p + 8)} ${FAMILIES[p / 8]}</th></tr>`;
+  return `${head}<tr data-p="${p}"><td class="c-play"></td><td>${pad3(p + 1)} ${esc(tones.gm.tones[p][0])}</td><td>${esc(t.name)}</td><td>${esc(t.group)}</td><td>${esc(t.cat)}</td>${num(t.msb)}${num(t.lsb)}${num(t.pc + 1)}<td class="c-sug"></td><td class="c-try"></td></tr>`;
 }).join('');
 for (const tr of tbody.querySelectorAll('tr[data-p]')) {
   const p = +tr.dataset.p, t = idx.gm[p];
   tr.querySelector('.c-play').append(shBtn(() => t), gmBtn(p, false));
   tryCell(tr.querySelector('.c-try'), `t:${p}`, t, false);
+  sugCell(tr, p, t);
 }
 
 // Chord (poly) tones
@@ -125,3 +153,63 @@ document.querySelector('#swapclear').addEventListener('click', () => {
   [...kits.rows].forEach((tr, i) => tryCell(tr.querySelector('.c-try'), `k:${idx.gmKits[i].program}`, idx.gmKits[i].kit, true));
 });
 drawSwaps();
+document.querySelector('#sug-all').addEventListener('click', () => {
+  for (const tr of tbody.querySelectorAll('tr[data-p]')) {
+    const p = +tr.dataset.p, top = sugTones(p)[0];
+    if (top && !loadSwaps()[`t:${p}`] && top !== idx.gm[p]) useSwap(tr, p, top);
+  }
+});
+
+// Save session: each unique preset the map uses (swaps applied), in General MIDI order, goes to user
+// tone 129 onwards; RosettaGM writes the 128 GM user tones (001-128) from them (SH4dGM phase 2,
+// docs/sh4d-file-format.md "User tones"). Send = bank select MSB/LSB + program change on part 1's channel.
+const SS_FIRST = 128;   // 0-based user tone 129
+const ssTone = (p) => {
+  const s = swaps[`t:${p}`];
+  return (s && idx.all.find((t) => t.group === s.group && t.name === s.name)) || idx.gm[p];
+};
+let ssRows = [], ssAt = 0, midiOut = null, midiAccess = null;
+const ssBody = document.querySelector('#ss-list tbody'), ssStatus = document.querySelector('#ss-status');
+function drawSave() {
+  const byTone = new Map();
+  for (let p = 0; p < 128; p++) { const t = ssTone(p); if (!t) continue; if (!byTone.has(t)) byTone.set(t, []); byTone.get(t).push(p); }
+  ssRows = [...byTone].map(([t, ps], i) => ({ slot: SS_FIRST + i, t, ps }));
+  ssAt = Math.min(ssAt, ssRows.length - 1);
+  ssBody.innerHTML = ssRows.map((r, i) => `<tr data-i="${i}"${i === ssAt ? ' class="ss-cur"' : ''}>${num(pad3(r.slot + 1))}<td>${esc(r.t.name)}</td><td>${esc(r.t.group)}</td><td>${r.ps.map((p) => `${pad3(p + 1)} ${esc(tones.gm.tones[p][0])}`).join(', ')}</td>${num(r.t.msb)}${num(r.t.lsb)}${num(r.t.pc + 1)}</tr>`).join('');
+}
+const ssText = () => ssRows.map((r) => `${pad3(r.slot + 1)}\t${r.t.group}\t${r.t.name}\t${r.ps.map((p) => p + 1).join(',')}`).join('\n');
+const ch = document.querySelector('#ss-ch'), outSel = document.querySelector('#ss-out');
+ch.innerHTML = Array.from({ length: 16 }, (_, i) => `<option value="${i}">${i + 1}</option>`).join('');
+function listOuts() {
+  const outs = [...midiAccess.outputs.values()];
+  outSel.innerHTML = outs.length ? outs.map((o) => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('') : '<option value="">No MIDI outputs</option>';
+  const sh = outs.find((o) => /sh-?4d/i.test(o.name));
+  if (sh) outSel.value = sh.id;
+  midiOut = midiAccess.outputs.get(outSel.value) ?? null;
+}
+document.querySelector('#ss-connect').addEventListener('click', async () => {
+  if (!navigator.requestMIDIAccess) { ssStatus.textContent = 'This browser has no Web MIDI: use Chrome or Edge.'; return; }
+  try { midiAccess = await navigator.requestMIDIAccess(); } catch { ssStatus.textContent = 'MIDI access was refused.'; return; }
+  midiAccess.onstatechange = listOuts; listOuts();
+  ssStatus.textContent = midiOut ? `Connected to ${midiOut.name}.` : 'No MIDI output found: is the SH-4d plugged in?';
+});
+outSel.addEventListener('change', () => { midiOut = midiAccess?.outputs.get(outSel.value) ?? null; });
+function ssSend() {
+  const r = ssRows[ssAt];
+  for (const tr of ssBody.rows) tr.classList.toggle('ss-cur', +tr.dataset.i === ssAt);
+  ssBody.rows[ssAt]?.scrollIntoView({ block: 'nearest' });
+  if (!midiOut) { ssStatus.textContent = 'Connect first.'; return; }
+  const c = +ch.value;
+  midiOut.send([0xb0 | c, 0, r.t.msb, 0xb0 | c, 32, r.t.lsb, 0xc0 | c, r.t.pc]);
+  ssStatus.textContent = `Sent ${r.t.name}: save it to user tone ${pad3(r.slot + 1)} (${ssAt + 1} of ${ssRows.length}).`;
+}
+document.querySelector('#ss-send').addEventListener('click', ssSend);
+document.querySelector('#ss-next').addEventListener('click', () => { ssAt = Math.min(ssAt + 1, ssRows.length - 1); ssSend(); });
+document.querySelector('#ss-prev').addEventListener('click', () => { ssAt = Math.max(ssAt - 1, 0); ssSend(); });
+ssBody.addEventListener('click', (e) => { const tr = e.target.closest('tr[data-i]'); if (tr) { ssAt = +tr.dataset.i; ssSend(); } });
+document.querySelector('#ss-copy').addEventListener('click', async (e) => {
+  try { await navigator.clipboard.writeText(ssText()); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Copy failed'; }
+  setTimeout(() => { e.target.textContent = 'Copy list'; }, 2000);
+});
+drawSave();
+onSwapsChanged = drawSave;

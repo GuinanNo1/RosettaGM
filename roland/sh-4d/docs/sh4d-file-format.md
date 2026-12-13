@@ -120,3 +120,52 @@ Also changed, probably UI state (left alone by the tools): record +0x2A 0 -> 3 (
 0x22C, which look like effect blocks: type, switch, 16-bit parameters; pattern MFX/chorus/delay/reverb, not decoded).
 `readMix` / `setMix` / `transposePart` / `patternGroups` in sh4d-core.js; test
 `node roland/sh-4d/tests/sh4ddeck_check.mjs <SH4d.svd> [backup-5.svd]`.
+
+## User tones (PATc; decoded 14 Dec 2026 from Ian's backup-6-tones)
+
+Test backup: user tone 001 = INIT TONE (model SH-4d), 002-016 one change each, 017-027 one MODEL
+change each (list in `sh4d-tone-decode-plan.md`, slots renumbered 001-027; 026 Step and 027 Harmonic
+are newer-firmware models). Record n (0-based) at PATc +0x10 + n*0x800. No checksum seen.
+
+Header (same for every model):
+
+| Offset | Field | Values |
+|---|---|---|
+| +0x08 | **OSC model** (not category, as first guessed) | 16 SH-4d, 17 SH-3d, 18 Sync, 19 SH-101d, 20 Cross FM, 21 Ring, 22 Wavetable, 23 Drawing, 24 Chord (assumed), 25 JUNO-106, 26 PCM, 27 Step, 28 Harmonic |
+| +0x10 | name, 16 ASCII, space padded | |
+| +0x24 | Level | 0-127, INIT 100 |
+| +0x2B | Octave | signed byte -3..+3 |
+| +0x2E | Mono Poly | 1 POLY (INIT), 0 MONO |
+| +0x31 | Porta Sw | 0/1 (Ian's slot 005 was also saved MONO) |
+
+Sound settings are stored twice: in the **panel layer** (once) and in each of the four **partial blocks**
+of the engine layer. All four partial copies changed together in every test. Values are u16 LE 0-1023
+unless noted.
+
+| Field | Panel | Engine copies (k = 0-3) |
+|---|---|---|
+| Filter Cutoff | +0x6BC | +0x100 + k*0x7C |
+| Filter Res | +0x6BE | +0x106 + k*0x7C |
+| Filter Type | +0x6CA byte: 0 LPF, 1 BPF (2 HPF assumed) | +0x5EE + k*0x24, panel + 6 |
+| Filter Env depth | +0x6CB signed byte, fully right = 63 | +0x328 + k*0x18 |
+| Filter Attack | +0x6C2 (D/S/R probably +0x6C4..; untested) | +0x32E + k*0x18 |
+| Amp Attack / Decay / Sustain / Release | +0x6A6 / +0x6A8 / +0x6AA / +0x6AC | +0x38A / +0x38E / +0x396 / +0x390, + k*0x10 |
+| LFO Pitch depth | +0x68B signed byte, fully right = 100 | +0x40B + k*0x68 |
+| OSC 1-4 level sliders | +0x671..+0x674 bytes 0-127 (INIT: OSC 1 127, others 0) | +0xD8 + i*0x7C |
+
+`sh4d-core.js` `readTone` / `setTone` / `copyTone` / `setToneName` use these; `setTone` writes both
+layers. Test: `node roland/sh-4d/tests/tone_check.mjs <backup-6-tones.SVD> [out/SH4d.svd]` reads
+every test slot and rebuilds tones 003-015 byte for byte from INIT.
+
+Open:
+
+- Wavetable (22) and Drawing (23) lay the panel layer out differently (about 200 bytes change and the
+  cutoff/res offsets hold other values); `setTone` refuses their panel fields.
+- Engine amp decay copies sometimes differ from the panel (INIT: panel 400; engine 400 in most
+  slots but 150 after Porta ON or a MODEL change). Saving the same change also moved +0x3FC/+0x3FE
+  per partial (stride 0x68). Probably values the engine derives; harmless so far.
+- Hardware test 14 Dec (`sh4d/tone-test-1/SH4d.svd`, Ian's backup + 028-031): **the unit plays the
+  engine copies**. 028 (cutoff 200 engine only) and 030 (both) silent, 029 (panel only) bright saw;
+  031 (020 JUNO-106 + cutoff 400, res 500, octave -1, level 90, amp release 700, MONO) muffled, plays.
+  Writing user tones by restore works. Cutoff 200 is below hearing on INIT; use >= 400 for dark tones.
+- Presets aren't in the backup: a GM tone starts from a preset saved to a user slot, then `setTone`.

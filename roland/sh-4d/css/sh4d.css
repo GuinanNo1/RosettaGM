@@ -110,3 +110,10 @@ ol.steps li { margin: 4px 0; }
 .gmmap .btn.trybtn { font-size: 0.8rem; padding: 3px 10px; }
 .gmmap tr.swapped td { background: var(--warn-bg); }
 .swaplist { white-space: pre-wrap; font: 0.85rem/1.5 var(--mono, monospace); padding: 10px; border: 1px solid var(--line, #8884); border-radius: 6px; min-height: 2.5em; }
+.gmmap tr.ss-cur td { background: color-mix(in srgb, var(--accent) 18%, transparent); font-weight: 600; }
+#ss-list tbody tr { cursor: pointer; }
+.savebar label { margin-right: 8px; }
+.savesteps { margin: 6px 0 10px 1.2em; padding: 0; }
+.gmmap td.c-sug { font-size: 0.85rem; white-space: nowrap; }
+.gmmap .sugrow { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+.gmmap .sugrow .btn.trybtn { padding: 1px 8px; }

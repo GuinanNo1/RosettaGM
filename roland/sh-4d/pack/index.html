@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
-<link rel="stylesheet" href="../css/sh4d.css?v=20261213p">
+<link rel="stylesheet" href="../css/sh4d.css?v=20261214c">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -124,10 +124,10 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>SH4d<span class="gm">GM</span> <span>General MIDI tone map for the Roland SH-4d</span> <em class="badge" title="Versions of the SH4dGM map and of this page">For testing · map <span id="version">v0.2</span> · page 0.2</em></h1>
+    <h1>SH4d<span class="gm">GM</span> <span>General MIDI tone map for the Roland SH-4d</span> <em class="badge" title="Versions of the SH4dGM map and of this page">For testing · map <span id="version">v0.2</span> · page 0.3</em></h1>
     <p class="lede">The SH-4d preset tone that RosettaGM uses for each of the 128 General MIDI instruments, and the preset rhythm kit for each General MIDI drum kit. <a href="../midi2sh4d/">MIDI2SH4d</a> starts each part on these, and <a href="../sh4d2midi/">SH4d2MIDI</a> uses the same map backwards. You can also dial a tone in by hand: the numbers are the SH-4d's bank select (MSB, LSB) and program change.</p>
     <p class="alpha">Picked from the names and categories in the SH-4d Reference Manual's Tone List, not yet auditioned one by one on an SH-4d. 128 General MIDI user tones of our own come later.</p>
-    <p class="small-note">Audition the map: <b>▶ SH-4d</b> plays the preset as recorded on an SH-4d, <b>▶ GM</b> plays the General MIDI sound it stands for (EP_GM samples). <b>Try…</b> opens a picker on that row so you can hear other presets; a different pick goes on the <a href="#swaps">swap list</a> at the bottom, kept in this browser only.</p>
+    <p class="small-note">Audition the map: <b>▶ SH-4d</b> plays the preset as recorded on an SH-4d, <b>▶ GM</b> plays the General MIDI sound it stands for (EP_GM samples). <b>Try…</b> opens a picker on that row so you can hear other presets; a different pick goes on the <a href="#swaps">swap list</a> at the bottom, kept in this browser only. To compare with the map's pick, use <b>▶ SH-4d</b> in the Hear column: <b>Undo swap</b> removes your pick.</p>
   </div>
 </header>
 
@@ -135,7 +135,8 @@
   <section class="panel">
     <h2>General MIDI instruments</h2>
     <p class="small-note">Synth parts 1-4 play these on MIDI channels 1-4 of the SH-4d (bank select MSB 88 for all presets). Program numbers count from 1, as in the manual.</p>
-    <div class="tablewrap"><table class="tracks gmmap" id="gm-tones"><thead><tr><th class="c-play">Hear</th><th>General MIDI instrument</th><th>SH-4d tone</th><th>OSC model</th><th>Category</th><th class="c-num">MSB</th><th class="c-num">LSB</th><th class="c-num">PC</th><th>Try another</th></tr></thead><tbody></tbody></table></div>
+    <p class="small-note"><b>Suggested by sound</b>: the three SH-4d presets that sound closest to the General MIDI sample, found by comparing the recordings (spectrum, brightness, noise and level envelope), with a nudge towards the right category. It is a shortlist to try by ear, not a verdict. <b>Use</b> puts one on your swap list. <button type="button" class="btn trybtn" id="sug-all">Use suggestion 1 on every row I haven't swapped</button></p>
+    <div class="tablewrap"><table class="tracks gmmap" id="gm-tones"><thead><tr><th class="c-play">Hear</th><th>General MIDI instrument</th><th>SH-4d tone</th><th>OSC model</th><th>Category</th><th class="c-num">MSB</th><th class="c-num">LSB</th><th class="c-num">PC</th><th>Suggested by sound</th><th>Try another</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section class="panel">
     <h2>Parts that play chords</h2>
@@ -147,6 +148,18 @@
     <p class="small-note">The rhythm part (R) plays these (bank select MSB 86, LSB 64). A General MIDI file's drum kit is the program on channel 10; kits in between use the kit above them in this list.</p>
     <div class="tablewrap"><table class="tracks gmmap" id="gm-kits"><thead><tr><th class="c-play">Hear</th><th>General MIDI drum kit</th><th>SH-4d kit</th><th class="c-num">PC</th><th>Try another</th></tr></thead><tbody></tbody></table></div>
   </section>
+  <section class="panel" id="save-session">
+    <h2>Save session: base tones for SH4dGM user tones</h2>
+    <p class="small-note">The SH-4d's backup holds user tones but not presets, so each preset this map uses is saved once to a user tone (129 onwards). RosettaGM then writes the 128 General MIDI user tones (001-128) from a backup. The list follows the map with your swap list applied. Connect the SH-4d by USB and use Chrome or Edge (Web MIDI).</p>
+    <ol class="small-note savesteps">
+      <li><b>Send</b> puts the row's preset on part 1 (MIDI channel 1). Play a note to check it.</li>
+      <li>On the SH-4d: [SHIFT]+[PAGE/TIE], turn [1] to PART1 TONE, [ENTER], turn [1] to the user tone shown, [ENTER], [ENTER] (keeps the preset's name), [ENTER].</li>
+      <li><b>Next</b> sends the next row. When the list is done, back up the SH-4d and send the backup with the copied list.</li>
+    </ol>
+    <p class="btnrow savebar"><label>MIDI out <select id="ss-out"><option value="">Connect first</option></select></label> <label>Channel <select id="ss-ch"></select></label> <button type="button" class="btn" id="ss-connect">Connect</button>
+      <button type="button" class="btn" id="ss-prev">◀ Prev</button> <button type="button" class="btn" id="ss-send">Send</button> <button type="button" class="btn" id="ss-next">Next ▶</button> <button type="button" class="btn" id="ss-copy">Copy list</button> <span id="ss-status" class="small-note"></span></p>
+    <div class="tablewrap"><table class="tracks gmmap" id="ss-list"><thead><tr><th class="c-num">User tone</th><th>SH-4d preset</th><th>OSC model</th><th>Used for General MIDI</th><th class="c-num">MSB</th><th class="c-num">LSB</th><th class="c-num">PC</th></tr></thead><tbody></tbody></table></div>
+  </section>
   <section class="panel" id="swaps">
     <h2>Your swap list</h2>
     <p class="small-note">Rows where you picked a different sound with Try…, as "map pick -> your pick". Copy the list into the chat or an issue to change the map. Kept in this browser until you clear it.</p>
@@ -157,6 +170,6 @@
 <footer class="wrap sitefoot">
   <p>Not affiliated with Roland; product names are trademarks of their owners. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/sh4dgm-pack.js?v=20261213p"></script>
+<script type="module" src="../js/sh4dgm-pack.js?v=20261214c"></script>
 </body>
 </html>
