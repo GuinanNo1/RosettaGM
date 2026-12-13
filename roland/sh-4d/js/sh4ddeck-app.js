@@ -1,10 +1,10 @@
 // SH4dDECK: load an SH-4d backup (SH4d.svd), pick a pattern chain (or a single pattern), and change
 // each part's tone, octave, level, pan, mute and effect sends for the whole chain or one pattern,
 // then save SH4d.svd. Reader and field offsets: sh4d-core.js (readMix / setMix / patternGroups).
-import { readSvd, readPattern, partNotes, patternGroups, chainFrom, readMix, setMix, transposePart, toneIndex, slotName, REC, PARTS } from './sh4d-core.js?v=20261213dk';
-import { esc, loadTones, tonePicker, drawRoll, makePlayer, download, noteName, partName, PART_VARS, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261213dk';
+import { readSvd, readPattern, partNotes, patternGroups, chainFrom, readMix, setMix, transposePart, toneIndex, slotName, REC, PARTS } from './sh4d-core.js?v=20261213mx';
+import { esc, loadTones, tonePicker, drawRoll, makePlayer, download, noteName, partName, PART_VARS, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261213mx';
 
-const VERSION = '0.1';
+const VERSION = '0.2';
 const $ = (s) => document.querySelector(s);
 $('#version').textContent = `v${VERSION}`;
 const state = { svd: null, idx: null, groups: [], g: -1, scope: 'all', dirty: new Set(), undo: [] };
@@ -78,7 +78,7 @@ $('#undo').addEventListener('click', () => {
 });
 
 // ---------- mixer table ----------
-const NUM = [['level', 'Level', 0, 127], ['pan', 'Pan', -64, 63], ['rev', 'Reverb', 0, 127], ['cho', 'Chorus', 0, 127], ['dly', 'Delay', 0, 127]];
+const NUM = [['mix', 'Mix level', 0, 127], ['level', 'Level', 0, 127], ['pan', 'Pan', -64, 63], ['rev', 'Reverb', 0, 127], ['cho', 'Chorus', 0, 127], ['dly', 'Delay', 0, 127]];
 const same = (vals) => (vals.every((v) => v === vals[0]) ? vals[0] : null);
 const panText = (v) => (v === 0 ? 'C' : v < 0 ? `L${-v}` : `R${v}`);
 

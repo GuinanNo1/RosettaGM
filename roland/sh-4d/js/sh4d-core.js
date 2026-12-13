@@ -282,17 +282,18 @@ export function patternEvents(p, len, at, ppq = 96) {
 }
 
 // ---------- Mixer settings (SH4dDECK) ----------
-// Per part k (0-3 synth, 4 rhythm), from the factory patterns (13 Dec 2026, to be confirmed with a
-// before/after backup): tone block +5 Level (0-127; synth default 100, rhythm 50), +6 Pan (signed,
-// -64..63), +0x1A/+0x1B/+0x1C Reverb/Chorus/Delay Send (synth default 0, rhythm 127, the rhythm
-// instruments' own sends are multiplied by it); part block (0x8B2 + k*24) +0x0D Mute Sw (0/1).
-// Pattern Level at record +0x10 (default 100).
+// Per part k (0-3 synth, 4 rhythm), confirmed with Ian's before/after backup (13 Dec 2026, pattern 4-01):
+// tone block +5 part Level (PATTERN SETTINGS; synth default 100, rhythm 50), +6 Pan (signed, -64..63),
+// +0x1A Chorus, +0x1B Reverb, +0x1C Delay Send (synth default 0, rhythm 127: the rhythm instruments'
+// own sends are multiplied by it), +0x4F Mix Level (MIXER, default 127); part block (0x8B2 + k*24)
+// +0x0D Mute Sw (0/1). Pattern Level at record +0x10 (default 100) is still a guess from factory patterns.
 const MUTE_AT = 0x0d, PAT_LEVEL_AT = 0x10;
 export const MIX_FIELDS = {
   level: { at: (k) => TONE_AT + k * TONE_BLOCK + 5, lo: 0, hi: 127 },
   pan: { at: (k) => TONE_AT + k * TONE_BLOCK + 6, lo: -64, hi: 63, signed: true },
-  rev: { at: (k) => TONE_AT + k * TONE_BLOCK + 0x1a, lo: 0, hi: 127 },
-  cho: { at: (k) => TONE_AT + k * TONE_BLOCK + 0x1b, lo: 0, hi: 127 },
+  mix: { at: (k) => TONE_AT + k * TONE_BLOCK + 0x4f, lo: 0, hi: 127 },
+  cho: { at: (k) => TONE_AT + k * TONE_BLOCK + 0x1a, lo: 0, hi: 127 },
+  rev: { at: (k) => TONE_AT + k * TONE_BLOCK + 0x1b, lo: 0, hi: 127 },
   dly: { at: (k) => TONE_AT + k * TONE_BLOCK + 0x1c, lo: 0, hi: 127 },
   mute: { at: (k) => LEN_AT + k * LEN_BLOCK + MUTE_AT, lo: 0, hi: 1 },
 };

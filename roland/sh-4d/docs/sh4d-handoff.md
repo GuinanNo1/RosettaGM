@@ -152,8 +152,7 @@ Ian played the 0.1 test file: all three songs chain and stop correctly. Fixed in
 `readMix`, `setMix`, `transposePart`). Loads SH4d.svd, lists chains first, then single patterns; per
 part tone (kit for R), octave -/+, Level, Pan, Mute, Reverb/Chorus/Delay sends, Pattern Level, for
 the whole chain or one pattern (pick a roll); Undo; rough Play sketch skipping muted parts; saves
-SH4d.svd. Mixer offsets are guesses from factory patterns (format doc, "Mixer settings") until Ian's
-backup-5 confirms them. Tone audio: `loadToneAudio`/`toneAudioBtn` in sh4d-ui.js read
+SH4d.svd. 0.2: mixer offsets confirmed with Ian's backup-5 (format doc, "Mixer settings"); Pattern Level still a guess. Tone audio: `loadToneAudio`/`toneAudioBtn` in sh4d-ui.js read
 `roland/sh-4d/audio/tones/index.json` ({ base, tones: {"MSB.LSB.PC": path}, hits }) from the
 recording thread (script `roland/sh-4d/tools/record_sh4d_tones.py`); ▶ appears only for listed tones.
 Next: confirm mixer bytes, decode pattern FX types (record 0x22C-0x4FF), Mix Level, copy/paste
