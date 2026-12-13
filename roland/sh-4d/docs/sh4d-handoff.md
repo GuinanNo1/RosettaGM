@@ -133,7 +133,7 @@ Ian played the 0.1 test file: all three songs chain and stop correctly. Fixed in
 - **Blue Monday short**: nothing lost. The Move Set has 8 scenes played once; the same notes (1202) as the
   Circuit project's chain. Repeats are the player's: Advanced scene order ("1-4, 2x2") already does them.
 - Test file: project files `sh4d/convert-test-0.2/SH4d.svd` (+ README): 4-01 I Feel Love, 5-01 Blue Monday,
-  6-01 Big Fun. Untested on hardware.
+  6-01 Big Fun. Ian confirmed on hardware 13 Dec: all three play well (PR 94 merged).
 
 ## Later (Ian's asks, not built)
 
@@ -141,4 +141,8 @@ Ian played the 0.1 test file: all three songs chain and stop correctly. Fixed in
   rebuild a song's repeats, for Circuit2SH4d and Move2SH4d.
 - Sound previews of SH-4d tones: the unit can't export audio, so this needs a short recording of each preset
   (or at least the SH4dGM picks) made on Ian's SH-4d.
+- SH4dDECK (Ian, 13 Dec, next): load an SH4d.svd, find its chained pattern groups, edit tone, mute, level
+  and FX per chain or per pattern (today each pattern holds its own part tones, so changing a tone by hand
+  means every pattern). Needs sound previews of every SH-4d preset and SH4dGM pick: a recording setup on
+  Ian's SH-4d. Octaves are hard to judge because each tone has its own octave.
 - Long phrase samples on drum tracks (Blue Monday's KraftChoirLong, BM Arp, BMHooky) still play a kit sound.
