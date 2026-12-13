@@ -5,8 +5,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { loadPack } from '../../../novation/circuit/js/pack.js';
-import { readSvd, readPattern, partNotes, writePatterns, arrange, toneIndex, gmTone, gmKit, toneLabel, slotName, chainFrom, RHYTHM } from '../js/sh4d-core.js';
-import { circuitSong, defaultAssign, orderLabel } from '../js/c2sh-core.js';
+import { readSvd, readPattern, partNotes, writePatterns, arrange, toneIndex, sourceTone, gmKit, toneLabel, slotName, chainFrom, RHYTHM } from '../js/sh4d-core.js?v=20261213';
+import { circuitSong, circuitSamples, defaultAssign, orderLabel } from '../js/c2sh-core.js?v=20261213';
 
 const [svdFile, packArg, out, first = '4-01', steps = '64'] = process.argv.slice(2);
 if (!packArg) { console.log('usage: see the top of this file'); process.exit(1); }
@@ -20,14 +20,15 @@ const idx = toneIndex(tones, svd.userNames);
 const [file, proj] = packArg.split('@');
 const buf = readFileSync(file);
 const pack = await loadPack(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length), basename(file));
+const sampleInfo = await circuitSamples(pack);
 let wrote = false;
 for (const entry of pack.projects) {
   if (entry.empty || entry.error || (proj && entry.slot + 1 !== +proj)) continue;
-  const cs = circuitSong(pack, entry);
+  const cs = circuitSong(pack, entry, { sampleInfo });
   const assign = defaultAssign(cs);
   const r = arrange(cs, { assign, start, steps: +steps, name: cs.name.slice(0, 16), blank: true });   // as the page's default (Simple)
   const parts = [0, 1, 2, 3, 4].map((k) => cs.sources.filter((s) => assign[s.id] === k));
-  const tn = parts.map((src, k) => (!src.length ? null : k === RHYTHM ? gmKit(idx, 0) : gmTone(idx, src[0].program)));   // as the page (SH4dGM)
+  const tn = parts.map((src, k) => (!src.length ? null : k === RHYTHM ? gmKit(idx, 0) : sourceTone(idx, src[0])));   // as the page (SH4dGM)
   console.log(`== ${basename(file)} P${entry.slot + 1} "${cs.name}" ${pack.product}, ${orderLabel(cs.order)}, ${cs.tempo} BPM: ${r.pats.length} patterns from ${slotName(start)} (last blank), ${r.notes} notes`);
   parts.forEach((src, k) => src.length && console.log(`   ${k === RHYTHM ? 'R' : k + 1}: ${src.map((s) => `${s.name} (${s.notes.length})`).join(', ')}${tn[k] ? ` -> ${toneLabel(tn[k])}` : ''}`));
   for (const w of [...cs.warn, ...r.warn]) console.log('   warn:', w);

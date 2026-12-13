@@ -487,6 +487,17 @@
    ]
   },
   {
+   "name": "Move2SH4d",
+   "path": "roland/sh-4d/move2sh4d/",
+   "kind": "converter",
+   "from": [
+    "move"
+   ],
+   "to": [
+    "sh-4d"
+   ]
+  },
+  {
    "name": "SH4d2MIDI",
    "path": "roland/sh-4d/sh4d2midi/",
    "kind": "converter",
