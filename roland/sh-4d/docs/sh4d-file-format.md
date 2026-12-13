@@ -164,7 +164,8 @@ Open:
 - Engine amp decay copies sometimes differ from the panel (INIT: panel 400; engine 400 in most
   slots but 150 after Porta ON or a MODEL change). Saving the same change also moved +0x3FC/+0x3FE
   per partial (stride 0x68). Probably values the engine derives; harmless so far.
-- Which layer the unit plays from when a tone loads: test file `tone-test-1` (project files
-  `sh4d/tone-test-1/SH4d.svd`, Ian's backup + 028 cutoff 200 engine only, 029 panel only, 030 both,
-  031 = 020 JUNO-106 with cutoff 400, res 500, octave -1, level 90, amp release 700, MONO).
+- Hardware test 14 Dec (`sh4d/tone-test-1/SH4d.svd`, Ian's backup + 028-031): **the unit plays the
+  engine copies**. 028 (cutoff 200 engine only) and 030 (both) silent, 029 (panel only) bright saw;
+  031 (020 JUNO-106 + cutoff 400, res 500, octave -1, level 90, amp release 700, MONO) muffled, plays.
+  Writing user tones by restore works. Cutoff 200 is below hearing on INIT; use >= 400 for dark tones.
 - Presets aren't in the backup: a GM tone starts from a preset saved to a user slot, then `setTone`.
