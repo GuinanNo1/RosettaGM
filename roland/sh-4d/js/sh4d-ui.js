@@ -1,6 +1,6 @@
 // Shared page bits for MIDI2SH4d and SH4d2MIDI: tone picker (group, then name), pattern roll
 // drawing and a small WebAudio preview player.
-import { toneLabel } from './sh4d-core.js?v=20261213';
+import { toneLabel } from './sh4d-core.js?v=20261213t';
 import { SongPreview } from '../../../native-instruments/maschine/js/m2mid/preview.js?v=20261207s';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -23,7 +23,7 @@ export function tonePicker(idx, tone, onChange) {
   const wrap = document.createElement('span');
   wrap.className = 'sh-tone';
   const g = document.createElement('select'), t = document.createElement('select');
-  g.setAttribute('aria-label', 'Tone group (OSC model)'); t.setAttribute('aria-label', 'Tone');
+  g.setAttribute('aria-label', 'Model (OSC model)'); t.setAttribute('aria-label', 'Sound'); g.title = 'Model'; t.title = 'Sound';
   g.innerHTML = idx.groups.map((n) => `<option>${esc(n)}</option>`).join('');
   const fill = (sel) => {
     const list = idx.inGroup(g.value);

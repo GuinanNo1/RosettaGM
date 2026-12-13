@@ -2,9 +2,10 @@
 // Reader: roland/sh-4d/js/sh4d-core.js; MIDI writer: novation/circuit/js/midiwrite.js.
 import { writeSMF } from '../../../novation/circuit/js/midiwrite.js';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
-import { readSvd, readPattern, isEmpty, chainFrom, partNotes, patternLength, patternEvents, toneIndex, toneLabel, gmProgram, kitProgram, slotName, PATTERNS, VERSION } from './sh4d-core.js?v=20261213';
+import { readSvd, readPattern, isEmpty, chainFrom, partNotes, patternLength, patternEvents, toneIndex, toneLabel, gmProgram, kitProgram, slotName, PATTERNS, VERSION } from './sh4d-core.js?v=20261213t';
 import { GM_NAMES } from '../../../novation/circuit/js/midifile.js';
-import { esc, loadTones, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName } from './sh4d-ui.js?v=20261213';
+import { esc, loadTones, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261213t';
+loadToneAudio(new URL('../audio/tones/index.json', import.meta.url));   // ▶ = the tone or kit recorded on an SH-4d
 
 const $ = (s) => document.querySelector(s);
 const PPQ = 96;
@@ -111,7 +112,7 @@ function collectTracks(pats) {
       patternEvents(p, len, at, PPQ).forEach((ev, k) => {
         if (!ev.length) return;
         const t = toneOf(p.parts[k]), key = `${k}|${t ? `${t.msb}.${t.lsb}.${t.pc}` : '?'}`;
-        if (!tracks.has(key)) tracks.set(key, { key, k, drums: k === 4, name: `${partName(k)}: ${toneLabel(t)}`, program: k === 4 ? kitProgram(state.idx, t) : state.gm[key] ?? gmProgram(t, state.idx), events: [] });
+        if (!tracks.has(key)) tracks.set(key, { key, k, tone: t, drums: k === 4, name: `${partName(k)}: ${toneLabel(t)}`, program: k === 4 ? kitProgram(state.idx, t) : state.gm[key] ?? gmProgram(t, state.idx), events: [] });
         tracks.get(key).events.push(...ev);
       });
       at += len * PPQ / 4;
@@ -132,17 +133,20 @@ function buildMidi(pats, name) {
 
 // The track list with a General MIDI instrument picker and preview per track.
 function renderTracks(pats) {
-  stopGm();
+  stopGm(); stopToneAudio();
   const { tracks } = pats.length ? collectTracks(pats) : { tracks: [] };
   state.tracks = tracks;
   const opts = (sel) => GM_NAMES.map((n, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${i + 1} ${esc(n)}</option>`).join('');
   $('#tracks tbody').innerHTML = tracks.map((t) => `<tr><td><span class="partdot" style="--c:var(${PART_VARS[t.k]})"></span>${esc(t.name)}</td><td class="c-num">${t.events.length}</td>
     <td><button class="playbtn" type="button" data-gm="${esc(t.key)}" aria-label="Play ${esc(t.name)} with its General MIDI sound" title="Hear this track with its General MIDI sound">${PLAY_ICON}</button>
     ${t.drums ? 'Drums (channel 10)' : `<select data-prog="${esc(t.key)}" aria-label="General MIDI instrument for ${esc(t.name)}">${opts(t.program)}</select>`}</td></tr>`).join('');
+  // ▶ before each track's name: the SH-4d tone or kit itself (recorded on an SH-4d), when there's a recording.
+  $('#tracks tbody').querySelectorAll('tr').forEach((tr, i) => tr.firstElementChild.prepend(toneAudioBtn(() => tracks[i].tone)));
 }
 $('#tracks').addEventListener('change', (ev) => { const s = ev.target.closest('[data-prog]'); if (!s) return; state.gm[s.dataset.prog] = +s.value; const t = state.tracks.find((x) => x.key === s.dataset.prog); if (t) t.program = +s.value; stopGm(); });
 $('#tracks').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-gm]'); if (!b) return;
+  stopToneAudio();
   const t = state.tracks.find((x) => x.key === b.dataset.gm);
   if (t) playGm(b, { events: t.events, ppq: PPQ, tempo: chosen()[0]?.p.tempo ?? 120, program: t.program ?? 0, drums: t.drums });
 });

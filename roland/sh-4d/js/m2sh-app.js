@@ -3,9 +3,10 @@
 import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
-import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, sourceTone, gmKit, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261213';
-const VERSION = '0.9.1';      // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
-import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName } from './sh4d-ui.js?v=20261213';
+import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, sourceTone, gmKit, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261213t';
+const VERSION = '0.10';      // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
+import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261213t';
+loadToneAudio(new URL('../audio/tones/index.json', import.meta.url));   // ▶ = the tone or kit recorded on an SH-4d
 
 const $ = (s) => document.querySelector(s);
 const state = { tones: null, svd: null, idx: null, slots: [], song: null, file: '', assign: {}, picked: [null, null, null, null], r: null, orig: {}, edPart: 0 };
@@ -92,7 +93,10 @@ const toneFor = (k) => {
   if (p) return p;
   return s ? (k < 4 ? sourceTone(state.idx, s) : gmKit(state.idx, s.program)) : null;
 };
+// After a tone or kit change: stop its ▶ and show it only when there's a recording.
+$('#tones').addEventListener('change', () => { stopToneAudio(); $('#tones').querySelectorAll('.playbtn').forEach((b) => b.sync?.()); });
 function renderTones() {
+  stopToneAudio();
   const tb = $('#tones tbody'); tb.innerHTML = '';
   for (let k = 0; k < 5; k++) {
     const src = sourcesOn(k), tr = document.createElement('tr');
@@ -106,6 +110,7 @@ function renderTones() {
       tr.lastElementChild.append(sel);
     } else if (src.length) tr.lastElementChild.append(tonePicker(state.idx, toneFor(k), (t) => { state.picked[k] = t; update(); }));
     else tr.lastElementChild.innerHTML = '<span class="small-note">Kept as it is</span>';
+    if (src.length) tr.lastElementChild.prepend(toneAudioBtn(() => toneFor(k)));
     tb.append(tr);
   }
   update();
