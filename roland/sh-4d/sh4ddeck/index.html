@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
-<link rel="stylesheet" href="../css/sh4d.css?v=20261213mx">
+<link rel="stylesheet" href="../css/sh4d.css?v=20261213fd">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -123,9 +123,9 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>SH4dDECK <span>Roland SH-4d pattern chains</span> <em class="badge" title="Version of the SH4dDECK code running in this page">For testing · <span id="version">v0.2</span></em></h1>
+    <h1>SH4dDECK <span>Roland SH-4d pattern chains</span> <em class="badge" title="Version of the SH4dDECK code running in this page">For testing · <span id="version">v0.3</span></em></h1>
     <p class="lede">Load your SH-4d backup and pick a pattern chain: change each part's tone, octave, level, pan, mute and effect sends for every pattern in the chain at once, or for one pattern, then save the backup and restore it.</p>
-    <p class="alpha"><b>For testing.</b> Tones and octaves use parts of the backup that have restored on an SH-4d. Mix level, level, pan, mute and the effect sends were confirmed against a backup saved on an SH-4d; a file edited here has not been restored yet. Pattern level is still a guess. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <p class="alpha"><b>For testing.</b> Tones and octaves use parts of the backup that have restored on an SH-4d. Levels, pan, mute and the effect sends were confirmed against a backup saved on an SH-4d, and a file edited here has restored fine on the unit. Pattern level is still a guess. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
@@ -157,18 +157,16 @@
   <section class="panel after-load" hidden>
     <h2><span class="num">3</span> Change the parts</h2>
     <div class="sh-opts">
-      <label>Change <select id="scope"></select></label>
-      <label>Pattern level <input type="number" id="pat-level" min="0" max="127"></label>
+      <label>Change <select id="scope-mode"></select></label>
+      <span class="sh-scope-pat" id="scope-pat"><label>Bank <select id="scope-bank" aria-label="Pattern bank"></select></label>
+      <label>Number <select id="scope-num" aria-label="Pattern number"></select></label></span>
       <button class="btn" id="undo" type="button">Undo</button>
     </div>
-    <div class="tablewrap">
-      <table class="tracks sh-mix" id="mix">
-        <thead><tr><th>Part</th><th>Tone</th><th>Octave</th><th class="c-num">Mix level</th><th class="c-num">Level</th><th class="c-num">Pan</th><th class="c-num">Reverb</th><th class="c-num">Chorus</th><th class="c-num">Delay</th><th>Mute</th></tr></thead>
-        <tbody></tbody>
-      </table>
+    <div class="sh-mixwrap">
+      <table class="sh-mixer" id="mix"></table>
     </div>
     <p class="status" id="mix-status"></p>
-    <p class="hint">A blank box means the patterns differ; typing a value sets it on all of them. Mix level is the MIXER screen's volume (the OSC sliders); Level and Pan are the part's Level and Pan in PATTERN SETTINGS; Reverb, Chorus and Delay are the part's sends to the pattern effects (MIXER screen). On the rhythm part each instrument's own send is multiplied by these. Octave moves every note of the part. The tone picker lists the SH-4d's preset tones by OSC model, then your own user tones.</p>
+    <p class="hint">Laid out like the SH-4d's MIXER screen: one column per part. <b>Level</b> is the MIXER volume (the OSC sliders on the unit); <b>Part level</b> is a second volume stored with the part (the AMP LEVEL knob, or Level in PATTERN SETTINGS). The two multiply, so either one turns a part down. <b>Pattern</b> is the whole pattern's volume. Reverb, Chorus and Delay are the part's sends to the pattern effects; on the rhythm part each instrument's own send is multiplied by these. A dimmed fader with an empty box means the patterns differ: moving it sets them all. Octave moves every note of the part. The tone picker lists the SH-4d's preset tones by OSC model, then your own user tones.</p>
     <div class="transport">
       <button class="btn primary" id="play" type="button">Play</button>
       <span class="status" id="play-status"></span>
@@ -190,6 +188,6 @@
 <footer class="wrap sitefoot">
   <p>The SH-4d backup format was decoded by RosettaGM from backups of an SH-4d; tone names are from Roland's SH-4d Reference Manual. Not affiliated with Roland; "SH-4d" is Roland's trademark. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/sh4ddeck-app.js?v=20261213mx"></script>
+<script type="module" src="../js/sh4ddeck-app.js?v=20261213fd"></script>
 </body>
 </html>

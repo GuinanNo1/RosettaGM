@@ -166,6 +166,6 @@ SH4d.svd. 0.2: mixer offsets confirmed with Ian's backup-5 (format doc, "Mixer s
 `roland/sh-4d/audio/tones/index.json` ({ base, tones: {"MSB.LSB.PC": path}, hits }) from the
 recording thread (script `roland/sh-4d/tools/record_sh4d_tones.py`, PR 96, merged 13 Dec: 920 tones + 49 kit grooves +
 1,285 kit hits, .m4a); ▶ appears only for listed tones. Merged as PR 97 (13 Dec) with Ian's OK; a file edited in
-SH4dDECK has not been restored on the unit yet. The `hits` map (86.64.PC.NOTE) is unused so far: for a drum grid.
+SH4dDECK restore confirmed 13 Dec (Apricots via Circuit2SH4d, drums + pads edited). 0.3: mixer columns and faders like the unit. The `hits` map (86.64.PC.NOTE) is unused so far: for a drum grid.
 Next: confirm mixer bytes, decode pattern FX types (record 0x22C-0x4FF), Mix Level, copy/paste
 patterns to repeat sections (Ian's ask), drum hit previews.

@@ -1,10 +1,10 @@
 // SH4dDECK: load an SH-4d backup (SH4d.svd), pick a pattern chain (or a single pattern), and change
 // each part's tone, octave, level, pan, mute and effect sends for the whole chain or one pattern,
 // then save SH4d.svd. Reader and field offsets: sh4d-core.js (readMix / setMix / patternGroups).
-import { readSvd, readPattern, partNotes, patternGroups, chainFrom, readMix, setMix, transposePart, toneIndex, slotName, REC, PARTS } from './sh4d-core.js?v=20261213mx';
-import { esc, loadTones, tonePicker, drawRoll, makePlayer, download, noteName, partName, PART_VARS, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261213mx';
+import { readSvd, readPattern, partNotes, patternGroups, chainFrom, readMix, setMix, transposePart, toneIndex, slotName, REC, PARTS } from './sh4d-core.js?v=20261213fd';
+import { esc, loadTones, tonePicker, drawRoll, makePlayer, download, noteName, partName, PART_VARS, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261213fd';
 
-const VERSION = '0.2';
+const VERSION = '0.3';
 const $ = (s) => document.querySelector(s);
 $('#version').textContent = `v${VERSION}`;
 const state = { svd: null, idx: null, groups: [], g: -1, scope: 'all', dirty: new Set(), undo: [] };
@@ -51,15 +51,27 @@ $('#groups').addEventListener('click', (ev) => { const b = ev.target.closest('[d
 
 function pickGroup(i) {
   player.stop(); stopToneAudio();
-  state.g = i; state.scope = 'all';
+  state.g = i;
   const g = state.groups[i];
-  $('#scope').innerHTML = (g.slots.length > 1 ? `<option value="all">All ${g.slots.length} patterns in the chain</option>` : '')
-    + g.slots.map((s) => `<option value="${s}">${slotName(s)} ${esc(pat(s).name)}</option>`).join('');
-  $('#scope').value = g.slots.length > 1 ? 'all' : String(g.slots[0]);
-  state.scope = $('#scope').value;
+  $('#scope-mode').innerHTML = g.slots.length > 1 ? `<option value="all">All ${g.slots.length} patterns in the chain</option><option value="one">One pattern</option>` : '<option value="one">This pattern</option>';
+  setScope(g.slots.length > 1 ? 'all' : g.slots[0]);
   renderGroups(); renderAll();
 }
-$('#scope').addEventListener('change', () => { state.scope = $('#scope').value; renderAll(); });
+// Pattern picker: bank (1-8) then number (01-16), limited to the patterns of the chain.
+const bankOf = (s) => Math.floor(s / 16), numOf = (s) => s % 16;
+function setScope(scope) {
+  const slots = state.groups[state.g].slots;
+  state.scope = scope === 'all' ? 'all' : String(scope);
+  $('#scope-mode').value = scope === 'all' ? 'all' : 'one';
+  $('#scope-pat').hidden = scope === 'all';
+  const cur = scope === 'all' ? slots[0] : +scope;
+  const banks = [...new Set(slots.map(bankOf))];
+  $('#scope-bank').innerHTML = banks.map((b) => `<option value="${b}"${b === bankOf(cur) ? ' selected' : ''}>${b + 1}</option>`).join('');
+  $('#scope-num').innerHTML = slots.filter((s) => bankOf(s) === bankOf(cur)).map((s) => `<option value="${s}"${s === cur ? ' selected' : ''}>${String(numOf(s) + 1).padStart(2, '0')} ${esc(pat(s).name)}</option>`).join('');
+}
+$('#scope-mode').addEventListener('change', () => { setScope($('#scope-mode').value === 'all' ? 'all' : +$('#scope-num').value); renderAll(); });
+$('#scope-bank').addEventListener('change', () => { setScope(state.groups[state.g].slots.find((s) => bankOf(s) === +$('#scope-bank').value)); renderAll(); });
+$('#scope-num').addEventListener('change', () => { setScope(+$('#scope-num').value); renderAll(); });
 const scopeSlots = () => (state.scope === 'all' ? state.groups[state.g].slots : [+state.scope]);
 
 // ---------- edits (with undo: the records touched, before the change) ----------
@@ -77,68 +89,66 @@ $('#undo').addEventListener('click', () => {
   renderAll(); renderGroups();
 });
 
-// ---------- mixer table ----------
-const NUM = [['mix', 'Mix level', 0, 127], ['level', 'Level', 0, 127], ['pan', 'Pan', -64, 63], ['rev', 'Reverb', 0, 127], ['cho', 'Chorus', 0, 127], ['dly', 'Delay', 0, 127]];
+// ---------- mixer (laid out like the SH-4d's MIXER screen: a column per part) ----------
 const same = (vals) => (vals.every((v) => v === vals[0]) ? vals[0] : null);
 const panText = (v) => (v === 0 ? 'C' : v < 0 ? `L${-v}` : `R${v}`);
+// A fader (range) with a number box under or beside it; both carry data-k/data-f, commit on change.
+function fader(k, f, vals, lo, hi, label, vertical) {
+  const v = same(vals), mixed = v == null;
+  return `<div class="sh-fader${vertical ? ' vert' : f === 'pan' ? ' pan' : ''}${mixed ? ' mixed' : ''}"><input type="range" min="${lo}" max="${hi}" value="${mixed ? vals[0] : v}" data-k="${k}" data-f="${f}" aria-label="${label}">`
+    + `<input type="number" min="${lo}" max="${hi}" value="${mixed ? '' : v}" placeholder="mixed" data-k="${k}" data-f="${f}" aria-label="${label} value">`
+    + (f === 'pan' ? `<span class="sh-pantext">${mixed ? '' : panText(v)}</span>` : '') + '</div>';
+}
+const ROWS = [['rev', 'Reverb'], ['cho', 'Chorus'], ['dly', 'Delay']];
 
 function renderAll() {
   if (state.g < 0) return;
   const slots = scopeSlots(), mixes = slots.map((s) => readMix(state.svd, s)), pats = slots.map(pat);
-  const tb = $('#mix tbody'); tb.innerHTML = '';
-  for (let k = 0; k < PARTS; k++) {
-    const tr = document.createElement('tr');
+  const K = [0, 1, 2, 3, 4], vals = (k, f) => mixes.map((m) => m.parts[k][f]);
+  const info = K.map((k) => {
     const notes = pats.flatMap((p) => partNotes(p.parts[k]));
     const lo = notes.length ? Math.min(...notes.map((e) => e.note)) : null, hi = notes.length ? Math.max(...notes.map((e) => e.note)) : null;
-    const range = k === 4 ? `${notes.length} hits` : notes.length ? `${noteName(lo)}–${noteName(hi)}` : 'no notes';
-    tr.innerHTML = `<th class="c-track"><span class="partdot" style="--c: var(${PART_VARS[k]})"></span>${partName(k)}<div class="small-note">${range}</div></th><td class="c-tone"></td><td class="c-oct"></td>`
-      + NUM.map(([f, , lo2, hi2]) => {
-        const v = same(mixes.map((m) => m.parts[k][f]));
-        return `<td><input type="number" min="${lo2}" max="${hi2}" data-k="${k}" data-f="${f}" value="${v ?? ''}" placeholder="mixed" aria-label="${partName(k)} ${f}">${f === 'pan' && v != null ? `<span class="small-note"> ${panText(v)}</span>` : ''}</td>`;
-      }).join('')
-      + `<td><input type="checkbox" data-k="${k}" data-f="mute" aria-label="Mute ${partName(k)}"></td>`;
-    const mute = tr.querySelector('[data-f=mute]'), mv = same(mixes.map((m) => m.parts[k].mute));
-    mute.checked = mv === 1; mute.indeterminate = mv == null;
-    // Tone (kit for the rhythm part)
-    const tones = mixes.map((m) => state.idx.get(m.parts[k].msb, m.parts[k].lsb, m.parts[k].pc));
-    const mixed = !tones.every((t, j) => (t ? t === tones[0] : mixes[j].parts[k].pc === mixes[0].parts[k].pc && mixes[j].parts[k].msb === mixes[0].parts[k].msb));
-    const cell = tr.querySelector('.c-tone'), cur = tones[0];
-    let picker;
+    return { notes, lo, hi, range: k === 4 ? `${notes.length} hits` : notes.length ? `${noteName(lo)}–${noteName(hi)}` : 'no notes' };
+  });
+  const col = (k) => `style="--c: var(${PART_VARS[k]})"`;
+  const row = (label, cell, master = '', cls = '') => `<tr class="${cls}"><th scope="row">${label}</th>${K.map((k) => `<td ${col(k)}>${cell(k)}</td>`).join('')}<td class="sh-master">${master}</td></tr>`;
+  const pl = mixes.map((m) => m.level);
+  $('#mix').innerHTML = `<thead><tr><th></th>${K.map((k) => {
+      const mv = same(vals(k, 'mute'));
+      return `<th ${col(k)} scope="col"><span class="sh-partno">${k === 4 ? 'R' : k + 1}</span><span class="sh-partname">${partName(k)}</span><span class="small-note">${info[k].range}</span>`
+        + `<button type="button" class="sh-mute${mv == null ? ' mixed' : ''}" data-k="${k}" data-f="mute" aria-pressed="${mv === 1}" title="Mute ${partName(k)}">${mv === 1 ? 'Muted' : mv == null ? 'Some muted' : 'Mute'}</button></th>`;
+    }).join('')}<th class="sh-master" scope="col"><span class="sh-partno">P</span><span class="sh-partname">Pattern</span></th></tr></thead><tbody>`
+    + row('Tone', () => '', '', 'sh-tonerow')
+    + row('Octave', (k) => (k < 4 ? `<button type="button" class="btn small" data-oct="-12" data-k="${k}" title="Move ${partName(k)} down an octave"${info[k].notes.length ? '' : ' disabled'}>−</button><button type="button" class="btn small" data-oct="12" data-k="${k}" title="Move ${partName(k)} up an octave"${info[k].notes.length ? '' : ' disabled'}>+</button>` : ''))
+    + row('Level', (k) => fader(k, 'mix', vals(k, 'mix'), 0, 127, `${partName(k)} level`, true), fader(0, 'patLevel', pl, 0, 127, 'Pattern level', true), 'sh-levelrow')
+    + row('Pan', (k) => fader(k, 'pan', vals(k, 'pan'), -64, 63, `${partName(k)} pan`))
+    + ROWS.map(([f, label]) => row(label, (k) => fader(k, f, vals(k, f), 0, 127, `${partName(k)} ${label.toLowerCase()} send`))).join('')
+    + row('Part level', (k) => fader(k, 'level', vals(k, 'level'), 0, 127, `${partName(k)} part level`), '', 'sh-sep')
+    + '</tbody>';
+  // Tone pickers (kit for the rhythm part)
+  const cells = $('#mix').querySelectorAll('.sh-tonerow td');
+  for (const k of K) {
+    const cell = cells[k], ms = mixes.map((m) => m.parts[k]);
+    const tones = ms.map((m) => state.idx.get(m.msb, m.lsb, m.pc)), cur = tones[0];
+    const mixed = !tones.every((t, j) => (t ? t === tones[0] : ms[j].pc === ms[0].pc && ms[j].msb === ms[0].msb));
+    const setTone = (t) => edit(slots, () => slots.forEach((s) => setMix(state.svd, s, k, 'tone', t)));
     if (k === 4) {
-      picker = document.createElement('select'); picker.setAttribute('aria-label', 'Rhythm kit');
-      picker.innerHTML = (cur ? '' : `<option value="">Unknown kit (bank ${mixes[0].parts[k].msb}, ${mixes[0].parts[k].pc + 1})</option>`)
+      const picker = document.createElement('select'); picker.setAttribute('aria-label', 'Rhythm kit');
+      picker.innerHTML = (cur ? '' : `<option value="">Unknown kit (bank ${ms[0].msb}, ${ms[0].pc + 1})</option>`)
         + state.idx.kits.map((t, j) => `<option value="${j}"${t === cur ? ' selected' : ''}>${esc(t.name)}</option>`).join('');
-      picker.addEventListener('change', () => { const t = state.idx.kits[+picker.value]; if (t) edit(slots, () => slots.forEach((s) => setMix(state.svd, s, 4, 'tone', t))); });
+      picker.addEventListener('change', () => { const t = state.idx.kits[+picker.value]; if (t) setTone(t); });
       cell.append(picker);
     } else if (cur) {
-      cell.append(tonePicker(state.idx, cur, (t) => edit(slots, () => slots.forEach((s) => setMix(state.svd, s, k, 'tone', t)))));
+      cell.append(tonePicker(state.idx, cur, setTone));
     } else {
-      const m = mixes[0].parts[k];
-      cell.innerHTML = `<span class="small-note">Unknown tone (bank ${m.msb}/${m.lsb}, ${m.pc + 1})</span> `;
+      cell.innerHTML = `<span class="small-note">Unknown tone (bank ${ms[0].msb}/${ms[0].lsb}, ${ms[0].pc + 1})</span> `;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn'; b.textContent = 'pick one';
-      b.addEventListener('click', () => { cell.innerHTML = ''; cell.append(tonePicker(state.idx, state.idx.all[0], (t) => edit(slots, () => slots.forEach((s) => setMix(state.svd, s, k, 'tone', t))))); });
+      b.addEventListener('click', () => { cell.innerHTML = ''; cell.append(tonePicker(state.idx, state.idx.all[0], setTone)); });
       cell.append(b);
     }
-    if (mixed) cell.insertAdjacentHTML('beforeend', '<div class="small-note">Mixed: the patterns use different tones; a pick sets them all.</div>');
+    if (mixed) cell.insertAdjacentHTML('beforeend', '<div class="small-note">Mixed tones: a pick sets them all.</div>');
     cell.prepend(toneAudioBtn(() => (k === 4 ? state.idx.kits[+cell.querySelector('select')?.value] : currentTone(cell)) ?? cur));
-    // Octave (synth parts)
-    if (k < 4) {
-      const oc = tr.querySelector('.c-oct');
-      for (const [by, label] of [[-12, '−'], [12, '+']]) {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = label;
-        b.title = `Move ${partName(k)} ${by < 0 ? 'down' : 'up'} an octave`; b.disabled = !notes.length;
-        b.addEventListener('click', () => {
-          const ok = by < 0 ? lo + by >= 0 : hi + by <= 127;
-          $('#mix-status').textContent = ok ? '' : `${partName(k)} can't go ${by < 0 ? 'down' : 'up'} another octave: a note would leave the MIDI range.`;
-          if (ok) edit(slots, () => slots.forEach((s) => transposePart(state.svd, s, k, by)));
-        });
-        oc.append(b);
-      }
-    }
-    tb.append(tr);
   }
-  const pl = same(mixes.map((m) => m.level));
-  $('#pat-level').value = pl ?? ''; $('#pat-level').placeholder = 'mixed';
   renderRolls(slots);
   const n = state.dirty.size;
   $('#save-status').textContent = n ? `${n} pattern${n > 1 ? 's' : ''} changed: ${[...state.dirty].sort((a, b) => a - b).map(slotName).join(', ')}.` : 'Nothing changed yet.';
@@ -148,17 +158,30 @@ function currentTone(cell) {
   const [g, t] = cell.querySelectorAll('select');
   return g && t ? state.idx.inGroup(g.value)[+t.value] : null;
 }
-$('#mix').addEventListener('change', (ev) => {
-  const el = ev.target.closest('[data-f]'); if (!el) return;
-  const k = +el.dataset.k, f = el.dataset.f, slots = scopeSlots();
-  if (f === 'mute') return edit(slots, () => slots.forEach((s) => setMix(state.svd, s, k, 'mute', el.checked ? 1 : 0)));
-  if (el.value === '') return;
-  edit(slots, () => slots.forEach((s) => setMix(state.svd, s, k, f, +el.value)));
+const setField = (k, f, v) => { const slots = scopeSlots(); edit(slots, () => slots.forEach((s) => setMix(state.svd, s, f === 'patLevel' ? 0 : k, f, v))); };
+// Live: keep the fader and its number box together while dragging; commit on release.
+$('#mix').addEventListener('input', (ev) => {
+  const el = ev.target; if (!el.dataset.f || el.type === 'checkbox') return;
+  const box = el.closest('.sh-fader'); if (!box || el.value === '') return;
+  box.querySelectorAll('input').forEach((i) => { if (i !== el) i.value = el.value; });
+  box.classList.remove('mixed');
+  const pt = box.querySelector('.sh-pantext'); if (pt) pt.textContent = panText(+el.value);
 });
-$('#pat-level').addEventListener('change', (ev) => {
-  if (ev.target.value === '') return;
-  const slots = scopeSlots();
-  edit(slots, () => slots.forEach((s) => setMix(state.svd, s, 0, 'patLevel', +ev.target.value)));
+$('#mix').addEventListener('change', (ev) => {
+  const el = ev.target; if (!el.dataset.f || el.value === '') return;
+  const lo = +el.min, hi = +el.max;
+  setField(+el.dataset.k, el.dataset.f, Math.max(lo, Math.min(hi, Math.round(+el.value))));
+});
+$('#mix').addEventListener('click', (ev) => {
+  const m = ev.target.closest('.sh-mute');
+  if (m) return setField(+m.dataset.k, 'mute', m.getAttribute('aria-pressed') === 'true' ? 0 : 1);
+  const o = ev.target.closest('[data-oct]'); if (!o) return;
+  const k = +o.dataset.k, by = +o.dataset.oct, slots = scopeSlots();
+  const notes = slots.map(pat).flatMap((p) => partNotes(p.parts[k]));
+  const lo = Math.min(...notes.map((e) => e.note)), hi = Math.max(...notes.map((e) => e.note));
+  const ok = by < 0 ? lo + by >= 0 : hi + by <= 127;
+  $('#mix-status').textContent = ok ? '' : `${partName(k)} can't go ${by < 0 ? 'down' : 'up'} another octave: a note would leave the MIDI range.`;
+  if (ok) edit(slots, () => slots.forEach((s) => transposePart(state.svd, s, k, by)));
 });
 
 // ---------- pattern rolls + preview ----------
@@ -177,7 +200,7 @@ function renderRolls(slots) {
 }
 $('#rolls').addEventListener('click', (ev) => {
   const d = ev.target.closest('[data-slot]'); if (!d) return;
-  $('#scope').value = d.dataset.slot; state.scope = d.dataset.slot; renderAll();
+  setScope(+d.dataset.slot); renderAll();
 });
 
 const player = makePlayer((pi, step) => {
