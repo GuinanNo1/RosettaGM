@@ -36,9 +36,16 @@ Handoff for the Native Instruments Maschine workstream (Maschine Mk3, Maschine+ 
   are played in Ideas view.
 - Song grid (groups x sections) with cell and group mutes, solo, play from a column; in long-pattern mode the
   columns are just bar ranges of Pattern 1.
-- Hardware test 8: project files `maschinegm/tests/MIDI2Maschine-test8-patterns.zip` (awaiting Ian).
+- Hardware test 8 PASSED (Ian, 13 Dec): Ode scenes 1-5 make the full song, 12/8 patterns are 4 bars. The
+  scenes don't chain because the Arranger isn't written (play them in Ideas view).
+- 0.6 (13 Dec): the project opens in the song's time signature (numerator 1-16 over 2/4/8/16; format notes
+  "Time signature"). Move2Maschine 0.1.6 passes the Set's `timeSignature` too. Hardware test 9: project files
+  `maschinegm/tests/MIDI2Maschine-test9-rawm-12-8.zip` (bars 33-48 of Ian's RAWM, private: never in the repo;
+  4-bar patterns and one pattern, both 12/8): awaiting Ian.
+  Test: `node native-instruments/maschine/tests/m2ms_sections.mjs - 4 - 12/8`.
   Test: `node native-instruments/maschine/tests/m2ms_sections.mjs [song.mid|-] [bars] [out-dir]`.
-- Open: write the arranger (scene order) once a template with 16 sections exists; same gap as Circuit2Maschine.
+- **Later: write the Arranger** (scene order, so scenes chain into the song) once a template with 16 sections
+  exists; same gap as Circuit2Maschine. Tempo and time signature changes inside a song are still dropped.
 
 ## MaschineGM pack v0.2 (8 Dec 2026)
 

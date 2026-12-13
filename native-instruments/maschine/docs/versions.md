@@ -8,12 +8,18 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Tool | Current | Shown as |
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
-| MIDI2Maschine | 0.5.1 | For testing · v0.5.1 |
+| MIDI2Maschine | 0.6 | For testing · v0.6 |
 | Circuit2Maschine | 0.5.3 | For testing · v0.5.3 |
 | EP2Maschine | 0.1.3 | For testing · v0.1.3 |
-| Move2Maschine | 0.1.5 | For testing · v0.1.5 |
-| mxprj.js reader | 0.2.1 | (not shown) |
+| Move2Maschine | 0.1.6 | For testing · v0.1.6 |
+| mxprj.js reader | 0.2.2 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
+
+## MIDI2Maschine 0.6, Move2Maschine 0.1.6, reader 0.2.2 (13 Dec 2026)
+
+- The project opens in the song's (or Set's) time signature instead of 4/4: numerator 1-16, denominator 2, 4,
+  8 or 16, written in place after the tempo (format notes, "Time signature"). 4/4 output is byte-identical to
+  0.5.1. `mxprj.js` returns `timeSig`.
 
 ## MIDI2Maschine 0.5.1 (12 Dec 2026)
 

@@ -5,8 +5,8 @@
 // sounds on the EP_GM samples (the same GeneralUser GS sounds).
 import { writeZipDeflate } from '../../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
-import { PPQ, withKits, isKit } from '../m2ms-core.js?v=20261208lv';
-import { readSet, analyse, arrange, buildProject, samplesUsed, soundsUsed, audioInfo, sampleBytes, pcmSample, safeNameOf, GROUPS, VERSION } from '../mv2ms-core.js?v=20261209p0';
+import { PPQ, withKits, isKit } from '../m2ms-core.js?v=20261213ts';
+import { readSet, analyse, arrange, buildProject, samplesUsed, soundsUsed, audioInfo, sampleBytes, pcmSample, safeNameOf, GROUPS, VERSION } from '../mv2ms-core.js?v=20261213ts';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
 

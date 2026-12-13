@@ -17,10 +17,10 @@
 //   template's Plate Reverb (group A pad 15) and Beat Delay (pad 16).
 import { readZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { guessProgram, guessDrumNotes } from '../../../novation/circuit/js/song.js';
-import { fillProject, FOLD, PPQ } from './m2ms-core.js?v=20261208lv';
+import { fillProject, FOLD, PPQ } from './m2ms-core.js?v=20261213ts';
 import { wavInfo, safeName } from './c2ms-core.js?v=20261208h';
 
-export const VERSION = '0.1.5';
+export const VERSION = '0.1.6';
 export const GROUPS = 'ABCDEFGH';
 const ZONES = 16;
 const STEP = PPQ / 4;                            // pattern lengths round up to a 1/16 step
@@ -297,7 +297,8 @@ export function analyse(set) {
     tr.defaultSound = (kind === 'drums' && tr.mgmKit) || (kind === 'sampler' && tr.mgm) || !tr.own ? tr.gmGuess : 'own';
     return tr;
   });
-  return { set, name: set.name, tempo, scenes: Math.min(nScenes, 16), sceneCount: nScenes, tracks };
+  const ts = song.timeSignature, timeSig = ts && ts.upper > 0 && ts.lower > 0 ? { num: ts.upper, den: ts.lower } : null;
+  return { set, name: set.name, tempo, timeSig, scenes: Math.min(nScenes, 16), sceneCount: nScenes, tracks };
 }
 
 // ---------- 2. Keys and zones ----------
@@ -485,7 +486,7 @@ export function arrange(an, info, opts = {}) {
     t += len;
     return sec;
   });
-  return { name, tempo: an.tempo, groups, scenes, sections, length: Math.max(4 * PPQ, t), bars: Math.max(4 * PPQ, t) / (4 * PPQ), warnings };
+  return { name, tempo: an.tempo, timeSig: an.timeSig, groups, scenes, sections, length: Math.max(4 * PPQ, t), bars: Math.max(4 * PPQ, t) / (4 * PPQ), warnings };
 }
 
 // ---------- 4. Build ----------
@@ -509,7 +510,7 @@ export function buildProject(template, plan, an, info, opts = {}) {
   });
   if (groups.every((g) => !g)) throw new Error('This Set has nothing the Maschine can play.');
   const scenes = Array.from({ length: plan.scenesMax }, (_, s) => r.scenes[s] ?? Array(GROUPS.length).fill(null));
-  return { bytes: fillProject(template, plan, { tempo: r.tempo, length: r.length, groups, scenes, name: r.name }), ...r };
+  return { bytes: fillProject(template, plan, { tempo: r.tempo, timeSig: r.timeSig, length: r.length, groups, scenes, name: r.name }), ...r };
 }
 
 // MaschineGM sounds the project needs in the user's Sounds folder.

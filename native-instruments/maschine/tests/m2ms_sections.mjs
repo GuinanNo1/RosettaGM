@@ -1,6 +1,6 @@
 // MIDI2Maschine 0.5: check "patterns of N bars" (Template 4) and the one long pattern (Template 3) by
 // writing a project and reading it back with mxprj.js.
-// usage: node native-instruments/maschine/tests/m2ms_sections.mjs [song.mid | -] [bars] [out-dir]
+// usage: node native-instruments/maschine/tests/m2ms_sections.mjs [song.mid | -] [bars] [out-dir | -] [test-song meter, e.g. 12/8]
 // With no file (or "-") it makes a test song: Ode to Joy (public domain) over drums and bass, 40 bars.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { parseMidi } from '../../../novation/circuit/js/midifile.js';
@@ -13,7 +13,7 @@ const load = (f) => new Uint8Array(readFileSync(new URL(f, here)));
 const json = (f) => JSON.parse(readFileSync(new URL(f, here), 'utf8'));
 const zones = withKits(json('mgm-zones.json'), json('mgm-kits.json'));
 delete zones['0'];
-const [file = '-', barsArg = '8', outDir] = process.argv.slice(2);
+const [file = '-', barsArg = '8', outDir, sigArg = '4/4'] = process.argv.slice(2);
 
 export function testSong(bars = 40, sig = [4, 4]) {
   const ppq = 480, bar = ppq * 4 * sig[0] / sig[1];
@@ -38,7 +38,7 @@ export function testSong(bars = 40, sig = [4, 4]) {
   ] });
 }
 
-const mid = file === '-' ? testSong() : new Uint8Array(readFileSync(file));
+const mid = file === '-' ? testSong(40, sigArg.split('/').map(Number)) : new Uint8Array(readFileSync(file));
 const song = parseMidi(mid.slice().buffer);
 let fail = 0;
 const check = (ok, msg) => { if (!ok) { fail++; console.log('FAIL', msg); } };
@@ -50,6 +50,7 @@ console.log(`T4: ${r.bars} bars of ${r.meter} in ${r.sections.length} pattern(s)
 r.warnings.forEach((w) => console.log('warning:', w));
 const p = readMxprj(r.bytes.slice().buffer);
 check(Math.abs(p.tempo - r.tempo) < 0.01, `tempo ${p.tempo}`);
+check(`${p.timeSig?.num}/${p.timeSig?.den}` === r.meter, `time signature ${p.timeSig?.num}/${p.timeSig?.den}, want ${r.meter}`);
 for (const part of r.parts) {
   const g = p.groups[part.group];
   part.patterns.forEach((pn, si) => {
@@ -69,6 +70,7 @@ r.sections.forEach((sec, si) => {
 // Template 3: one long pattern
 const r3 = buildProject(load('m2m-template.mxprj'), json('m2m-plan.json'), zones, song, { name: 'M2M long' });
 const p3 = readMxprj(r3.bytes.slice().buffer);
+check(`${p3.timeSig?.num}/${p3.timeSig?.den}` === r3.meter, `T3 time signature ${p3.timeSig?.num}/${p3.timeSig?.den}`);
 // (mxprj.js doesn't see group A's note at tick 0 in Template 3; 0.4 wrote the same bytes, and the hardware plays it)
 for (const part of r3.parts) {
   const got = p3.groups[part.group].patterns[0].notes.filter((n) => n.pos < r3.length).length;
@@ -76,7 +78,7 @@ for (const part of r3.parts) {
   check(got === want, `T3 group ${'ABCDEFGH'[part.group]}: ${got} notes, want ${want}`);
 }
 console.log(`T3: one pattern of ${r3.bars} bars, grid columns of ${r3.per} bars`);
-if (outDir) {
+if (outDir && outDir !== "-") {
   mkdirSync(outDir, { recursive: true });
   writeFileSync(`${outDir}/M2M sections.mxprj`, r.bytes);
   writeFileSync(`${outDir}/M2M long.mxprj`, r3.bytes);
