@@ -16,8 +16,15 @@ const CUT = [[0, 30], [8, 45], [16, 55], [24, 65], [32, 110], [40, 150], [48, 26
 const interp = (x, t) => { for (let i = 1; i < t.length; i++) if (x <= t[i][0]) return t[i - 1][1] + (t[i][1] - t[i - 1][1]) * (x - t[i - 1][0]) / (t[i][0] - t[i - 1][0]); return t.at(-1)[1]; };
 const ctHz = (v) => (v >= 40 && v <= 110 ? 650 * 2 ** ((v - 64) / 11.5) : interp(v, CUT));
 const ctSec = (v, attack) => (attack ? 0.18 : 0.38) * 10 ** ((v - 64) / 31.5);
-export const shCut = (hz) => Math.round(1023 * Math.log2(Math.max(20, hz) / 20) / Math.log2(250));
-export const shTime = (s) => Math.round(1023 * Math.log(Math.max(0.002, s) / 0.002) / Math.log(2000));
+// Calibrated 14 Dec 2026 from Ian's recordings (tools/calibrate_sh4d.py, INIT saw at C3, CC sweeps):
+// cutoff CC 64 ~ 260 Hz, 80 ~ 650 Hz, 96 ~ 2 kHz, 112 ~ 6 kHz (about 8.5 CC per octave); stored value
+// assumed CC x 1023/127. Times: amp attack to 90 %, decay/release to -20 dB.
+const CC2STORED = 1023 / 127;
+export const shCut = (hz) => Math.round(Math.max(0, Math.min(127, 80 + 8.5 * Math.log2(Math.max(20, hz) / 654))) * CC2STORED);
+const ATK = [[0, 0.015], [16, 0.065], [32, 0.115], [48, 0.195], [64, 0.315], [80, 0.465], [96, 1.065], [112, 3.2], [127, 3.6]];
+const DEC = [[0, 0.005], [16, 0.035], [32, 0.07], [48, 0.12], [64, 0.195], [80, 0.295], [96, 0.615], [112, 2.22], [127, 8]];
+const ccFor = (sec, table) => { const t = table.map(([c, x]) => [x, c]); return Math.round(interp(Math.max(t[0][0], sec), t)); };
+export const shTime = (s, attack = false) => Math.round(Math.min(127, ccFor(s, attack ? ATK : DEC)) * CC2STORED);
 // Circuit wave index (ctpatch OSC_WAVES) -> SH-4d OSC wave 1-11.
 const wave = (w) => (w === 0 ? 4 : w === 1 ? 3 : w === 12 || w === 13 || w === 15 ? 2 : w === 17 ? 3 : 1);
 
@@ -30,9 +37,9 @@ export function translate(b, { pcmWave = 0 } = {}) {
   f.push(['osc2Coarse', b[T.semi2] - 64], ['osc2Fine', Math.round((b[T.cents2] - 64) * 25 / 63)]);
   const ft = b[T.ftype];
   f.push(['filterType', ft <= 1 ? 0 : ft <= 3 ? 1 : 2], ['cutoff', shCut(ctHz(b[T.cut]))], ['res', Math.round(b[T.res] * 4)]);
-  f.push(['filterKybd', Math.round(b[T.track] * 30 / 127)], ['filterEnv', Math.round((b[T.env2f] - 64) * 0.6)]);
-  f.push(['ampAttack', shTime(ctSec(b[T.a1], true))], ['ampDecay', shTime(ctSec(b[T.d1]))], ['ampSustain', Math.round(b[T.s1] * 1023 / 127)], ['ampRelease', shTime(ctSec(b[T.r1]))]);
-  f.push(['filterAttack', shTime(ctSec(b[T.a2], true))], ['filterDecay', shTime(ctSec(b[T.d2]))], ['filterSustain', Math.round(b[T.s2] * 1023 / 127)], ['filterRelease', shTime(ctSec(b[T.r2]))]);
+  f.push(['filterKybd', Math.round(b[T.track] * 30 / 127)], ['filterEnv', b[T.env2f] - 64]);
+  f.push(['ampAttack', shTime(ctSec(b[T.a1], true), true)], ['ampDecay', shTime(ctSec(b[T.d1]))], ['ampSustain', Math.round(b[T.s1] * 1023 / 127)], ['ampRelease', shTime(ctSec(b[T.r1]))]);
+  f.push(['filterAttack', shTime(ctSec(b[T.a2], true), true)], ['filterDecay', shTime(ctSec(b[T.d2]))], ['filterSustain', Math.round(b[T.s2] * 1023 / 127)], ['filterRelease', shTime(ctSec(b[T.r2]))]);
   if (!pcmWave) f.push(['osc1Fat', Math.round(b[T.dens1] / 2)]);
   if (b[T.noise] && !pcmWave) f.push(['osc3', Math.min(127, b[T.noise] * 3)]);
   if (pcmWave) f.push(['cutoff', 1023], ['res', 0], ['filterEnv', 0], ['ampDecay', 1000], ['ampSustain', 250]);

@@ -22,6 +22,13 @@ synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d
   name picks). The SH4dGM page keeps Try… / swap list and the Save session panel (preset bases, now
   probably unneeded).
 
+- **Calibration recordings** (14 Dec, `tools/calibrate_sh4d.py`, Ian's Mac `SH-4D/calibration/`): cutoff
+  CC 64 ~ 260 Hz, 80 ~ 650 Hz, 96 ~ 2 kHz, 112 ~ 6 kHz; amp attack/decay/release CC -> seconds tables in
+  `sh4dgm-synth.js`. Stored = CC x 1023/127 is assumed (Ian saved tone 001 with cutoff CC 64 and release
+  CC 32 to check). Filter-envelope sweep takes were inconclusive (the envelope rose instead of decaying).
+  Tests 4-7: OSC 2-4 were silent until the partial switches (+0xA8 + k*0x0C) were set; PCM waves need
+  the internal index (44-53 -> 483-492). Test 7 (`sh4d/synth-test-7`) uses the calibrated scales.
+
 ## Open
 
 1. Ian's verdict on test 2, then build all 128 (needs INIT SH-4d and PCM records stored in the repo so
