@@ -403,8 +403,16 @@ export function setOscWave(svd, n, k, wave) {
   svd.u8[r + 0x5e0 + k * 0x24] = w <= 9 ? 1 : w === 10 ? 3 : 4;
   svd.u8[r + 0x5e1 + k * 0x24] = w <= 9 ? w - 1 : 8;
 }
-// PCM model: OSC k wave number 1-53 is a u16 at +0xF2 + k*0x7C (engine only; no panel copy seen).
-export const setPcmWave = (svd, n, k, wave) => { const o = toneAt(svd, n) + 0xf2 + k * 0x7c; svd.u8[o] = wave & 255; svd.u8[o + 1] = wave >> 8; };
+// PCM model: OSC k wave is a u16 at +0xF2 + k*0x7C (engine only). The stored value is an internal wave
+// index, not the list number: waves 1-10 are stored as 1-10 (backup-7), the piano/EP/mallet waves 44-53 as
+// 483-492 (INIT PCM OSC 1 = 483 = JD Piano A, OSC 2 = 484; Ian's IG Piano uses 487; writing 44 itself gave
+// an unlabelled wave and a dull thud, test 2). Other list numbers aren't mapped yet.
+export const pcmWaveIndex = (wave) => (wave >= 1 && wave <= 10 ? wave : wave >= 44 && wave <= 53 ? wave + 439 : null);
+export const setPcmWave = (svd, n, k, wave) => {
+  const v = pcmWaveIndex(wave);
+  if (v == null) throw new Error(`PCM wave ${wave} isn't mapped yet.`);
+  const o = toneAt(svd, n) + 0xf2 + k * 0x7c; svd.u8[o] = v & 255; svd.u8[o + 1] = v >> 8;
+};
 const PANEL_FREE = new Set(['level', 'octave', 'poly', 'porta']);  // header fields, same for every model
 const toneAt = (svd, n) => {
   if (svd.patc == null) throw new Error('This backup has no user tone chunk.');
