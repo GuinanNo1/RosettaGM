@@ -37,6 +37,12 @@ synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d
   pivot near C3/C4 (kept at 30/200 stored, Ian's bass fix); resonance only +2 dB at max (no
   self-oscillation at cutoff 64). Test 9 (`sh4d/synth-test-9`) adds `shEnv`.
 
+- **Tone bank 0.1** (14 Dec): `node roland/sh-4d/tools/build_sh4dgm_tones.mjs <backup> <out/SH4d.svd>`
+  writes GM 1-128 into user tones 001-128 on the INIT records in `data/sh4d-init-tones.json` (no INIT
+  slot needed). PCM waves: pianos 44/45, EPs 46/47, mallets 50-53 and Kalimba 49 (mallets keep the patch
+  envelope); organs stay synth (waves 11-43 unmapped). Strings 49-52 use the test-9 SSaw/PWM variants.
+  Hardware file `sh4d/sh4dgm-tones-0.1/SH4d.svd` (built on synth-test-9); Ian reporting hits/misses.
+
 ## Open
 
 1. Ian's verdict on test 2, then build all 128 (needs INIT SH-4d and PCM records stored in the repo so
