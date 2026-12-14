@@ -394,6 +394,15 @@ for (let k = 0; k < 4; k++) Object.assign(TONE_FIELDS, {
   [`osc${k + 1}Pwm`]: { at: 0x724 + k * 0x2c, size: 1, lo: 0, hi: 63, eng: [0x5e5 + k * 0x24] },
   [`osc${k + 1}Fat`]: { at: 0x725 + k * 0x2c, size: 1, lo: 0, hi: 63, eng: [0x5ed + k * 0x24], engAdd: 64 },
 });
+// SH-4d model OSC k wave, manual order 1-11 (SAW SQR TRI SINE RAMP JUNO TRI2 TRI3 SINE2 SSAW NOISE):
+// panel +0x720 + k*0x2C; engine +0x5E0/+0x5E1 + k*0x24 = 1/(wave-1) for 1-9, SSAW 3/8, NOISE 4/8 (backup-8).
+export const OSC_WAVES = ['SAW', 'SQR', 'TRI', 'SINE', 'RAMP', 'JUNO', 'TRI2', 'TRI3', 'SINE2', 'SSAW', 'NOISE'];
+export function setOscWave(svd, n, k, wave) {
+  const r = toneAt(svd, n), w = Math.max(1, Math.min(11, wave | 0));
+  svd.u8[r + 0x720 + k * 0x2c] = w;
+  svd.u8[r + 0x5e0 + k * 0x24] = w <= 9 ? 1 : w === 10 ? 3 : 4;
+  svd.u8[r + 0x5e1 + k * 0x24] = w <= 9 ? w - 1 : 8;
+}
 // PCM model: OSC k wave number 1-53 is a u16 at +0xF2 + k*0x7C (engine only; no panel copy seen).
 export const setPcmWave = (svd, n, k, wave) => { const o = toneAt(svd, n) + 0xf2 + k * 0x7c; svd.u8[o] = wave & 255; svd.u8[o + 1] = wave >> 8; };
 const PANEL_FREE = new Set(['level', 'octave', 'poly', 'porta']);  // header fields, same for every model

@@ -1,6 +1,6 @@
 // backup-7-osc (14 Dec 2026): user tone 001 = INIT, 025 = PCM INIT, 028-047 one change each
 // (docs/sh4d-file-format.md "User tones"). Rebuilds each from INIT with setTone and compares.
-// usage (repo root): node roland/sh-4d/tests/tone7_check.mjs <backup-7-osc.SVD>
+// usage (repo root): node roland/sh-4d/tests/tone7_check.mjs <backup-7-osc.SVD> [backup-8-waves.SVD]
 import { readFileSync } from 'node:fs';
 import { readSvd, setTone, setPcmWave, copyTone } from '../js/sh4d-core.js';
 const svd = readSvd(readFileSync(process.argv[2]));
@@ -19,4 +19,17 @@ for (const [slot, w] of [[45, 2], [46, 10]]) {
   if (d) { fail++; console.log('FAIL pcm', slot, d); }
 }
 console.log(fail ? `${fail} failed` : 'all backup-7 checks passed');
-process.exit(fail ? 1 : 0);
+if (fail) process.exit(1);
+// Optional 2nd file: backup-8-waves (048-055 = OSC 1 wave 3-10).
+if (process.argv[3]) {
+  const { setOscWave } = await import('../js/sh4d-core.js');
+  const s8 = readSvd(readFileSync(process.argv[3]));
+  const R8 = (n) => s8.u8.subarray(s8.patc + 16 + n * 0x800, s8.patc + 16 + (n + 1) * 0x800);
+  let bad = 0;
+  for (let w = 3; w <= 10; w++) {
+    copyTone(s8, 0, 255); setOscWave(s8, 255, 0, w);
+    const a = R8(255), b = R8(44 + w); for (let i = 0x20; i < 0x800; i++) if (a[i] !== b[i]) { bad++; break; }
+  }
+  console.log(bad ? `FAIL ${bad} wave(s)` : 'backup-8 waves match');
+  if (bad) process.exit(1);
+}
