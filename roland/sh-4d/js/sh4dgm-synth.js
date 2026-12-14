@@ -4,7 +4,7 @@
 // dull thud, bass filtered almost to a sine), breath noise inaudible, string detune too wide. Test 2:
 // cutoff 0-1023 ~ 20 Hz-5 kHz log, times 0-1023 ~ 2 ms-4 s log, res and filter env softer, noise x3,
 // detune halved, PCM tones with the filter open (the samples carry their own tone).
-import { setTone, setOscWave, setPcmWave, setToneName } from './sh4d-core.js';
+import { setTone, setOscWave, setPcmWave, setToneName, setPartialOn } from './sh4d-core.js';
 
 // TracksGM byte offsets (tools/ctpatch.py FIELDS) and its calibrated units.
 const T = { poly: 32, porta: 33, octave: 35, w1: 36, pw1: 38, dens1: 40, semi1: 42, cents1: 43, w2: 45, semi2: 51, cents2: 52,
@@ -40,6 +40,7 @@ export function translate(b, { pcmWave = 0 } = {}) {
 // Write a translated tone into user tone n, which must already hold the right INIT tone.
 export function writeSynth(svd, n, name, t) {
   setToneName(svd, n, name);
+  for (let k = 0; k < 4; k++) setPartialOn(svd, n, k);   // INIT has OSC 2-4 switched off
   if (t.pcmWave) { setPcmWave(svd, n, 0, t.pcmWave); setPcmWave(svd, n, 1, t.pcmWave); }
   else t.waves.forEach((w, k) => setOscWave(svd, n, k, w));
   for (const [k, v] of t.fields) setTone(svd, n, k, v);

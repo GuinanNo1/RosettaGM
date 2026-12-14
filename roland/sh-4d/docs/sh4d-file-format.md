@@ -172,6 +172,7 @@ partial per oscillator (partial k = OSC k+1).
 | OSC k wave (SH-4d model) | +0x720 + k*0x2C: 1 SAW, 2 SQR, 3 TRI, 4 SINE, 5 RAMP, 6 JUNO, 7 TRI2, 8 TRI3, 9 SINE2, 10 SSAW, 11 NOISE | +0x5E0/+0x5E1 + k*0x24: 1/(wave-1) for 1-9, SSAW 3/8, NOISE 4/8 (backup-8) |
 | OSC k coarse / fine | +0x721 / +0x722 + k*0x2C (signed) | +0xDA / +0xDB + k*0x7C |
 | OSC k PW / PWM / Fat | +0x723 / +0x724 / +0x725 + k*0x2C (0-63) | +0x5E4 (panel + 64) / +0x5E5 / +0x5ED (panel + 64) + k*0x24 |
+| Partial k on/off | none | byte +0xA8 + k*0x0C (INIT SH-4d: only partial 1 on; presets: all on). OSC 2-4 are silent while off |
 | PCM OSC k wave 1-53 | none seen | u16 +0xF2 + k*0x7C, an internal index: waves 1-10 = 1-10, 44-53 (pianos, EPs, mallets) = 483-492; 11-43 not mapped (INIT: OSC 1 483 JD Piano A, OSC 2 484) |
 
 Filter Decay fully left (slot 036) changed nothing: INIT's filter decay is already 0. Slot 031 (fine 15)

@@ -403,6 +403,10 @@ export function setOscWave(svd, n, k, wave) {
   svd.u8[r + 0x5e0 + k * 0x24] = w <= 9 ? 1 : w === 10 ? 3 : 4;
   svd.u8[r + 0x5e1 + k * 0x24] = w <= 9 ? w - 1 : 8;
 }
+// Partial (oscillator) k on/off: byte +0xA8 + k*0x0C. INIT SH-4d has only partial 1 on, so OSC 2-4 stay
+// silent whatever their level until the unit switches them on (it does when the OSC wave knob is turned);
+// presets and the multi-oscillator models have all four on (test 2: NOISE on OSC 3 and string OSC 2 silent).
+export const setPartialOn = (svd, n, k, on = true) => { svd.u8[toneAt(svd, n) + 0xa8 + k * 0x0c] = on ? 1 : 0; };
 // PCM model: OSC k wave is a u16 at +0xF2 + k*0x7C (engine only). The stored value is an internal wave
 // index, not the list number: waves 1-10 are stored as 1-10 (backup-7), the piano/EP/mallet waves 44-53 as
 // 483-492 (INIT PCM OSC 1 = 483 = JD Piano A, OSC 2 = 484; Ian's IG Piano uses 487; writing 44 itself gave
