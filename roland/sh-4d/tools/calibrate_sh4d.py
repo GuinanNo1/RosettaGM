@@ -20,7 +20,7 @@ from record_sh4d_tones import Rig   # noqa: E402
 
 OUT = os.path.expanduser('~/Documents/Claude/Roland/SH-4D/calibration')
 CC = {'cutoff': 74, 'res': 71, 'kybd': 78, 'fenv': 81, 'fatk': 82, 'fdec': 83, 'fsus': 28, 'frel': 29,
-      'aatk': 73, 'adec': 75, 'asus': 31, 'arel': 72, 'lforate': 16, 'lfopitch': 18}
+      'aatk': 73, 'adec': 75, 'asus': 31, 'arel': 72, 'lforate': 16, 'lfopitch': 18, 'osc1': 85}
 STEPS = list(range(0, 128, 16)) + [127]          # 0, 16 ... 112, 127
 
 
@@ -42,6 +42,8 @@ def takes():
         t.append(('fdec', v, {'cutoff': 20, 'fenv': 127, 'fsus': 0, 'fdec': v}, 48, 6.0, 6.6))
     for v in STEPS:
         t.append(('lforate', v, {'lfopitch': 127, 'lforate': v}, 60, 3.0, 3.6))
+    for v in (0, 16, 32, 48, 64, 80, 96, 112, 127):
+        t.append(('osc1', v, {'osc1': v}, 48, 1.0, 1.6))
     return t
 
 
@@ -49,6 +51,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--list', action='store_true')
     ap.add_argument('--test', action='store_true')
+    ap.add_argument('--only', help='one sweep, e.g. osc1')
     ap.add_argument('--out', default=OUT)
     ap.add_argument('--midi'); ap.add_argument('--audio'); ap.add_argument('--inputs'); ap.add_argument('--rate', type=int)
     ap.add_argument('--part-ch', type=int, default=1)
@@ -61,7 +64,8 @@ def main():
     rig = Rig(args)
     np, ch = rig.np, rig.part_ch
     os.makedirs(args.out, exist_ok=True)
-    todo = takes()[:3] if args.test else takes()
+    todo = [t for t in takes() if not args.only or t[0] == args.only]
+    todo = todo[:3] if args.test else todo
     log = []
     try:
         for i, (sweep, v, ccs, note, hold, secs) in enumerate(todo):
@@ -82,6 +86,9 @@ def main():
             print(f'{i + 1}/{len(todo)} {name} peak {peak:.3f}' + ('  (silent?)' if peak < 0.002 else ''))
     finally:
         rig.silence()
+        old = os.path.join(args.out, 'takes.json')
+        if args.only and os.path.exists(old):
+            prev = json.load(open(old))['takes']; log = [x for x in prev if x['sweep'] != args.only] + log
         rig.program(ch, 87, 0, 0); time.sleep(0.35)
         rig.send('control_change', ch, control=CC['cutoff'], value=64)
         rig.send('control_change', ch, control=CC['arel'], value=32)
