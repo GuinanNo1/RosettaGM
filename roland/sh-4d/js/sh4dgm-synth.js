@@ -1,7 +1,9 @@
 // SH4dGM synth tones: a TracksGM patch (novation/circuit/tracksgm/tracksgm_patches.json, 340 bytes) turned
 // into SH-4d user tone settings on an INIT tone (SH-4d model, or PCM for pianos/organs/mallets).
-// Unit scales are first guesses until checked by ear: cutoff 0-1023 ~ 20 Hz-20 kHz on a log scale
-// (Ian 14 Dec: 200 silent, 400 muffled), envelope times 0-1023 ~ 2 ms-10 s on a log scale.
+// Unit scales are guesses tuned by ear. Test 1 (Ian, 14 Dec): too dark and too short everywhere (piano a
+// dull thud, bass filtered almost to a sine), breath noise inaudible, string detune too wide. Test 2:
+// cutoff 0-1023 ~ 20 Hz-5 kHz log, times 0-1023 ~ 2 ms-4 s log, res and filter env softer, noise x3,
+// detune halved, PCM tones with the filter open (the samples carry their own tone).
 import { setTone, setOscWave, setPcmWave, setToneName } from './sh4d-core.js';
 
 // TracksGM byte offsets (tools/ctpatch.py FIELDS) and its calibrated units.
@@ -13,8 +15,8 @@ const CUT = [[0, 30], [8, 45], [16, 55], [24, 65], [32, 110], [40, 150], [48, 26
 const interp = (x, t) => { for (let i = 1; i < t.length; i++) if (x <= t[i][0]) return t[i - 1][1] + (t[i][1] - t[i - 1][1]) * (x - t[i - 1][0]) / (t[i][0] - t[i - 1][0]); return t.at(-1)[1]; };
 const ctHz = (v) => (v >= 40 && v <= 110 ? 650 * 2 ** ((v - 64) / 11.5) : interp(v, CUT));
 const ctSec = (v, attack) => (attack ? 0.18 : 0.38) * 10 ** ((v - 64) / 31.5);
-export const shCut = (hz) => Math.round(1023 * Math.log2(Math.max(20, hz) / 20) / Math.log2(1000));
-export const shTime = (s) => Math.round(1023 * Math.log(Math.max(0.002, s) / 0.002) / Math.log(5000));
+export const shCut = (hz) => Math.round(1023 * Math.log2(Math.max(20, hz) / 20) / Math.log2(250));
+export const shTime = (s) => Math.round(1023 * Math.log(Math.max(0.002, s) / 0.002) / Math.log(2000));
 // Circuit wave index (ctpatch OSC_WAVES) -> SH-4d OSC wave 1-11.
 const wave = (w) => (w === 0 ? 4 : w === 1 ? 3 : w === 12 || w === 13 || w === 15 ? 2 : w === 17 ? 3 : 1);
 
@@ -24,14 +26,15 @@ export function translate(b, { pcmWave = 0 } = {}) {
   f.push(['octave', b[T.octave] - 64], ['poly', b[T.poly] === 2 ? 1 : 0], ['porta', b[T.porta] > 0 ? 1 : 0]);
   f.push(['osc1', b[T.lvl1]], ['osc2', b[T.lvl2]]);
   f.push(['osc1Coarse', b[T.semi1] - 64], ['osc1Fine', Math.round((b[T.cents1] - 64) * 50 / 63)]);
-  f.push(['osc2Coarse', b[T.semi2] - 64], ['osc2Fine', Math.round((b[T.cents2] - 64) * 50 / 63)]);
+  f.push(['osc2Coarse', b[T.semi2] - 64], ['osc2Fine', Math.round((b[T.cents2] - 64) * 25 / 63)]);
   const ft = b[T.ftype];
-  f.push(['filterType', ft <= 1 ? 0 : ft <= 3 ? 1 : 2], ['cutoff', shCut(ctHz(b[T.cut]))], ['res', Math.round(b[T.res] * 6)]);
-  f.push(['filterKybd', Math.round(b[T.track] * 100 / 127)], ['filterEnv', b[T.env2f] - 64]);
+  f.push(['filterType', ft <= 1 ? 0 : ft <= 3 ? 1 : 2], ['cutoff', shCut(ctHz(b[T.cut]))], ['res', Math.round(b[T.res] * 4)]);
+  f.push(['filterKybd', Math.round(b[T.track] * 100 / 127)], ['filterEnv', Math.round((b[T.env2f] - 64) * 0.6)]);
   f.push(['ampAttack', shTime(ctSec(b[T.a1], true))], ['ampDecay', shTime(ctSec(b[T.d1]))], ['ampSustain', Math.round(b[T.s1] * 1023 / 127)], ['ampRelease', shTime(ctSec(b[T.r1]))]);
   f.push(['filterAttack', shTime(ctSec(b[T.a2], true))], ['filterDecay', shTime(ctSec(b[T.d2]))], ['filterSustain', Math.round(b[T.s2] * 1023 / 127)], ['filterRelease', shTime(ctSec(b[T.r2]))]);
   if (!pcmWave) f.push(['osc1Fat', Math.round(b[T.dens1] / 2)]);
-  if (b[T.noise] && !pcmWave) f.push(['osc3', b[T.noise]]);
+  if (b[T.noise] && !pcmWave) f.push(['osc3', Math.min(127, b[T.noise] * 3)]);
+  if (pcmWave) f.push(['cutoff', 1023], ['res', 0], ['filterEnv', 0], ['ampDecay', 1000], ['ampSustain', 250]);
   return { fields: f, waves: pcmWave ? [] : [wave(b[T.w1]), wave(b[T.w2]), b[T.noise] ? 11 : 1], pcmWave };
 }
 // Write a translated tone into user tone n, which must already hold the right INIT tone.
