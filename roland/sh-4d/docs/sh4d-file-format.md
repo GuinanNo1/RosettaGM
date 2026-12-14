@@ -153,6 +153,27 @@ unless noted.
 | LFO Pitch depth | +0x68B signed byte, fully right = 100 | +0x40B + k*0x68 |
 | OSC 1-4 level sliders | +0x671..+0x674 bytes 0-127 (INIT: OSC 1 127, others 0) | +0xD8 + i*0x7C |
 
+More fields from backup-7-osc (14 Dec 2026; project files `sh4d/backup-7-osc.SVD`, slots 028-047, test
+`node roland/sh-4d/tests/tone7_check.mjs <file>` rebuilds them byte for byte). The engine layer has one
+partial per oscillator (partial k = OSC k+1).
+
+| Field | Panel | Engine |
+|---|---|---|
+| Filter Decay / Sustain / Release | +0x6C4 / +0x6C6 / +0x6C8 | +0x330 / +0x33C / +0x334 + k*0x18 |
+| Filter KYBD | +0x6C0 u16, fully right = 200 | +0x102 + k*0x7C |
+| HPF cutoff | +0x6BA u16 0-1023 | +0x5E8 + k*0x24 |
+| Drive | +0x6CC byte 0-255 | +0x5F9 + k*0x24 |
+| LFO Fade | +0x68E u16 0-1023 | +0x408 + k*0x68 |
+| LFO wave | +0x685 (square = 4) | +0x3FC + k*0x68 (square 4; INIT panel 0 vs engine 1) |
+| LFO rate | +0x686 u16 (INIT 650, max 1023) | +0x3FE byte, other scale (INIT 12, max 0): not writable yet |
+| OSC k wave (SH-4d model) | +0x720 + k*0x2C: 1 SAW, 2 SQR, ... 11 NOISE (manual order) | +0x5E0/+0x5E1 + k*0x24: SAW 1/0, SQR 1/1, NOISE 4/8; others unknown |
+| OSC k coarse / fine | +0x721 / +0x722 + k*0x2C (signed) | +0xDA / +0xDB + k*0x7C |
+| OSC k PW / PWM / Fat | +0x723 / +0x724 / +0x725 + k*0x2C (0-63) | +0x5E4 (panel + 64) / +0x5E5 / +0x5ED (panel + 64) + k*0x24 |
+| PCM OSC k wave 1-53 | none seen | u16 +0xF2 + k*0x7C (INIT holds 483) |
+
+Filter Decay fully left (slot 036) changed nothing: INIT's filter decay is already 0. Slot 031 (fine 15)
+also moved the engine amp decay and LFO bytes seen after Porta/MODEL changes (derived values).
+
 `sh4d-core.js` `readTone` / `setTone` / `copyTone` / `setToneName` use these; `setTone` writes both
 layers. Test: `node roland/sh-4d/tests/tone_check.mjs <backup-6-tones.SVD> [out/SH4d.svd]` reads
 every test slot and rebuilds tones 003-015 byte for byte from INIT.

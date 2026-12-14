@@ -370,11 +370,32 @@ export const TONE_FIELDS = {
   ampSustain: { at: 0x6aa, size: 2, lo: 0, hi: 1023, eng: P4(0x396, 0x10) },
   ampRelease: { at: 0x6ac, size: 2, lo: 0, hi: 1023, eng: P4(0x390, 0x10) },
   lfoPitch: { at: 0x68b, size: 1, lo: -100, hi: 100, eng: P4(0x40b, 0x68) },
+  filterDecay: { at: 0x6c4, size: 2, lo: 0, hi: 1023, eng: P4(0x330, 0x18) },
+  filterSustain: { at: 0x6c6, size: 2, lo: 0, hi: 1023, eng: P4(0x33c, 0x18) },
+  filterRelease: { at: 0x6c8, size: 2, lo: 0, hi: 1023, eng: P4(0x334, 0x18) },
+  filterKybd: { at: 0x6c0, size: 2, lo: -200, hi: 200, eng: P4(0x102, 0x7c) },  // fully right = 200 (sign assumed)
+  hpf: { at: 0x6ba, size: 2, lo: 0, hi: 1023, eng: P4(0x5e8, 0x24) },
+  drive: { at: 0x6cc, size: 1, lo: 0, hi: 255, eng: P4(0x5f9, 0x24) },
+  lfoFade: { at: 0x68e, size: 2, lo: 0, hi: 1023, eng: P4(0x408, 0x68) },
+  // LFO wave (+0x685, engine +0x3FC+k*0x68) and rate (+0x686 u16, engine +0x3FE: a different scale) are
+  // not writable yet: their engine values aren't a plain copy (backup-7, 14 Dec 2026).
   osc1: { at: 0x671, size: 1, lo: 0, hi: 127, eng: [0xd8] },
   osc2: { at: 0x672, size: 1, lo: 0, hi: 127, eng: [0x154] },
   osc3: { at: 0x673, size: 1, lo: 0, hi: 127, eng: [0x1d0] },
   osc4: { at: 0x674, size: 1, lo: 0, hi: 127, eng: [0x24c] },
 };
+// Per oscillator k (0-3; SH-4d model, backup-7): panel block +0x720 + k*0x2C, engine partial k.
+// Coarse/fine also hold for PCM. OSC wave (panel +0x720: 1 SAW, 2 SQR ... 11 NOISE) needs its engine code
+// (+0x5E0/+0x5E1 per partial: SAW 1/0, SQR 1/1, NOISE 4/8) for the other waves before it is writable.
+for (let k = 0; k < 4; k++) Object.assign(TONE_FIELDS, {
+  [`osc${k + 1}Coarse`]: { at: 0x721 + k * 0x2c, size: 1, lo: -24, hi: 24, eng: [0xda + k * 0x7c] },
+  [`osc${k + 1}Fine`]: { at: 0x722 + k * 0x2c, size: 1, lo: -50, hi: 50, eng: [0xdb + k * 0x7c] },
+  [`osc${k + 1}Pw`]: { at: 0x723 + k * 0x2c, size: 1, lo: 0, hi: 63, eng: [0x5e4 + k * 0x24], engAdd: 64 },
+  [`osc${k + 1}Pwm`]: { at: 0x724 + k * 0x2c, size: 1, lo: 0, hi: 63, eng: [0x5e5 + k * 0x24] },
+  [`osc${k + 1}Fat`]: { at: 0x725 + k * 0x2c, size: 1, lo: 0, hi: 63, eng: [0x5ed + k * 0x24], engAdd: 64 },
+});
+// PCM model: OSC k wave number 1-53 is a u16 at +0xF2 + k*0x7C (engine only; no panel copy seen).
+export const setPcmWave = (svd, n, k, wave) => { const o = toneAt(svd, n) + 0xf2 + k * 0x7c; svd.u8[o] = wave & 255; svd.u8[o + 1] = wave >> 8; };
 const PANEL_FREE = new Set(['level', 'octave', 'poly', 'porta']);  // header fields, same for every model
 const toneAt = (svd, n) => {
   if (svd.patc == null) throw new Error('This backup has no user tone chunk.');
