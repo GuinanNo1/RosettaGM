@@ -20,7 +20,7 @@ from record_sh4d_tones import Rig   # noqa: E402
 
 OUT = os.path.expanduser('~/Documents/Claude/Roland/SH-4D/calibration')
 CC = {'cutoff': 74, 'res': 71, 'kybd': 78, 'fenv': 81, 'fatk': 82, 'fdec': 83, 'fsus': 28, 'frel': 29,
-      'aatk': 73, 'adec': 75, 'asus': 31, 'arel': 72, 'lforate': 16, 'lfopitch': 18, 'osc1': 85}
+      'aatk': 73, 'adec': 75, 'asus': 31, 'arel': 72, 'lforate': 16, 'lfopitch': 18, 'osc1': 85, 'level': 7}
 STEPS = list(range(0, 128, 16)) + [127]          # 0, 16 ... 112, 127
 
 
@@ -44,6 +44,18 @@ def takes():
         t.append(('lforate', v, {'lfopitch': 127, 'lforate': v}, 60, 3.0, 3.6))
     for v in (0, 16, 32, 48, 64, 80, 96, 112, 127):
         t.append(('osc1', v, {'osc1': v}, 48, 1.0, 1.6))
+    # Second run (14 Dec): amp sustain level, filter envelope depth (envelope held at its
+    # peak by sustain 127, over a dark cutoff), filter KYBD (same cutoff, a high and a low note) and part
+    # level (CC 7 is a part setting that a tone change doesn't reset, so it runs last).
+    for v in STEPS:
+        t.append(('asus', v, {'adec': 16, 'asus': v}, 48, 1.5, 2.1))
+    for v in STEPS:
+        t.append(('fdepth', v, {'cutoff': 40, 'fenv': v, 'fatk': 0, 'fsus': 127}, 48, 1.0, 1.6))
+    for v in (0, 32, 64, 96, 127):
+        t.append(('kybdhi', v, {'cutoff': 64, 'kybd': v}, 72, 1.0, 1.6))
+        t.append(('kybdlo', v, {'cutoff': 64, 'kybd': v}, 36, 1.0, 1.6))
+    for v in STEPS:
+        t.append(('level', v, {'level': v}, 48, 1.0, 1.6))
     return t
 
 
@@ -51,7 +63,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--list', action='store_true')
     ap.add_argument('--test', action='store_true')
-    ap.add_argument('--only', help='one sweep, e.g. osc1')
+    ap.add_argument('--only', help='sweeps, comma separated, e.g. asus,level')
     ap.add_argument('--out', default=OUT)
     ap.add_argument('--midi'); ap.add_argument('--audio'); ap.add_argument('--inputs'); ap.add_argument('--rate', type=int)
     ap.add_argument('--part-ch', type=int, default=1)
@@ -64,7 +76,7 @@ def main():
     rig = Rig(args)
     np, ch = rig.np, rig.part_ch
     os.makedirs(args.out, exist_ok=True)
-    todo = [t for t in takes() if not args.only or t[0] == args.only]
+    todo = [t for t in takes() if not args.only or t[0] in args.only.split(',')]
     todo = todo[:3] if args.test else todo
     log = []
     try:
@@ -88,10 +100,11 @@ def main():
         rig.silence()
         old = os.path.join(args.out, 'takes.json')
         if args.only and os.path.exists(old):
-            prev = json.load(open(old))['takes']; log = [x for x in prev if x['sweep'] != args.only] + log
+            prev = json.load(open(old))['takes']; log = [x for x in prev if x['sweep'] not in args.only.split(',')] + log
         rig.program(ch, 87, 0, 0); time.sleep(0.35)
         rig.send('control_change', ch, control=CC['cutoff'], value=64)
         rig.send('control_change', ch, control=CC['arel'], value=32)
+        rig.send('control_change', ch, control=CC['level'], value=100)
         json.dump({'rate': rig.rate, 'cc': CC, 'takes': log}, open(os.path.join(args.out, 'takes.json'), 'w'), indent=1)
     print(f'\nDone: {len(log)} takes in {args.out}.\nPart 1 now has cutoff CC 64 and amp release CC 32: '
           'save it to user tone 070 and back up when convenient.')
