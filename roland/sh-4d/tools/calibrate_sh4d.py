@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Record SH-4d calibration takes for SH4dGM synth tones (analysed offline afterwards).
+
+Plays notes on Part 1 from user tone 001 (INIT TONE) while stepping one setting at a time over its CC
+range: filter cutoff, resonance, amp attack/decay/release, filter envelope decay and LFO rate.
+Each take reloads tone 001 first, so only that one setting differs. Records the SH-4d's USB audio
+(same rig as record_sh4d_tones.py) to WAVs plus takes.json. About 8 minutes, unattended.
+
+Setup: SH-4d on USB, USB Out Lev 100, an empty pattern (stopped), user tone 001 = INIT TONE.
+  python3 calibrate_sh4d.py --list        # MIDI/audio devices
+  python3 calibrate_sh4d.py --test        # 3 takes, to check the level
+  python3 calibrate_sh4d.py               # everything
+At the end Part 1 is left with cutoff CC 64 and amp release CC 32: save that tone to user tone 070
+([SHIFT]+[PAGE/TIE], PART1 TONE, 070) and include it in the next backup, to tie CC values to stored values.
+Output: ~/Documents/Claude/Roland/SH-4D/calibration/ (zip it to send).
+"""
+import argparse, json, os, sys, time, wave
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from record_sh4d_tones import Rig   # noqa: E402
+
+OUT = os.path.expanduser('~/Documents/Claude/Roland/SH-4D/calibration')
+CC = {'cutoff': 74, 'res': 71, 'kybd': 78, 'fenv': 81, 'fatk': 82, 'fdec': 83, 'fsus': 28, 'frel': 29,
+      'aatk': 73, 'adec': 75, 'asus': 31, 'arel': 72, 'lforate': 16, 'lfopitch': 18}
+STEPS = list(range(0, 128, 16)) + [127]          # 0, 16 ... 112, 127
+
+
+def takes():
+    """(name, sweep, value, ccs, note, hold, seconds)"""
+    t = []
+    for v in range(0, 128, 8):
+        t.append(('cutoff', v, {'cutoff': v}, 48, 1.0, 1.6))
+    t.append(('cutoff', 127, {'cutoff': 127}, 48, 1.0, 1.6))
+    for v in (0, 32, 64, 96, 127):
+        t.append(('res', v, {'cutoff': 64, 'res': v}, 48, 1.0, 1.6))
+    for v in STEPS:
+        t.append(('aatk', v, {'aatk': v}, 48, 4.0, 4.6))
+    for v in STEPS:
+        t.append(('adec', v, {'asus': 0, 'adec': v}, 48, 8.0, 8.6))
+    for v in STEPS:
+        t.append(('arel', v, {'arel': v}, 48, 0.4, 8.6))
+    for v in STEPS:
+        t.append(('fdec', v, {'cutoff': 20, 'fenv': 127, 'fsus': 0, 'fdec': v}, 48, 6.0, 6.6))
+    for v in STEPS:
+        t.append(('lforate', v, {'lfopitch': 127, 'lforate': v}, 60, 3.0, 3.6))
+    return t
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--list', action='store_true')
+    ap.add_argument('--test', action='store_true')
+    ap.add_argument('--out', default=OUT)
+    ap.add_argument('--midi'); ap.add_argument('--audio'); ap.add_argument('--inputs'); ap.add_argument('--rate', type=int)
+    ap.add_argument('--part-ch', type=int, default=1)
+    ap.add_argument('--fake', action='store_true', help=argparse.SUPPRESS)
+    args = ap.parse_args()
+    args.kit_ch = 10
+    if args.list:
+        import mido, sounddevice as sd
+        print('MIDI outputs:', mido.get_output_names()); print(sd.query_devices()); return
+    rig = Rig(args)
+    np, ch = rig.np, rig.part_ch
+    os.makedirs(args.out, exist_ok=True)
+    todo = takes()[:3] if args.test else takes()
+    log = []
+    try:
+        for i, (sweep, v, ccs, note, hold, secs) in enumerate(todo):
+            name = f'{sweep}-{v:03d}.wav'
+            rig.program(ch, 87, 0, 0)                     # user tone 001 (INIT) resets the tone
+            time.sleep(0.35)
+            for k, val in ccs.items():
+                rig.send('control_change', ch, control=CC[k], value=val)
+            time.sleep(0.1)
+            ev = [(0.2, 'note_on', ch, {'note': note, 'velocity': 100}), (0.2 + hold, 'note_off', ch, {'note': note, 'velocity': 0})]
+            buf = rig.record(secs + 0.4, ev)
+            a = buf.mean(axis=1) if buf.ndim > 1 else buf
+            peak = float(np.max(np.abs(a)) or 0)
+            with wave.open(os.path.join(args.out, name), 'wb') as w:
+                w.setnchannels(1); w.setsampwidth(2); w.setframerate(rig.rate)
+                w.writeframes((np.clip(a, -1, 1) * 32767).astype('<i2').tobytes())
+            log.append({'file': name, 'sweep': sweep, 'value': v, 'ccs': ccs, 'note': note, 'hold': hold, 'onset': 0.2, 'peak': round(peak, 4)})
+            print(f'{i + 1}/{len(todo)} {name} peak {peak:.3f}' + ('  (silent?)' if peak < 0.002 else ''))
+    finally:
+        rig.silence()
+        rig.program(ch, 87, 0, 0); time.sleep(0.35)
+        rig.send('control_change', ch, control=CC['cutoff'], value=64)
+        rig.send('control_change', ch, control=CC['arel'], value=32)
+        json.dump({'rate': rig.rate, 'cc': CC, 'takes': log}, open(os.path.join(args.out, 'takes.json'), 'w'), indent=1)
+    print(f'\nDone: {len(log)} takes in {args.out}.\nPart 1 now has cutoff CC 64 and amp release CC 32: '
+          'save it to user tone 070 and back up when convenient.')
+
+
+if __name__ == '__main__':
+    main()
