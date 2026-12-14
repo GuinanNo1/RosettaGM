@@ -29,4 +29,7 @@ for (const [slot, name, [waves, set]] of strings) {
   for (const [k, v] of Object.entries(set)) setTone(svd, slot - 1, k, v);
   console.log(slot, name);
 }
+// Brighter bass variant (Ian, test 5: 061 muffled).
+copyTone(svd, 0, 65); writeSynth(svd, 65, 'GM039 SynBass1 B', translate(bytes(39)));
+setTone(svd, 65, 'cutoff', 820); setTone(svd, 65, 'filterKybd', 0); console.log(66, 'GM039 SynBass1 B');
 writeFileSync(out, svd.u8);

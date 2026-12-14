@@ -3,7 +3,8 @@
 // Unit scales are guesses tuned by ear. Test 1 (Ian, 14 Dec): too dark and too short everywhere (piano a
 // dull thud, bass filtered almost to a sine), breath noise inaudible, string detune too wide. Test 2:
 // cutoff 0-1023 ~ 20 Hz-5 kHz log, times 0-1023 ~ 2 ms-4 s log, res and filter env softer, noise x3,
-// detune halved, PCM tones with the filter open (the samples carry their own tone).
+// detune halved, PCM tones with the filter open (the samples carry their own tone). Test 5: bass still
+// muffled: KYBD 100 dropped the cutoff 2 octaves at C2, so filter tracking is now scaled to 30.
 import { setTone, setOscWave, setPcmWave, setToneName, setPartialOn } from './sh4d-core.js';
 
 // TracksGM byte offsets (tools/ctpatch.py FIELDS) and its calibrated units.
@@ -29,7 +30,7 @@ export function translate(b, { pcmWave = 0 } = {}) {
   f.push(['osc2Coarse', b[T.semi2] - 64], ['osc2Fine', Math.round((b[T.cents2] - 64) * 25 / 63)]);
   const ft = b[T.ftype];
   f.push(['filterType', ft <= 1 ? 0 : ft <= 3 ? 1 : 2], ['cutoff', shCut(ctHz(b[T.cut]))], ['res', Math.round(b[T.res] * 4)]);
-  f.push(['filterKybd', Math.round(b[T.track] * 100 / 127)], ['filterEnv', Math.round((b[T.env2f] - 64) * 0.6)]);
+  f.push(['filterKybd', Math.round(b[T.track] * 30 / 127)], ['filterEnv', Math.round((b[T.env2f] - 64) * 0.6)]);
   f.push(['ampAttack', shTime(ctSec(b[T.a1], true))], ['ampDecay', shTime(ctSec(b[T.d1]))], ['ampSustain', Math.round(b[T.s1] * 1023 / 127)], ['ampRelease', shTime(ctSec(b[T.r1]))]);
   f.push(['filterAttack', shTime(ctSec(b[T.a2], true))], ['filterDecay', shTime(ctSec(b[T.d2]))], ['filterSustain', Math.round(b[T.s2] * 1023 / 127)], ['filterRelease', shTime(ctSec(b[T.r2]))]);
   if (!pcmWave) f.push(['osc1Fat', Math.round(b[T.dens1] / 2)]);
