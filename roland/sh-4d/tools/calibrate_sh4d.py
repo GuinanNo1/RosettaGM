@@ -56,6 +56,13 @@ def takes():
         t.append(('kybdlo', v, {'cutoff': 64, 'kybd': v}, 36, 1.0, 1.6))
     for v in STEPS:
         t.append(('level', v, {'level': v}, 48, 1.0, 1.6))
+    # Loudness check (14 Dec): stock SH4dGM preset picks next to user tones 001 (INIT) and 058-066 (test 9),
+    # each a plain C3, so the GM tones' Level can be set to match the presets. (MSB, LSB, PC 0-based.)
+    for gm, (lsb, pc) in {1: (77, 0), 5: (72, 22), 33: (65, 37), 39: (71, 23), 49: (71, 10), 57: (64, 70),
+                          62: (64, 12), 74: (74, 94), 81: (64, 111), 89: (74, 1)}.items():
+        t.append(('preset', gm, {}, 48, 1.0, 1.6, (88, lsb, pc)))
+    for n in [1] + list(range(58, 67)):
+        t.append(('user', n, {}, 48, 1.0, 1.6, (87, 0, n - 1)))
     return t
 
 
@@ -80,9 +87,9 @@ def main():
     todo = todo[:3] if args.test else todo
     log = []
     try:
-        for i, (sweep, v, ccs, note, hold, secs) in enumerate(todo):
+        for i, (sweep, v, ccs, note, hold, secs, *prog) in enumerate(todo):
             name = f'{sweep}-{v:03d}.wav'
-            rig.program(ch, 87, 0, 0)                     # user tone 001 (INIT) resets the tone
+            rig.program(ch, *(prog[0] if prog else (87, 0, 0)))   # user tone 001 (INIT) resets the tone
             time.sleep(0.35)
             for k, val in ccs.items():
                 rig.send('control_change', ch, control=CC[k], value=val)
