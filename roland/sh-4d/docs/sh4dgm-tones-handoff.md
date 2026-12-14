@@ -28,6 +28,9 @@ synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d
   CC 32 to check). Filter-envelope sweep takes were inconclusive (the envelope rose instead of decaying).
   Tests 4-7: OSC 2-4 were silent until the partial switches (+0xA8 + k*0x0C) were set; PCM waves need
   the internal index (44-53 -> 483-492). Test 7 (`sh4d/synth-test-7`) uses the calibrated scales.
+  Ian (test 7): "much better, a better starting point"; louder with the OSC sliders up. OSC 1 slider
+  sweep: squared law, about -12 dB per halving (CC 127 -15.5 dBFS RMS, 64 -27.5, 32 -39.5), so
+  `shLevel` writes 127 x sqrt(Circuit level / 127). Test 8 (`sh4d/synth-test-8`) has it.
 
 ## Open
 
@@ -44,5 +47,5 @@ synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d
 
 `backup-6-tones.SVD` (one-change header/filter/amp/LFO + 11 models), `backup-7-osc.SVD` (osc, filter
 env, HPF, drive, LFO, PCM wave), `backup-8-waves.SVD` (osc waves 3-10, LFO rate points),
-`tone-test-1/` (layer test), `synth-test-1/`, `synth-test-2/`. Ian's unit: user tones 001-057 now hold
+`tone-test-1/` (layer test), `synth-test-1/` .. `synth-test-8/`. Ian's unit: user tones 001-057 now hold
 these tests (his old tones 001-006 are in backup-1..5).

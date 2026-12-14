@@ -20,6 +20,10 @@ const ctSec = (v, attack) => (attack ? 0.18 : 0.38) * 10 ** ((v - 64) / 31.5);
 // cutoff CC 64 ~ 260 Hz, 80 ~ 650 Hz, 96 ~ 2 kHz, 112 ~ 6 kHz (about 8.5 CC per octave); stored value
 // assumed CC x 1023/127. Times: amp attack to 90 %, decay/release to -20 dB.
 const CC2STORED = 1023 / 127;
+// OSC level sliders (calibrate_sh4d.py osc1 sweep, 14 Dec): output follows a squared law, about -12 dB per
+// halving (CC 127 -15.5 dBFS RMS, 64 -27.5, 32 -39.5, 16 -51.6). The Circuit's osc levels are taken as
+// linear amplitude, so the slider value is 127 x sqrt(level / 127) to keep the same mix in dB.
+export const shLevel = (v) => Math.round(127 * Math.sqrt(Math.max(0, Math.min(127, v)) / 127));
 export const shCut = (hz) => Math.round(Math.max(0, Math.min(127, 80 + 8.5 * Math.log2(Math.max(20, hz) / 654))) * CC2STORED);
 const ATK = [[0, 0.015], [16, 0.065], [32, 0.115], [48, 0.195], [64, 0.315], [80, 0.465], [96, 1.065], [112, 3.2], [127, 3.6]];
 const DEC = [[0, 0.005], [16, 0.035], [32, 0.07], [48, 0.12], [64, 0.195], [80, 0.295], [96, 0.615], [112, 2.22], [127, 8]];
@@ -32,7 +36,7 @@ const wave = (w) => (w === 0 ? 4 : w === 1 ? 3 : w === 12 || w === 13 || w === 1
 export function translate(b, { pcmWave = 0 } = {}) {
   const f = [];
   f.push(['octave', b[T.octave] - 64], ['poly', b[T.poly] === 2 ? 1 : 0], ['porta', b[T.porta] > 0 ? 1 : 0]);
-  f.push(['osc1', b[T.lvl1]], ['osc2', b[T.lvl2]]);
+  f.push(['osc1', shLevel(b[T.lvl1])], ['osc2', shLevel(b[T.lvl2])]);
   f.push(['osc1Coarse', b[T.semi1] - 64], ['osc1Fine', Math.round((b[T.cents1] - 64) * 50 / 63)]);
   f.push(['osc2Coarse', b[T.semi2] - 64], ['osc2Fine', Math.round((b[T.cents2] - 64) * 25 / 63)]);
   const ft = b[T.ftype];
@@ -41,7 +45,7 @@ export function translate(b, { pcmWave = 0 } = {}) {
   f.push(['ampAttack', shTime(ctSec(b[T.a1], true), true)], ['ampDecay', shTime(ctSec(b[T.d1]))], ['ampSustain', Math.round(b[T.s1] * 1023 / 127)], ['ampRelease', shTime(ctSec(b[T.r1]))]);
   f.push(['filterAttack', shTime(ctSec(b[T.a2], true), true)], ['filterDecay', shTime(ctSec(b[T.d2]))], ['filterSustain', Math.round(b[T.s2] * 1023 / 127)], ['filterRelease', shTime(ctSec(b[T.r2]))]);
   if (!pcmWave) f.push(['osc1Fat', Math.round(b[T.dens1] / 2)]);
-  if (b[T.noise] && !pcmWave) f.push(['osc3', Math.min(127, b[T.noise] * 3)]);
+  if (b[T.noise] && !pcmWave) f.push(['osc3', shLevel(b[T.noise] * 3)]);
   if (pcmWave) f.push(['cutoff', 1023], ['res', 0], ['filterEnv', 0], ['ampDecay', 1000], ['ampSustain', 250]);
   return { fields: f, waves: pcmWave ? [] : [wave(b[T.w1]), wave(b[T.w2]), b[T.noise] ? 11 : 1], pcmWave };
 }
