@@ -30,7 +30,12 @@ synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d
   the internal index (44-53 -> 483-492). Test 7 (`sh4d/synth-test-7`) uses the calibrated scales.
   Ian (test 7): "much better, a better starting point"; louder with the OSC sliders up. OSC 1 slider
   sweep: squared law, about -12 dB per halving (CC 127 -15.5 dBFS RMS, 64 -27.5, 32 -39.5), so
-  `shLevel` writes 127 x sqrt(Circuit level / 127). Test 8 (`sh4d/synth-test-8`) has it.
+  `shLevel` writes 127 x sqrt(Circuit level / 127). Test 8 (`sh4d/synth-test-8`) has it; Ian: better.
+  Second sweep run (14 Dec): amp sustain linear in amplitude (6 dB per halving, copied as is); part level
+  CC 7 squared law like GM CC 7 (127 -9.9 dBFS, 64 -21.8; map MIDI CC 7 1:1); filter env depth centred on
+  64, cutoff shift ~ d^2/32 cutoff steps (`shEnv` = 8 sqrt(|d|)); KYBD CC 0 ~ no tracking, 127 ~ full,
+  pivot near C3/C4 (kept at 30/200 stored, Ian's bass fix); resonance only +2 dB at max (no
+  self-oscillation at cutoff 64). Test 9 (`sh4d/synth-test-9`) adds `shEnv`.
 
 ## Open
 
@@ -47,5 +52,5 @@ synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d
 
 `backup-6-tones.SVD` (one-change header/filter/amp/LFO + 11 models), `backup-7-osc.SVD` (osc, filter
 env, HPF, drive, LFO, PCM wave), `backup-8-waves.SVD` (osc waves 3-10, LFO rate points),
-`tone-test-1/` (layer test), `synth-test-1/` .. `synth-test-8/`. Ian's unit: user tones 001-057 now hold
+`tone-test-1/` (layer test), `synth-test-1/` .. `synth-test-9/`. Ian's unit: user tones 001-057 now hold
 these tests (his old tones 001-006 are in backup-1..5).

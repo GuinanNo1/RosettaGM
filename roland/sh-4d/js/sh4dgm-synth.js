@@ -23,6 +23,12 @@ const CC2STORED = 1023 / 127;
 // OSC level sliders (calibrate_sh4d.py osc1 sweep, 14 Dec): output follows a squared law, about -12 dB per
 // halving (CC 127 -15.5 dBFS RMS, 64 -27.5, 32 -39.5, 16 -51.6). The Circuit's osc levels are taken as
 // linear amplitude, so the slider value is 127 x sqrt(level / 127) to keep the same mix in dB.
+// Filter envelope depth (fdepth sweep, cutoff CC 40, sustain 127): centre CC 64 = none, and the cutoff
+// moves by about d^2/32 cutoff-CC steps for depth d (d +16 -> +8, +32 -> +30, +48 -> open). The Circuit's
+// depth is taken as linear (+63 sweeps the whole range, ~2 cutoff steps per unit), so d = 8 sqrt(|depth|).
+export const shEnv = (v) => Math.sign(v) * Math.min(63, Math.round(8 * Math.sqrt(Math.abs(v))));
+// Amp sustain is linear in amplitude (asus sweep: 6 dB per halving), so it is copied as is. Part level
+// (CC 7) is squared law like the OSC sliders, the same law as GM CC 7, so MIDI CC 7 maps 1:1.
 export const shLevel = (v) => Math.round(127 * Math.sqrt(Math.max(0, Math.min(127, v)) / 127));
 export const shCut = (hz) => Math.round(Math.max(0, Math.min(127, 80 + 8.5 * Math.log2(Math.max(20, hz) / 654))) * CC2STORED);
 const ATK = [[0, 0.015], [16, 0.065], [32, 0.115], [48, 0.195], [64, 0.315], [80, 0.465], [96, 1.065], [112, 3.2], [127, 3.6]];
@@ -41,7 +47,7 @@ export function translate(b, { pcmWave = 0 } = {}) {
   f.push(['osc2Coarse', b[T.semi2] - 64], ['osc2Fine', Math.round((b[T.cents2] - 64) * 25 / 63)]);
   const ft = b[T.ftype];
   f.push(['filterType', ft <= 1 ? 0 : ft <= 3 ? 1 : 2], ['cutoff', shCut(ctHz(b[T.cut]))], ['res', Math.round(b[T.res] * 4)]);
-  f.push(['filterKybd', Math.round(b[T.track] * 30 / 127)], ['filterEnv', b[T.env2f] - 64]);
+  f.push(['filterKybd', Math.round(b[T.track] * 30 / 127)], ['filterEnv', shEnv(b[T.env2f] - 64)]);
   f.push(['ampAttack', shTime(ctSec(b[T.a1], true), true)], ['ampDecay', shTime(ctSec(b[T.d1]))], ['ampSustain', Math.round(b[T.s1] * 1023 / 127)], ['ampRelease', shTime(ctSec(b[T.r1]))]);
   f.push(['filterAttack', shTime(ctSec(b[T.a2], true), true)], ['filterDecay', shTime(ctSec(b[T.d2]))], ['filterSustain', Math.round(b[T.s2] * 1023 / 127)], ['filterRelease', shTime(ctSec(b[T.r2]))]);
   if (!pcmWave) f.push(['osc1Fat', Math.round(b[T.dens1] / 2)]);
