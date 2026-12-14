@@ -43,16 +43,26 @@ synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d
   envelope); organs stay synth (waves 11-43 unmapped). Strings 49-52 use the test-9 SSaw/PWM variants.
   Hardware file `sh4d/sh4dgm-tones-0.1/SH4d.svd` (built on synth-test-9); Ian reporting hits/misses.
 
-## Open
+## Next steps (Ian, 14 Dec night)
 
-1. Ian's verdict on test 2, then build all 128 (needs INIT SH-4d and PCM records stored in the repo so
-   users don't need INIT in a slot) and a writer into user tones 001-128.
-2. Chorus: a pattern part send (tone block +0x1A), not in the tone: have MIDI2SH4d etc. raise it for
-   string/pad programs. Tone MFX undecoded.
-3. LFO rate is tempo-synced in INIT (engine byte not a copy of the panel): find the Rate Sync switch for
-   free-running vibrato.
-4. Wavetable / Drawing models lay out the panel layer differently (setTone refuses them).
-5. Map check (Ian): play each synth tone next to its preset pick on the SH4dGM page; keep the closer one.
+Tone bank 0.1 verdict (Ian): "no really bad ones, all could be improved, would do as a basic set at a
+push". Everything is saved dry, which is likely the main gap to the factory tones. Order agreed:
+
+1. **Tone MFX** (one effect unit per tone, manual "MFX Parameters" p.86; [TONE] long-press). Ask Ian
+   for one backup session: INIT with the tone effect on, then one-change tones per effect type
+   (chorus, reverb, delay, distortion) and one with a changed amount. Decode, then add FX per GM family.
+2. **Cross FM model** (two-operator FM, manual p.32/198) for bells, tubular bells, celesta, FM EPs,
+   some basses: INIT switched to Cross FM + one change per knob; design those tones fresh.
+3. **Modulation matrix** (manual p.39, [SHIFT]+[7] MATRIX): one or two routings (LFO -> pitch,
+   env -> PWM) to decode, for vibrato and sweeps.
+4. **Stock-preset swaps:** where an edited preset beats ours, Ian saves it to a user slot once and the
+   builder keeps that record from his backup (presets aren't in backups).
+5. Smaller: LFO Rate Sync switch (INIT LFO is tempo-synced); organ PCM waves 11-43 unmapped; Wavetable /
+   Drawing panel layout; part chorus send for strings/pads in MIDI2SH4d etc. (tone block +0x1A).
+
+Calibration method (Ian's rule): `tools/calibrate_sh4d.py` on his Mac (`~/sh4d-rec/bin/python3`,
+`--only <sweeps>`), INIT in user tone 001, USB Out Lev 100; analyse WAVs offline (RMS dB, spectral
+rolloff). Measure before guessing; give Ian full copy-paste commands including the `cd`.
 
 ## Test files (project files `sh4d/`)
 
