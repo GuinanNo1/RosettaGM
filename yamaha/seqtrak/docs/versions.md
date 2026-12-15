@@ -8,6 +8,18 @@ Each tool page shows its version next to its status badge. SEQTRAK Probe takes i
 |---|---|---|
 | SEQTRAK Probe | 0.1 | For testing · v0.1 |
 | Seqtrak2MIDI | 0.1 | For testing · v0.1 (`S2M_VERSION` in `js/s2m-core.js`) |
+| MIDI2Seqtrak | 0.1 | Draft · v0.1 (`WRITE_VERSION` in `js/stk-write.js`, shared) |
+| Tracks2Seqtrak | 0.1 | Draft · v0.1 (same) |
+
+## MIDI2Seqtrak 0.1 and Tracks2Seqtrak 0.1 (16 Dec 2026, drafts)
+
+- First writers, tested only against `tests/fake-seqtrak.js`. One page script (`js/stk-write-app.js`,
+  `<body data-tool>` picks the loader), shared core `js/stk-write.js`, Circuit loader `js/c2st-core.js`.
+- Per-part routing (drum notes to the 7 drum tracks, melodic parts to SYNTH 1/2, DX, re-typed drum tracks),
+  a factory-preset picker per track with search and a name-matched suggestion, section length, tempo,
+  project list and slot pick with a confirm tick, write log. Song grid (tracks x scenes, click a cell to
+  mute that track in that scene, written as scene mutes) and a ▶ preview with the EP_GM General MIDI samples
+  (Maschine2MIDI's `SongPreview`), with the playing scene highlighted (Ian asked, 16 Dec). Handoff: `docs/seqtrak-writer-handoff.md`.
 
 ## SEQTRAK Probe 0.1 (8 Dec 2026)
 

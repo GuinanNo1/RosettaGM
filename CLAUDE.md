@@ -142,7 +142,9 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
 - Seqtrak2MIDI (`yamaha/seqtrak/seqtrak2midi/`, 0.1, 15 Dec 2026): core `yamaha/seqtrak/js/s2m-core.js`; its only write is
   Pattern Select (`isPatternSelect()`), restored after reading; handoff in `yamaha/seqtrak/docs/seqtrak-status.md`;
   tests `node yamaha/seqtrak/tests/s2m_check.mjs [probe-log.json]`, `s2m_page_check.mjs` (port 8765).
-- Next: MIDI2Seqtrak + Tracks2Seqtrak draft; handoff `yamaha/seqtrak/docs/seqtrak-writer-handoff.md` (16 Dec 2026).
+- MIDI2Seqtrak + Tracks2Seqtrak (drafts 0.1, 16 Dec 2026, fake device only): core `yamaha/seqtrak/js/stk-write.js` (write guard
+  `isAllowedWrite` in `stk-sysex.js`), page `js/stk-write-app.js`, Circuit loader `js/c2st-core.js`; handoff
+  `yamaha/seqtrak/docs/seqtrak-writer-handoff.md`; tests `stk_write_check.mjs [song.mid | pack@n]`, `stk_write_page_check.mjs` (port 8765).
 - Tests: `node yamaha/seqtrak/tests/stk_sysex_check.mjs`; `node yamaha/seqtrak/tests/probe_page_check.mjs`
   (repo root on port 8765) runs the page against `tests/fake-seqtrak.js`.
 

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tracks2Seqtrak: put a Circuit Tracks project on a Yamaha SEQTRAK (SeqtrakGM)</title>
+<meta name="description" content="Tracks2Seqtrak writes a Novation Circuit Tracks project into a project on a connected Yamaha SEQTRAK over USB MIDI: drums on the drum tracks, synths and MIDI tracks on the synth tracks, scenes for the song order, and a factory sound for each track.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RosettaGM">
+<meta property="og:title" content="Tracks2Seqtrak: put a Circuit Tracks project on a Yamaha SEQTRAK (SeqtrakGM)">
+<meta property="og:description" content="Tracks2Seqtrak writes a Novation Circuit Tracks project into a project on a connected Yamaha SEQTRAK over USB MIDI: drums on the drum tracks, synths and MIDI tracks on the synth tracks, scenes for the song order, and a factory sound for each track.">
+<meta property="og:url" content="https://guinanno1.github.io/RosettaGM/yamaha/seqtrak/tracks2seqtrak/">
+<meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RosettaGM logo: the words rosetta GM on a dark stone tablet">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" href="../../../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../../../site.webmanifest?v=2">
+<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
+<style>
+.stk-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 0; }
+.stk-dl dt { color: var(--muted); }
+.stk-dl dd { margin: 0; }
+.stk-steps { white-space: nowrap; }
+.stk-steps span { display: inline-block; min-width: 2em; text-align: right; font: 0.85rem var(--mono); color: var(--muted); }
+.stk-steps span.sel { color: var(--ink); font-weight: 600; }
+.tracks tr.stk-sub td { padding-top: 0; font-size: 0.85rem; }
+.stk-events { font: 0.8rem var(--mono); word-break: break-word; }
+.tracks td.stk-muted { opacity: 0.45; text-decoration: line-through; }
+.stk-bar { height: 6px; background: var(--soft); border-radius: 3px; overflow: hidden; margin: 10px 0 6px; max-width: 520px; }
+.stk-bar div { height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+.stk-ports { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; margin-top: 10px; }
+.stk-ports select { min-width: 240px; }
+#warnings li { margin-bottom: 4px; }
+.stk-steps-list li { margin-bottom: 4px; }
+.r2e-sub { margin-top: 1.5rem; }
+.stk-picker { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.stk-picker input { width: 9em; }
+.stk-picker select { max-width: 22em; }
+.stk-grid { border-collapse: collapse; margin-top: 10px; }
+.stk-grid th, .stk-grid td { padding: 2px; text-align: center; font-size: 0.85rem; }
+.stk-grid th.trk { text-align: left; padding-right: 10px; white-space: nowrap; font-weight: 600; }
+.stk-grid td button { min-width: 2.4em; height: 2em; border: 1px solid var(--line, var(--soft)); border-radius: 4px; background: var(--soft); color: var(--ink); font: 600 0.85rem var(--mono); cursor: pointer; }
+.stk-grid td button.off { background: transparent; color: var(--muted); text-decoration: line-through; opacity: 0.6; }
+.stk-grid td span.none { color: var(--muted); }
+.stk-grid .now { outline: 2px solid var(--accent); outline-offset: -1px; }
+.stk-warn { border-left: 3px solid var(--accent); padding: 6px 12px; margin: 10px 0; }
+</style>
+</head>
+<body data-tool="tracks">
+<nav class="sitenav" aria-label="RosettaGM">
+  <div class="wrap">
+    <a class="brand" href="../../../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../../../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
+    <ul class="navgroups">
+      <li class="navgroup current">
+        <button type="button" aria-haspopup="true">Devices</button>
+        <ul class="navconv">
+          <li class="navhead"><a href="../../../ableton/">Ableton</a></li>
+          <li><a href="../../../ableton/move/">Move</a></li>
+          <li class="navhead"><a href="../../../akai/">Akai Professional</a></li>
+          <li><a href="../../../akai/mpc/">MPC (soon)</a></li>
+          <li class="navhead"><a href="../../../m-vave/">M-Vave</a></li>
+          <li><a href="../../../m-vave/fm-1/">FM-1 (soon)</a></li>
+          <li class="navhead"><a href="../../../native-instruments/">Native Instruments</a></li>
+          <li><a href="../../../native-instruments/maschine/">Maschine and Maschine+</a></li>
+          <li class="navhead"><a href="../../../novation/">Novation</a></li>
+          <li><a href="../../../novation/circuit/">Circuit Tracks and Rhythm</a></li>
+          <li class="navhead"><a href="../../../polyend/">Polyend</a></li>
+          <li><a href="../../../polyend/tracker/">Tracker (soon)</a></li>
+          <li class="navhead"><a href="../../../roland/">Roland</a></li>
+          <li><a href="../../../roland/t-8/">T-8</a></li>
+          <li><a href="../../../roland/sh-4d/">SH-4d</a></li>
+          <li class="navhead"><a href="../../../teenage-engineering/">Teenage Engineering</a></li>
+          <li><a href="../../../teenage-engineering/ep/">EP-133, EP-40 and EP-1320</a></li>
+          <li class="navhead"><a href="../../">Yamaha</a></li>
+          <li><a href="../">SEQTRAK</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">General MIDI Packs</button>
+        <ul>
+          <li><a href="../../../novation/circuit/tracksgm/">TracksGM</a></li>
+          <li><a href="../../../novation/circuit/rhythmgm/">RhythmGM</a></li>
+          <li><a href="../../../ableton/move/pack/">MoveGM</a></li>
+          <li><a href="../../../teenage-engineering/ep/pack/">EP_GM</a></li>
+          <li><a href="../../../native-instruments/maschine/pack/">MaschineGM</a></li>
+          <li><a href="../../../roland/sh-4d/pack/">SH4dGM</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">MIDI Converters</button>
+        <ul class="navconv">
+          <li><a href="../../../converters/">Converter finder</a></li>
+          <li class="navhead">Make a MIDI file</li>
+          <li><a href="../../../novation/circuit/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../../../teenage-engineering/ep/ep2midi/">EP2MIDI</a></li>
+          <li><a href="../../../native-instruments/maschine/maschine2midi/">Maschine2MIDI</a></li>
+          <li><a href="../../../roland/t-8/t82midi/">t82MIDI</a></li>
+          <li><a href="../../../roland/sh-4d/sh4d2midi/">SH4d2MIDI</a></li>
+          <li><a href="../seqtrak2midi/">Seqtrak2MIDI</a></li>
+          <li class="navhead">Make for Move</li>
+          <li><a href="../../../ableton/move/midi2move/">MIDI2Move</a></li>
+          <li><a href="../../../ableton/move/circuit2move/">Circuit2Move</a></li>
+          <li><a href="../../../ableton/move/ep2move/">EP2Move</a></li>
+          <li class="navhead">Make for Maschine</li>
+          <li><a href="../../../native-instruments/maschine/midi2maschine/">MIDI2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/circuit2maschine/">Circuit2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/ep2maschine/">EP2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/move2maschine/">Move2Maschine</a></li>
+          <li class="navhead">Make for Circuit</li>
+          <li><a href="../../../novation/circuit/midi2circuit/">MIDI2Circuit</a></li>
+          <li><a href="../../../novation/circuit/midi2rhythm/">MIDI2Rhythm</a></li>
+          <li><a href="../../../novation/circuit/circuit2circuit/">Circuit2Circuit</a></li>
+          <li class="navhead">Make for T-8</li>
+          <li><a href="../../../roland/t-8/midi2t8/">MIDI2t8</a></li>
+          <li class="navhead">Make for SH-4d</li>
+          <li><a href="../../../roland/sh-4d/midi2sh4d/">MIDI2SH4d</a></li>
+          <li><a href="../../../roland/sh-4d/circuit2sh4d/">Circuit2SH4d</a></li>
+          <li><a href="../../../roland/sh-4d/move2sh4d/">Move2SH4d</a></li>
+          <li class="navhead">Make for EP</li>
+          <li><a href="../../../teenage-engineering/ep/midi2ep/">MIDI2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/ep2ep/">EP2EP</a></li>
+          <li class="navhead">Make for SEQTRAK</li>
+          <li><a href="../midi2seqtrak/">MIDI2Seqtrak</a></li>
+          <li><a href="./" aria-current="page">Tracks2Seqtrak</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+        <ul>
+          <li><a href="../../../novation/circuit/tracksdeck/">TracksDECK</a></li>
+          <li><a href="../../../novation/circuit/tracksmaker/">TracksMAKER (soon)</a></li>
+          <li><a href="../../../novation/circuit/rhythmdeck/">RhythmDECK (soon)</a></li>
+          <li><a href="../../../novation/circuit/rhythmmaker/">RhythmMAKER (soon)</a></li>
+          <li><a href="../../../roland/t-8/t8deck/">t8DECK</a></li>
+          <li><a href="../../../roland/sh-4d/sh4ddeck/">SH4dDECK</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Pack Trimming</button>
+        <ul>
+          <li><a href="../../../novation/circuit/circuittrim/">CircuitTrim</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<header class="masthead">
+  <div class="wrap">
+    <h1>Tracks2Seqtrak <span>Circuit Tracks project to SEQTRAK project</span> <em class="badge" title="Version of the Tracks2Seqtrak code running in this page">Draft · <span id="version">v0.1</span></em></h1>
+    <p class="lede">Load a Circuit Tracks pack, pick a project, and this page writes it into a project on a connected Yamaha SEQTRAK: the drums on the SEQTRAK drum tracks, Synth 1, Synth 2 and the MIDI tracks on SYNTH 1, SYNTH 2 and DX, and the scene chain as scenes. Circuit patches stay on the Circuit: pick a SEQTRAK sound for each track.</p>
+    <p class="alpha"><b>Draft: not yet tried on a SEQTRAK.</b> It writes into one project slot of the SEQTRAK and replaces what is there. Use an <b>empty</b> slot, and back up the SEQTRAK in the SEQTRAK app first. It checks the slot before every step and stops if the SEQTRAK is on another project.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" id="step-file">
+    <h2><span class="num">1</span> Load a Circuit Tracks pack</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".circuittrackspack,.circuitrhythmpack,.zip">
+      <span class="drop-main">Drop a Circuit pack here, or <u>choose one</u></span>
+      <span class="drop-sub">A Circuit Tracks pack (<code>.circuittrackspack</code>) saved with Novation Components. Circuit Rhythm packs work too. Nothing is uploaded; everything runs in your browser.</span>
+    </label>
+    <p class="status" id="file-status"></p>
+    <div class="stk-ports" id="pack-opts" hidden>
+      <div class="field"><label for="project">Project</label><select id="project"></select></div>
+      <div class="field"><label for="order">Scenes</label><select id="order"><option value="">As the project chains them</option><option value="used">Every scene with notes, in order</option></select></div>
+    </div>
+  </section>
+
+  <section class="panel" id="step-plan" hidden>
+    <h2><span class="num">2</span> Tracks and sounds</h2>
+    <p id="summary"></p>
+    <h3 class="r2e-sub">Where each part goes</h3>
+    <p class="hint">Drums go by General MIDI note to the seven drum tracks. Melodic parts go to SYNTH 1, SYNTH 2 and DX, then to drum tracks the drums don't need, which become Synth tracks.</p>
+    <div class="tablewrap"><table class="tracks" id="parts"><thead><tr><th>Part</th><th class="c-num">Notes</th><th>SEQTRAK track</th></tr></thead><tbody></tbody></table></div>
+    <h3 class="r2e-sub">SEQTRAK tracks</h3>
+    <p class="hint">Each track gets a SEQTRAK factory sound. The suggestion comes from the part's General MIDI instrument or drum; type in the box to search, or pick another.</p>
+    <div class="tablewrap"><table class="tracks" id="tracks"><thead><tr><th>Track</th><th>Plays</th><th>Sound</th><th class="c-num">Patterns</th></tr></thead><tbody></tbody></table></div>
+    <div class="stk-ports">
+      <div class="field"><label for="bars">Section length</label><select id="bars"><option value="auto">Automatic</option><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option><option value="8">8 bars</option></select></div>
+      <div class="field"><label for="tempo">Tempo (BPM)</label><input id="tempo" type="number" min="5" max="300" step="1"></div>
+    </div>
+    <p class="hint" id="layout"></p>
+    <ul class="hint" id="warnings"></ul>
+    <h3 class="r2e-sub">Song</h3>
+    <p class="hint">One column per scene, in the order the SEQTRAK plays them in Song mode. Each cell shows the pattern that plays (1-6). Click a cell to mute that track in that scene; muted cells are written as scene mutes. The preview uses General MIDI sounds as a rough guide, not the SEQTRAK presets.</p>
+    <div class="buildrow"><button class="btn" id="play" type="button">▶ Play preview</button><button class="btn small" id="unmute" type="button">Unmute all</button><span class="status" id="play-status"></span></div>
+    <div class="tablewrap"><table class="stk-grid" id="grid"></table></div>
+  </section>
+
+  <section class="panel" id="step-connect" hidden>
+    <h2><span class="num">3</span> Connect the SEQTRAK</h2>
+    <ol class="hint stk-steps-list">
+      <li>Use <b>Chrome</b> or <b>Edge</b> on a Mac or Windows PC. Safari and phones can't do this.</li>
+      <li><b>Back up the SEQTRAK</b> in the SEQTRAK app, then <b>close the app</b> on the computer, phone and tablet.</li>
+      <li>Connect the SEQTRAK with a USB-C cable, switch it on and <b>stop playback</b>.</li>
+      <li>Press the button below and allow MIDI devices, including "control and reprogram".</li>
+    </ol>
+    <p><button class="btn primary" id="enable" type="button">Find the SEQTRAK</button></p>
+    <p class="status" id="connect-status"></p>
+    <div class="stk-ports" id="ports" hidden>
+      <div class="field"><label for="in">Messages from (input)</label><select id="in"></select></div>
+      <div class="field"><label for="out">Messages to (output)</label><select id="out"></select></div>
+      <button class="btn" id="list" type="button">Read the project list</button>
+      <div class="field"><label for="slot">Write into project</label><select id="slot" disabled><option>Read the project list first</option></select></div>
+    </div>
+  </section>
+
+  <section class="panel" id="step-write" hidden>
+    <h2><span class="num">4</span> Write to the SEQTRAK</h2>
+    <p class="stk-warn" id="slot-warn"></p>
+    <p><label><input type="checkbox" id="sure"> <span id="sure-text">Replace everything in this project</span></label></p>
+    <p><label><input type="checkbox" id="save" checked> Save the project on the SEQTRAK at the end</label></p>
+    <div class="buildrow">
+      <button class="btn primary big" id="write" type="button" disabled>Write to the SEQTRAK</button>
+      <button class="btn" id="savelog" type="button" hidden>Save log file</button>
+    </div>
+    <div id="bar-wrap" hidden><div class="stk-bar"><div id="bar"></div></div></div>
+    <p class="status" id="run-status"></p>
+    <ul class="hint" id="write-warnings"></ul>
+    <p class="hint">Check the result with <a href="../seqtrak2midi/">Seqtrak2MIDI</a>, which reads the project back into a MIDI file. If something is wrong, save the log file and send it.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Good to know</h2>
+    <ul class="hint">
+      <li><b>Song order:</b> the song is cut into sections of equal length, one scene each (the SEQTRAK has 16 scenes and 6 patterns a track). Repeated sections share a pattern. Play it in Song mode.</li>
+      <li><b>Drum tracks</b> play one sound each, so each holds one drum (or two that share a sound, like the two kicks). Drum notes land on the nearest 16th step.</li>
+      <li><b>Melodic tracks</b> keep exact timing, chords and note lengths.</li>
+      <li><b>Sounds</b> are SEQTRAK factory presets. A General MIDI sound map for the SEQTRAK (SeqtrakGM) comes later and will fill these in.</li>
+      <li><b>The SAMPLER track</b> isn't used.</li>
+      <li><b>No port, no reply, or MIDI refused:</b> see the tips on the <a href="../probe/">SEQTRAK Probe</a> page.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap sitefoot">
+  <p>Not affiliated with Yamaha; "SEQTRAK" is a trademark of Yamaha Corporation. SEQTRAK protocol facts come from <a href="https://github.com/jaeggerr/seqtrak-docs">seqtrak-docs</a> by Jaeger (MIT licence). Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+</footer>
+<script type="module" src="../js/stk-write-app.js?v=20261216b"></script>
+</body>
+</html>

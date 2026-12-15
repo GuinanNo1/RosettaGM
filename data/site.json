@@ -515,6 +515,28 @@
    ]
   },
   {
+   "name": "MIDI2Seqtrak",
+   "path": "yamaha/seqtrak/midi2seqtrak/",
+   "kind": "converter",
+   "from": [
+    "midi"
+   ],
+   "to": [
+    "seqtrak"
+   ]
+  },
+  {
+   "name": "Tracks2Seqtrak",
+   "path": "yamaha/seqtrak/tracks2seqtrak/",
+   "kind": "converter",
+   "from": [
+    "circuit-tracks"
+   ],
+   "to": [
+    "seqtrak"
+   ]
+  },
+  {
    "name": "Seqtrak2MIDI",
    "path": "yamaha/seqtrak/seqtrak2midi/",
    "kind": "converter",
