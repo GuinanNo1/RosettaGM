@@ -7,6 +7,7 @@ Each tool page shows its version next to its status badge. SEQTRAK Probe takes i
 | Tool | Current | Shown as |
 |---|---|---|
 | SEQTRAK Probe | 0.1 | For testing · v0.1 |
+| Seqtrak2MIDI | 0.1 | For testing · v0.1 (`S2M_VERSION` in `js/s2m-core.js`) |
 
 ## SEQTRAK Probe 0.1 (8 Dec 2026)
 
@@ -19,3 +20,13 @@ Each tool page shows its version next to its status badge. SEQTRAK Probe takes i
 - Read only: every outgoing message passes `isReadOnly()`, a whitelist of Parameter Requests, the
   project-list dump request and the Identity Request. Tested against `tests/fake-seqtrak.js` only; not
   yet run on a SEQTRAK.
+
+## Seqtrak2MIDI 0.1 (15 Dec 2026)
+
+- First version. Reads the current project over Web MIDI: track settings, scenes, then every reachable
+  pattern of every track (1-3, or 1-6 when Pattern Select Mode is advanced) by selecting it with
+  Pattern Select (`30 5p 0F`), reading the selection back, and reading its notes; every track is put back
+  on its own pattern at the end (in a `finally`). Refuses while the sequencer plays.
+- Writes a type-1 MIDI file with the shared writer: one section per scene (markers), scene mutes kept,
+  shorter patterns repeat; GM channels (Drum tracks on 10 with a GM note from the sound name, DX on 12,
+  DrumKit keys as played) or SEQTRAK channels 1-11. Tested only against `tests/fake-seqtrak.js`.

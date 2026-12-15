@@ -41,6 +41,17 @@
         8: [[0, 36, 120, 120], [360, 36, 100, 120], [720, 43, 100, 120], [1440, 41, 100, 240]],
       };
       this.scenes = [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0]];
+      // Pattern Select (30 5p 0F) is the one write Seqtrak2MIDI sends; it is logged in selects, not writes.
+      // steps/roll above are each track's starting pattern; byPattern holds the others (part -> pattern -> content).
+      this.sel = [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0];
+      this.start = [...this.sel];
+      this.mode = 1;
+      this.selects = [];
+      this.byPattern = { 0: { 1: [0, 2, 4, 6, 8, 10, 12, 14] }, 7: { 0: [[60, 72, 100, 120], [1860, 74, 90, 60]] }, 8: { 2: [[0, 40, 100, 1920]] } };
+    }
+    content(p, kind) {
+      const own = this.sel[p] === this.start[p] ? (kind === 'steps' ? this.steps[p] : this.roll[p]) : null;
+      return this.byPattern[p]?.[this.sel[p]] ?? own ?? [];
     }
     rand() { this.seed = (this.seed * 1103515245 + 12345) & 0x7FFFFFFF; return this.seed / 0x7FFFFFFF; }
 
@@ -49,6 +60,13 @@
       const m = [...msg];
       if (m.length === 6 && m[0] === 0xF0 && m[1] === 0x7E && m[3] === 0x06 && m[4] === 0x01) return [[0xF0, 0x7E, 0x7F, 0x06, 0x02, 0x43, 0x00, 0x41, 0x64, 0x06, 0x0A, 0x00, 0x00, 0x7F, 0xF7]];
       const form = m[2] & 0xF0;
+      if (m.length === 11 && m[0] === 0xF0 && m[1] === 0x43 && form === 0x10 && m[6] === 0x30 && (m[7] >> 4) === 5 && m[8] === 0x0F) {
+        if (this.rand() < this.dropRate) return [];
+        const p = m[7] & 0x0F;
+        this.sel[p] = Math.min(m[9], this.mode ? 5 : 2);
+        this.selects.push([p, m[9]]);
+        return [];
+      }
       if (!(m[0] === 0xF0 && m[1] === 0x43 && (form === 0x30 || form === 0x20) && m.length === 10)) { this.writes.push(m); return []; }
       this.requests++;
       if (this.rand() < this.dropRate) return [];
@@ -80,21 +98,21 @@
         if (al === 0x33) return this.sounds[p] == null ? null : b14(this.sounds[p]);
         if (al === 0x35) return nameField(this.names[p], 87);
       }
-      if (ah === 0x30 && am === 0x40) return { 0x76: b14(this.tempo), 0x79: [1], 0x7A: [0], 0x7C: [0], 0x7E: [0], 0x7F: [0] }[al] ?? null;
+      if (ah === 0x30 && am === 0x40) return { 0x76: b14(this.tempo), 0x79: [this.mode], 0x7A: [0], 0x7C: [0], 0x7E: [0], 0x7F: [0] }[al] ?? null;
       if (ah === 0x30 && hi === 5) {
         if (al === 0x00) return [100];
         if (al === 0x29) return [p === 4 ? 0x7D : 0];
-        if (al === 0x0F) return [p === 7 ? 1 : 0];
+        if (al === 0x0F) return [this.sel[p]];
         if (al >= 0x16 && al <= 0x20) return b14(p === 7 && al === 0x18 ? 32 : 16);
       }
       if (ah === 0x70 && hi === 4) {
-        const st = this.steps[p] ?? [];
+        const st = this.content(p, 'steps');
         return st.includes(al) ? [36 + p, 100, 0, 60, 0, 120] : [];
       }
       if (ah === 0x25 || ah === 0x75) {
         const part = ah === 0x25 ? hi : hi + 7;
         const idx = ((am & 0x0F) << 7) | al;
-        const ev = (this.roll[part] ?? [])[idx];
+        const ev = this.content(part, 'roll')[idx];
         return ev ? [...b14(ev[0]), 0, ev[1], ev[2], 0, ...b14(ev[3])] : [];
       }
       if (ah === 0x71 && am === 0x40) {
