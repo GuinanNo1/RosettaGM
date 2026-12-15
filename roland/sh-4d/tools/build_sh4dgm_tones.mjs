@@ -1,4 +1,4 @@
-// SH4dGM tone bank 0.5 (0.5: quiet tones fixed from a measured variant test, Cross FM EP 2 / celesta / music box / tubular bells; 0.4: Levels balanced from the 15 Dec bank recording; 0.3: Ian's hand edits kept, 5 tones redesigned; 0.2: tone MFX, porta time, PCM organs/bells/pad, cutoff velocity): writes all 128 GM user tones (001-128) into a copy of an SH-4d backup.
+// SH4dGM tone bank 0.5.1 (0.5.1: Levels re-balanced from the 0.5 recording; 0.5: quiet tones fixed from a measured variant test, Cross FM EP 2 / celesta / music box / tubular bells; 0.4: Levels balanced from the 15 Dec bank recording; 0.3: Ian's hand edits kept, 5 tones redesigned; 0.2: tone MFX, porta time, PCM organs/bells/pad, cutoff velocity): writes all 128 GM user tones (001-128) into a copy of an SH-4d backup.
 // Each tone is a TracksGM patch (novation/circuit/tracksgm/tracksgm_patches.json) translated onto INIT
 // (data/sh4d-init-tones.json) by js/sh4dgm-synth.js; pianos, EPs and mallets use PCM model waves.
 // String ensembles use the hand-tuned variants Ian liked in synth test 9 (064 SSaw, 065 PWM).
@@ -88,7 +88,7 @@ for (let gm = 1; gm <= 128; gm++) {
     setTone(svd, n, 'ampAttack', 0); setTime(svd, n, 'ampDecay', shTime(d.amp[0])); setTone(svd, n, 'ampSustain', 0);
     setTime(svd, n, 'ampRelease', shTime(d.amp[1])); setTone(svd, n, 'octave', d.octave);
     const fx = FXFOR(gm); if (fx) setMfx(svd, n, ...FX[fx]);
-    setTone(svd, n, 'level', FM_LEVEL); setTone(svd, n, 'poly', 1); setTone(svd, n, 'porta', 0);
+    setTone(svd, n, 'level', LEVELS[gm] ?? FM_LEVEL); setTone(svd, n, 'poly', 1); setTone(svd, n, 'porta', 0);
     console.log(readTone(svd, n).name.padEnd(16), 'Cross FM', fx || '');
     continue;
   }

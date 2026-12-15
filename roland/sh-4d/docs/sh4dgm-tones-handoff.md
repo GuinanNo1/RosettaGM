@@ -1,9 +1,40 @@
-# SH4dGM user tones: handoff (updated 15 Dec 2026)
+# SH4dGM user tones: handoff (updated 15 Dec 2026, evening)
 
 Goal: 128 General MIDI user tones (MSB 87, user tones 001-128) written into an SH-4d backup, built by
 synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d-gm.json`) as fallback.
 
-## Start here (15 Dec 2026)
+## Start here (15 Dec 2026, evening)
+
+- **Current bank: 0.5.1**, project files `sh4d/sh4dgm-tones-0.5.1/SH4d.svd` (also on Ian's Mac,
+  `SH-4D/patched/sh4dgm-tones-0.5.1/`). Rebuild: `node roland/sh-4d/tools/build_sh4dgm_tones.mjs
+  sh4d/backup-12-crossfm.SVD <out/SH4d.svd>`. Ian restored 0.5; 0.5.1 changes only Levels. Awaiting his listen.
+- **Envelope time curve (big fix in 0.5):** the engine layer (what the unit plays) stores amp/filter
+  attack/decay/release and the Cross FM mod envelope on a curve, not the knob value (panel 400 -> engine 150,
+  766 -> 500, 906 -> 744; table `timeToEngine` in `sh4d-core.js`, from Ian's on-unit edits and factory tones).
+  Earlier banks wrote the knob value into the engine, so every designed time played longer than meant. 0.5
+  writes knob value to the panel and the curved value to the engine (`setTime`) for every designed tone
+  (Ian chose "fix all"); his hand edits are kept as saved. Sustain levels are linear (copied).
+  `filterDecay`'s engine offset (+0x330) reads 0 in factory tones: probably wrong, check against ZenCore below.
+- **Quiet tones (0.5):** measured with 36 variants (`tools/build_sh4dgm_quiet_test.mjs` ->
+  `calibrate_sh4d.py --only quiet`, user tones 129-164 = bank LSB 1). Fixes in the builder's `QUIET`:
+  007 OSC 2 up (on Ian's edit), 014 Marimba wave +2 oct (Xylophone wave dies in 0.25 s), 101 HPF 400, 113 PCM
+  FM Bell, 120 three NOISE oscillators, 121 OSC 1 up, 123/126 cutoff 800. 093/109 were only short takes.
+  Drive: +3 dB at 128, little more above. 116 Woodblock (Ian's edit) is short by nature: judge by ear.
+- **Cross FM (0.5):** decoded from backup-11/12 (`setCrossFm` in `sh4d-core.js`; format doc). Designed
+  tones 006 EP 2 (ratio 1.0, JUNO Chorus), 009 Celesta (4.0), 011 Music Box (6.0), 015 Tubular Bells (3.56,
+  as Roland's "Tubolar Bell"). Levels measured (0.5.1). Ian's backup-12 slots 230-249 hold the single-change
+  tones and four factory Cross FM tones (Bell 8, Tubolar Bell, Crystal Glass, Dripper EP) for reference.
+- **Levels (0.5.1):** re-balanced from the 0.5 bank recording (shorter envelopes lowered the loudest 300 ms).
+- **ZenCore (found by Ian, 15 Dec):** github.com/DrKnackeratorStrikesAgain/Roland-Structured-Storage (MIT)
+  reads SH-4d files; its `SH4dPatch` shows the engine layer is a **ZenCore tone (PCMEX, 1632 bytes) at record
+  +0x10**, and its `jupiter.js` (from the Roland Zen Decode project) names every ZenCore parameter with offsets
+  and ranges (blocks PCMT_CMN, MFX, PCMT_PMT, PCMT_PTL x4, PTL_PENV/FENV/AENV, PTL_LFO, PTL_EQ). Checked: AENV
+  at PCMEX 888 -> record 0x388, T1 = our ampAttack 0x38A. Use it (credit it; don't copy code) to decode the
+  LFO rate, the modulation matrix, MFX parameters and the filter-decay offset without more backups.
+- **Next:** Ian's listen to 0.5.1 (FM tones, shorter envelopes); then mod matrix / LFO via the ZenCore map;
+  previews (below). Voicing, method and older notes follow.
+
+## Earlier start (15 Dec 2026, afternoon)
 
 - **Current bank: 0.4**, project files `sh4d/sh4dgm-tones-0.4/SH4d.svd` (user tones 001-128 = GM 1-128).
   Rebuild: `node roland/sh-4d/tools/build_sh4dgm_tones.mjs <Ian's latest backup> <out/SH4d.svd>`
