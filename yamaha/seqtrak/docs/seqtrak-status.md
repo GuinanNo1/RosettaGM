@@ -1,4 +1,4 @@
-# SEQTRAK status and plan (8 Dec 2026)
+# SEQTRAK status and plan (8 Dec 2026, probe result 15 Dec 2026)
 
 Ian doesn't own a SEQTRAK; his friend James does and will test. The feasibility report is the
 Claude Doc "SEQTRAK as a RosettaGM target" (project thread, 8 Dec 2026). Summary:
@@ -24,6 +24,69 @@ Claude Doc "SEQTRAK as a RosettaGM target" (project thread, 8 Dec 2026). Summary
 - **Traps** (from seqtrak-docs): editing messages act on the current project (read `01 10 15` first);
   `01 31 xx` is defragmentation and `01 34 00` a factory reset; a request is dropped about 1 in 10, so
   retry; pace 2 ms a message.
+
+## First Probe result (James, 14 Dec 2026)
+
+Probe 0.1, Chrome on a Mac, OS 2.00 (`02 00 00 02`), current project slot 2, tempo 102, stopped.
+The log stays out of the repo (project files only). 327 requests, 2 unanswered, whole read 3 s.
+
+**Read correctly**
+
+- Identity, firmware, battery, sample memory (11 of 510), sequencer stopped.
+- Project list bulk dump: checksum and byte count OK; tempos for all 8 slots (113, 102, 102, 69, 63,
+  116, 120, 88). No slot has a name on the machine (the current project name is empty too).
+- Project: tempo 102, Pattern Select Mode 0 (patterns 1-3 only), master step 16, swing 128, key 64.
+- Every track's type, sound, volume, mute, selected pattern and the six pattern lengths. Sound names
+  came back for all AWM/DX parts. Types: KICK 3 (DrumKit), SNARE to HAT 2 1 (Drum), PERC 1 and 2
+  re-typed to 2 (Synth), SYNTH 1/2 2, DX 4, SAMPLER 5, all as seqtrak-docs predicts.
+- Patterns: SNARE, CLAP, HAT 1, HAT 2 answered every step with 0 data bytes (step record's "empty
+  step", so those patterns really are empty, not missed). KICK 5 notes, PERC 1 3, SYNTH 1 21,
+  SYNTH 2 8 (pattern 2, chords and 128-step sustains), PERC 2, DX, SAMPLER empty in their selected
+  pattern. Off-grid times (KICK at 269, 514 ticks) look like live-recorded notes: the reader keeps
+  ticks exactly, so Seqtrak2MIDI must not quantise.
+- Scenes: 3 exist (scene n plays pattern n on every track, no scene mutes, length byte 0); 4-16 answer
+  with 0 bytes (do not exist), as documented.
+
+**Missed or unclear**
+
+- **Only the selected pattern of each track was read.** DX has 128-step patterns 2 and 3 and SYNTH 1 a
+  64-step pattern 2, so there is unread content. No read-only route to an unselected pattern is known;
+  reading them needs `Pattern Select` writes (`30 5p 0F`), then putting the selection back.
+- **KICK is a DrumKit.** Its notes read as 63 and 61 (D#3, C#3 in Yamaha naming): these pick kit
+  elements, not pitches. The note-to-element mapping is not documented (guess: 60-66 = keys 1-7). The
+  kit's sound shows as number 0 with no name because a kit has one sound per element (bank MSB
+  32 + part; `18 00 00`/`02` read the current element, chosen by `01 1p 3D`, which is a write).
+- SAMPLER: `01 1A 33` and `01 1A 35` got no reply (the 2 unanswered requests). Expected: the sampler
+  has elements (bank MSB 62), not a sound number. Its element names are not read yet.
+- Pattern bar lengths (`30 5p 10`-`15`), scene solo/play mode and the drum parts' micro timing and
+  retrigger (only on Drum-type steps) are not used yet; none were needed here.
+- The Listen step was not run (no incoming notes in the log).
+
+## Next step (proposed 15 Dec 2026)
+
+**Seqtrak2MIDI 0.1**, built on the Probe's reader:
+
+1. Read as now, then for each track with more than one used pattern: select pattern 2 and 3
+   (`30 5p 0F`), read it back to confirm, read the events, and finally restore the original selection
+   (read back again). These are the only writes; they change no content. Refuse if the sequencer is
+   playing. Patterns 4-6 need Pattern Select Mode 1 (another write, restored after): add only if a
+   project uses them.
+2. Song order: one MIDI section per existing scene, scene n's pattern per track, each section as long
+   as its longest pattern; no scenes = selected patterns looped once. Keep ticks (120 a step, origin at
+   step centre: a note on step s sits at `s*120 + 60`).
+3. MIDI channels follow the tracks (1-11). Drum and DrumKit tracks go to channel 10 with GM notes
+   picked from the sound name (Drum) or the kit element (DrumKit, once the mapping is known); synth
+   tracks get a GM program from the preset's category (map in `data/seqtrak-presets.json`).
+4. Test against `tests/fake-seqtrak.js` fed with this log's replies, then James.
+
+**Ask James (simple, uses the live Probe page as it is):**
+
+1. Close the SEQTRAK app. Open the SEQTRAK Probe page in Chrome, press **Find the SEQTRAK**, then **Read the SEQTRAK**.
+2. Press **Listen to the SEQTRAK**. Select the KICK track and press the seven keys of the kit one at a
+   time, left to right. Then do the same on the SNARE track.
+3. Press **Save log file** and send the file.
+
+That gives the DrumKit key-to-note mapping and confirms that the keys send MIDI notes.
 
 ## Plan
 
