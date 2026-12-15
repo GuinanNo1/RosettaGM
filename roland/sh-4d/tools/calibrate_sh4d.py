@@ -75,7 +75,7 @@ def takes():
     q = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'quiet.json')
     if os.path.exists(q):
         for x in json.load(open(q))['takes']:
-            t.append(('quiet', x['slot'], {}, x['note'], x['hold'], x['hold'] + 1.4, (87, 0, x['slot'] - 1)))
+            t.append(('quiet', x['slot'], {}, x['note'], x['hold'], x['hold'] + 1.4, (87, (x['slot'] - 1) // 128, (x['slot'] - 1) % 128)))   # user tones 129-256: LSB 1
     return t
 
 
