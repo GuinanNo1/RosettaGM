@@ -28,6 +28,7 @@ const STR = { ssaw: [[10, 1, 1], { osc1: 120, osc2: 70, osc3: 0, osc2Coarse: 12,
   pwm: [[2, 1, 2], { osc1: 110, osc2: 100, osc3: 90, osc1Pwm: 40, osc3Pwm: 40, osc2Fine: 6, osc3Fine: -6, cutoff: 800 }] };
 const STRINGS = { 49: 'ssaw', 50: 'pwm', 51: 'ssaw', 52: 'pwm' };
 const recAt = (n) => svd.patc + 16 + n * 0x800;
+const edits = JSON.parse(readFileSync(here('../data/sh4dgm-tone-edits.json'))).tones;   // Ian's hand edits win
 for (let gm = 1; gm <= 128; gm++) {
   const n = gm - 1, [wave, keepEnv] = PCM[gm] || [0];
   svd.u8.set(wave ? INIT.pcm : INIT.sh4d, recAt(n));
@@ -36,8 +37,9 @@ for (let gm = 1; gm <= 128; gm++) {
   writeSynth(svd, n, name, translate(b, { pcmWave: wave, keepEnv: !!keepEnv }));
   if (STRINGS[gm]) { const [waves, set] = STR[STRINGS[gm]]; waves.forEach((w, k) => setOscWave(svd, n, k, w)); for (const [k, v] of Object.entries(set)) setTone(svd, n, k, v); }
   const fx = FXFOR(gm); if (fx) setMfx(svd, n, ...FX[fx]);
+  if (edits[gm]) svd.u8.set(Buffer.from(edits[gm], 'base64'), recAt(n));
   const r = readTone(svd, n);
-  console.log(r.name.padEnd(16), r.modelName.padEnd(6), wave ? `PCM ${wave}` : '', STRINGS[gm] || '', fx || '', r.porta ? `porta ${r.portaTime}` : '');
+  console.log(r.name.padEnd(16), r.modelName.padEnd(6), wave ? `PCM ${wave}` : '', STRINGS[gm] || '', edits[gm] ? 'EDITED' : fx || '', r.porta ? `porta ${r.portaTime}` : '');
 }
 writeFileSync(out, svd.u8);
 console.log(`wrote ${out}`);

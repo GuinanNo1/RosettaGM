@@ -51,6 +51,12 @@ synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d
   EPs/synth strings/synth brass, Rotary organs, Overdrive guitars), Porta Time 58 (Ian: 20 % less),
   PCM organs 17-21, bells 11/15/113/99, Warm Pad 90, cutoff velocity +25 on synth tones.
 
+- **Ian's hand edits** (15 Dec, `sh4d/backup-10.SVD`): 20 tones tweaked on the unit (005 EP, 007, 008,
+  015, 016, 020, 022, 024, 029, 037, 039, 046, 057, 068, 074, 090, 096, 105, 108, 116). Stored whole in
+  `data/sh4dgm-tone-edits.json` by `tools/save_sh4dgm_edits.mjs <bank> <backup>`; the builder puts them
+  back over the translation (a rebuild on backup-10 reproduces his tones byte for byte). Hints for the
+  translator: shorter Porta Time on brass (36), porta off on Synth Bass 1, less filter env on basses.
+
 ## Next steps (Ian, 14 Dec night)
 
 Tone bank 0.1 verdict (Ian): "no really bad ones, all could be improved, would do as a basic set at a
