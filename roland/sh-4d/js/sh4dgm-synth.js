@@ -49,8 +49,10 @@ export function translate(b, { pcmWave = 0, keepEnv = false, noiseCap = 127 } = 
   f.push(['osc1Coarse', b[T.semi1] - 64], ['osc1Fine', Math.round((b[T.cents1] - 64) * 50 / 63)]);
   f.push(['osc2Coarse', b[T.semi2] - 64], ['osc2Fine', Math.round((b[T.cents2] - 64) * 25 / 63)]);
   const ft = b[T.ftype];
-  f.push(['filterType', ft <= 1 ? 0 : ft <= 3 ? 1 : 2], ['cutoff', shCut(ctHz(b[T.cut]))], ['res', Math.round(b[T.res] * 4)]);
-  // SH-4d band-pass is much quieter than the Circuit's (Ian 15 Dec: 069 Oboe almost inaudible): full Level, less resonance.
+  f.push(['filterType', ft <= 3 ? 0 : 2], ['cutoff', shCut(ctHz(b[T.cut]))], ['res', Math.round(b[T.res] * 4)]);
+  // The SH-4d band-pass is far quieter than the Circuit's (Ian 15 Dec: 023, 069, 070, 077, 093, 106, 107, 112
+  // almost inaudible even at full Level), so Circuit band-pass patches use the low-pass, at full Level.
+  if (ft >= 4) f.push(['level', 127]);   // high-pass tones lose level too (101)
   if (ft === 2 || ft === 3) f.push(['level', 127], ['res', Math.min(Math.round(b[T.res] * 4), 60)]);
   f.push(['filterKybd', Math.round(b[T.track] * 30 / 127)], ['filterEnv', shEnv(b[T.env2f] - 64)]);
   f.push(['ampAttack', shTime(ctSec(b[T.a1], true), true)], ['ampDecay', shTime(ctSec(b[T.d1]))], ['ampSustain', Math.round(b[T.s1] * 1023 / 127)], ['ampRelease', shTime(ctSec(b[T.r1]))]);
