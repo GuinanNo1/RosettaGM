@@ -139,6 +139,9 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
 - No user-made project file: tools are live Web MIDI SysEx pages. Protocol source:
   github.com/jaeggerr/seqtrak-docs (MIT; credit it). SEQTRAK Probe (`yamaha/seqtrak/probe/`) is read
   only: `isReadOnly()` in `yamaha/seqtrak/js/stk-sysex.js` whitelists reads; keep it that way.
+- Seqtrak2MIDI (`yamaha/seqtrak/seqtrak2midi/`, 0.1, 15 Dec 2026): core `yamaha/seqtrak/js/s2m-core.js`; its only write is
+  Pattern Select (`isPatternSelect()`), restored after reading; handoff in `yamaha/seqtrak/docs/seqtrak-status.md`;
+  tests `node yamaha/seqtrak/tests/s2m_check.mjs [probe-log.json]`, `s2m_page_check.mjs` (port 8765).
 - Tests: `node yamaha/seqtrak/tests/stk_sysex_check.mjs`; `node yamaha/seqtrak/tests/probe_page_check.mjs`
   (repo root on port 8765) runs the page against `tests/fake-seqtrak.js`.
 

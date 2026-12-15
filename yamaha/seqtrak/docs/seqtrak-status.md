@@ -1,4 +1,4 @@
-# SEQTRAK status and plan (8 Dec 2026, probe result 15 Dec 2026)
+# SEQTRAK status and plan (8 Dec 2026, probe result and Seqtrak2MIDI 0.1 15 Dec 2026)
 
 Ian doesn't own a SEQTRAK; his friend James does and will test. The feasibility report is the
 Claude Doc "SEQTRAK as a RosettaGM target" (project thread, 8 Dec 2026). Summary:
@@ -62,7 +62,37 @@ The log stays out of the repo (project files only). 327 requests, 2 unanswered, 
   retrigger (only on Drum-type steps) are not used yet; none were needed here.
 - The Listen step was not run (no incoming notes in the log).
 
-## Next step (proposed 15 Dec 2026)
+## Seqtrak2MIDI 0.1 (built 15 Dec 2026, not yet run on a SEQTRAK)
+
+Page `yamaha/seqtrak/seqtrak2midi/`; core `js/s2m-core.js` (Link, `readProject`, `buildSong`, GM choices),
+page script `js/s2m-app.js`, MIDI writer `novation/circuit/js/midiwrite.js`. Tests: `tests/s2m_check.mjs`
+(core vs the fake, and a Probe log if given), `tests/s2m_page_check.mjs` (page, screenshots).
+
+- **Writes:** only Pattern Select, guarded by `isPatternSelect()` in `stk-sysex.js` next to `isReadOnly()`.
+  Each selection is read back before its pattern is read; every moved track is restored in a `finally`
+  and a failure to restore is shown to the user. Pattern Select Mode is never written: in mode 0 only
+  patterns 1-3 are read and a scene that plays 4-6 gets a warning.
+- **Times:** step-record notes are `step*120 + 60 + micro`. Piano-roll times are read from the step
+  centre (seqtrak-docs), except a pattern whose notes all sit on multiples of 120, read from the step start
+  (James's SYNTH 2 holds notes at 0 with a gate of exactly 128 steps). **Open:** confirm which origin the
+  synth roll uses; a James test with a note entered on step 1 from the front panel settles it.
+- **Channels:** GM mode puts Drum-type tracks on 10 (note from the sound name, then its category), DX on 12,
+  others on their track number with a GM program from name/category (`SYNTH_WORDS`, `SYNTH_CATEGORY`).
+  DrumKit tracks keep their own channel and raw keys until the key mapping is known. SEQTRAK mode keeps
+  channels 1-11 and raw notes.
+- **Not done:** swing, pattern bar lengths, track-level mute (notes kept, track name says "muted"),
+  sampler element names, scene length byte (always 0 so far).
+
+**Ask James (forward as is):**
+
+1. Close the SEQTRAK app. Load a project that uses more than one pattern on some tracks and has scenes.
+2. Open https://guinanno1.github.io/RosettaGM/yamaha/seqtrak/seqtrak2midi/ in Chrome, press **Find the SEQTRAK**,
+   then **Read the SEQTRAK**. Leave the SEQTRAK alone until it says Done.
+3. Check the SEQTRAK is on the same patterns as before.
+4. Press **Save MIDI file** and **Save log file**, and send both, with a word on whether the MIDI file
+   plays like the project (in GarageBand or any DAW).
+
+## Next step (proposed 15 Dec 2026, done as Seqtrak2MIDI 0.1 above)
 
 **Seqtrak2MIDI 0.1**, built on the Probe's reader:
 

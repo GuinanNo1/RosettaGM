@@ -69,6 +69,15 @@ export function packedString(enc) {
   return new TextDecoder('utf-8', { fatal: false }).decode(bytes).trim();
 }
 
+// The one write Seqtrak2MIDI may send: Pattern Select (30 5p 0F), a Parameter Change that picks which of a
+// track's six patterns is selected. It changes no notes; the page puts every track back as it found it.
+export const patternSelect = (part, pattern) => [0xF0, 0x43, 0x10, 0x7F, 0x1C, 0x0C, 0x30, 0x50 | (part & 0x0F), 0x0F, pattern & 0x7F, 0xF7];
+export function isPatternSelect(msg) {
+  const m = [...msg];
+  return m.length === 11 && m[0] === 0xF0 && m[1] === 0x43 && m[2] === 0x10 && m[3] === 0x7F && m[4] === 0x1C && m[5] === 0x0C
+    && m[6] === 0x30 && (m[7] >> 4) === 5 && (m[7] & 0x0F) <= 10 && m[8] === 0x0F && m[9] <= 5 && m[10] === 0xF7;
+}
+
 export const int7 = (bytes) => bytes.reduce((v, b) => (v << 7) | (b & 0x7F), 0);
 export const hex = (msg) => [...msg].map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
 

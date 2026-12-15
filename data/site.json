@@ -162,7 +162,7 @@
      "status": "alpha",
      "statusText": "Early research",
      "kind": "Yamaha SEQTRAK",
-     "blurb": "The SEQTRAK is read and written over USB MIDI rather than through files, so its tools are pages that talk to a connected unit. First step: SEQTRAK Probe, a read-only page that reports a SEQTRAK's projects and saves a log. Not yet tried on hardware."
+     "blurb": "The SEQTRAK is read and written over USB MIDI rather than through files, so its tools are pages that talk to a connected unit. Seqtrak2MIDI saves the project on a SEQTRAK as a General MIDI file; SEQTRAK Probe reports what a SEQTRAK holds. Not yet tried on hardware by us."
     }
    ]
   }
@@ -207,6 +207,11 @@
    "id": "sh-4d",
    "label": "SH-4d",
    "device": "sh-4d"
+  },
+  {
+   "id": "seqtrak",
+   "label": "SEQTRAK",
+   "device": "seqtrak"
   }
  ],
  "deviceMenu": {
@@ -215,7 +220,8 @@
   "ep": "EP",
   "maschine": "Maschine",
   "t-8": "T-8",
-  "sh-4d": "SH-4d"
+  "sh-4d": "SH-4d",
+  "seqtrak": "SEQTRAK"
  },
  "tools": [
   {
@@ -503,6 +509,17 @@
    "kind": "converter",
    "from": [
     "sh-4d"
+   ],
+   "to": [
+    "midi"
+   ]
+  },
+  {
+   "name": "Seqtrak2MIDI",
+   "path": "yamaha/seqtrak/seqtrak2midi/",
+   "kind": "converter",
+   "from": [
+    "seqtrak"
    ],
    "to": [
     "midi"
