@@ -7,7 +7,7 @@
 import {
   songOf, renderSong, sceneOrder, defaultOrderKind, defaultMapping, ensureDrumNotes, noteFor, usedScenes, guessProgram, PPQ,
 } from '../../../novation/circuit/js/song.js';
-import { RHYTHM, isChordal } from './sh4d-core.js?v=20261213t';
+import { RHYTHM, isChordal } from './sh4d-core.js?v=20261215g';
 import { samplePitch, sampleBrightness, melodicSamples, brightNote, freePart } from './drum-pitch.js?v=20261213';
 
 export const VERSION = '0.2';

@@ -2,9 +2,9 @@
 // Reader: roland/sh-4d/js/sh4d-core.js; MIDI writer: novation/circuit/js/midiwrite.js.
 import { writeSMF } from '../../../novation/circuit/js/midiwrite.js';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
-import { readSvd, readPattern, isEmpty, chainFrom, partNotes, patternLength, patternEvents, toneIndex, toneLabel, gmProgram, kitProgram, slotName, PATTERNS, VERSION } from './sh4d-core.js?v=20261213t';
+import { readSvd, readPattern, isEmpty, chainFrom, partNotes, patternLength, patternEvents, toneIndex, toneLabel, gmProgram, kitProgram, slotName, PATTERNS, VERSION } from './sh4d-core.js?v=20261215g';
 import { GM_NAMES } from '../../../novation/circuit/js/midifile.js';
-import { esc, loadTones, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261213t';
+import { esc, loadTones, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261215g';
 loadToneAudio(new URL('../audio/tones/index.json', import.meta.url));   // ▶ = the tone or kit recorded on an SH-4d
 
 const $ = (s) => document.querySelector(s);

@@ -1,8 +1,8 @@
 // SH4dDECK: load an SH-4d backup (SH4d.svd), pick a pattern chain (or a single pattern), and change
 // each part's tone, octave, level, pan, mute and effect sends for the whole chain or one pattern,
 // then save SH4d.svd. Reader and field offsets: sh4d-core.js (readMix / setMix / patternGroups).
-import { readSvd, readPattern, partNotes, patternGroups, chainFrom, readMix, setMix, transposePart, toneIndex, slotName, REC, PARTS } from './sh4d-core.js?v=20261213fd';
-import { esc, loadTones, tonePicker, drawRoll, makePlayer, download, noteName, partName, PART_VARS, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261213fd';
+import { readSvd, readPattern, partNotes, patternGroups, chainFrom, readMix, setMix, transposePart, toneIndex, slotName, REC, PARTS } from './sh4d-core.js?v=20261215g';
+import { esc, loadTones, tonePicker, drawRoll, makePlayer, download, noteName, partName, PART_VARS, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261215g';
 
 const VERSION = '0.3';
 const $ = (s) => document.querySelector(s);

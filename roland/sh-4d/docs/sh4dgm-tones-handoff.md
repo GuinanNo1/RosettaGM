@@ -3,6 +3,19 @@
 Goal: 128 General MIDI user tones (MSB 87, user tones 001-128) written into an SH-4d backup, built by
 synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d-gm.json`) as fallback.
 
+## Published on the site (15 Dec 2026, late)
+
+- Bank file: `roland/sh-4d/data/sh4dgm-v0.1.bin` = user tones 001-128 of backup-13 (128 x 0x800 bytes). Rebuild it
+  from a new backup the same way (PATc +0x10, first 128 records) when v0.2 lands, and re-record `audio/sh4dgm/`.
+- `sh4d-core.js`: `sh4dgmState` (bank / sh4dgm / empty / own / none), `writeSh4dgm`, `sh4dgmSourceTone` (chords on
+  a MONO user tone fall back to the preset map's poly tone). `sh4d-ui.js`: `sh4dgmSetup` / `sh4dgmIndex` /
+  `sh4dgmBase` / `sh4dgmNote`, `loadSh4dgmBank`; tone audio manifests now merge, MSB 87 previews only play
+  when the user tones are SH4dGM v0.1.
+- SH4dGM page 0.4: v0.1 section with ▶ and the add-to-backup tool; MIDI2SH4d 0.11, Circuit2SH4d 0.4, Move2SH4d
+  0.4 default to the user tones. Test: `node roland/sh-4d/tests/sh4dgm_bank_check.mjs <SH4d.svd> [backup-13]`.
+- Untested on hardware: a restore of a file written by the page tool (same bytes as backup-13's tones, so it
+  should load).
+
 ## Start here: SH4dGM v0.1 (15 Dec 2026, late)
 
 - **SH4dGM tones v0.1 = Ian's backup-13** (project files `sh4d/backup-13-v0.1.SVD`, same bytes as

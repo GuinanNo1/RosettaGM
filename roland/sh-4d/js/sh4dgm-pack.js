@@ -2,8 +2,8 @@
 // ▶ SH-4d plays the recording of the picked preset (audio/tones/), ▶ GM plays the General MIDI sound it
 // stands for (EP_GM samples). "Try" opens a Model + Sound picker in the row: a different pick goes on the
 // swap list at the bottom (kept in this browser only; the map itself doesn't change).
-import { loadTones, esc, tonePicker, loadToneAudio, toneAudioBtn, stopToneAudio, playGm, stopGm, PLAY_ICON } from './sh4d-ui.js?v=20261213t';
-import { toneIndex } from './sh4d-core.js?v=20261213t';
+import { loadTones, esc, tonePicker, loadToneAudio, toneAudioBtn, stopToneAudio, playGm, stopGm, PLAY_ICON, loadSh4dgmBank, download } from './sh4d-ui.js?v=20261215g';
+import { toneIndex, readSvd, sh4dgmState, sh4dgmNames, writeSh4dgm, TONE_MODELS, TONE_REC } from './sh4d-core.js?v=20261215g';
 
 const FAMILIES = ['Piano', 'Chromatic Percussion', 'Organ', 'Guitar', 'Bass', 'Strings', 'Ensemble', 'Brass', 'Reed', 'Pipe', 'Synth Lead', 'Synth Pad', 'Synth Effects', 'Ethnic', 'Percussive', 'Sound Effects'];
 const num = (n) => `<td class="c-num">${n}</td>`;
@@ -14,6 +14,7 @@ const [tones, suggest] = await Promise.all([
   loadTones(new URL('../data/sh4d-tones.json?v=20261212e', import.meta.url)),
   fetch(new URL('../data/sh4d-gm-suggest.json?v=20261214a', import.meta.url)).then((r) => (r.ok ? r.json() : { programs: [] })).catch(() => ({ programs: [] })),
   loadToneAudio(new URL('../audio/tones/index.json', import.meta.url)),
+  loadToneAudio(new URL('../audio/sh4dgm/index.json', import.meta.url)),
 ]);
 const idx = toneIndex(tones);
 document.querySelector('#version').textContent = `v${tones.gm.version}`;
@@ -48,7 +49,7 @@ let swaps = loadSwaps();
 const saveSwaps = () => { try { localStorage.setItem(KEY, JSON.stringify(swaps)); } catch { /* private mode */ } drawSwaps(); onSwapsChanged(); };
 const setSwap = (key, v) => { swaps = loadSwaps(); if (v) swaps[key] = v; else delete swaps[key]; saveSwaps(); };
 addEventListener('storage', (e) => { if (e.key === KEY) { swaps = loadSwaps(); drawSwaps(); onSwapsChanged(); } });
-let onSwapsChanged = () => {};
+const onSwapsChanged = () => {};
 
 function tryCell(td, key, mapped, kit) {
   const btn = document.createElement('button');
@@ -154,56 +155,53 @@ document.querySelector('#swapclear').addEventListener('click', () => {
 });
 drawSwaps();
 
-// Save session: each unique preset the map uses (swaps applied), in General MIDI order, goes to user
-// tone 129 onwards; RosettaGM writes the 128 GM user tones (001-128) from them (SH4dGM phase 2,
-// docs/sh4d-file-format.md "User tones"). Send = bank select MSB/LSB + program change on part 1's channel.
-const SS_FIRST = 128;   // 0-based user tone 129
-const ssTone = (p) => {
-  const s = swaps[`t:${p}`];
-  return (s && idx.all.find((t) => t.group === s.group && t.name === s.name)) || idx.gm[p];
-};
-let ssRows = [], ssAt = 0, midiOut = null, midiAccess = null;
-const ssBody = document.querySelector('#ss-list tbody'), ssStatus = document.querySelector('#ss-status');
-function drawSave() {
-  const byTone = new Map();
-  for (let p = 0; p < 128; p++) { const t = ssTone(p); if (!t) continue; if (!byTone.has(t)) byTone.set(t, []); byTone.get(t).push(p); }
-  ssRows = [...byTone].map(([t, ps], i) => ({ slot: SS_FIRST + i, t, ps }));
-  ssAt = Math.min(ssAt, ssRows.length - 1);
-  ssBody.innerHTML = ssRows.map((r, i) => `<tr data-i="${i}"${i === ssAt ? ' class="ss-cur"' : ''}>${num(pad3(r.slot + 1))}<td>${esc(r.t.name)}</td><td>${esc(r.t.group)}</td><td>${r.ps.map((p) => `${pad3(p + 1)} ${esc(tones.gm.tones[p][0])}`).join(', ')}</td>${num(r.t.msb)}${num(r.t.lsb)}${num(r.t.pc + 1)}</tr>`).join('');
+// SH4dGM v0.1 user tones: ▶ per tone (audio/sh4dgm/), and the tool that copies the bank into user tones
+// 001-128 of the visitor's own backup (sh4d-core writeSh4dgm; nothing else in the file changes).
+const bank = await loadSh4dgmBank().catch(() => null);
+const v01 = document.querySelector('#v01-tones tbody'), bkStatus = document.querySelector('#bk-status');
+if (bank) {
+  const names = sh4dgmNames(bank);
+  const user = names.map((name, p) => ({ msb: 87, lsb: 0, pc: p, name, sh4dgm: true }));
+  v01.innerHTML = user.map((t, p) => {
+    const head = p % 8 ? '' : `<tr class="fam"><th colspan="5">${pad3(p + 1)}-${pad3(p + 8)} ${FAMILIES[p / 8]}</th></tr>`;
+    const model = TONE_MODELS[bank[p * TONE_REC + 8]] ?? '', poly = bank[p * TONE_REC + 0x2e] ? 'Poly' : 'Mono';
+    return `${head}<tr data-p="${p}"><td class="c-play"></td>${num(pad3(p + 1))}<td>${esc(tones.gm.tones[p][0])}</td><td>${esc(model)}</td><td>${poly}</td></tr>`;
+  }).join('');
+  for (const tr of v01.querySelectorAll('tr[data-p]')) tr.querySelector('.c-play').append(shBtn(() => user[+tr.dataset.p]));
+  v01.querySelectorAll('.shplay').forEach((b) => { b.title = 'Hear this SH4dGM tone (one note, recorded on an SH-4d)'; });
+} else bkStatus.textContent = "Couldn't load the SH4dGM tones. Reload the page to try again.";
+
+let bk = null;
+const row = document.querySelector('#bk-row'), okWrap = document.querySelector('#bk-ok-wrap'), ok = document.querySelector('#bk-ok'), save = document.querySelector('#bk-save');
+const syncSave = () => { save.disabled = !bk || bk.st === 'bank' || (bk.st === 'own' && !ok.checked); };
+async function readBackup(file) {
+  bk = null; row.hidden = true;
+  try {
+    const svd = readSvd(await file.arrayBuffer());
+    if (!bank) throw new Error("the SH4dGM tones didn't load");
+    const st = sh4dgmState(svd, bank);
+    if (st === 'none') throw new Error('this backup has no user tones');
+    bk = { svd, st };
+    const own = svd.userNames.slice(0, 128).filter((n) => n !== 'INIT TONE' && n !== '').length;
+    bkStatus.textContent = {
+      bank: 'This backup already holds SH4dGM v0.1 in user tones 001-128: nothing to do.',
+      sh4dgm: 'This backup holds SH4dGM tones of another version (or edited ones) in user tones 001-128. Saving replaces them with v0.1.',
+      empty: 'User tones 001-128 are empty in this backup: ready to save.',
+      own: `${own} of your user tones 001-128 hold sounds of your own (for example ${svd.userNames.slice(0, 128).find((n) => n !== 'INIT TONE')}). Saving replaces them: tick the box to go ahead, or keep them by saving them to user tones 129-256 on the SH-4d first.`,
+    }[st] + (/^sh4d\.svd$/i.test(file.name) ? '' : ' The saved file is named SH4d.svd.');
+    okWrap.hidden = st !== 'own'; ok.checked = false; row.hidden = false; syncSave();
+  } catch (e) { bkStatus.textContent = `Couldn't read ${file.name}: ${e.message}.`; }
 }
-const ssText = () => ssRows.map((r) => `${pad3(r.slot + 1)}\t${r.t.group}\t${r.t.name}\t${r.ps.map((p) => p + 1).join(',')}`).join('\n');
-const ch = document.querySelector('#ss-ch'), outSel = document.querySelector('#ss-out');
-ch.innerHTML = Array.from({ length: 16 }, (_, i) => `<option value="${i}">${i + 1}</option>`).join('');
-function listOuts() {
-  const outs = [...midiAccess.outputs.values()];
-  outSel.innerHTML = outs.length ? outs.map((o) => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('') : '<option value="">No MIDI outputs</option>';
-  const sh = outs.find((o) => /sh-?4d/i.test(o.name));
-  if (sh) outSel.value = sh.id;
-  midiOut = midiAccess.outputs.get(outSel.value) ?? null;
-}
-document.querySelector('#ss-connect').addEventListener('click', async () => {
-  if (!navigator.requestMIDIAccess) { ssStatus.textContent = 'This browser has no Web MIDI: use Chrome or Edge.'; return; }
-  try { midiAccess = await navigator.requestMIDIAccess(); } catch { ssStatus.textContent = 'MIDI access was refused.'; return; }
-  midiAccess.onstatechange = listOuts; listOuts();
-  ssStatus.textContent = midiOut ? `Connected to ${midiOut.name}.` : 'No MIDI output found: is the SH-4d plugged in?';
+const drop = document.querySelector('#drop-bk'), input = document.querySelector('#bk');
+['dragover', 'dragenter'].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((e) => drop.addEventListener(e, () => drop.classList.remove('over')));
+drop.addEventListener('drop', (ev) => { ev.preventDefault(); if (ev.dataTransfer.files[0]) readBackup(ev.dataTransfer.files[0]); });
+input.addEventListener('change', (ev) => { if (ev.target.files[0]) readBackup(ev.target.files[0]); });
+ok.addEventListener('change', syncSave);
+save.addEventListener('click', () => {
+  if (!bk) return;
+  const out = { ...bk.svd, u8: bk.svd.u8.slice(), userNames: [...bk.svd.userNames] };
+  writeSh4dgm(out, bank);
+  download(out.u8, 'SH4d.svd');
+  bkStatus.textContent = 'Saved SH4d.svd with SH4dGM v0.1 in user tones 001-128. Restore it on the SH-4d (step 3), and keep your original backup.';
 });
-outSel.addEventListener('change', () => { midiOut = midiAccess?.outputs.get(outSel.value) ?? null; });
-function ssSend() {
-  const r = ssRows[ssAt];
-  for (const tr of ssBody.rows) tr.classList.toggle('ss-cur', +tr.dataset.i === ssAt);
-  ssBody.rows[ssAt]?.scrollIntoView({ block: 'nearest' });
-  if (!midiOut) { ssStatus.textContent = 'Connect first.'; return; }
-  const c = +ch.value;
-  midiOut.send([0xb0 | c, 0, r.t.msb, 0xb0 | c, 32, r.t.lsb, 0xc0 | c, r.t.pc]);
-  ssStatus.textContent = `Sent ${r.t.name}: save it to user tone ${pad3(r.slot + 1)} (${ssAt + 1} of ${ssRows.length}).`;
-}
-document.querySelector('#ss-send').addEventListener('click', ssSend);
-document.querySelector('#ss-next').addEventListener('click', () => { ssAt = Math.min(ssAt + 1, ssRows.length - 1); ssSend(); });
-document.querySelector('#ss-prev').addEventListener('click', () => { ssAt = Math.max(ssAt - 1, 0); ssSend(); });
-ssBody.addEventListener('click', (e) => { const tr = e.target.closest('tr[data-i]'); if (tr) { ssAt = +tr.dataset.i; ssSend(); } });
-document.querySelector('#ss-copy').addEventListener('click', async (e) => {
-  try { await navigator.clipboard.writeText(ssText()); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Copy failed'; }
-  setTimeout(() => { e.target.textContent = 'Copy list'; }, 2000);
-});
-drawSave();
-onSwapsChanged = drawSave;

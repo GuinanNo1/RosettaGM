@@ -1,6 +1,6 @@
 // Shared page bits for MIDI2SH4d and SH4d2MIDI: tone picker (group, then name), pattern roll
 // drawing and a small WebAudio preview player.
-import { toneLabel } from './sh4d-core.js?v=20261213t';
+import { toneLabel, toneIndex, sh4dgmState, sh4dgmNames, writeSh4dgm } from './sh4d-core.js?v=20261215g';
 import { SongPreview } from '../../../native-instruments/maschine/js/m2mid/preview.js?v=20261207s';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -121,7 +121,7 @@ export function download(data, name, type = 'application/octet-stream') {
 // General MIDI preview of one part (EP_GM samples, as in Maschine2MIDI): btn toggles it.
 // events: [{ tick, dur, note, vel }] at ppq; program 0-127 (EP_GM's index is 1-based), or drums.
 export const PLAY_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
-const STOP_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8"/></svg>';
+export const STOP_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8"/></svg>';
 const gm = new SongPreview();
 let gmBtn = null;
 export function stopGm() { gm.stop(); if (gmBtn) { gmBtn.innerHTML = PLAY_ICON; gmBtn.classList.remove('on'); } gmBtn = null; }
@@ -142,14 +142,16 @@ export async function playGm(btn, { events, ppq, tempo, program, drums = false }
 let toneAudio = null, toneEl = null, toneBtn = null;
 export async function loadToneAudio(url) {
   try {
-    const r = await fetch(url); if (!r.ok) return (toneAudio = {});
+    const r = await fetch(url); if (!r.ok) return (toneAudio ??= {});
     const j = await r.json();
     const base = j.base ? new URL(j.base, url) : new URL('.', url);
-    toneAudio = Object.fromEntries(Object.entries(j.tones ?? {}).map(([k, f]) => [k, new URL(f, base).href]));
-  } catch { toneAudio = {}; }
+    // Several manifests merge (audio/tones/ for presets and kits, audio/sh4dgm/ for the SH4dGM user tones).
+    toneAudio = { ...toneAudio, ...Object.fromEntries(Object.entries(j.tones ?? {}).map(([k, f]) => [k, new URL(f, base).href])) };
+  } catch { toneAudio ??= {}; }
   return toneAudio;
 }
-export const hasToneAudio = (t) => !!(t && toneAudio?.[`${t.msb}.${t.lsb}.${t.pc}`]);
+// User tones (MSB 87) only have a recording when they hold the SH4dGM bank (t.sh4dgm).
+export const hasToneAudio = (t) => !!(t && (t.msb !== 87 || t.sh4dgm) && toneAudio?.[`${t.msb}.${t.lsb}.${t.pc}`]);
 export function stopToneAudio() { toneEl?.pause(); if (toneBtn) { toneBtn.innerHTML = PLAY_ICON; toneBtn.classList.remove('on'); } toneBtn = null; }
 // A ▶ button for tone t (getTone() is read on each press, so the button follows the picker).
 export function toneAudioBtn(getTone) {
@@ -165,4 +167,40 @@ export function toneAudioBtn(getTone) {
   });
   sync(); b.sync = sync;
   return b;
+}
+
+// SH4dGM user tone bank (128 records, data/sh4dgm-v0.1.bin), fetched once.
+let bankP = null;
+export const loadSh4dgmBank = () => (bankP ??= fetch(new URL('../data/sh4dgm-v0.1.bin?v=20261215', import.meta.url))
+  .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`Couldn't load the SH4dGM tones (${r.status}).`)))).then((b) => new Uint8Array(b)));
+
+// Tone set for the converters (MIDI2SH4d, Circuit2SH4d, Move2SH4d): SH4dGM user tones 001-128 (default) or
+// the SH-4d presets of the SH4dGM map. g = { bank, st, use }: st from sh4dgmState; use = SH4dGM user tones.
+// Default: SH4dGM unless user tones 001-128 hold the user's own sounds.
+export async function sh4dgmSetup(svd) {
+  const bank = await loadSh4dgmBank().catch(() => null);
+  const st = bank ? sh4dgmState(svd, bank) : 'none';
+  return { bank, st, use: ['bank', 'sh4dgm', 'empty'].includes(st) };
+}
+// Does the saved file need the bank written into user tones 001-128?
+export const sh4dgmWrites = (g) => !!(g.use && g.bank && (g.st === 'empty' || g.st === 'own'));
+// Tone index with the user tone names the saved file will have.
+export function sh4dgmIndex(tones, svd, g) {
+  if (sh4dgmWrites(g)) return toneIndex(tones, [...sh4dgmNames(g.bank), ...svd.userNames.slice(128)], true);
+  return toneIndex(tones, svd.userNames, g.st === 'bank');
+}
+// The backup to write patterns into: a copy with the bank in user tones 001-128 when needed.
+export function sh4dgmBase(svd, g) {
+  if (!sh4dgmWrites(g)) return svd;
+  const out = { ...svd, u8: svd.u8.slice(), userNames: [...svd.userNames] };
+  writeSh4dgm(out, g.bank);
+  return out;
+}
+export function sh4dgmNote(g) {
+  if (g.st === 'none') return g.bank ? "This backup has no user tones: parts start on SH-4d presets." : "Couldn't load the SH4dGM tones: parts start on SH-4d presets.";
+  if (!g.use) return g.st === 'own' ? 'Your user tones 001-128 hold your own sounds, so parts start on SH-4d presets. Pick SH4dGM user tones to replace them with SH4dGM v0.1.' : 'Parts start on the SH-4d preset for each General MIDI instrument (the SH4dGM map).';
+  return { bank: 'Your backup already holds SH4dGM v0.1 in user tones 001-128.',
+    sh4dgm: 'Your backup holds SH4dGM tones (another version, or edited) in user tones 001-128: they are used as they are.',
+    empty: 'User tones 001-128 are empty in your backup: the saved file gets SH4dGM v0.1 there.',
+    own: '⚠ The saved file replaces your user tones 001-128 with SH4dGM v0.1. Pick SH-4d presets to keep yours.' }[g.st];
 }
