@@ -360,7 +360,18 @@ export const TONE_FIELDS = {
   octave: { at: 0x2b, size: 1, lo: -3, hi: 3 },
   poly: { at: 0x2e, size: 1, lo: 0, hi: 1 },           // 1 POLY (INIT), 0 MONO
   porta: { at: 0x31, size: 1, lo: 0, hi: 1 },
+  portaTime: { at: 0x36, size: 2, lo: 0, hi: 1023 },   // INIT 73 (backup-9)
+  bendUp: { at: 0x38, size: 1, lo: 0, hi: 48 },        // INIT 2
+  // Tone MFX (backup-9): type id (0 Thru, 21 Rotary, 23 Chorus, 29 Overdrive, 37 Delay, 87 JUNO Chorus),
+  // switch (INIT ON), chorus/reverb sends to the pattern effects (INIT 127); the type's parameters are
+  // u16 slots from +0x60 in the manual's order (mfxParams).
+  mfxType: { at: 0x50, size: 1, lo: 0, hi: 255 },
+  mfxSwitch: { at: 0x51, size: 1, lo: 0, hi: 1 },
+  mfxCho: { at: 0x52, size: 1, lo: 0, hi: 127 },
+  mfxRev: { at: 0x53, size: 1, lo: 0, hi: 127 },
   cutoff: { at: 0x6bc, size: 2, lo: 0, hi: 1023, eng: P4(0x100, 0x7c) },
+  cutoffVelo: { at: 0x6ce, size: 1, lo: -100, hi: 100, eng: P4(0x105, 0x7c) },   // backup-9 (+50)
+  lfoSync: { at: 0x688, size: 1, lo: 0, hi: 1, eng: P4(0x3fd, 0x68) },            // Rate Sync, INIT ON
   res: { at: 0x6be, size: 2, lo: 0, hi: 1023, eng: P4(0x106, 0x7c) },
   filterType: { at: 0x6ca, size: 1, lo: 0, hi: 2, eng: P4(0x5ee, 0x24), engAdd: 6 }, // 0 LPF, 1 BPF (2 HPF assumed)
   filterEnv: { at: 0x6cb, size: 1, lo: -63, hi: 63, eng: P4(0x328, 0x18) },
@@ -370,12 +381,56 @@ export const TONE_FIELDS = {
   ampSustain: { at: 0x6aa, size: 2, lo: 0, hi: 1023, eng: P4(0x396, 0x10) },
   ampRelease: { at: 0x6ac, size: 2, lo: 0, hi: 1023, eng: P4(0x390, 0x10) },
   lfoPitch: { at: 0x68b, size: 1, lo: -100, hi: 100, eng: P4(0x40b, 0x68) },
+  filterDecay: { at: 0x6c4, size: 2, lo: 0, hi: 1023, eng: P4(0x330, 0x18) },
+  filterSustain: { at: 0x6c6, size: 2, lo: 0, hi: 1023, eng: P4(0x33c, 0x18) },
+  filterRelease: { at: 0x6c8, size: 2, lo: 0, hi: 1023, eng: P4(0x334, 0x18) },
+  filterKybd: { at: 0x6c0, size: 2, lo: -200, hi: 200, eng: P4(0x102, 0x7c) },  // fully right = 200 (sign assumed)
+  hpf: { at: 0x6ba, size: 2, lo: 0, hi: 1023, eng: P4(0x5e8, 0x24) },
+  drive: { at: 0x6cc, size: 1, lo: 0, hi: 255, eng: P4(0x5f9, 0x24) },
+  lfoFade: { at: 0x68e, size: 2, lo: 0, hi: 1023, eng: P4(0x408, 0x68) },
+  // LFO wave (+0x685, engine +0x3FC+k*0x68) and rate (+0x686 u16, engine +0x3FE: a different scale) are
+  // not writable yet: their engine values aren't a plain copy (backup-7, 14 Dec 2026).
   osc1: { at: 0x671, size: 1, lo: 0, hi: 127, eng: [0xd8] },
   osc2: { at: 0x672, size: 1, lo: 0, hi: 127, eng: [0x154] },
   osc3: { at: 0x673, size: 1, lo: 0, hi: 127, eng: [0x1d0] },
   osc4: { at: 0x674, size: 1, lo: 0, hi: 127, eng: [0x24c] },
 };
-const PANEL_FREE = new Set(['level', 'octave', 'poly', 'porta']);  // header fields, same for every model
+// Per oscillator k (0-3; SH-4d model, backup-7): panel block +0x720 + k*0x2C, engine partial k.
+// Coarse/fine also hold for PCM. OSC wave (panel +0x720: 1 SAW, 2 SQR ... 11 NOISE) needs its engine code
+// (+0x5E0/+0x5E1 per partial: SAW 1/0, SQR 1/1, NOISE 4/8) for the other waves before it is writable.
+for (let k = 0; k < 4; k++) Object.assign(TONE_FIELDS, {
+  [`osc${k + 1}Coarse`]: { at: 0x721 + k * 0x2c, size: 1, lo: -24, hi: 24, eng: [0xda + k * 0x7c] },
+  [`osc${k + 1}Fine`]: { at: 0x722 + k * 0x2c, size: 1, lo: -50, hi: 50, eng: [0xdb + k * 0x7c] },
+  [`osc${k + 1}Pw`]: { at: 0x723 + k * 0x2c, size: 1, lo: 0, hi: 63, eng: [0x5e4 + k * 0x24], engAdd: 64 },
+  [`osc${k + 1}Pwm`]: { at: 0x724 + k * 0x2c, size: 1, lo: 0, hi: 63, eng: [0x5e5 + k * 0x24] },
+  [`osc${k + 1}Fat`]: { at: 0x725 + k * 0x2c, size: 1, lo: 0, hi: 63, eng: [0x5ed + k * 0x24], engAdd: 64 },
+});
+// SH-4d model OSC k wave, manual order 1-11 (SAW SQR TRI SINE RAMP JUNO TRI2 TRI3 SINE2 SSAW NOISE):
+// panel +0x720 + k*0x2C; engine +0x5E0/+0x5E1 + k*0x24 = 1/(wave-1) for 1-9, SSAW 3/8, NOISE 4/8 (backup-8).
+export const OSC_WAVES = ['SAW', 'SQR', 'TRI', 'SINE', 'RAMP', 'JUNO', 'TRI2', 'TRI3', 'SINE2', 'SSAW', 'NOISE'];
+export function setOscWave(svd, n, k, wave) {
+  const r = toneAt(svd, n), w = Math.max(1, Math.min(11, wave | 0));
+  svd.u8[r + 0x720 + k * 0x2c] = w;
+  svd.u8[r + 0x5e0 + k * 0x24] = w <= 9 ? 1 : w === 10 ? 3 : 4;
+  svd.u8[r + 0x5e1 + k * 0x24] = w <= 9 ? w - 1 : 8;
+}
+// Partial (oscillator) k on/off: byte +0xA8 + k*0x0C. INIT SH-4d has only partial 1 on, so OSC 2-4 stay
+// silent whatever their level until the unit switches them on (it does when the OSC wave knob is turned);
+// presets and the multi-oscillator models have all four on (test 2: NOISE on OSC 3 and string OSC 2 silent).
+export const setPartialOn = (svd, n, k, on = true) => { svd.u8[toneAt(svd, n) + 0xa8 + k * 0x0c] = on ? 1 : 0; };
+// PCM model: OSC k wave is a u16 at +0xF2 + k*0x7C (engine only). The stored value is an internal wave
+// index, not the list number: waves 1-10 are stored as 1-10 (backup-7), the piano/EP/mallet waves 44-53 as
+// 483-492 (INIT PCM OSC 1 = 483 = JD Piano A, OSC 2 = 484; Ian's IG Piano uses 487; writing 44 itself gave
+// an unlabelled wave and a dull thud, test 2). Other list numbers aren't mapped yet.
+// Internal PCM wave index: 1-36 as numbered (27, 29 from backup-9; 28-36 heard right on the unit), 43-53 + 439
+// (43 Warm Pad = 482, Ian's fix in backup-10); 37-42 not yet known.
+export const pcmWaveIndex = (wave) => (wave >= 1 && wave <= 36 ? wave : wave >= 43 && wave <= 53 ? wave + 439 : null);
+export const setPcmWave = (svd, n, k, wave) => {
+  const v = pcmWaveIndex(wave);
+  if (v == null) throw new Error(`PCM wave ${wave} isn't mapped yet.`);
+  const o = toneAt(svd, n) + 0xf2 + k * 0x7c; svd.u8[o] = v & 255; svd.u8[o + 1] = v >> 8;
+};
+const PANEL_FREE = new Set(['level', 'octave', 'poly', 'porta', 'portaTime', 'bendUp', 'mfxType', 'mfxSwitch', 'mfxCho', 'mfxRev']);  // header fields, same for every model
 const toneAt = (svd, n) => {
   if (svd.patc == null) throw new Error('This backup has no user tone chunk.');
   if (n < 0 || n >= USER_TONES) throw new Error(`User tone ${n + 1} is out of range.`);
@@ -404,6 +459,12 @@ export function setTone(svd, n, field, value, layer = 'both') {
   const v = Math.max(f.lo, Math.min(f.hi, Math.round(value)));
   if (layer !== 'engine') putF(u8, r + f.at, f, v);
   if (layer !== 'panel') for (const o of f.eng ?? []) putF(u8, r + o, f, v + (f.engAdd ?? 0));
+}
+// Tone MFX: type id plus its parameter values (u16 slots from +0x60, manual order).
+export function setMfx(svd, n, type, params = []) {
+  const r = toneAt(svd, n), u8 = svd.u8;
+  u8[r + 0x50] = type; u8[r + 0x51] = 1;
+  for (let i = 0; i < 16; i++) { const v = params[i] ?? 0; u8[r + 0x60 + 2 * i] = v & 255; u8[r + 0x61 + 2 * i] = (v >> 8) & 255; }
 }
 // Copy user tone `from` (0-based) over user tone `to`, optionally from another backup.
 export function copyTone(svd, from, to, src = svd) {

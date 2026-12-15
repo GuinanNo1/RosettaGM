@@ -137,6 +137,12 @@ Header (same for every model):
 | +0x2B | Octave | signed byte -3..+3 |
 | +0x2E | Mono Poly | 1 POLY (INIT), 0 MONO |
 | +0x31 | Porta Sw | 0/1 (Ian's slot 005 was also saved MONO) |
+| +0x36 | Porta Time | u16 0-1023, INIT 73 (backup-9) |
+| +0x38 | Bend Range Up | 0-48, INIT 2 |
+| +0x50 | Tone MFX type | 0 Thru (INIT), 21 Rotary, 23 Chorus, 29 Overdrive, 37 Delay, 87 JUNO Chorus |
+| +0x51 | Tone MFX Switch | INIT 1 (ON) |
+| +0x52 / +0x53 | MFX Cho Send / Rev Send | INIT 127 / 127 |
+| +0x60 + 2i | MFX parameters | u16 LE, the type's parameters in the manual's order (Chorus: filter, cutoff, pre-delay, rate sync, rate, note, depth, phase, low, high, balance 0-100, level) |
 
 Sound settings are stored twice: in the **panel layer** (once) and in each of the four **partial blocks**
 of the engine layer. All four partial copies changed together in every test. Values are u16 LE 0-1023
@@ -152,6 +158,33 @@ unless noted.
 | Amp Attack / Decay / Sustain / Release | +0x6A6 / +0x6A8 / +0x6AA / +0x6AC | +0x38A / +0x38E / +0x396 / +0x390, + k*0x10 |
 | LFO Pitch depth | +0x68B signed byte, fully right = 100 | +0x40B + k*0x68 |
 | OSC 1-4 level sliders | +0x671..+0x674 bytes 0-127 (INIT: OSC 1 127, others 0) | +0xD8 + i*0x7C |
+
+SH4dGM synth tones: `js/sh4dgm-synth.js` turns a TracksGM patch into these fields (unit scales are
+guesses until checked by ear); test file from `tests/sh4dgm_synth_test.mjs`.
+
+More fields from backup-7-osc (14 Dec 2026; project files `sh4d/backup-7-osc.SVD`, slots 028-047, test
+`node roland/sh-4d/tests/tone7_check.mjs <file>` rebuilds them byte for byte). The engine layer has one
+partial per oscillator (partial k = OSC k+1).
+
+| Field | Panel | Engine |
+|---|---|---|
+| Filter Decay / Sustain / Release | +0x6C4 / +0x6C6 / +0x6C8 | +0x330 / +0x33C / +0x334 + k*0x18 |
+| Filter KYBD | +0x6C0 u16, fully right = 200 | +0x102 + k*0x7C |
+| Cutoff Velo Sense | +0x6CE signed byte (backup-9) | +0x105 + k*0x7C |
+| LFO Rate Sync | +0x688 (INIT 1 = ON) | +0x3FD + k*0x68 |
+| HPF cutoff | +0x6BA u16 0-1023 | +0x5E8 + k*0x24 |
+| Drive | +0x6CC byte 0-255 | +0x5F9 + k*0x24 |
+| LFO Fade | +0x68E u16 0-1023 | +0x408 + k*0x68 |
+| LFO wave | +0x685 (square = 4) | +0x3FC + k*0x68 (square 4; INIT panel 0 vs engine 1) |
+| LFO rate | +0x686 u16 (INIT 650, max 1023; 88 showed "2", 9 showed "1/8": tempo-synced in INIT) | +0x3FE byte, not a copy (650:12, 1023:0, 88:21, 9:11): not writable yet |
+| OSC k wave (SH-4d model) | +0x720 + k*0x2C: 1 SAW, 2 SQR, 3 TRI, 4 SINE, 5 RAMP, 6 JUNO, 7 TRI2, 8 TRI3, 9 SINE2, 10 SSAW, 11 NOISE | +0x5E0/+0x5E1 + k*0x24: 1/(wave-1) for 1-9, SSAW 3/8, NOISE 4/8 (backup-8) |
+| OSC k coarse / fine | +0x721 / +0x722 + k*0x2C (signed) | +0xDA / +0xDB + k*0x7C |
+| OSC k PW / PWM / Fat | +0x723 / +0x724 / +0x725 + k*0x2C (0-63) | +0x5E4 (panel + 64) / +0x5E5 / +0x5ED (panel + 64) + k*0x24 |
+| Partial k on/off | none | byte +0xA8 + k*0x0C (INIT SH-4d: only partial 1 on; presets: all on). OSC 2-4 are silent while off |
+| PCM OSC k wave 1-53 | none seen | u16 +0xF2 + k*0x7C, an internal index: waves 1-10 = 1-10, 44-53 (pianos, EPs, mallets) = 483-492; 11-43 not mapped (INIT: OSC 1 483 JD Piano A, OSC 2 484) |
+
+Filter Decay fully left (slot 036) changed nothing: INIT's filter decay is already 0. Slot 031 (fine 15)
+also moved the engine amp decay and LFO bytes seen after Porta/MODEL changes (derived values).
 
 `sh4d-core.js` `readTone` / `setTone` / `copyTone` / `setToneName` use these; `setTone` writes both
 layers. Test: `node roland/sh-4d/tests/tone_check.mjs <backup-6-tones.SVD> [out/SH4d.svd]` reads
