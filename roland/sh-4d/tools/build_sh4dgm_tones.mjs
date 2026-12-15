@@ -73,6 +73,9 @@ for (let gm = 1; gm <= 128; gm++) {
   if ([14, 109, 113].includes(gm)) setTone(svd, n, 'osc2', 127);   // quiet PCM percussion: both partials full
   if (edits[gm]) svd.u8.set(Buffer.from(edits[gm], 'base64'), recAt(n));
   if (LEVELS[gm]) setTone(svd, n, 'level', LEVELS[gm]);
+  // Voicing (Ian 15 Dec): GM tones are polyphonic, except synth leads 81-88 (mono with glide).
+  const lead = gm >= 81 && gm <= 88;
+  setTone(svd, n, 'poly', lead ? 0 : 1); if (!lead) setTone(svd, n, 'porta', 0);
   const r = readTone(svd, n);
   console.log(r.name.padEnd(16), r.modelName.padEnd(6), wave ? `PCM ${wave}` : '', STRINGS[gm] || '', edits[gm] ? 'EDITED' : DESIGN[gm] ? 'DESIGNED' : fx || '', r.porta ? `porta ${r.portaTime}` : '');
 }
