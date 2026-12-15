@@ -1,10 +1,10 @@
-// SH4dGM tone bank 0.5 (0.5: quiet tones fixed from a measured variant test; 0.4: Levels balanced from the 15 Dec bank recording; 0.3: Ian's hand edits kept, 5 tones redesigned; 0.2: tone MFX, porta time, PCM organs/bells/pad, cutoff velocity): writes all 128 GM user tones (001-128) into a copy of an SH-4d backup.
+// SH4dGM tone bank 0.5 (0.5: quiet tones fixed from a measured variant test, Cross FM EP 2 / celesta / music box / tubular bells; 0.4: Levels balanced from the 15 Dec bank recording; 0.3: Ian's hand edits kept, 5 tones redesigned; 0.2: tone MFX, porta time, PCM organs/bells/pad, cutoff velocity): writes all 128 GM user tones (001-128) into a copy of an SH-4d backup.
 // Each tone is a TracksGM patch (novation/circuit/tracksgm/tracksgm_patches.json) translated onto INIT
 // (data/sh4d-init-tones.json) by js/sh4dgm-synth.js; pianos, EPs and mallets use PCM model waves.
 // String ensembles use the hand-tuned variants Ian liked in synth test 9 (064 SSaw, 065 PWM).
 // usage (repo root): node roland/sh-4d/tools/build_sh4dgm_tones.mjs <backup.SVD> <out/SH4d.svd>
 import { readFileSync, writeFileSync } from 'node:fs';
-import { readSvd, readTone, setTone, setOscWave, setMfx, setPcmWave } from '../js/sh4d-core.js';
+import { readSvd, readTone, setTone, setOscWave, setMfx, setPcmWave, setToneName, setTime, setCrossFm, TIME_FIELDS } from '../js/sh4d-core.js';
 import { translate, writeSynth, shCut, shTime } from '../js/sh4dgm-synth.js';
 const [inp, out] = process.argv.slice(2);
 if (!out) { console.error('usage: build_sh4dgm_tones.mjs <backup.SVD> <out/SH4d.svd>'); process.exit(1); }
@@ -12,7 +12,7 @@ const svd = readSvd(readFileSync(inp));
 const here = (p) => new URL(p, import.meta.url);
 const tg = JSON.parse(readFileSync(here('../../../novation/circuit/tracksgm/tracksgm_patches.json'))).patches;
 const init = JSON.parse(readFileSync(here('../data/sh4d-init-tones.json')));
-const INIT = { sh4d: Buffer.from(init.sh4d, 'base64'), pcm: Buffer.from(init.pcm, 'base64') };
+const INIT = { sh4d: Buffer.from(init.sh4d, 'base64'), pcm: Buffer.from(init.pcm, 'base64'), crossfm: Buffer.from(init.crossfm, 'base64') };
 // GM program (1-based) -> [PCM wave (manual p.177), keepEnv]. keepEnv: the patch's own envelope (mallets,
 // bells, organs, pads); otherwise a piano-style decay.
 const PCM = { 1: [45], 2: [45], 3: [44], 4: [45], 5: [47], 6: [46], 9: [53, 1], 10: [52, 1], 11: [34, 1],
@@ -62,12 +62,36 @@ const DESIGN = {
 // 120: OSC 2-3 also NOISE (three noise sources, about +5 dB; cutoff and drive gave nothing).
 const QUIET = { 7: { osc2: 127 }, 14: { pcm: 51, osc1Coarse: 12, osc2Coarse: 24 }, 101: { cutoff: 400 }, 113: { pcm: 27 },
   120: { waves: [11, 11, 11], osc2: 127, osc3: 127 }, 121: { osc1: 127 }, 123: { cutoff: 800 }, 126: { cutoff: 800, osc1: 127 } };
+// Cross FM tones (0.5, decoded from backup-11/12): two sine operators, designed from scratch. Times are panel
+// values from the amp-envelope calibration (shTime), written through the engine time curve (setTime).
+// fm: ratio = modulator semitones above the carrier (0 = 1.0, 22 = 3.56, 24 = 4.0, 31 = 6.0), depth 0-63,
+// mod env decay (sus 0-511). amp: [decay s, release s]. Levels are first guesses until measured.
+const FM = {
+  6: { fm: { ratio: 0, depth: 24, dcy: shTime(0.8), sus: 80 }, amp: [3, 0.4], octave: 0 },   // DX-style EP
+  9: { fm: { ratio: 24, depth: 20, dcy: shTime(0.25), sus: 0 }, amp: [1.5, 0.6], octave: 1 },   // Celesta
+  11: { fm: { ratio: 31, depth: 22, dcy: shTime(0.4), sus: 0 }, amp: [2.5, 1], octave: 1 },     // Music Box
+  15: { fm: { ratio: 22, depth: 36, dcy: shTime(2.5), sus: 0 }, amp: [5, 2], octave: 0 },        // Tubular Bells
+};
+const FM_LEVEL = 100;
+const CURVE_TIMES = true;   // decision pending (Ian, 15 Dec): curve every designed tone's times, or only the FM tones
 const STRINGS = { 49: 'ssaw', 50: 'pwm', 51: 'ssaw', 52: 'pwm' };
 const recAt = (n) => svd.patc + 16 + n * 0x800;
 const LEVELS = JSON.parse(readFileSync(here('../data/sh4dgm-levels.json'))).levels;   // balanced from a recording
 const edits = JSON.parse(readFileSync(here('../data/sh4dgm-tone-edits.json'))).tones;   // Ian's hand edits win
 for (let gm = 1; gm <= 128; gm++) {
-  const n = gm - 1, [wave, keepEnv] = PCM[gm] || [0];
+  const n = gm - 1, [wave, keepEnv] = FM[gm] ? [0] : PCM[gm] || [0];
+  if (FM[gm]) {
+    const d = FM[gm];
+    svd.u8.set(INIT.crossfm, recAt(n));
+    setToneName(svd, n, `${String(gm).padStart(3, '0')} ${tg[n].name.trim()}`.slice(0, 16));
+    setCrossFm(svd, n, { atk: 0, ...d.fm });
+    setTone(svd, n, 'ampAttack', 0); setTime(svd, n, 'ampDecay', shTime(d.amp[0])); setTone(svd, n, 'ampSustain', 0);
+    setTime(svd, n, 'ampRelease', shTime(d.amp[1])); setTone(svd, n, 'octave', d.octave);
+    const fx = FXFOR(gm); if (fx) setMfx(svd, n, ...FX[fx]);
+    setTone(svd, n, 'level', FM_LEVEL); setTone(svd, n, 'poly', 1); setTone(svd, n, 'porta', 0);
+    console.log(readTone(svd, n).name.padEnd(16), 'Cross FM', fx || '');
+    continue;
+  }
   svd.u8.set(wave ? INIT.pcm : INIT.sh4d, recAt(n));
   const b = Uint8Array.from(Buffer.from(tg[n].data, 'hex'));
   const name = `${String(gm).padStart(3, '0')} ${tg[n].name.trim()}`.slice(0, 16);
@@ -76,6 +100,9 @@ for (let gm = 1; gm <= 128; gm++) {
   if (DESIGN[gm]) { const [waves, set] = DESIGN[gm]; waves.forEach((w, k) => setOscWave(svd, n, k, w)); for (const [k, v] of Object.entries(set)) setTone(svd, n, k, v); }
   const fx = FXFOR(gm); if (fx) setMfx(svd, n, ...FX[fx]);
   if ([14, 109, 113].includes(gm)) setTone(svd, n, 'osc2', 127);   // quiet PCM percussion: both partials full
+  // 0.5: the engine stores envelope times on a curve (sh4d-core timeToEngine); earlier banks copied the
+  // knob value, so every time played longer than designed. Ian's edits already hold the unit's own values.
+  if (CURVE_TIMES) for (const f of TIME_FIELDS) setTime(svd, n, f, readTone(svd, n)[f]);
   if (edits[gm]) svd.u8.set(Buffer.from(edits[gm], 'base64'), recAt(n));
   for (const [k, v] of Object.entries(QUIET[gm] || {})) {
     if (k === 'pcm') { setPcmWave(svd, n, 0, v); setPcmWave(svd, n, 1, v); } else if (k === 'waves') v.forEach((w, i) => setOscWave(svd, n, i, w)); else setTone(svd, n, k, v);
