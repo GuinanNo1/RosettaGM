@@ -62,6 +62,21 @@ The log stays out of the repo (project files only). 327 requests, 2 unanswered, 
   retrigger (only on Drum-type steps) are not used yet; none were needed here.
 - The Listen step was not run (no incoming notes in the log).
 
+## Second Probe log: Listen test (James, 15 Dec 2026)
+
+Same project (slot 2), Probe 0.1 with Listen on (log in project files `seqtrak/probe-logs/`).
+
+- **DrumKit keys confirmed:** on KICK (DrumKit), keys 1-7 send notes **60-66** on channel 1, each preceded by
+  `01 10 3D nn` (DrumKitCurrentElement, nn = 0-6) and followed by `01 10 2C nn`. So a kit track's note n
+  plays element n − 60. Which drum each element is still needs the kit's element names (`18 00 02`, not
+  read yet; the unit sends only the element number when a key is pressed).
+- Selecting SNARE (`01 10 27 01`) and pressing a key sent note 60 on channel 2: a Drum-type track plays
+  from note 60. Later key presses went back to KICK (`01 10 27 00`).
+- KICK's pattern gained a note: element 0 (note 60) at time **1200**, gate 120 (step 11, exactly on the
+  step boundary, not +60). If James entered it with a step button, front-panel notes on a kit track count
+  from the step start, which supports Seqtrak2MIDI's per-pattern guess. Ask him how he added it.
+- This was the Probe, not Seqtrak2MIDI: the Seqtrak2MIDI test (below) is still to do.
+
 ## Seqtrak2MIDI 0.1 (built 15 Dec 2026, not yet run on a SEQTRAK)
 
 Page `yamaha/seqtrak/seqtrak2midi/`; core `js/s2m-core.js` (Link, `readProject`, `buildSong`, GM choices),
