@@ -22,6 +22,7 @@ Encodes with macOS's built-in afconvert (or ffmpeg if present; otherwise keeps W
   python3 record_sh4d_tones.py --only tones      # tones | kits | hits
   python3 record_sh4d_tones.py --group JUNO-106  # one OSC model group
   python3 record_sh4d_tones.py --flagged         # redo takes flagged noisy or clipped
+  python3 record_sh4d_tones.py --user            # SH4dGM user tones 001-128, one note each (~6 min)
 
 Output (default ~/Documents/Claude/Roland/SH-4D/previews/):
   tones/t-<LSB>-<PC>.m4a   kits/kit-<PC>.m4a   kits/<PC>/<note>.m4a
@@ -197,7 +198,7 @@ def write_index(manifest, out):
         sub = os.path.dirname({'tone': 'tones/x', 'kit': 'kits/x', 'hit': f'kits/{m["pc"]:02d}/x'}[m['kind']])
         f = f'{sub}/{m["file"]}'
         if m['kind'] == 'tone':
-            idx['tones'][f'{TONE_MSB}.{m["lsb"]}.{m["pc"]}'] = f
+            idx['tones'][f'{m.get("msb", TONE_MSB)}.{m["lsb"]}.{m["pc"]}'] = f
         elif m['kind'] == 'kit':
             idx['tones'][f'{KIT_MSB}.{KIT_LSB}.{m["pc"]}'] = f
         else:
@@ -207,6 +208,11 @@ def write_index(manifest, out):
 
 def jobs(data, args):
     """Yield (key, kind, label, rel_path, meta)."""
+    if args.user:   # SH4dGM user tones 001-128 (MSB 87, LSB 0): one plain note each (C2 for basses 33-40)
+        for pc in range(128):
+            yield (f'u-0-{pc:03d}', 'tone', f'User tone {pc + 1:03d}', f'tones/u-0-{pc:03d}',
+                   dict(name=f'{pc + 1:03d}', cat='bass' if 32 <= pc <= 39 else 'user', msb=87, lsb=0, pc=pc, single=True))
+        return
     if args.only in (None, 'tones'):
         for g in data['groups']:
             if args.group and g['name'].lower() != args.group.lower():
@@ -233,7 +239,8 @@ def main():
     ap.add_argument('--no-hits', action='store_true', help='skip the per-instrument kit hits')
     ap.add_argument('--redo', action='store_true', help='record again even if the file exists')
     ap.add_argument('--flagged', action='store_true', help='record again only takes flagged noisy or clipped')
-    ap.add_argument('--out', default=DEFAULT_OUT)
+    ap.add_argument('--user', action='store_true', help='SH4dGM: record user tones 001-128 (default out: previews-sh4dgm/)')
+    ap.add_argument('--out')
     ap.add_argument('--midi', help='MIDI output name (part of it)')
     ap.add_argument('--audio', help='audio input name (part of it), e.g. Flow; default: the SH-4d\'s USB audio')
     ap.add_argument('--inputs', help='input channels to record, 1-based: "5,6" (stereo) or "5" (mono); default 1,2')
@@ -250,6 +257,7 @@ def main():
                                  for d in sd.query_devices() if d['max_input_channels'] > 0], sep='\n  ')
         return
 
+    args.out = args.out or (DEFAULT_OUT + '-sh4dgm' if args.user else DEFAULT_OUT)
     data = json.load(open(TONES_JSON))
     todo = list(jobs(data, args))
     if args.test:
@@ -274,9 +282,10 @@ def main():
         for i, (key, kind, label, rel, meta) in enumerate(left, 1):
             if kind == 'tone':
                 rig.silence()
-                rig.program(rig.part_ch, TONE_MSB, meta['lsb'], meta['pc'])
+                rig.program(rig.part_ch, meta.get('msb', TONE_MSB), meta['lsb'], meta['pc'])
                 time.sleep(SETTLE)
-                notes = [36] if meta['cat'] in BASS_CATS else [60, 64, 67] if meta['cat'] in CHORD_CATS else [60]
+                notes = ([36] if meta['cat'] == 'bass' else [60]) if meta.get('single') else \
+                    [36] if meta['cat'] in BASS_CATS else [60, 64, 67] if meta['cat'] in CHORD_CATS else [60]
                 ev = [(PRE, 'note_on', rig.part_ch, dict(note=n, velocity=VEL)) for n in notes]
                 ev += [(PRE + HOLD, 'note_off', rig.part_ch, dict(note=n, velocity=0)) for n in notes]
                 buf = rig.record(PRE + HOLD + TAIL, ev)
