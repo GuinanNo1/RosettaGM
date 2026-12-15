@@ -40,3 +40,4 @@
 | MIDI2SH4d | 0.11 | 15 Dec 2026 | Tones: SH4dGM user tones 001-128 by default (GM program n = user tone n, MSB 87 LSB 0); the saved file gets SH4dGM v0.1 in user tones 001-128 when they're empty. Backups whose 001-128 hold the user's own sounds start on the presets (switch with Tones; picking SH4dGM then replaces them, with a warning). Chords on the mono leads 081-088 use the poly preset. ▶ plays the v0.1 recordings. |
 | Circuit2SH4d | 0.4 | 15 Dec 2026 | Same SH4dGM user tone default and Tones switch as MIDI2SH4d 0.11. |
 | Move2SH4d | 0.4 | 15 Dec 2026 | Same SH4dGM user tone default and Tones switch as MIDI2SH4d 0.11. |
+| SH4dGM page, MIDI2SH4d, Circuit2SH4d, Move2SH4d, SH4dDECK | 0.4.1, 0.11.1, 0.4.1, 0.4.1, 0.3.1 | 15 Dec 2026 | Tone ▶ previews use a fresh audio element per press: pressing the next ▶ before the last preview ended gave a short burst of noise in Chrome (Ian). |

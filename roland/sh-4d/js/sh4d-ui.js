@@ -152,7 +152,9 @@ export async function loadToneAudio(url) {
 }
 // User tones (MSB 87) only have a recording when they hold the SH4dGM bank (t.sh4dgm).
 export const hasToneAudio = (t) => !!(t && (t.msb !== 87 || t.sh4dgm) && toneAudio?.[`${t.msb}.${t.lsb}.${t.pc}`]);
-export function stopToneAudio() { toneEl?.pause(); if (toneBtn) { toneBtn.innerHTML = PLAY_ICON; toneBtn.classList.remove('on'); } toneBtn = null; }
+// Each press gets a fresh Audio element and the old one is paused and emptied: swapping src on a playing
+// element made Chrome play a short burst of noise when a new ▶ was pressed before the last one ended (Ian, 15 Dec).
+export function stopToneAudio() { if (toneEl) { toneEl.onended = null; toneEl.pause(); toneEl.removeAttribute('src'); toneEl.load(); toneEl = null; } if (toneBtn) { toneBtn.innerHTML = PLAY_ICON; toneBtn.classList.remove('on'); } toneBtn = null; }
 // A ▶ button for tone t (getTone() is read on each press, so the button follows the picker).
 export function toneAudioBtn(getTone) {
   const b = document.createElement('button');
@@ -161,8 +163,8 @@ export function toneAudioBtn(getTone) {
   b.addEventListener('click', () => {
     const again = toneBtn === b; stopToneAudio(); if (again) return;
     const t = getTone(); if (!hasToneAudio(t)) return;
-    toneEl ??= new Audio(); toneEl.src = toneAudio[`${t.msb}.${t.lsb}.${t.pc}`]; toneEl.onended = () => { if (toneBtn === b) stopToneAudio(); };
-    toneEl.play().catch(() => stopToneAudio());
+    toneEl = new Audio(); toneEl.src = toneAudio[`${t.msb}.${t.lsb}.${t.pc}`]; const el = toneEl; el.onended = () => { if (toneEl === el) stopToneAudio(); };
+    el.play().catch(() => { if (toneEl === el) stopToneAudio(); });
     toneBtn = b; b.classList.add('on'); b.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8"/></svg>';
   });
   sync(); b.sync = sync;

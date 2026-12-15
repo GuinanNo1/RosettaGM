@@ -2,7 +2,7 @@
 // ▶ SH-4d plays the recording of the picked preset (audio/tones/), ▶ GM plays the General MIDI sound it
 // stands for (EP_GM samples). "Try" opens a Model + Sound picker in the row: a different pick goes on the
 // swap list at the bottom (kept in this browser only; the map itself doesn't change).
-import { loadTones, esc, tonePicker, loadToneAudio, toneAudioBtn, stopToneAudio, playGm, stopGm, PLAY_ICON, loadSh4dgmBank, download } from './sh4d-ui.js?v=20261215g';
+import { loadTones, esc, tonePicker, loadToneAudio, toneAudioBtn, stopToneAudio, playGm, stopGm, PLAY_ICON, loadSh4dgmBank, download } from './sh4d-ui.js?v=20261215h';
 import { toneIndex, readSvd, sh4dgmState, sh4dgmNames, writeSh4dgm, TONE_MODELS, TONE_REC } from './sh4d-core.js?v=20261215g';
 
 const FAMILIES = ['Piano', 'Chromatic Percussion', 'Organ', 'Guitar', 'Bass', 'Strings', 'Ensemble', 'Brass', 'Reed', 'Pipe', 'Synth Lead', 'Synth Pad', 'Synth Effects', 'Ethnic', 'Percussive', 'Sound Effects'];
