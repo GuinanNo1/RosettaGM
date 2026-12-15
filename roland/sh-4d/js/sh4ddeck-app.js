@@ -2,9 +2,9 @@
 // each part's tone, octave, level, pan, mute and effect sends for the whole chain or one pattern,
 // then save SH4d.svd. Reader and field offsets: sh4d-core.js (readMix / setMix / patternGroups).
 import { readSvd, readPattern, partNotes, patternGroups, chainFrom, readMix, setMix, transposePart, toneIndex, slotName, REC, PARTS } from './sh4d-core.js?v=20261215g';
-import { esc, loadTones, tonePicker, drawRoll, makePlayer, download, noteName, partName, PART_VARS, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261215g';
+import { esc, loadTones, tonePicker, drawRoll, makePlayer, download, noteName, partName, PART_VARS, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261215h';
 
-const VERSION = '0.3';
+const VERSION = '0.3.1';
 const $ = (s) => document.querySelector(s);
 $('#version').textContent = `v${VERSION}`;
 const state = { svd: null, idx: null, groups: [], g: -1, scope: 'all', dirty: new Set(), undo: [] };

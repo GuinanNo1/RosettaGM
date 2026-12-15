@@ -2,13 +2,16 @@
 // ▶ SH-4d plays the recording of the picked preset (audio/tones/), ▶ GM plays the General MIDI sound it
 // stands for (EP_GM samples). "Try" opens a Model + Sound picker in the row: a different pick goes on the
 // swap list at the bottom (kept in this browser only; the map itself doesn't change).
-import { loadTones, esc, tonePicker, loadToneAudio, toneAudioBtn, stopToneAudio, playGm, stopGm, PLAY_ICON, loadSh4dgmBank, download } from './sh4d-ui.js?v=20261215g';
-import { toneIndex, readSvd, sh4dgmState, sh4dgmNames, writeSh4dgm, TONE_MODELS, TONE_REC } from './sh4d-core.js?v=20261215g';
+import { loadTones, esc, tonePicker, loadToneAudio, toneAudioBtn, stopToneAudio, playGm, stopGm, PLAY_ICON, loadSh4dgmBank, download } from './sh4d-ui.js?v=20261215h';
+import { setupMode } from '../../../novation/circuit/js/mode.js';
+import { toneIndex, readSvd, sh4dgmState, sh4dgmNames, writeSh4dgm, TONE_MODELS, TONE_REC, USER_TONES } from './sh4d-core.js?v=20261215g';
 
 const FAMILIES = ['Piano', 'Chromatic Percussion', 'Organ', 'Guitar', 'Bass', 'Strings', 'Ensemble', 'Brass', 'Reed', 'Pipe', 'Synth Lead', 'Synth Pad', 'Synth Effects', 'Ethnic', 'Percussive', 'Sound Effects'];
 const num = (n) => `<td class="c-num">${n}</td>`;
 const pad3 = (n) => String(n).padStart(3, '0');
 const KEY = 'rosettagm-sh4dgm-swaps';
+// Simple/Advanced (Advanced shows the SH4dGM-only backup and the swap list; Ian, 15 Dec 2026).
+setupMode('sh4dgm');
 
 const [tones, suggest] = await Promise.all([
   loadTones(new URL('../data/sh4d-tones.json?v=20261212e', import.meta.url)),
@@ -173,7 +176,21 @@ if (bank) {
 
 let bk = null;
 const row = document.querySelector('#bk-row'), okWrap = document.querySelector('#bk-ok-wrap'), ok = document.querySelector('#bk-ok'), save = document.querySelector('#bk-save');
-const syncSave = () => { save.disabled = !bk || bk.st === 'bank' || (bk.st === 'own' && !ok.checked); };
+const onlyOk = document.querySelector('#only-ok'), onlySave = document.querySelector('#only-save');
+const syncSave = () => { save.disabled = !bk || bk.st === 'bank' || (bk.st === 'own' && !ok.checked); onlySave.disabled = !bk || !onlyOk.checked; };
+onlyOk.addEventListener('change', syncSave);
+// SH4dGM-only: user tones 001-128 = SH4dGM v0.1, 129-256 = INIT TONE (data/sh4d-init-tones.json); nothing else changes.
+const initTone = fetch(new URL('../data/sh4d-init-tones.json?v=20261215', import.meta.url)).then((r) => r.json())
+  .then((j) => Uint8Array.from(atob(j.sh4d), (c) => c.charCodeAt(0))).catch(() => null);
+onlySave.addEventListener('click', async () => {
+  const init = await initTone;
+  if (!bk || !init) { bkStatus.textContent = "Couldn't load the INIT TONE template. Reload the page to try again."; return; }
+  const out = { ...bk.svd, u8: bk.svd.u8.slice(), userNames: [...bk.svd.userNames] };
+  writeSh4dgm(out, bank);
+  for (let n = 128; n < USER_TONES; n++) out.u8.set(init, out.patc + 16 + n * TONE_REC);
+  download(out.u8, 'SH4d.svd');
+  bkStatus.textContent = 'Downloaded an SH4dGM-only SH4d.svd: user tones 001-128 SH4dGM v0.1, 129-256 INIT TONE. Keep your original backup.';
+});
 async function readBackup(file) {
   bk = null; row.hidden = true;
   try {
@@ -189,7 +206,7 @@ async function readBackup(file) {
       empty: 'User tones 001-128 are empty in this backup: ready to save.',
       own: `${own} of your user tones 001-128 hold sounds of your own (for example ${svd.userNames.slice(0, 128).find((n) => n !== 'INIT TONE')}). Saving replaces them: tick the box to go ahead, or keep them by saving them to user tones 129-256 on the SH-4d first.`,
     }[st] + (/^sh4d\.svd$/i.test(file.name) ? '' : ' The saved file is named SH4d.svd.');
-    okWrap.hidden = st !== 'own'; ok.checked = false; row.hidden = false; syncSave();
+    okWrap.hidden = st !== 'own'; ok.checked = false; onlyOk.checked = false; row.hidden = false; syncSave();
   } catch (e) { bkStatus.textContent = `Couldn't read ${file.name}: ${e.message}.`; }
 }
 const drop = document.querySelector('#drop-bk'), input = document.querySelector('#bk');
@@ -203,5 +220,5 @@ save.addEventListener('click', () => {
   const out = { ...bk.svd, u8: bk.svd.u8.slice(), userNames: [...bk.svd.userNames] };
   writeSh4dgm(out, bank);
   download(out.u8, 'SH4d.svd');
-  bkStatus.textContent = 'Saved SH4d.svd with SH4dGM v0.1 in user tones 001-128. Restore it on the SH-4d (step 3), and keep your original backup.';
+  bkStatus.textContent = 'Downloaded SH4d.svd with SH4dGM v0.1 in user tones 001-128. Restore it on the SH-4d (step 3), and keep your original backup.';
 });

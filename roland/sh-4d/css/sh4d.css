@@ -117,3 +117,8 @@ ol.steps li { margin: 4px 0; }
 .gmmap td.c-sug { font-size: 0.85rem; white-space: nowrap; }
 .gmmap .sugrow { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
 .gmmap .sugrow .btn.trybtn { padding: 1px 8px; }
+
+/* SH4dGM page: SH4dGM-only backup (Advanced). */
+.sh-only { margin: 12px 0; }
+.sh-only .warnings { margin-bottom: 8px; }
+#get, #map { scroll-margin-top: 70px; }
