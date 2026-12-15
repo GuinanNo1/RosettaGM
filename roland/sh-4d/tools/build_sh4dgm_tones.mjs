@@ -1,4 +1,4 @@
-// SH4dGM tone bank 0.3 (0.3: Ian's hand edits kept, 5 tones redesigned; 0.2: tone MFX, porta time, PCM organs/bells/pad, cutoff velocity): writes all 128 GM user tones (001-128) into a copy of an SH-4d backup.
+// SH4dGM tone bank 0.4 (0.4: Levels balanced from the 15 Dec bank recording; 0.3: Ian's hand edits kept, 5 tones redesigned; 0.2: tone MFX, porta time, PCM organs/bells/pad, cutoff velocity): writes all 128 GM user tones (001-128) into a copy of an SH-4d backup.
 // Each tone is a TracksGM patch (novation/circuit/tracksgm/tracksgm_patches.json) translated onto INIT
 // (data/sh4d-init-tones.json) by js/sh4dgm-synth.js; pianos, EPs and mallets use PCM model waves.
 // String ensembles use the hand-tuned variants Ian liked in synth test 9 (064 SSaw, 065 PWM).
@@ -59,6 +59,7 @@ const DESIGN = {
 };
 const STRINGS = { 49: 'ssaw', 50: 'pwm', 51: 'ssaw', 52: 'pwm' };
 const recAt = (n) => svd.patc + 16 + n * 0x800;
+const LEVELS = JSON.parse(readFileSync(here('../data/sh4dgm-levels.json'))).levels;   // balanced from a recording
 const edits = JSON.parse(readFileSync(here('../data/sh4dgm-tone-edits.json'))).tones;   // Ian's hand edits win
 for (let gm = 1; gm <= 128; gm++) {
   const n = gm - 1, [wave, keepEnv] = PCM[gm] || [0];
@@ -69,7 +70,9 @@ for (let gm = 1; gm <= 128; gm++) {
   if (STRINGS[gm]) { const [waves, set] = STR[STRINGS[gm]]; waves.forEach((w, k) => setOscWave(svd, n, k, w)); for (const [k, v] of Object.entries(set)) setTone(svd, n, k, v); }
   if (DESIGN[gm]) { const [waves, set] = DESIGN[gm]; waves.forEach((w, k) => setOscWave(svd, n, k, w)); for (const [k, v] of Object.entries(set)) setTone(svd, n, k, v); }
   const fx = FXFOR(gm); if (fx) setMfx(svd, n, ...FX[fx]);
+  if ([14, 109, 113].includes(gm)) setTone(svd, n, 'osc2', 127);   // quiet PCM percussion: both partials full
   if (edits[gm]) svd.u8.set(Buffer.from(edits[gm], 'base64'), recAt(n));
+  if (LEVELS[gm]) setTone(svd, n, 'level', LEVELS[gm]);
   const r = readTone(svd, n);
   console.log(r.name.padEnd(16), r.modelName.padEnd(6), wave ? `PCM ${wave}` : '', STRINGS[gm] || '', edits[gm] ? 'EDITED' : DESIGN[gm] ? 'DESIGNED' : fx || '', r.porta ? `porta ${r.portaTime}` : '');
 }

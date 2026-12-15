@@ -57,6 +57,14 @@ synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d
   back over the translation (a rebuild on backup-10 reproduces his tones byte for byte). Hints for the
   translator: shorter Porta Time on brass (36), porta off on Synth Bass 1, less filter env on basses.
 
+- **Tone bank 0.3/0.4** (15 Dec): Ian's notes fixed by hand designs in the builder (`DESIGN`: 023, 025,
+  037, 038, 047, 059, 060, 061, 110, 117, 120); breath noise capped at 30 (GM 1-96); SH-4d band-pass is far
+  too quiet, so Circuit band-pass patches use the low-pass. Noise IS filtered (noisecut takes: cutoff
+  0 -> 127 = -42 -> -14 dB). 0.4: `data/sh4dgm-levels.json` balances every tone to ~-15 dBFS from a
+  recording of all 128 (`calibrate_sh4d.py --only bank`, loudest 300 ms; Level is squared law).
+  Still short at Level 127: 007, 014, 093, 101, 105 (now LPF), 109, 113, 116, 120, 121, 123, 126.
+  File `sh4d/sh4dgm-tones-0.4/SH4d.svd`. Previews: record with record_sh4d_tones.py once final.
+
 ## Next steps (Ian, 14 Dec night)
 
 Tone bank 0.1 verdict (Ian): "no really bad ones, all could be improved, would do as a basic set at a
