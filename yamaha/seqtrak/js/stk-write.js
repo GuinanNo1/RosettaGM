@@ -123,7 +123,7 @@ export function buildPlan(song, routing, { sounds = {}, bars = 'auto', tempo } =
         if (!u.drumNotes.includes(n.note)) continue;
         const step = Math.round(n.tick * toStep);
         const prev = at.get(step);
-        if (!prev || n.vel > prev.vel) at.set(step, { t: step, note: 60, vel: n.vel, len: Math.max(1, n.dur * toStep), drum: true });
+        if (!prev || n.vel > prev.vel) at.set(step, { t: step, note: 60, gm: n.note, vel: n.vel, len: Math.max(1, n.dur * toStep), drum: true });
       }
       out.push(...at.values());
     } else if (u.type) {
@@ -167,6 +167,7 @@ export function buildPlan(song, routing, { sounds = {}, bars = 'auto', tempo } =
     tracks.push({
       part: u.part, track: TRACKS[u.part], type: u.type === 4 ? 4 : u.type, sound: sounds[u.part] ?? null,
       drumNotes: u.drumNotes, sources: u.sources.map((s) => s.name),
+      program: u.sources[0]?.program ?? null,
       patterns: keep.map((i) => ({ steps, events: pats[i] })),
     });
   }
@@ -203,7 +204,7 @@ function cut(ev, use, len, total) {
       const rel = e.t - s * len;
       const gate = Math.max(1, Math.min(16383, Math.round(e.len * STEP), Math.round((len - rel) * STEP)));
       per[s].push(e.drum
-        ? { step: Math.round(rel), note: 60, vel: clampVel(e.vel), gate: Math.min(gate, 16383) }
+        ? { step: Math.round(rel), note: 60, gm: e.gm, vel: clampVel(e.vel), gate: Math.min(gate, 16383) }
         // Piano-roll time counts from the step centre (seqtrak-docs): step s starts at s*120 + 60. Open question.
         : { time: Math.round(rel * STEP) + 60, note: e.note, vel: clampVel(e.vel), gate });
     }
@@ -218,6 +219,30 @@ function cut(ev, use, len, total) {
   return { sections, patterns, maxPatterns };
 }
 const clampVel = (v) => Math.max(1, Math.min(127, Math.round(v || 100)));
+
+// Scene mutes chosen on the page: "scene:part" keys. Returns a copy of the plan with those cells silent.
+export function withMutes(plan, muted) {
+  const scenes = plan.scenes.map((row, s) => row.map((v, p) => (muted.has(`${s}:${p}`) ? -1 : v)));
+  return { ...plan, scenes };
+}
+
+// The plan as a song for the General MIDI preview player (SongPreview in
+// native-instruments/maschine/js/m2mid/preview.js): scenes in order, each plan.steps long, muted cells silent.
+// Drum tracks play their GM drum notes, the others their source's GM program. Rough guide only: the SEQTRAK
+// plays its own presets.
+export function previewSong(plan) {
+  const ppq = 4 * STEP, len = plan.steps * STEP;
+  const tracks = plan.tracks.map((T) => ({ key: T.track, kind: T.type === 1 ? 'drums' : 'inst', gmProgram: (T.program ?? 0) + 1, events: [] }));
+  plan.scenes.forEach((row, s) => plan.tracks.forEach((T, i) => {
+    const pick = row[T.part];
+    if (pick < 0 || !T.patterns[pick]) return;
+    for (const e of T.patterns[pick].events) {
+      const t = T.type === 1 ? e.step * STEP : Math.max(0, e.time - 60);
+      tracks[i].events.push({ tick: s * len + t, dur: Math.min(e.gate, 16383), note: T.type === 1 ? (e.gm ?? 38) : e.note, vel: e.vel });
+    }
+  }));
+  return { ppq, beats: (plan.scenes.length * len) / ppq, tracks: tracks.filter((t) => t.events.length), sceneTicks: len };
+}
 
 // ---------- Link ----------
 // Like Seqtrak2MIDI's link, but writes pass isAllowedWrite instead of only Pattern Select. Paced 2 ms.

@@ -43,6 +43,13 @@
 .stk-picker { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .stk-picker input { width: 9em; }
 .stk-picker select { max-width: 22em; }
+.stk-grid { border-collapse: collapse; margin-top: 10px; }
+.stk-grid th, .stk-grid td { padding: 2px; text-align: center; font-size: 0.85rem; }
+.stk-grid th.trk { text-align: left; padding-right: 10px; white-space: nowrap; font-weight: 600; }
+.stk-grid td button { min-width: 2.4em; height: 2em; border: 1px solid var(--line, var(--soft)); border-radius: 4px; background: var(--soft); color: var(--ink); font: 600 0.85rem var(--mono); cursor: pointer; }
+.stk-grid td button.off { background: transparent; color: var(--muted); text-decoration: line-through; opacity: 0.6; }
+.stk-grid td span.none { color: var(--muted); }
+.stk-grid .now { outline: 2px solid var(--accent); outline-offset: -1px; }
 .stk-warn { border-left: 3px solid var(--accent); padding: 6px 12px; margin: 10px 0; }
 </style>
 </head>
@@ -184,6 +191,10 @@
     </div>
     <p class="hint" id="layout"></p>
     <ul class="hint" id="warnings"></ul>
+    <h3 class="r2e-sub">Song</h3>
+    <p class="hint">One column per scene, in the order the SEQTRAK plays them in Song mode. Each cell shows the pattern that plays (1-6). Click a cell to mute that track in that scene; muted cells are written as scene mutes. The preview uses General MIDI sounds as a rough guide, not the SEQTRAK presets.</p>
+    <div class="buildrow"><button class="btn" id="play" type="button">▶ Play preview</button><button class="btn small" id="unmute" type="button">Unmute all</button><span class="status" id="play-status"></span></div>
+    <div class="tablewrap"><table class="stk-grid" id="grid"></table></div>
   </section>
 
   <section class="panel" id="step-connect" hidden>
@@ -235,6 +246,6 @@
 <footer class="wrap sitefoot">
   <p>Not affiliated with Yamaha; "SEQTRAK" is a trademark of Yamaha Corporation. SEQTRAK protocol facts come from <a href="https://github.com/jaeggerr/seqtrak-docs">seqtrak-docs</a> by Jaeger (MIT licence). Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/stk-write-app.js?v=20261216a"></script>
+<script type="module" src="../js/stk-write-app.js?v=20261216b"></script>
 </body>
 </html>

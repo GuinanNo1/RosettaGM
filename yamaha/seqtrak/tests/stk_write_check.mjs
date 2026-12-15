@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import assert from 'node:assert/strict';
 import * as S from '../js/stk-sysex.js?v=20261216a';
-import { WriteLink, writePlan, buildPlan, defaultRouting, partUse, defaultSounds, presetList, suggestPreset } from '../js/stk-write.js?v=20261216a';
+import { WriteLink, writePlan, buildPlan, defaultRouting, partUse, defaultSounds, presetList, suggestPreset, withMutes, previewSong } from '../js/stk-write.js?v=20261216b';
 import { Link, readProject } from '../js/s2m-core.js?v=20261216a';
 import { writeSMF } from '../../../novation/circuit/js/midiwrite.js';
 import { parseMidi } from '../../../novation/circuit/js/midifile.js';
@@ -50,11 +50,12 @@ ok(/bass/i.test(nameOf(suggestPreset(list, 'Synth', 38))), 'bass preset for prog
 ok(presets.msb63[suggestPreset(list, 'DX', 4)][0] === 'DX', 'DX engine for the DX track');
 
 // 3. The made-up song (tests/demo-song.mjs) through a MIDI file, written and read back.
-async function roundTrip(song, label, { slot = 3, bars = 'auto' } = {}) {
+async function roundTrip(song, label, { slot = 3, bars = 'auto', mute = [] } = {}) {
   const routing = defaultRouting(song);
   const use = partUse(song, routing);
   const sounds = defaultSounds(song, use, list);
-  const plan = buildPlan(song, routing, { sounds, bars });
+  const plan = withMutes(buildPlan(song, routing, { sounds, bars }), new Set(mute));
+  for (const k of mute) { const [s, p] = k.split(':').map(Number); ok(plan.scenes[s][p] === -1, `${label}: cell ${k} muted in the plan`); }
   const fake = new FakeSeqtrak({ dropRate: 0.1, seed: 11 });
   const L = wire(fake, WriteLink);
   const log = await writePlan(L, plan, slot);
@@ -88,7 +89,15 @@ async function roundTrip(song, label, { slot = 3, bars = 'auto' } = {}) {
   // Through a real MIDI file, as MIDI2Seqtrak reads it.
   const smf = writeSMF(demoSong());
   const midi = parseMidi(smf.buffer.slice(smf.byteOffset, smf.byteOffset + smf.length));
-  const { plan, fake } = await roundTrip(midi, 'demo song');
+  const { plan, fake } = await roundTrip(midi, 'demo song', { mute: ['1:0', '2:7'] });
+  // Preview: every scene's unmuted notes, drums on their GM notes, muted cells silent.
+  const pv = previewSong(plan);
+  const kick = pv.tracks.find((t) => t.key === 'KICK');
+  ok(kick.kind === 'drums' && kick.events.every((e) => e.note === 36), 'preview: KICK plays GM 36');
+  ok(!kick.events.some((e) => e.tick >= pv.sceneTicks && e.tick < 2 * pv.sceneTicks), 'preview: KICK silent in muted scene 2');
+  const bass = pv.tracks.find((t) => t.key === 'SYNTH 1');
+  ok(bass.gmProgram === 39 && !bass.events.some((e) => e.tick >= 2 * pv.sceneTicks && e.tick < 3 * pv.sceneTicks), 'preview: SYNTH 1 on program 39, silent in muted scene 3');
+  ok(pv.beats === plan.scenes.length * plan.steps / 4, 'preview length = scenes x section');
   ok(plan.tracks.filter((t) => t.part <= 6 && t.type === 2).length === 2, 'two drum tracks re-typed for melodic parts');
   ok(fake.retypes.length === 2 && fake.retypes.every(([, t]) => t === 2), 'two re-types, both to Synth');
   ok(plan.tracks.find((t) => t.part === 4).drumNotes.join() === '46,49', 'crash shares HAT 2 when tracks run short');

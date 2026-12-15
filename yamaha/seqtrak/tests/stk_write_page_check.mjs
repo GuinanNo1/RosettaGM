@@ -51,6 +51,14 @@ for (const [tool, file] of [['midi2seqtrak', midiFile], ['tracks2seqtrak', packF
     const opts = await page.$$eval('#tracks select[data-sound="0"] option', (os) => os.map((o) => o.value));
     assert.ok(opts.length > 5, `${tool}: search keeps kick sounds (${opts.length})`);
     await page.selectOption('#tracks select[data-sound="0"]', opts[1]);
+    // Song grid: mute KICK in scene 2, then play the preview.
+    await page.click('#grid button[data-cell="1:0"]');
+    assert.ok(await page.$eval('#grid button[data-cell="1:0"]', (b) => b.classList.contains('off')), `${tool}: cell muted`);
+    await page.click('#play');
+    await page.waitForFunction(() => /^Scene \d+ of/.test(document.querySelector('#play-status').textContent), null, { timeout: 30000 });
+    if (shots) await page.screenshot({ path: `${shots}/${tool}-0.1-grid-${scheme}.png`, fullPage: true, clip: await page.$eval('#grid', (e) => { const r = e.getBoundingClientRect(); return { x: 0, y: r.top + scrollY - 190, width: 1280, height: r.height + 210 }; }) });
+    await page.click('#play');
+    assert.equal(await page.textContent('#play'), '▶ Play preview', `${tool}: preview stops`);
     if (shots) await page.screenshot({ path: `${shots}/${tool}-0.1-plan-${scheme}.png`, fullPage: true, clip: await page.$eval('#step-plan', (e) => { const r = e.getBoundingClientRect(); return { x: 0, y: r.top + scrollY - 10, width: 1280, height: Math.min(r.height + 20, 1400) }; }) });
     await page.click('#enable');
     await page.click('#list');
@@ -62,7 +70,8 @@ for (const [tool, file] of [['midi2seqtrak', midiFile], ['tracks2seqtrak', packF
     await page.waitForFunction(() => /^(Done|Stopped)/.test(document.querySelector('#run-status').textContent), null, { timeout: 300000 });
     const statusText = await page.textContent('#run-status');
     assert.ok(statusText.startsWith('Done'), `${tool}: ${statusText}`);
-    const st = await page.evaluate(() => ({ cur: window.__fake.current, writes: window.__fake.writes.length, saved: window.__fake.saved, sound0: window.__fake.sounds[0] }));
+    const st = await page.evaluate(() => ({ cur: window.__fake.current, writes: window.__fake.writes.length, saved: window.__fake.saved, sound0: window.__fake.sounds[0], mute: window.__fake.scenes[1].m[0], other: window.__fake.scenes[0].m[0] }));
+    assert.ok(st.mute === 1 && st.other === 0, `${tool}: KICK muted in scene 2 only`);
     assert.equal(st.writes, 0, `${tool}: nothing outside the write whitelist`);
     assert.equal(st.cur, 3, `${tool}: on project 4`);
     assert.equal(st.saved, 1, `${tool}: saved`);

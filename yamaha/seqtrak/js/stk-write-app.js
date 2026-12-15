@@ -1,7 +1,8 @@
 // MIDI2Seqtrak and Tracks2Seqtrak page (draft): load a song, route its parts to SEQTRAK tracks, pick a factory
 // preset per track, then write it into a project slot with the shared writer (stk-write.js).
 // <body data-tool="midi"> or "tracks" picks the loader.
-import { WRITE_VERSION, WriteLink, writePlan, buildPlan, defaultRouting, partUse, defaultSounds, presetList, engineOf } from './stk-write.js?v=20261216a';
+import { WRITE_VERSION, WriteLink, writePlan, buildPlan, defaultRouting, partUse, defaultSounds, presetList, engineOf, withMutes, previewSong } from './stk-write.js?v=20261216b';
+import { SongPreview } from '../../../native-instruments/maschine/js/m2mid/preview.js?v=20261207s';
 import { tracksSong, orderLabel } from './c2st-core.js?v=20261216a';
 import { TRACKS, dumpRequest, parseProjectList } from './stk-sysex.js?v=20261216a';
 import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
@@ -17,6 +18,8 @@ $('#version').textContent = `v${WRITE_VERSION}`;
 let presets = null, list = [], song = null, pack = null, routing = null, plan = null;
 const picks = {};                           // part -> { engine, num } the user chose
 const query = {};                           // part -> search text
+const muted = new Set();                    // "scene:part" cells muted on the song grid
+const player = new SongPreview();
 const ready = fetch('../data/seqtrak-presets.json?v=20261208a').then((r) => r.json()).then((j) => { presets = j; list = presetList(j); });
 
 // ---------- Load ----------
@@ -62,6 +65,7 @@ $('#order').addEventListener('change', fromPack);
 function newSong() {
   routing = defaultRouting(song);
   for (const k of Object.keys(picks)) delete picks[k];
+  muted.clear();
   $('#tempo').value = Math.round(song.tempo);
   $('#step-plan').hidden = false; $('#step-connect').hidden = false;
   update();
@@ -111,8 +115,58 @@ function update() {
   }).join('');
   $('#layout').textContent = `${plan.scenes.length} scene${plan.scenes.length > 1 ? 's' : ''} of ${plan.bars} bar${plan.bars > 1 ? 's' : ''} (${plan.steps} steps), ${plan.tempo} BPM.`;
   $('#warnings').innerHTML = [...(song.warn ?? []), ...plan.warn].map((w) => `<li>${esc(w)}</li>`).join('');
+  drawGrid();
   $('#step-write').hidden = false;
 }
+
+// ---------- Song grid and preview ----------
+const finalPlan = () => withMutes(plan, muted);
+function drawGrid() {
+  stopPreview();
+  for (const k of [...muted]) { const [sc, p] = k.split(':').map(Number); if (sc >= plan.scenes.length || (plan.scenes[sc]?.[p] ?? -1) < 0) muted.delete(k); }
+  const head = `<tr><th></th>${plan.scenes.map((_, i) => `<th data-col="${i}">${i + 1}</th>`).join('')}</tr>`;
+  const rows = plan.tracks.map((T) => `<tr><th class="trk">${T.track}</th>${plan.scenes.map((row, sc) => {
+    const v = row[T.part];
+    if (v < 0) return `<td data-col="${sc}"><span class="none">·</span></td>`;
+    const off = muted.has(`${sc}:${T.part}`);
+    return `<td data-col="${sc}"><button type="button" class="${off ? 'off' : ''}" data-cell="${sc}:${T.part}" title="${T.track}, scene ${sc + 1}: pattern ${v + 1}${off ? ' (muted)' : ''}. Click to ${off ? 'unmute' : 'mute'}.">${v + 1}</button></td>`;
+  }).join('')}</tr>`).join('');
+  $('#grid').innerHTML = head + rows;
+  $('#unmute').disabled = !muted.size;
+}
+$('#grid').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-cell]');
+  if (!b) return;
+  const k = b.dataset.cell;
+  if (muted.has(k)) muted.delete(k); else muted.add(k);
+  drawGrid();
+});
+$('#unmute').addEventListener('click', () => { muted.clear(); drawGrid(); });
+const showCol = (c) => document.querySelectorAll('#grid [data-col]').forEach((el) => el.classList.toggle('now', +el.dataset.col === c));
+function stopPreview() {
+  player.stop();
+  $('#play').textContent = '▶ Play preview';
+  $('#play-status').textContent = '';
+  showCol(-1);
+}
+$('#play').addEventListener('click', async () => {
+  if (player.playing) { stopPreview(); return; }
+  const fp = finalPlan(), song = previewSong(fp);
+  $('#play-status').textContent = 'Loading sounds…';
+  const secPerScene = (song.sceneTicks / song.ppq) * 60 / fp.tempo;
+  try {
+    const ok = await player.start(song, {
+      tempo: fp.tempo,
+      onPosition: (t) => { const c = Math.floor(t / secPerScene); showCol(c); $('#play-status').textContent = `Scene ${Math.min(c, fp.scenes.length - 1) + 1} of ${fp.scenes.length}`; },
+      onEnd: stopPreview,
+    });
+    if (!ok) { $('#play-status').textContent = 'Nothing to play.'; return; }
+    $('#play').textContent = '■ Stop';
+  } catch (err) {
+    $('#play-status').textContent = `Couldn't play the preview: ${err.message}`;
+    console.error(err);
+  }
+});
 $('#parts').addEventListener('change', (e) => {
   const t = e.target, v = t.value === '' ? null : +t.value;
   if (t.dataset.drum) routing.drums[t.dataset.drum] = v;
@@ -132,7 +186,7 @@ $('#tracks').addEventListener('input', (e) => {
   const again = document.querySelector(`[data-q="${t.dataset.q}"]`);
   again.focus(); again.setSelectionRange(pos, pos);
 });
-$('#bars').addEventListener('change', update);
+$('#bars').addEventListener('change', () => { muted.clear(); update(); });
 $('#tempo').addEventListener('change', update);
 
 // ---------- Connect ----------
@@ -213,7 +267,8 @@ $('#write').addEventListener('click', async () => {
   $('#bar-wrap').hidden = false; $('#run-status').classList.remove('error');
   $('#write-warnings').innerHTML = '';
   try {
-    lastLog = await writePlan(L, plan, slot, progress, { save: $('#save').checked });
+    stopPreview();
+    lastLog = await writePlan(L, finalPlan(), slot, progress, { save: $('#save').checked });
     $('#write-warnings').innerHTML = lastLog.warnings.map((w) => `<li>${esc(w)}</li>`).join('');
   } catch (e) {
     progress(`Stopped: ${e.message}`, 0);
@@ -221,7 +276,7 @@ $('#write').addEventListener('click', async () => {
     lastLog = { error: e.message };
     console.error(e);
   } finally {
-    lastLog = { tool: NAME, version: WRITE_VERSION, date: new Date().toISOString(), song: song.name, plan, ...lastLog, raw: L.raw };
+    lastLog = { tool: NAME, version: WRITE_VERSION, date: new Date().toISOString(), song: song.name, plan: finalPlan(), muted: [...muted], ...lastLog, raw: L.raw };
     $('#savelog').hidden = false;
     canWrite();
   }

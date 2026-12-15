@@ -21,6 +21,8 @@ Both pages exist and pass every test against the fake SEQTRAK; **nothing has run
 - Sounds: **a picker of SEQTRAK factory presets per track (Ian, 16 Dec)**, filtered by engine (Drum / Synth /
   DX), searchable, grouped by category, with the suggested default from the part's GM program or drum note.
   The SeqtrakGM map (`data/seqtrak-gm.json`) replaces the suggestion later.
+- Song grid + preview (Ian, 16 Dec): `withMutes(plan, cells)` and `previewSong(plan)` in `stk-write.js`; the page
+  mutes scene cells before writing and plays the plan through Maschine2MIDI's `SongPreview` (GM sounds, rough guide).
 - `js/c2st-core.js`: Circuit pack project -> song (CircuitGM `song.js` render, as Circuit2SH4d). Rhythm packs
   load too. Swing and probabilities aren't carried (warned).
 - Pages `midi2seqtrak/`, `tracks2seqtrak/` (one script `js/stk-write-app.js`), site entries in `data/site.json`,
