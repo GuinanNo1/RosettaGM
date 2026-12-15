@@ -73,7 +73,7 @@ const FM = {
   15: { fm: { ratio: 22, depth: 36, dcy: shTime(2.5), sus: 0 }, amp: [5, 2], octave: 0 },        // Tubular Bells
 };
 const FM_LEVEL = 100;
-const CURVE_TIMES = true;   // decision pending (Ian, 15 Dec): curve every designed tone's times, or only the FM tones
+const CURVE_TIMES = true;   // Ian 15 Dec: curve every designed tone's times (his own edits stay as saved)
 const STRINGS = { 49: 'ssaw', 50: 'pwm', 51: 'ssaw', 52: 'pwm' };
 const recAt = (n) => svd.patc + 16 + n * 0x800;
 const LEVELS = JSON.parse(readFileSync(here('../data/sh4dgm-levels.json'))).levels;   // balanced from a recording
