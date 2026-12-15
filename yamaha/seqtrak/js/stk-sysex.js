@@ -6,7 +6,7 @@
 // (F0 43 2n … 0B 00 00) and the Universal Identity Request. isReadOnly() is the guard the probe page
 // runs on every outgoing message, so nothing that writes can leave the page even by mistake.
 
-export const VERSION = '0.1';
+export const VERSION = '0.1';   // SEQTRAK Probe page version (the write helpers below don't change the Probe)
 
 export const TRACKS = ['KICK', 'SNARE', 'CLAP', 'HAT 1', 'HAT 2', 'PERC 1', 'PERC 2', 'SYNTH 1', 'SYNTH 2', 'DX', 'SAMPLER'];
 // PartAwmType (01 1p 3C): 1/2/3 are the app's Drum/Synth/DrumKit; 4 and 5 were seen on the DX and SAMPLER parts.
@@ -127,3 +127,69 @@ export const parseEvent = (d) => (d.length < 8 ? null : { time: int7(d.slice(0, 
 export const parseScene = (d) => (d.length < 25 ? null : { length: d[1], patterns: d.slice(2, 13), mutes: d.slice(14, 25) });
 
 export const noteName = (n) => `${['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][n % 12]}${Math.floor(n / 12) - 2}`;
+
+// ---------- Writes (MIDI2Seqtrak / Tracks2Seqtrak, draft 16 Dec 2026) ----------
+// Every write those pages may send, from seqtrak-docs 14-song-mode.md §5. isAllowedWrite() is the guard:
+// the writer's link refuses anything else, and tests/fake-seqtrak.js records anything else as a violation.
+// Never here: 01 31 xx (defragment), 01 34 00 (factory reset), the content channel, bulk dumps.
+const pc = (ah, am, al, data) => [0xF0, 0x43, 0x10, 0x7F, 0x1C, 0x0C, ah, am, al, ...data.map((b) => b & 0x7F), 0xF7];
+const b14 = (v) => [(v >> 7) & 0x7F, v & 0x7F];
+// Project select: Bank MSB 64, LSB 0, Program Change = slot (0-7), on channel 1.
+export const projectSelect = (slot) => [[0xB0, 0x00, 64], [0xB0, 0x20, 0], [0xC0, slot & 7]];
+// Preset (1-2032) on a track: Bank MSB 63, LSB, Program Change on the track's channel (part + 1).
+export const presetSelect = (part, number) => {
+  const n = number - 1;
+  return [[0xB0 | part, 0x00, 63], [0xB0 | part, 0x20, n >> 7], [0xC0 | part, n & 0x7F]];
+};
+export const retype = (part, type) => pc(0x01, 0x33, 0x00, [part, type]);             // type 1 Drum, 2 Synth, 3 DrumKit
+export const deletePattern = (part, pattern) => pc(0x01, 0x10 | part, 0x37, [pattern]);
+export const patternLength = (part, pattern, steps) => pc(0x30, 0x50 | part, 0x16 + 2 * pattern, b14(steps));
+export const trackMute = (part, on) => pc(0x30, 0x50 | part, 0x29, [on ? 1 : 0]);
+export const tempoWrite = (bpm) => pc(0x30, 0x40, 0x76, b14(bpm));
+export const patternModeWrite = (mode) => pc(0x30, 0x40, 0x79, [mode]);
+export const stepNote = (part, step, note, vel, gate) => pc(0x70, part, 0x00, [step, note, vel, ...b14(gate)]);
+// Piano roll add: drum block 22 (global part 0-6), synth block 72 (local index 0-3 = parts 7-10).
+export const rollNote = (part, time, note, vel, gate) => (part <= 6
+  ? pc(0x22, part << 4, 0x00, [...b14(time), 0, note, vel, 0, ...b14(gate)])
+  : pc(0x72, (part - 7) << 4, 0x00, [...b14(time), 0, note, vel, 0, ...b14(gate)]));
+export const addScene = (scene) => pc(0x71, 0x00, 0x00, [scene]);
+export const removeScene = (scene) => pc(0x71, 0x20, 0x00, [scene]);
+export const scenePattern = (part, scene, pattern) => pc(0x71, 0x10 | part, 0x01, [scene, pattern]);
+export const sceneMute = (part, scene, mute) => pc(0x71, 0x10 | part, 0x02, [scene, mute ? 1 : 0]);
+export const projectSave = () => pc(0x01, 0x32, 0x00, [0x01]);
+
+export function isAllowedWrite(msg) {
+  const m = [...msg];
+  if (m.length === 3) {                                       // Bank Select / Program Change
+    const st = m[0] & 0xF0, ch = m[0] & 0x0F;
+    if (ch > 10) return false;
+    if (st === 0xB0 && m[1] === 0x00) return m[2] === 63 || (m[2] === 64 && ch === 0);
+    if (st === 0xB0 && m[1] === 0x20) return m[2] <= 0x7F;
+    return false;
+  }
+  if (m.length === 2) return (m[0] & 0xF0) === 0xC0 && (m[0] & 0x0F) <= 10 && m[1] <= 0x7F;
+  if (m.length < 11 || m[0] !== 0xF0 || m.at(-1) !== 0xF7) return false;
+  if (m[1] !== 0x43 || m[2] !== 0x10 || m[3] !== 0x7F || m[4] !== 0x1C || m[5] !== 0x0C) return false;
+  const [ah, am, al] = [m[6], m[7], m[8]], d = m.slice(9, -1), hi = am >> 4, p = am & 0x0F;
+  if (d.some((b) => b > 0x7F)) return false;
+  switch (ah) {
+    case 0x01:
+      if (am === 0x33) return al === 0x00 && d.length === 2 && d[0] <= 6 && d[1] >= 1 && d[1] <= 3;
+      if (am === 0x32) return al === 0x00 && d.length === 1 && d[0] === 1;
+      return hi === 1 && p <= 10 && al === 0x37 && d.length === 1 && d[0] <= 5;
+    case 0x30:
+      if (am === 0x40) return (al === 0x76 && d.length === 2) || (al === 0x79 && d.length === 1 && d[0] <= 1);
+      if (hi !== 5 || p > 10) return false;
+      if (al === 0x0F) return d.length === 1 && d[0] <= 5;
+      if (al === 0x29) return d.length === 1 && d[0] <= 1;
+      if (al >= 0x16 && al <= 0x20 && !(al & 1)) { const v = int7(d); return d.length === 2 && v >= 1 && v <= 128; }
+      return false;
+    case 0x70: return hi === 0 && p <= 6 && al === 0x00 && d.length === 5;
+    case 0x22: return (am & 0x0F) === 0 && hi <= 6 && al === 0x00 && d.length === 8 && d[2] === 0;
+    case 0x72: return (am & 0x0F) === 0 && hi <= 3 && al === 0x00 && d.length === 8 && d[2] === 0;
+    case 0x71:
+      if (am === 0x00 || am === 0x20) return al === 0x00 && d.length === 1 && d[0] <= 15;   // add / remove scene
+      return hi === 1 && p <= 10 && (al === 0x01 || al === 0x02) && d.length === 2 && d[0] <= 15 && d[1] <= (al === 1 ? 5 : 1);
+    default: return false;
+  }
+}

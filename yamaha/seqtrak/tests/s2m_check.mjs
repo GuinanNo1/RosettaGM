@@ -57,7 +57,7 @@ const ok = (c, m) => { assert.ok(c, m); checks++; };
 {
   const fake = new FakeSeqtrak({ dropRate: 0 });
   fake.mode = 0;
-  fake.scenes.push([3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  fake.scenes.push({ p: [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], m: new Array(11).fill(0) });
   const R = await readProject(connect(fake));
   ok(R.tracks.every((T) => T.patterns.length === 3), 'three patterns read per track');
   ok(R.warnings.some((w) => /Scene 3/.test(w)), 'warns about scene 3');
