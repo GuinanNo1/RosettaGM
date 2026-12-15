@@ -120,4 +120,4 @@ ol.steps li { margin: 4px 0; }
 
 /* SH4dGM page: Try… and the swap list are for choosing the map; shown with ?swaps (Ian, 15 Dec 2026). */
 body:not(.swaps-on) .swaponly, body:not(.swaps-on) .gmmap .c-try { display: none; }
-#get { scroll-margin-top: 70px; }
+#get, #map { scroll-margin-top: 70px; }

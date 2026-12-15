@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
-<link rel="stylesheet" href="../css/sh4d.css?v=20261215i">
+<link rel="stylesheet" href="../css/sh4d.css?v=20261215j">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -137,7 +137,7 @@
     <p class="alpha">The tones mix oscillator models (PCM, SH-4d, Cross FM and others) and will need further editing. Built by RosettaGM from Novation Circuit TracksGM patches, then edited by ear on an SH-4d.</p>
     <p class="small-note">General MIDI instrument n is user tone n (bank select MSB 87, LSB 0, program change n). Press ▶ to hear one note of each tone, recorded on an SH-4d (C4; basses C2). All play chords except the leads 081-088.</p>
     <h3 id="get">Download: add SH4dGM v0.1 to your SH-4d</h3>
-    <p class="small-note">The SH-4d can only restore a whole backup, so there is no ready-made file to download: restoring one would replace your patterns and kits. Instead this page writes the tones into a copy of your own backup.</p>
+    <p class="small-note">Add your own backup (<code>SH4d.svd</code>) to have the SH4dGM set added to your user tones. If you'd prefer to swap out some of the standard presets to act as General MIDI sounds, use the <a href="#map">Preset map</a> to build your own custom set.</p>
     <ol class="small-note savesteps">
       <li>Back up the SH-4d: hold [EXIT] while you switch it on, then copy <code>SH4d.svd</code> from the BACKUP folder of the SH-4D drive. Keep that copy.</li>
       <li>Drop the backup here. RosettaGM copies the 128 SH4dGM tones into user tones 001-128 and saves a new <code>SH4d.svd</code>. Your patterns, kits, settings and user tones 129-256 stay as they are.</li>
@@ -153,7 +153,7 @@
     <div class="tablewrap"><table class="tracks gmmap" id="v01-tones"><thead><tr><th class="c-play">Hear</th><th class="c-num">User tone</th><th>General MIDI instrument</th><th>OSC model</th><th>Voices</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section class="panel">
-    <h2>Preset map: General MIDI instruments</h2>
+    <h2 id="map">Preset map: General MIDI instruments</h2>
     <p class="small-note">Audition the map: <b>▶ SH-4d</b> plays the preset as recorded on an SH-4d, <b>▶ GM</b> plays the General MIDI sound it stands for (EP_GM samples). <span class="swaponly"><b>Try…</b> opens a picker on that row so you can hear other presets; a different pick goes on the <a href="#swaps">swap list</a> at the bottom, kept in this browser only. To compare with the map's pick, use <b>▶ SH-4d</b> in the Hear column: <b>Undo swap</b> removes your pick.</span></p>
     <p class="small-note">Synth parts 1-4 play these on MIDI channels 1-4 of the SH-4d (bank select MSB 88 for all presets). Program numbers count from 1, as in the manual.</p>
     <div class="tablewrap"><table class="tracks gmmap" id="gm-tones"><thead><tr><th class="c-play">Hear</th><th>General MIDI instrument</th><th>SH-4d tone</th><th>OSC model</th><th>Category</th><th class="c-num">MSB</th><th class="c-num">LSB</th><th class="c-num">PC</th><th class="c-try">Try another</th></tr></thead><tbody></tbody></table></div>
