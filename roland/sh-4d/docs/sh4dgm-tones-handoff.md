@@ -20,8 +20,10 @@ synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d
      replaces the user's patterns). Bump the page version and cache tags.
   2. MIDI2SH4d (and Circuit2SH4d/Move2SH4d) default to SH4dGM user tones (MSB 87, LSB 0, PC = GM-1) with the
      preset map as the fallback option for users who haven't loaded the tones.
-  3. Previews: record user tones 001-128 (`tools/record_sh4d_tones.py` needs a user-tone option; index key
-     `87.0.<pc>`), one plain sustained note each (plus a demo clip later). Ian runs it once.
+  3. Previews: DONE 15 Dec. v0.1 user tones 001-128 recorded with `record_sh4d_tones.py --user` (one note
+     each, C4, C2 for basses 033-040) into `audio/sh4dgm/` (`index.json` keys `87.0.<pc>`, paths relative,
+     same shape as `audio/tones/index.json`). Wire them into the SH4dGM page / MIDI2SH4d tone pickers.
+     Three takes flagged clipped (007, 019, 101): trim their levels in v0.2 and re-record those.
   Screenshots light + dark for any page change (Ian's rule).
 
 ## Bank 0.6 (15 Dec 2026, night)
