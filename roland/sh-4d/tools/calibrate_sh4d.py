@@ -70,6 +70,12 @@ def takes():
     # Level balance (15 Dec): every SH4dGM tone (user tones 001-128) plays one note as it stands.
     for n in range(1, 129):
         t.append(('bank', n, {}, 36 if 33 <= n <= 40 else 60 if n >= 41 else 48, 1.0, 1.6, (87, 0, n - 1)))
+    # Quiet-tone variants (15 Dec): quiet.json beside this script (tools/build_sh4dgm_quiet_test.mjs) lists
+    # user tones to play as they stand: the quiet GM tones and their variants in 129+.
+    q = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'quiet.json')
+    if os.path.exists(q):
+        for x in json.load(open(q))['takes']:
+            t.append(('quiet', x['slot'], {}, x['note'], x['hold'], x['hold'] + 1.4, (87, 0, x['slot'] - 1)))
     return t
 
 
