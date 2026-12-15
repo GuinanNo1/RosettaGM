@@ -360,7 +360,18 @@ export const TONE_FIELDS = {
   octave: { at: 0x2b, size: 1, lo: -3, hi: 3 },
   poly: { at: 0x2e, size: 1, lo: 0, hi: 1 },           // 1 POLY (INIT), 0 MONO
   porta: { at: 0x31, size: 1, lo: 0, hi: 1 },
+  portaTime: { at: 0x36, size: 2, lo: 0, hi: 1023 },   // INIT 73 (backup-9)
+  bendUp: { at: 0x38, size: 1, lo: 0, hi: 48 },        // INIT 2
+  // Tone MFX (backup-9): type id (0 Thru, 21 Rotary, 23 Chorus, 29 Overdrive, 37 Delay, 87 JUNO Chorus),
+  // switch (INIT ON), chorus/reverb sends to the pattern effects (INIT 127); the type's parameters are
+  // u16 slots from +0x60 in the manual's order (mfxParams).
+  mfxType: { at: 0x50, size: 1, lo: 0, hi: 255 },
+  mfxSwitch: { at: 0x51, size: 1, lo: 0, hi: 1 },
+  mfxCho: { at: 0x52, size: 1, lo: 0, hi: 127 },
+  mfxRev: { at: 0x53, size: 1, lo: 0, hi: 127 },
   cutoff: { at: 0x6bc, size: 2, lo: 0, hi: 1023, eng: P4(0x100, 0x7c) },
+  cutoffVelo: { at: 0x6ce, size: 1, lo: -100, hi: 100, eng: P4(0x105, 0x7c) },   // backup-9 (+50)
+  lfoSync: { at: 0x688, size: 1, lo: 0, hi: 1, eng: P4(0x3fd, 0x68) },            // Rate Sync, INIT ON
   res: { at: 0x6be, size: 2, lo: 0, hi: 1023, eng: P4(0x106, 0x7c) },
   filterType: { at: 0x6ca, size: 1, lo: 0, hi: 2, eng: P4(0x5ee, 0x24), engAdd: 6 }, // 0 LPF, 1 BPF (2 HPF assumed)
   filterEnv: { at: 0x6cb, size: 1, lo: -63, hi: 63, eng: P4(0x328, 0x18) },
@@ -411,13 +422,13 @@ export const setPartialOn = (svd, n, k, on = true) => { svd.u8[toneAt(svd, n) + 
 // index, not the list number: waves 1-10 are stored as 1-10 (backup-7), the piano/EP/mallet waves 44-53 as
 // 483-492 (INIT PCM OSC 1 = 483 = JD Piano A, OSC 2 = 484; Ian's IG Piano uses 487; writing 44 itself gave
 // an unlabelled wave and a dull thud, test 2). Other list numbers aren't mapped yet.
-export const pcmWaveIndex = (wave) => (wave >= 1 && wave <= 10 ? wave : wave >= 44 && wave <= 53 ? wave + 439 : null);
+export const pcmWaveIndex = (wave) => (wave >= 1 && wave <= 43 ? wave : wave >= 44 && wave <= 53 ? wave + 439 : null);  // 27, 29 confirmed by backup-9
 export const setPcmWave = (svd, n, k, wave) => {
   const v = pcmWaveIndex(wave);
   if (v == null) throw new Error(`PCM wave ${wave} isn't mapped yet.`);
   const o = toneAt(svd, n) + 0xf2 + k * 0x7c; svd.u8[o] = v & 255; svd.u8[o + 1] = v >> 8;
 };
-const PANEL_FREE = new Set(['level', 'octave', 'poly', 'porta']);  // header fields, same for every model
+const PANEL_FREE = new Set(['level', 'octave', 'poly', 'porta', 'portaTime', 'bendUp', 'mfxType', 'mfxSwitch', 'mfxCho', 'mfxRev']);  // header fields, same for every model
 const toneAt = (svd, n) => {
   if (svd.patc == null) throw new Error('This backup has no user tone chunk.');
   if (n < 0 || n >= USER_TONES) throw new Error(`User tone ${n + 1} is out of range.`);
@@ -446,6 +457,12 @@ export function setTone(svd, n, field, value, layer = 'both') {
   const v = Math.max(f.lo, Math.min(f.hi, Math.round(value)));
   if (layer !== 'engine') putF(u8, r + f.at, f, v);
   if (layer !== 'panel') for (const o of f.eng ?? []) putF(u8, r + o, f, v + (f.engAdd ?? 0));
+}
+// Tone MFX: type id plus its parameter values (u16 slots from +0x60, manual order).
+export function setMfx(svd, n, type, params = []) {
+  const r = toneAt(svd, n), u8 = svd.u8;
+  u8[r + 0x50] = type; u8[r + 0x51] = 1;
+  for (let i = 0; i < 16; i++) { const v = params[i] ?? 0; u8[r + 0x60 + 2 * i] = v & 255; u8[r + 0x61 + 2 * i] = (v >> 8) & 255; }
 }
 // Copy user tone `from` (0-based) over user tone `to`, optionally from another backup.
 export function copyTone(svd, from, to, src = svd) {

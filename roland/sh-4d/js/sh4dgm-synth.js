@@ -42,6 +42,9 @@ const wave = (w) => (w === 0 ? 4 : w === 1 ? 3 : w === 12 || w === 13 || w === 1
 export function translate(b, { pcmWave = 0, keepEnv = false } = {}) {
   const f = [];
   f.push(['octave', b[T.octave] - 64], ['poly', b[T.poly] === 2 ? 1 : 0], ['porta', b[T.porta] > 0 ? 1 : 0]);
+  // Porta Time: INIT 73 was too slow (Ian, 15 Dec: 20 % less).
+  if (b[T.porta] > 0) f.push(['portaTime', 58]);
+  if (!pcmWave) f.push(['cutoffVelo', 25]);   // brighter when played harder (backup-9 field; amp velo sense stays INIT 50)
   f.push(['osc1', shLevel(b[T.lvl1])], ['osc2', shLevel(b[T.lvl2])]);
   f.push(['osc1Coarse', b[T.semi1] - 64], ['osc1Fine', Math.round((b[T.cents1] - 64) * 50 / 63)]);
   f.push(['osc2Coarse', b[T.semi2] - 64], ['osc2Fine', Math.round((b[T.cents2] - 64) * 25 / 63)]);

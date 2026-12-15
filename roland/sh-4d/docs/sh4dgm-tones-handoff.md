@@ -43,6 +43,14 @@ synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d
   envelope); organs stay synth (waves 11-43 unmapped). Strings 49-52 use the test-9 SSaw/PWM variants.
   Hardware file `sh4d/sh4dgm-tones-0.1/SH4d.svd` (built on synth-test-9); Ian reporting hits/misses.
 
+- **Backup-9** (15 Dec, `sh4d/backup-9-fx.SVD`, tones 201-218): tone MFX (+0x50 type, +0x51 switch,
+  +0x52/53 sends, u16 params from +0x60), Porta Time +0x36 (INIT 73), Bend Up +0x38, Cutoff Velo,
+  LFO Rate Sync, PCM waves 1-43 stored as their number. Check: `tests/tone9_check.mjs`. Amp Velo Sense
+  INIT is already +50. JUNO Chorus adds noise by design (Ian: noise 10, balance D50:50W).
+- **Tone bank 0.2** (`sh4d/sh4dgm-tones-0.2/SH4d.svd`): + MFX (Chorus strings/choir/pads, JUNO Chorus
+  EPs/synth strings/synth brass, Rotary organs, Overdrive guitars), Porta Time 58 (Ian: 20 % less),
+  PCM organs 17-21, bells 11/15/113/99, Warm Pad 90, cutoff velocity +25 on synth tones.
+
 ## Next steps (Ian, 14 Dec night)
 
 Tone bank 0.1 verdict (Ian): "no really bad ones, all could be improved, would do as a basic set at a

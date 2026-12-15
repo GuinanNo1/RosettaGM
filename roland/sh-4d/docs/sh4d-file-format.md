@@ -137,6 +137,12 @@ Header (same for every model):
 | +0x2B | Octave | signed byte -3..+3 |
 | +0x2E | Mono Poly | 1 POLY (INIT), 0 MONO |
 | +0x31 | Porta Sw | 0/1 (Ian's slot 005 was also saved MONO) |
+| +0x36 | Porta Time | u16 0-1023, INIT 73 (backup-9) |
+| +0x38 | Bend Range Up | 0-48, INIT 2 |
+| +0x50 | Tone MFX type | 0 Thru (INIT), 21 Rotary, 23 Chorus, 29 Overdrive, 37 Delay, 87 JUNO Chorus |
+| +0x51 | Tone MFX Switch | INIT 1 (ON) |
+| +0x52 / +0x53 | MFX Cho Send / Rev Send | INIT 127 / 127 |
+| +0x60 + 2i | MFX parameters | u16 LE, the type's parameters in the manual's order (Chorus: filter, cutoff, pre-delay, rate sync, rate, note, depth, phase, low, high, balance 0-100, level) |
 
 Sound settings are stored twice: in the **panel layer** (once) and in each of the four **partial blocks**
 of the engine layer. All four partial copies changed together in every test. Values are u16 LE 0-1023
@@ -164,6 +170,8 @@ partial per oscillator (partial k = OSC k+1).
 |---|---|---|
 | Filter Decay / Sustain / Release | +0x6C4 / +0x6C6 / +0x6C8 | +0x330 / +0x33C / +0x334 + k*0x18 |
 | Filter KYBD | +0x6C0 u16, fully right = 200 | +0x102 + k*0x7C |
+| Cutoff Velo Sense | +0x6CE signed byte (backup-9) | +0x105 + k*0x7C |
+| LFO Rate Sync | +0x688 (INIT 1 = ON) | +0x3FD + k*0x68 |
 | HPF cutoff | +0x6BA u16 0-1023 | +0x5E8 + k*0x24 |
 | Drive | +0x6CC byte 0-255 | +0x5F9 + k*0x24 |
 | LFO Fade | +0x68E u16 0-1023 | +0x408 + k*0x68 |
