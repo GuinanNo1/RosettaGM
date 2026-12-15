@@ -67,6 +67,9 @@ def takes():
     # OSC 1-2 off, cutoff swept.
     for v in (0, 32, 64, 96, 127):
         t.append(('noisecut', v, {'osc1': 0, 'osc2': 0, 'osc3': 127, 'res': 0, 'cutoff': v}, 60, 1.0, 1.6, (87, 0, 121)))
+    # Level balance (15 Dec): every SH4dGM tone (user tones 001-128) plays one note as it stands.
+    for n in range(1, 129):
+        t.append(('bank', n, {}, 36 if 33 <= n <= 40 else 60 if n >= 41 else 48, 1.0, 1.6, (87, 0, n - 1)))
     return t
 
 
