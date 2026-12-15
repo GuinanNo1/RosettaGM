@@ -9,6 +9,8 @@ const FAMILIES = ['Piano', 'Chromatic Percussion', 'Organ', 'Guitar', 'Bass', 'S
 const num = (n) => `<td class="c-num">${n}</td>`;
 const pad3 = (n) => String(n).padStart(3, '0');
 const KEY = 'rosettagm-sh4dgm-swaps';
+// Try… and the swap list are tools for choosing the map, shown only with ?swaps in the URL.
+if (new URLSearchParams(location.search).has('swaps')) document.body.classList.add('swaps-on');
 
 const [tones, suggest] = await Promise.all([
   loadTones(new URL('../data/sh4d-tones.json?v=20261212e', import.meta.url)),
@@ -203,5 +205,5 @@ save.addEventListener('click', () => {
   const out = { ...bk.svd, u8: bk.svd.u8.slice(), userNames: [...bk.svd.userNames] };
   writeSh4dgm(out, bank);
   download(out.u8, 'SH4d.svd');
-  bkStatus.textContent = 'Saved SH4d.svd with SH4dGM v0.1 in user tones 001-128. Restore it on the SH-4d (step 3), and keep your original backup.';
+  bkStatus.textContent = 'Downloaded SH4d.svd with SH4dGM v0.1 in user tones 001-128. Restore it on the SH-4d (step 3), and keep your original backup.';
 });
