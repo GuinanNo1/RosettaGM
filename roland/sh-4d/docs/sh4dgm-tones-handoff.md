@@ -3,7 +3,28 @@
 Goal: 128 General MIDI user tones (MSB 87, user tones 001-128) written into an SH-4d backup, built by
 synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d-gm.json`) as fallback.
 
-## Start here (15 Dec 2026, night): bank 0.6
+## Start here: SH4dGM v0.1 (15 Dec 2026, late)
+
+- **SH4dGM tones v0.1 = Ian's backup-13** (project files `sh4d/backup-13-v0.1.SVD`, same bytes as
+  `sh4d/sh4dgm-tones-v0.1/SH4d.svd`): bank 0.6 plus Ian's by-ear edits of 34 tones, all stored in
+  `data/sh4dgm-tone-edits.json` (46 tones in all). A rebuild on backup-13 reproduces it byte for byte.
+  Ian (15 Dec): "this should be v0.1"; the page must say the tones mix oscillator models and will need
+  further editing. Old edits of 015/057 were dropped (replaced by Cross FM designs Ian accepted).
+- **What Ian's edits teach the translator** (use next time): woodwinds/reeds 065-080 all got an amp attack
+  (panel 80-500, about 20-120 ms); JUNO Chorus noise set to 0 everywhere; organ 090 single oscillator;
+  tone MFX types he added (ids, names not yet looked up): 006 72, 026 30, 096 27, 098 15, 100 24, 115 17,
+  123 40. Look the names up via the ZenCore MFX list before reusing them.
+- **Next (fresh thread), in order:**
+  1. SH4dGM page (`roland/sh-4d/pack/`): v0.1 section with the mixed-models caveat, and a browser tool that
+     writes tones 001-128 into the user's own `SH4d.svd` backup (don't hand out a whole backup: restoring one
+     replaces the user's patterns). Bump the page version and cache tags.
+  2. MIDI2SH4d (and Circuit2SH4d/Move2SH4d) default to SH4dGM user tones (MSB 87, LSB 0, PC = GM-1) with the
+     preset map as the fallback option for users who haven't loaded the tones.
+  3. Previews: record user tones 001-128 (`tools/record_sh4d_tones.py` needs a user-tone option; index key
+     `87.0.<pc>`), one plain sustained note each (plus a demo clip later). Ian runs it once.
+  Screenshots light + dark for any page change (Ian's rule).
+
+## Bank 0.6 (15 Dec 2026, night)
 
 - **0.6** (`sh4d/sh4dgm-tones-0.6/SH4d.svd`, built on backup-12): Cross FM 057 Trumpet, 058 Trombone, 060 Muted
   Trumpet (styled on fm-test-1 Trombone A, which Ian liked) and 037/038 Slap Bass (test A + more depth and drive,
