@@ -422,7 +422,9 @@ export const setPartialOn = (svd, n, k, on = true) => { svd.u8[toneAt(svd, n) + 
 // index, not the list number: waves 1-10 are stored as 1-10 (backup-7), the piano/EP/mallet waves 44-53 as
 // 483-492 (INIT PCM OSC 1 = 483 = JD Piano A, OSC 2 = 484; Ian's IG Piano uses 487; writing 44 itself gave
 // an unlabelled wave and a dull thud, test 2). Other list numbers aren't mapped yet.
-export const pcmWaveIndex = (wave) => (wave >= 1 && wave <= 43 ? wave : wave >= 44 && wave <= 53 ? wave + 439 : null);  // 27, 29 confirmed by backup-9
+// Internal PCM wave index: 1-36 as numbered (27, 29 from backup-9; 28-36 heard right on the unit), 43-53 + 439
+// (43 Warm Pad = 482, Ian's fix in backup-10); 37-42 not yet known.
+export const pcmWaveIndex = (wave) => (wave >= 1 && wave <= 36 ? wave : wave >= 43 && wave <= 53 ? wave + 439 : null);
 export const setPcmWave = (svd, n, k, wave) => {
   const v = pcmWaveIndex(wave);
   if (v == null) throw new Error(`PCM wave ${wave} isn't mapped yet.`);
