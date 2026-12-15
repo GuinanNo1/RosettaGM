@@ -40,6 +40,9 @@ const DESIGN = {
   59: [[1, 1, 1], { level: 127, osc1: 127, osc2: 100, osc3: 0, osc2Fine: 4, cutoff: shCut(250), res: 60, filterEnv: 42,
     filterAttack: shTime(0.08, true), filterDecay: shTime(0.4), filterSustain: 500, ampAttack: shTime(0.04, true), ampSustain: 1023,
     ampRelease: shTime(0.15), drive: 40, porta: 0 }],
+  60: [[1, 2, 1], { level: 127, osc1: 127, osc2: 70, osc3: 0, filterType: 1, cutoff: shCut(1300), res: 350, filterEnv: 25,
+    filterAttack: shTime(0.03, true), filterDecay: shTime(0.3), filterSustain: 600, ampAttack: shTime(0.02, true), ampSustain: 950,
+    ampRelease: shTime(0.12), porta: 0 }],
   47: [[3, 4, 1], { level: 127, poly: 1, osc1: 127, osc2: 90, osc3: 0, osc2Coarse: 12, cutoff: shCut(3000), res: 0, filterEnv: 20,
     filterDecay: shTime(0.6), filterSustain: 0, ampAttack: 0, ampDecay: shTime(2.5), ampSustain: 0, ampRelease: shTime(1.2) }],
 };
