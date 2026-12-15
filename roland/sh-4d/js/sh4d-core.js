@@ -21,13 +21,14 @@ export const slotName = (i) => `${Math.floor(i / 16) + 1}-${String((i % 16) + 1)
 
 // ---------- Tone list (roland/sh-4d/data/sh4d-tones.json) ----------
 // tones = the parsed JSON. Returns a lookup with every preset as { group, name, cat, msb, lsb, pc }.
-export function toneIndex(tones, userNames = []) {
+// sh4dgm: user tones 001-128 hold the SH4dGM bank (their ▶ plays its recordings, audio/sh4dgm/).
+export function toneIndex(tones, userNames = [], sh4dgm = false) {
   const all = [], byKey = new Map(), byName = new Map();
   for (const g of tones.groups) for (const [name, cat, lsb, pc] of g.tones) {
     const t = { group: g.name, name, cat: tones.categories[cat] ?? '', msb: 88, lsb, pc };
     all.push(t); byKey.set(`88.${lsb}.${pc}`, t); if (!byName.has(name)) byName.set(name, t);
   }
-  const user = userNames.map((name, i) => ({ group: 'User tones', name: `${String(i + 1).padStart(3, '0')} ${name}`, cat: 'User', msb: 87, lsb: i >> 7, pc: i & 127 }));
+  const user = userNames.map((name, i) => ({ group: 'User tones', name: name.startsWith(`${String(i + 1).padStart(3, '0')} `) ? name : `${String(i + 1).padStart(3, '0')} ${name}`, cat: 'User', msb: 87, lsb: i >> 7, pc: i & 127, sh4dgm: sh4dgm && i < 128 }));
   for (const t of user) byKey.set(`87.${t.lsb}.${t.pc}`, t);
   const kits = (tones.kits ?? []).map((name, pc) => ({ group: 'Rhythm kits', name, cat: 'Kit', msb: 86, lsb: 64, pc }));
   for (const t of kits) byKey.set(`86.64.${t.pc}`, t);
@@ -507,4 +508,37 @@ export function setCrossFm(svd, n, { ratio, ratioFine, depth, atk, dcy, sus } = 
   if (atk != null) { u16(0x73a, atk); u16(0x2cc, timeToEngine(atk)); }
   if (dcy != null) { u16(0x73c, dcy); u16(0x740, dcy); u16(0x2d0, timeToEngine(dcy)); u16(0x2d2, timeToEngine(dcy)); }
   if (sus != null) { u16(0x73e, sus); u16(0x2da, sus); }
+}
+
+// ---------- SH4dGM user tone bank (data/sh4dgm-v0.1.bin) ----------
+// 128 user tone records (0x800 bytes each) = SH4dGM v0.1, user tones 001-128 of Ian's backup-13 (15 Dec 2026).
+// The converters play GM program p on user tone p+1 (MSB 87, LSB 0, PC p). Copying the records changes
+// nothing else in the backup, so the user's patterns, kits and settings stay as they are.
+export const SH4DGM_TONES = 128, SH4DGM_VERSION = 'v0.1';
+const recName = (u8, o) => ascii(u8, o + 16, 16);
+// What user tones 001-128 of a backup hold: 'bank' (the same bytes as this bank), 'sh4dgm' (SH4dGM names,
+// another version or edited), 'empty' (all INIT TONE), 'own' (the user's own sounds).
+export function sh4dgmState(svd, bank) {
+  if (svd.patc == null) return 'none';
+  const at = svd.patc + 16, u8 = svd.u8, n = SH4DGM_TONES * TONE_REC;
+  if (bank && u8.subarray(at, at + n).every((b, i) => b === bank[i])) return 'bank';
+  const names = svd.userNames.slice(0, SH4DGM_TONES);
+  if (names.every((s, i) => s.startsWith(`${String(i + 1).padStart(3, '0')} `))) return 'sh4dgm';
+  if (names.every((s) => s === 'INIT TONE' || s === '')) return 'empty';
+  return 'own';
+}
+// Copy the bank into user tones 001-128 (in place) and refresh the backup's user tone names.
+export function writeSh4dgm(svd, bank) {
+  if (svd.patc == null) throw new Error('This backup has no user tone chunk.');
+  if (bank.length !== SH4DGM_TONES * TONE_REC) throw new Error('The SH4dGM tone bank is the wrong size.');
+  svd.u8.set(bank, svd.patc + 16);
+  for (let i = 0; i < SH4DGM_TONES; i++) svd.userNames[i] = recName(bank, i * TONE_REC);
+}
+export const sh4dgmNames = (bank) => Array.from({ length: SH4DGM_TONES }, (_, i) => recName(bank, i * TONE_REC));
+// The SH4dGM user tone for a source (idx built with the bank's names): user tone program+1, except chordal
+// parts whose user tone is MONO (leads 081-088): they take the preset map's poly tone instead.
+export function sh4dgmSourceTone(idx, s, bank) {
+  const p = s.program ?? 0, chordal = s.chordal ??= isChordal(s.notes);
+  if (chordal && bank && bank[p * TONE_REC + 0x2e] === 0) return gmTone(idx, p, true);
+  return idx.user[p] ?? gmTone(idx, p, chordal);
 }

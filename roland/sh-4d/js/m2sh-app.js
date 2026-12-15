@@ -3,10 +3,11 @@
 import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
-import { readSvd, readPattern, isEmpty, arrange, writePatterns, toneIndex, sourceTone, gmKit, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261213t';
-const VERSION = '0.10';      // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
-import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261213t';
+import { readSvd, readPattern, isEmpty, arrange, writePatterns, sourceTone, sh4dgmSourceTone, gmKit, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261215g';
+const VERSION = '0.11';      // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
+import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName, loadToneAudio, toneAudioBtn, stopToneAudio, sh4dgmSetup, sh4dgmIndex, sh4dgmBase, sh4dgmNote, sh4dgmWrites } from './sh4d-ui.js?v=20261215g';
 loadToneAudio(new URL('../audio/tones/index.json', import.meta.url));   // ▶ = the tone or kit recorded on an SH-4d
+loadToneAudio(new URL('../audio/sh4dgm/index.json', import.meta.url));  // ▶ for SH4dGM user tones 001-128
 
 const $ = (s) => document.querySelector(s);
 const state = { tones: null, svd: null, idx: null, slots: [], song: null, file: '', assign: {}, picked: [null, null, null, null], r: null, orig: {}, edPart: 0 };
@@ -28,7 +29,9 @@ dropZone($('#drop-svd'), $('#svd'), async (file) => {
   try {
     await tonesReady;
     const svd = readSvd(await file.arrayBuffer());
-    state.svd = svd; state.idx = toneIndex(state.tones, svd.userNames);
+    const gm = await sh4dgmSetup(svd);   // before state.svd, so a source loaded meanwhile waits for this
+    state.svd = svd; state.gm = gm; state.idx = sh4dgmIndex(state.tones, svd, gm);
+    $('#toneset').value = state.gm.use ? 'gm' : 'presets'; $('#toneset-note').textContent = sh4dgmNote(state.gm);
     state.slots = Array.from({ length: PATTERNS }, (_, i) => { const p = readPattern(svd, i); return { name: p.name, used: !isEmpty(p) }; });
     const used = state.slots.filter((s) => s.used).length;
     const first = Math.max(0, state.slots.findIndex((s, i) => !s.used && i >= 32));
@@ -91,8 +94,17 @@ const toneFor = (k) => {
   const p = state.picked[k], s = sourcesOn(k)[0];
   if (p === 'keep') return null;
   if (p) return p;
-  return s ? (k < 4 ? sourceTone(state.idx, s) : gmKit(state.idx, s.program)) : null;
+  return s ? (k < 4 ? (state.gm?.use ? sh4dgmSourceTone(state.idx, s, state.gm.bank) : sourceTone(state.idx, s)) : gmKit(state.idx, s.program)) : null;
 };
+// Tone set: SH4dGM user tones 001-128 (default) or the SH-4d presets. Changing it resets parts 1-4 to the new defaults.
+$('#toneset').addEventListener('change', () => {
+  if (!state.gm) return;
+  state.gm.use = $('#toneset').value === 'gm' && !!state.gm.bank && state.gm.st !== 'none';
+  $('#toneset').value = state.gm.use ? 'gm' : 'presets';
+  state.idx = sh4dgmIndex(state.tones, state.svd, state.gm); $('#toneset-note').textContent = sh4dgmNote(state.gm);
+  state.picked = [null, null, null, null, state.picked[4]];
+  if (state.song) renderTones();
+});
 // After a tone or kit change: stop its ▶ and show it only when there's a recording.
 $('#tones').addEventListener('change', () => { stopToneAudio(); $('#tones').querySelectorAll('.playbtn').forEach((b) => b.sync?.()); });
 function renderTones() {
@@ -292,7 +304,7 @@ $('#build').addEventListener('click', () => {
   const r = state.r; if (!r?.pats.length) return;
   const tones = [0, 1, 2, 3, 4].map((k) => (sourcesOn(k).length ? toneFor(k) : null));
   const chain = $('#chain').checked && r.pats.length > 1;
-  const out = writePatterns(state.svd, r.pats, tones, chain);
+  const out = writePatterns(sh4dgmBase(state.svd, state.gm), r.pats, tones, chain);
   download(out, 'SH4d.svd');
-  $('#build-status').textContent = `Saved SH4d.svd with ${r.pats.length} new pattern${r.pats.length === 1 ? '' : 's'} (${slotName(r.pats[0].slot)}…)${chain ? ', chained' : ''}. Tones: ${tones.map((t, k) => (t ? `${partName(k)} ${toneLabel(t)}` : null)).filter(Boolean).join(', ')}.`;
+  $('#build-status').textContent = `Saved SH4d.svd with ${r.pats.length} new pattern${r.pats.length === 1 ? '' : 's'} (${slotName(r.pats[0].slot)}…)${chain ? ', chained' : ''}. Tones: ${tones.map((t, k) => (t ? `${partName(k)} ${toneLabel(t)}` : null)).filter(Boolean).join(', ')}.${sh4dgmWrites(state.gm) ? ' SH4dGM v0.1 written to user tones 001-128.' : ''}`;
 });
