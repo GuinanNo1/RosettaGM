@@ -1,7 +1,28 @@
-# SH4dGM user tones: handoff (14 Dec 2026)
+# SH4dGM user tones: handoff (updated 15 Dec 2026)
 
 Goal: 128 General MIDI user tones (MSB 87, user tones 001-128) written into an SH-4d backup, built by
 synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d-gm.json`) as fallback.
+
+## Start here (15 Dec 2026)
+
+- **Current bank: 0.4**, project files `sh4d/sh4dgm-tones-0.4/SH4d.svd` (user tones 001-128 = GM 1-128).
+  Rebuild: `node roland/sh-4d/tools/build_sh4dgm_tones.mjs <Ian's latest backup> <out/SH4d.svd>`
+  (base used: `sh4d/backup-10.SVD`). Layers, in order: TracksGM translation (`js/sh4dgm-synth.js`),
+  PCM waves, hand `DESIGN`s, string variants, tone MFX, Ian's edits (`data/sh4dgm-tone-edits.json`),
+  Levels (`data/sh4dgm-levels.json`), voicing.
+- **Voicing (Ian, 15 Dec):** all tones polyphonic, portamento off, except synth leads 81-88 (mono + glide,
+  Porta Time 58). Ian will check the TracksGM patches' mono choice separately.
+- **Still quiet at Level 127** (need design work): 007, 014, 093, 101, 109, 113, 116, 120, 121, 123, 126.
+- **Previews plan** (once the bank is final): per tone (a) one plain sustained note, ideally one per
+  octave, for song playback (repitched by the player; pads too), and (b) a demo clip for the ▶ button
+  (triad for pads/keys/brass, 3-note line for leads 81-88, single note otherwise). Adapt
+  `tools/record_sh4d_tones.py` for user tones 001-128.
+- **Method (Ian's rule):** measure, don't guess. `tools/calibrate_sh4d.py --only <sweeps>` on Ian's Mac
+  (venv `~/sh4d-rec/bin/python3`, folder `~/Documents/Claude/Roland/SH-4D/recording/`), analyse the WAVs
+  here. Give Ian one copyable command block including the `cd`. To decode a setting: one backup session,
+  INIT + one change per user slot (201+), Ian notes the default values he sees.
+- **Open:** PR 105 holds all of this. Next: the quiet list, Ian's mono review, previews, then Cross FM
+  (bells), modulation matrix, free-running LFO (Rate Sync decoded; rate Hz scale unknown), PCM waves 37-42.
 
 ## State
 
