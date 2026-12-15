@@ -22,8 +22,9 @@
 <link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
+<script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-sh4dgm')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 <link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
-<link rel="stylesheet" href="../css/sh4d.css?v=20261215j">
+<link rel="stylesheet" href="../css/sh4d.css?v=20261215k">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -128,6 +129,15 @@
     <h1>SH4d<span class="gm">GM</span> <span>General MIDI tones for the Roland SH-4d</span> <em class="badge" title="Versions of the SH4dGM map and of this page">For testing · map <span id="version">v0.2</span> · page 0.5</em></h1>
     <p class="lede">128 General MIDI user tones for the SH-4d (SH4dGM v0.1), and a map of the SH-4d preset tone and rhythm kit that stands in for each General MIDI instrument and drum kit. <a href="../midi2sh4d/">MIDI2SH4d</a>, <a href="../circuit2sh4d/">Circuit2SH4d</a> and <a href="../move2sh4d/">Move2SH4d</a> start each part on the SH4dGM user tone for its instrument (or on the preset if you keep your own user tones), and <a href="../sh4d2midi/">SH4d2MIDI</a> uses the map backwards.</p>
     <p class="btnrow"><a class="btn" href="#get">Download SH4dGM v0.1</a></p>
+    <div class="modebar">
+      <label class="modeswitch big" title="Simple shows the main choices; Advanced shows every option">
+        <span class="ms-simple">Simple</span>
+        <input type="checkbox" id="advanced" role="switch" aria-label="Advanced mode">
+        <span class="ms-adv">Advanced</span>
+      </label>
+      <p class="modenote adv">You're in <b>Advanced mode</b>: the SH4dGM-only backup and the swap list are shown.</p>
+      <p class="modenote changed" id="mode-changed" hidden></p>
+    </div>
   </div>
 </header>
 
@@ -150,11 +160,15 @@
     </label>
     <p class="status" id="bk-status"></p>
     <p class="btnrow" id="bk-row" hidden><label id="bk-ok-wrap" hidden><input type="checkbox" id="bk-ok"> Replace my user tones 001-128</label> <button type="button" class="btn" id="bk-save">Download SH4d.svd with SH4dGM v0.1</button></p>
+    <div class="adv sh-only">
+      <ul class="warnings errors"><li><b>Warning: make sure you have a working backup of your original SH4d.svd first, and keep it safe.</b> The SH4dGM-only backup replaces ALL 256 of your user tones: 001-128 become SH4dGM v0.1 and 129-256 go back to INIT TONE. Restoring it loses every user tone of your own. Your patterns, kits and settings stay as they are.</li></ul>
+      <p class="btnrow"><label><input type="checkbox" id="only-ok"> I have a safe copy of my original backup</label> <button type="button" class="btn" id="only-save" disabled>Download an SH4dGM-only SH4d.svd</button></p>
+    </div>
     <div class="tablewrap"><table class="tracks gmmap" id="v01-tones"><thead><tr><th class="c-play">Hear</th><th class="c-num">User tone</th><th>General MIDI instrument</th><th>OSC model</th><th>Voices</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section class="panel">
     <h2 id="map">Preset map: General MIDI instruments</h2>
-    <p class="small-note">Audition the map: <b>▶ SH-4d</b> plays the preset as recorded on an SH-4d, <b>▶ GM</b> plays the General MIDI sound it stands for (EP_GM samples). <span class="swaponly"><b>Try…</b> opens a picker on that row so you can hear other presets; a different pick goes on the <a href="#swaps">swap list</a> at the bottom, kept in this browser only. To compare with the map's pick, use <b>▶ SH-4d</b> in the Hear column: <b>Undo swap</b> removes your pick.</span></p>
+    <p class="small-note">Audition the map: <b>▶ SH-4d</b> plays the preset as recorded on an SH-4d, <b>▶ GM</b> plays the General MIDI sound it stands for (EP_GM samples). <b>Try…</b> opens a picker on that row so you can hear other presets<span class="adv">; a different pick goes on the <a href="#swaps">swap list</a> at the bottom, kept in this browser only</span>.<span class="adv"> To compare with the map's pick, use <b>▶ SH-4d</b> in the Hear column: <b>Undo swap</b> removes your pick.</span></p>
     <p class="small-note">Synth parts 1-4 play these on MIDI channels 1-4 of the SH-4d (bank select MSB 88 for all presets). Program numbers count from 1, as in the manual.</p>
     <div class="tablewrap"><table class="tracks gmmap" id="gm-tones"><thead><tr><th class="c-play">Hear</th><th>General MIDI instrument</th><th>SH-4d tone</th><th>OSC model</th><th>Category</th><th class="c-num">MSB</th><th class="c-num">LSB</th><th class="c-num">PC</th><th class="c-try">Try another</th></tr></thead><tbody></tbody></table></div>
   </section>
@@ -168,7 +182,7 @@
     <p class="small-note">The rhythm part (R) plays these (bank select MSB 86, LSB 64). A General MIDI file's drum kit is the program on channel 10; kits in between use the kit above them in this list.</p>
     <div class="tablewrap"><table class="tracks gmmap" id="gm-kits"><thead><tr><th class="c-play">Hear</th><th>General MIDI drum kit</th><th>SH-4d kit</th><th class="c-num">PC</th><th class="c-try">Try another</th></tr></thead><tbody></tbody></table></div>
   </section>
-  <section class="panel swaponly" id="swaps">
+  <section class="panel adv" id="swaps">
     <h2>Your swap list</h2>
     <p class="small-note">Rows where you picked a different sound with Try…, as "map pick -> your pick". Copy the list into the chat or an issue to change the map. Kept in this browser until you clear it.</p>
     <pre class="swaplist" id="swaplist"></pre>
@@ -178,6 +192,6 @@
 <footer class="wrap sitefoot">
   <p>Not affiliated with Roland; product names are trademarks of their owners. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/sh4dgm-pack.js?v=20261215i"></script>
+<script type="module" src="../js/sh4dgm-pack.js?v=20261215k"></script>
 </body>
 </html>

@@ -41,4 +41,4 @@
 | Circuit2SH4d | 0.4 | 15 Dec 2026 | Same SH4dGM user tone default and Tones switch as MIDI2SH4d 0.11. |
 | Move2SH4d | 0.4 | 15 Dec 2026 | Same SH4dGM user tone default and Tones switch as MIDI2SH4d 0.11. |
 | SH4dGM page, MIDI2SH4d, Circuit2SH4d, Move2SH4d, SH4dDECK | 0.4.1, 0.11.1, 0.4.1, 0.4.1, 0.3.1 | 15 Dec 2026 | Tone ▶ previews use a fresh audio element per press: pressing the next ▶ before the last preview ended gave a short burst of noise in Chrome (Ian). |
-| SH4dGM page | 0.5 | 15 Dec 2026 | Download SH4dGM v0.1 button in the header jumps to the add-to-backup tool (now titled as the download, with why there's no ready-made file). Try… and the swap list are hidden unless the URL ends `?swaps` (they're for choosing the map). |
+| SH4dGM page | 0.5 | 15 Dec 2026 | Download SH4dGM v0.1 button in the header jumps to the add-to-backup tool (Ian's wording). Simple/Advanced switch: Try… for everyone; Advanced shows the swap list and an SH4dGM-only backup (user tones 001-128 SH4dGM v0.1, 129-256 INIT TONE; patterns, kits, settings kept) behind a warning and an "I have a safe copy" tick. |
