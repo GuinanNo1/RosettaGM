@@ -45,9 +45,13 @@ next to `isReadOnly`/`isPatternSelect`, and the fake must reject anything outsid
 - **Tracks2Seqtrak**: Circuit pack reader `novation/circuit/js/pack.js` + `song.js`; reuse the Circuit render
   idea of `roland/sh-4d/js/c2sh-core.js` (`circuitSong`) to get a song, then the shared core. Circuit patches
   don't carry over: each synth gets a SEQTRAK preset.
-- **SeqtrakGM map first** (`data/seqtrak-gm.json`): GM program → preset number (Bank MSB 63, number = LSB × 128 +
-  program + 1) and GM drum note → Drum preset, from `data/seqtrak-presets.json` names/categories. Seqtrak2MIDI's
-  `SYNTH_WORDS` / `DRUM_WORDS` in `js/s2m-core.js` are the reverse direction; keep them consistent.
+- **Sounds: a preset picker first (Ian, 16 Dec 2026).** The draft gives each SEQTRAK track a picker over
+  the factory presets in `data/seqtrak-presets.json` (filtered by engine: Drum presets for drum tracks,
+  Synth/DX for melodic ones; search or category list), with a simple suggested default from the source's GM
+  program or drum note via name/category words (Seqtrak2MIDI's `SYNTH_WORDS` / `DRUM_WORDS` in `js/s2m-core.js`,
+  reversed). Preset number = Bank MSB 63, LSB × 128 + program + 1. The full SeqtrakGM map
+  (`data/seqtrak-gm.json`, GM program -> chosen preset, tuned by ear with James) comes later and then fills the
+  picker's defaults.
 - UI: user picks an **empty** slot; the page warns that the slot is overwritten and suggests a backup in the
   SEQTRAK app first. Site entries in `data/site.json` (`to: ["seqtrak"]`), then `python3 tools/build_site.py`;
   light + dark screenshots with the PR.
