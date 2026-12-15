@@ -1,5 +1,5 @@
 {
- "_comment": "SH4dGM tone Level per GM program, balanced to about -15 dBFS (loudest 300 ms, one note) from the bank recording of 15 Dec 2026 (calibrate_sh4d.py --only bank). Level is squared law: dB = 40 log10(L2/L1).",
+ "_comment": "SH4dGM tone Level per GM program, balanced to about -15 dBFS (loudest 300 ms, one note) from the bank recording of 15 Dec 2026 (calibrate_sh4d.py --only bank). Level is squared law: dB = 40 log10(L2/L1). 0.5 (15 Dec): 007, 014, 093, 101, 109, 113, 120, 121, 123, 126 re-set from quiet-test-1 (loudest 300 ms, longer holds for slow attacks).",
  "levels": {
   "1": 102,
   "2": 97,
@@ -14,7 +14,7 @@
   "11": 103,
   "12": 102,
   "13": 103,
-  "14": 127,
+  "14": 101,
   "15": 124,
   "16": 79,
   "17": 89,
@@ -93,7 +93,7 @@
   "90": 94,
   "91": 77,
   "92": 108,
-  "93": 127,
+  "93": 106,
   "94": 101,
   "95": 96,
   "96": 101,
@@ -109,11 +109,11 @@
   "106": 97,
   "107": 107,
   "108": 117,
-  "109": 127,
+  "109": 115,
   "110": 113,
   "111": 92,
   "112": 110,
-  "113": 127,
+  "113": 98,
   "114": 101,
   "115": 107,
   "116": 127,
@@ -126,7 +126,7 @@
   "123": 127,
   "124": 108,
   "125": 79,
-  "126": 127,
+  "126": 107,
   "127": 127,
   "128": 127
  }

@@ -1,10 +1,10 @@
-// SH4dGM tone bank 0.4 (0.4: Levels balanced from the 15 Dec bank recording; 0.3: Ian's hand edits kept, 5 tones redesigned; 0.2: tone MFX, porta time, PCM organs/bells/pad, cutoff velocity): writes all 128 GM user tones (001-128) into a copy of an SH-4d backup.
+// SH4dGM tone bank 0.5 (0.5: quiet tones fixed from a measured variant test; 0.4: Levels balanced from the 15 Dec bank recording; 0.3: Ian's hand edits kept, 5 tones redesigned; 0.2: tone MFX, porta time, PCM organs/bells/pad, cutoff velocity): writes all 128 GM user tones (001-128) into a copy of an SH-4d backup.
 // Each tone is a TracksGM patch (novation/circuit/tracksgm/tracksgm_patches.json) translated onto INIT
 // (data/sh4d-init-tones.json) by js/sh4dgm-synth.js; pianos, EPs and mallets use PCM model waves.
 // String ensembles use the hand-tuned variants Ian liked in synth test 9 (064 SSaw, 065 PWM).
 // usage (repo root): node roland/sh-4d/tools/build_sh4dgm_tones.mjs <backup.SVD> <out/SH4d.svd>
 import { readFileSync, writeFileSync } from 'node:fs';
-import { readSvd, readTone, setTone, setOscWave, setMfx } from '../js/sh4d-core.js';
+import { readSvd, readTone, setTone, setOscWave, setMfx, setPcmWave } from '../js/sh4d-core.js';
 import { translate, writeSynth, shCut, shTime } from '../js/sh4dgm-synth.js';
 const [inp, out] = process.argv.slice(2);
 if (!out) { console.error('usage: build_sh4dgm_tones.mjs <backup.SVD> <out/SH4d.svd>'); process.exit(1); }
@@ -57,6 +57,11 @@ const DESIGN = {
   47: [[3, 4, 1], { level: 127, poly: 1, osc1: 127, osc2: 90, osc3: 0, osc2Coarse: 12, cutoff: shCut(3000), res: 0, filterEnv: 20,
     filterDecay: shTime(0.6), filterSustain: 0, ampAttack: 0, ampDecay: shTime(2.5), ampSustain: 0, ampRelease: shTime(1.2) }],
 };
+// Quiet-tone fixes (0.5), picked from the quiet-test-1 recording (15 Dec 2026, tools/build_sh4dgm_quiet_test.mjs):
+// applied after Ian's edits. 014: the Xylophone wave dies in 0.25 s; Marimba two octaves up lasts 1 s.
+// 120: OSC 2-3 also NOISE (three noise sources, about +5 dB; cutoff and drive gave nothing).
+const QUIET = { 7: { osc2: 127 }, 14: { pcm: 51, osc1Coarse: 12, osc2Coarse: 24 }, 101: { cutoff: 400 }, 113: { pcm: 27 },
+  120: { waves: [11, 11, 11], osc2: 127, osc3: 127 }, 121: { osc1: 127 }, 123: { cutoff: 800 }, 126: { cutoff: 800, osc1: 127 } };
 const STRINGS = { 49: 'ssaw', 50: 'pwm', 51: 'ssaw', 52: 'pwm' };
 const recAt = (n) => svd.patc + 16 + n * 0x800;
 const LEVELS = JSON.parse(readFileSync(here('../data/sh4dgm-levels.json'))).levels;   // balanced from a recording
@@ -72,6 +77,9 @@ for (let gm = 1; gm <= 128; gm++) {
   const fx = FXFOR(gm); if (fx) setMfx(svd, n, ...FX[fx]);
   if ([14, 109, 113].includes(gm)) setTone(svd, n, 'osc2', 127);   // quiet PCM percussion: both partials full
   if (edits[gm]) svd.u8.set(Buffer.from(edits[gm], 'base64'), recAt(n));
+  for (const [k, v] of Object.entries(QUIET[gm] || {})) {
+    if (k === 'pcm') { setPcmWave(svd, n, 0, v); setPcmWave(svd, n, 1, v); } else if (k === 'waves') v.forEach((w, i) => setOscWave(svd, n, i, w)); else setTone(svd, n, k, v);
+  }
   if (LEVELS[gm]) setTone(svd, n, 'level', LEVELS[gm]);
   // Voicing (Ian 15 Dec): GM tones are polyphonic, except synth leads 81-88 (mono with glide).
   const lead = gm >= 81 && gm <= 88;
