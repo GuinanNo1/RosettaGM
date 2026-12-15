@@ -39,7 +39,7 @@ export const shTime = (s, attack = false) => Math.round(Math.min(127, ccFor(s, a
 const wave = (w) => (w === 0 ? 4 : w === 1 ? 3 : w === 12 || w === 13 || w === 15 ? 2 : w === 17 ? 3 : 1);
 
 // Settings for one patch as [field, value] plus oscillator waves; pcmWave picks the PCM model instead.
-export function translate(b, { pcmWave = 0, keepEnv = false } = {}) {
+export function translate(b, { pcmWave = 0, keepEnv = false, noiseCap = 127 } = {}) {
   const f = [];
   f.push(['octave', b[T.octave] - 64], ['poly', b[T.poly] === 2 ? 1 : 0], ['porta', b[T.porta] > 0 ? 1 : 0]);
   // Porta Time: INIT 73 was too slow (Ian, 15 Dec: 20 % less).
@@ -54,7 +54,7 @@ export function translate(b, { pcmWave = 0, keepEnv = false } = {}) {
   f.push(['ampAttack', shTime(ctSec(b[T.a1], true), true)], ['ampDecay', shTime(ctSec(b[T.d1]))], ['ampSustain', Math.round(b[T.s1] * 1023 / 127)], ['ampRelease', shTime(ctSec(b[T.r1]))]);
   f.push(['filterAttack', shTime(ctSec(b[T.a2], true), true)], ['filterDecay', shTime(ctSec(b[T.d2]))], ['filterSustain', Math.round(b[T.s2] * 1023 / 127)], ['filterRelease', shTime(ctSec(b[T.r2]))]);
   if (!pcmWave) f.push(['osc1Fat', Math.round(b[T.dens1] / 2)]);
-  if (b[T.noise] && !pcmWave) f.push(['osc3', shLevel(b[T.noise] * 3)]);
+  if (b[T.noise] && !pcmWave) f.push(['osc3', Math.min(noiseCap, shLevel(b[T.noise] * 3))]);
   if (pcmWave) f.push(['cutoff', 1023], ['res', 0], ['filterEnv', 0]);
   if (pcmWave && !keepEnv) f.push(['ampDecay', 1000], ['ampSustain', 250]);   // keys; mallets keep the patch's envelope
   return { fields: f, waves: pcmWave ? [] : [wave(b[T.w1]), wave(b[T.w2]), b[T.noise] ? 11 : 1], pcmWave };

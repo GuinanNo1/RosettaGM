@@ -57,7 +57,7 @@ for (let gm = 1; gm <= 128; gm++) {
   svd.u8.set(wave ? INIT.pcm : INIT.sh4d, recAt(n));
   const b = Uint8Array.from(Buffer.from(tg[n].data, 'hex'));
   const name = `${String(gm).padStart(3, '0')} ${tg[n].name.trim()}`.slice(0, 16);
-  writeSynth(svd, n, name, translate(b, { pcmWave: wave, keepEnv: !!keepEnv }));
+  writeSynth(svd, n, name, translate(b, { pcmWave: wave, keepEnv: !!keepEnv, noiseCap: gm <= 96 ? 30 : 127 }));   // Ian 15 Dec: breath noise 30 or less; FX 97-128 keep theirs
   if (STRINGS[gm]) { const [waves, set] = STR[STRINGS[gm]]; waves.forEach((w, k) => setOscWave(svd, n, k, w)); for (const [k, v] of Object.entries(set)) setTone(svd, n, k, v); }
   if (DESIGN[gm]) { const [waves, set] = DESIGN[gm]; waves.forEach((w, k) => setOscWave(svd, n, k, w)); for (const [k, v] of Object.entries(set)) setTone(svd, n, k, v); }
   const fx = FXFOR(gm); if (fx) setMfx(svd, n, ...FX[fx]);
