@@ -20,7 +20,7 @@ from record_sh4d_tones import Rig   # noqa: E402
 
 OUT = os.path.expanduser('~/Documents/Claude/Roland/SH-4D/calibration')
 CC = {'cutoff': 74, 'res': 71, 'kybd': 78, 'fenv': 81, 'fatk': 82, 'fdec': 83, 'fsus': 28, 'frel': 29,
-      'aatk': 73, 'adec': 75, 'asus': 31, 'arel': 72, 'lforate': 16, 'lfopitch': 18, 'osc1': 85, 'level': 7}
+      'aatk': 73, 'adec': 75, 'asus': 31, 'arel': 72, 'lforate': 16, 'lfopitch': 18, 'osc1': 85, 'osc2': 86, 'osc3': 87, 'level': 7}
 STEPS = list(range(0, 128, 16)) + [127]          # 0, 16 ... 112, 127
 
 
@@ -63,6 +63,10 @@ def takes():
         t.append(('preset', gm, {}, 48, 1.0, 1.6, (88, lsb, pc)))
     for n in [1] + list(range(58, 67)):
         t.append(('user', n, {}, 48, 1.0, 1.6, (87, 0, n - 1)))
+    # Is the noise oscillator filtered? (15 Dec) User tone 122 (SH4dGM Breath Noise: NOISE on OSC 3),
+    # OSC 1-2 off, cutoff swept.
+    for v in (0, 32, 64, 96, 127):
+        t.append(('noisecut', v, {'osc1': 0, 'osc2': 0, 'osc3': 127, 'res': 0, 'cutoff': v}, 60, 1.0, 1.6, (87, 0, 121)))
     return t
 
 
