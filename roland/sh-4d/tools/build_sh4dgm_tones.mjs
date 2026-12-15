@@ -1,11 +1,11 @@
-// SH4dGM tone bank 0.2 (0.2: tone MFX, porta time, PCM organs/bells/pad, cutoff velocity): writes all 128 GM user tones (001-128) into a copy of an SH-4d backup.
+// SH4dGM tone bank 0.3 (0.3: Ian's hand edits kept, 5 tones redesigned; 0.2: tone MFX, porta time, PCM organs/bells/pad, cutoff velocity): writes all 128 GM user tones (001-128) into a copy of an SH-4d backup.
 // Each tone is a TracksGM patch (novation/circuit/tracksgm/tracksgm_patches.json) translated onto INIT
 // (data/sh4d-init-tones.json) by js/sh4dgm-synth.js; pianos, EPs and mallets use PCM model waves.
 // String ensembles use the hand-tuned variants Ian liked in synth test 9 (064 SSaw, 065 PWM).
 // usage (repo root): node roland/sh-4d/tools/build_sh4dgm_tones.mjs <backup.SVD> <out/SH4d.svd>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { readSvd, readTone, setTone, setOscWave, setMfx } from '../js/sh4d-core.js';
-import { translate, writeSynth } from '../js/sh4dgm-synth.js';
+import { translate, writeSynth, shCut, shTime } from '../js/sh4dgm-synth.js';
 const [inp, out] = process.argv.slice(2);
 if (!out) { console.error('usage: build_sh4dgm_tones.mjs <backup.SVD> <out/SH4d.svd>'); process.exit(1); }
 const svd = readSvd(readFileSync(inp));
@@ -26,6 +26,20 @@ const FXFOR = (gm) => ([5, 6, 51, 52, 63, 64, 91, 95].includes(gm) ? 'juno' : [1
   : [30, 31].includes(gm) ? 'drive' : (gm >= 49 && gm <= 50) || (gm >= 89 && gm <= 96) || gm === 53 || gm === 54 ? 'chorus' : null);
 const STR = { ssaw: [[10, 1, 1], { osc1: 120, osc2: 70, osc3: 0, osc2Coarse: 12, osc2Fine: 4, osc1Fat: 30, cutoff: 820 }],
   pwm: [[2, 1, 2], { osc1: 110, osc2: 100, osc3: 90, osc1Pwm: 40, osc3Pwm: 40, osc2Fine: 6, osc3Fine: -6, cutoff: 800 }] };
+// Hand-designed tones where the TracksGM translation missed (Ian, 15 Dec: 023, 025, 037, 038, 047). 057 Trumpet: porta off in its stored edit (too much glide).
+// waves: OSC 1-3 (1 SAW 2 SQR 3 TRI 4 SINE ... 11 NOISE); fields override the translation.
+const DESIGN = {
+  23: [[2, 1, 11], { level: 127, osc1: 127, osc2: 50, osc3: 35, osc1Pw: 40, cutoff: shCut(2500), res: 0, filterEnv: 10,
+    filterDecay: shTime(0.3), filterSustain: 600, ampAttack: shTime(0.03, true), ampSustain: 1023, ampRelease: shTime(0.12) }],
+  25: [[3, 1, 1], { level: 127, poly: 1, osc1: 127, osc2: 60, osc3: 0, cutoff: shCut(900), res: 0, filterEnv: 30,
+    filterDecay: shTime(0.3), filterSustain: 0, ampAttack: 0, ampDecay: shTime(1.5), ampSustain: 0, ampRelease: shTime(0.4) }],
+  37: [[2, 1, 1], { level: 127, osc1: 127, osc2: 90, osc3: 0, cutoff: shCut(400), res: 200, filterEnv: 45, filterDecay: shTime(0.12),
+    filterSustain: 0, ampAttack: 0, ampDecay: shTime(0.8), ampSustain: 300, ampRelease: shTime(0.15), drive: 60, porta: 0 }],
+  38: [[1, 1, 1], { level: 127, osc1: 127, osc2: 100, osc3: 0, osc2Fine: 6, cutoff: shCut(500), res: 300, filterEnv: 45,
+    filterDecay: shTime(0.09), filterSustain: 0, ampAttack: 0, ampDecay: shTime(0.7), ampSustain: 250, ampRelease: shTime(0.15), drive: 60, porta: 0 }],
+  47: [[3, 4, 1], { level: 127, poly: 1, osc1: 127, osc2: 90, osc3: 0, osc2Coarse: 12, cutoff: shCut(3000), res: 0, filterEnv: 20,
+    filterDecay: shTime(0.6), filterSustain: 0, ampAttack: 0, ampDecay: shTime(2.5), ampSustain: 0, ampRelease: shTime(1.2) }],
+};
 const STRINGS = { 49: 'ssaw', 50: 'pwm', 51: 'ssaw', 52: 'pwm' };
 const recAt = (n) => svd.patc + 16 + n * 0x800;
 const edits = JSON.parse(readFileSync(here('../data/sh4dgm-tone-edits.json'))).tones;   // Ian's hand edits win
@@ -36,10 +50,11 @@ for (let gm = 1; gm <= 128; gm++) {
   const name = `${String(gm).padStart(3, '0')} ${tg[n].name.trim()}`.slice(0, 16);
   writeSynth(svd, n, name, translate(b, { pcmWave: wave, keepEnv: !!keepEnv }));
   if (STRINGS[gm]) { const [waves, set] = STR[STRINGS[gm]]; waves.forEach((w, k) => setOscWave(svd, n, k, w)); for (const [k, v] of Object.entries(set)) setTone(svd, n, k, v); }
+  if (DESIGN[gm]) { const [waves, set] = DESIGN[gm]; waves.forEach((w, k) => setOscWave(svd, n, k, w)); for (const [k, v] of Object.entries(set)) setTone(svd, n, k, v); }
   const fx = FXFOR(gm); if (fx) setMfx(svd, n, ...FX[fx]);
   if (edits[gm]) svd.u8.set(Buffer.from(edits[gm], 'base64'), recAt(n));
   const r = readTone(svd, n);
-  console.log(r.name.padEnd(16), r.modelName.padEnd(6), wave ? `PCM ${wave}` : '', STRINGS[gm] || '', edits[gm] ? 'EDITED' : fx || '', r.porta ? `porta ${r.portaTime}` : '');
+  console.log(r.name.padEnd(16), r.modelName.padEnd(6), wave ? `PCM ${wave}` : '', STRINGS[gm] || '', edits[gm] ? 'EDITED' : DESIGN[gm] ? 'DESIGNED' : fx || '', r.porta ? `porta ${r.portaTime}` : '');
 }
 writeFileSync(out, svd.u8);
 console.log(`wrote ${out}`);
