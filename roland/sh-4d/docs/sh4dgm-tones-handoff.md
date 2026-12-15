@@ -13,6 +13,10 @@ synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d
   when the user tones are SH4dGM v0.1.
 - SH4dGM page 0.4: v0.1 section with ▶ and the add-to-backup tool; MIDI2SH4d 0.11, Circuit2SH4d 0.4, Move2SH4d
   0.4 default to the user tones. Test: `node roland/sh-4d/tests/sh4dgm_bank_check.mjs <SH4d.svd> [backup-13]`.
+- PR 111 (15 Dec): SH4dGM page 0.5: header Download button to the tool (Ian's wording), Simple/Advanced switch
+  (Try… for everyone; Advanced shows the swap list and an SH4dGM-only backup: 001-128 v0.1, 129-256 INIT TONE,
+  patterns/kits kept, as Ian wanted, behind a warning). Tone ▶ player uses a fresh Audio element per press (Chrome
+  noise burst when pressing the next ▶ early; the files themselves were clean).
 - Untested on hardware: a restore of a file written by the page tool (same bytes as backup-13's tones, so it
   should load).
 
