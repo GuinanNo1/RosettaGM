@@ -1,4 +1,4 @@
-// SH4dGM tone bank 0.5.1 (0.5.1: Levels re-balanced from the 0.5 recording; 0.5: quiet tones fixed from a measured variant test, Cross FM EP 2 / celesta / music box / tubular bells; 0.4: Levels balanced from the 15 Dec bank recording; 0.3: Ian's hand edits kept, 5 tones redesigned; 0.2: tone MFX, porta time, PCM organs/bells/pad, cutoff velocity): writes all 128 GM user tones (001-128) into a copy of an SH-4d backup.
+// SH4dGM tone bank 0.6 (0.6: Cross FM trumpet, trombone, muted trumpet, slap basses; 0.5.1: Levels re-balanced from the 0.5 recording; 0.5: quiet tones fixed from a measured variant test, Cross FM EP 2 / celesta / music box / tubular bells; 0.4: Levels balanced from the 15 Dec bank recording; 0.3: Ian's hand edits kept, 5 tones redesigned; 0.2: tone MFX, porta time, PCM organs/bells/pad, cutoff velocity): writes all 128 GM user tones (001-128) into a copy of an SH-4d backup.
 // Each tone is a TracksGM patch (novation/circuit/tracksgm/tracksgm_patches.json) translated onto INIT
 // (data/sh4d-init-tones.json) by js/sh4dgm-synth.js; pianos, EPs and mallets use PCM model waves.
 // String ensembles use the hand-tuned variants Ian liked in synth test 9 (064 SSaw, 065 PWM).
@@ -71,6 +71,19 @@ const FM = {
   9: { fm: { ratio: 24, depth: 20, dcy: shTime(0.25), sus: 0 }, amp: [1.5, 0.6], octave: 1 },   // Celesta
   11: { fm: { ratio: 31, depth: 22, dcy: shTime(0.4), sus: 0 }, amp: [2.5, 1], octave: 1 },     // Music Box
   15: { fm: { ratio: 22, depth: 36, dcy: shTime(2.5), sus: 0 }, amp: [5, 2], octave: 0 },        // Tubular Bells
+  // 0.6 (Ian, 15 Dec, fm-test-1): solo brass as FM like Trombone A; slap basses A with more bite and drive.
+  // amp {a, d, s (0-1023), r}; x: extra tone fields. A Cross FM carrier keeps its amplitude whatever the
+  // depth, so these share the measured test levels (Trombone A -14.5 dB, slaps -18.4 dB at Level 100).
+  57: { fm: { ratio: 0, depth: 38, atk: shTime(0.05, true), dcy: shTime(0.4), sus: 360 }, amp: { a: 0.03, d: 1, s: 1023, r: 0.15 },
+    octave: 0, x: { cutoff: shCut(5000), cutoffVelo: 25 }, level: 97 },                       // Trumpet
+  58: { fm: { ratio: 0, depth: 28, atk: shTime(0.08, true), dcy: shTime(0.4), sus: 320 }, amp: { a: 0.05, d: 1, s: 1023, r: 0.15 },
+    octave: 0, x: { cutoff: shCut(2500), cutoffVelo: 25 }, level: 97 },                       // Trombone (test A)
+  60: { fm: { ratio: 0, depth: 24, atk: shTime(0.04, true), dcy: shTime(0.3), sus: 300 }, amp: { a: 0.02, d: 1, s: 1023, r: 0.12 },
+    octave: 0, x: { cutoff: shCut(1500), res: 200, cutoffVelo: 25 }, level: 105 },            // Muted Trumpet
+  37: { fm: { ratio: 0, depth: 58, atk: 0, dcy: shTime(0.1), sus: 60 }, amp: { a: 0, d: 1.2, s: 250, r: 0.12 },
+    octave: 0, x: { cutoff: 1023, drive: 120 }, level: 112 },                                   // Slap Bass 1 (test A +)
+  38: { fm: { ratio: 0, depth: 63, atk: 0, dcy: shTime(0.12), sus: 90 }, amp: { a: 0, d: 1, s: 300, r: 0.12 },
+    octave: 0, x: { cutoff: 1023, drive: 140 }, level: 112 },                                   // Slap Bass 2 (test A +)
 };
 const FM_LEVEL = 100;
 const CURVE_TIMES = true;   // Ian 15 Dec: curve every designed tone's times (his own edits stay as saved)
@@ -85,10 +98,12 @@ for (let gm = 1; gm <= 128; gm++) {
     svd.u8.set(INIT.crossfm, recAt(n));
     setToneName(svd, n, `${String(gm).padStart(3, '0')} ${tg[n].name.trim()}`.slice(0, 16));
     setCrossFm(svd, n, { atk: 0, ...d.fm });
-    setTone(svd, n, 'ampAttack', 0); setTime(svd, n, 'ampDecay', shTime(d.amp[0])); setTone(svd, n, 'ampSustain', 0);
-    setTime(svd, n, 'ampRelease', shTime(d.amp[1])); setTone(svd, n, 'octave', d.octave);
+    const amp = Array.isArray(d.amp) ? { a: 0, d: d.amp[0], s: 0, r: d.amp[1] } : d.amp;
+    setTime(svd, n, 'ampAttack', amp.a ? shTime(amp.a, true) : 0); setTime(svd, n, 'ampDecay', shTime(amp.d));
+    setTone(svd, n, 'ampSustain', amp.s); setTime(svd, n, 'ampRelease', shTime(amp.r)); setTone(svd, n, 'octave', d.octave);
+    for (const [k, v] of Object.entries(d.x || {})) setTone(svd, n, k, v);
     const fx = FXFOR(gm); if (fx) setMfx(svd, n, ...FX[fx]);
-    setTone(svd, n, 'level', LEVELS[gm] ?? FM_LEVEL); setTone(svd, n, 'poly', 1); setTone(svd, n, 'porta', 0);
+    setTone(svd, n, 'level', d.level ?? LEVELS[gm] ?? FM_LEVEL); setTone(svd, n, 'poly', 1); setTone(svd, n, 'porta', 0);
     console.log(readTone(svd, n).name.padEnd(16), 'Cross FM', fx || '');
     continue;
   }

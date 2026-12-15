@@ -3,6 +3,17 @@
 Goal: 128 General MIDI user tones (MSB 87, user tones 001-128) written into an SH-4d backup, built by
 synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d-gm.json`) as fallback.
 
+## Start here (15 Dec 2026, night): bank 0.6
+
+- **0.6** (`sh4d/sh4dgm-tones-0.6/SH4d.svd`, built on backup-12): Cross FM 057 Trumpet, 058 Trombone, 060 Muted
+  Trumpet (styled on fm-test-1 Trombone A, which Ian liked) and 037/038 Slap Bass (test A + more depth and drive,
+  Ian: "more bite, brighter, a bit of drive"). Ian: FM brass *sections* were less convincing; keep 062-064 as is.
+  Test builder `tools/build_sh4dgm_fm_test.mjs` (tones 165+, take list for `calibrate_sh4d.py --only quiet`).
+  A Cross FM carrier keeps its amplitude at any depth, so FM Levels follow the test recording.
+- **Open:** Ian's listen to 0.6; 006 Hexa-Chorus (Ian sets it on the unit and saves 006, then
+  `tools/save_sh4dgm_edits.mjs` keeps it; that backup also gives Hexa-Chorus's MFX type id).
+  Ian's verdict on 0.5.1: FM levels good, "much better, close to a v0.1".
+
 ## Start here (15 Dec 2026, evening)
 
 - **Current bank: 0.5.1**, project files `sh4d/sh4dgm-tones-0.5.1/SH4d.svd` (also on Ian's Mac,
