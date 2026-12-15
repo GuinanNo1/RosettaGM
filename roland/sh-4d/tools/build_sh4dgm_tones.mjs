@@ -48,6 +48,9 @@ const DESIGN = {
     ampRelease: shTime(0.25), porta: 0 }],
   110: [[2, 1, 1], { level: 127, poly: 0, filterType: 0, osc1: 127, osc2: 80, osc3: 0, osc1Pw: 45, osc2Coarse: -12, cutoff: shCut(3000),
     res: 100, filterEnv: 0, ampAttack: shTime(0.02, true), ampSustain: 1023, ampRelease: shTime(0.1), drive: 50, porta: 0 }],
+  117: [[4, 3, 11], { level: 127, poly: 1, filterType: 0, osc1: 127, osc2: 70, osc3: 25, osc2Coarse: -12, cutoff: shCut(250), res: 80,
+    filterEnv: 50, filterAttack: 0, filterDecay: shTime(0.08), filterSustain: 0, ampAttack: 0, ampDecay: shTime(0.6), ampSustain: 0,
+    ampRelease: shTime(0.3), porta: 0 }],
   47: [[3, 4, 1], { level: 127, poly: 1, osc1: 127, osc2: 90, osc3: 0, osc2Coarse: 12, cutoff: shCut(3000), res: 0, filterEnv: 20,
     filterDecay: shTime(0.6), filterSustain: 0, ampAttack: 0, ampDecay: shTime(2.5), ampSustain: 0, ampRelease: shTime(1.2) }],
 };
