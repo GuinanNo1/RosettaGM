@@ -202,3 +202,16 @@ Open:
   031 (020 JUNO-106 + cutoff 400, res 500, octave -1, level 90, amp release 700, MONO) muffled, plays.
   Writing user tones by restore works. Cutoff 200 is below hearing on INIT; use >= 400 for dark tones.
 - Presets aren't in the backup: a GM tone starts from a preset saved to a user slot, then `setTone`.
+
+## Envelope times, Cross FM, ZenCore (15 Dec 2026, backup-11/12)
+
+- The engine layer is a ZenCore tone (PCMEX block, 1632 bytes) at tone record +0x10; parameter names, offsets
+  and ranges: `jupiter.js` in github.com/DrKnackeratorStrikesAgain/Roland-Structured-Storage (MIT).
+- Envelope times: panel = knob 0-1023; engine = a curve of it (`timeToEngine`): 92 -> 23, 244 -> 73, 400 -> 150,
+  642 -> 344, 766 -> 500, 906 -> 744, 1023 -> 1023. Applies to amp and filter A/D/R and the Cross FM mod envelope.
+- Cross FM (model 20): Ratio = engine +0x156, signed semitones of the modulator over the carrier (Ratio 2.0 =
+  12, 4.0 = 24 (INIT), 5.0 = 28); Ratio Fine +0x157 (cents); Mod Depth +0x13A (0-63, INIT 20); [PITCH] coarse
+  +0x29 and fine +0x2A (tone header); mod env panel Atk +0x73A, Dcy +0x73C, Sus +0x73E (0-511), Rel +0x740
+  (one slider sets Dcy and Rel), engine Atk +0x2CC, Dcy +0x2D0, Rel +0x2D2 (curve), Sus +0x2DA. Carrier =
+  OSC 1, modulator = OSC 2: waves (SH-4d codes), PW, Fat as in the SH-4d model. [SHIFT]+[OSC 2] shows
+  carrier/modulator PW, PWM, Fat; on the top screen [1] picks the carrier or modulator wave box, [2] the wave.

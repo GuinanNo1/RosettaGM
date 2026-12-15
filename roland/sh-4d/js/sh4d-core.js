@@ -470,3 +470,41 @@ export function setMfx(svd, n, type, params = []) {
 export function copyTone(svd, from, to, src = svd) {
   svd.u8.set(src.u8.subarray(toneAt(src, from), toneAt(src, from) + TONE_REC), toneAt(svd, to));
 }
+
+// Envelope times (backup-10/11/12, 15 Dec 2026): the panel keeps the knob value (0-1023), but the engine
+// layer, which the unit plays, stores it on another curve (Ian's on-unit edits and factory tones: panel 400 ->
+// engine 150, 766 -> 500, 906 -> 744). Same curve for amp and filter attack/decay/release and the Cross FM
+// mod envelope. Sustain levels are copied as they are. Piecewise linear through the observed pairs.
+const TIME_CURVE = [[0, 0], [8, 2], [32, 8], [92, 23], [172, 47], [244, 73], [349, 121], [400, 150], [489, 208],
+  [642, 344], [714, 428], [766, 500], [806, 561], [858, 651], [906, 744], [930, 795], [995, 948], [1023, 1023]];
+export function timeToEngine(p) {
+  p = Math.max(0, Math.min(1023, Math.round(p)));
+  for (let i = 1; i < TIME_CURVE.length; i++) {
+    const [x0, y0] = TIME_CURVE[i - 1], [x1, y1] = TIME_CURVE[i];
+    if (p <= x1) return Math.round(y0 + ((p - x0) * (y1 - y0)) / (x1 - x0));
+  }
+  return 1023;
+}
+export const TIME_FIELDS = ['ampAttack', 'ampDecay', 'ampRelease', 'filterAttack', 'filterRelease'];
+// A time field as the unit itself would store it: knob value on the panel, curved value in the engine.
+export function setTime(svd, n, field, panel) {
+  if (!TIME_FIELDS.includes(field)) throw new Error(`${field} isn't a curved time field.`);
+  setTone(svd, n, field, panel, 'panel');
+  setTone(svd, n, field, timeToEngine(panel), 'engine');
+}
+// Cross FM model (backup-11/12, 15 Dec 2026). Ratio = the modulator's pitch above the carrier in semitones
+// (engine +0x156: 12 = 2.0, 24 = 4.0 (INIT), 28 = 5.0; factory bells 22 and 33), Ratio Fine cents (+0x157),
+// Mod Depth 0-63 (+0x13A, INIT 20). Mod env: panel u16 Atk +0x73A, Dcy +0x73C, Sus +0x73E (0-511), Rel +0x740
+// (the [OSC 2] slider sets Dcy and Rel together); engine Atk +0x2CC, Dcy +0x2D0, Rel +0x2D2 (time curve),
+// Sus +0x2DA. Carrier = OSC 1, modulator = OSC 2 (wave, Fat, PW as the SH-4d model, setOscWave codes).
+export function setCrossFm(svd, n, { ratio, ratioFine, depth, atk, dcy, sus } = {}) {
+  const r = toneAt(svd, n), u8 = svd.u8;
+  if (u8[r + 8] !== 20) throw new Error('Not a Cross FM tone.');
+  const u16 = (o, v) => { u8[r + o] = v & 255; u8[r + o + 1] = (v >> 8) & 255; };
+  if (ratio != null) u8[r + 0x156] = Math.max(-24, Math.min(48, ratio)) & 255;
+  if (ratioFine != null) u8[r + 0x157] = Math.max(-50, Math.min(50, ratioFine)) & 255;
+  if (depth != null) u8[r + 0x13a] = Math.max(0, Math.min(63, depth));
+  if (atk != null) { u16(0x73a, atk); u16(0x2cc, timeToEngine(atk)); }
+  if (dcy != null) { u16(0x73c, dcy); u16(0x740, dcy); u16(0x2d0, timeToEngine(dcy)); u16(0x2d2, timeToEngine(dcy)); }
+  if (sus != null) { u16(0x73e, sus); u16(0x2da, sus); }
+}
