@@ -2,7 +2,7 @@
 // js/c2c/app.js loads the pack and hands a Rhythm pack over here (load / selectProject).
 //
 // Steps: 2 where each Rhythm track goes (Synth 1/2, MIDI 1/2, Drum 1-4, left out) and the synth
-// patches (TracksGM_v1 or a loaded Tracks pack, with a preview); 3 the project (scenes grid,
+// patches (TracksGM_v2 or a loaded Tracks pack, with a preview); 3 the project (scenes grid,
 // preview of the Tracks project as built, the 196.6 s sample budget, notes); 4 build.
 import { readProject } from '../pack.js';
 import { loadBaseFromBuffers, SAMPLE_CAP_S } from '../build.js?v=20261203r2t';
@@ -17,7 +17,7 @@ const SECTIONS = ['#r2t-parts', '#r2t-project', '#r2t-build'];
 const TYPE = { S1: 'synth', S2: 'synth', M1: 'midi', M2: 'midi' };
 
 const state = {
-  gm: null, base: null, baseName: 'TracksGM_v1', template: null,
+  gm: null, base: null, baseName: 'TracksGM_v2', template: null,
   src: null, srcName: '', slot: 0,
   routing: null,             // Map(Rhythm track -> dest | 'off'), null = the planner's defaults
   patchChoice: [null, null], // chosen patch slot per synth, null = the guess
@@ -47,7 +47,7 @@ export function initR2T(c) {
 async function loadGM() {
   const st = $('#r2t-base-status');
   try {
-    const [pack, tpl] = await Promise.all([fetch('../tracksgm/TracksGM_v1.circuittrackspack'), fetch('../data/Empty.ncs')]);
+    const [pack, tpl] = await Promise.all([fetch('../tracksgm/TracksGM_v2.circuittrackspack'), fetch('../data/Empty.ncs')]);
     if (!pack.ok || !tpl.ok) throw new Error(`${pack.ok ? tpl.status : pack.status}`);
     state.template = await tpl.arrayBuffer();
     state.gm = await loadBaseFromBuffers(await pack.arrayBuffer(), state.template);
@@ -128,7 +128,7 @@ async function loadPatchPack(e) {
 
 function useBase(which) {
   state.base = which === 'custom' && state.custom ? state.custom : state.gm;
-  state.baseName = which === 'custom' && state.custom ? state.customName : 'TracksGM_v1';
+  state.baseName = which === 'custom' && state.custom ? state.customName : 'TracksGM_v2';
   $('#r2t-base-name').textContent = `${state.baseName} (synth patches)`;
   state.patchChoice = [null, null];
   state.compKey = '';

@@ -1,6 +1,6 @@
 # TracksGM
 
-A General MIDI sound set for the Novation Circuit Tracks, as a Novation Components pack (`TracksGM_v1.circuittrackspack`): **128 synth patches in General MIDI order** and **64 drum samples** (8 kits of 8). It works as a general-purpose pack on its own, and it is the sound set the [CircuitGM MIDI to Circuit Converter (MIDI2Circuit)](https://guinanno1.github.io/RosettaGM/novation/circuit/midi2circuit/) builds on. This is the master copy until it is revised.
+A General MIDI sound set for the Novation Circuit Tracks, as a Novation Components pack (`TracksGM_v2.circuittrackspack`; v1 kept beside it): **128 synth patches in General MIDI order** and **64 drum samples** (8 kits of 8). It works as a general-purpose pack on its own, and it is the sound set the [CircuitGM MIDI to Circuit Converter (MIDI2Circuit)](https://guinanno1.github.io/RosettaGM/novation/circuit/midi2circuit/) builds on. This is the master copy until it is revised.
 
 The final TracksGM pack will be further manually tuned to improve the patches. The final pack is used in the [CircuitGM MIDI to Circuit Converter (MIDI2Circuit)](https://guinanno1.github.io/RosettaGM/novation/circuit/midi2circuit/) (though alternate packs can be uploaded into the converter).
 
@@ -13,6 +13,10 @@ This file is the only copy of the pack in the repository: MIDI2Circuit loads it 
 | Samples | 64, 48 kHz 16-bit mono, 64.9 s of the 196.6 s limit |
 | Projects | none (empty slots) |
 | SHA-256 | `6fed2635aa863f65f7d2f480f047e5101a61db26112fe89a80da5a9497aca1d7` |
+
+## v2 (16 Dec 2026)
+
+`TracksGM_v2.circuittrackspack` (pack name TracksGMv2) is v1 with every mono / mono-AG patch set to poly (patch byte 32 = 2), nothing else changed: 40 patches (GM 23, 30, 31, 33-44, 57-60, 65-74, 78, 79, 81, 82, 84-88, 111, 112). Made by `tools/make_v2.py` from the v1 pack; patch data in `tracksgm_v2_patches.json`. MIDI2Circuit, Circuit2Circuit and TracksDECK load v2 by default. `tracksgm_patches.json` stays v1: `build_from_source.py` checks against it and the SH4dGM tone builder (`roland/sh-4d/tools/build_sh4dgm_tones.mjs`) reads it, so SH4dGM is unchanged.
 
 ## What's in this folder
 
