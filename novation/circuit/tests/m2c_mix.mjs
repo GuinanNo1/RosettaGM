@@ -13,7 +13,7 @@ import { packSong, projectChoices } from '../js/packsong.js';
 import { sourceMix } from '../js/m2r/mix.js';
 
 const ab = (p) => { const b = readFileSync(p); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
-const base = await loadBaseFromBuffers(ab('tracksgm/TracksGM_v1.circuittrackspack'), ab('data/Empty.ncs'));
+const base = await loadBaseFromBuffers(ab('tracksgm/TracksGM_v2.circuittrackspack'), ab('data/Empty.ncs'));
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; if (fails < 30) console.log('FAIL', m); } };
 

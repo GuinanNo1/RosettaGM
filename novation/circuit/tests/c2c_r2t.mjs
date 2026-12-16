@@ -24,7 +24,7 @@ const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const outDir = opt('--out'), macroPack = opt('--macro'), gridPack = opt('--gridfx');
 const ab = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
-const base = await loadBaseFromBuffers(ab(readFileSync('tracksgm/TracksGM_v1.circuittrackspack')), ab(readFileSync('data/Empty.ncs')));
+const base = await loadBaseFromBuffers(ab(readFileSync('tracksgm/TracksGM_v2.circuittrackspack')), ab(readFileSync('data/Empty.ncs')));
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; if (fails < 40) console.log('FAIL', m); } };
 

@@ -14,7 +14,7 @@ import { drumRate } from './pw/mixlaws.js?v=20261203drum';
 import { MidiKeys, SYNTH_CHANNELS } from './pw/keys.js?v=20261122a';
 import { ProjectPlayer, packProjects } from './pw/project.js?v=20261203drum';
 
-const DEFAULT_PACK = '../tracksgm/TracksGM_v1.circuittrackspack';
+const DEFAULT_PACK = '../tracksgm/TracksGM_v2.circuittrackspack';
 // TracksDECK is Offline only for now (plan-patchworker-tracks-first.md, 22 Nov 2026): the browser is
 // the synth and a connected MIDI keyboard (a Circuit Tracks too) only plays it. The Circuit Tracks
 // link (Live, Get, Save to Tracks, patches from the Tracks, Hear on) is kept for a later Tracks mode
@@ -1260,8 +1260,8 @@ async function loadDefault(edits = null) {
   const res = await fetch(DEFAULT_PACK);
   if (!res.ok) throw new Error(`The TracksGM pack could not be loaded (${res.status}).`);
   if (!edits) await session.clear();
-  else if (edits.name === 'TracksGMfinal') edits = { ...edits, name: 'TracksGMv1' };   // the pack's name before v1
-  await loadPackBuffer(await res.arrayBuffer(), 'TracksGM_v1.circuittrackspack', { remember: false, edits });
+  else if (edits.name === 'TracksGMfinal' || edits.name === 'TracksGMv1') edits = { ...edits, name: 'TracksGMv2' };   // older names of the default pack
+  await loadPackBuffer(await res.arrayBuffer(), 'TracksGM_v2.circuittrackspack', { remember: false, edits });
 }
 
 async function openPackFile(file) {
