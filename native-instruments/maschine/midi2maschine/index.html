@@ -162,6 +162,7 @@ ol.steps li { margin: 4px 0; }
     <h1>MIDI2Maschine <span>MIDI file → Maschine+ project</span> <em class="badge" title="Version of the MIDI2Maschine code running in this page">For testing · <span id="version">v0.6</span></em></h1>
     <p class="lede">Load a Standard MIDI File and get a project for the Maschine+ (Maschine 3). Each MIDI channel becomes a group playing a <b>MaschineGM</b> sound: General MIDI instruments as looped stereo multisamples from GeneralUser GS, and a GM drum kit for channel 10 (Standard, or another of the 8 kits in Advanced mode). The project points at the MaschineGM sounds in your Maschine user folder, so it holds no samples of its own.</p>
     <p class="alpha"><b>For testing.</b> Tested on a Maschine+ running Maschine 3.7.1 with Ode to Joy (five parts, 8 and 40 bars) on an earlier template. Limits for now: 8 parts, about 6,000 notes per part (1,024 per pattern when the song is cut into patterns), one tempo. Cutting the song into patterns (Advanced) is new in 0.5 and not tested on the hardware yet. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <ul class="warnings" style="margin-top:10px"><li>Note: downloaded Maschine Projects currently have some clipped audio. This should be fixed on the next release (if I can find the cause!)</li></ul>
   </div>
 </header>
 
