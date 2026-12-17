@@ -3,10 +3,13 @@
 
 Open the project on the Maschine+ first (any converter's output: MIDI2Maschine, Circuit2Maschine, ...), then:
 
-  /usr/bin/python3 mplus_finish.py [--no-limiter] [--probe-empty] [--suffix " MCP"] [log.json]
+  /usr/bin/python3 mplus_finish.py [--no-limiter] [--probe-empty] [--all-scenes] [--load <path on card>]
+                                   [--suffix " MCP"] [log.json]
 
 --probe-empty: after saving, empties the last scene and logs the sections (how long an empty section is);
 the open project is then changed: close it without saving.
+--all-scenes: a section for every scene, empty ones too (for templates).
+--load: open this project on the device first (discarding unsaved changes there).
 
 It:
   1. puts every scene that has patterns on the Timeline, in scene order (one section each), so the song chains;
@@ -38,7 +41,13 @@ def main():
     a = sys.argv[1:]
     limiter = "--no-limiter" not in a
     probe = "--probe-empty" in a
-    a = [x for x in a if x not in ("--no-limiter", "--probe-empty")]
+    all_scenes = "--all-scenes" in a
+    a = [x for x in a if x not in ("--no-limiter", "--probe-empty", "--all-scenes")]
+    load = None
+    if "--load" in a:
+        i = a.index("--load")
+        load = a[i + 1]
+        del a[i:i + 2]
     suffix = " MCP"
     if "--suffix" in a:
         i = a.index("--suffix")
@@ -52,6 +61,9 @@ def main():
         print("-", step)
 
     M.connect()
+    if load:  # reopen the saved file first, dropping unsaved changes on the device
+        log["load"] = j("load_project", {"path": load, "discard_changes": True}, check=False)
+        print("Loaded", load, str(log["load"])[:200])
     proj = j("get_project")
     log["project_before"] = proj
     print("Project:", json.dumps(proj)[:300])
@@ -75,6 +87,8 @@ def main():
         pats = s.get("patterns") or s.get("groups") or []
         if any((p.get("pattern_index") is not None) if isinstance(p, dict) else p is not None for p in pats):
             use.append(s.get("index", s.get("scene_index")))
+    if all_scenes:  # a template: every scene gets a section, empty ones included
+        use = [s.get("index", n) for n, s in enumerate(sc_list) if isinstance(s, dict)]
     if not use:  # unknown reply shape: fall back to every scene
         use = [s.get("index", s.get("scene_index", n)) for n, s in enumerate(sc_list) if isinstance(s, dict)]
     note("scenes with patterns", use)
