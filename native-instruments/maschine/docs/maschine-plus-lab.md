@@ -143,4 +143,17 @@ row split "01 70 <pos>") + `tools/add_c2m_levels.py` turned it into `data/c2m-te
   class is 0x7d; the Limiter is a device object with an embedded NI preset header.
 - Hardware test 10: project files `maschinegm/tests/Maschine-test10-timeline-limiter.zip` (MIDI2Maschine Ode in
   8-bar sections, Circuit2Maschine Voodoo People).
-- Test 10 (Ian, 17 Dec 4:58 PM Hobart): **M2M Ode timeline plays through, loops back at bar 41, clean.** C2M Voodoo People: pending.
+- Test 10 (Ian, 17 Dec 4:58 PM Hobart): **M2M Ode timeline plays through, loops back at bar 41, clean.** C2M Voodoo People (Ian): "a massive improvement", song structure good (loops at the end, as meant), far less distortion, but levels still very high and the mix sounds very compressed (the Limiter is working hard); effects need adjusting to taste.
+
+## Next stage (start a fresh thread from here)
+
+1. **Levels by measurement, not by ear** (Ian's rule): with MCP, `export_audio` each group's pattern at group
+   level from a converted project, copy the WAVs over SSH (or USB), measure RMS/peak, and set group levels so the
+   mix sits near NI's demo figures (drums/bass about -22 dBFS RMS per group, whole mix about -17 dBFS with the
+   Limiter barely working). Then bake the gains into the converters (`HEADROOM_DB` in Move2Maschine, group/sound
+   volume floats in the plan) and check the Limiter's gain reduction is small.
+2. Effects to taste (Ian): Plate Reverb / Beat Delay settings per converter.
+3. Remove the clipped-audio note (PR 116) once levels are confirmed.
+4. MIDI2Maschine Simple mode still uses Template 3 (one long pattern, no Limiter): make it on the device the same
+   way, or move Simple onto Template 5 with one section.
+5. Later: empty scenes mid-song count 1 bar (set the section's own length); tempo/meter changes per section.

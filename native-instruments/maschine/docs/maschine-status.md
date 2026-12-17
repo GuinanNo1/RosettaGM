@@ -4,7 +4,7 @@ Handoff for the Native Instruments Maschine workstream (Maschine Mk3, Maschine+ 
 
 **Status (7 Dec 2026): Maschine2MIDI 0.2, for testing (PR 38 merged 7 Dec; 0.2 reads Maschine 3 saves).** Ian chose option 1 (Maschine2MIDI) while waiting to send a Maschine+ project, a `.mxgrp` and a `.mxsnd`. Format research is in PR 13 (merged); Maschine2MIDI, the JavaScript reader, the MaschineGM overview page and the menu entries came in the next PR.
 
-**17 Dec 2026: Maschine+ system 2.4.0 adds an MCP server, SSH and more; see `maschine-plus-lab.md` (plan for Arranger sections and a master Limiter through MCP).**
+**17 Dec 2026: Template 5 (made on the Maschine+ through its MCP server) gives every Template 4 converter Timeline sections (scenes chain) and a master Limiter; hardware test 10 passed. Start from `maschine-plus-lab.md` ("Next stage": levels by measurement).**
 
 ## Resuming
 
