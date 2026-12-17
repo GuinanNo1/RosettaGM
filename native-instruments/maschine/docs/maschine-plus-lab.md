@@ -109,3 +109,19 @@ to find the section and master-chain rows.
 
 **Ian (17 Dec, 2:10 PM Hobart): plays clean, no distortion, scenes chain.** Both open items (Arranger, clipping) are
 solved on the device by the finisher; next is writing the same rows from the converters.
+
+## Decoding the finisher's save (17 Dec)
+
+Diff of our "M2M Ode 8-bar patterns" against Ian's re-save of the MCP version ("… MCPNE", 1,082 bytes longer):
+- Maschine renumbers objects on save, so note rows show many 1-byte id changes; only the name and a few
+  3-byte spans change size in the notes.
+- The master Limiter is a whole device object just before the scenes: class `NI::MASCHINE::DATA::Limiter`
+  (archive offset ~4713560 in that file), its parameter floats, then an embedded NI preset header (UTF-16
+  "Maschine", "Maschine 3.0 Library", "Limiter", `\@color`, `\@devicetype`, … `\@verl 1.7.14`).
+- Splicing that object into our files by hand would mean renumbering every later object id. **Simpler plan:
+  make the template on the device.** Load Ian's "C2M Template 4" on the Maschine+, run the finisher (16
+  sections, one per scene with auto length, plus the master Limiter), save, and rebuild `c2m-template.mxprj` +
+  `c2m-plan.json` from that save with `tools/make_c2m_plan.py` (offsets are found by the plan, not hard-coded;
+  check the two Mix-float offsets EP2Maschine/Move2Maschine patch, 497027 and 502663).
+- Open question for that template: how long a section is when its scene is empty (MIDI2Maschine leaves unused
+  scene slots empty). `mplus_finish.py --probe-empty` logs it.

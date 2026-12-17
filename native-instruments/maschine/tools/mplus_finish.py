@@ -3,7 +3,10 @@
 
 Open the project on the Maschine+ first (any converter's output: MIDI2Maschine, Circuit2Maschine, ...), then:
 
-  /usr/bin/python3 mplus_finish.py [--no-limiter] [--suffix " MCP"] [log.json]
+  /usr/bin/python3 mplus_finish.py [--no-limiter] [--probe-empty] [--suffix " MCP"] [log.json]
+
+--probe-empty: after saving, empties the last scene and logs the sections (how long an empty section is);
+the open project is then changed: close it without saving.
 
 It:
   1. puts every scene that has patterns on the Timeline, in scene order (one section each), so the song chains;
@@ -34,7 +37,8 @@ def j(tool, args=None, check=True):
 def main():
     a = sys.argv[1:]
     limiter = "--no-limiter" not in a
-    a = [x for x in a if x != "--no-limiter"]
+    probe = "--probe-empty" in a
+    a = [x for x in a if x not in ("--no-limiter", "--probe-empty")]
     suffix = " MCP"
     if "--suffix" in a:
         i = a.index("--suffix")
@@ -110,6 +114,17 @@ def main():
     out = base + suffix + (ext or ".mxprj")
     note("save " + out, j("save_project", {"path": out, "overwrite": True}, check=False))
     log["project_after"] = j("get_project")
+    # 4. Optional probe (after saving; the open project is left changed, don't save it again):
+    # how long is a section whose scene has no patterns? Empties the last scene with patterns.
+    if probe and use:
+        last = use[-1]
+        groups = j("list_groups")
+        gl = groups.get("groups", groups) if isinstance(groups, dict) else []
+        note("probe: empty scene %d" % last,
+             j("set_scene", {"scene_index": last, "patterns": [{"group_index": g} for g in range(len(gl))]},
+               check=False))
+        log["probe_sections"] = j("list_sections")
+        log["probe_project"] = j("get_project")
     with open(log_path, "w") as f:
         json.dump(log, f, indent=1)
     print("Saved", out)
