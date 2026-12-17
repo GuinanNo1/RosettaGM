@@ -1,0 +1,97 @@
+# Maschine+ Lab (system 2.4.0): what it unlocks for MaschineGM
+
+Ian updated his Maschine+ to system 2.4.0 on 17 Dec 2026. Sources read (17 Dec): the Maschine+ Lab page of the
+Maschine+ manual (docs.native-instruments.com/online-guides/maschine-plus-manual/en/maschine-plus-lab, all 120k
+characters) and NI's Claude Code plugin `maschine-plus` (github.com/NativeInstruments/claude, Apache-2.0; skills
+`maschine-plus-mcp`, `-vst`, `-ui-ux`, `-dev`). Nothing is copied from either; `tools/mplus_mcp.py` is our own client.
+
+## What 2.4.0 unlocks
+
+Settings > SYSTEM > Button 2 (ADVANCED) > read the warning > UNLOCK. **Unlocking is permanent** and NI says
+modifications may void the warranty. Each feature below then has its own switch on the ADVANCED page (4-D
+encoder to select, Button 5 / Knob 5 to switch); all start off and the ones switched on come back after a restart.
+
+- **MCP Server**: `http://maschine-plus.local:3019/mcp` (streamable HTTP; the page shows the address without
+  `/mcp`). **No authentication**: anything on the network can drive the Maschine while it is on. Use it on the
+  home network only and switch it off afterwards. macOS 15+: the calling app needs Local Network permission
+  (Apple's `/usr/bin/python3` is let through).
+- **SSH**: `ssh root@maschine-plus.local`, PASSWORD sets the root password (shown once). `/ni` is writable and
+  survives updates; the SD card is `/run/media/mmcblk0p1`. Log: `journalctl -u maschine`.
+- **Custom VSTs**: Linux x86-64 VST2/VST3 from the SD card (glibc 2.35 or older), untested by NI.
+- **Custom Resources**: the hardware UI is ~1,200 Lua scripts and images; EXPORT copies them to the SD card,
+  edited copies under `Custom/<version>` replace the built-in ones, RELOAD applies them.
+- **SDK and developer image**: cross-compile on Linux; a USB-bootable dev image leaves the eMMC alone.
+
+## The MCP server's tools (from NI's skill; 100+ tools)
+
+Conventions: 960 ticks per quarter (our format notes agree), groups/sounds/patterns/scenes/sections 0-based,
+drum notes go to each pad's sound at pitch 60, sound and note tools act on the **focused** group and pattern,
+nothing is saved until `save_project`.
+
+- Project: `get_project`, `new_project`, `load_project`, `save_project`, `save_project_with_samples`,
+  `set_tempo`, transport, `set_loop`.
+- Library: `set_browser`, `get_browser`, `load_browser_item`, `load_file` / `load_into_sound` / `import_group`
+  **by path** (so MaschineGM `.mxsnd` / `.mxgrp` files on the card can be loaded directly).
+- Groups and sounds: `list_groups`, `create_group`, `focus_group`, names and colours, `list_sounds`,
+  `set_sound_properties`, `save_group`, `save_sound`.
+- Notes: `create_pattern`, `edit_pattern`, `set_pattern` (name, colour, `length_ticks`), `add_notes`,
+  `get_notes`, `set_events`, `add_midi_events`, `export_midi`, `export_audio`.
+- **Arrangement**: `list_scenes`, `create_scene`, `set_scene` (which pattern each group plays; a group left
+  out is removed from the scene), `list_sections`, `create_section`, `set_section`, `edit_section`,
+  `get_arranger` / `set_arranger` (Idea Space or Timeline), clips, `set_playhead_position`.
+- **Mix**: `create_module`, `add_plugin`, `get_chain`, `get_parameters`, `set_parameter(s)` (Maschine's own
+  modules take display values such as "-0.3 dB"), group/sound/**master** routing. Faders are 0..1:
+  0.75 = 0 dB, 0.5 ≈ -11.5 dB (read `level_display` back).
+- Device: `get_app_info`, `get_hardware_screenshot`, `get_open_dialog` / `press_dialog_button`.
+
+Known limits (NI): `export_audio` renders one pattern of a group or sound, never the arrangement; check each
+tool's schema before the first call (our `mplus_mcp.py dump` saves them all).
+
+## What it means for our open items
+
+1. **Arranger chaining (open since 12 Dec).** Sections are now writable: after loading a converted project,
+   `create_section` / `set_section` per scene puts the song on the Timeline, so scenes chain. Even better, one
+   saved project with N sections tells us the Arranger rows in `.mxprj`, so MIDI2Maschine, Circuit2Maschine,
+   EP2Maschine and Move2Maschine can then write the Arranger themselves with no MCP at all.
+2. **Clipping / levels (open since 9 Dec).** Our memory note "no master limiter" is only half right: the
+   Maschine+ has no *built-in* output limiter, but the master chain takes Maschine's **Limiter** module, and NI's
+   demo projects use one on the master most of the time (Transparent, threshold 0 dB, release 1 ms, ceiling
+   -0.3 dB; the mix then sits near -17 dBFS RMS, drums/bass groups about -22 dBFS). Over MCP we can add it with
+   `create_module` on the master and set it by display values; one saved project then gives its rows for
+   Template 4 (the "master limiter idea" in `maschine-status.md`). `export_audio` at group level plus a WAV
+   meter lets us **measure** group levels instead of Ian listening (Ian's calibrate-by-measurement rule).
+3. **Writing a whole song over MCP** (create groups, load MaschineGM sounds by path, `add_notes`) is possible but
+   slow and fragile (1,000s of calls, focus rules). The file writers already work; MCP is best as a
+   **finisher**: load the converted `.mxprj`, write sections, add the master Limiter, measure levels, save.
+4. Time-signature changes inside a song (open): sections per meter change become possible once the Arranger
+   is written; tempo changes stay out.
+5. Maschine2MIDI could read the Arranger the same way (decode the rows from an MCP-made project).
+
+## Plan
+
+- **Step A (needs Ian, 5 min):** switch on MCP Server, run `mplus_mcp.py ping` and `dump` on his Mac (steps
+  below); the dump tells us every tool's exact arguments.
+- **Step B:** `mplus_finish.py` (to write): load a converted project from the card, create one section per
+  scene in order, switch the arranger to Timeline, add a master Limiter, save under a new name. Run on Ian's Mac
+  (a Remote Control session can run it, since the cloud container can't reach his network).
+- **Step C:** diff the saved project against the converter's output to decode Arranger and master-chain rows,
+  then teach `c2m-template.mxprj` writers to emit them directly (no MCP needed for site users).
+
+## Ian's steps (Step A)
+
+1. On the Maschine+: SETTINGS > SYSTEM > Button 2 (ADVANCED) > UNLOCK (permanent). Select **MCP Server** with
+   the 4-D encoder and switch it ON with Button 5. Keep the Maschine+ on the same Wi-Fi as the Mac.
+2. On the Mac, in Terminal (the repo copy of the script is fetched into the Maschine folder):
+
+```
+cd ~/Documents/Claude/Maschine && curl -sO https://raw.githubusercontent.com/GuinanNo1/RosettaGM/main/native-instruments/maschine/tools/mplus_mcp.py && /usr/bin/python3 mplus_mcp.py ping
+```
+
+3. Then:
+
+```
+cd ~/Documents/Claude/Maschine && /usr/bin/python3 mplus_mcp.py dump mplus-tools.json
+```
+
+If `ping` fails with a name error, read the IP on the ADVANCED page and put `MASCHINE_MCP=http://<ip>:3019/mcp `
+in front of `/usr/bin/python3`.
