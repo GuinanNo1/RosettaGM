@@ -106,3 +106,6 @@ Threshold -40..0 dB, Release 1..500 ms, Ceiling -40..-0.3 dB; page 2 side-chain)
 Saved as "M2M Ode 8-bar patterns MCP.mxprj" beside the original. Tool schemas of this version:
 `data/mplus-tools-3.7.3.json` (117 tools). Next: Ian's listen, then diff the saved file against the original
 to find the section and master-chain rows.
+
+**Ian (17 Dec, 2:10 PM Hobart): plays clean, no distortion, scenes chain.** Both open items (Arranger, clipping) are
+solved on the device by the finisher; next is writing the same rows from the converters.
