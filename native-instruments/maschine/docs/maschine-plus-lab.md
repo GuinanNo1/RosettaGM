@@ -143,3 +143,4 @@ row split "01 70 <pos>") + `tools/add_c2m_levels.py` turned it into `data/c2m-te
   class is 0x7d; the Limiter is a device object with an embedded NI preset header.
 - Hardware test 10: project files `maschinegm/tests/Maschine-test10-timeline-limiter.zip` (MIDI2Maschine Ode in
   8-bar sections, Circuit2Maschine Voodoo People).
+- Test 10 (Ian, 17 Dec 4:58 PM Hobart): **M2M Ode timeline plays through, loops back at bar 41, clean.** C2M Voodoo People: pending.
