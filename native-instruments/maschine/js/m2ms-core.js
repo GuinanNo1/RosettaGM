@@ -5,7 +5,7 @@
 // sound (data/mgm-zones.json). Mirrors tools/midi2maschine.py, which tests/m2ms_check.mjs checks
 // byte for byte. Design and format notes: ../docs/midi2maschine-design.md.
 
-export const VERSION = '0.6';
+export const VERSION = '0.7';
 export const PPQ = 960;
 const TEMPLATE_LEN = 122880;                 // the first template's 32 bars: spare notes go past it
 // GM drum notes beyond the kit's 36-51 -> the closest kit sound
@@ -266,6 +266,20 @@ export function fillProject(template, plan, spec) {
     const k = spec.scenes?.[si]?.[g];
     put([s, e], k == null ? [0xff, 0x01] : hex(plan.patRef[g][k]));
   }));
+  // Template 5: the timeline has 16 sections (section n plays scene n, auto length; an empty scene's section
+  // lasts one bar) and the loop is on. Loop length (a double, in beats) = the sections up to the last scene
+  // that plays, so playback skips the empty ones after the song.
+  if (plan.loop && spec.scenes) {
+    const bar = spec.timeSig ? Math.round(spec.timeSig.num * 4 / spec.timeSig.den * PPQ) : 4 * PPQ;
+    let pos = 0, end = 0;
+    for (let si = 0; si < (plan.scenes || []).length; si++) {
+      const lens = (spec.scenes[si] || []).map((k, g) => (k == null ? 0 : spec.groups[g]?.patterns?.[k]?.length ?? 4 * PPQ));
+      const len = Math.max(0, ...lens);
+      pos += len || bar;
+      if (len) end = pos;
+    }
+    if (end) tv.setFloat64(plan.loop, end / PPQ, true);
+  }
   plan.clip.lengths.forEach((s) => put(s, enc(spec.length)));
   if (plan.name) put(plan.name, pstr(spec.name || 'Project'));
   spans.sort((a, b) => a[0] - b[0]);

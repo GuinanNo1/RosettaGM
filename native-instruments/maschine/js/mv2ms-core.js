@@ -17,10 +17,10 @@
 //   template's Plate Reverb (group A pad 15) and Beat Delay (pad 16).
 import { readZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { guessProgram, guessDrumNotes } from '../../../novation/circuit/js/song.js';
-import { fillProject, FOLD, PPQ } from './m2ms-core.js?v=20261213ts';
-import { wavInfo, safeName } from './c2ms-core.js?v=20261208h';
+import { fillProject, FOLD, PPQ } from './m2ms-core.js?v=20261217t5';
+import { wavInfo, safeName } from './c2ms-core.js?v=20261217t5';
 
-export const VERSION = '0.1.6';
+export const VERSION = '0.2';
 export const GROUPS = 'ABCDEFGH';
 const ZONES = 16;
 const STEP = PPQ / 4;                            // pattern lengths round up to a 1/16 step
@@ -492,7 +492,7 @@ export function arrange(an, info, opts = {}) {
 // ---------- 4. Build ----------
 // Template 4's send effects: Mix floats (each written twice) of the Plate Reverb (A15) and Beat Delay (A16).
 // 0.5 in the template; Ian (9 Dec, EP2Maschine) set both to 100%, right for send effects. Written only where 0.5.
-const FX_MIX = [497027, 497031, 502663, 502667];
+const FX_MIX = [497024, 497028, 502660, 502664];
 export function buildProject(template, plan, an, info, opts = {}) {
   if (plan.version !== 2) throw new Error('Move2Maschine needs Template 4 (data/c2m-plan.json)');
   template = new Uint8Array(template);

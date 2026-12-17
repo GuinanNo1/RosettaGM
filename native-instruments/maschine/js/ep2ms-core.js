@@ -17,10 +17,10 @@
 // - The EP's master reverb or delay: each group's FX amount sets its Aux 1 (Plate Reverb) or Aux 2 (Beat Delay).
 import { readProject, planPads, identify, soundIndex } from '../../../teenage-engineering/ep/js/ep2midi.js';
 import { readWav, GROUPS as EPG, PAD_LABEL, TICKS_PER_BEAT, TICKS_PER_BAR, FX } from '../../../teenage-engineering/ep/js/epproject.js';
-import { fillProject, PPQ, FOLD } from './m2ms-core.js?v=20261208g';
+import { fillProject, PPQ, FOLD } from './m2ms-core.js?v=20261217t5';
 
 export { readProject, soundIndex };
-export const VERSION = '0.1.3';
+export const VERSION = '0.2';
 // Levels on the Maschine's fader law (Aux and volume floats): 0.75 = 0 dB, 0.75 x amplitude^(1/3.5)
 export const auxLevel = (amp) => (amp > 0 ? 0.75 * Math.pow(amp, 1 / 3.5) : 0);
 const AUX_BOOST = 2;                             // EP FX amount -> send amplitude (0.1.2, Ian: at least 50% more reverb)
@@ -31,7 +31,7 @@ export const GROUP_VOLUME = auxLevel(10 ** (-7 / 20));      // -7 dB (0.1.2 had 
 // Ian's save with both Mix knobs at 100% ("E2M VOODOO PEOPLE FX100", 9 Dec) showed where they are: the float row 13
 // rows after the Plate Reverb's plug-in row and 35 rows after the Beat Delay's. Template offsets of those floats
 // (each written twice, as the Aux floats); set in our own copy of the template, so other converters are unchanged.
-export const FX_MIX = [497027, 502663];
+export const FX_MIX = [497024, 502660];
 export const GROUPS = 'ABCDEFGH';
 const ZONES = 16;
 const SCALE = PPQ / TICKS_PER_BEAT;              // EP 96 ticks a beat -> Maschine 960
