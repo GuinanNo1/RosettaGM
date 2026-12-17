@@ -95,3 +95,14 @@ cd ~/Documents/Claude/Maschine && /usr/bin/python3 mplus_mcp.py dump mplus-tools
 
 If `ping` fails with a name error, read the IP on the ADVANCED page and put `MASCHINE_MCP=http://<ip>:3019/mcp `
 in front of `/usr/bin/python3`.
+
+## Finisher test 1 (17 Dec 2026, Maschine 3.7.3)
+
+`tools/mplus_finish.py` on "M2M Ode 8-bar patterns" (MIDI2Maschine test 8): the project had **no** timeline
+sections; 5 sections were created (8 bars = 30720 ticks each, positions 0, 30720, …, auto_length on, named
+after the scenes), view switched to Timeline, master chain = one Limiter (slot 0) with Mode Transparent,
+Threshold 0.0 dB, Release 1.0 ms, Ceiling -0.3 dB (Limiter parameters: page "Main" = Mode enum Legacy/Transparent,
+Threshold -40..0 dB, Release 1..500 ms, Ceiling -40..-0.3 dB; page 2 side-chain). Master fader 0.75 = 0.0 dB.
+Saved as "M2M Ode 8-bar patterns MCP.mxprj" beside the original. Tool schemas of this version:
+`data/mplus-tools-3.7.3.json` (117 tools). Next: Ian's listen, then diff the saved file against the original
+to find the section and master-chain rows.
