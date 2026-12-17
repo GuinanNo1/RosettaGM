@@ -10,7 +10,7 @@ It:
      /run/media/mmcblk0p1/RosettaGM-levels/<project>/ on the card (one folder per pattern);
   3. checks once whether a render includes the group fader: renders group 1's first pattern again with the
      fader 6 dB lower (the project is never saved, and is reloaded at the end, so nothing changes);
-  4. copies the renders to the Mac with scp (asks for the Maschine's root password; SSH must be ON),
+  4. copies the renders to the Mac with scp (SSH must be ON; asks for the root password once, at the start),
      into <out>/<project name with dashes>/ (default ~/Documents/Claude/Maschine/levels), with levels-log.json beside them.
 
 If scp fails, copy the card folder RosettaGM-levels by hand (Storage mode) into the same place.
@@ -23,6 +23,9 @@ import mplus_mcp as M  # noqa: E402
 
 CARD = "/run/media/mmcblk0p1"
 HOST = re.sub(r"^https?://([^:/]+).*$", r"\1", M.URL)
+# One SSH connection (one password prompt) for mkdir now and scp at the end.
+SSH_OPTS = ["-o", "StrictHostKeyChecking=accept-new", "-o", "ControlMaster=auto",
+            "-o", "ControlPath=/tmp/rgm-mplus-%r@%h", "-o", "ControlPersist=900"]
 
 
 def j(tool, args=None, check=True):
@@ -80,6 +83,11 @@ def main():
     scenes = j("list_scenes")
     log["scenes"] = scenes
     log["exports"] = {}
+    used = sorted({(p["group_index"], p["pattern_index"]) for sc in scenes["scenes"] for p in sc["patterns"]})
+    dirs = [f"{remote}/g{gi + 1}-p{pi + 1}" for gi, pi in used] + [f"{remote}/fadercheck"]
+    print("Making the render folders on the card (password = the root password set on the ADVANCED page):")
+    if subprocess.call(["ssh"] + SSH_OPTS + [f"root@{HOST}", "mkdir -p " + " ".join(f"'{d}'" for d in dirs)]):
+        sys.exit("ssh failed: is SSH ON on the ADVANCED page?")
     done = set()
     t0 = time.time()
     for sc in scenes["scenes"]:
@@ -118,9 +126,8 @@ def main():
     os.makedirs(dest, exist_ok=True)
     with open(os.path.join(dest, "levels-log.json"), "w") as f:
         json.dump(log, f, indent=1)
-    print(f"\nLog: {dest}/levels-log.json\nCopying the renders from the Maschine (password = the root password "
-          "set on the ADVANCED page):")
-    rc = subprocess.call(["scp", "-r", "-o", "StrictHostKeyChecking=accept-new",
+    print(f"\nLog: {dest}/levels-log.json\nCopying the renders from the Maschine:")
+    rc = subprocess.call(["scp", "-r"] + SSH_OPTS + [
                           f"root@{HOST}:{remote}", out])
     if rc == 0:
         print("\nDone. Tell Claude the renders are in", dest)
