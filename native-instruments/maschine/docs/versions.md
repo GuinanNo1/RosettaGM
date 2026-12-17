@@ -8,12 +8,20 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Tool | Current | Shown as |
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
-| MIDI2Maschine | 0.6 | For testing · v0.6 |
-| Circuit2Maschine | 0.5.3 | For testing · v0.5.3 |
-| EP2Maschine | 0.1.3 | For testing · v0.1.3 |
-| Move2Maschine | 0.1.6 | For testing · v0.1.6 |
+| MIDI2Maschine | 0.7 | For testing · v0.7 |
+| Circuit2Maschine | 0.6 | For testing · v0.6 |
+| EP2Maschine | 0.2 | For testing · v0.2 |
+| Move2Maschine | 0.2 | For testing · v0.2 |
 | mxprj.js reader | 0.2.2 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
+
+## MIDI2Maschine 0.7, Circuit2Maschine 0.6, EP2Maschine 0.2, Move2Maschine 0.2 (17 Dec 2026)
+
+- Template 5 (`data/c2m-template.mxprj`, made on Ian's Maschine+ through MCP, see `maschine-plus-lab.md`): a
+  Limiter on the master (Transparent, 0 dB, 1 ms, -0.3 dB) and 16 timeline sections (section n plays scene n),
+  so scenes chain into the song; the loop is on and set to the song's length, so the empty sections after it
+  don't play. Send-effect Mix offsets moved to 497024 / 502660. MIDI2Maschine's Simple mode (Template 3, one
+  long pattern) is unchanged: no Limiter there yet.
 
 ## MIDI2Maschine 0.6, Move2Maschine 0.1.6, reader 0.2.2 (13 Dec 2026)
 

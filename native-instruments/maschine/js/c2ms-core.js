@@ -17,13 +17,13 @@
 //   Notes are cut at the track's next step (a Circuit track plays one sample at a time), One Shot notes
 //   last the sample's length at their pitch, Gated notes their gate.
 import { songOf, renderSong, sceneOrder, defaultOrderKind, usedScenes, guessProgram, patternTicks, PPQ as CPPQ } from '../../../novation/circuit/js/song.js';
-import { fillProject, PPQ } from './m2ms-core.js?v=20261208g';
+import { fillProject, PPQ } from './m2ms-core.js?v=20261217t5';
 import { ampEnvelope } from '../../../novation/circuit/js/song.js';
 import { noteName } from '../../../novation/circuit/js/c2c/coverage.js';
 import { wavBytes, RATE as RRATE } from '../../../novation/circuit/js/c2c/render.js';
 import { synthPatches, windowRoots, sustainLoop, heldRms, LOUD_RMS, LOOP_HOLD, LOOP_SUSTAIN, MAX_HOLD } from '../../../teenage-engineering/ep/js/sources/tracks.js';
 
-export const VERSION = '0.5.3';
+export const VERSION = '0.6';
 const UNPITCHED = 60;
 const ZONES = 16;
 const STEP = PPQ / 4;                            // lengths round up to a 1/16 step
@@ -463,7 +463,7 @@ export const sendLevel = (send) => (send > 0 ? SEND_TRIM * 0.75 * Math.pow(0.5 *
 // Plate Reverb and Beat Delay Mix in data/c2m-template.mxprj: a float twice at each offset, 0.5 in Ian's
 // Template 4. Send effects belong at 100% (Ian, 9 Dec, from the EP2Maschine thread). Written only where the
 // template still holds 0.5 there, so a rebuilt template can't be damaged.
-export const FX_MIX = [497027, 502663];
+export const FX_MIX = [497024, 502660];
 function fxMixFull(template) {
   const t = template.slice();
   const dv = new DataView(t.buffer, t.byteOffset, t.byteLength);

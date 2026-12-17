@@ -17,6 +17,9 @@ page rewrites values in place (design: ../docs/circuit2maschine-design.md):
                       the slot's pattern reference, "ff 01" or "01 <cls> <id>"); patRef [g][k]: hex of
                       the reference that puts group g's pattern k in a scene slot.
 
+Template 5 (17 Dec 2026) is Template 4 after tools/mplus_finish.py --all-scenes and a loop over 7 bars, saved by
+Maschine 3.7.3 ("C2M Template 5"): run this on it, then tools/add_c2m_levels.py on the out dir.
+
 Research tool for RosettaGM (MPL-2.0).
 """
 import json
@@ -57,15 +60,18 @@ def main(argv):
     # The playhead: an int right after the name, 0x280dbd in Ian's Template 4, so projects opened away from
     # 1.1.1 (Ian, 9 Dec). His save stopped at 1.1.1 wrote 0 there. Same byte length: "03 00 00 00" (3-byte 0).
     rest = d[3 + d[2]:]
-    assert rest[:3] == b'\x00\x00\x00' and rest[3] in (1, 2, 3, 4), rest[:8].hex()
-    rest = rest[:4] + bytes(rest[3]) + rest[4 + rest[3]:]
+    if rest[:4] != b'\x00\x00\x00\x00':  # Template 5 (Maschine's own save at 1.1.1) already has "00"
+        assert rest[:3] == b'\x00\x00\x00' and rest[3] in (1, 2, 3, 4), rest[:8].hex()
+        rest = rest[:4] + bytes(rest[3]) + rest[4 + rest[3]:]
     edits[2] = b'\x00' + pstr('Circuit2Maschine') + rest
     # Note Repeat lock: Ian saved Template 4 with the lock on, and projects opened with it on (tests 3, 3b).
     # His "lock off" save of test 3b changed only row 71: "00 01 01 01 01 00 00 00" (value 1, 1) ->
     # "00 00 00 01 01 00 00" (0, 0). Row 59 "... 01 01 00 00" -> "... 00 00 00" as in C2M Base (0.4.1;
     # meaning unknown, harmless in test 3b).
-    assert rows[71][2] == bytes.fromhex('0001010101000000'), rows[71][2].hex()
-    edits[71] = bytes.fromhex('00000001010000')
+    if rows[71][2] == bytes.fromhex('0001010101000000'):  # Template 4 only; Template 5 was saved lock off
+        edits[71] = bytes.fromhex('00000001010000')
+    else:
+        print('row 71 left as is:', rows[71][2].hex())
     if rows[59][2] == bytes.fromhex('000102010201010000'):
         edits[59] = bytes.fromhex('0001020102000000')
     # The selected scene: the row after the last scene holds "01 <cls> <scene object>" for the scene the
@@ -74,8 +80,15 @@ def main(argv):
     scn = [i for i, r in enumerate(rows) if r[2].startswith(b'\x00\x01') and r[2][3:9] == b'Scene ' and len(r[2]) < 20]
     o1, o16 = M.enc(scn[0] - 2), M.enc(scn[-1] - 2)
     sel = [i for i in range(scn[-1] + 1, scn[-1] + 40) if b'\x01\x95' + o16 in rows[i][2]]
-    assert sel and len(o1) == len(o16), 'no selected-scene row'
-    edits[sel[0]] = rows[sel[0]][2].replace(b'\x01\x95' + o16, b'\x01\x95' + o1, 1)
+    if sel:
+        assert len(o1) == len(o16), 'selected-scene ids differ in length'
+        edits[sel[0]] = rows[sel[0]][2].replace(b'\x01\x95' + o16, b'\x01\x95' + o1, 1)
+    else:  # Template 5 (Maschine 3.7.3 save, more classes so the pointer class differs): saved on Scene 1?
+        sel = [i for i in range(scn[-1] + 1, scn[-1] + 40) if b'\x00\x00\xf0\x42\x00\x00\xf0\x42' in rows[i][2]]
+        assert sel, 'no selected-scene row'
+        d = rows[sel[0]][2]
+        k = d.index(b'\x00\x00\xf0\x42\x00\x00\xf0\x42') + 17
+        assert d[k] == 1 and d[k + 2:k + 2 + len(o1)] == o1, ('not on Scene 1', d[k:k + 8].hex())
     write(b, d0, arc, rows, edits, prepared)
 
     b, d0, arc, rows = load(prepared)
@@ -152,8 +165,16 @@ def main(argv):
                         row[4:] = [at(v, ps[0]), at(v, ps[1])]
                     else:
                         ps2 = X.pos_before_cls(rows[v + 1][2])
-                        assert ps2 and ps2[0] == 0
-                        row[4:] = [at(v + 1, ps2[0]), at(v + 1, ps2[1])]
+                        if ps2 and ps2[0] == 0:
+                            row[4:] = [at(v + 1, ps2[0]), at(v + 1, ps2[1])]
+                        else:
+                            # Template 5 (Maschine's own save): now and then the row splits as
+                            # "<empty>", "01 70 <pos> ..." (the pointer before the position)
+                            d2 = rows[v + 2][2]
+                            assert not rows[v + 1][2] and d2[:2] == bytes([1, X.CLS]), \
+                                (g, h, k, v, dd.hex(), rows[v + 1][2][:40].hex(), d2[:20].hex())
+                            e = X.tok(d2, 2)[1]
+                            row[4:] = [at(v + 2, 2), at(v + 2, e)]
                 notes.append(row)
             pt['notes'] = notes
         zs = []
@@ -238,6 +259,17 @@ def main(argv):
     for gp, (i, o) in zip(plan['groups'], names):
         gp['names'] = [[at(i, o), at(i, o + len(nm))]]
     plan['names'] = '001 Grand Piano'
+    # Template 5 (17 Dec 2026): Ian's Maschine+ save made through MCP (tools/mplus_finish.py --all-scenes): 16
+    # timeline sections (section n plays scene n, auto length) and a Limiter on the master, saved with the
+    # loop on over 0..28 beats. The loop is two doubles in beats (begin 0.0, length 28.0) in the project head;
+    # the page sets the length to the song's, so the empty sections after the song (1 bar each) don't play.
+    head = b[a0:a0 + 4000]
+    k = head.find(struct.pack('<dd', 0.0, 28.0))
+    if k >= 0 and head.find(struct.pack('<dd', 0.0, 28.0), k + 1) < 0:
+        plan['loop'] = a0 + k + 8
+        print('loop length double at', plan['loop'])
+    else:
+        print('no loop (Template 4?)')
     json.dump(plan, open(os.path.join(out, 'c2m-plan.json'), 'w'), separators=(',', ':'))
     print('wrote', prepared, 'and c2m-plan.json:', len(spans), 'spans; pattern class %02x' % cls)
     return 0
