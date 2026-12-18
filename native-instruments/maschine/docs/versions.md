@@ -9,11 +9,18 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
 | MIDI2Maschine | 0.7 | For testing · v0.7 |
-| Circuit2Maschine | 0.6 | For testing · v0.6 |
+| Circuit2Maschine | 0.6.1 | For testing · v0.6.1 |
 | EP2Maschine | 0.2 | For testing · v0.2 |
 | Move2Maschine | 0.2 | For testing · v0.2 |
 | mxprj.js reader | 0.2.2 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
+
+## Circuit2Maschine 0.6.1 (18 Dec 2026)
+
+- Group faders at -13 dB (`GROUP_DB`), measured on Ian's Maschine+ with `tools/mplus_levels.py`: Voodoo People's
+  groups at 0 dB summed to +11 dBFS peaks and -3.7 dBFS RMS in its loudest scene, so the master Limiter squashed
+  the mix. The fader floats are `plan.groups[].fader` (found with `tools/mplus_faders.py`); the shared writer
+  writes them only when the spec has `fader`, so the other converters' output is unchanged.
 
 ## MIDI2Maschine 0.7, Circuit2Maschine 0.6, EP2Maschine 0.2, Move2Maschine 0.2 (17 Dec 2026)
 

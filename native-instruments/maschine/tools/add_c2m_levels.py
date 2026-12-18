@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add sound volume and zone gain float offsets to data/c2m-plan.json (Move2Maschine 0.1.1).
+"""Add sound volume, zone gain and group fader float offsets to data/c2m-plan.json (Move2Maschine 0.1.1).
 
 usage: python3 add_c2m_levels.py [data-dir]
 
@@ -14,6 +14,7 @@ Research tool for RosettaGM (MPL-2.0).
 """
 import json
 import os
+import re
 import struct
 import sys
 
@@ -41,6 +42,14 @@ def main(argv):
         float_row(z[0] - 716)
     # sanity: group A's Aux floats sit 26 and 36 rows after its volume row (rows 328/338 vs 302)
     assert plan['groups'][0]['aux'][0] == at(paths[0] - 699, 1), (plan['groups'][0]['aux'], at(paths[0] - 699, 1))
+    # Group faders (18 Dec 2026, found with mplus_faders.py: each group's fader marked 0.40 + 0.02 n on the device):
+    # after each group's "00 01 01 ff 01 ff 01 ff 01 ff 01" row, eight object refs, then "00 <f32> <f32>" = the fader.
+    marks = [m.start() for m in re.finditer(re.escape(b'\x00\x01\x01\xff\x01\xff\x01\xff\x01\xff\x01'), b)]
+    assert len(marks) == len(plan['groups']), marks
+    for gp, m in zip(plan['groups'], marks):
+        o = b.index(struct.pack('<ff', 0.75, 0.75), m)
+        assert o - m in (42, 50) and b[o - 1] == 0, (m, o)
+        gp['fader'] = o
     with open(plan_path, 'w') as f:
         json.dump(plan, f, separators=(',', ':'))
     print('added gain/volume offsets for', len(plan['groups']), 'groups')

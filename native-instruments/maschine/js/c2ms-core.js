@@ -17,13 +17,13 @@
 //   Notes are cut at the track's next step (a Circuit track plays one sample at a time), One Shot notes
 //   last the sample's length at their pitch, Gated notes their gate.
 import { songOf, renderSong, sceneOrder, defaultOrderKind, usedScenes, guessProgram, patternTicks, PPQ as CPPQ } from '../../../novation/circuit/js/song.js';
-import { fillProject, PPQ } from './m2ms-core.js?v=20261217t5';
+import { fillProject, PPQ } from './m2ms-core.js?v=20261218lv';
 import { ampEnvelope } from '../../../novation/circuit/js/song.js';
 import { noteName } from '../../../novation/circuit/js/c2c/coverage.js';
 import { wavBytes, RATE as RRATE } from '../../../novation/circuit/js/c2c/render.js';
 import { synthPatches, windowRoots, sustainLoop, heldRms, LOUD_RMS, LOOP_HOLD, LOOP_SUSTAIN, MAX_HOLD } from '../../../teenage-engineering/ep/js/sources/tracks.js';
 
-export const VERSION = '0.6';
+export const VERSION = '0.6.1';
 const UNPITCHED = 60;
 const ZONES = 16;
 const STEP = PPQ / 4;                            // lengths round up to a 1/16 step
@@ -459,6 +459,14 @@ export function buildProject(template, plan, an, info, opts = {}) {
 // Beat Delay now run at Mix 100% (FX_MIX), which roughly doubles the wet return and stops the dry leak.
 // Then 10% lower again (SEND_TRIM, Ian 9 Dec after test 4d: "a bit overdone").
 export const SEND_TRIM = 0.9;
+// Group faders at -13 dB (18 Dec 2026, measured on Ian's Maschine+ with tools/mplus_levels.py): Voodoo People's
+// groups rendered at their 0 dB faders summed to +11 dBFS peaks and -3.7 dBFS RMS in its loudest scene, so the
+// master Limiter squashed the mix. 13 dB lower puts that scene near NI's demo mixes (about -17 dBFS RMS) with
+// peaks under the Limiter's ceiling. Sends are post-fader, so the effects keep their balance.
+// faderLevel(-13) = 0.489, which the Maschine shows as -12.0 dB (its law isn't a pure power curve below -6 dB).
+// Re-measured (test 11): loudest scene -15.6 dBFS RMS, peak -1.0 dBFS, nothing reaches the Limiter's -0.3 dB.
+export const GROUP_DB = -13;
+export const faderLevel = (db) => 0.75 * Math.pow(10 ** (db / 20), 1 / 3.5);
 export const sendLevel = (send) => (send > 0 ? SEND_TRIM * 0.75 * Math.pow(0.5 * Math.min(127, send) / 127, 1 / 3.5) : 0);
 // Plate Reverb and Beat Delay Mix in data/c2m-template.mxprj: a float twice at each offset, 0.5 in Ian's
 // Template 4. Send effects belong at 100% (Ian, 9 Dec, from the EP2Maschine thread). Written only where the
@@ -521,7 +529,7 @@ function buildScenes(template, plan, an, info, opts) {
     const grp = r.groups[g];
     if (!grp?.zones?.length) return null;
     return {
-      name: grp.sound, type: 2, zones: grp.zones, aux: grp.aux,
+      name: grp.sound, type: 2, zones: grp.zones, aux: grp.aux, fader: faderLevel(opts.groupDb ?? GROUP_DB),
       patterns: grp.patterns.map((p) => (p && !muted.has(g) ? p : { name: 'Empty', length: 4 * PPQ, notes: [] })),
     };
   });

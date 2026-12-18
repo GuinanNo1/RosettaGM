@@ -17,7 +17,7 @@
 // - The EP's master reverb or delay: each group's FX amount sets its Aux 1 (Plate Reverb) or Aux 2 (Beat Delay).
 import { readProject, planPads, identify, soundIndex } from '../../../teenage-engineering/ep/js/ep2midi.js';
 import { readWav, GROUPS as EPG, PAD_LABEL, TICKS_PER_BEAT, TICKS_PER_BAR, FX } from '../../../teenage-engineering/ep/js/epproject.js';
-import { fillProject, PPQ, FOLD } from './m2ms-core.js?v=20261217t5';
+import { fillProject, PPQ, FOLD } from './m2ms-core.js?v=20261218lv';
 
 export { readProject, soundIndex };
 export const VERSION = '0.2';
