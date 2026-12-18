@@ -4,10 +4,12 @@
 // its playback mode (One Shot, Gated, Loop), Reverse and Choke, then the project mixer (levels,
 // pans, sends, reverb, delay, side chains from any track).
 //
-// Measured on the hardware (calibration set 9, docs/circuit-rhythm-format.md): Tune, Slope, the
-// HP and LP cutoffs, Distortion. Start, Length and Resonance are guesses until measured; levels,
-// pans and sends use the Circuit Tracks' laws (js/pw/mixlaws.js) until the Rhythm's are measured.
-import { Player } from '../player.js?v=20261218rd';
+// Measured on the hardware (docs/circuit-rhythm-calibration.md, 19 Dec 2026, and calibration set
+// 9): Tune (0.2 semitone a step), Start and Length (linear across the sample), Slope, the HP and
+// LP cutoffs, Resonance (LP only), velocity and level (linear amplitude), pan (linear balance),
+// sends (linear). Distortion still uses the Tracks drums' drive (its level and THD are measured
+// but not fitted yet).
+import { Player } from '../player.js?v=20261219rc';
 import { drumDrive } from '../pw/mixlaws.js?v=20261203drum';
 import { rhythmTuneSemis } from '../c2c/macros.js';
 
@@ -27,19 +29,26 @@ function logInterp(pts, x) {
   }
   return pts[pts.length - 1][1];
 }
-// Slope below 64: seconds to fall 30 dB (set 9); 48-64 no fade within the 1.8 s measured.
+// Slope below 64: seconds to fall 30 dB (calibration set 9; the 19 Dec 2026 takes agree: 48 a
+// gentle fade, 32 gone by about 0.9 s, 16 about 0.2 s, 0 a ~50 ms click).
 const SLOPE_FADE = [[0, 0.031], [8, 0.092], [16, 0.163], [24, 0.314], [32, 0.643], [40, 1.341], [48, 2.7]];
-// Slope above 64: an attack, seconds to within 3 dB of full (set 9).
-const SLOPE_ATTACK = [[64, 0.001], [72, 0.011], [88, 0.034], [96, 0.058], [104, 0.104], [112, 0.179], [127, 0.5]];
-// -3 dB points (set 9, white noise). Below 32 they continue at about x1.6 per 8 steps.
-const HP_HZ = [[0, 18], [8, 29], [16, 46], [24, 73], [32, 117], [48, 281], [64, 715], [80, 1900], [96, 5300], [112, 15900], [126, 20000]];
-const LP_HZ = [[0, 9], [8, 14], [16, 23], [24, 37], [32, 59], [48, 152], [64, 410], [80, 1100], [96, 3300], [104, 5800], [112, 10900], [126, 20000]];
+// Slope above 96: a fade-in (19 Dec 2026: 64-96 flat, 112 about 0.2 s, 127 slow: -9 dB at 0.2 s,
+// -1 dB at 1 s). Seconds of a linear ramp to full.
+const SLOPE_ATTACK = [[96, 0.001], [104, 0.08], [112, 0.2], [120, 0.5], [127, 1]];
 export const slopeFade = (v) => (v >= 48 ? null : logInterp(SLOPE_FADE, v));
-export const slopeAttack = (v) => (v <= 64 ? 0 : logInterp(SLOPE_ATTACK, v));
-export const hpHz = (v) => (v <= 0 ? null : v >= 127 ? 22000 : logInterp(HP_HZ, v));
-export const lpHz = (v) => (v >= 127 ? null : logInterp(LP_HZ, v));
-// Resonance: not measured; a resonant peak growing to about Q 10.
-export const resonanceQ = (v) => 0.707 + (clamp(v, 0, 127) / 127) ** 1.5 * 9.3;
+export const slopeAttack = (v) => (v <= 96 ? 0 : logInterp(SLOPE_ATTACK, v));
+// Track filters, -3 dB corners on white noise (19 Dec 2026, docs/circuit-rhythm-calibration.md):
+// LP Hz ~ 420 * 2^((v - 64) / 11), HP Hz ~ 707 * 2^((v - 64) / 10.7); HP below ~32 does nothing.
+export const hpHz = (v) => (v < 32 ? null : clamp(707 * 2 ** ((v - 64) / 10.7), 20, 20000));
+export const lpHz = (v) => (v >= 127 ? null : clamp(420 * 2 ** ((v - 64) / 11), 20, 20000));
+// Resonance (LP only): the peak at the LP corner in dB (32 +2.5, 64 +6, 96 +12, 127 +28 measured;
+// capped at +24 here). Web Audio's low-pass Q is that peak in dB; -3 dB with none (Butterworth).
+const RES_DB = [[0, -3], [32, 2.5], [64, 6], [96, 12], [127, 24]];
+export function resonanceQ(v) {
+  v = clamp(v, 0, 127);
+  for (let i = 1; i < RES_DB.length; i++) if (v <= RES_DB[i][0]) { const [x0, y0] = RES_DB[i - 1], [x1, y1] = RES_DB[i]; return y0 + (y1 - y0) * (v - x0) / (x1 - x0); }
+  return 24;
+}
 
 export class RhythmPlayer extends Player {
   constructor() {
@@ -110,7 +119,7 @@ export class RhythmPlayer extends Player {
     const semis = clamp((e.note ?? 60) - 60 + rhythmTuneSemis(m.tune), -36, 36);
     const rate = 2 ** (semis / 12);
     const offset = buf.duration * (m.start / 127);
-    const span = Math.max(0.005, (buf.duration - offset) * Math.max(1, m.length) / 127);
+    const span = Math.max(0.005, Math.min(buf.duration - offset, buf.duration * Math.max(1, m.length) / 127));
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.playbackRate.value = rate;
