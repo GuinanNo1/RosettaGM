@@ -463,6 +463,8 @@ export const SEND_TRIM = 0.9;
 // groups rendered at their 0 dB faders summed to +11 dBFS peaks and -3.7 dBFS RMS in its loudest scene, so the
 // master Limiter squashed the mix. 13 dB lower puts that scene near NI's demo mixes (about -17 dBFS RMS) with
 // peaks under the Limiter's ceiling. Sends are post-fader, so the effects keep their balance.
+// faderLevel(-13) = 0.489, which the Maschine shows as -12.0 dB (its law isn't a pure power curve below -6 dB).
+// Re-measured (test 11): loudest scene -15.6 dBFS RMS, peak -1.0 dBFS, nothing reaches the Limiter's -0.3 dB.
 export const GROUP_DB = -13;
 export const faderLevel = (db) => 0.75 * Math.pow(10 ** (db / 20), 1 / 3.5);
 export const sendLevel = (send) => (send > 0 ? SEND_TRIM * 0.75 * Math.pow(0.5 * Math.min(127, send) / 127, 1 / 3.5) : 0);
