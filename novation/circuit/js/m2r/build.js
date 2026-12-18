@@ -203,7 +203,9 @@ export function buildLayoutProject(plan, template, settings) {
 // replace: Map(slot -> { name, bytes }), a song pack's own samples (engine.js ownSamples).
 // report: an optional object, filled with { total, limit, dropped: [{ slot, name, seconds }] }
 // (see fitSampleLimit).
-export async function buildRhythmPack(inst, drums, kitIndex, projects, { name, color = 'blue', trim = false, used = null, replace = null, report = null }) {
+// blank: the pack whose empty project slots fill the ones the projects leave (default inst;
+// another base pack's own projects are not carried over).
+export async function buildRhythmPack(inst, drums, kitIndex, projects, { name, color = 'blue', trim = false, used = null, replace = null, report = null, blank = inst }) {
   const index = JSON.parse(JSON.stringify(inst.index));
   index.name = shortName(name) || 'MIDI2Rhythm';
   setPackColour(index, color);
@@ -237,7 +239,7 @@ export async function buildRhythmPack(inst, drums, kitIndex, projects, { name, c
   }
   for (const [i, p] of index.projects.entries()) {
     if (projects[i]) { entries.push({ name: p.url, data: projects[i].bytes }); continue; }
-    const get = inst.zip.get(p.url);                       // Components' blank project slot
+    const get = blank.zip.get(p.url) ?? blank.zip.get(`projects/project_${i}.ncs`);   // Components' blank project slot
     if (get) entries.push({ name: p.url, data: new Uint8Array(await get()) });
   }
   for (const s of index.samples) if (files.has(s.url)) entries.push({ name: s.url, data: files.get(s.url) });

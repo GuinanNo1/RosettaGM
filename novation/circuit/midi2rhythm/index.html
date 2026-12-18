@@ -128,7 +128,7 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2Rhythm <span>MIDI to Circuit Rhythm converter</span> <em class="badge" title="Version of the MIDI2Rhythm code running in this page">For testing · <span id="version">v0.29</span></em></h1>
+    <h1>MIDI2Rhythm <span>MIDI to Circuit Rhythm converter</span> <em class="badge" title="Version of the MIDI2Rhythm code running in this page">For testing · <span id="version">v0.30</span></em></h1>
     <p class="helplinks"><a href="help.html">How it works</a></p>
     <p class="lede">Turn a General MIDI file, or a project from a Circuit Tracks or Circuit Rhythm pack, into a Novation Circuit Rhythm pack. Every Rhythm track plays one note at a time, so MIDI2Rhythm picks the parts that matter most (drums, bass, melody, then the busiest), turns chords into a single line, and builds a <code>.circuitrhythmpack</code> on <a href="../rhythmgm/">RhythmInstGM</a> with a RhythmDrumGM kit in slots 113–128.</p>
     <p class="alpha">For testing: not yet tried on a Circuit Rhythm. The project format is reverse-engineered, so keep a backup of your packs, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
@@ -148,12 +148,26 @@
       <p class="modenote adv">You're in <b>Advanced mode</b>: every setting is shown. Switch back to Simple at any time; your settings are kept and still applied.</p>
       <p class="modenote changed" id="mode-changed" hidden></p>
     </div>
-    <div class="basepack">
+    <div class="basepack" id="basepack">
       <div class="bp-info">
-        <span class="k">Base packs</span>
-        <b>RhythmInstGM + RhythmDrumGM</b>
+        <span class="k">Base pack</span>
+        <b id="base-name">RhythmInstGM</b>
         <span class="status" id="base-status">Loading the RhythmGM packs…</span>
       </div>
+      <div class="bp-actions adv">
+        <label class="btn small filebtn">Use another pack…<input type="file" id="base-file" accept=".circuitrhythmpack,.zip"></label>
+        <button class="btn small" id="base-reset" type="button" hidden>Back to RhythmInstGM</button>
+      </div>
+      <div class="bp-info">
+        <span class="k">Drum kits</span>
+        <b id="kits-name">RhythmDrumGM + RhythmLatinGM</b>
+        <span class="status" id="kits-status"></span>
+      </div>
+      <div class="bp-actions adv">
+        <label class="btn small filebtn">Add a drum pack…<input type="file" id="extra-file" accept=".circuitrhythmpack,.zip"></label>
+        <button class="btn small" id="extra-reset" type="button" hidden>Remove it</button>
+      </div>
+      <p class="hint small adv">Another Circuit Rhythm pack can stand in for RhythmInstGM: an improved RhythmGM, or your own pack laid out the same way (slot N plays GM program N, with its note at the end of the name, like "001 Grand Piano C4"). A drum pack adds its kits (each 16 slots) to the drum kit box in step 3. <a href="help.html#base-pack">How other packs are used</a></p>
     </div>
     <label class="drop" id="drop">
       <input type="file" id="file" accept=".mid,.midi,.rmi,.kar,audio/midi,.circuittrackspack,.circuitrhythmpack">
@@ -340,6 +354,6 @@
   <p>Samples: <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins (<a href="../rhythmgm/LICENSE-GeneralUser-GS.txt">licence</a>). Not affiliated with Novation or Focusrite; "Circuit Rhythm" and "Components" are their trademarks.</p>
 </footer>
 
-<script type="module" src="../js/m2r/app.js?v=20261210smf"></script>
+<script type="module" src="../js/m2r/app.js?v=20261218base"></script>
 </body>
 </html>
