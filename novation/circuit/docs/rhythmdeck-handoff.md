@@ -40,7 +40,7 @@ Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI test
 ## Sound: measured and guessed
 
 0.1.1 follows the Circuit Rhythm calibration of 19 Dec 2026 (`docs/circuit-rhythm-calibration.md`,
-`data/rhythm-calibration.json`, scripts `tools/rhythm-calibration/`): level and velocity linear
+scripts `tools/rhythm-calibration/`): level and velocity linear
 amplitude, pan linear balance, sends linear (`rhythmSendGain`), Tune 0.2 semitone a step, Start and
 Length linear across the sample, Slope, track LP / HP corners, Resonance (LP only, peak in dB), master
 filter (`rhythmMasterFilter`). Still the Circuit Tracks' or guessed: Distortion (level and THD are

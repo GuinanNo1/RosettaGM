@@ -3,7 +3,7 @@
 Measured on Ian's Circuit Rhythm by MIDI CC, for RhythmDECK. Every take played track 1 (note 36 on
 channel 16) from the SWEEPS project (sample slot 0 = sine C4, slot 1 = white noise, from
 `Circuit Tracks Lab/cal9`), with one CC changed from its default. Audio was Flow 8 inputs 5/6 at
-0 dB, with the master compressor off. Raw numbers: `data/rhythm-calibration.json`. Scripts:
+0 dB, with the master compressor off. Raw numbers: `rhythm-calibration.json`, kept on Ian's Mac (not in the repo). Scripts:
 `tools/rhythm-calibration/` (`calibrate_rhythm.py` records, `analyse_rhythm.py` analyses). CC map:
 Circuit Rhythm Programmer's Reference Guide v5.2. **MIDI Note/CC Rx must be on in Setup view.**
 
