@@ -145,15 +145,39 @@ row split "01 70 <pos>") + `tools/add_c2m_levels.py` turned it into `data/c2m-te
   8-bar sections, Circuit2Maschine Voodoo People).
 - Test 10 (Ian, 17 Dec 4:58 PM Hobart): **M2M Ode timeline plays through, loops back at bar 41, clean.** C2M Voodoo People (Ian): "a massive improvement", song structure good (loops at the end, as meant), far less distortion, but levels still very high and the mix sounds very compressed (the Limiter is working hard); effects need adjusting to taste.
 
+## Levels by measurement (18 Dec 2026)
+
+Tools (run on Ian's Mac, SSH and MCP Server ON on the Maschine+):
+- `tools/mplus_levels.py --load "<project on the card>"`: renders every pattern a scene uses with `export_audio`
+  (group level) into `RosettaGM-levels/<name>/` on the card (folders made over SSH first: export_audio refuses a
+  missing folder), checks the fader once (-6 dB on the fader = 6.0 dB lower render: **renders are post-fader**),
+  reloads the project, and copies the WAVs (16-bit, 44.1 kHz) to `~/Documents/Claude/Maschine/levels/<name>/`.
+  Claude stages them and sums each scene's groups (shorter patterns tiled) to estimate the mix before the Limiter.
+- `tools/mplus_faders.py --load ...`: sets group n's fader to 0.40 + 0.02 n, saves "<name> faders.mxprj", fetches it.
+  Found the group fader in Template 5: after each group's `00 01 01 ff 01 ff 01 ff 01 ff 01` row, eight object refs,
+  then `00 <f32> <f32>`. `add_c2m_levels.py` writes the offsets as `plan.groups[].fader`; `fillProject` writes them
+  when the spec has `fader` (0.75 = 0 dB; 0.489 shows as -12.0 dB).
+
+Results (NI demo target: mix about -17 dBFS RMS, groups about -22):
+- MIDI2Maschine Ode (3 groups, MaschineGM sounds): loudest scene -16.9 RMS, peak -0.7. On target, no change.
+- Circuit2Maschine Voodoo People (Rhythm samples, faders 0 dB): loudest scene -3.7 RMS, peak +11.1; the drums group
+  clipped on its own. Circuit2Maschine 0.6.1 writes every group fader at `GROUP_DB` -13 (shows -12.0 dB): re-measured
+  -15.6 RMS, peak -1.0, nothing over the Limiter's -0.3 dB. Ian (18 Dec): "sounds really good"; reverb/delay to taste.
+- Not measured yet: EP2Maschine, Move2Maschine (Move2Maschine already uses -13 dB of sound volume), Circuit2Maschine
+  on a Tracks pack. Ian is converting songs with each; **the clipped-audio note stays on all pages until he has done
+  one of each** (Ian 18 Dec). Then remove it (PR 116's note, five pages).
+- Thanks to NI for Maschine+ Lab added to the Maschine overview (Ian's idea).
+
 ## Next stage (start a fresh thread from here)
 
-1. **Levels by measurement, not by ear** (Ian's rule): with MCP, `export_audio` each group's pattern at group
+1. **Done for Circuit2Maschine and MIDI2Maschine, see above.** Levels by measurement, not by ear (Ian's rule): with MCP, `export_audio` each group's pattern at group
    level from a converted project, copy the WAVs over SSH (or USB), measure RMS/peak, and set group levels so the
    mix sits near NI's demo figures (drums/bass about -22 dBFS RMS per group, whole mix about -17 dBFS with the
    Limiter barely working). Then bake the gains into the converters (`HEADROOM_DB` in Move2Maschine, group/sound
    volume floats in the plan) and check the Limiter's gain reduction is small.
 2. Effects to taste (Ian): Plate Reverb / Beat Delay settings per converter.
-3. Remove the clipped-audio note (PR 116) once levels are confirmed.
+3. Measure one EP2Maschine, one Move2Maschine and one Circuit2Maschine Tracks conversion with `mplus_levels.py`;
+   give each converter a fader trim if needed; then remove the clipped-audio note (PR 116).
 4. MIDI2Maschine Simple mode still uses Template 3 (one long pattern, no Limiter): make it on the device the same
    way, or move Simple onto Template 5 with one section.
 5. Later: empty scenes mid-song count 1 bar (set the section's own length); tempo/meter changes per section.
