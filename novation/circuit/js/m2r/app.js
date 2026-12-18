@@ -9,15 +9,16 @@ import { planTracks, METHODS, ADV_ONLY_METHODS, INST_SLOTS, KIT_FIRST, isUnpitch
 import { loadPack, PRODUCTS } from '../pack.js';
 import { packSong, projectChoices } from '../packsong.js';
 import { arrangeRhythm, playOrder, MAX_PROJECTS } from './arrange.js?v=20261116m2r20';
-import { buildRhythmProjects, buildRhythmPack, buildLayoutProject, openPack, fetchBuf, usedSamples, shortName } from './build.js?v=20261210mutes';
+import { buildRhythmProjects, buildRhythmPack, buildLayoutProject, openPack, fetchBuf, usedSamples, shortName } from './build.js?v=20261218base';
 import { layoutPlan, layoutSamples, renderLayout } from './layout.js?v=20261203tune';
 import { sourceMix, mixControls } from './mix.js?v=20261116m2r20';
 import { sceneOrder, defaultOrderKind, PPQ } from '../song.js';
+import { packKits, checkRhythmPack, describeBase } from './basepack.js?v=20261218base';
 
 // Shown next to "For testing" (from the code actually running, so a stale cached page shows
 // its own version). Bump it, with a line in help.html's version list, on every change.
-export const VERSION = '0.29';
-export const VERSION_DATE = '10 Dec 2026';
+export const VERSION = '0.30';
+export const VERSION_DATE = '18 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
 const DRUM_KITS = ['Std', 'Room', 'Power', 'Elec', '808', 'Jazz', 'Brush', 'Orch'];
@@ -28,6 +29,10 @@ const STOP_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2"
 const state = {
   midi: null, fileName: '',
   inst: null, packs: {}, meta: {}, template: null,
+  defaultInst: null,         // RhythmInstGM; state.inst is another pack when one is loaded (Advanced)
+  baseName: 'RhythmInstGM',
+  kitLabels: {},             // custom packs' kits: pack key -> [{ block, label }]
+  extraName: '',             // a drum pack added beside RhythmDrumGM and RhythmLatinGM
   parts: new Map(),          // source id -> { on, method, sample }
   res: null, arr: null,
   solo: -1,
@@ -70,11 +75,12 @@ async function init() {
       fetch('../rhythmgm/rhythmlatingm_samples.json').then((r) => r.json()),
     ]);
     state.inst = inst;
+    state.defaultInst = inst;
     state.packs.drum = drum;
     state.template = tpl;
     state.meta.drum = dmeta.samples;
     state.meta.latin = lmeta.samples;
-    status.textContent = 'Ready: 112 GM instruments, 16 drum kits.';
+    showBaseStatus();
     if (state.midi) recompute();
   } catch (e) {
     status.textContent = `The RhythmGM packs could not be loaded: ${e.message}`;
@@ -82,17 +88,131 @@ async function init() {
   }
 }
 
-function fillKitSelect() {
+// The kit box: a loaded song pack's own samples (setOwnOption), a base pack's own kit, the
+// RhythmDrumGM and RhythmLatinGM kits, then an added drum pack's kits. prefer: the value to
+// select (kept when it is still offered).
+function fillKitSelect(prefer = $('#kit').value) {
   const sel = $('#kit');
+  const own = sel.querySelector('optgroup.own');
+  sel.innerHTML = '';
+  if (own) sel.append(own);
   const add = (group, items) => {
+    if (!items.length) return;
     const g = document.createElement('optgroup');
     g.label = group;
     for (const [value, label] of items) g.append(new Option(label, value));
     sel.append(g);
   };
+  add(state.baseName, (state.kitLabels.base ?? []).map((k) => [`base:${k.block}`, `Its own kit (${k.label})`]));
   add('RhythmDrumGM', DRUM_KITS.map((k, i) => [`drum:${i}`, `${k} kit`]));
   add('RhythmLatinGM', LATIN_KITS.map((k, i) => [`latin:${i}`, `Latin ${k}`]));
-  sel.value = 'drum:1';
+  add(state.extraName, (state.kitLabels.extra ?? []).map((k) => [`extra:${k.block}`, k.label]));
+  sel.value = prefer;
+  if (sel.value !== prefer || !prefer) sel.value = 'drum:1';
+}
+
+// ---------- base packs (Advanced) ----------
+// RhythmDrumGM's Std kit, row by row: the GM notes a custom kit's unnamed sounds fall back to.
+const rowNotes = () => (state.meta.drum ?? []).slice(0, 16).map((e) => e.note);
+
+function showBaseStatus() {
+  const status = $('#base-status');
+  status.classList.remove('error');
+  $('#base-name').textContent = state.baseName;
+  $('#base-reset').hidden = state.inst === state.defaultInst;
+  if (state.inst === state.defaultInst) {
+    status.textContent = 'Ready: 112 GM instruments, 16 drum kits.';
+  } else {
+    const d = describeBase(state.inst.index);
+    status.textContent = `${d.named} of slots 1–112 hold samples, played as GM programs 1–112`
+      + (d.withRoot < d.named ? ` (${d.named - d.withRoot} with no note in the name play as C4)` : '')
+      + (d.kitSlots ? `; its slots 113–128 are offered as a kit.` : '.');
+  }
+  $('#kits-name').textContent = ['RhythmDrumGM', 'RhythmLatinGM', state.extraName].filter(Boolean).join(' + ');
+  $('#extra-reset').hidden = !state.extraName;
+  const nExtra = state.kitLabels.extra?.length ?? 0;
+  $('#kits-status').textContent = state.extraName ? `${nExtra} kit${nExtra === 1 ? '' : 's'} added from ${state.extraName}.` : '';
+}
+
+function baseError(el, msg) {
+  el.textContent = msg;
+  el.classList.add('error');
+}
+
+// After a pack change: the preview loads its samples again and the plan is worked out again.
+function packsChanged(prefer) {
+  player.stop();
+  setPlayButton(false);
+  state.sampleBytes = new Map();
+  state.samplesDirty = true;
+  state.kitLoaded = null;
+  fillKitSelect(prefer);
+  showBaseStatus();
+  if (state.midi) recompute();
+}
+
+async function readRhythmPack(file) {
+  const pack = await openPack(await file.arrayBuffer());
+  checkRhythmPack(pack, file.name);
+  return pack;
+}
+const packLabel = (file, pack) => pack.index.name || file.name.replace(/\.(circuitrhythmpack|zip)$/i, '');
+
+async function loadBaseFile(file) {
+  if (!state.defaultInst) return;
+  $('#base-status').classList.remove('error');
+  $('#base-status').textContent = `Reading ${file.name}…`;
+  try {
+    const pack = await readRhythmPack(file);
+    state.inst = pack;
+    state.baseName = packLabel(file, pack);
+    state.packs.base = pack;
+    state.kitLabels.base = packKits(pack.index, rowNotes(), { blocks: [7] });
+    state.meta.base = Array(112).fill(null).concat(state.kitLabels.base[0]?.entries ?? []);
+    packsChanged(state.kitLabels.base.length ? 'base:7' : undefined);
+  } catch (e) {
+    showBaseStatus();
+    baseError($('#base-status'), `Could not use ${file.name}: ${e.message} Still using ${state.baseName}.`);
+  }
+}
+
+function resetBase() {
+  const was = $('#kit').value;
+  state.inst = state.defaultInst;
+  state.baseName = 'RhythmInstGM';
+  delete state.packs.base;
+  delete state.meta.base;
+  delete state.kitLabels.base;
+  packsChanged(was.startsWith('base:') ? 'drum:1' : was);
+}
+
+async function loadExtraFile(file) {
+  if (!state.defaultInst) return;
+  $('#kits-status').classList.remove('error');
+  $('#kits-status').textContent = `Reading ${file.name}…`;
+  try {
+    const pack = await readRhythmPack(file);
+    const kits = packKits(pack.index, rowNotes());
+    if (!kits.length) throw new Error('It has no samples.');
+    state.packs.extra = pack;
+    state.extraName = packLabel(file, pack);
+    state.kitLabels.extra = kits;
+    state.meta.extra = Array(128).fill(null);
+    for (const k of kits) state.meta.extra.splice(k.block * 16, 16, ...k.entries);
+    packsChanged(`extra:${kits[0].block}`);
+  } catch (e) {
+    showBaseStatus();
+    baseError($('#kits-status'), `Could not use ${file.name}: ${e.message}`);
+  }
+}
+
+function resetExtra() {
+  const was = $('#kit').value;
+  delete state.packs.extra;
+  delete state.meta.extra;
+  delete state.kitLabels.extra;
+  state.extraName = '';
+  packsChanged(was.startsWith('extra:') ? 'drum:1' : was);
 }
 
 const OWN = 'own';
@@ -145,9 +265,9 @@ function kitChoice() {
 async function kitPack() {
   const { pack } = kitChoice();
   if (!state.packs[pack]) {
-    $('#base-status').textContent = 'Loading RhythmLatinGM…';
+    $('#kits-status').textContent = 'Loading RhythmLatinGM…';
     state.packs[pack] = await openPack(await fetchBuf('../rhythmgm/RhythmLatinGM.circuitrhythmpack'));
-    $('#base-status').textContent = 'Ready: 112 GM instruments, 16 drum kits.';
+    showBaseStatus();
   }
   return state.packs[pack];
 }
@@ -193,6 +313,12 @@ function wireLoad() {
   $('#project').addEventListener('change', (e) => selectProject(Number(e.target.value)));
   $('#layout').addEventListener('change', () => { state.mutes.clear(); recompute(); });
   $('#combine').addEventListener('change', recompute);
+  for (const [id, load] of [['#base-file', loadBaseFile], ['#extra-file', loadExtraFile]]) {
+    const el = $(id);
+    el.addEventListener('change', () => { if (el.files[0]) load(el.files[0]); el.value = ''; });
+  }
+  $('#base-reset').addEventListener('click', resetBase);
+  $('#extra-reset').addEventListener('click', resetExtra);
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
   drop.addEventListener('drop', (e) => {
@@ -860,13 +986,10 @@ async function sampleBytes(slot) {
     const s = state.songPack.index.samples[from];
     return new Uint8Array(await state.songPack.zip.get(s.url)());
   }
-  if (slot < KIT_FIRST) {
-    const s = state.inst.index.samples[slot];
-    return new Uint8Array(await state.inst.zip.get(s.url)());
-  }
-  const pack = await kitPack();
-  const s = pack.index.samples[kitChoice().index * 16 + slot - KIT_FIRST];
-  return new Uint8Array(await pack.zip.get(s.url)());
+  const pack = slot < KIT_FIRST ? state.inst : await kitPack();
+  const s = pack.index.samples[slot < KIT_FIRST ? slot : kitChoice().index * 16 + slot - KIT_FIRST];
+  const get = s?.url && pack.zip.get(s.url);
+  return get ? new Uint8Array(await get()) : null;     // an empty slot in another pack
 }
 
 function previewEvents(a) {
@@ -911,7 +1034,8 @@ async function ensureSamples(slots) {
   }
   for (const s of slots) {
     if (state.sampleBytes.has(`#${s}`)) continue;
-    state.sampleBytes.set(`#${s}`, (await sampleBytes(s)).buffer);
+    const bytes = await sampleBytes(s);
+    if (bytes) state.sampleBytes.set(`#${s}`, bytes.buffer);
     state.samplesDirty = true;
   }
   if (state.samplesDirty) { await player.setDrumSamples(state.sampleBytes); state.samplesDirty = false; }
@@ -1036,7 +1160,7 @@ async function build() {
     }
     const report = {};
     const blob = await buildRhythmPack(state.inst, await kitPack(), kitChoice().index, projects, {
-      name: packName, trim: $('#trim').checked, used: lay ? layoutSamples(a) : usedSamples(a, state.res.tracks), replace, report,
+      name: packName, blank: state.defaultInst, trim: $('#trim').checked, used: lay ? layoutSamples(a) : usedSamples(a, state.res.tracks), replace, report,
     });
     const el = document.createElement('a');
     el.href = URL.createObjectURL(blob);

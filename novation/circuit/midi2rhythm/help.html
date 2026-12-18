@@ -127,7 +127,7 @@
 <header class="masthead">
   <div class="wrap">
     <p class="crumbs"><a href="./">← Back to MIDI2Rhythm</a></p>
-    <h1>MIDI2Rhythm help <span>Circuit<span class="gm">GM</span> MIDI to Circuit Rhythm Converter</span> <em class="badge">For testing · v0.28</em></h1>
+    <h1>MIDI2Rhythm help <span>Circuit<span class="gm">GM</span> MIDI to Circuit Rhythm Converter</span> <em class="badge">For testing · v0.30</em></h1>
     <p class="lede">How MIDI2Rhythm fits a General MIDI song onto the Circuit Rhythm's eight tracks.</p>
   </div>
 </header>
@@ -198,10 +198,22 @@
     <p>The arrangement works as in MIDI2Circuit: patterns of up to 32 steps, sections as scenes in one scene chain, identical patterns reused, and a new project when 8 patterns per track or 16 scenes run out. Each track can have its own step rate. Projects start from a project saved empty on the Circuit Rhythm, so mixer and FX settings are the hardware's defaults.</p>
   </section>
 
+  <section class="panel" id="base-pack">
+    <h2>Other base packs (Advanced)</h2>
+    <p>By default every pack is built on <a href="../rhythmgm/">RhythmInstGM</a> (GM instruments in slots 1–112) with a RhythmDrumGM or RhythmLatinGM kit in slots 113–128. In Advanced mode, the box under the mode switch can change both, for an improved RhythmGM or a pack of your own. Simple mode keeps whatever you chose there.</p>
+    <ul>
+      <li><b>Use another pack…</b> takes a <code>.circuitrhythmpack</code> in place of RhythmInstGM. It is used slot for slot: slot N plays GM program N (1–112), at the note written at the end of the sample's name ("001 Grand Piano C4"; a name with no note plays as C4). Its own projects are not copied. If its slots 113–128 hold samples, they appear in the drum kit box as <b>Its own kit</b> and are picked; any other kit can still be chosen. <b>Back to RhythmInstGM</b> undoes it.</li>
+      <li><b>Add a drum pack…</b> adds a <code>.circuitrhythmpack</code>'s kits to the drum kit box: every 16 slots holding samples (1–16, 17–32 and so on) is one kit, as in RhythmDrumGM. Each sound's GM drum note is read from its name (Kick, Snare, Clap, Closed Hat, Open Hat, Ride, Crash, Tom Lo, Conga Hi, Shaker…); a name that says nothing takes the note of RhythmDrumGM's sound in the same row (Kick, Snare, Rim/clap, Closed hat, Open hat, Tom, Cymbal, Perc, then the same again).</li>
+    </ul>
+    <p>Neither kind of pack has the lists RhythmGM comes with, so these are best guesses: check the parts in step 2 and listen to the preview.</p>
+  </section>
+
   <section class="panel">
     <h2>Versions</h2>
     <p>The version is shown next to "For testing" at the top of the page. If it's older than the newest one here, refresh the page (Shift-reload); GitHub Pages can take about 10 minutes to serve a new version.</p>
     <ul>
+      <li><b>v0.30</b> (18 Dec 2026): in Advanced mode, the base pack can be changed: another Circuit Rhythm pack can stand in for RhythmInstGM, and a drum pack can add its kits to the drum kit box (see <a href="#base-pack">Other base packs</a>). Simple mode uses RhythmInstGM with the RhythmDrumGM and RhythmLatinGM kits, as before.</li>
+      <li><b>v0.29</b> (10 Dec 2026): shared MIDI reader fixes from MIDI2Circuit 0.19 (region tracks join; timing-less regions left out, named in the red box); with no hi-hat notes and at least an eighth of the drum hits on note 51, note 51 plays as a closed hi-hat.</li>
       <li><b>v0.28</b> (10 Dec 2026): the Track buttons sit next to the part's name, smaller, so they no longer drop off the edge of the table; the activity strip and menus are a little narrower so the whole table fits in Advanced mode.</li>
       <li><b>v0.27</b> (10 Dec 2026): re-arranged projects now use scene mutes: a track with no notes in a scene is muted in that scene, and Mute Recall is switched on, so each scene brings back its own mutes. Kept layouts still copy the source project's mutes and Mute Recall.</li>
       <li><b>v0.26</b> (10 Dec 2026): in Choose the parts, every MIDI part shows its channel in brackets, and the Track column has coloured 1–8 buttons. Click one to put that part on that Rhythm track (parts set to the same track share it; a split part's other voices, or extra drum tracks, take the tracks after it). The outlined button shows where Auto put a part; click a pressed button again to go back to Auto.</li>
