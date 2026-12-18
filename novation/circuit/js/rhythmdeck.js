@@ -4,11 +4,13 @@
 // model and player are js/rd/rproject.js and js/rd/rplayer.js; Save writes the project back into
 // the browser's copy of the pack (js/rhythm.js writeRhythm), Download pack writes the zip.
 import { readZip, writeZipDeflate } from './vendor/zip.js';
-import { RhythmProject, packProjects } from './rd/rproject.js?v=20261219rc';
-import { buildPanel } from './rd/rpanel.js?v=20261219rc';
-import { MACRO_KEYS, MACRO_DEFAULTS, hpHz, lpHz } from './rd/rplayer.js?v=20261219rc';
+import { RhythmProject, packProjects } from './rd/rproject.js?v=20261219mo';
+import { buildPanel } from './rd/rpanel.js?v=20261219mo';
+import { MACRO_KEYS, MACRO_DEFAULTS, hpHz, lpHz } from './rd/rplayer.js?v=20261219mo';
 import { rhythmTuneSemis } from './c2c/macros.js';
 import { MidiKeys } from './pw/keys.js?v=20261122a';
+import { MidiOut } from './pw/midiout.js?v=20261219mo';
+import { mountMidi } from './pw/midiui.js?v=20261219mo';
 
 const DEFAULT_PACKS = [
   { file: 'RhythmDrumGM.circuitrhythmpack', label: 'RhythmDrumGM' },
@@ -44,6 +46,7 @@ function svg(tag, attrs = {}, ...kids) {
 
 const S = { pack: null, octave: 3, velocity: 100, held: new Set(), template: null, list: 'projects', playingSample: null };
 const keys = new MidiKeys();
+const midiOut = new MidiOut('rhythm', 'circuitgm-rhythmdeck-midiout');
 let panel = null;
 const always = [];   // repainted after every change
 const repaint = () => { for (const fn of always) fn(); };
@@ -553,6 +556,11 @@ function bindUI() {
     if (await keys.enable()) { try { localStorage.setItem(KB_KEY, '1'); } catch { /* private mode */ } }
     paintKb();
   });
+  proj.player.midiOut = midiOut;
+  mountMidi({ out: midiOut, keys, device: 'Circuit Rhythm', toast, keyboard: {
+    enable: async () => { if (await keys.enable()) { try { localStorage.setItem(KB_KEY, '1'); } catch { /* private mode */ } } },
+    disable: () => { keys.disable(); try { localStorage.setItem(KB_KEY, '0'); } catch { /* private mode */ } },
+  } });
   const setKeySize = (size) => {
     document.body.dataset.keys = size;
     document.querySelectorAll('#keysize button').forEach((b) => b.classList.toggle('on', b.dataset.size === size));
@@ -617,5 +625,5 @@ async function start() {
 }
 
 // For the console and the automated tests.
-window.rhythmdeck = { S, proj, loadProject, audition, panel: () => panel, downloadPack, loadPackBuffer };
+window.rhythmdeck = { S, proj, midiOut, loadProject, audition, panel: () => panel, downloadPack, loadPackBuffer };
 start();

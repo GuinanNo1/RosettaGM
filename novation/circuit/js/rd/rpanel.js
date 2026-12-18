@@ -41,7 +41,7 @@ const GRID_FX_C = ['#ff4b5c', '#ffb057', '#e8d3a0', '#34d27b', '#4f8bff', '#7a6c
 const DEFAULT_SAMPLES = [0, 2, 4, 6, 8, 10, 12, 14];
 const pad3 = (n) => String(n).padStart(3, '0');
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
-import { PLAYBACK_MODES } from './rplayer.js?v=20261219rc';
+import { PLAYBACK_MODES } from './rplayer.js?v=20261219mo';
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);

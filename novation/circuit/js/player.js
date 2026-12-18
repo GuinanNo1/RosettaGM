@@ -26,6 +26,7 @@ export class Player {
     this.raf = null;
     this.onPosition = null;
     this.onEnd = null;
+    this.midiOut = null;    // js/pw/midiout.js MidiOut: played notes also go out over MIDI
   }
 
   ensure() {
@@ -192,6 +193,7 @@ export class Player {
     (this.synths ?? []).forEach((syn, i) => { syn?.allNotesOff(); syn?.setMacroPositions?.(this.macroBase?.[i] ?? null); });
     this.mixer?.reset();
     if (this.mix) this.mixer?.restoreAll();
+    this.midiOut?.panic();
   }
 
   // Synth i's macro knob positions when no recording moves them (the project's), or null.
@@ -231,7 +233,10 @@ export class Player {
       if (at < ctx.currentTime - 0.05) continue;
       if (e.sceneMutes != null) this.onSceneMutes?.(e, at, false);
       else if (e.autoKey) this.automate(e, at);
-      else if (e.part) this.drum(e, at); else this.tone(e, at);
+      else {
+        if (this.midiOut?.active && (this.solo >= 0 ? e.track === this.solo : !this.mutes[e.track])) this.midiOut.note(e, at, ctx);
+        if (e.part) this.drum(e, at); else this.tone(e, at);
+      }
     }
     // Forget finished voices.
     if (this.voices.length > 256) this.voices = this.voices.filter((v) => v.end > ctx.currentTime);

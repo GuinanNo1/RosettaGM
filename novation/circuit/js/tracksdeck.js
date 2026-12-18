@@ -12,7 +12,9 @@ import { openPack, buildPack, bankSyx, slotEdited, slotBlank, editedSlots, proje
 import { buildPanel } from './pw/panel.js?v=20261127e';
 import { drumRate } from './pw/mixlaws.js?v=20261203drum';
 import { MidiKeys, SYNTH_CHANNELS } from './pw/keys.js?v=20261122a';
-import { ProjectPlayer, packProjects } from './pw/project.js?v=20261203drum';
+import { MidiOut } from './pw/midiout.js?v=20261219mo';
+import { mountMidi } from './pw/midiui.js?v=20261219mo';
+import { ProjectPlayer, packProjects } from './pw/project.js?v=20261219mo';
 
 const DEFAULT_PACK = '../tracksgm/TracksGM_v2.circuittrackspack';
 // TracksDECK is Offline only for now (plan-patchworker-tracks-first.md, 22 Nov 2026): the browser is
@@ -64,6 +66,7 @@ const S = {
 };
 const link = new TracksLink();
 const keys = new MidiKeys();
+const midiOut = new MidiOut('tracks', 'circuitgm-tracksdeck-midiout');
 // The Offline player: projects from the pack, played with the pack's patches (as edited here).
 const proj = new ProjectPlayer({
   patchBytes: (slot) => (S.pack.patches[slot] ??= initPatch()),
@@ -2222,6 +2225,11 @@ async function start() {
   $('#ed-hw').hidden = !TRACKS_MODE;
   document.body.dataset.mode = TRACKS_MODE ? 'tracks' : 'offline';
   if (!TRACKS_MODE) bindKb();
+  proj.player.midiOut = midiOut;
+  mountMidi({ out: midiOut, keys, device: 'Circuit Tracks', toast, keyboard: {
+    enable: async () => { if (await keys.enable()) { try { localStorage.setItem(KB_KEY, '1'); } catch { /* private mode */ } } },
+    disable: () => { keys.disable(); try { localStorage.setItem(KB_KEY, '0'); } catch { /* private mode */ } },
+  } });
   buildKeys();
   tracksPanel = buildPanel($('#tracks'), {
     mixKnobsChanged: () => mixKnobsChanged(),
@@ -2343,5 +2351,5 @@ function bindKb() {
 }
 
 // Handy when testing from the console, and for the automated tests.
-window.tracksdeck = { S, link, keys, proj, editCopy, saveCopyToSlot, loadProject, unsavedSlots, TRACKS_MODE, audio, selectSlot, copyTo, setByte, toSyx, buildPack, undo, redo, setFace, storeOnTracks, openFromTracks, panel: () => tracksPanel, get synth() { return synth; } };
+window.tracksdeck = { S, link, keys, midiOut, proj, editCopy, saveCopyToSlot, loadProject, unsavedSlots, TRACKS_MODE, audio, selectSlot, copyTo, setByte, toSyx, buildPack, undo, redo, setFace, storeOnTracks, openFromTracks, panel: () => tracksPanel, get synth() { return synth; } };
 start();
