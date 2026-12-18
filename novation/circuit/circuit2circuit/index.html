@@ -129,7 +129,7 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>Circuit2Circuit <span>Circuit Tracks ⇄ Circuit Rhythm converter</span> <em class="badge" title="Version of the Circuit2Circuit code running in this page">For testing · <span id="version">v0.7</span></em></h1>
+    <h1>Circuit2Circuit <span>Circuit Tracks ⇄ Circuit Rhythm converter</span> <em class="badge" title="Version of the Circuit2Circuit code running in this page">For testing · <span id="version">v0.8</span></em></h1>
     <p class="helplinks"><a href="help.html">How it works</a></p>
     <p class="lede">Turn a project from a Circuit Tracks pack into a Circuit Rhythm pack, or the other way round. The project's scenes, chains and patterns stay as they were. Going to the Rhythm, each synth patch is played through TracksDECK's synth and recorded as Rhythm samples, so the melodies stay notes you can edit. Going to the Tracks, melodic tracks become notes for a synth patch you choose, and drum tracks keep their samples. Drums keep the pack's own samples either way.</p>
     <p class="alpha">For testing. The Rhythm project format was worked out by testing, so keep a backup of your packs, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
@@ -223,7 +223,7 @@
       <span class="time" id="time">0:00</span>
       <span class="hint inline">The preview plays the renders and the pack's samples as the Rhythm will: one note per step per track, synths Gated.</span>
     </div>
-    <p class="hint">Each column is a scene, in the order the project plays them; the numbers are the patterns each Rhythm track chains in it. Click a coloured dot to mute or unmute a track (preview and pack).<span class="adv"> S solos a track in the preview only.</span></p>
+    <p class="hint">Each column is a scene, in the order the project plays them; the numbers are the patterns each Rhythm track chains in it. Click a coloured dot to mute or unmute a track (preview and pack). Click a pattern to mute that track in that scene, every time the scene plays (preview and pack, with Mute Recall on).<span class="adv"> S solos a track in the preview only.</span></p>
     <div class="gridwrap" id="gridwrap"><div class="grid" id="grid"></div></div>
     <ul class="warnings errors" id="errors"></ul>
     <ul class="warnings adv" id="warnings"></ul>
@@ -275,7 +275,7 @@
       <span class="time" id="r2t-time">0:00</span>
       <span class="hint inline">The preview plays the project as the Circuit Tracks will: the synth patches on TracksDECK's synth, the drum samples with their Pitch and Decay, the mix and the automation.</span>
     </div>
-    <p class="hint">Each column is a scene, in the order the project plays them; the numbers are the patterns each Tracks track chains in it. Click a coloured dot to mute a track in the preview.<span class="adv"> S solos it.</span></p>
+    <p class="hint">Each column is a scene, in the order the project plays them; the numbers are the patterns each Tracks track chains in it. Click a coloured dot to mute a track in the preview. Click a pattern to mute that track in that scene, every time the scene plays (preview and pack, with Mute Recall on).<span class="adv"> S solos it.</span></p>
     <div class="gridwrap"><div class="grid" id="r2t-grid"></div></div>
     <ul class="warnings errors" id="r2t-errors"></ul>
     <ul class="warnings adv" id="r2t-warnings"></ul>
@@ -302,6 +302,6 @@
   <p>Synth renders: TracksDECK's synth engine, in your browser. Not affiliated with Novation or Focusrite; "Circuit Tracks", "Circuit Rhythm" and "Components" are their trademarks.</p>
 </footer>
 
-<script type="module" src="../js/c2c/app.js?v=20261216v2"></script>
+<script type="module" src="../js/c2c/app.js?v=20261218cell"></script>
 </body>
 </html>

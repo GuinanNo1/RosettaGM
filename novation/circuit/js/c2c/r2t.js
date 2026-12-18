@@ -326,6 +326,13 @@ export function planRhythmToTracks(src, entry, opts = {}) {
     tracks.forEach((tr, k) => { if (tr && tr.src.every((t) => (sc.mask >> t) & 1)) mask |= 1 << k; });
     return { used: sc.used, mask, chains };
   });
+  // The page grid's clicked cells (opts.cellMutes: "<scene>|<Tracks track>") flip those bits;
+  // any flip switches Mute Recall on so the Tracks uses the scenes' mutes.
+  const cellMutes = opts.cellMutes ?? new Set();
+  for (const key of cellMutes) {
+    const [s, k] = key.split('|').map(Number);
+    if (scenes[s] && tracks[k]) scenes[s].mask ^= 1 << k;
+  }
 
   const gfx = editedGridFx(project);
   if (gfx.length) warnings.push(`Grid FX pad${gfx.length > 1 ? 's' : ''} ${gfx.length > 1 ? `${gfx.slice(0, -1).join(', ')} and ${gfx[gfx.length - 1]}` : gfx[0]} ${gfx.length > 1 ? 'were' : 'was'} changed on the Rhythm. The Circuit Tracks has no Grid FX, so they are not carried over.`);
@@ -344,7 +351,7 @@ export function planRhythmToTracks(src, entry, opts = {}) {
       : `${DEST_LABELS[d]}: ${list(names)} shape${names.length > 1 ? '' : 's'} the Rhythm's sample; ${d[0] === 'S' ? 'a synth plays its patch' : `${DEST_LABELS[d]} sends notes to external gear`} instead, so ${names.length > 1 ? 'they are' : 'it is'} left out.`);
   }
   const plan = {
-    tempo: song.tempo, swing: song.swing, swingRate: song.swingRate, muteRecall: project.muteRecall ? 1 : 0,
+    tempo: song.tempo, swing: song.swing, swingRate: song.swingRate, muteRecall: project.muteRecall || cellMutes.size ? 1 : 0,
     scenes, sceneChain: song.sceneChain, tracks, name: m.song.name, color: project.color,
     free,
   };

@@ -58,12 +58,14 @@ export function synthPatches(src, project) {
 //   parts: Map(source id -> { on, voices }) from the page,
 //   mono: Set(source id) of synth parts to play as a mono line on one track,
 //   mutes: Set(Rhythm track) left silent (preview and pack),
+//   cellMutes: Set("<scene>|<Rhythm track>") whose scene mute bit is flipped (the grid's
+//     clicked cells, preview and pack; any flip switches Mute Recall on so the Rhythm uses them),
 //   gm: [slot | null, slot | null] per synth (Synth 1, 2): play this RhythmInstGM sample (slots
 //     0-111, GM programs 1-112) instead of rendering the patch (Advanced, v0.5),
 // }
 // Returns the plan with every synth step pointed at its render, plus what to render.
 export function planTracksToRhythm(src, entry, opts) {
-  const { instNames, kit, coverage = 'octave', parts = new Map(), mono = new Set(), mutes = new Set(), gm = [null, null] } = opts;
+  const { instNames, kit, coverage = 'octave', parts = new Map(), mono = new Set(), mutes = new Set(), cellMutes = new Set(), gm = [null, null] } = opts;
   const m = packSong(src, entry);
   const project = entry.project;
   const own = ownSamples(m, new Map(), src.samples.map((s) => s.name));
@@ -79,6 +81,11 @@ export function planTracksToRhythm(src, entry, opts) {
     cfg.set(s.id, c);
   }
   const plan = layoutPlan(m.song, m.sources, { parts: cfg, names, own, kit, range: 0, combine: false, mutes, project });
+  for (const k of cellMutes) {
+    const [s, t] = k.split('|').map(Number);
+    if (plan.scenes[s]) plan.scenes[s].mask ^= 1 << t;
+  }
+  if (cellMutes.size) plan.muteRecall = 1;
 
   // 3. Mono line.
   const monoTracks = plan.tracks.map((t, i) => (t && t.kind === 'melodic' && t.voices === 1 && mono.has(t.parts[0]) ? i : -1)).filter((i) => i >= 0);
