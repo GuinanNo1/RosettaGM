@@ -8,8 +8,8 @@
 //   strip.input -> [drum: EQ, distortion] -> duck -> level -> balance -> bus -> master filter -> out
 //                                                     \-> reverb send, delay send -> FX -> bus
 import { levelGain, balance, reverbRt60, reverbHfRatio, reverbSpread, sendGain, delaySeconds,
-  delayFeedback, delayWidth, delayLR, delaySlew, DELAY_ECHO_GAIN, masterFilter, sidechainShape,
-  drumDrive, drumTilt, DELAY_MAX } from './mixlaws.js?v=20261125f';
+  delayFeedback, delayWidth, delayLR, delaySlew, DELAY_ECHO_GAIN, masterFilter, sidechainShape, rhythmSendGain, rhythmMasterFilter,
+  drumDrive, drumTilt, DELAY_MAX } from './mixlaws.js?v=20261219rc';
 
 // The reverb's wet level for a full send, against the dry signal (set by ear: not measured).
 export const REVERB_WET = 0.3;
@@ -127,8 +127,9 @@ export class Mixer {
     const [l, r] = balance(m.pan);
     this.set(s.left.gain, l);
     this.set(s.right.gain, r);
-    this.set(s.reverb.gain, sendGain(m.reverb));
-    this.set(s.delay.gain, sendGain(m.delay));
+    const send = this.mix?.tracks ? rhythmSendGain : sendGain;   // a Circuit Rhythm mix: its own law
+    this.set(s.reverb.gain, send(m.reverb));
+    this.set(s.delay.gain, send(m.delay));
     if (s.low) {
       const tilt = drumTilt(m.eq ?? 64);
       this.set(s.low.gain, tilt.lowDb);
@@ -154,8 +155,8 @@ export class Mixer {
     const set = (param, x) => param.setTargetAtTime(x, when, 0.004);
     if (key === 'level') set(s.level.gain, levelGain(v));
     else if (key === 'pan') { const [l, r] = balance(v); set(s.left.gain, l); set(s.right.gain, r); }
-    else if (key === 'reverb_send') set(s.reverb.gain, sendGain(v));
-    else if (key === 'delay_send') set(s.delay.gain, sendGain(v));
+    else if (key === 'reverb_send') set(s.reverb.gain, (this.mix?.tracks ? rhythmSendGain : sendGain)(v));
+    else if (key === 'delay_send') set(s.delay.gain, (this.mix?.tracks ? rhythmSendGain : sendGain)(v));
     else if (key === 'eq' && s.low) { const tilt = drumTilt(v); set(s.low.gain, tilt.lowDb); set(s.high.gain, tilt.highDb); }
     else if (key === 'distortion' && s.low) {
       // A new curve can't be scheduled: change it when the time comes.
@@ -218,7 +219,7 @@ export class Mixer {
   }
 
   setFilter(cutoff, resonance) {
-    const f = masterFilter(cutoff, resonance);
+    const f = (this.mix?.tracks ? rhythmMasterFilter : masterFilter)(cutoff, resonance);
     if (this.mix) this.mix.filter = { cutoff, resonance };
     const on = f.type !== 'off';
     if (on) {

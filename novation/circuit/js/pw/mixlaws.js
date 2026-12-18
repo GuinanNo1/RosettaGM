@@ -59,6 +59,9 @@ export const reverbSpread = (type) => interp([[0, 0.35], [2, 0.7], [5, 1]], type
 // 127: -70.1 / -62.7 / -56.4 dB, a little steeper than linear, hence the power 1.1). The
 // absolute wet level against the dry signal is set by ear (REVERB_WET in mixer.js).
 export const sendGain = (v) => (clamp(v, 0, 127) / 127) ** 1.1;
+// Circuit Rhythm sends (CC 31 / 32): linear amplitude, +6 dB per doubling (measured 19 Dec 2026,
+// docs/circuit-rhythm-calibration.md). Level and pan follow the same laws as the Tracks.
+export const rhythmSendGain = (v) => clamp(v, 0, 127) / 127;
 
 // ------------------------------------------------------------------ delay
 // Echo spacing in beats for sync values 1-11 (measured at 120 BPM: 1 = 1/32T, 3 = 1/16T,
@@ -115,6 +118,17 @@ export function masterFilter(cutoff = 64, resonance = 64) {
   const q = interp(RES_Q, resonance);
   if (cutoff < 60) return { type: 'lowpass', hz: interp(LP_HZ, cutoff, true), q };
   if (cutoff > 68) return { type: 'highpass', hz: interp(HP_HZ, cutoff, true), q: 1 + (q - 1) * 0.6 };
+  return { type: 'off', hz: 0, q };
+}
+
+// Circuit Rhythm master filter (CC 79, 64 off; measured 19 Dec 2026): about twice as steep per
+// step as the Tracks'. LP Hz ~ 749 * 2^((v - 32) / 6.8) below 64, HP Hz ~ 944 * 2^((v - 96) / 7.1)
+// above; about +1 dB at the corner with the default resonance (CC 71 = 30).
+export function rhythmMasterFilter(cutoff = 64, resonance = 30) {
+  cutoff = clamp(cutoff, 0, 127);
+  const q = interp([[0, 0.6], [30, 0.8], [127, 3]], resonance);
+  if (cutoff < 64) return { type: 'lowpass', hz: clamp(749 * 2 ** ((cutoff - 32) / 6.8), 20, 20000), q };
+  if (cutoff > 64) return { type: 'highpass', hz: clamp(944 * 2 ** ((cutoff - 96) / 7.1), 20, 20000), q };
   return { type: 'off', hz: 0, q };
 }
 
