@@ -35,9 +35,12 @@ function patternBars(rate, tempoDiv, timeSig, sectionBars = 32) {
 
 // tracks: [{ notes: [{ tick, dur, vel, byte, sample }], defaultSample }]
 // opts: { rate: 'track'|'auto'|16|8|4, sectionBars: 'auto'|4|8|16|32, match: 'loose'|'exact',
-//         tempoDiv: 1|2|4, trimStart: true, align: true, mutes: Set(track index) }
+//         tempoDiv: 1|2|4, trimStart: true, align: true, mutes: Set(track index),
+//         moveLimit: share of notes that may move off their timing for coarser steps or
+//         fewer projects (default MOVED_LIMIT; 0 keeps every note's timing where it can) }
 export function arrangeRhythm(midi, tracks, opts = {}) {
-  const opt = { rate: 'track', sectionBars: 'auto', match: 'loose', tempoDiv: 1, trimStart: true, align: true, ...opts };
+  const opt = { rate: 'track', sectionBars: 'auto', match: 'loose', tempoDiv: 1, trimStart: true, align: true, moveLimit: MOVED_LIMIT, ...opts };
+  const limit = opt.moveLimit;
   const tempoDiv = Number(opt.tempoDiv) || 1;
   const N = 8;
   const lines = Array.from({ length: N }, (_, t) => (tracks[t] && !opt.mutes?.has(t) ? tracks[t].notes : null));
@@ -72,9 +75,9 @@ export function arrangeRhythm(midi, tracks, opts = {}) {
   }
   if (!results.length) return { error: `These settings don't fit a ${midi.timeSig.num}/${midi.timeSig.den} bar in whole steps. Try a different pattern length or tempo.` };
   const loss = (r) => r.warnings.movedRatio + (opt.rate === 'track' ? r.warnings.lost / Math.max(1, r.warnings.total) : 0);
-  const keep = results.filter((r) => loss(r) <= MOVED_LIMIT);
+  const keep = results.filter((r) => loss(r) <= limit);
   const least = Math.min(...results.map(loss));
-  const pool = keep.length ? keep : opt.rate === 'track' ? results.filter((r) => loss(r) <= least + MOVED_LIMIT) : results;
+  const pool = keep.length ? keep : opt.rate === 'track' ? results.filter((r) => loss(r) <= least + limit) : results;
   pool.sort((a, b) => score(a) - score(b) || b.fineness - a.fineness);
   return pool[0];
 
@@ -110,7 +113,7 @@ export function arrangeRhythm(midi, tracks, opts = {}) {
     return Array.from({ length: N }, (_, t) => {
       if (!active[t]) return 16;
       const n = lines[t].length, best = cost(t, 16);
-      return [4, 8, 16].find((r) => cost(t, r) - best <= MOVED_LIMIT * n) ?? 16;
+      return [4, 8, 16].find((r) => cost(t, r) - best <= limit * n) ?? 16;
     });
   }
 
