@@ -7,7 +7,7 @@
 import { readProject } from '../pack.js';
 import { loadBaseFromBuffers, SAMPLE_CAP_S } from '../build.js?v=20261203r2t';
 import { songOf, renderSong, sceneOrder, defaultOrderKind, PPQ } from '../song.js';
-import { planRhythmToTracks, buildRhythmToTracks, packSamples, previewProject, DESTS, DEST_LABELS } from './r2t.js?v=20261204scene';
+import { planRhythmToTracks, buildRhythmToTracks, packSamples, previewProject, DESTS, DEST_LABELS } from './r2t.js?v=20261218cell';
 
 const $ = (s) => document.querySelector(s);
 const NAME_MAX = 16;
@@ -26,6 +26,7 @@ const state = {
   run: 0,
   playing: null,             // 'all' | 'synth0' | 'synth1' | 'src<t>'
   previewMutes: new Set(), solo: -1,
+  cellMutes: new Set(),      // "<scene>|<Tracks track>": scene mute bits flipped on the grid (preview and pack)
   sampleKey: '',
   packTouched: false,
 };
@@ -75,6 +76,7 @@ export function selectProject(slot) {
   state.routing = null;
   state.patchChoice = [null, null];
   state.previewMutes = new Set();
+  state.cellMutes = new Set();
   state.solo = -1;
   if (!state.base) return;
   const entry = entryOf();
@@ -152,7 +154,7 @@ function recompute() {
   const entry = entryOf();
   const first = planRhythmToTracks(state.src, entry, { routing: state.routing ?? undefined });
   state.routing ??= new Map(first.routing);
-  const r = planRhythmToTracks(state.src, entry, { routing: state.routing, patches: patchesFor(first.programs) });
+  const r = planRhythmToTracks(state.src, entry, { routing: state.routing, patches: patchesFor(first.programs), cellMutes: state.cellMutes });
   r.guess = first.programs;
   state.r = r;
   renderParts();
@@ -204,7 +206,7 @@ function renderParts() {
     tb.append(tr);
   }
   tb.querySelectorAll('canvas[data-roll]').forEach((cv) => drawRoll(cv, r.sources.find((x) => x.track === Number(cv.dataset.roll)), lenTicks));
-  tb.querySelectorAll('[data-dest]').forEach((el) => el.addEventListener('change', () => { state.routing.set(Number(el.dataset.dest), el.value); recompute(); }));
+  tb.querySelectorAll('[data-dest]').forEach((el) => el.addEventListener('change', () => { state.routing.set(Number(el.dataset.dest), el.value); state.cellMutes.clear(); recompute(); }));
   tb.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click', () => togglePlay(`src${b.dataset.src}`, b)));
 }
 
@@ -298,7 +300,12 @@ function renderProject() {
       const empty = pats.every((p) => tr.patterns[p].steps.every((x) => !x.hits.length));
       const muted = (sc.mask >> k) & 1;
       const txt = pats.length > 1 ? `${c.start + 1}–${c.end + 1}` : `${c.start + 1}`;
-      html += `<span class="cell static ${muted ? 'muted' : empty ? 'empty' : ''}${txt.length > 2 ? ' multi' : ''}" style="${empty || muted ? '' : `background:color-mix(in srgb, var(--t${k}) ${100 - (c.start % 8) * 8}%, #000)`}" title="${DEST_LABELS[DESTS[k]]}, scene ${si + 1}: pattern ${txt}${muted ? ' (muted in this scene)' : empty ? ' (empty)' : ''}">${muted || empty ? '' : txt}</span>`;
+      const cls = `${muted ? 'muted' : empty ? 'empty' : ''}${txt.length > 2 ? ' multi' : ''}`;
+      const style = empty || muted ? '' : `background:color-mix(in srgb, var(--t${k}) ${100 - (c.start % 8) * 8}%, #000)`;
+      const name = `${DEST_LABELS[DESTS[k]]}, scene ${si + 1}: pattern ${txt}`;
+      // A cell mutes its track in that scene (the scene's own mute, so every time the scene plays).
+      if (empty && !muted) html += `<span class="cell static ${cls}" style="${style}" title="${name} (empty)">${''}</span>`;
+      else html += `<button type="button" class="cell ${cls}" data-cell="${si}|${k}" style="${style}" aria-pressed="${!!muted}" title="${name}${muted ? ' (muted in this scene: click to unmute)' : ' (click to mute in this scene, preview and pack)'}">${muted ? '' : txt}</button>`;
     }
     col.innerHTML = html;
     grid.append(col);
@@ -307,6 +314,15 @@ function renderProject() {
 }
 
 function onGridClick(e) {
+  const c = e.target.closest('[data-cell]');
+  if (c) {
+    const key = c.dataset.cell;
+    if (state.cellMutes.has(key)) state.cellMutes.delete(key); else state.cellMutes.add(key);
+    const y = window.scrollY;
+    recompute();
+    window.scrollTo(0, y);
+    return;
+  }
   const m = e.target.closest('[data-mute]');
   if (m) {
     const k = Number(m.dataset.mute);
@@ -439,7 +455,7 @@ async function build() {
     const c = $('#r2t-projcolor').value;
     const patches = [0, 1].map((k) => r.plan.tracks[k]?.patch ?? null);
     const out = await buildRhythmToTracks(state.src, entryOf(), state.base, {
-      routing: state.routing, patches, title, packName, color: c === 'source' ? undefined : Number(c),
+      routing: state.routing, patches, cellMutes: state.cellMutes, title, packName, color: c === 'source' ? undefined : Number(c),
     });
     if (out.errors.length) throw new Error(out.errors.join(' '));
     const el = document.createElement('a');

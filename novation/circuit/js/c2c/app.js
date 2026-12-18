@@ -9,15 +9,15 @@ import { loadPack, PRODUCTS } from '../pack.js';
 import { openPack, fetchBuf, shortName, wavSeconds, SAMPLE_LIMIT } from '../m2r/build.js?v=20261202micro';
 import { renderLayout, layoutSamples } from '../m2r/layout.js?v=20261203tune';
 import { sceneOrder, defaultOrderKind, PPQ, guessProgram } from '../song.js';
-import { planTracksToRhythm, convertTracksToRhythm, buildTracksToRhythm, projectChoices } from './plan.js?v=20261204lead';
+import { planTracksToRhythm, convertTracksToRhythm, buildTracksToRhythm, projectChoices } from './plan.js?v=20261218cell';
 import { renderJobs } from './render.js?v=20261204lead';
 import { COVERAGE, noteName } from './coverage.js?v=20261202c2c2';
-import * as r2t from './r2tapp.js?v=20261216v2';
+import * as r2t from './r2tapp.js?v=20261218cell';
 
 // Shown next to "For testing" (from the code actually running). Bump it, with a line in
 // help.html's version list, on every change.
-export const VERSION = '0.7';
-export const VERSION_DATE = '16 Dec 2026';
+export const VERSION = '0.8';
+export const VERSION_DATE = '18 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
 const NAME_MAX = 16;
@@ -32,6 +32,7 @@ const state = {
   parts: new Map(),          // source id -> { on, voices }
   mono: new Set(),           // source ids played as a mono line
   mutes: new Set(),          // Rhythm tracks left silent
+  cellMutes: new Set(),      // "<scene>|<Rhythm track>": scene mute bits flipped on the grid
   prep: null,                // planTracksToRhythm result (shown at once)
   res: null,                 // convertTracksToRhythm result (after rendering)
   run: 0,                    // conversion counter, so a slower old one is ignored
@@ -162,6 +163,7 @@ function selectProject(slot) {
   state.parts = new Map();
   state.mono = new Set();
   state.mutes = new Set();
+  state.cellMutes = new Set();
   state.gm = [null, null];
   state.gmBytes = new Map();
   state.res = null;
@@ -196,7 +198,7 @@ function selectProject(slot) {
 
 const opts = () => ({
   instNames: state.base.instNames, kit: state.base.kit, coverage: $('#coverage').value,
-  parts: state.parts, mono: state.mono, mutes: state.mutes, gm: state.gm, gmBytes: state.gmBytes,
+  parts: state.parts, mono: state.mono, mutes: state.mutes, cellMutes: state.cellMutes, gm: state.gm, gmBytes: state.gmBytes,
 });
 
 // ---------- RhythmInstGM samples instead of renders (Advanced) ----------
@@ -238,7 +240,7 @@ async function setGm(k, slot) {
   state.gm[k] = slot;
   if (slot != null) await gmSample(slot);
   for (const s of [...state.gmBytes.keys()]) if (!state.gm.includes(s)) state.gmBytes.delete(s);
-  state.mutes.clear();
+  state.mutes.clear(); state.cellMutes.clear();
   recompute();
 }
 async function auditionGm(k, btn) {
@@ -351,9 +353,9 @@ function renderParts() {
   const len = Math.max(1, m.lengthTicks);
   tb.querySelectorAll('canvas[data-roll]').forEach((cv) => drawRoll(cv, m.sources.find((x) => x.id === cv.dataset.roll), len));
   tb.querySelectorAll('[data-play]').forEach((b) => b.addEventListener('click', () => togglePartPlay(b.dataset.play, b)));
-  tb.querySelectorAll('[data-on]').forEach((el) => el.addEventListener('change', () => { state.parts.get(el.dataset.on).on = el.checked; state.mutes.clear(); recompute(); }));
-  tb.querySelectorAll('[data-voices]').forEach((el) => el.addEventListener('change', () => { state.parts.get(el.dataset.voices).voices = el.value === '' ? undefined : Number(el.value); state.mutes.clear(); recompute(); }));
-  tb.querySelectorAll('[data-mono]').forEach((el) => el.addEventListener('change', () => { if (el.checked) state.mono.add(el.dataset.mono); else state.mono.delete(el.dataset.mono); state.mutes.clear(); recompute(); }));
+  tb.querySelectorAll('[data-on]').forEach((el) => el.addEventListener('change', () => { state.parts.get(el.dataset.on).on = el.checked; state.mutes.clear(); state.cellMutes.clear(); recompute(); }));
+  tb.querySelectorAll('[data-voices]').forEach((el) => el.addEventListener('change', () => { state.parts.get(el.dataset.voices).voices = el.value === '' ? undefined : Number(el.value); state.mutes.clear(); state.cellMutes.clear(); recompute(); }));
+  tb.querySelectorAll('[data-mono]').forEach((el) => el.addEventListener('change', () => { if (el.checked) state.mono.add(el.dataset.mono); else state.mono.delete(el.dataset.mono); state.mutes.clear(); state.cellMutes.clear(); recompute(); }));
 }
 
 function drawRoll(canvas, s, len) {
@@ -478,10 +480,19 @@ function renderGrid(plan) {
       const c = sc.chains[t];
       const pats = Array.from({ length: c.end - c.start + 1 }, (_, i) => c.start + i);
       const empty = !plan.active[t] || pats.every((p) => tr.patterns[p].steps.every((x) => !x));
-      const muted = state.mutes.has(t) || ((sc.mask >> t) & 1);
+      const sceneMuted = (sc.mask >> t) & 1;
+      const muted = state.mutes.has(t) || sceneMuted;
       const txt = pats.length > 1 ? `${c.start + 1}–${c.end + 1}` : `${c.start + 1}`;
       const mix = 100 - (c.start % 8) * 8;
-      html += `<span class="cell static ${muted ? 'muted' : empty ? 'empty' : ''}${txt.length > 2 ? ' multi' : ''}" style="${empty || muted ? '' : `background:color-mix(in srgb, var(--t${t}) ${mix}%, #000)`}" title="Track ${t + 1}, scene ${st.scene + 1}: pattern ${txt}${(sc.mask >> t) & 1 ? ' (muted in this scene)' : empty ? ' (empty)' : ''}">${muted || empty ? '' : txt}</span>`;
+      const cls = `${muted ? 'muted' : empty ? 'empty' : ''}${txt.length > 2 ? ' multi' : ''}`;
+      const style = empty || muted ? '' : `background:color-mix(in srgb, var(--t${t}) ${mix}%, #000)`;
+      const name = `Track ${t + 1}, scene ${st.scene + 1}: pattern ${txt}`;
+      // A cell mutes its track in that scene (the scene's own mute, so every time the scene plays).
+      if (state.mutes.has(t) || !plan.active[t] || (empty && !sceneMuted)) {
+        html += `<span class="cell static ${cls}" style="${style}" title="${name}${sceneMuted ? ' (muted in this scene)' : empty ? ' (empty)' : ''}">${muted || empty ? '' : txt}</span>`;
+      } else {
+        html += `<button type="button" class="cell ${cls}" data-cell="${st.scene}|${t}" style="${style}" aria-pressed="${!!sceneMuted}" title="${name}${sceneMuted ? ' (muted in this scene: click to unmute)' : ' (click to mute in this scene, preview and pack)'}">${muted ? '' : txt}</button>`;
+      }
     }
     col.innerHTML = html;
     grid.append(col);
@@ -489,6 +500,15 @@ function renderGrid(plan) {
 }
 
 function onGridClick(e) {
+  const c = e.target.closest('[data-cell]');
+  if (c) {
+    const k = c.dataset.cell;
+    if (state.cellMutes.has(k)) state.cellMutes.delete(k); else state.cellMutes.add(k);
+    const y = window.scrollY;
+    recompute();
+    window.scrollTo(0, y);
+    return;
+  }
   const m = e.target.closest('[data-mute]');
   if (m) {
     const t = Number(m.dataset.mute);
