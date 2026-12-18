@@ -259,6 +259,8 @@ export function fillProject(template, plan, spec) {
     const grp = spec.groups[g];
     const put2 = (o, v) => { tv.setFloat32(o, v, true); tv.setFloat32(o + 4, v, true); };
     if (grp?.volume != null && gp.volume != null) put2(gp.volume, grp.volume);
+    // Group fader (Template 5, plan.groups[].fader, 18 Dec 2026): same law, 0.75 = 0 dB
+    if (grp?.fader != null && gp.fader != null) put2(gp.fader, grp.fader);
     if (gp.gain) grp?.zones?.forEach((zn, k) => { if (zn.gain != null && gp.gain[k] != null) put2(gp.gain[k], zn.gain); });
   });
   // scene slots (Template 4): spec.scenes[s][g] = pattern index or null

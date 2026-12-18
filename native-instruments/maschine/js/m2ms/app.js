@@ -6,7 +6,7 @@
 import { parseMidi, GM_NAMES, collapsedNote } from '../../../../novation/circuit/js/midifile.js';
 import { readZip, writeZipDeflate } from '../../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
-import { arrange, buildProject, previewSong, soundsUsed, withKits, isKit, SECTION_BARS, VERSION } from '../m2ms-core.js?v=20261217t5';
+import { arrange, buildProject, previewSong, soundsUsed, withKits, isKit, SECTION_BARS, VERSION } from '../m2ms-core.js?v=20261218lv';
 import { SongPreview } from '../m2mid/preview.js?v=20261207s';
 import { audio } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
 
@@ -36,8 +36,8 @@ data().catch(() => {});
 // Template 4 (16 patterns x 16 scenes per group, shared with Circuit2Maschine), for "patterns of N bars"
 function t4() {
   state.t4 ??= Promise.all([
-    fetch('../data/c2m-template.mxprj?v=20261217t5').then((r) => { if (!r.ok) throw new Error('template: ' + r.status); return r.arrayBuffer(); }),
-    fetch('../data/c2m-plan.json?v=20261217t5').then((r) => r.json()),
+    fetch('../data/c2m-template.mxprj?v=20261218lv').then((r) => { if (!r.ok) throw new Error('template: ' + r.status); return r.arrayBuffer(); }),
+    fetch('../data/c2m-plan.json?v=20261218lv').then((r) => r.json()),
   ]).then(([t, plan]) => ({ template: new Uint8Array(t), plan }));
   return state.t4;
 }
