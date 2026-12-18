@@ -103,10 +103,12 @@ export class Mixer {
     this.mix = mix;
     const neutral = { level: 127, pan: 64, reverb: 0, delay: 0, sidechain: null, pitch: 64, decay: 127, distortion: 0, eq: 64 };
     for (let t = 0; t < 8; t++) {
-      const m = !mix ? neutral : t < 2 ? mix.synth[t] : t >= 4 ? mix.drums[t - 4] : neutral;
+      // mix.tracks: eight sample tracks (a Circuit Rhythm project, RhythmDECK), each a strip.
+      const m = !mix ? neutral : mix.tracks ? { ...neutral, ...mix.tracks[t] } : t < 2 ? mix.synth[t] : t >= 4 ? mix.drums[t - 4] : neutral;
       this.setStrip(t, m);
     }
-    this.shapes = [0, 1].map((i) => (mix ? sidechainShape(mix.synth[i].sidechain ?? {}) : null));
+    this.shapes = mix?.tracks ? mix.tracks.map((tr) => rhythmShape(tr.sidechain))
+      : [0, 1].map((i) => (mix ? sidechainShape(mix.synth[i].sidechain ?? {}) : null));
     if (mix) {
       this.setReverb(mix.reverb);
       this.setDelay(mix.delay, mix.tempo, true);
@@ -251,6 +253,15 @@ export class Mixer {
       s.duck.gain.setValueAtTime(1, this.ctx.currentTime);
     }
   }
+}
+
+// A Circuit Rhythm track's side chain: any of the eight tracks can be the source (its hits call
+// trigger(source track)); the shape is the Tracks' (the presets store the same values).
+export function rhythmShape(sc) {
+  if (!sc || !(sc.source >= 0 && sc.source <= 7)) return null;
+  const sh = sidechainShape({ ...sc, source: 0 });
+  if (sh) sh.drum = sc.source;
+  return sh;
 }
 
 const curves = new Map();

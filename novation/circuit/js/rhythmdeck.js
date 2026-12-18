@@ -1,0 +1,621 @@
+// RhythmDECK: an offline player and editor for Novation Circuit Rhythm packs, in the browser.
+// Built like TracksDECK (js/tracksdeck.js): the pack column on the left, the Circuit Rhythm panel
+// (js/rd/rpanel.js) with the eight macro knobs above its pads, and a play bar below. The project
+// model and player are js/rd/rproject.js and js/rd/rplayer.js; Save writes the project back into
+// the browser's copy of the pack (js/rhythm.js writeRhythm), Download pack writes the zip.
+import { readZip, writeZipDeflate } from './vendor/zip.js';
+import { RhythmProject, packProjects } from './rd/rproject.js?v=20261218rd';
+import { buildPanel } from './rd/rpanel.js?v=20261218rd';
+import { MACRO_KEYS, MACRO_DEFAULTS, hpHz, lpHz } from './rd/rplayer.js?v=20261218rd';
+import { rhythmTuneSemis } from './c2c/macros.js';
+import { MidiKeys } from './pw/keys.js?v=20261122a';
+
+const DEFAULT_PACKS = [
+  { file: 'RhythmDrumGM.circuitrhythmpack', label: 'RhythmDrumGM' },
+  { file: 'RhythmInstGM.circuitrhythmpack', label: 'RhythmInstGM' },
+  { file: 'RhythmLatinGM.circuitrhythmpack', label: 'RhythmLatinGM' },
+];
+const TEMPLATE_URL = '../data/RhythmEmpty.ncs';
+const MACRO_NAMES = ['Tune', 'Start', 'Length', 'Slope', 'Distortion', 'HP Filter', 'LP Filter', 'Resonance'];
+const $ = (s) => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const pad3 = (n) => String(n).padStart(3, '0');
+const fileSafe = (s) => (String(s).replace(/[^\w .()+-]/g, '').trim() || 'Pack');
+
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) if (kid != null) el.append(kid);
+  return el;
+}
+function svg(tag, attrs = {}, ...kids) {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  for (const kid of kids) el.append(kid);
+  return el;
+}
+
+const S = { pack: null, octave: 3, velocity: 100, held: new Set(), template: null, list: 'projects', playingSample: null };
+const keys = new MidiKeys();
+let panel = null;
+const always = [];   // repainted after every change
+const repaint = () => { for (const fn of always) fn(); };
+
+const proj = new RhythmProject({
+  template: () => S.template,
+  onChange: () => { panel?.paint(); repaint(); paintSong(); paintList(); },
+  onStep: (pos) => { panel?.step(pos); paintKnobsLive(); },
+});
+
+// ------------------------------------------------------------------ the pack
+// A pack in the browser: { name, openedName, index (index.json), files: Map(url -> bytes),
+// savedProjects: Set (saved here, kept between visits), notDownloaded: Set }.
+async function openPack(buffer, fileName) {
+  let zip;
+  try { zip = readZip(buffer); } catch { throw new Error('This file could not be opened as a pack (it is not a zip).'); }
+  const get = zip.get('index.json');
+  if (!get) throw new Error('This file has no index.json, so it is not a Novation Components pack.');
+  const index = JSON.parse(new TextDecoder().decode(await get()));
+  if (index.product && index.product !== 'circuit-rhythm') throw new Error(`This pack is for "${index.product}". RhythmDECK opens Circuit Rhythm packs (.circuitrhythmpack); TracksDECK opens Circuit Tracks packs.`);
+  const files = new Map();
+  for (const name of zip.keys()) if (name !== 'index.json') files.set(name, new Uint8Array(await zip.get(name)()));
+  return { name: index.name ?? fileName.replace(/\.[^.]+$/, ''), openedName: index.name ?? '', fileName, index, files, savedProjects: new Set(), notDownloaded: new Set() };
+}
+const sampleEntry = (i) => { const e = S.pack?.index.samples?.[i]; return e?.url && S.pack.files.has(e.url) ? e : null; };
+const sampleName = (i) => sampleEntry(i)?.name || (sampleEntry(i) ? `Sample ${i + 1}` : '');
+
+async function loadPackBuffer(buffer, fileName, { remember = true, edits = null } = {}) {
+  const pack = await openPack(buffer, fileName);
+  proj.unload();
+  if (edits) {
+    if (typeof edits.name === 'string') pack.name = edits.name;
+    for (const [slot, e] of Object.entries(edits.projects ?? {})) {
+      if (!e?.url || !e.bytes?.length) continue;
+      pack.index.projects ??= [];
+      pack.index.projects[+slot] = { ...(pack.index.projects[+slot] ?? {}), name: e.name ?? '', url: e.url };
+      pack.files.set(e.url, new Uint8Array(e.bytes));
+      pack.savedProjects.add(+slot);
+      if (e.notDownloaded) pack.notDownloaded.add(+slot);
+    }
+  }
+  S.pack = pack;
+  if (remember) { await session.savePack(buffer, fileName); await session.saveEdits(null); }
+  paintPack();
+  const list = packProjects(pack);
+  const last = lastProject(pack);
+  const firstFull = list.find((e) => !e.empty)?.slot ?? 0;
+  await loadProject(list[last] && !list[last].empty ? last : firstFull, { quiet: true });
+}
+async function loadDefault(which = 0, edits = null) {
+  const d = DEFAULT_PACKS[which] ?? DEFAULT_PACKS[0];
+  const res = await fetch(`../rhythmgm/${d.file}`);
+  if (!res.ok) throw new Error(`The ${d.label} pack could not be loaded (${res.status}).`);
+  if (!edits) await session.clear();
+  await loadPackBuffer(await res.arrayBuffer(), d.file, { remember: which !== 0, edits });
+}
+async function loadProject(slot, { quiet = false } = {}) {
+  if (!S.pack) return;
+  if (proj.loaded && proj.edited && proj.entry.slot !== slot && !quiet) {
+    const ok = await ask('Leave this project?', [`Project ${proj.entry.slot + 1} has edits that are not saved. Loading another project throws them away (Save on the panel keeps them).`], 'Load anyway');
+    if (!ok) return;
+    proj.revert();
+  }
+  const ok = await proj.load(S.pack, slot);
+  if (!ok) { toast('That project could not be loaded.'); return; }
+  rememberProject(S.pack, slot);
+  panel?.projectLoaded();
+  repaint();
+  paintSong();
+  paintList();
+  if (!quiet) toast(proj.entry.fresh ? `Project ${slot + 1} is empty: a new project starts here.` : `Loaded project ${slot + 1} "${proj.entry.name || 'no name'}".`);
+}
+
+const LAST_PROJECT = 'circuitgm-rhythmdeck-project:';
+const packKey = (pack) => LAST_PROJECT + (pack.openedName || pack.fileName || '');
+function lastProject(pack) { try { const v = localStorage.getItem(packKey(pack)); return v == null ? null : +v; } catch { return null; } }
+function rememberProject(pack, slot) { try { localStorage.setItem(packKey(pack), String(slot)); } catch { /* private mode */ } }
+
+// Saved between visits (IndexedDB): the pack file opened, and the projects saved into it here.
+const DB = 'circuitgm-rhythmdeck';
+function openDb() {
+  return new Promise((ok, fail) => {
+    const r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => fail(r.error);
+  });
+}
+async function kv(mode, fn) {
+  const db = await openDb();
+  return new Promise((ok, fail) => {
+    const tx = db.transaction('kv', mode);
+    const req = fn(tx.objectStore('kv'));
+    tx.oncomplete = () => ok(req?.result);
+    tx.onerror = () => fail(tx.error);
+  });
+}
+const session = {
+  async savePack(buffer, fileName) { try { await kv('readwrite', (s) => s.put({ buffer, fileName }, 'pack')); } catch { /* private mode */ } },
+  async saveEdits(state) { try { await kv('readwrite', (s) => s.put(state, 'edits')); } catch { /* private mode */ } },
+  async load() {
+    try {
+      const pack = await kv('readonly', (s) => s.get('pack'));
+      const edits = await kv('readonly', (s) => s.get('edits'));
+      return pack || edits ? { buffer: pack?.buffer ?? null, fileName: pack?.fileName ?? '', edits: edits ?? null } : null;
+    } catch { return null; }
+  },
+  async clear() { try { await kv('readwrite', (s) => s.clear()); } catch { /* private mode */ } },
+};
+function saveSession() {
+  if (!S.pack) return;
+  const projects = {};
+  for (const slot of S.pack.savedProjects) {
+    const e = S.pack.index.projects?.[slot];
+    const bytes = e?.url ? S.pack.files.get(e.url) : null;
+    if (bytes) projects[slot] = { name: e.name ?? '', url: e.url, bytes: bytes.slice(), notDownloaded: S.pack.notDownloaded.has(slot) };
+  }
+  session.saveEdits({ name: S.pack.name, projects, defaultPack: S.pack.defaultPack ?? null });
+}
+
+function nextPackName(name) {
+  const m = /^(.*?)\s*(\d+)$/.exec(name);
+  const stem = (m ? m[1] : name).trim() || 'Pack';
+  const n = m ? +m[2] + 1 : 2;
+  return `${stem.slice(0, 16 - String(n).length - 1)} ${n}`;
+}
+async function downloadPack() {
+  if (!S.pack) return;
+  const cur = (S.pack.name || 'Pack').slice(0, 16);
+  const suggest = cur === (S.pack.openedName || '').slice(0, 16) ? nextPackName(cur) : cur;
+  const nameIn = h('input', { type: 'text', maxlength: 16, value: suggest, spellcheck: 'false', 'aria-label': 'Pack name' });
+  const saved = [...S.pack.savedProjects].sort((a, b) => a - b);
+  const body = [h('label', { class: 'field' }, 'Pack name (up to 16 characters) ', nameIn),
+    `Downloads a new .circuitrhythmpack${saved.length ? ` with the project${saved.length > 1 ? 's' : ''} saved here (${saved.map((i) => i + 1).join(', ')})` : ''}. Samples and the other projects are copied unchanged. Load it onto the Circuit Rhythm with Novation Components.`];
+  if (proj.loaded && proj.edited) body.push(h('p', { class: 'hint warn', text: `Project ${proj.entry.slot + 1} has edits not saved yet: they are left out. Press Save on the panel first to include them.` }));
+  setTimeout(() => { nameIn.focus(); nameIn.select(); }, 50);
+  if (!(await ask('Download pack', body, 'Download'))) return;
+  S.pack.name = nameIn.value.trim().slice(0, 16) || 'Pack';
+  $('#pack-name').value = S.pack.name;
+  const index = JSON.parse(JSON.stringify(S.pack.index));
+  index.name = S.pack.name;
+  const entries = [{ name: 'index.json', data: new TextEncoder().encode(JSON.stringify(index, null, 2)) }];
+  const dirs = new Set(['projects/', 'samples/']);
+  for (const n of S.pack.files.keys()) if (n.includes('/')) dirs.add(n.slice(0, n.lastIndexOf('/') + 1));
+  for (const d of [...dirs].sort()) entries.push({ name: d, data: new Uint8Array(0) });
+  for (const [n, data] of S.pack.files) entries.push({ name: n, data });
+  download(await writeZipDeflate(entries), `${fileSafe(S.pack.name)}.circuitrhythmpack`);
+  S.pack.notDownloaded.clear();
+  saveSession();
+  paintPack();
+}
+function download(data, fileName) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type: 'application/zip' });
+  const a = h('a', { href: URL.createObjectURL(blob), download: fileName });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+// ------------------------------------------------------------------ sound
+function audio() { const ctx = proj.player.ensure(); if (ctx.state === 'suspended') ctx.resume(); applyVolume(); return ctx; }
+function applyVolume() { if (proj.player.master) proj.player.master.gain.value = 0.55 * (+$('#vol').value / 80); }
+// A sample played by hand on track t, through the track's macros, mode and mixer strip, as a
+// pad press on the Circuit Rhythm.
+async function audition(slot, t = panel?.track() ?? 0, note = 60) {
+  if (slot == null || !sampleEntry(slot)) return;
+  const ctx = audio();
+  if (!proj.player.drumBuffers.has(`s${slot}`)) await proj.loadSamples([slot]);
+  proj.player.drum({ track: t, note, vel: S.velocity, part: `s${slot}`, d: 60 / (proj.tempo || 120) / 4 * 2 }, ctx.currentTime + 0.005);
+}
+// The Samples list plays a sample as recorded.
+let listSrc = null;
+async function listSample(i) {
+  try { listSrc?.stop(); } catch { /* ended */ }
+  if (S.playingSample === i) { S.playingSample = null; paintList(); return; }
+  const e = sampleEntry(i);
+  if (!e) return;
+  const ctx = audio();
+  if (!proj.player.drumBuffers.has(`s${i}`)) await proj.loadSamples([i]);
+  const buf = proj.player.drumBuffers.get(`s${i}`);
+  if (!buf) { toast(`Sample ${pad3(i + 1)} could not be played.`); return; }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.connect(proj.player.master);
+  src.start();
+  listSrc = src;
+  S.playingSample = i;
+  src.onended = () => { if (S.playingSample === i && listSrc === src) { S.playingSample = null; paintList(); } };
+  paintList();
+}
+
+// ------------------------------------------------------------------ macro knobs
+function macroText(k, v) {
+  switch (MACRO_KEYS[k]) {
+    case 'tune': { const s = rhythmTuneSemis(v); return `${s > 0 ? '+' : ''}${s.toFixed(1)}`; }
+    case 'hp': { const f = hpHz(v); return f == null ? 'Off' : f >= 1000 ? `${(f / 1000).toFixed(1)}k` : `${Math.round(f)}`; }
+    case 'lp': { const f = lpHz(v); return f == null ? 'Open' : f >= 1000 ? `${(f / 1000).toFixed(1)}k` : `${Math.round(f)}`; }
+    default: return String(v);
+  }
+}
+function knob(b) {
+  const A0 = -135, SW = 270;
+  const arc = (from, to) => {
+    const pt = (deg) => { const r = (deg - 90) * Math.PI / 180; return [24 + 19 * Math.cos(r), 24 + 19 * Math.sin(r)]; };
+    const [a, bb] = from <= to ? [from, to] : [to, from];
+    const [x0, y0] = pt(a), [x1, y1] = pt(bb);
+    return `M${x0.toFixed(2)} ${y0.toFixed(2)}A19 19 0 ${bb - a > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+  };
+  const val = svg('path', { class: 'k-val', d: '' });
+  const ptr = svg('line', { class: 'k-ptr', x1: 24, y1: 24, x2: 24, y2: 10 });
+  const dial = svg('svg', { viewBox: '0 0 48 48', class: 'k-svg' }, svg('path', { class: 'k-track', d: arc(A0, A0 + SW) }), val, svg('circle', { class: 'k-body', cx: 24, cy: 24, r: 14.5 }), ptr);
+  const out = h('output', { class: 'k-out' });
+  const el = h('div', { class: 'knob', tabindex: 0, role: 'slider', 'aria-label': b.aria, 'aria-valuemin': 0, 'aria-valuemax': 127 },
+    dial, h('span', { class: 'k-label', text: b.label }), out);
+  const set = (v) => b.set(clamp(Math.round(v), 0, 127));
+  const paint = () => {
+    const v = b.get() ?? 0;
+    const deg = A0 + SW * (v / 127);
+    val.setAttribute('d', b.bipolar() ? arc(A0 + SW * (64 / 127), deg) : arc(A0, deg));
+    ptr.setAttribute('transform', `rotate(${deg} 24 24)`);
+    out.textContent = b.text(v);
+    el.setAttribute('aria-valuenow', v);
+    el.setAttribute('aria-valuetext', out.textContent);
+    el.classList.toggle('moved', v !== b.def());
+  };
+  let drag = null;
+  el.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; el.setPointerCapture(e.pointerId); drag = { y: e.clientY, v: b.get() ?? 0 }; el.classList.add('drag'); e.preventDefault(); el.focus(); });
+  el.addEventListener('pointermove', (e) => { if (drag) set(drag.v + (drag.y - e.clientY) * (e.shiftKey ? 0.25 : 1) * (127 / 150)); });
+  const end = () => { drag = null; el.classList.remove('drag'); };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('dblclick', () => set(b.def()));
+  el.addEventListener('wheel', (e) => { e.preventDefault(); set((b.get() ?? 0) + (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 5 : 1)); }, { passive: false });
+  el.addEventListener('keydown', (e) => {
+    const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[e.key];
+    if (step) { set((b.get() ?? 0) + step); e.preventDefault(); e.stopPropagation(); }
+  });
+  return { el, paint };
+}
+// The eight knobs: the selected track's macros (Sample, Note and step views), or each track's
+// level, pan or send in Mixer and FX views (as on the Circuit Rhythm).
+const knobPaints = [];
+function buildMacros() {
+  const row = h('div', { class: 'macro-row', id: 'macro-row' });
+  for (let k = 0; k < 8; k++) {
+    const caption = h('span', { class: 'm-cap' });
+    const mix = () => panel?.mixKnobs?.() ?? null;
+    const t = () => panel?.track() ?? 0;
+    const kn = knob({
+      label: String(k + 1), aria: `Macro ${k + 1}`,
+      def: () => mix()?.def ?? MACRO_DEFAULTS[k],
+      bipolar: () => { const m = mix(); return m ? !!m.pan : k === 0; },
+      text: (v) => { const m = mix(); return m ? m.text(v) : macroText(k, v); },
+      get: () => { const m = mix(); if (m) return m.live?.(k) ?? m.get(k); return proj.loaded ? proj.player.live[t()]?.[MACRO_KEYS[k]] ?? proj.macro(t(), k) : MACRO_DEFAULTS[k]; },
+      set: (v) => {
+        const m = mix();
+        if (m) { m.set(k, v); repaint(); return; }
+        if (!proj.loaded) return;
+        const key = MACRO_KEYS[k];
+        // Record mode: while playing the turn is recorded; stopped, with a step chosen, it is
+        // written on that step (User Guide p. 43).
+        if (proj.recKnob(t(), key, v)) { repaint(); return; }
+        const at = panel?.recStep?.();
+        if (at && at.t === t()) { proj.setLaneValue(at.t, at.p, key, at.k, null, v); proj.commitLanes(); panel.flash(`${MACRO_NAMES[k]}: ${v} recorded on step ${at.k + 1}.`); repaint(); return; }
+        proj.setMacro(t(), k, v);
+        repaint();
+      },
+    });
+    const cell = h('div', { class: 'macro' }, kn.el, caption);
+    knobPaints.push(kn.paint);
+    always.push(() => {
+      kn.paint();
+      const m = mix();
+      cell.classList.toggle('mixk', !!m);
+      if (m) {
+        caption.textContent = m.label(k);
+        const v = m.live?.(k) ?? m.get(k);
+        cell.style.setProperty('--mix', m.colour ? m.colour(k, v) : m.pan ? (v === 64 ? '#ffffff' : `color-mix(in srgb, ${v < 64 ? '#4f8bff' : '#ff6fb5'} ${Math.round((Math.abs(v - 64) / 64) * 100)}%, #ffffff)`) : `color-mix(in srgb, var(--tc, #ff7a59) ${Math.round(25 + (v / 127) * 75)}%, #24242e)`);
+        cell.style.setProperty('--tc', `var(--t${k + 1})`);
+        cell.title = `Track ${k + 1} ${m.name ?? (m.pan ? 'pan' : 'level')}: drag, scroll or arrow keys; double-click for ${m.pan ? 'centre' : m.def}`;
+      } else {
+        cell.style.removeProperty('--mix');
+        caption.textContent = MACRO_NAMES[k];
+        cell.title = `Macro ${k + 1}, ${MACRO_NAMES[k]}, of track ${t() + 1}: drag, scroll or arrow keys; double-click for ${MACRO_DEFAULTS[k]}. With Record on, a turn while playing is recorded; stopped, it goes on the chosen step.`;
+      }
+    });
+    row.append(cell);
+  }
+  return row;
+}
+let knobsShown = '';
+function paintKnobsLive() {
+  const m = panel?.mixKnobs?.();
+  const t = panel?.track() ?? 0;
+  const vals = m ? Array.from({ length: 8 }, (_, k) => m.live?.(k) ?? '').join(',') : MACRO_KEYS.map((key) => proj.player.live[t]?.[key] ?? '').join(',');
+  if (vals === knobsShown) return;
+  knobsShown = vals;
+  repaint();
+}
+
+// ------------------------------------------------------------------ pack column
+function paintPack() {
+  if (!S.pack) return;
+  $('#pack-name').value = S.pack.name;
+  const list = packProjects(S.pack);
+  const full = list.filter((e) => !e.empty).length;
+  const samples = (S.pack.index.samples ?? []).filter((s, i) => sampleEntry(i)).length;
+  const waiting = S.pack.notDownloaded.size;
+  $('#pack-info').textContent = `${full} project${full === 1 ? '' : 's'}, ${samples} sample${samples === 1 ? '' : 's'}${waiting ? ` · ${waiting} saved project${waiting > 1 ? 's' : ''} not downloaded yet` : ''}`;
+  paintList();
+  paintSong();
+}
+function paintList() {
+  const ol = $('#itemlist');
+  if (!S.pack || !ol) return;
+  const q = $('#search').value.trim().toLowerCase();
+  ol.textContent = '';
+  if (S.list === 'samples') {
+    const n = Math.max(128, S.pack.index.samples?.length ?? 0);
+    for (let i = 0; i < n; i++) {
+      const name = sampleName(i);
+      if (q && !name.toLowerCase().includes(q) && !pad3(i + 1).includes(q)) continue;
+      const li = h('li', { 'data-sample': i, class: `${name ? '' : 'empty'}${S.playingSample === i ? ' playing' : ''}`, title: name ? 'Click to hear it as recorded' : 'Empty slot' },
+        h('span', { class: 'no', text: pad3(i + 1) }), h('span', { class: 'nm', text: name || '(empty)' }), h('span', { class: 'play', text: S.playingSample === i ? '■' : name ? '▶' : '' }));
+      ol.append(li);
+    }
+    return;
+  }
+  for (const e of packProjects(S.pack)) {
+    const name = e.empty ? '' : e.name || '(no name)';
+    if (q && !name.toLowerCase().includes(q) && !String(e.slot + 1).includes(q)) continue;
+    const cur = proj.loaded && proj.entry?.slot === e.slot;
+    const li = h('li', { 'data-project': e.slot, class: `${e.empty && !cur ? 'empty' : ''}${cur ? ' on' : ''}${cur && proj.playing ? ' playing' : ''}`, title: e.empty ? 'Empty: load it to start a new project' : 'Click to load it; ▶ plays it' },
+      h('span', { class: 'no', text: String(e.slot + 1).padStart(2, '0') }),
+      h('span', { class: 'nm', text: (cur && proj.entry.fresh ? '(new project)' : name || '(empty)') + (cur && proj.edited ? ' •' : '') + (S.pack.savedProjects.has(e.slot) ? ' ◦' : '') }),
+      h('span', { class: 'play', text: e.empty && !cur ? '' : cur && proj.playing ? '■' : '▶' }));
+    ol.append(li);
+  }
+}
+function paintSong() {
+  const sel = $('#song-pick');
+  if (!S.pack || !sel) return;
+  const list = packProjects(S.pack);
+  const want = list.map((e) => `${e.slot}:${e.empty ? '' : e.name}`).join('|');
+  if (sel.dataset.sig !== want) {
+    sel.textContent = '';
+    for (const e of list) sel.append(h('option', { value: e.slot, text: `${String(e.slot + 1).padStart(2, '0')} ${e.empty ? '(empty)' : e.name || '(no name)'}` }));
+    sel.dataset.sig = want;
+  }
+  if (proj.loaded) sel.value = String(proj.entry.slot);
+  const b = $('#song-play');
+  b.textContent = proj.playing ? '■' : '▶';
+  b.classList.toggle('on', proj.playing);
+}
+
+// ------------------------------------------------------------------ keyboard
+const KEY_ROW = 'awsedftgyhujkolp;';
+const BLACK = new Set([1, 3, 6, 8, 10]);
+function noteOn(n, vel = S.velocity) {
+  if (S.held.has(n)) return;
+  S.held.add(n);
+  audio();
+  const v = S.velocity;
+  S.velocity = vel;
+  panel?.keyPress(n);
+  S.velocity = v;
+  paintKeys();
+}
+function noteOff(n) { if (!S.held.delete(n)) return; panel?.keyRelease(n); paintKeys(); }
+function panic() { for (const n of [...S.held]) noteOff(n); }
+function buildKeys() {
+  const el = $('#keys');
+  el.textContent = '';
+  const lo = S.octave * 12 + 12;
+  for (let n = lo; n < lo + 37; n++) {
+    const pc = n % 12;
+    const key = h('button', { type: 'button', class: `key${BLACK.has(pc) ? ' black' : ''}`, 'data-note': n, tabindex: -1, 'aria-label': `Note ${n}` });
+    if (n - lo < KEY_ROW.length) key.append(h('span', { text: KEY_ROW[n - lo].toUpperCase() }));
+    if (pc === 0) key.append(h('i', { text: `C${Math.floor(n / 12) - 1}` }));
+    el.append(key);
+  }
+  $('#oct').textContent = `C${S.octave}`;
+  paintKeys();
+}
+function paintKeys() { for (const k of $('#keys').children) k.classList.toggle('down', S.held.has(+k.dataset.note)); }
+function setOctave(o) { panic(); S.octave = clamp(o, 0, 6); buildKeys(); panel?.paint(); }
+function bindKeys() {
+  const el = $('#keys');
+  let mouse = null;
+  const at = (e) => { const k = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.key'); return k ? +k.dataset.note : null; };
+  el.addEventListener('pointerdown', (e) => { const n = at(e); if (n == null) return; el.setPointerCapture(e.pointerId); mouse = n; noteOn(n); e.preventDefault(); });
+  el.addEventListener('pointermove', (e) => { if (mouse == null) return; const n = at(e); if (n != null && n !== mouse) { noteOff(mouse); mouse = n; noteOn(n); } });
+  const up = () => { if (mouse != null) noteOff(mouse); mouse = null; };
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+  const typing = (e) => /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'checkbox' && e.target.type !== 'range';
+  const down = new Map();
+  window.addEventListener('keydown', (e) => {
+    if ($('#dlg').open || e.metaKey || e.ctrlKey || e.altKey || typing(e)) return;
+    const key = e.key.toLowerCase();
+    if (key === ' ' && (e.target.tagName !== 'BUTTON' || e.target.closest('#tracks'))) { e.preventDefault(); audio(); proj.toggle(); return; }
+    if (key === 'escape') { panic(); if (proj.playing) proj.stop(); return; }
+    if (e.repeat) return;
+    if (key === '\\') { e.preventDefault(); setSide(!$('#app').classList.contains('side-hidden')); return; }
+    if (key === 'r' && proj.loaded) { e.preventDefault(); panel.setRecord(!panel.recording()); return; }
+    if (key === 'z') return setOctave(S.octave - 1);
+    if (key === 'x') return setOctave(S.octave + 1);
+    if (/^[1-8]$/.test(key)) { panel.selectTrack(+key - 1); return; }
+    const i = KEY_ROW.indexOf(key);
+    if (i < 0) return;
+    const n = S.octave * 12 + 12 + i;
+    down.set(key, n);
+    noteOn(n);
+  });
+  window.addEventListener('keyup', (e) => { const key = e.key.toLowerCase(); if (down.has(key)) { noteOff(down.get(key)); down.delete(key); } });
+  window.addEventListener('blur', () => { for (const n of down.values()) noteOff(n); down.clear(); });
+}
+
+// MIDI keyboard: notes play the selected track; channel 10 notes 36-51 hit tracks 1-8 as the
+// Circuit Rhythm's own MIDI note map (36, 38, 40, 41, 43, 45, 47, 48 on its drum channel).
+const DRUM_NOTES = [36, 38, 40, 41, 43, 45, 47, 48];
+const KB_KEY = 'circuitgm-rhythmdeck-midikeys';
+keys.onNote = (on, note, velocity, ch) => {
+  const t = ch === 9 ? DRUM_NOTES.indexOf(note) : -1;
+  if (t >= 0) { if (on) { panel.selectTrack(t); noteOn(60, velocity); setTimeout(() => noteOff(60), 50); } return; }
+  if (on) noteOn(note, velocity); else noteOff(note);
+};
+keys.onAllOff = () => panic();
+function paintKb() {
+  const on = keys.enabled && keys.inputs.length > 0;
+  $('#kb-led').classList.toggle('on', on);
+  $('#kb-text').textContent = keys.error ?? (keys.enabled ? (on ? `Keyboard: ${keys.inputs[0]}${keys.inputs.length > 1 ? ` +${keys.inputs.length - 1}` : ''}` : 'No MIDI keyboard found: plug one in') : 'No MIDI keyboard');
+  $('#kb-btn').hidden = keys.enabled;
+}
+keys.addEventListener('change', paintKb);
+
+// ------------------------------------------------------------------ page bits
+function setSide(hidden) {
+  $('#app').classList.toggle('side-hidden', hidden);
+  const b = $('#side-toggle');
+  b.textContent = hidden ? '›' : '‹';
+  b.setAttribute('aria-expanded', String(!hidden));
+  try { localStorage.setItem('circuitgm-rhythmdeck-side', hidden ? 'hidden' : 'shown'); } catch { /* private mode */ }
+  requestAnimationFrame(() => panel?.paint());
+}
+let toastTimer = null;
+function toast(msg, ms = 3200) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+function ask(title, body, ok = 'OK') {
+  const dlg = $('#dlg');
+  $('#dlg-title').textContent = title;
+  const b = $('#dlg-body');
+  b.textContent = '';
+  for (const x of body) b.append(typeof x === 'string' ? h('p', { text: x }) : x);
+  $('#dlg-ok').textContent = ok;
+  return new Promise((done) => {
+    const close = () => { dlg.removeEventListener('close', close); done(dlg.returnValue === 'ok'); };
+    dlg.addEventListener('close', close);
+    dlg.returnValue = '';
+    dlg.showModal();
+  });
+}
+
+function bindUI() {
+  $('#side-toggle').addEventListener('click', () => setSide(!$('#app').classList.contains('side-hidden')));
+  $('#dlg-cancel').addEventListener('click', () => $('#dlg').close('cancel'));
+  $('#pack-open').addEventListener('click', () => $('#file-pack').click());
+  $('#file-pack').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    if (!(await okToReplace('Open another pack'))) return;
+    try { await loadPackBuffer(await f.arrayBuffer(), f.name); toast(`Opened "${S.pack.name || f.name}".`); } catch (err) { toast(err.message, 6000); }
+  });
+  $('#pack-save').addEventListener('click', downloadPack);
+  $('#pack-default').addEventListener('change', async (e) => {
+    const which = +e.target.value;
+    e.target.value = '';
+    if (Number.isNaN(which) || !(await okToReplace(`Load ${DEFAULT_PACKS[which].label}`))) return;
+    try { await loadDefault(which); toast(`Loaded ${DEFAULT_PACKS[which].label}.`); } catch (err) { toast(err.message, 6000); }
+  });
+  $('#pack-name').addEventListener('change', (e) => { if (S.pack) { S.pack.name = e.target.value.trim().slice(0, 16); saveSession(); } });
+  $('#list-kind').addEventListener('change', (e) => { S.list = e.target.value; $('#search').value = ''; paintList(); });
+  $('#search').addEventListener('input', paintList);
+  $('#itemlist').addEventListener('click', async (e) => {
+    const sm = e.target.closest('li[data-sample]');
+    if (sm) { listSample(+sm.dataset.sample); return; }
+    const pj = e.target.closest('li[data-project]');
+    if (!pj) return;
+    const slot = +pj.dataset.project;
+    if (!proj.loaded || proj.entry.slot !== slot) await loadProject(slot);
+    if (e.target.closest('.play') && proj.loaded && proj.entry.slot === slot) { audio(); proj.toggle(); }
+  });
+  $('#song-pick').addEventListener('change', (e) => loadProject(+e.target.value));
+  $('#song-play').addEventListener('click', () => { audio(); proj.toggle(); });
+  $('#oct-down').addEventListener('click', () => setOctave(S.octave - 1));
+  $('#oct-up').addEventListener('click', () => setOctave(S.octave + 1));
+  $('#vel').addEventListener('input', (e) => { S.velocity = +e.target.value; $('#vel-out').textContent = e.target.value; });
+  $('#vol').addEventListener('input', applyVolume);
+  $('#kb-btn').addEventListener('click', async () => {
+    if (await keys.enable()) { try { localStorage.setItem(KB_KEY, '1'); } catch { /* private mode */ } }
+    paintKb();
+  });
+  const setKeySize = (size) => {
+    document.body.dataset.keys = size;
+    document.querySelectorAll('#keysize button').forEach((b) => b.classList.toggle('on', b.dataset.size === size));
+    try { localStorage.setItem('circuitgm-rhythmdeck-keys', size); } catch { /* private mode */ }
+  };
+  document.querySelectorAll('#keysize button').forEach((b) => b.addEventListener('click', () => setKeySize(b.dataset.size)));
+  let size = 'm';
+  try { size = localStorage.getItem('circuitgm-rhythmdeck-keys') || 'm'; } catch { /* private mode */ }
+  setKeySize(/^[sml]$/.test(size) ? size : 'm');
+  window.addEventListener('beforeunload', (e) => {
+    saveSession();
+    if (proj.loaded && proj.edited) { e.preventDefault(); e.returnValue = ''; }
+  });
+}
+async function okToReplace(action) {
+  const waiting = S.pack?.notDownloaded.size ?? 0;
+  const edited = proj.loaded && proj.edited;
+  if (!waiting && !edited) return true;
+  const what = [edited ? `project ${proj.entry.slot + 1} has edits not saved` : null, waiting ? `${waiting} saved project${waiting > 1 ? 's are' : ' is'} not downloaded yet` : null].filter(Boolean).join(', and ');
+  return ask(action, [`In this pack ${what}. ${action} replaces it in the browser. Download pack first to keep your work.`], action);
+}
+
+async function start() {
+  const res = await fetch(TEMPLATE_URL);
+  if (res.ok) S.template = await res.arrayBuffer();
+  bindUI();
+  bindKeys();
+  buildKeys();
+  panel = buildPanel($('#tracks'), {
+    proj,
+    projects: () => (S.pack ? packProjects(S.pack) : []),
+    loadProject: (slot) => loadProject(slot),
+    sampleCount: () => 128,
+    sampleName,
+    audition: (slot, t, note) => audition(slot, t, note),
+    stopAudition: () => {},
+    velocity: () => S.velocity,
+    octave: () => S.octave,
+    setOctave: (o) => setOctave(o),
+    volume: () => +$('#vol').value,
+    setVolume: (v) => { $('#vol').value = v; applyVolume(); },
+    projectSaved: (slot) => { S.pack.notDownloaded.add(slot); saveSession(); paintPack(); },
+    knobsChanged: () => repaint(),
+  });
+  panel.macroSlot.append(buildMacros());
+  let side = 'shown';
+  try { side = localStorage.getItem('circuitgm-rhythmdeck-side') || 'shown'; } catch { /* private mode */ }
+  setSide(side === 'hidden');
+  paintKb();
+  try {
+    const saved = await session.load();
+    if (saved?.buffer) await loadPackBuffer(saved.buffer, saved.fileName, { remember: false, edits: saved.edits });
+    else await loadDefault(0, saved?.edits ?? null);
+    if (saved?.buffer || S.pack.savedProjects.size) toast(`Carried on from your last visit: "${S.pack.name}".`, 5000);
+  } catch {
+    try { await loadDefault(0); } catch (e2) { $('#pack-info').textContent = e2.message; return; }
+  }
+  try {
+    const perm = await navigator.permissions?.query({ name: 'midi', sysex: false });
+    if (perm?.state === 'granted' && localStorage.getItem(KB_KEY) === '1') keys.enable();
+  } catch { /* optional */ }
+}
+
+// For the console and the automated tests.
+window.rhythmdeck = { S, proj, loadProject, audition, panel: () => panel, downloadPack, loadPackBuffer };
+start();

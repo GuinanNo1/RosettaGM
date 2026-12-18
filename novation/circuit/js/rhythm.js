@@ -134,3 +134,69 @@ export function rhythmSampleRefs(proj) {
   }
   return used;
 }
+
+// Write a parsed project (parseRhythm's shape, edited) back over the bytes it came from (or a
+// template): RhythmDECK's Save. Everything parseRhythm reads is written back; every other byte
+// stays as it was, so what isn't decoded yet (sample modes, the per-sample table) survives.
+// The magic becomes 'RUSE' (a project saved on the hardware), as a Save on the Rhythm does.
+export function writeRhythm(proj, base) {
+  const d = new Uint8Array(base.length === RHYTHM_FILE_SIZE ? base.slice() : new Uint8Array(RHYTHM_FILE_SIZE));
+  const dv = new DataView(d.buffer);
+  d.set([0x52, 0x55, 0x53, 0x45], 0);   // RUSE
+  dv.setUint32(4, RHYTHM_FILE_SIZE, true);
+  if (!dv.getUint32(8, true)) dv.setUint32(8, 1, true);
+  dv.setUint32(12, proj.color >>> 0, true);
+  d.set(new TextEncoder().encode(String(proj.name ?? '').replace(/[^\x20-\x7e]/g, '?').slice(0, 32).padEnd(32, ' ')), 0x10);
+  d[0x34] = proj.tempo;
+  d[0x35] = proj.swing;
+  d[0x36] = proj.swingSyncRate;
+  proj.scenes.forEach((sc, s) => {
+    const b = SC_BASE + s * 40;
+    sc.trackChains.forEach((c, t) => { d[b + 8 + t * 4] = c.start; d[b + 9 + t * 4] = c.end; });
+    d[b + 40] = sc.flags; d[b + 41] = sc.mask;
+  });
+  d[SC_BASE + 648] = proj.sceneChain.start;
+  d[SC_BASE + 649] = proj.sceneChain.end;
+  proj.patternChains.forEach((c, t) => { d[SC_BASE + 652 + t * 4] = c.start; d[SC_BASE + 653 + t * 4] = c.end; });
+  for (let t = 0; t < 8; t++) {
+    for (let p = 0; p < 8; p++) {
+      const o = BLOCK_BASE + (t * 8 + p) * BLOCK_SIZE;
+      const pat = proj.patterns[t][p];
+      pat.steps.forEach((s, i) => {
+        const so = o + i * STEP_SIZE;
+        d[so] = s.note; d[so + 1] = s.gate; d[so + 2] = s.mask & 0x3f; d[so + 3] = s.velocity;
+        d[so + 4] = s.probability; d[so + 5] = s.sample;
+      });
+      const st = o + STEPS * STEP_SIZE;
+      d[st] = pat.settings.playbackEnd; d[st + 1] = pat.settings.playbackStart;
+      d[st + 2] = pat.settings.syncRate; d[st + 3] = pat.settings.direction;
+      writeLocks(d, o + AUTOMATION, pat.paramLocks);
+    }
+  }
+  const m = proj.mix;
+  m.rows.forEach((row, t) => { d.set(row.slice(0, 41), TAIL + 50 + t * 41); });
+  // The default sample is also row byte 0 (TEARDROP has saves where the two differ, so they are
+  // written as they are; RhythmDECK changes both together).
+  proj.defaultSamples.forEach((v, t) => { d[TAIL + T_DEFAULT_SAMPLES + t] = v; });
+  d[TAIL + 32] = m.delayPreset;
+  d[TAIL + 33] = m.reverbPreset;
+  d.set(m.scPresets.slice(0, 8), TAIL + 42);
+  d.set(m.reverbValues.slice(0, 3), TAIL + 378);
+  d.set(m.delayValues.slice(0, 6), TAIL + 386);
+  d[TAIL + 393] = m.fxOff ? 1 : 0;
+  d[TAIL + 950] = proj.muteRecall ? 1 : 0;
+  proj.gridFx.forEach((fx, i) => d.set(fx.slice(0, 7), TAIL + 952 + 7 * i));
+  return d;
+}
+
+// paramLocks ({ lane: { position: value } }, fractional step keys) back into the 12 lanes.
+function writeLocks(d, at, locks) {
+  d.fill(0xff, at, at + RHYTHM_LANES.length * LANE);
+  if (!locks) return;
+  RHYTHM_LANES.forEach((key, l) => {
+    for (const [pos, v] of Object.entries(locks[key] ?? {})) {
+      const x = Math.round(Number(pos) * 6);
+      if (x >= 0 && x < LANE) d[at + l * LANE + x] = Math.max(0, Math.min(127, v));
+    }
+  });
+}

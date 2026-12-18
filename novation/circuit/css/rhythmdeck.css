@@ -1,0 +1,71 @@
+/* RhythmDECK: TracksDECK's look (css/tracksdeck.css) with eight sample tracks, each in its own
+   colour. Colour is never the only cue (Ian is red/green colour blind): tracks carry numbers,
+   chosen pads rings or dots. */
+:root {
+  --t1: #ff7a59; --t2: #ffb057; --t3: #e8d3a0; --t4: #5fd0ff;
+  --t5: #4f8bff; --t6: #9c8bff; --t7: #f04bf0; --t8: #ff6f9e;
+}
+.tracks.rhythm { --drum: var(--t1); }
+.tracks.rhythm[data-track="2"] { --drum: var(--t2); } .tracks.rhythm[data-track="3"] { --drum: var(--t3); }
+.tracks.rhythm[data-track="4"] { --drum: var(--t4); } .tracks.rhythm[data-track="5"] { --drum: var(--t5); }
+.tracks.rhythm[data-track="6"] { --drum: var(--t6); } .tracks.rhythm[data-track="7"] { --drum: var(--t7); }
+.tracks.rhythm[data-track="8"] { --drum: var(--t8); }
+.tracks.rhythm { --accent: var(--drum); }
+
+/* Track colours on buttons and pads (buttons count from 0, pads' t1-t8 from 1). */
+.trk[data-track="0"], .pad.t1 { --c: var(--t1); --dc: var(--t1); }
+.trk[data-track="1"], .pad.t2 { --c: var(--t2); --dc: var(--t2); }
+.trk[data-track="2"], .pad.t3 { --c: var(--t3); --dc: var(--t3); }
+.trk[data-track="3"], .pad.t4 { --c: var(--t4); --dc: var(--t4); }
+.trk[data-track="4"], .pad.t5 { --c: var(--t5); --dc: var(--t5); }
+.trk[data-track="5"], .pad.t6 { --c: var(--t6); --dc: var(--t6); }
+.trk[data-track="6"], .pad.t7 { --c: var(--t7); --dc: var(--t7); }
+.trk[data-track="7"], .pad.t8 { --c: var(--t8); --dc: var(--t8); }
+
+/* Steps: the track's colour (TracksDECK's drum steps), pink for a sample flip. */
+.ct .pad.step { background: color-mix(in srgb, var(--drum) 9%, #22222c); }
+.ct .pad.step.on.sample { background: color-mix(in srgb, var(--drum) 62%, #262632); color: #12111a99; }
+.ct .pad.step.on.sample.play, .ct .pad.step.play { background: color-mix(in srgb, var(--drum) 90%, #fff); color: #12111a; }
+.ct .pads .pad.step.on.sample.flip { background: #e58bc0; }
+.ct .pads .pad.step.on.sample.flip::after { content: ''; position: absolute; bottom: 5px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #12111a99; }
+.ct .pads .pad.step.on.sample.flipmark { background: #e0384a; color: #fff; }
+.ct .pads .pad.step.on.sample.armed { background: #e0384a; color: #fff; }
+.ct .pad.dsample { --dc: var(--drum); }
+
+/* Note view keyboards in the track's colour, C keys paler. */
+.ct .pad.key.white { background: color-mix(in srgb, var(--drum) 34%, #2a2a36); }
+.ct .pad.key.black { background: color-mix(in srgb, var(--drum) 16%, #23232a); }
+.ct .pad.key.root { background: color-mix(in srgb, var(--drum) 62%, #2a2a36); font: 600 .6rem var(--mono); color: #12111acc; }
+.ct .pad.key { cursor: pointer; }
+.ct .pad.key.down, .ct .pad.key:active { filter: brightness(1.35); }
+
+/* Mutes, patterns, side chain and drum pads in each track's colour. */
+.pad.mute.sample { --c: var(--dc); }
+.pad.drumhit { background: color-mix(in srgb, var(--dc) 45%, #2a2a36); font: 700 .8rem var(--head); }
+.pad.drumhit.down { background: var(--dc); }
+
+/* Sample Mode pads. */
+.ct .pad.smode { cursor: pointer; font: 600 .6rem var(--head); line-height: 1.1; text-align: center; padding: 2px; color: #c9c9d6; background: color-mix(in srgb, var(--drum) 18%, #24242e); }
+.ct .pad.smode.on { background: var(--drum); color: #12111a; box-shadow: inset 0 0 0 2px #fff; }
+.ct .pad.smode.idle { opacity: .4; cursor: default; }
+
+/* Grid FX pads: the effect's colour and its name (shown, not yet played). */
+.ct .pad.gfx { font: 600 .52rem var(--head); line-height: 1.05; text-align: center; padding: 2px; color: #12111a; background: color-mix(in srgb, var(--c, #555) 70%, #2a2a36); }
+.ct .pad.gfx.off { background: #22222c; color: #5d5d72; }
+
+/* Macro knobs above the pads, as TracksDECK's TRACKS face. */
+.tracks.rhythm .macro .k-svg { width: 36px; height: 36px; }
+.tracks.rhythm .macro .m-cap { display: block; font: 600 .62rem var(--head); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tracks.rhythm .macro.mixk .k-val { stroke: var(--mix); }
+.tracks.rhythm .macro.mixk .m-cap { color: var(--ink); }
+
+/* Pack column list: projects and samples. */
+.rdlist li { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) 1.4em; gap: 6px; align-items: center; cursor: pointer; }
+.rdlist li .no { font: 500 .78rem var(--mono); color: var(--faint); }
+.rdlist li .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rdlist li .play { text-align: center; color: var(--muted); }
+.rdlist li.empty { color: var(--faint); }
+.rdlist li.on { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--ink); }
+.rdlist li.on .play, .rdlist li.playing .play { color: var(--accent); }
+#pack-default { width: 100%; text-align: left; }
+.dock .dockhint { margin: 0; max-width: 30em; font-size: .78rem; color: var(--faint); }
