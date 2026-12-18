@@ -128,7 +128,7 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2Rhythm <span>MIDI to Circuit Rhythm converter</span> <em class="badge" title="Version of the MIDI2Rhythm code running in this page">For testing · <span id="version">v0.30</span></em></h1>
+    <h1>MIDI2Rhythm <span>MIDI to Circuit Rhythm converter</span> <em class="badge" title="Version of the MIDI2Rhythm code running in this page">For testing · <span id="version">v0.31</span></em></h1>
     <p class="helplinks"><a href="help.html">How it works</a></p>
     <p class="lede">Turn a General MIDI file, or a project from a Circuit Tracks or Circuit Rhythm pack, into a Novation Circuit Rhythm pack. Every Rhythm track plays one note at a time, so MIDI2Rhythm picks the parts that matter most (drums, bass, melody, then the busiest), turns chords into a single line, and builds a <code>.circuitrhythmpack</code> on <a href="../rhythmgm/">RhythmInstGM</a> with a RhythmDrumGM kit in slots 113–128.</p>
     <p class="alpha">For testing: not yet tried on a Circuit Rhythm. The project format is reverse-engineered, so keep a backup of your packs, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
@@ -202,6 +202,7 @@
         <select id="drum-tracks"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></div>
       <div class="field check"><label><input type="checkbox" id="autosplit" checked> Split chord parts set to Auto into voices on free tracks</label></div>
       <div class="field check"><label><input type="checkbox" id="share" checked> Parts that never play at the same time can share a track</label></div>
+      <div class="field check"><label><input type="checkbox" id="allow-move"> Let a few notes (up to 2%) move to the nearest step, for longer steps and fewer projects</label></div>
     </div>
     <div class="budget" id="budget"></div>
     <ul class="warnings" id="dropped"></ul>
@@ -354,6 +355,6 @@
   <p>Samples: <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins (<a href="../rhythmgm/LICENSE-GeneralUser-GS.txt">licence</a>). Not affiliated with Novation or Focusrite; "Circuit Rhythm" and "Components" are their trademarks.</p>
 </footer>
 
-<script type="module" src="../js/m2r/app.js?v=20261218base"></script>
+<script type="module" src="../js/m2r/app.js?v=20261218move"></script>
 </body>
 </html>

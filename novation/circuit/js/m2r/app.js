@@ -8,7 +8,7 @@ import { Player } from '../player.js?v=20261203drum';
 import { planTracks, METHODS, ADV_ONLY_METHODS, INST_SLOTS, KIT_FIRST, isUnpitched, rootFromName, drumMap, ownSamples, MAX_OWN } from './engine.js?v=20261210track';
 import { loadPack, PRODUCTS } from '../pack.js';
 import { packSong, projectChoices } from '../packsong.js';
-import { arrangeRhythm, playOrder, MAX_PROJECTS } from './arrange.js?v=20261116m2r20';
+import { arrangeRhythm, playOrder, MAX_PROJECTS } from './arrange.js?v=20261218move';
 import { buildRhythmProjects, buildRhythmPack, buildLayoutProject, openPack, fetchBuf, usedSamples, shortName } from './build.js?v=20261218base';
 import { layoutPlan, layoutSamples, renderLayout } from './layout.js?v=20261203tune';
 import { sourceMix, mixControls } from './mix.js?v=20261116m2r20';
@@ -17,7 +17,7 @@ import { packKits, checkRhythmPack, describeBase } from './basepack.js?v=2026121
 
 // Shown next to "For testing" (from the code actually running, so a stale cached page shows
 // its own version). Bump it, with a line in help.html's version list, on every change.
-export const VERSION = '0.30';
+export const VERSION = '0.31';
 export const VERSION_DATE = '18 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
@@ -55,7 +55,7 @@ async function init() {
   if (v) { v.textContent = `v${VERSION}`; v.parentElement.title = `MIDI2Rhythm v${VERSION}, ${VERSION_DATE}`; }
   wireLoad();
   for (const id of ['#kit', '#range', '#drum-tracks', '#arp-rate', '#share', '#autosplit']) $(id).addEventListener('change', recompute);
-  for (const id of ['#rate', '#section-bars', '#tempo-div', '#match', '#align', '#trimstart']) $(id).addEventListener('change', rearrange);
+  for (const id of ['#rate', '#section-bars', '#tempo-div', '#match', '#align', '#trimstart', '#allow-move']) $(id).addEventListener('change', rearrange);
   $('#play').addEventListener('click', togglePlay);
   $('#build').addEventListener('click', build);
   $('#title').addEventListener('input', () => { if (!state.packTouched) $('#packname').value = $('#title').value; });
@@ -753,6 +753,8 @@ function rearrange() {
     align: $('#align').checked,
     trimStart: $('#trimstart').checked,
     mutes: state.mutes,
+    // Auto (fewest projects) may always move a few notes; otherwise only with the box ticked.
+    moveLimit: $('#rate').value === 'auto' || $('#allow-move').checked ? 0.02 : 0,
   });
   const a = state.arr;
   const errors = [];

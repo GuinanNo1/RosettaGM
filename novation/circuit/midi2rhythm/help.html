@@ -127,7 +127,7 @@
 <header class="masthead">
   <div class="wrap">
     <p class="crumbs"><a href="./">← Back to MIDI2Rhythm</a></p>
-    <h1>MIDI2Rhythm help <span>Circuit<span class="gm">GM</span> MIDI to Circuit Rhythm Converter</span> <em class="badge">For testing · v0.30</em></h1>
+    <h1>MIDI2Rhythm help <span>Circuit<span class="gm">GM</span> MIDI to Circuit Rhythm Converter</span> <em class="badge">For testing · v0.31</em></h1>
     <p class="lede">How MIDI2Rhythm fits a General MIDI song onto the Circuit Rhythm's eight tracks.</p>
   </div>
 </header>
@@ -212,6 +212,7 @@
     <h2>Versions</h2>
     <p>The version is shown next to "For testing" at the top of the page. If it's older than the newest one here, refresh the page (Shift-reload); GitHub Pages can take about 10 minutes to serve a new version.</p>
     <ul>
+      <li><b>v0.31</b> (18 Dec 2026): notes keep their timing by default. Before, the arrangement could put a track on longer steps (1/8 or 1/4) when that moved up to 2% of its notes, to save patterns and projects; those notes were heard slightly off the beat. That is now an Advanced choice in step 2, <b>Let a few notes (up to 2%) move to the nearest step</b>, off by default. "Auto: fewest projects" still allows it.</li>
       <li><b>v0.30</b> (18 Dec 2026): in Advanced mode, the base pack can be changed: another Circuit Rhythm pack can stand in for RhythmInstGM, and a drum pack can add its kits to the drum kit box (see <a href="#base-pack">Other base packs</a>). Simple mode uses RhythmInstGM with the RhythmDrumGM and RhythmLatinGM kits, as before.</li>
       <li><b>v0.29</b> (10 Dec 2026): shared MIDI reader fixes from MIDI2Circuit 0.19 (region tracks join; timing-less regions left out, named in the red box); with no hi-hat notes and at least an eighth of the drum hits on note 51, note 51 plays as a closed hi-hat.</li>
       <li><b>v0.28</b> (10 Dec 2026): the Track buttons sit next to the part's name, smaller, so they no longer drop off the edge of the table; the activity strip and menus are a little narrower so the whole table fits in Advanced mode.</li>
