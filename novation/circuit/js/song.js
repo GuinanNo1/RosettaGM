@@ -16,7 +16,9 @@ export const DIRECTIONS = ['forward', 'reverse', 'ping-pong', 'random'];
 
 // ---------- Song model ----------
 
-export function songOf(pack, entry) {
+// opts.sampleLocks: Circuit Rhythm tracks keep their recorded automation too (RhythmDECK plays
+// it: macros per hit, level / pan / sends as a timeline); off by default, as Circuit2MIDI had it.
+export function songOf(pack, entry, opts = {}) {
   const p = entry.project;
   const rhythm = pack.product === 'circuit-rhythm';
   // Circuit Tracks synth and MIDI notes are stored relative to the project's scale root: with
@@ -39,7 +41,7 @@ export function songOf(pack, entry) {
       dir: pat.settings.direction,
       steps: pat.steps.map((s) => ({ prob: s.probability, hits: hitsOf(kind, s, defaultSample, root, scale) })),
       // Drum automation (recorded knob movements: pitch, decay, ...), keyed by step position.
-      locks: kind === 'drum' || kind === 'synth' ? lockSteps(pat.paramLocks) : null,
+      locks: kind === 'drum' || kind === 'synth' || (kind === 'sample' && opts.sampleLocks) ? lockSteps(pat.paramLocks) : null,
     }));
     const label = rhythm ? `Track ${t + 1}` : TRACKS[t];
     // The track's sound: its patch, or its default sample; if that slot is empty, the
@@ -204,6 +206,8 @@ function lockSteps(paramLocks) {
 // Drum automation that belongs to each hit (it changes how the sample plays); the rest (levels,
 // pans, sends, drum distortion and EQ, synth macros) is returned as a timeline, `autos`.
 const HIT_LOCK_KEYS = new Set(['pitch', 'decay']);
+// Circuit Rhythm: the eight sample macros belong to each hit (RhythmDECK).
+const SAMPLE_HIT_KEYS = new Set(['tune', 'start', 'length', 'slope', 'distortion', 'hp', 'lp', 'resonance']);
 
 // opts: { order: [scene indices], swing: bool, chance: 'keep' | 'drop', sceneMutes: bool }
 // Returns hits in ticks at PPQ: { tick, dur, track, note, vel, sample, auto? }, and autos:
@@ -243,10 +247,11 @@ export function renderSong(song, opts = {}) {
                 else dur = Math.max(1, h.gate) * micro;
                 if (h.multi) dur = Math.min(dur, micro);
                 const hit = { tick: at + t + h.micro * micro, dur, track: tr.index, note: h.note, vel: Math.max(1, Math.min(127, h.vel)), sample: h.sample, tie: h.tie };
-                if (tr.kind === 'drum') {
+                if (tr.kind === 'drum' || tr.kind === 'sample') {
+                  const keys = tr.kind === 'drum' ? HIT_LOCK_KEYS : SAMPLE_HIT_KEYS;
                   const auto = {};
-                  for (const k of HIT_LOCK_KEYS) if (hold[k] != null) auto[k] = hold[k];
-                  for (const [k, list] of stepLocks) if (HIT_LOCK_KEYS.has(k)) for (const [pos, v] of list) if (pos <= i + h.micro / 6 + 1e-9) auto[k] = v;
+                  for (const k of keys) if (hold[k] != null) auto[k] = hold[k];
+                  for (const [k, list] of stepLocks) if (keys.has(k)) for (const [pos, v] of list) if (pos <= i + h.micro / 6 + 1e-9) auto[k] = v;
                   if (Object.keys(auto).length) hit.auto = auto;
                 }
                 hits.push(hit);
@@ -254,7 +259,8 @@ export function renderSong(song, opts = {}) {
             }
             for (const [k, list] of stepLocks) {
               hold[k] = list[list.length - 1][1];
-              if (!HIT_LOCK_KEYS.has(k) || tr.kind !== 'drum') for (const [pos, v] of list) autos.push({ tick: at + t + (pos - i) * st, track: tr.index, key: k, value: v });
+              const perHit = (tr.kind === 'drum' && HIT_LOCK_KEYS.has(k)) || (tr.kind === 'sample' && SAMPLE_HIT_KEYS.has(k));
+              if (!perHit) for (const [pos, v] of list) autos.push({ tick: at + t + (pos - i) * st, track: tr.index, key: k, value: v });
             }
             t += st;
           }

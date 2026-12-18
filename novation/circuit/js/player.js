@@ -9,7 +9,7 @@
 // setProject() is given a Circuit Tracks project: then the project's levels, pans, sends,
 // reverb, delay, drum settings and sidechain apply as measured on the hardware (calibration
 // set 7), and the two synth tracks can play their patches on TracksDECK's browser synth.
-import { Mixer } from './pw/mixer.js?v=20261125f';
+import { Mixer } from './pw/mixer.js?v=20261218rd';
 import { projectMix, drumRate, drumDecaySeconds } from './pw/mixlaws.js?v=20261203drum';
 import { PatchSynth } from './pw/engine.js?v=20261202ch';
 

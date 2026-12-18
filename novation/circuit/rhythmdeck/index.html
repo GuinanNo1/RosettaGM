@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RhythmDECK: Circuit Rhythm player and editor, offline (CircuitGM, coming soon)</title>
-<meta name="description" content="RhythmDECK: a planned offline player and editor for Novation Circuit Rhythm packs, in the browser. Coming soon.">
+<title>RhythmDECK: Circuit Rhythm player and editor (CircuitGM)</title>
+<meta name="description" content="RhythmDECK: an offline player and editor for Novation Circuit Rhythm packs, in the browser. Play a pack's projects on a panel laid out like the Circuit Rhythm, edit every track down to micro steps (note, gate, velocity, probability), the macros, levels and FX sends, and save complete .circuitrhythmpack packs. No hardware needed.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RosettaGM">
-<meta property="og:title" content="RhythmDECK: Circuit Rhythm player and editor, offline (CircuitGM, coming soon)">
-<meta property="og:description" content="RhythmDECK: a planned offline player and editor for Novation Circuit Rhythm packs, in the browser. Coming soon.">
+<meta property="og:title" content="RhythmDECK: Circuit Rhythm player and editor (CircuitGM)">
+<meta property="og:description" content="RhythmDECK: an offline player and editor for Novation Circuit Rhythm packs, in the browser. Play a pack's projects on a panel laid out like the Circuit Rhythm, edit every track down to micro steps (note, gate, velocity, probability), the macros, levels and FX sends, and save complete .circuitrhythmpack packs. No hardware needed.">
 <meta property="og:url" content="https://guinanno1.github.io/RosettaGM/novation/circuit/rhythmdeck/">
 <meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
 <meta property="og:image:width" content="1200">
@@ -22,130 +22,188 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
+<link rel="stylesheet" href="../css/tracksdeck.css?v=20261208menu">
+<link rel="stylesheet" href="../css/rhythmdeck.css?v=20261218a">
 </head>
 <body>
-<nav class="sitenav" aria-label="RosettaGM">
-  <div class="wrap">
-    <a class="brand" href="../../../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../../../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
-    <ul class="navgroups">
-      <li class="navgroup">
-        <button type="button" aria-haspopup="true">Devices</button>
-        <ul class="navconv">
-          <li class="navhead"><a href="../../../ableton/">Ableton</a></li>
-          <li><a href="../../../ableton/move/">Move</a></li>
-          <li class="navhead"><a href="../../../akai/">Akai Professional</a></li>
-          <li><a href="../../../akai/mpc/">MPC (soon)</a></li>
-          <li class="navhead"><a href="../../../m-vave/">M-Vave</a></li>
-          <li><a href="../../../m-vave/fm-1/">FM-1 (soon)</a></li>
-          <li class="navhead"><a href="../../../native-instruments/">Native Instruments</a></li>
-          <li><a href="../../../native-instruments/maschine/">Maschine and Maschine+</a></li>
-          <li class="navhead"><a href="../../">Novation</a></li>
-          <li><a href="../">Circuit Tracks and Rhythm</a></li>
-          <li class="navhead"><a href="../../../polyend/">Polyend</a></li>
-          <li><a href="../../../polyend/tracker/">Tracker (soon)</a></li>
-          <li class="navhead"><a href="../../../roland/">Roland</a></li>
-          <li><a href="../../../roland/t-8/">T-8</a></li>
-          <li><a href="../../../roland/sh-4d/">SH-4d</a></li>
-          <li class="navhead"><a href="../../../teenage-engineering/">Teenage Engineering</a></li>
-          <li><a href="../../../teenage-engineering/ep/">EP-133, EP-40 and EP-1320</a></li>
-          <li class="navhead"><a href="../../../yamaha/">Yamaha</a></li>
-          <li><a href="../../../yamaha/seqtrak/">SEQTRAK</a></li>
-        </ul>
-      </li>
-      <li class="navgroup">
-        <button type="button" aria-haspopup="true">General MIDI Packs</button>
-        <ul>
-          <li><a href="../tracksgm/">TracksGM</a></li>
-          <li><a href="../rhythmgm/">RhythmGM</a></li>
-          <li><a href="../../../ableton/move/pack/">MoveGM</a></li>
-          <li><a href="../../../teenage-engineering/ep/pack/">EP_GM</a></li>
-          <li><a href="../../../native-instruments/maschine/pack/">MaschineGM</a></li>
-          <li><a href="../../../roland/sh-4d/pack/">SH4dGM</a></li>
-        </ul>
-      </li>
-      <li class="navgroup">
-        <button type="button" aria-haspopup="true">MIDI Converters</button>
-        <ul class="navconv">
-          <li><a href="../../../converters/">Converter finder</a></li>
-          <li class="navhead">Make a MIDI file</li>
-          <li><a href="../circuit2midi/">Circuit2MIDI</a></li>
-          <li><a href="../../../teenage-engineering/ep/ep2midi/">EP2MIDI</a></li>
-          <li><a href="../../../native-instruments/maschine/maschine2midi/">Maschine2MIDI</a></li>
-          <li><a href="../../../roland/t-8/t82midi/">t82MIDI</a></li>
-          <li><a href="../../../roland/sh-4d/sh4d2midi/">SH4d2MIDI</a></li>
-          <li><a href="../../../yamaha/seqtrak/seqtrak2midi/">Seqtrak2MIDI</a></li>
-          <li class="navhead">Make for Move</li>
-          <li><a href="../../../ableton/move/midi2move/">MIDI2Move</a></li>
-          <li><a href="../../../ableton/move/circuit2move/">Circuit2Move</a></li>
-          <li><a href="../../../ableton/move/ep2move/">EP2Move</a></li>
-          <li class="navhead">Make for Maschine</li>
-          <li><a href="../../../native-instruments/maschine/midi2maschine/">MIDI2Maschine</a></li>
-          <li><a href="../../../native-instruments/maschine/circuit2maschine/">Circuit2Maschine</a></li>
-          <li><a href="../../../native-instruments/maschine/ep2maschine/">EP2Maschine</a></li>
-          <li><a href="../../../native-instruments/maschine/move2maschine/">Move2Maschine</a></li>
-          <li class="navhead">Make for Circuit</li>
-          <li><a href="../midi2circuit/">MIDI2Circuit</a></li>
-          <li><a href="../midi2rhythm/">MIDI2Rhythm</a></li>
-          <li><a href="../circuit2circuit/">Circuit2Circuit</a></li>
-          <li class="navhead">Make for T-8</li>
-          <li><a href="../../../roland/t-8/midi2t8/">MIDI2t8</a></li>
-          <li class="navhead">Make for SH-4d</li>
-          <li><a href="../../../roland/sh-4d/midi2sh4d/">MIDI2SH4d</a></li>
-          <li><a href="../../../roland/sh-4d/circuit2sh4d/">Circuit2SH4d</a></li>
-          <li><a href="../../../roland/sh-4d/move2sh4d/">Move2SH4d</a></li>
-          <li class="navhead">Make for EP</li>
-          <li><a href="../../../teenage-engineering/ep/midi2ep/">MIDI2EP</a></li>
-          <li><a href="../../../teenage-engineering/ep/tracks2ep/">Tracks2EP</a></li>
-          <li><a href="../../../teenage-engineering/ep/rhythm2ep/">Rhythm2EP</a></li>
-          <li><a href="../../../teenage-engineering/ep/ep2ep/">EP2EP</a></li>
-          <li class="navhead">Make for SEQTRAK</li>
-          <li><a href="../../../yamaha/seqtrak/midi2seqtrak/">MIDI2Seqtrak</a></li>
-          <li><a href="../../../yamaha/seqtrak/tracks2seqtrak/">Tracks2Seqtrak</a></li>
-        </ul>
-      </li>
-      <li class="navgroup current">
-        <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
-        <ul>
-          <li><a href="../tracksdeck/">TracksDECK</a></li>
-          <li><a href="../tracksmaker/">TracksMAKER (soon)</a></li>
-          <li><a href="./" aria-current="page">RhythmDECK (soon)</a></li>
-          <li><a href="../rhythmmaker/">RhythmMAKER (soon)</a></li>
-          <li><a href="../../../roland/t-8/t8deck/">t8DECK</a></li>
-          <li><a href="../../../roland/sh-4d/sh4ddeck/">SH4dDECK</a></li>
-        </ul>
-      </li>
-      <li class="navgroup">
-        <button type="button" aria-haspopup="true">Pack Trimming</button>
-        <ul>
-          <li><a href="../circuittrim/">CircuitTrim</a></li>
-        </ul>
-      </li>
-    </ul>
+<nav class="topnav" aria-label="RosettaGM">
+  <a class="brand" href="../../../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../../../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
+  <ul class="navgroups">
+    <li class="navgroup">
+      <button type="button" aria-haspopup="true">Devices</button>
+      <ul class="navconv">
+        <li class="navhead"><a href="../../../ableton/">Ableton</a></li>
+        <li><a href="../../../ableton/move/">Move</a></li>
+        <li class="navhead"><a href="../../../akai/">Akai Professional</a></li>
+        <li><a href="../../../akai/mpc/">MPC (soon)</a></li>
+        <li class="navhead"><a href="../../../m-vave/">M-Vave</a></li>
+        <li><a href="../../../m-vave/fm-1/">FM-1 (soon)</a></li>
+        <li class="navhead"><a href="../../../native-instruments/">Native Instruments</a></li>
+        <li><a href="../../../native-instruments/maschine/">Maschine and Maschine+</a></li>
+        <li class="navhead"><a href="../../">Novation</a></li>
+        <li><a href="../">Circuit Tracks and Rhythm</a></li>
+        <li class="navhead"><a href="../../../polyend/">Polyend</a></li>
+        <li><a href="../../../polyend/tracker/">Tracker (soon)</a></li>
+        <li class="navhead"><a href="../../../roland/">Roland</a></li>
+        <li><a href="../../../roland/t-8/">T-8</a></li>
+        <li><a href="../../../roland/sh-4d/">SH-4d</a></li>
+        <li class="navhead"><a href="../../../teenage-engineering/">Teenage Engineering</a></li>
+        <li><a href="../../../teenage-engineering/ep/">EP-133, EP-40 and EP-1320</a></li>
+        <li class="navhead"><a href="../../../yamaha/">Yamaha</a></li>
+        <li><a href="../../../yamaha/seqtrak/">SEQTRAK</a></li>
+      </ul>
+    </li>
+    <li class="navgroup">
+      <button type="button" aria-haspopup="true">General MIDI Packs</button>
+      <ul>
+        <li><a href="../tracksgm/">TracksGM</a></li>
+        <li><a href="../rhythmgm/">RhythmGM</a></li>
+        <li><a href="../../../ableton/move/pack/">MoveGM</a></li>
+        <li><a href="../../../teenage-engineering/ep/pack/">EP_GM</a></li>
+        <li><a href="../../../native-instruments/maschine/pack/">MaschineGM</a></li>
+        <li><a href="../../../roland/sh-4d/pack/">SH4dGM</a></li>
+      </ul>
+    </li>
+    <li class="navgroup">
+      <button type="button" aria-haspopup="true">MIDI Converters</button>
+      <ul class="navconv">
+        <li><a href="../../../converters/">Converter finder</a></li>
+        <li class="navhead">Make a MIDI file</li>
+        <li><a href="../circuit2midi/">Circuit2MIDI</a></li>
+        <li><a href="../../../teenage-engineering/ep/ep2midi/">EP2MIDI</a></li>
+        <li><a href="../../../native-instruments/maschine/maschine2midi/">Maschine2MIDI</a></li>
+        <li><a href="../../../roland/t-8/t82midi/">t82MIDI</a></li>
+        <li><a href="../../../roland/sh-4d/sh4d2midi/">SH4d2MIDI</a></li>
+        <li><a href="../../../yamaha/seqtrak/seqtrak2midi/">Seqtrak2MIDI</a></li>
+        <li class="navhead">Make for Move</li>
+        <li><a href="../../../ableton/move/midi2move/">MIDI2Move</a></li>
+        <li><a href="../../../ableton/move/circuit2move/">Circuit2Move</a></li>
+        <li><a href="../../../ableton/move/ep2move/">EP2Move</a></li>
+        <li class="navhead">Make for Maschine</li>
+        <li><a href="../../../native-instruments/maschine/midi2maschine/">MIDI2Maschine</a></li>
+        <li><a href="../../../native-instruments/maschine/circuit2maschine/">Circuit2Maschine</a></li>
+        <li><a href="../../../native-instruments/maschine/ep2maschine/">EP2Maschine</a></li>
+        <li><a href="../../../native-instruments/maschine/move2maschine/">Move2Maschine</a></li>
+        <li class="navhead">Make for Circuit</li>
+        <li><a href="../midi2circuit/">MIDI2Circuit</a></li>
+        <li><a href="../midi2rhythm/">MIDI2Rhythm</a></li>
+        <li><a href="../circuit2circuit/">Circuit2Circuit</a></li>
+        <li class="navhead">Make for T-8</li>
+        <li><a href="../../../roland/t-8/midi2t8/">MIDI2t8</a></li>
+        <li class="navhead">Make for SH-4d</li>
+        <li><a href="../../../roland/sh-4d/midi2sh4d/">MIDI2SH4d</a></li>
+        <li><a href="../../../roland/sh-4d/circuit2sh4d/">Circuit2SH4d</a></li>
+        <li><a href="../../../roland/sh-4d/move2sh4d/">Move2SH4d</a></li>
+        <li class="navhead">Make for EP</li>
+        <li><a href="../../../teenage-engineering/ep/midi2ep/">MIDI2EP</a></li>
+        <li><a href="../../../teenage-engineering/ep/tracks2ep/">Tracks2EP</a></li>
+        <li><a href="../../../teenage-engineering/ep/rhythm2ep/">Rhythm2EP</a></li>
+        <li><a href="../../../teenage-engineering/ep/ep2ep/">EP2EP</a></li>
+        <li class="navhead">Make for SEQTRAK</li>
+        <li><a href="../../../yamaha/seqtrak/midi2seqtrak/">MIDI2Seqtrak</a></li>
+        <li><a href="../../../yamaha/seqtrak/tracks2seqtrak/">Tracks2Seqtrak</a></li>
+      </ul>
+    </li>
+    <li class="navgroup current">
+      <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+      <ul>
+        <li><a href="../tracksdeck/">TracksDECK</a></li>
+        <li><a href="../tracksmaker/">TracksMAKER (soon)</a></li>
+        <li><a href="./" aria-current="page">RhythmDECK</a></li>
+        <li><a href="../rhythmmaker/">RhythmMAKER (soon)</a></li>
+        <li><a href="../../../roland/t-8/t8deck/">t8DECK</a></li>
+        <li><a href="../../../roland/sh-4d/sh4ddeck/">SH4dDECK</a></li>
+      </ul>
+    </li>
+    <li class="navgroup">
+      <button type="button" aria-haspopup="true">Pack Trimming</button>
+      <ul>
+        <li><a href="../circuittrim/">CircuitTrim</a></li>
+      </ul>
+    </li>
+  </ul>
+  <span class="navfill"></span>
+  
+  <div class="link" id="kb" title="Play the selected track from a MIDI keyboard. Channel 10 notes 36, 38, 40, 41, 43, 45, 47, 48 hit tracks 1-8, as the Circuit Rhythm's own note map.">
+    <span class="led" id="kb-led"></span>
+    <span id="kb-text">No MIDI keyboard</span>
+    <button type="button" id="kb-btn" class="btn small">Use MIDI keyboard</button>
   </div>
-</nav>
-
-<header class="masthead">
-  <div class="wrap">
-    <h1>RhythmDECK <span>Circuit Rhythm player and editor, offline</span> <span class="status-tag soon">Coming soon</span></h1>
-    <p class="lede">The Circuit Rhythm version of <a href="../tracksdeck/">TracksDECK</a>: open a Circuit Rhythm pack and play, edit and mix its projects in the browser, with no hardware needed. Nothing is uploaded.</p>
-  </div>
+  </nav>
+<header class="pagetitle">
+  <h1>RhythmDECK <span>Circuit Rhythm player and editor, offline</span></h1>
+  <span class="navver" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">For testing · v0.1</span>
 </header>
-
-<main class="wrap">
-  <section class="panel card">
-    <h2>What it will do</h2>
-    <ul>
-      <li>Play a Circuit Rhythm pack's projects in the browser: patterns, scenes, mixer and FX.</li>
-      <li>Edit steps, samples and the mix, and save a complete <code>.circuitrhythmpack</code> for Novation Components.</li>
-      <li>Built on TracksDECK's player and editor.</li>
-    </ul>
-    <p>This page is a placeholder: nothing here works yet. <a href="../tracksdeck/">TracksDECK</a> is the module you can use today.</p>
-  </section>
-</main>
-
-<footer class="wrap sitefoot">
-  <p>Not affiliated with Novation or Focusrite; "Circuit Tracks", "Circuit Rhythm" and "Components" are their trademarks. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+<div class="app" id="app">
+  <aside class="side" aria-label="Pack">
+    <button type="button" class="sidetoggle" id="side-toggle" aria-expanded="true" title="Hide the pack column (\ key)">‹</button>
+    <div class="packhead">
+      <p class="eyebrow">Pack</p>
+      <input id="pack-name" class="lcd" maxlength="16" spellcheck="false" aria-label="Pack name" title="Pack name (up to 16 characters)">
+      <p class="packinfo" id="pack-info">Loading…</p>
+      <div class="row">
+        <button type="button" class="btn" id="pack-open" title="Open a .circuitrhythmpack from your computer">Open pack…</button>
+        <button type="button" class="btn primary" id="pack-save" title="Download the pack with the projects saved here, ready for Novation Components">Download pack</button>
+      </div>
+      <div class="row">
+        <select id="pack-default" class="btn quiet" aria-label="Load a RhythmGM pack" title="Throw away this session and load one of the RhythmGM packs (its projects are empty: start one)">
+          <option value="">Load a RhythmGM pack…</option>
+          <option value="0">RhythmDrumGM</option>
+          <option value="1">RhythmInstGM</option>
+          <option value="2">RhythmLatinGM</option>
+        </select>
+      </div>
+    </div>
+    <div class="listhead">
+      <input id="search" type="search" placeholder="Search" aria-label="Search">
+      <select id="list-kind" aria-label="Show"><option value="projects">Projects</option><option value="samples">Samples</option></select>
+    </div>
+    <ol class="patchlist rdlist" id="itemlist" aria-label="Projects and samples"></ol>
+  </aside>
+  <main class="device">
+    <section class="tracks rhythm" id="tracks" aria-label="Circuit Rhythm panel"></section>
+    <p class="foot">Version 0.1, for testing: keep a copy of your packs. The browser sound is an approximation of the Circuit Rhythm (Tune, Slope, the filters and Distortion follow measurements of the hardware; levels, pans and sends use the Circuit Tracks' for now; Grid FX are kept but not heard yet); the hardware is the reference. Not affiliated with Novation or Focusrite. Panel after Web Tracks in <a href="https://github.com/namirsab/circuit-tracks-tools">circuit-tracks-tools</a> by Namir Sayed-Ahmad Baraza; track settings checked against <a href="https://github.com/Ghillermo/CIRCUIT-REMIX">CIRCUIT-REMIX</a> by Ghillermo (MIT). <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+  </main>
+</div>
+<footer class="dock" aria-label="Play">
+  <div class="dock-ctl">
+    <div class="ctl">
+      <span class="eyebrow">Octave</span>
+      <span class="seg"><button type="button" id="oct-down" title="Octave down (Z)">−</button><output id="oct">C3</output><button type="button" id="oct-up" title="Octave up (X)">+</button></span>
+    </div>
+    <label class="ctl"><span class="eyebrow">Velocity <output id="vel-out">100</output></span><input type="range" id="vel" min="1" max="127" value="100"></label>
+    <label class="ctl"><span class="eyebrow">Volume</span><input type="range" id="vol" min="0" max="100" value="80"></label>
+    <div class="ctl">
+      <span class="eyebrow">Project</span>
+      <span class="seg">
+        <select id="song-pick" aria-label="Project to play"></select>
+        <button type="button" id="song-play" title="Play or stop the project (Space)" aria-label="Play project">▶</button>
+      </span>
+    </div>
+    <div class="ctl">
+      <span class="eyebrow">Keys</span>
+      <span class="seg" id="keysize" role="radiogroup" aria-label="Keyboard size">
+        <button type="button" data-size="s" title="Small keyboard">S</button>
+        <button type="button" data-size="m" title="Medium keyboard">M</button>
+        <button type="button" data-size="l" title="Large keyboard">L</button>
+      </span>
+    </div>
+    <p class="hint dockhint">Keys play the selected track's sample at that note (A-K row, Z/X octave); 1-8 choose the track; Space plays; R records.</p>
+  </div>
+  <div class="keys" id="keys" aria-label="Keyboard"></div>
 </footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg">
+  <form method="dialog">
+    <h2 id="dlg-title"></h2>
+    <div id="dlg-body"></div>
+    <div class="row end">
+      <button type="button" class="btn" id="dlg-cancel">Cancel</button>
+      <button type="submit" value="ok" class="btn primary" id="dlg-ok">OK</button>
+    </div>
+  </form>
+</dialog>
+<input type="file" id="file-pack" accept=".circuitrhythmpack,.zip" hidden>
+<script type="module" src="../js/rhythmdeck.js?v=20261218a"></script>
 </body>
 </html>

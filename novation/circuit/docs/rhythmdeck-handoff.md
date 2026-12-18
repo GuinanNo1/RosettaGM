@@ -1,0 +1,65 @@
+# RhythmDECK handoff
+
+RhythmDECK is TracksDECK for the Circuit Rhythm: an offline player and editor in the browser.
+Ian's brief (18 Dec 2026): almost exactly TracksDECK, buttons labelled as on the Rhythm; open and
+play `.circuitrhythmpack` files; edit each track down to micro steps (pitch, gate, velocity); levels
+and FX sends; as close to a Circuit Rhythm in the browser as we can, with extra visual editing.
+
+## Where things are
+
+| File | What it is |
+|---|---|
+| `rhythmdeck/index.html` | the page (TracksDECK's layout without the EDITOR face) |
+| `js/rhythmdeck.js` | page script: pack column, macro knobs, play bar, keyboard, MIDI keys, session (IndexedDB `circuitgm-rhythmdeck`) |
+| `js/rd/rpanel.js` | the Rhythm panel (fork of `js/pw/panel.js`): buttons and views as User Guide v1.0 pp. 16-18 |
+| `js/rd/rproject.js` | the project model (fork of `js/pw/project.js`): load, edit, scenes, mutes, record, Save via `writeRhythm` |
+| `js/rd/rplayer.js` | the player (`js/player.js` + per-hit macros, playback modes, reverse, choke) |
+| `js/rhythm.js` `writeRhythm` | writes a parsed project back over its own bytes; unedited projects come back byte-identical (TEARDROP, Voodoo People DL, MACRO_TESTedit2) |
+| `css/rhythmdeck.css` | track colours `--t1`…`--t8` on top of `css/tracksdeck.css` |
+| `tests/ui_rhythmdeck.cjs` | browser test: hits, velocity, micro steps, macro, play, Save, Download pack, read back, reload |
+
+Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI tests pass):
+`js/song.js` `songOf(pack, entry, { sampleLocks })` keeps sample tracks' locks as per-hit macros;
+`js/pw/mixer.js` takes 8-track mixes and `rhythmShape` (side chain from any track).
+
+## What 0.1 does
+
+- Packs: RhythmDrumGM by default (its projects are empty: project 1 opens as a new project from
+  `data/RhythmEmpty.ncs`), Open pack, the three RhythmGM packs, Download pack. Projects saved here
+  are kept between visits.
+- Views: Sample (128 samples in 8 pages, sample flips), Sample Mode (One Shot / Gated / Loop,
+  Reverse, Choke, Keyboard / Slice, slices), Note and Expanded Note, Velocity (Shift: Fixed), Gate,
+  Micro Step, Probability, Pattern Settings, Patterns (chains), Mixer (mutes, Mute Recall, scenes),
+  Grid FX (shown only), FX (presets, sends on the knobs), Side Chain (4 pages, source track),
+  Tempo / Swing, Projects (Save to another slot), Drum Pads (hits; repeat rates not built).
+- Knobs: the eight macros of the selected track (Record: recorded while playing, or written on the
+  chosen step when stopped); levels, pans or sends in Mixer / FX views.
+- Keys: on-screen and computer keyboard play the selected track at that note; 1-8 choose the track;
+  a MIDI keyboard plays the selected track, channel 10 notes 36…48 hit tracks 1-8.
+
+## Sound: measured and guessed
+
+Measured (calibration set 9, `circuit-rhythm-format.md`): Tune, Slope, HP / LP cutoffs,
+Distortion. Guessed: Start, Length, Resonance. Levels, pans and sends use the Circuit Tracks'
+laws until the parallel calibration thread ("Calibrate Circuit Rhythm by recording") writes the
+Rhythm's: then swap them in `js/rd/rplayer.js` / `js/pw/mixlaws.js`.
+
+Locks: RhythmDECK plays an unlocked step at the knob's value. Stock firmware 5706 keeps the last
+lock until the knob is turned (Arrhythmia, github.com/llcoolkm/arrhythmia, MIT,
+`docs/dev/design/plock-fix.md`). If Ian's songs rely on the stock behaviour, add a switch.
+
+## Open items
+
+- Track row bytes 2-5 (reverse, choke, slice, slices) are inferred, not confirmed by a save.
+- Slice playback, drum pad repeat rates, Grid FX sound and editing, the master filter law.
+- A Rhythm piano roll / drum grid ("extra visual editing"), like TracksDECK's roll.
+- Help page.
+- Hardware check: a project saved here loaded onto the Rhythm with Components.
+
+## Research sources
+
+- CIRCUIT-REMIX (Ghillermo, MIT): track parameter order (play mode, reverse, choke).
+- Arrhythmia (llcoolkm, MIT): lock carry-over on stock firmware; projects have an 880-byte spare
+  tail Arrhythmia uses for its own block (`docs/dev/design/project-extension-block.md`).
+  `writeRhythm` copies unedited bytes, so that block survives a save here.
+- No code from either was copied.

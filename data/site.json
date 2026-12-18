@@ -561,8 +561,7 @@
   {
    "name": "RhythmDECK",
    "path": "novation/circuit/rhythmdeck/",
-   "kind": "deck",
-   "soon": true
+   "kind": "deck"
   },
   {
    "name": "RhythmMAKER",
