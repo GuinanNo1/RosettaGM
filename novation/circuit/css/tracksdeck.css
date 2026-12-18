@@ -807,3 +807,18 @@ body.doc { display: block; overflow: auto; }
 /* MIDI Converters menu: headed groups (tools/menu_converters.py writes it) */
 .navgroups .navgroup > ul.navconv a { padding: 4px 10px; }
 .navgroup > ul .navhead { padding: 8px 10px 2px; margin-top: 4px; border-top: 1px solid var(--line); font: 700 0.7rem var(--head); text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink); white-space: nowrap; }
+
+/* ---------- MIDI out toggle and MIDI settings (js/pw/midiui.js) ---------- */
+.midiout { gap: 6px; }
+.mo-toggle { display: inline-flex; align-items: center; gap: 6px; }
+.mo-toggle.on { border-color: var(--s2); color: var(--ink); }
+.midi-dlg { width: min(520px, 92vw); }
+.midi-dlg h3 { margin: 12px 0 6px; font: 600 .95rem var(--head); color: var(--lcd-ink, var(--ink)); }
+.midi-dlg .muted { color: var(--muted); font-size: .84rem; }
+.midi-dlg p.small { font-size: .8rem; margin-top: 12px; }
+.midi-dlg .field label { color: var(--muted); font-size: .86rem; }
+.midi-dlg input.num { width: 5.5em; }
+.midi-ch { border-collapse: collapse; margin: 4px 0 10px; font-size: .88rem; }
+.midi-ch th, .midi-ch td { padding: 3px 10px 3px 0; text-align: left; }
+.midi-ch thead th { color: var(--muted); font-weight: 500; font-size: .8rem; }
+.midi-ch tbody th { font-weight: 600; }

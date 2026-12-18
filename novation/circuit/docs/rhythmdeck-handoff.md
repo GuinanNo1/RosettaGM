@@ -37,6 +37,9 @@ Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI test
 - Keys: on-screen and computer keyboard play the selected track at that note; 1-8 choose the track;
   a MIDI keyboard plays the selected track, channel 10 notes 36…48 hit tracks 1-8.
 
+## MIDI out (0.2)
+- Shared with TracksDECK: `js/pw/midiout.js` (channels, timing, notes off), `js/pw/midiui.js` (toggle and ⚙ MIDI dialog), hook in `js/player.js` `schedule()`. Tracks 1-8 go out on channels 1-8 at the step's note; muted tracks don't send. Test `node tests/ui_midiout.cjs [out] [pack with songs]` (fake Web MIDI output). Not yet tried with real gear.
+
 ## Sound: measured and guessed
 
 0.1.1 follows the Circuit Rhythm calibration of 19 Dec 2026 (`docs/circuit-rhythm-calibration.md`,

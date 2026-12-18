@@ -8,7 +8,7 @@
 // chain (as chosen in Patterns view), mutes, levels, tempo and swing.
 import { readProject, isEmpty } from '../pack.js?v=20261122b';
 import { songOf, renderSong, STEP_TICKS, PPQ } from '../song.js?v=20261124b';
-import { Player } from '../player.js?v=20261203drum';
+import { Player } from '../player.js?v=20261219mo';
 import { serializeNCS } from '../vendor/ncs.js?v=20261203pos';
 import { snapToScale, CHROMATIC } from '../scales.js';
 import { macroPosAddr, P } from './params.js?v=20261114s';

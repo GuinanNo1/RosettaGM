@@ -9,7 +9,7 @@
 // LP cutoffs, Resonance (LP only), velocity and level (linear amplitude), pan (linear balance),
 // sends (linear). Distortion still uses the Tracks drums' drive (its level and THD are measured
 // but not fitted yet).
-import { Player } from '../player.js?v=20261219rc';
+import { Player } from '../player.js?v=20261219mo';
 import { drumDrive } from '../pw/mixlaws.js?v=20261203drum';
 import { rhythmTuneSemis } from '../c2c/macros.js';
 

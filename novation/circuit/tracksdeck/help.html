@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../css/tracksdeck.css?v=20261208menu">
+<link rel="stylesheet" href="../css/tracksdeck.css?v=20261219mo">
 </head>
 <body class="doc">
 <nav class="topnav" aria-label="RosettaGM">
@@ -151,6 +151,14 @@
     <li>Notes play the patch you are editing, with their velocity. The sustain pedal works. Nothing is sent back to the keyboard.</li>
     <li>A <b>Circuit Tracks</b> works as a keyboard too. Play from its <b>MIDI 1</b> track (channel 3) to edit and hear Synth 1, or its <b>MIDI 2</b> track (channel 4) for Synth 2: these tracks send notes without playing the Circuit Tracks' own synths, so you only hear the browser. Playing from its Synth 1 or Synth 2 track also works, but then you hear the Circuit Tracks' synth as well; turn its volume down. MIDI 1 and MIDI 2 must be on their default channels (3 and 4), and MIDI note Tx on in its Setup view.</li>
     <li>Notes on any other channel play whichever synth is chosen with <b>Synth 1 / Synth 2</b> in the patch bar.</li>
+  </ol>
+
+  <h2 id="midiout">MIDI out</h2>
+  <ol>
+    <li>Click <b>MIDI out: Off</b> at the top right (left of the keyboard status) to turn it on, and allow MIDI when the browser asks. With one MIDI output (or a Circuit Tracks) connected it is picked by itself; otherwise choose one in <b>⚙ MIDI</b>.</li>
+    <li>While a project plays, its notes go out on the Circuit Tracks' own channels: Synth 1 on 1, Synth 2 on 2, MIDI 1 on 3, MIDI 2 on 4, drums 1-4 on 10 (notes 60, 62, 64, 65). Change any track's channel, or set it to Off, in <b>⚙ MIDI</b>. Muted tracks stay quiet; Stop sends notes off.</li>
+    <li><b>Delay (ms)</b> in <b>⚙ MIDI</b> moves the MIDI notes later (+) or earlier (−) to line up outside gear with the browser's sound.</li>
+    <li><b>⚙ MIDI</b> also turns the MIDI keyboard on and off. Web MIDI works in Chrome, Edge and Opera; Firefox asks once; Safari and iPhone / iPad browsers have none.</li>
   </ol>
 
   <h2 id="pages">The three pages</h2>
