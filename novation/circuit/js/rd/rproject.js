@@ -118,6 +118,9 @@ export class RhythmProject {
     }
     const was = this.playing;
     this.stop();
+    // Decoded samples are kept by slot number, so another pack must start afresh: its slot 121 is
+    // not the last pack's slot 121 (0.7.4, Ian: Red Hot Car then Wii Shop kept the old samples).
+    if (pack !== this.lastPack) { this.player.drumBuffers.clear(); this.lastPack = pack; }
     this.pack = pack;
     this.entry = entry;
     const proj = entry.project;
