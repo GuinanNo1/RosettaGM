@@ -30,7 +30,7 @@ const secsKey = (x) => Math.round(x * 1000) / 1000;
 // and velocity). Returns [{ root, pitches: Set, hold, vel }], lowest root first.
 //   hold: how long to hold the render's note: the longest gate it serves, with notes above the
 //   root counted longer (a sample played n semitones up runs 2^(n/12) times faster).
-//   vel: the average velocity of the steps it serves.
+//   vel: the velocity most of the steps it serves play (the lower one on a tie).
 //   vlo, vhi, secs ('pitchvel' only): the velocities and the gate (seconds) it serves.
 export function chooseRoots(uses, mode = 'octave') {
   const ps = [...new Set(uses.map((u) => u.pitch))].sort((a, b) => a - b);
@@ -64,7 +64,11 @@ export function chooseRoots(uses, mode = 'octave') {
   for (const g of groups) {
     const us = uses.filter((u) => serves(g, u));
     g.hold = Math.max(...us.map((u) => u.seconds * 2 ** ((u.pitch - g.root) / 12)));
-    g.vel = Math.round(us.reduce((a, u) => a + u.vel, 0) / us.length);
+    // The velocity most of its steps play (0.9; was their average, which put Red Hot Car's
+    // organ, 80 on most steps and 127 on a few, at 92-101: brighter than most of its notes).
+    const n = new Map();
+    for (const u of us) n.set(u.vel, (n.get(u.vel) ?? 0) + 1);
+    g.vel = [...n].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
   }
   return groups;
 }
