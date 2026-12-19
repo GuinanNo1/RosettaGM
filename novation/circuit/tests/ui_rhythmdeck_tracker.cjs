@@ -87,9 +87,27 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     await p.click('.roll .rt-mc[data-t="1"][data-k="8"]');
     check(await p.evaluate(() => document.querySelector('.roll .rg-insp .ri-trk')?.textContent) === 'Track 2', 'mini grid click chooses track 2');
     check(await p.locator(`${row(8)}.chosen.on`).count() === 1, 'and its step 9');
+    // 0.7.1: a 32-step pattern fits at 100%; the wheel only edits the chosen row
     await p.click('.roll .rt-ml[data-t="0"]');
+    await p.evaluate(() => { const s = rhythmdeck.proj.raw(0, 0).settings; s.playbackEnd = 31; rhythmdeck.proj.edit(); });
+    await p.waitForTimeout(200);
+    check(await p.locator('.roll .rt-row:not(.rt-head)').count() === 32, '32 rows for a 32-step pattern');
+    check(await p.evaluate(() => { const w = document.querySelector('.roll .rt-wrap'); const r = document.querySelector('.roll .rt-row[data-k="31"]'); return r.getBoundingClientRect().bottom <= w.getBoundingClientRect().bottom + 1; }), 'step 32 is in view without scrolling');
+    await p.screenshot({ path: path.join(out, `rhythmdeck-0.7.1-tracker-32-${scheme}.png`) });
+    const vOther = (await raw(0, 2)).velocity;
+    await p.locator(`${row(2)} .rt-velocity`).hover(); await p.mouse.wheel(0, -100);
+    check((await raw(0, 2)).velocity === vOther, 'wheel over a row that isn\'t chosen changes nothing');
+    await p.click('.roll .rg-zin'); await p.click('.roll .rg-zin');
+    await p.evaluate(() => { document.querySelector('.roll .rt-wrap').scrollTop = 0; document.activeElement?.blur(); });
+    await p.keyboard.press(' ');
+    await p.waitForFunction(() => document.querySelector('.roll .rt-row.play[data-k="28"], .roll .rt-row.play[data-k="29"], .roll .rt-row.play[data-k="30"], .roll .rt-row.play[data-k="31"]'), null, { timeout: 15000 }).catch(() => {});
+    check(await p.evaluate(() => { const w = document.querySelector('.roll .rt-wrap'), r = document.querySelector('.roll .rt-row.play'); if (!r) return false; const a = r.getBoundingClientRect(), b = w.getBoundingClientRect(); return w.scrollTop > 0 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1; }), 'zoomed in, the list follows the play head to the end');
+    await p.keyboard.press(' ');
+    await p.click('.roll .rg-zfit');
+    await p.evaluate(() => { const s = rhythmdeck.proj.raw(0, 0).settings; s.playbackEnd = 15; rhythmdeck.proj.edit(); });
+
     await p.click(row(6)); await p.waitForTimeout(450); await p.click(row(0));
-    await p.screenshot({ path: path.join(out, `rhythmdeck-0.7-tracker-${scheme}.png`) });
+    await p.screenshot({ path: path.join(out, `rhythmdeck-0.7.1-tracker-${scheme}.png`) });
     await p.click('.rollbtn[data-mode=tracker]');
     check(await p.isHidden('.roll.rgrid'), 'Pads goes back');
     check(!errors.length, `no page errors ${errors.join(' | ')}`);
