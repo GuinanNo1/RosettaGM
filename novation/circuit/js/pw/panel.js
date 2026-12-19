@@ -46,7 +46,7 @@ const FIXED_VELOCITY = 96;
 // Note view keyboard on the bottom two rows of pads: white keys on the bottom row, the black
 // keys above them (null = no key), from C to the next C.
 import { SCALES, CHROMATIC, ROOT_NAMES, inScale, degreeNote, snapToScale } from '../scales.js';
-import { buildRoll } from './roll.js?v=20261219pf';
+import { buildRoll, buildInspector, tbtnOf } from './roll.js?v=20261219ed';
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 const WHITE = [0, 2, 4, 5, 7, 9, 11, 12];
 const BLACK = [null, 1, 3, null, 6, 8, 10, null];
@@ -262,24 +262,103 @@ export function buildPanel(root, api) {
   const hint = h('p', { class: 'panel-hint' });
   const revertBtn = h('button', { type: 'button', class: 'btn small', text: 'Revert', title: 'Put back the patch the pack had in this slot', onclick: () => api.revert() });
   const projRevertBtn = h('button', { type: 'button', class: 'btn small', text: 'Revert project', title: 'Drop the edits made since the project was last saved', onclick: () => { pp?.revert(); flash('Project back to its saved version.'); } });
-  const rollBtn = h('button', { type: 'button', class: 'btn small rollbtn', title: 'Show the pattern as a piano roll (synth and MIDI tracks) or a drum grid (drum tracks) instead of the pads', onclick: () => {
-    if (st.view === 'roll') { selectView('note'); return; }
-    st.rollFocus = null;
-    selectView('roll');
-  } });
-  const tools = h('div', { class: 'pad-tools' }, rollBtn, h('span', { class: 'grow' }), revertBtn, projRevertBtn);
+  // Piano roll / Drum grid and Tracker (0.36): shown instead of the pads; pressed again, back to the pads.
+  function openRoll(m) {
+    if (st.view === 'roll' && roll.mode === m) selectView(st.rollFrom ?? 'note');
+    else {
+      if (st.view !== 'roll') { st.rollFrom = STEP_VIEWS.includes(st.view) ? st.view : 'note'; st.rollFocus = null; }
+      roll.setMode(m);
+      if (st.view === 'roll') paint(); else selectView('roll');
+    }
+    document.activeElement?.blur?.();   // so Enter and the arrow keys edit the roll, not press this button again
+  }
+  const rollBtn = h('button', { type: 'button', class: 'btn small rollbtn', title: 'Show the pattern as a piano roll (synth and MIDI tracks) or a drum grid (drum tracks) instead of the pads', onclick: () => openRoll('roll') });
+  const trackerBtn = h('button', { type: 'button', class: 'btn small rollbtn trackerbtn', title: 'Show the chosen track\'s pattern as a tracker (one row per step, every value as text, a mini grid of all eight tracks) instead of the pads', onclick: () => openRoll('tracker') });
+  // Undo / Redo (0.36) under the pads; the roll has its own in its toolbar.
+  const undoBtn = tbtnOf('rg-undo', '↶ Undo', 'Undo the last edit to the project (Ctrl+Z, or ⌘Z on a Mac)', () => { if (pp?.loaded) flash(pp.undo() ? 'Undone.' : 'Nothing to undo.'); });
+  const redoBtn = tbtnOf('rg-redo', '↷ Redo', 'Redo what was undone (Ctrl+Shift+Z or Ctrl+Y; ⌘⇧Z on a Mac)', () => { if (pp?.loaded) flash(pp.redo() ? 'Redone.' : 'Nothing to redo.'); });
+  const undoPair = h('span', { class: 'undo-pair' }, undoBtn, redoBtn);
+  const tools = h('div', { class: 'pad-tools' }, rollBtn, trackerBtn, undoPair, h('span', { class: 'grow' }), revertBtn, projRevertBtn);
+  // Undo (0.36): each new press, key or run of wheel turns starts a new undo step (ProjectPlayer.mark).
+  let lastWheel = 0;
+  document.addEventListener('pointerdown', () => pp?.mark?.(), true);
+  document.addEventListener('keydown', (e) => { if (!e.repeat) pp?.mark?.(); }, true);
+  document.addEventListener('wheel', () => { const now = performance.now(); if (now - lastWheel > 600) pp?.mark?.(); lastWheel = now; }, { capture: true, passive: true });
   const grid = h('div', { class: 'pads', role: 'group', 'aria-label': 'Pads' });
   // The piano roll / drum grid, shown instead of the pads (roll.js).
   let lastGridH = 0;
-  const LANE_PX = 124;   // the automation lane under the roll (roll.js): list, lane and gaps
+  const LANE_PX = 124 + 34 + 112;   // the automation lane under the roll (roll.js), its toolbar and the step inspector (0.36)
   const roll = buildRoll({
-    pp: () => pp, track: () => st.track,
+    pp: () => pp, track: () => st.track, selectTrack: (t) => selectTrack(t),
+    sel: () => st.sel, setSel: (k) => { st.sel = k; st.armed = false; paint(); },
     pattern: (t) => (st.rollFocus?.t === t ? st.rollFocus.p : viewPattern(t)?.index ?? null),
     velocity: () => velocity(), activeSample: (t) => activeSample(t), sampleName: (i) => api.sampleName(i),
     noteOn: (n, v) => api.noteOn(n, v), noteOff: (n) => api.noteOff(n), audition: (i, t) => api.audition(i, t),
     octave: () => api.octave(), scale: () => curScale(),
     status: (text) => { st.rollStatus = text; paintLcd(); }, flash: (text) => flash(text),
   });
+  // The chosen step's values under the LCD in the step views (0.36, as RhythmDECK 0.6): drum Note
+  // view, a synth's Note view once a step is chosen, and Velocity, Gate, Probability, Micro step.
+  const PAD_INSP_VIEWS = ['note', 'velocity', 'gate', 'probability', 'micro'];
+  const padLen = () => { const tg = editTarget(); return tg && isLong(tg.set) ? 32 : 16; };
+  let padMicroLast = null, padMicroSel = null, padNote = null;
+  const padInsp = buildInspector({
+    o: {
+      pp: () => pp, track: () => st.track, sel: () => st.sel, setSel: (k) => { st.sel = k; paint(); },
+      velocity: () => velocity(), activeSample: (t) => activeSample(t), sampleName: (i) => api.sampleName(i),
+      audition: (slot, t) => api.audition(slot, t), noteOn: (n, v) => api.noteOn(n, v), noteOff: (n) => api.noteOff(n),
+      flash: (text) => flash(text), status: () => {}, octave: () => api.octave(),
+    },
+    pattern: (t) => (t === st.track ? editTarget()?.p ?? null : null), n: padLen,
+    moveSel: (d) => padMove(d), showStep: () => {},
+    addOrRemove: () => {
+      const tg = editTarget();
+      if (!tg || st.sel == null) return;
+      const { t, p } = tg, k = st.sel;
+      if (TRACKS[t].kind === 'drum') { padDrumToggle(t, p, k); return; }
+      if (padNote?.k === k && padNote.t === t) { pp.removeNote(t, p, k, padNote.j); padNote = null; } else pp.clearStep(t, p, k);
+    },
+    // A press on a micro step: drums, as the grid (an empty one adds it, one that plays is heard, a
+    // second press removes it); synths: where the step's notes (or the chosen one) start.
+    microPress: (t, p, k, m) => {
+      if (TRACKS[t].kind !== 'drum') { const ns = pp.stepNotes(t, p, k); pp.setNoteDelay(t, p, k, padNote?.k === k ? [padNote.j] : ns.map((x) => x.j), m); return; }
+      const mic = pp.stepMicro(t, p, k), now = performance.now();
+      const again = padMicroLast && padMicroLast.t === t && padMicroLast.k === k && padMicroLast.m === m && now - padMicroLast.at < 400;
+      padMicroLast = { t, k, m, at: now };
+      padMicroSel = { t, p, k, m };
+      if (mic[m] && !again) { api.audition(pp.stepSample(t, p, k), t); paint(); return; }
+      const on = pp.toggleMicro(t, p, k, m, activeSample(t), velocity());
+      if (on[m]) { padMicroLast = null; api.audition(pp.stepSample(t, p, k), t); } else { padMicroSel = null; flash(`Step ${k + 1}: micro step ${m + 1} removed.`); }
+    },
+    microChosen: (t, p, k, m) => !!padMicroSel && padMicroSel.t === t && padMicroSel.p === p && padMicroSel.k === k && padMicroSel.m === m,
+    selNote: () => (padNote && padNote.t === st.track && padNote.k === st.sel ? padNote : null),
+    setSelNote: (x) => { padNote = x; paint(); }, newNote: () => (api.octave() + 1) * 12, setCurNote: () => {},
+  });
+  const padInspBox = h('div', { class: 'tgrid padinsp' }, padInsp.el);
+  // ←→ (the arrow keys or the box's ◀ ▶) choose the step in the step views; a 32-step pattern turns
+  // to the page the step is on (as RhythmDECK 0.7.5).
+  function padMove(d) {
+    const n = padLen();
+    st.sel = st.sel == null || st.sel >= n ? (d > 0 ? 0 : n - 1) : (st.sel + d + n) % n;
+    if (n > 16) st.spage[st.track] = st.sel >= 16 ? 1 : 0;
+    padNote = null;
+    paint();
+  }
+  document.addEventListener('keydown', (e) => {
+    if (root.hidden || !pp?.loaded || padInspBox.hidden) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    const tag = e.target.tagName ?? '';
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag) || e.target.isContentEditable || e.target.getAttribute?.('role') === 'slider') return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); padMove(e.key === 'ArrowLeft' ? -1 : 1); }
+  });
+  // Drum Note view (0.36, Ian's click rule): a tap on an empty step adds a hit; on a hit it plays it
+  // and chooses it (its values under the LCD); a second tap soon after removes it.
+  let lastStepTap = null;
+  function padDrumToggle(t, p, k) {
+    const on = pp.toggleHit(t, p, k, activeSample(t), velocity());
+    if (on) api.audition(activeSample(t), t); else flash(`Step ${k + 1}: hit removed.`);
+    paint();
+  }
   // Mixer view (User Guide pp. 88-89): under the pads, each track's level (a vertical fader) and
   // pan (a horizontal slider below it), as saved in the project; the macro knobs set the same
   // values (level, or pan after ▼). Double-click: level 100, pan centre.
@@ -429,7 +508,7 @@ export function buildPanel(root, api) {
       h('div', { class: 'c-l rg stepcol' }, vNote, vVel, vGate, vPat),
       h('div', { class: 'c-m rg padzone' }, grid, roll.el, tempobox),
       h('div', { class: 'c-r rg rightcol' }, vMixer, vFx, recBtn, playBtn),
-      h('div', { class: 'c-m rs status' }, lcd, tools, mixbox, sendbox, hint))));
+      h('div', { class: 'c-m rs status' }, lcd, padInspBox, tools, mixbox, sendbox, hint))));
 
   // Pads: pointer down plays, up / leave releases. In Preset view a pad picks a patch (and plays
   // it at the keyboard's C while held) or a drum sample (and plays it).
@@ -503,7 +582,12 @@ export function buildPanel(root, api) {
     }
     if (pad.dataset.step != null) {
       e.preventDefault();
-      if (drumNote() && pp?.loaded && !st.mode && st.flip == null && viewPattern(st.track)) { drumStepHold(+pad.dataset.step); return; }
+      if (drumNote() && pp?.loaded && !st.mode && st.flip == null && viewPattern(st.track)) {
+        // Shift-click (0.36): the step's micro steps, in Micro step view.
+        if (isShift(e)) { useShift(); st.sel = +pad.dataset.step; selectView('micro'); flash(`Step ${st.sel + 1}'s micro steps: pads 17-22 (or the boxes under the LCD). Note goes back.`); return; }
+        drumStepHold(+pad.dataset.step);
+        return;
+      }
       stepPress(+pad.dataset.step, e);
       return;
     }
@@ -754,9 +838,16 @@ export function buildPanel(root, api) {
       window.removeEventListener('pointercancel', up);
       st.heldStep = null;
       if (performance.now() - down < 500) {
-        const on = pp.toggleHit(t, vp.index, k, activeSample(t), velocity());
-        if (on) api.audition(activeSample(t), t);
-        paint();
+        const now = performance.now(), again = lastStepTap && lastStepTap.k === k && lastStepTap.t === t && now - lastStepTap.at < 400;
+        st.sel = k;
+        if (pp.stepHas(t, vp.index, k) && !again) {
+          lastStepTap = { k, t, at: now };
+          api.audition(pp.stepSample(t, vp.index, k), t);
+          paint();
+        } else {
+          lastStepTap = null;
+          padDrumToggle(t, vp.index, k);
+        }
       } else {
         st.stepFlip = k;
         paint();
@@ -896,9 +987,18 @@ export function buildPanel(root, api) {
     const stepView = STEP_VIEWS.includes(st.view);
     const projEdit = !!pp?.loaded && pp.edited && (stepView || ['projects', 'roll', 'mixer', 'fx', 'sidechain'].includes(st.view));
     const rollable = !!pp?.loaded && (st.view === 'note' || st.view === 'roll');
-    tools.hidden = !synth && !projEdit && !rollable;
+    const undoable = !!pp?.loaded && (stepView || st.view === 'roll');
+    tools.hidden = !synth && !projEdit && !rollable && !undoable;
     rollBtn.hidden = !rollable;
-    rollBtn.textContent = st.view === 'roll' ? 'Pads' : TRACKS[st.track].kind === 'drum' ? 'Drum grid' : 'Piano roll';
+    trackerBtn.hidden = !rollable;
+    const inRoll = st.view === 'roll' && roll.mode === 'roll', inTracker = st.view === 'roll' && roll.mode === 'tracker';
+    rollBtn.textContent = inRoll ? 'Pads' : TRACKS[st.track].kind === 'drum' ? 'Drum grid' : 'Piano roll';
+    trackerBtn.textContent = inTracker ? 'Pads' : 'Tracker';
+    rollBtn.classList.toggle('on', inRoll);
+    trackerBtn.classList.toggle('on', inTracker);
+    undoPair.hidden = !undoable || st.view === 'roll';
+    undoBtn.disabled = !pp?.canUndo;
+    redoBtn.disabled = !pp?.canRedo;
     revertBtn.hidden = !synth;
     projRevertBtn.hidden = !projEdit;
     copyBtn.classList.toggle('on', st.copying || st.mode === 'dup');
@@ -995,9 +1095,10 @@ export function buildPanel(root, api) {
     if (st.view === 'roll') {
       // "Piano roll" or "Drum grid", the pattern, and what is under the pointer.
       const drum = TRACKS[st.track].kind === 'drum';
-      if (drum) text = text.replace('Piano roll', 'Drum grid');
+      if (roll.mode === 'tracker') text = text.replace('Piano roll', 'Tracker');
+      else if (drum) text = text.replace('Piano roll', 'Drum grid');
       const pt = st.rollFocus?.t === st.track ? st.rollFocus.p : viewPattern(st.track)?.index;
-      if (pp?.loaded && pt != null && !drum) text += ` · pattern ${pt + 1} · ${scaleText()}`;
+      if (pp?.loaded && pt != null && (!drum || roll.mode === 'tracker')) text += ` · pattern ${pt + 1}${drum ? '' : ` · ${scaleText()}`}`;
       if (st.rollStatus) text += ` · ${st.rollStatus}`;
       if (pp?.loaded && pp.edited) text += ' · edited, not saved';
     }
@@ -1031,6 +1132,7 @@ export function buildPanel(root, api) {
     }
     if (vp && st.view !== 'note' && st.view !== 'pattern' && st.sel === k) cls += ' sel';
     if (st.view === 'note' && st.armed && st.sel === k) cls += ' armed';
+    if (st.view === 'note' && kind === 'drum' && st.sel === k && !padInspBox.hidden) cls += ' cursel';   // the step in the box under the LCD (0.36)
     if (kind === 'drum' && (st.heldStep === k || st.stepFlip === k)) cls += ' armed';
     if (st.mode === 'dup' && st.dupSrc === k) cls += ' src';
     return cls;
@@ -1477,7 +1579,10 @@ export function buildPanel(root, api) {
     if (!grid.hidden && grid.offsetHeight) lastGridH = grid.offsetHeight;
     grid.hidden = st.view === 'tempo' || st.view === 'roll';
     roll.el.hidden = st.view !== 'roll';
-    if (st.view === 'roll') roll.el.style.height = `${(lastGridH || 330) + LANE_PX}px`;   // the pads' height, plus the automation lane under the roll
+    const padTg = pp?.loaded && PAD_INSP_VIEWS.includes(st.view) ? editTarget() : null;
+    padInspBox.hidden = !padTg || (st.view === 'note' && TRACKS[st.track].kind !== 'drum' && (!st.armed || st.sel == null));
+    if (!padInspBox.hidden) padInsp.paint();
+    if (st.view === 'roll') roll.el.style.height = `${(lastGridH || 330) + (roll.mode === 'tracker' ? 34 + 112 : LANE_PX)}px`;   // the Tracker has no lane, so the panel's buttons keep nearer their size (as RhythmDECK 0.7.2)   // the pads' height, plus the automation lane under the roll
     trackBtns.forEach((b, i) => { const on = i === st.track; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     viewBtns.forEach((b) => { const on = b.dataset.view === st.view || b.dataset.secondary === st.view; b.classList.toggle('on', on); b.classList.toggle('second', b.dataset.secondary === st.view); b.setAttribute('aria-pressed', String(on)); });
     vol.refresh();
@@ -1505,9 +1610,11 @@ export function buildPanel(root, api) {
     if (v.id === 'sidechain') { setHint(pp?.loaded ? `Side chain for ${st.scPage ? 'MIDI 1 (row 3) and MIDI 2 (row 4)' : 'Synth 1 (row 3) and Synth 2 (row 4)'}: Off, or presets 1-7 (how the drum ducks the track). Pads 5-8: the drum that ducks ${TRACKS[st.scTrack].label} (the track whose preset you pressed last). ${st.scPage ? '▲ for Synth 1 and 2.' : '▼ for MIDI 1 and 2.'} A muted drum doesn't duck. Save keeps it.${st.scPage ? ' The MIDI tracks\' side chains act on the Circuit Tracks\' rear inputs; the browser keeps and saves them but doesn\'t play them.' : ''}` + saveHint : none); paintSidechain(); return; }
     if (v.id === 'roll') {
       const drum = t.kind === 'drum';
-      setHint(!pp?.loaded ? none : drum
-        ? 'Drum grid: Drum 1-4 against the steps, each row the pattern its track plays. Click an empty cell to add a hit (with the track\'s sample), click a hit to hear it, double-click it to remove it; scroll the wheel over a hit for its velocity. Marks along a hit\'s foot are its six micro steps: Shift-click a cell (or click a hit with micro-step hits, outlined) to turn them on or off. Pink hits play a sample of their own (click one to hear it, hover for its name; change it in Note view). The automation lane underneath shows a recorded knob (choose it in its list): drag to draw values (Shift: sixths of a step), double-click a step to clear it. Pads (or Note) goes back.' + saveHint
-        : `Piano roll (${scaleText()}): click to add a note (drag right for a longer one), drag a note to move it, drag its right edge to change its length (whole steps; hold Shift for sixths), Shift-drag it to move it in sixths of a step (its micro step), click it to hear it, double-click it to remove it, scroll the wheel over it for velocity. ▼ ▲ scroll an octave. The automation lane underneath shows a recorded knob (choose it in its list): drag to draw values (Shift: sixths of a step), double-click a step to clear it. Pads (or Note) goes back.` + saveHint);
+      const tools2 = ' The toolbar has Undo / Redo (Ctrl+Z) and Zoom; the box at the bottom shows every value of the chosen step to type, pick or wheel.';
+      if (roll.mode === 'tracker') setHint(!pp?.loaded ? none : `Tracker of ${t.label} (the track buttons, the mini grid or ←→ choose another): one row per step, every value as text. Click an empty row to add a ${drum ? 'hit' : 'note'}, click a step to hear and choose it${drum ? '' : ' (click a note name to choose that note)'}, double-click it to clear it, Shift-click for its micro steps; scroll the wheel over a value of the chosen row to change it (Shift: by ten, an octave or a sixth). ↑↓ choose the step, Enter adds or removes, Delete removes. The mini grid on the left shows all eight tracks. Tracker (or Pads) goes back.` + tools2 + saveHint);
+      else setHint(!pp?.loaded ? none : drum
+        ? 'Drum grid: Drum 1-4 against the steps, each row the pattern its track plays. Click an empty cell to add a hit (with the track\'s sample), click a hit to hear and choose it, double-click it to remove it; scroll the wheel over a hit for its velocity; click D1-D4 to choose the drum. Marks along a hit\'s foot are its six micro steps: Shift-click a cell (or click a hit with micro-step hits, outlined) to turn them on or off. Pink hits play a sample of their own (click one to hear it, hover for its name; change it in Note view or the box at the bottom). The automation lane underneath shows a recorded knob (choose it in its list): drag to draw values (Shift: sixths of a step), double-click a step to clear it. ←→ step, ↑↓ drum, Enter adds or removes, Delete removes. Pads (or Note) goes back.' + tools2 + saveHint
+        : `Piano roll (${scaleText()}): click to add a note (drag right for a longer one), drag a note to move it, drag its right edge to change its length (whole steps; hold Shift for sixths), Shift-drag it to move it in sixths of a step (its micro step), click it to hear and choose it, double-click it to remove it, Shift-click it for its micro step, scroll the wheel over it for velocity. ▼ ▲ scroll an octave. The automation lane underneath shows a recorded knob (choose it in its list): drag to draw values (Shift: sixths of a step), double-click a step to clear it. ←→ step, ↑↓ move the chosen note (Shift: an octave) or the dashed cursor, Enter adds or removes a note, Delete removes the chosen note. Pads (or Note) goes back.` + tools2 + saveHint);
       roll.paint();
       roll.playhead(st.pos);
       return;
@@ -1580,5 +1687,5 @@ export function buildPanel(root, api) {
   paint();
   // selectTrack: a track chosen on the Circuit Tracks itself (0 Synth 1 … 7 Drum 4).
   // selectView: a view chosen on the Circuit Tracks itself (an id from VIEWS).
-  return { paint, refresh, step, projectLoaded, macroSlot, mixKnobs, recNote, recStep, setRecord: (on) => setRecord(on), recording: () => !!st.rec, lane: () => roll.lane, selectTrack: (i) => { if (i >= 0 && i < TRACKS.length) selectTrack(i); }, selectView: (id) => { if (VIEWS.some((v) => v.id === id) && id !== st.view) selectView(id); }, state: st };
+  return { undoProject: (redo) => roll.undoRedo(redo), paint, refresh, step, projectLoaded, macroSlot, mixKnobs, recNote, recStep, setRecord: (on) => setRecord(on), recording: () => !!st.rec, lane: () => roll.lane, selectTrack: (i) => { if (i >= 0 && i < TRACKS.length) selectTrack(i); }, selectView: (id) => { if (VIEWS.some((v) => v.id === id) && id !== st.view) selectView(id); }, state: st };
 }

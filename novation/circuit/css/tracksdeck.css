@@ -822,3 +822,137 @@ body.doc { display: block; overflow: auto; }
 .midi-ch th, .midi-ch td { padding: 3px 10px 3px 0; text-align: left; }
 .midi-ch thead th { color: var(--muted); font-weight: 500; font-size: .8rem; }
 .midi-ch tbody th { font-weight: 600; }
+
+/* Editing tools (TracksDECK 0.36, js/pw/roll.js, ported from RhythmDECK 0.6-0.7.5 css/rhythmdeck.css): toolbar (undo, redo, zoom), scroll bars when zoomed, sample
+   names on hits, a keyboard cursor and the step inspector under the lane. */
+.ct .tgrid .rg-tools { flex: none; display: flex; align-items: center; gap: 5px; height: 28px; margin-bottom: 6px; flex-wrap: nowrap; overflow: hidden; }
+.ct .tgrid .rg-tools .btn { min-width: 30px; padding: 0 9px; height: 26px; }
+.ct .tgrid .rg-tools .btn:disabled { opacity: .4; cursor: default; }
+.ct .tgrid .rg-sep { width: 1px; height: 18px; background: #ffffff22; margin: 0 4px; }
+.ct .tgrid .rg-lab, .ct .tgrid .rg-zlab { font: 600 .7rem var(--head); color: var(--muted); }
+.ct .tgrid .rg-zlab { font-family: var(--mono); min-width: 3.2em; }
+.ct .tgrid .rg-help { margin-left: auto; font: .68rem var(--head); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct .tgrid .roll-scroll, .ct .tgrid[data-kind=drum] .roll-scroll { overflow: auto; scrollbar-width: thin; scrollbar-color: #5a5a6a #1c1c24; }
+.ct .tgrid .roll-keys { background: #15151d; }
+.ct .tgrid .roll-keys .rk { height: var(--rh, 13px); line-height: calc(var(--rh, 13px) - 1px); }
+.ct .tgrid .roll-row.black, .ct .tgrid .roll-row.root { height: var(--rh, 13px); }
+.ct .tgrid .rnote { height: calc(var(--rh, 13px) - 2px); overflow: hidden; }
+.ct .tgrid .rnote.flip { background: #e58bc0; }
+.ct .tgrid .rnote .rname { position: absolute; left: 4px; right: 8px; top: 50%; transform: translateY(-50%); font: 700 9px var(--mono); color: #12111a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.ct .tgrid .dcell .dname { position: absolute; left: 4px; right: 4px; top: 50%; transform: translateY(-60%); font: 700 9px var(--mono); color: #12111a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; text-align: left; }
+.ct .tgrid .rcursor { position: absolute; box-sizing: border-box; border: 2px dashed #fff; border-radius: 3px; pointer-events: none; z-index: 1; }
+.ct .tgrid .lane-scroll { flex: 1; overflow: hidden; }
+.ct .tgrid .rg-insp { flex: none; margin-top: 6px; padding: 5px 8px; border-radius: 8px; background: #1d1b2c; border: 1px solid #3d3766; font: .72rem var(--mono); color: #d9d4ff; display: flex; flex-direction: column; gap: 4px; }
+.ct .tgrid .rg-insp[hidden] { display: none; }
+.ct .tgrid .ri-row { display: flex; align-items: center; gap: 4px 7px; flex-wrap: wrap; min-height: 24px; }
+.ct .tgrid .ri-f { display: inline-flex; align-items: center; gap: 4px; }
+.ct .tgrid .ri-f > span, .ct .tgrid .ri-lab { color: #9a97b8; font: 600 .68rem var(--head); }
+.ct .tgrid .ri-v { font: 600 .72rem var(--mono); height: 22px; box-sizing: border-box; border-radius: 4px; border: 1px solid #4a4480; background: #0f1014; color: #e6e2ff; padding: 0 4px; }
+.ct .tgrid input.ri-v { width: 3.6em; text-align: center; -moz-appearance: textfield; }
+.ct .tgrid input.ri-v::-webkit-inner-spin-button { display: none; }
+.ct .tgrid input.ri-v[data-f="note"] { width: 3.4em; }
+.ct .tgrid input.ri-v[data-f^="lock:"] { width: 2.7em; }
+.ct .tgrid .ri-row + .ri-row .ri-f { gap: 2px; }
+.ct .tgrid input.ri-v.sub { border-style: dashed; }
+.ct .tgrid select.ri-v[data-f="sample"] { max-width: 160px; }
+.ct .tgrid .ri-tick { width: 18px; }
+.ct .tgrid .ri-v:focus { outline: none; border-color: var(--tc, #ffb057); color: var(--tc, #ffb057); }
+.ct .tgrid .rg-insp .btn { height: 22px; min-width: 26px; padding: 0 7px; font-size: .7rem; }
+.ct .tgrid .ri-note { color: var(--muted); font-family: var(--head); }
+.ct .tgrid .ri-micro { display: inline-flex; gap: 2px; }
+.ct .tgrid .ri-tick { width: 20px; height: 22px; border-radius: 3px; border: 1px solid #3d3a55; background: #26262f; color: #8d8aa8; font: 600 .66rem var(--mono); cursor: pointer; padding: 0; }
+.ct .tgrid .ri-tick.on { background: var(--tc, #ffb057); color: #12111a; border-color: transparent; }
+.micropop .mp-tick.cur, .ct .tgrid .ri-tick.cur { outline: 2px solid #fff; outline-offset: 1px; }
+.ct .lane .lane-tick.cur { stroke: #fff; stroke-width: 2; }
+.ct .tgrid select.ri-v { appearance: auto; }
+.ct .tgrid input.ri-v[data-f^="lock:"] { width: 2.5em; }
+/* a steady height, so the grid and lane above don't move when another step is chosen */
+.ct .tgrid .rg-insp { height: 88px; box-sizing: border-box; overflow-y: auto; scrollbar-width: thin; }
+.ct .tgrid .ri-row { flex: none; }
+.ct .tgrid .rg-insp { height: 96px; }
+.ct .tgrid .rg-insp { height: auto; min-height: 106px; overflow: visible; }
+.ct .tgrid .ri-row + .ri-row { gap: 4px 6px; }
+/* Step views (0.6): the chosen step's values under the LCD; Undo / Redo beside the grid buttons */
+.ct .padinsp[hidden], .ct .undo-pair[hidden] { display: none; }
+.ct .padinsp .rg-insp { margin: 0 0 6px; min-height: 0; }
+.ct .pad-tools .undo-pair { display: inline-flex; gap: 6px; margin-left: 6px; }
+.ct .pad-tools .undo-pair .btn:disabled { opacity: .4; cursor: default; }
+
+/* Tracker (0.7, js/rd/rgrid.js, mock-up option C): a mini grid of the eight tracks on the left, one
+   row per step of the chosen track on the right, every value as text. */
+.ct .tgrid .rtrk { flex: 1; min-height: 0; display: flex; gap: 8px; }
+.ct .tgrid .rtrk[hidden] { display: none; }
+.ct .tgrid .rt-mini { flex: none; width: 180px; padding: 6px; border-radius: 8px; background: #101016; border: 1px solid #ffffff14; box-sizing: border-box; overflow: hidden; }
+.ct .tgrid .rt-mgrid { display: grid; grid-template-columns: 14px repeat(var(--mn, 16), 1fr); gap: 2px; align-items: center; }
+.ct .tgrid .rt-ml { font: 700 .68rem var(--mono); color: var(--tc); cursor: pointer; text-align: center; }
+.ct .tgrid .rt-ml.cur { text-decoration: underline; }
+.ct .tgrid .rt-mc { display: block; height: 10px; border-radius: 2px; background: #26262f; cursor: pointer; }
+.ct .tgrid .rt-mc.out { background: #17171f; }
+.ct .tgrid .rt-mc.cur { box-shadow: inset 0 0 0 1px #ffffff30; }
+.ct .tgrid .rt-mc.on { background: var(--tc); }
+.ct .tgrid .rt-mc.chosen { outline: 1.5px solid #fff; outline-offset: -1px; }
+.ct .tgrid .rt-mc.play { box-shadow: 0 0 0 1.5px #ffffffc0; }
+.ct .tgrid .rt-mhint { margin: 8px 0 0; font: .66rem var(--head); color: var(--muted); }
+.ct .tgrid .rt-wrap { flex: 1; min-width: 0; overflow: auto; border-radius: 8px; background: #101016; border: 1px solid #ffffff14; scrollbar-width: thin; scrollbar-color: #5a5a6a #1c1c24; }
+.ct .tgrid .rt-table { font: 600 var(--trf, .74rem) var(--mono); color: #e6e2ff; min-width: 440px; }
+.ct .tgrid .rt-row { display: grid; align-items: center; height: var(--trh, 22px); box-sizing: border-box; padding: 0 6px; border-bottom: 1px solid #ffffff0d; }
+.ct .tgrid .rt-head { position: sticky; top: 0; z-index: 1; background: #15151d; color: #9a97b8; font-family: var(--head); cursor: default; }
+.ct .tgrid .rt-c { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 6px; }
+.ct .tgrid .rt-row:not(.on):not(.rt-head) { color: #5d5a72; }
+.ct .tgrid .rt-row.beat .rt-step { color: var(--tc); }
+.ct .tgrid .rt-row.out:not(.rt-head) { background: #0b0b10; opacity: .6; }
+.ct .tgrid .rt-row:not(.rt-head):hover { background: #ffffff08; }
+.ct .tgrid .rt-row.chosen { background: color-mix(in srgb, var(--tc) 22%, #1d1b2c); box-shadow: inset 3px 0 0 var(--tc); }
+.ct .tgrid .rt-row.play { box-shadow: inset 0 0 0 1px #ffffffa0; }
+.ct .tgrid .rt-row.chosen.play { box-shadow: inset 3px 0 0 var(--tc), inset 0 0 0 1px #ffffffa0; }
+.ct .tgrid .rt-sample.flip { color: #e58bc0; }
+.ct .tgrid .rt-locks { color: #b9b4dd; font-weight: 500; }
+.ct .tgrid .rt-micro { display: flex; gap: 2px; align-items: center; }
+.ct .tgrid .rt-micro i { width: 7px; height: 7px; border-radius: 50%; box-sizing: border-box; border: 1px solid #6a6790; flex: none; }
+.ct .tgrid .rt-micro i:hover { border-color: #fff; }
+.ct .tgrid .rt-micro i.on { background: #e6e2ff; border-color: #e6e2ff; }
+.ct .tgrid .rt-micro i.cur { background: var(--tc); border-color: #fff; }
+.ct .tgrid .rt-row.on.chosen .rt-velocity:hover, .ct .tgrid .rt-row.on.chosen .rt-note:hover, .ct .tgrid .rt-row.on.chosen .rt-gate:hover, .ct .tgrid .rt-row.on.chosen .rt-probability:hover, .ct .tgrid .rt-row.on.chosen .rt-sample:hover { color: var(--tc); }
+
+/* Cursors (0.7.3, Ian): the ordinary arrow over hits, notes and tracker rows, so a big hand doesn't
+   hide a small step; the hand shows only while a note is dragged, and ↔ on a note's right edge. */
+.ct .tgrid .dcell, .ct .tgrid .rnote, .ct .tgrid .rt-row, .ct .tgrid .rt-mc { cursor: default; }
+.ct .tgrid .roll-area.drag-move, .ct .tgrid .roll-area.drag-move .rnote { cursor: grabbing; }
+.ct .tgrid .roll-area.drag-size, .ct .tgrid .roll-area.drag-size .rnote { cursor: ew-resize; }
+/* Sample and Note views (0.7.5, Ian): a ring on the step shown in the box under the LCD. */
+.ct .tracks .pad.step.cursel { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #ffffff80; }
+
+/* TracksDECK specifics (0.36): track colours, rows that zoom, the chosen note / step / column, notes in the tracker and inspector */
+.ct .tgrid { --tc: var(--s1); }
+.ct .tgrid[data-trk="1"], .ct .tgrid [data-trk="1"] { --tc: var(--s2); }
+.ct .tgrid[data-trk="0"], .ct .tgrid [data-trk="0"] { --tc: var(--s1); }
+.ct .tgrid[data-trk="2"], .ct .tgrid [data-trk="2"], .ct .tgrid[data-trk="3"], .ct .tgrid [data-trk="3"] { --tc: var(--midi, #ffb057); }
+.ct .tgrid[data-trk="4"], .ct .tgrid [data-trk="4"], .ct .tgrid[data-trk="5"], .ct .tgrid [data-trk="5"], .ct .tgrid[data-trk="6"], .ct .tgrid [data-trk="6"], .ct .tgrid[data-trk="7"], .ct .tgrid [data-trk="7"] { --tc: var(--drum, #ff7a59); }
+.ct .tgrid .rt-ml.t1, .ct .tgrid .rt-mc.t1 { --tc: var(--s1); } .ct .tgrid .rt-ml.t2, .ct .tgrid .rt-mc.t2 { --tc: var(--s2); }
+.ct .tgrid .rt-ml.t3, .ct .tgrid .rt-mc.t3, .ct .tgrid .rt-ml.t4, .ct .tgrid .rt-mc.t4 { --tc: var(--midi, #ffb057); }
+.ct .tgrid .rt-ml.t5, .ct .tgrid .rt-mc.t5, .ct .tgrid .rt-ml.t6, .ct .tgrid .rt-mc.t6, .ct .tgrid .rt-ml.t7, .ct .tgrid .rt-mc.t7, .ct .tgrid .rt-ml.t8, .ct .tgrid .rt-mc.t8 { --tc: var(--drum, #ff7a59); }
+.ct .tgrid .rt-ml { font-size: .6rem; }
+.ct .tgrid .rt-mgrid { grid-template-columns: 18px repeat(var(--mn, 16), 1fr); }
+.ct .tgrid .rt-mini { width: 196px; }
+.ct .tgrid .rt-table[data-kind="synth"] .rt-row { grid-template-columns: 2.6em minmax(8em, 1.6fr) 4.6em 3.9em 3.9em 64px minmax(5em, 1fr); }
+.ct .tgrid .rt-table[data-kind="drum"] .rt-row { grid-template-columns: 2.6em minmax(7em, 1.4fr) 2.8em 3.9em 64px minmax(5em, 1fr); }
+.ct .tgrid .rt-notes b { font-weight: 600; }
+.ct .tgrid .rt-notes b.cur { color: #12111a; background: var(--tc); border-radius: 3px; padding: 0 2px; }
+.ct .tgrid .rt-row.on.chosen .rt-notes:hover { color: var(--tc); }
+.ct .tgrid .ri-notes { display: inline-flex; gap: 3px; flex-wrap: wrap; }
+.ct .tgrid .ri-chip { height: 22px; min-width: 30px; padding: 0 5px; border-radius: 4px; border: 1px solid #4a4480; background: #26262f; color: #e6e2ff; font: 600 .7rem var(--mono); cursor: pointer; }
+.ct .tgrid .ri-chip.cur { background: var(--tc); color: #12111a; border-color: transparent; }
+.ct .tgrid .ri-tie { accent-color: var(--tc); margin: 0; }
+.ct .tgrid.roll[data-kind=drum] .roll-scroll { overflow: auto; }
+.ct .tgrid .roll-scroll { overflow: auto; }
+.ct .tgrid .roll-area { flex: none; }
+.ct .tgrid .rnote { height: calc(var(--rh, 13px) - 2px); }
+.ct .tgrid .rnote.chosen { outline: 2px solid #fff; outline-offset: -1px; opacity: 1 !important; z-index: 1; }
+.ct .tgrid .roll-selcol { position: absolute; top: 0; bottom: 0; background: #ffffff0d; box-shadow: inset 1px 0 0 #ffffff26, inset -1px 0 0 #ffffff26; pointer-events: none; }
+.ct .tgrid .dcell.chosen { outline: 2px solid #fff; outline-offset: -2px; }
+.ct .tgrid .dcell.on.chosen { opacity: 1 !important; }
+.ct .tgrid .roll-keys .dk { cursor: pointer; }
+.ct .tgrid .lane-axis { width: 46px; }
+.ct .tgrid .rt-micro i { cursor: pointer; }
+.ct .padinsp.tgrid .rg-insp { margin: 0 0 6px; min-height: 0; }
+.ct .pad-tools .rollbtn.on { box-shadow: inset 0 0 0 1px currentColor; }

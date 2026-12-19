@@ -1,0 +1,28 @@
+# TracksDECK editing tools handoff (0.36, 19 Dec 2026)
+
+RhythmDECK's editing tools (0.6-0.7.5, `docs/rhythmdeck-handoff.md`) ported to TracksDECK at Ian's request.
+
+## Where things are
+
+| File | What |
+|---|---|
+| `js/pw/project.js` | Undo / redo: `resetHistory`, `mark`, `commit`, `undo`, `redo` (snapshots of `entry.project` with levels and pans). `edit()`, `sceneEdited()`, `setMix()`, `fxEdited()` and `recRefresh()` commit. Load and Revert clear it. |
+| `js/pw/roll.js` | Piano roll / drum grid plus toolbar (undo, redo, zoom), click rule, selection, keys, the Tracker (`paintTracker`, `.rtrk`), and `buildInspector` (step box, also used under the LCD by `panel.js`). |
+| `js/pw/panel.js` | Tracker button, Undo / Redo under the pads, `mark()` on each press / key / run of wheel turns, step box under the LCD (`PAD_INSP_VIEWS`), drum Note view click rule, ring (`.cursel`), ←→ in step views (`padMove`). |
+| `js/tracksdeck.js` | Ctrl+Z / Ctrl+Y undo the project on the TRACKS face, the patch on the EDITOR face. |
+| `css/tracksdeck.css` | End of file: `.tgrid` styles (copied from `css/rhythmdeck.css`, track colours via `--tc`). |
+| `tests/ui_tracksdeck_edit.cjs` | Browser test and screenshots (`SCHEME=dark`). `tests/ui_edit.cjs` follows the new click rule. |
+
+## Differences from RhythmDECK
+
+- A Tracks synth step holds up to 6 notes: the piano roll and tracker choose a note (`selNote`); the step box edits that note, or every note when none is chosen (click a chip again to unchoose). Micro step = where the notes start (delay), not six separate hits as on drums.
+- Shift-drag in the piano roll still moves a note in sixths; Shift-click without moving opens the micro-step box.
+- Tracker height is the pads plus the step box (toolbar included), so the side buttons don't stretch as much as with the lane.
+
+## Not done / open
+
+- Not undone: tempo, swing, mutes, Mute Recall, macro knobs, patch choices (the patch editor has its own undo).
+- Synth Note view keeps its armed-step behaviour (a step press arms it for the keys); the click rule applies to drum steps there.
+- Copy / paste of steps, typing straight into tracker cells.
+- Known failures that are the same on main: `ui_roll.cjs` drag check, `ui_micro.cjs` and `ui_auto.cjs` need their own packs (Blue Monday, Apricots).
+- Untested on Ian's packs and machine.
