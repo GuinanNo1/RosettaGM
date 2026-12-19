@@ -43,7 +43,7 @@ const DEFAULT_SAMPLES = [0, 2, 4, 6, 8, 10, 12, 14];
 const pad3 = (n) => String(n).padStart(3, '0');
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 import { PLAYBACK_MODES } from './rplayer.js?v=20261219mo';
-import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261219t2';
+import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261219t3';
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -267,7 +267,7 @@ export function buildPanel(root, api) {
     paint();
   }
   const grid = h('div', { class: 'pads', role: 'group', 'aria-label': 'Pads' });
-  let lastGridH = 0;
+  let lastGridH = 0, lastInspH = 0;
   const LANE_PX = 124 + 34 + 112;   // under and over the grid: the step lane, the toolbar (0.6) and the step inspector (0.6)
   const dgrid = buildGrid({
     pp: () => pp, track: () => st.track, selectTrack: (t) => selectTrack(t),
@@ -1290,6 +1290,7 @@ export function buildPanel(root, api) {
     sendbox.hidden = st.view !== 'fx';
     tempobox.hidden = st.view !== 'tempo';
     if (!grid.hidden && grid.offsetHeight) lastGridH = grid.offsetHeight;
+    if (!padInspBox.hidden && padInspBox.offsetHeight) lastInspH = padInspBox.offsetHeight;
     grid.hidden = st.view === 'tempo' || st.view === 'grid';
     dgrid.el.hidden = st.view !== 'grid';
     padInspBox.hidden = !pp?.loaded || !PAD_INSP_VIEWS.includes(st.view) || !editTarget();
@@ -1297,7 +1298,9 @@ export function buildPanel(root, api) {
     undoPair.hidden = st.view === 'grid';
     undoBtn.disabled = !pp?.canUndo;
     redoBtn.disabled = !pp?.canRedo;
-    if (st.view === 'grid') dgrid.el.style.height = `${(lastGridH || 330) + LANE_PX}px`;
+    // The tracker (0.7.2, Ian) takes only the room of the pads and the step box under them, so the
+    // panel keeps the hardware's square buttons; the drum grid and piano roll add their lane.
+    if (st.view === 'grid') dgrid.el.style.height = `${(lastGridH || 330) + (dgrid.mode === 'tracker' ? (lastInspH || 40) : LANE_PX)}px`;
     trackBtns.forEach((b, i) => { const on = i === st.track; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     viewBtns.forEach((b) => { const on = b.dataset.view === st.view || b.dataset.secondary === st.view; b.classList.toggle('on', on); b.classList.toggle('second', b.dataset.secondary === st.view); b.setAttribute('aria-pressed', String(on)); });
     vol.refresh();
