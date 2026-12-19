@@ -119,7 +119,7 @@ export function wavBytes(x, gain = 1) {
 export const jobKey = (j) => `${j.group}|${j.note}|${j.vel}|${j.hold.toFixed(3)}|${j.tail}|${j.bpm}|${Array.from(j.patch).join(',')}`;
 
 // Render a set of jobs: Map(id -> WAV bytes). jobs: [{ id, group, patch, note, vel, hold,
-// tail, bpm }]; renders with the same `group` (patch) share one normalising gain.
+// tail, bpm, scale? }]; renders with the same `group` (patch) share one normalising gain.
 // render: async (job) -> Float32Array (default: renderNote with the engine).
 // cache: Map(jobKey -> trimmed Float32Array), kept by the caller between conversions.
 // onProgress(done, total).
@@ -133,11 +133,16 @@ export async function renderJobs(jobs, { engine, render = null, cache = new Map(
     raw.set(j.id, cache.get(k));
     onProgress?.(++done, jobs.length);
   }
+  // A job's `scale` (C2C 0.9, from its steps' velocities) makes its render that much louder
+  // against the patch's others before the patch's gain is set.
+  const scaleOf = new Map(jobs.map((j) => [j.id, j.scale ?? 1]));
   const out = new Map();
   for (const g of new Set(jobs.map((j) => j.group))) {
     const ids = jobs.filter((j) => j.group === g).map((j) => j.id);
-    const gain = patchGain(ids.map((id) => raw.get(id)));
-    for (const id of ids) out.set(id, wavBytes(raw.get(id), gain));
+    let peak = 0;
+    for (const id of ids) { const x = raw.get(id), sc = scaleOf.get(id); for (let i = 0; i < x.length; i++) peak = Math.max(peak, Math.abs(x[i]) * sc); }
+    const gain = peak > 0 ? PEAK / peak : 1;
+    for (const id of ids) out.set(id, wavBytes(raw.get(id), gain * scaleOf.get(id)));
   }
   return out;
 }

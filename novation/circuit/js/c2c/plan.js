@@ -25,9 +25,10 @@ import { sourceMix } from '../m2r/mix.js';
 import { buildLayoutProject, buildRhythmPack, wavSeconds, SAMPLE_LIMIT } from '../m2r/build.js?v=20261202micro';
 import { PPQ, ampEnvelope } from '../song.js';
 import { getName } from '../pw/params.js';
-import { chooseRoots, noteName, WIDER } from './coverage.js?v=20261202c2c2';
+import { chooseRoots, noteName, WIDER, serves, ampVel } from './coverage.js?v=20261219vel';
+import { P } from '../pw/params.js';
 import { monoLine, writeTuneLocks } from './mono.js?v=20261203tune';
-import { tailSeconds, MAX_SAMPLE_SECONDS } from './render.js?v=20261204lead';
+import { tailSeconds, MAX_SAMPLE_SECONDS } from './render.js?v=20261219vel';
 
 export { projectChoices };
 export const DIRECTIONS = {
@@ -54,7 +55,7 @@ export function synthPatches(src, project) {
 // opts: {
 //   instNames: RhythmInstGM's 128 sample names (the plan's stand-in pitches),
 //   kit: 16 RhythmDrumGM kit entries (only for drums with no sample of their own),
-//   coverage: 'octave' | 'patch' | 'pitch',
+//   coverage: 'octave' | 'patch' | 'pitch' | 'pitchvel',
 //   parts: Map(source id -> { on, voices }) from the page,
 //   mono: Set(source id) of synth parts to play as a mono line on one track,
 //   mutes: Set(Rhythm track) left silent (preview and pack),
@@ -121,10 +122,20 @@ export function planTracksToRhythm(src, entry, opts) {
       if (slot == null) { warnings.tooMany++; continue; }
       let hold = g.hold;
       if (hold + 0.5 > MAX_SAMPLE_SECONDS) { hold = MAX_SAMPLE_SECONDS - 0.5; warnings.longCut++; }
+      // 'pitchvel': velocity and length in the name ("v100 0.21s").
+      const v = g.vlo == null ? '' : `v${g.vel} ${g.secs.toFixed(2)}s`;
+      // Velocity (0.9): the Tracks' amp follows velocity squared through Env 1 Velocity, the
+      // Rhythm's linearly, so each step's Rhythm velocity is its Tracks level against the
+      // render's. A step louder than its render would need more than 127, so the render is
+      // made louder by `scale` (the loudest step's ratio) and every step that much quieter.
+      const setting = p.bytes[P.env1_velocity.a];
+      const ratio = (u) => ampVel(setting, u.vel) / ampVel(setting, g.vel);
+      const scale = Math.max(1, ...uses[p.index].filter((u) => serves(g, u)).map(ratio));
       renders.push({
-        id: `S${p.index + 1}_${g.root}`, group: `S${p.index + 1}`, patchIndex: p.index, slot,
-        name: `${p.name} ${noteName(g.root)}`, root: g.root, pitches: g.pitches,
-        note: g.root, vel: g.vel, hold, tail: p.tail, bpm: plan.tempo, patch: p.bytes,
+        id: `S${p.index + 1}_${g.root}${v && '_' + v.replace(' ', '_')}`, group: `S${p.index + 1}`, patchIndex: p.index, slot,
+        name: `${p.name} ${noteName(g.root)}${v && ' ' + v}`, root: g.root, pitches: g.pitches, vlo: g.vlo, vhi: g.vhi, secs: g.secs,
+        note: g.root, vel: g.vel, hold, tail: p.tail, bpm: plan.tempo, patch: p.bytes, scale,
+        stepVel: (u) => Math.max(1, Math.min(127, Math.round(127 * ratio(u) / scale))),
       });
     }
   }
@@ -137,9 +148,10 @@ export function planTracksToRhythm(src, entry, opts) {
       continue;
     }
     for (const u of uses[p.index]) {
-      const r = renders.find((x) => x.patchIndex === p.index && x.pitches.has(u.pitch));
+      const r = renders.find((x) => x.patchIndex === p.index && serves(x, u));
       if (!r) { u.st.sample = null; continue; }
       u.st.sample = r.slot;
+      u.st.vel = r.stepVel(u);
       u.st.byte = Math.max(0, Math.min(127, 72 + u.pitch - r.root));
     }
   }
@@ -158,8 +170,11 @@ export function planTracksToRhythm(src, entry, opts) {
     plan.active[ti] = plan.active[ti] && t.notes > 0;
   }
 
+  // Synth tracks play Gated, except renders made per note length ('pitchvel'), which hold each
+  // note for its own gate and carry its release: those play One Shot (0.9).
+  const gatedTracks = synthTracks.filter((ti) => coverage !== 'pitchvel' || gm[plan.tracks[ti].src[0]] != null);
   return {
-    direction: 'tracks-rhythm', coverage, m, plan, own, names, patches, renders, synthTracks, gm,
+    direction: 'tracks-rhythm', coverage, m, plan, own, names, patches, renders, synthTracks, gatedTracks, gm,
     monoTracks, locks: monoRes.locks, monoStats: monoRes.stats, warnings,
     midiParts: m.sources.filter((s) => s.kind === 'midi'),
     usesCount: uses[0].length + uses[1].length,
@@ -200,7 +215,8 @@ export async function convertTracksToRhythm(src, entry, opts, render) {
     const prep = planTracksToRhythm(src, entry, { ...opts, coverage: mode });
     const wavs = await render(prep.renders, prep);
     const seconds = packSeconds(prep.plan, ownRep, wavs, prep.renders, opts.gmBytes);
-    const fits = seconds <= SAMPLE_LIMIT - HEADROOM;
+    // Renders with no free sample slot left (128 in all) are as much a reason to widen.
+    const fits = seconds <= SAMPLE_LIMIT - HEADROOM && !prep.warnings.tooMany;
     if (fits || !WIDER[mode]) return { prep, wavs, ownRep, seconds, widened: tried.slice(0, -1), over: !fits };
     mode = WIDER[mode];
   }
@@ -216,7 +232,7 @@ export async function buildTracksToRhythm(res, base, settings) {
   const d = proj.bytes;
   plan.tracks.forEach((t, ti) => {
     if (!t) return;
-    d[TAIL + ROWS + ROW * ti + ROW_MODE] = prep.synthTracks.includes(ti) ? PLAYBACK.gated : PLAYBACK.oneShot;
+    d[TAIL + ROWS + ROW * ti + ROW_MODE] = prep.gatedTracks.includes(ti) ? PLAYBACK.gated : PLAYBACK.oneShot;
   });
   writeTuneLocks(d, prep.locks);
   const replace = new Map(ownRep);
