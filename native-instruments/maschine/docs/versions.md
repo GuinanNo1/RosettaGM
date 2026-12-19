@@ -8,7 +8,7 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Tool | Current | Shown as |
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
-| MIDI2Maschine | 0.7 | For testing · v0.7 |
+| MIDI2Maschine | 0.8 | For testing · v0.8 |
 | Circuit2Maschine | 0.6.1 | For testing · v0.6.1 |
 | EP2Maschine | 0.2 | For testing · v0.2 |
 | Move2Maschine | 0.2 | For testing · v0.2 |
@@ -21,6 +21,17 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
   groups at 0 dB summed to +11 dBFS peaks and -3.7 dBFS RMS in its loudest scene, so the master Limiter squashed
   the mix. The fader floats are `plan.groups[].fader` (found with `tools/mplus_faders.py`); the shared writer
   writes them only when the spec has `fader`, so the other converters' output is unchanged.
+
+## MIDI2Maschine 0.8 (19 Dec 2026)
+
+- The MaschineGM sounds are step 2 (both modes), right after loading the MIDI file. "Put the sounds the song
+  needs into the download" is ticked by default; untick it when the pack is already on the Maschine (Ian).
+  Without a pack chosen, the download asks for it (or the untick).
+- Previews: once the pack zip (or, in Advanced, its Sounds folder) is chosen, the song and part previews play
+  the pack's own zones (root, loop) instead of EP_GM; sounds missing from the pack fall back to EP_GM. Without
+  the pack, the EP_GM drum samples now follow the kit picked in Advanced (`kit` on the preview track, the
+  EP_GM kit's `gs_program`); before, every kit previewed as Standard.
+- The browser can't fetch the release zip itself (no CORS on GitHub release downloads), so the user chooses it.
 
 ## MIDI2Maschine 0.7, Circuit2Maschine 0.6, EP2Maschine 0.2, Move2Maschine 0.2 (17 Dec 2026)
 

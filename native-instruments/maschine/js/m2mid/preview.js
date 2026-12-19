@@ -5,7 +5,7 @@
 import { audio, decodeSample, playNote } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
 
 const PACK = '../../../teenage-engineering/ep/pack/EP_GM/';
-let index = null;                                  // { inst: Map program -> file, drums: Map note -> file }
+let index = null;                                  // { inst: Map program -> file, drums: Map note -> file, kits: Map GS program -> Map note -> file }
 const samples = new Map();                         // file -> Promise of a decoded sample
 
 export async function loadIndex() {
@@ -16,8 +16,12 @@ export async function loadIndex() {
   ]);
   const inst = new Map(m.instruments.map((i) => [i.program, i.file]));
   const drums = new Map();
-  for (const k of d.kits) for (const s of k.sounds) if (!drums.has(s.note)) drums.set(s.note, s.file);   // Std kit first
-  index = { inst, drums };
+  const kits = new Map();
+  for (const k of d.kits) {
+    kits.set(k.gs_program, new Map(k.sounds.map((s) => [s.note, s.file])));
+    for (const s of k.sounds) if (!drums.has(s.note)) drums.set(s.note, s.file);   // Std kit first
+  }
+  index = { inst, drums, kits };
   return index;
 }
 
@@ -30,9 +34,10 @@ export const sample = (file) => {
   return samples.get(file);
 };
 
-// The EP_GM file for one note of a track (null: nothing to play it with).
+// The EP_GM file for one note of a track (null: nothing to play it with). A drum track with a kit
+// (its GS program, 0 Standard ... 48 Orchestra) plays that EP_GM kit's sound when it has one.
 function fileFor(track, note) {
-  if (track.kind === 'drums') return index.drums.get(note) ?? null;
+  if (track.kind === 'drums') return index.kits.get(track.kit)?.get(note) ?? index.drums.get(note) ?? null;
   return index.inst.get(track.gmProgram ?? 1) ?? null;           // no program change: piano
 }
 
@@ -44,12 +49,14 @@ export async function gmFileForChoice(c) {
 }
 
 // result: projectToMidi()'s result. opts: { tempo, from (seconds), solo (track key or null),
-// onPosition(seconds), onEnd() }.
+// onPosition(seconds), onEnd(), pick, load }. pick(track, note) -> { file, pitched } or null, and
+// load(item) -> Promise of a decoded sample, let a page play other samples (MIDI2Maschine: the
+// MaschineGM pack); pick returning undefined falls back to the EP_GM sample.
 export class SongPreview {
   constructor() { this.song = null; }
   get playing() { return !!this.song; }
 
-  async start(result, { tempo = 120, from = 0, solo = null, onPosition, onEnd } = {}) {
+  async start(result, { tempo = 120, from = 0, solo = null, onPosition, onEnd, pick, load } = {}) {
     this.stop();
     await loadIndex();
     const secs = (tick) => (tick / result.ppq) * 60 / tempo;
@@ -57,13 +64,15 @@ export class SongPreview {
     for (const t of result.tracks) {
       if (solo != null && t.key !== solo) continue;
       for (const e of t.events) {
-        const file = fileFor(t, e.note);
-        if (file) list.push({ at: secs(e.tick), dur: secs(e.dur), note: e.note, vel: e.vel, file, pitched: t.kind !== 'drums' });
+        let how = pick?.(t, e.note);
+        if (how === undefined) { const file = fileFor(t, e.note); how = file && { file, pitched: t.kind !== 'drums' }; }
+        if (how) list.push({ at: secs(e.tick), dur: secs(e.dur), note: e.note, vel: e.vel, ...how });
       }
     }
     list.sort((a, b) => a.at - b.at);
     if (!list.length) return false;
-    await Promise.all([...new Set(list.map((x) => x.file))].map(sample));
+    const get = (x) => (x.own && load ? load(x) : sample(x.file));
+    await Promise.all([...new Map(list.map((x) => [x.file, x])).values()].map(get));
     const ac = audio();
     const out = ac.createGain();
     out.gain.value = 0.5;
@@ -77,7 +86,7 @@ export class SongPreview {
       end = Math.min(end, list[list.length - 1].at + list[list.length - 1].dur + 1);
     }
     const idx = list.findIndex((x) => x.at >= start);
-    this.song = { list, idx: idx < 0 ? list.length : idx, t0: ac.currentTime + 0.15 - start, out, end, onPosition, onEnd, solo };
+    this.song = { get, list, idx: idx < 0 ? list.length : idx, t0: ac.currentTime + 0.15 - start, out, end, onPosition, onEnd, solo };
     this.song.timer = setInterval(() => this.tick(), 50);
     return true;
   }
@@ -89,7 +98,7 @@ export class SongPreview {
     const horizon = pos + 0.4;
     while (s.idx < s.list.length && s.list[s.idx].at < horizon) {
       const x = s.list[s.idx++];
-      sample(x.file).then((smp) => {
+      s.get(x).then((smp) => {
         if (this.song !== s) return;
         const when = Math.max(s.t0 + x.at, ac.currentTime);
         playNote(smp, { note: x.note, vel: x.vel, dur: Math.max(0.05, x.dur) }, when, { pitched: x.pitched, root: 60 }, s.out);
