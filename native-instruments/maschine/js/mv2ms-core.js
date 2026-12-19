@@ -20,7 +20,7 @@ import { guessProgram, guessDrumNotes } from '../../../novation/circuit/js/song.
 import { fillProject, FOLD, PPQ } from './m2ms-core.js?v=20261218lv';
 import { wavInfo, safeName } from './c2ms-core.js?v=20261218lv';
 
-export const VERSION = '0.2';
+export const VERSION = '0.2.1';
 export const GROUPS = 'ABCDEFGH';
 const ZONES = 16;
 const STEP = PPQ / 4;                            // pattern lengths round up to a 1/16 step
