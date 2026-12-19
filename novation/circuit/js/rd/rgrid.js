@@ -26,6 +26,8 @@
 // sample names on hits, a step inspector under the lane (every value of the chosen step: type, pick
 // or wheel), arrow keys / Enter / Delete, and micro steps that work like hits (click hears and
 // chooses one, double-click removes it, click on an empty sixth adds it).
+// Tracker (0.7, mock-up option C): one row per step of the chosen track, every value as text, with a
+// mini grid of all eight tracks; same click rule, keys (↑↓ step, ←→ track), undo and inspector.
 import { RHYTHM_LANES } from '../rhythm.js';
 
 const ZOOMS = [1, 1.5, 2, 3, 4];
@@ -411,7 +413,7 @@ export function buildGrid(o) {
     if (b.classList.contains('mp-clear')) { pp.clearStep(t, p, k); closeMicro(); return; }
     microPress(t, p, k, +b.dataset.m);
   });
-  document.addEventListener('pointerdown', (e) => { if (popAt && !pop.contains(e.target) && !e.target.closest?.('.dcell')) closeMicro(); });
+  document.addEventListener('pointerdown', (e) => { if (popAt && !pop.contains(e.target) && !e.target.closest?.('.dcell, .rt-row')) closeMicro(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && popAt) closeMicro(); });
 
   // ---- grid input
@@ -460,6 +462,140 @@ export function buildGrid(o) {
     o.status('');
   });
   area.addEventListener('pointerleave', () => { if (!drag) o.status(''); });
+
+  // ---- tracker (0.7, mock-up option C): one row per step of the chosen track, every value as text,
+  // with a mini grid of all eight tracks on the left (click a row to choose that track, a cell to
+  // choose the track and step). The same click rule as the grid: a click on an empty row adds a hit,
+  // a click on a hit plays and chooses it, a double-click removes it, Shift-click for micro steps;
+  // the wheel over a value changes it (Shift: tens, octaves, sixths); the micro dots work as in the
+  // lane. The step inspector underneath types and picks.
+  const trk = el('div', 'rtrk');
+  trk.hidden = true;
+  const mini = el('div', 'rt-mini');
+  const miniGrid = el('div', 'rt-mgrid');
+  mini.append(miniGrid, el('p', 'rt-mhint', 'Click a row to choose its track.'));
+  const tblWrap = el('div', 'rt-wrap');
+  const tbl = el('div', 'rt-table');
+  tblWrap.append(tbl);
+  trk.append(mini, tblWrap);
+  root.insertBefore(trk, scroll.nextSibling);
+  const COLS = [['step', 'Step'], ['note', 'Note'], ['sample', 'Sample'], ['velocity', 'Vel'], ['gate', 'Gate'], ['probability', 'Prob'], ['micro', 'Micro'], ['locks', 'Locks']];
+  let lastRow = null;   // the last press on a hit: { k, at }
+  function lockSummary(t, p, k) {
+    const pp = o.pp();
+    return RHYTHM_LANES.flatMap((key) => {
+      const locks = pp.laneLocks(t, p, key).filter(([pos]) => pos >= k - 1e-6 && pos < k + 1 - 1e-6);
+      if (!locks.length) return [];
+      return [`${SHORT[key]} ${o.lockText(key, locks[0][1])}${locks.length > 1 ? '…' : ''}`];
+    }).join(', ');
+  }
+  function paintTracker() {
+    const pp = o.pp(), t = o.track();
+    const pats = Array.from({ length: 8 }, (_, i) => o.pattern(i));
+    const sets = pats.map((q, i) => (q == null ? null : pp.raw(i, q).settings));
+    const p = pats[t];
+    if (p == null) { view = null; return; }
+    const nAll = sets.some((x) => x && isLong(x)) ? 32 : 16, n = isLong(sets[t]) ? 32 : 16;
+    view = { kind: 'tracker', t, p, n, sw: 0, rh: 0, pats };
+    root.dataset.kind = 'tracker';
+    trk.style.setProperty('--trh', `${Math.round(22 * Math.min(zf(), 2))}px`);
+    trk.style.setProperty('--trf', `${(0.74 * Math.min(zf(), 1.5)).toFixed(2)}rem`);
+    const sel = o.sel();
+    // mini grid
+    miniGrid.style.setProperty('--mn', nAll);
+    miniGrid.replaceChildren(...pats.flatMap((q, i) => {
+      const lab = el('b', `rt-ml t${i + 1}${i === t ? ' cur' : ''}`, String(i + 1));
+      lab.dataset.t = i;
+      lab.title = `Track ${i + 1}${q == null ? '' : `, pattern ${q + 1}`}: click to choose it`;
+      const cells = Array.from({ length: nAll }, (_, k) => {
+        const on = q != null && k < 32 && !!pp.raw(i, q).steps[k].mask;
+        const [lo, hi] = q == null ? [0, -1] : range(sets[i]);
+        const c = el('i', `rt-mc t${i + 1}${on ? ' on' : ''}${k < lo || k > hi ? ' out' : ''}${i === t ? ' cur' : ''}${i === t && k === sel ? ' chosen' : ''}`);
+        c.dataset.t = i; c.dataset.k = k;
+        return c;
+      });
+      return [lab, ...cells];
+    }));
+    // table
+    const [lo, hi] = range(sets[t]), act = o.activeSample(t);
+    const head = el('div', 'rt-row rt-head');
+    head.append(...COLS.map(([c, l]) => el('span', `rt-c rt-${c}`, l)));
+    const rows = Array.from({ length: n }, (_, k) => {
+      const s = pp.raw(t, p).steps[k], on = !!s.mask;
+      const r = el('div', `rt-row${on ? ' on' : ''}${k % 4 === 0 ? ' beat' : ''}${k < lo || k > hi ? ' out' : ''}${k === sel ? ' chosen' : ''}`);
+      r.dataset.k = k;
+      const mic = on ? pp.stepMicro(t, p, k) : [false, false, false, false, false, false];
+      const micro = el('span', 'rt-c rt-micro');
+      mic.forEach((m, i) => { const d = el('i', `${m ? 'on' : ''}${m && microChosen(t, p, k, i) ? ' cur' : ''}`); d.dataset.m = i; d.title = i ? `Micro step ${i + 1}: ${i}/6 of a step late` : 'Micro step 1: on the step'; micro.append(d); });
+      if (!on) {
+        r.append(el('span', 'rt-c rt-step', String(k + 1).padStart(2, '0')), el('span', 'rt-c rt-note', '---'), el('span', 'rt-c rt-sample', '---'),
+          el('span', 'rt-c rt-velocity', '--'), el('span', 'rt-c rt-gate', '--'), el('span', 'rt-c rt-probability', '--'), micro, el('span', 'rt-c rt-locks', ''));
+        r.title = `Step ${k + 1}: empty · click to add a hit, Shift-click for micro steps`;
+        return r;
+      }
+      const smp = pp.stepSample(t, p, k);
+      const smpC = el('span', `rt-c rt-sample${smp !== act ? ' flip' : ''}`, `${pad3(smp + 1)} ${o.sampleName(smp) || ''}${smp !== act ? ' ↺' : ''}`);
+      r.append(el('span', 'rt-c rt-step', String(k + 1).padStart(2, '0')), el('span', 'rt-c rt-note', nn(s.note - 12)), smpC,
+        el('span', 'rt-c rt-velocity', String(s.velocity)), el('span', 'rt-c rt-gate', gateText(s.gate).replace(/ steps?$/, '')),
+        el('span', 'rt-c rt-probability', probText(s.probability)), micro, el('span', 'rt-c rt-locks', lockSummary(t, p, k) || '·'));
+      r.title = `Step ${k + 1}: ${pad3(smp + 1)} ${o.sampleName(smp) || ''}${smp !== act ? ' (a sample flip)' : ''} · click to hear and choose it, double-click to remove it, wheel over a value to change it, Shift-click for micro steps`;
+      return r;
+    });
+    tbl.replaceChildren(head, ...rows);
+    tbl.dataset.trk = t;
+  }
+  miniGrid.addEventListener('pointerdown', (e) => {
+    const c = e.target.closest('[data-t]');
+    if (!c || e.button !== 0) return;
+    e.preventDefault();
+    const t = +c.dataset.t;
+    if (t !== o.track()) o.selectTrack(t);
+    if (c.dataset.k != null && +c.dataset.k < (view?.n ?? 16)) { o.setSel(+c.dataset.k); showStep(+c.dataset.k); }
+  });
+  tbl.addEventListener('pointerdown', (e) => {
+    const r = e.target.closest('.rt-row:not(.rt-head)');
+    if (!r || !view || e.button !== 0) return;
+    e.preventDefault();
+    const pp = o.pp(), { t, p } = view, k = +r.dataset.k;
+    const dot = e.target.closest('.rt-micro i');
+    if (dot && !e.shiftKey) { lastRow = null; microPress(t, p, k, +dot.dataset.m); return; }
+    if (e.shiftKey) { o.setSel(k); openMicro(t, p, k, tbl.querySelector(`.rt-row[data-k="${k}"]`) ?? r); return; }
+    const now = performance.now();
+    if (pp.stepHas(t, p, k)) {
+      // A second press on the same hit soon after the first removes it (a double-click; the repaint
+      // after the first press can keep the browser's dblclick from firing).
+      if (lastRow && lastRow.k === k && now - lastRow.at < 400) {
+        lastRow = null; closeMicro(); pp.clearStep(t, p, k);
+        o.flash(`Track ${t + 1} step ${k + 1}: hit removed.`);
+        return;
+      }
+      lastRow = { k, at: now };
+      o.setSel(k);
+    } else {
+      lastRow = null;
+      pp.toggleHit(t, p, k, o.activeSample(t), o.velocity());
+      o.setSel(k);
+    }
+    o.audition(pp.stepSample(t, p, k), t, pp.stepNote(t, p, k));
+  });
+  tbl.addEventListener('wheel', (e) => {
+    const c = e.target.closest('.rt-row.on .rt-c');
+    if (!c || !view) return;
+    const col = COLS.find(([x]) => c.classList.contains(`rt-${x}`))?.[0];
+    if (!['note', 'sample', 'velocity', 'gate', 'probability'].includes(col)) return;
+    e.preventDefault();
+    const pp = o.pp(), { t, p } = view, k = +c.parentElement.dataset.k, s = pp.raw(t, p).steps[k], d = e.deltaY < 0 ? 1 : -1;
+    if (col === 'velocity') pp.setVelocity(t, p, k, s.velocity + d * (e.shiftKey ? 10 : 1));
+    else if (col === 'gate') pp.setGate(t, p, k, e.shiftKey ? s.gate + d : Math.max(6, (Math.round(s.gate / 6) + d) * 6));
+    else if (col === 'probability') pp.setProbability(t, p, k, s.probability + d);
+    else if (col === 'note') { const nt = clamp(pp.stepNote(t, p, k) + d * (e.shiftKey ? 12 : 1), ROLL_LO, ROLL_HI); pp.setStepNote(t, p, k, nt, o.velocity()); o.audition(pp.stepSample(t, p, k), t, nt); }
+    else { const slot = (pp.stepSample(t, p, k) + d + 128) % 128; pp.flipStep(t, p, k, slot, o.velocity(), { keep: true }); o.audition(slot, t, pp.stepNote(t, p, k)); }
+    if (o.sel() !== k) o.setSel(k);
+    const s2 = pp.raw(t, p).steps[k];
+    o.status(`Step ${k + 1} · ${col === 'velocity' ? `velocity ${s2.velocity}` : col === 'gate' ? `gate ${gateText(s2.gate)}` : col === 'probability' ? probText(s2.probability) : col === 'note' ? nn(s2.note - 12) : `${pad3(pp.stepSample(t, p, k) + 1)} ${o.sampleName(pp.stepSample(t, p, k)) || ''}`}`);
+  }, { passive: false });
+  tbl.addEventListener('pointermove', (e) => { const r = e.target.closest('.rt-row:not(.rt-head)'); o.status(r ? r.title : ''); });
+  tbl.addEventListener('pointerleave', () => o.status(''));
 
   // ---- step lane
   function laneList(t, p) {
@@ -620,6 +756,7 @@ export function buildGrid(o) {
   // Enter adds or removes a hit, Delete / Backspace removes it, Ctrl+Z / Ctrl+Shift+Z undo and redo.
   function showStep(k) {
     if (!view) return;
+    if (view.kind === 'tracker') { tbl.querySelector(`.rt-row[data-k="${k}"]`)?.scrollIntoView({ block: 'nearest' }); return; }
     const x = k * view.sw, w = scroll.clientWidth - 60;
     if (x < scroll.scrollLeft) scroll.scrollLeft = x;
     else if (x + view.sw > scroll.scrollLeft + w) scroll.scrollLeft = x + view.sw - w;
@@ -657,6 +794,13 @@ export function buildGrid(o) {
     }
     if (typing || mod || e.altKey) return;
     const pp = o.pp(), t = o.track(), p = view.pats[t];
+    if (view.kind === 'tracker' && e.key.startsWith('Arrow')) {
+      // The tracker runs down the page: ↑↓ the step, ←→ the track.
+      e.preventDefault();
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') moveSel(e.key === 'ArrowUp' ? -1 : 1);
+      else { const nt = clamp(t + (e.key === 'ArrowLeft' ? -1 : 1), 0, 7); if (nt !== t) o.selectTrack(nt); }
+      return;
+    }
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); moveSel(e.key === 'ArrowLeft' ? -1 : 1); return; }
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault();
@@ -682,22 +826,31 @@ export function buildGrid(o) {
     const pp = o.pp();
     if (!pp?.loaded) { view = null; lv = null; lane.hidden = true; insp.hidden = true; area.replaceChildren(); keys.replaceChildren(); return; }
     root.dataset.trk = o.track();
-    lane.hidden = false;
-    if (mode === 'piano') paintPiano(keepScroll); else paintGrid();
+    lane.hidden = mode === 'tracker';
+    scroll.hidden = mode === 'tracker';
+    trk.hidden = mode !== 'tracker';
+    if (mode === 'piano') paintPiano(keepScroll); else if (mode === 'tracker') paintTracker(); else paintGrid();
     if (!view) { lane.hidden = true; insp.hidden = true; return; }
-    paintLane();
-    syncLane();
+    if (mode !== 'tracker') { paintLane(); syncLane(); }
     paintInspector();
     undoB.disabled = !pp.canUndo;
     redoB.disabled = !pp.canRedo;
     zOut.disabled = zi === 0;
     zIn.disabled = zi === ZOOMS.length - 1;
     zLab.textContent = `${Math.round(zf() * 100)}%`;
-    help.textContent = mode === 'piano' ? '←→ step · ↑↓ note (Shift: octave) · Enter add or remove · Del remove' : '←→ step · ↑↓ track · Enter add or remove · Del remove';
+    help.textContent = mode === 'tracker' ? '↑↓ step · ←→ track · Enter add or remove · Del remove · wheel a value' : mode === 'piano' ? '←→ step · ↑↓ note (Shift: octave) · Enter add or remove · Del remove' : '←→ step · ↑↓ track · Enter add or remove · Del remove';
   }
   // The play head: the step each track is on, drawn on its own row.
   function playhead(pos) {
     if (root.hidden || !view) return;
+    if (view.kind === 'tracker') {
+      const tp = pos?.tracks?.[view.t], at = tp && tp.step != null && tp.pattern === view.p ? tp.step : null;
+      tbl.querySelectorAll('.rt-row.play').forEach((r) => { if (+r.dataset.k !== at) r.classList.remove('play'); });
+      if (at != null) tbl.querySelector(`.rt-row[data-k="${at}"]`)?.classList.add('play');
+      miniGrid.querySelectorAll('.rt-mc.play').forEach((c) => c.classList.remove('play'));
+      view.pats.forEach((q, t) => { const x = pos?.tracks?.[t]; if (x && x.step != null && x.pattern === q) miniGrid.querySelector(`.rt-mc[data-t="${t}"][data-k="${x.step}"]`)?.classList.add('play'); });
+      return;
+    }
     heads.forEach((d, t) => {
       if (view.kind === 'piano' && t !== view.t) { d.hidden = true; return; }
       const tp = pos?.tracks?.[t];

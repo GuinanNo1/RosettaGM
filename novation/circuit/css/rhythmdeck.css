@@ -162,3 +162,43 @@
 .ct .padinsp .rg-insp { margin: 0 0 6px; min-height: 0; }
 .ct .pad-tools .undo-pair { display: inline-flex; gap: 6px; margin-left: 6px; }
 .ct .pad-tools .undo-pair .btn:disabled { opacity: .4; cursor: default; }
+
+/* Tracker (0.7, js/rd/rgrid.js, mock-up option C): a mini grid of the eight tracks on the left, one
+   row per step of the chosen track on the right, every value as text. */
+.ct .rgrid .rtrk { flex: 1; min-height: 0; display: flex; gap: 8px; }
+.ct .rgrid .rtrk[hidden] { display: none; }
+.ct .rgrid .rt-mini { flex: none; width: 180px; padding: 6px; border-radius: 8px; background: #101016; border: 1px solid #ffffff14; box-sizing: border-box; overflow: hidden; }
+.ct .rgrid .rt-mgrid { display: grid; grid-template-columns: 14px repeat(var(--mn, 16), 1fr); gap: 2px; align-items: center; }
+.ct .rgrid .rt-ml { font: 700 .68rem var(--mono); color: var(--drum); cursor: pointer; text-align: center; }
+.ct .rgrid .rt-ml.cur { text-decoration: underline; }
+.ct .rgrid .rt-mc { display: block; height: 10px; border-radius: 2px; background: #26262f; cursor: pointer; }
+.ct .rgrid .rt-mc.out { background: #17171f; }
+.ct .rgrid .rt-mc.cur { box-shadow: inset 0 0 0 1px #ffffff30; }
+.ct .rgrid .rt-mc.on { background: var(--drum); }
+.ct .rgrid .rt-mc.chosen { outline: 1.5px solid #fff; outline-offset: -1px; }
+.ct .rgrid .rt-mc.play { box-shadow: 0 0 0 1.5px #ffffffc0; }
+.ct .rgrid .rt-ml.t1, .ct .rgrid .rt-mc.t1, .ct .rgrid .rt-table[data-trk="0"] { --drum: var(--t1); } .ct .rgrid .rt-ml.t2, .ct .rgrid .rt-mc.t2, .ct .rgrid .rt-table[data-trk="1"] { --drum: var(--t2); }
+.ct .rgrid .rt-ml.t3, .ct .rgrid .rt-mc.t3, .ct .rgrid .rt-table[data-trk="2"] { --drum: var(--t3); } .ct .rgrid .rt-ml.t4, .ct .rgrid .rt-mc.t4, .ct .rgrid .rt-table[data-trk="3"] { --drum: var(--t4); }
+.ct .rgrid .rt-ml.t5, .ct .rgrid .rt-mc.t5, .ct .rgrid .rt-table[data-trk="4"] { --drum: var(--t5); } .ct .rgrid .rt-ml.t6, .ct .rgrid .rt-mc.t6, .ct .rgrid .rt-table[data-trk="5"] { --drum: var(--t6); }
+.ct .rgrid .rt-ml.t7, .ct .rgrid .rt-mc.t7, .ct .rgrid .rt-table[data-trk="6"] { --drum: var(--t7); } .ct .rgrid .rt-ml.t8, .ct .rgrid .rt-mc.t8, .ct .rgrid .rt-table[data-trk="7"] { --drum: var(--t8); }
+.ct .rgrid .rt-mhint { margin: 8px 0 0; font: .66rem var(--head); color: var(--muted); }
+.ct .rgrid .rt-wrap { flex: 1; min-width: 0; overflow: auto; border-radius: 8px; background: #101016; border: 1px solid #ffffff14; scrollbar-width: thin; scrollbar-color: #5a5a6a #1c1c24; }
+.ct .rgrid .rt-table { font: 600 var(--trf, .74rem) var(--mono); color: #e6e2ff; min-width: 440px; }
+.ct .rgrid .rt-row { display: grid; grid-template-columns: 2.6em 3.3em minmax(7em, 1.4fr) 2.8em 3.9em 3.9em 5.2em minmax(5em, 1fr); align-items: center; height: var(--trh, 22px); padding: 0 6px; border-bottom: 1px solid #ffffff0d; cursor: pointer; }
+.ct .rgrid .rt-head { position: sticky; top: 0; z-index: 1; background: #15151d; color: #9a97b8; font-family: var(--head); cursor: default; }
+.ct .rgrid .rt-c { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 6px; }
+.ct .rgrid .rt-row:not(.on):not(.rt-head) { color: #5d5a72; }
+.ct .rgrid .rt-row.beat .rt-step { color: var(--drum); }
+.ct .rgrid .rt-row.out:not(.rt-head) { background: #0b0b10; opacity: .6; }
+.ct .rgrid .rt-row:not(.rt-head):hover { background: #ffffff08; }
+.ct .rgrid .rt-row.chosen { background: color-mix(in srgb, var(--drum) 22%, #1d1b2c); box-shadow: inset 3px 0 0 var(--drum); }
+.ct .rgrid .rt-row.play { box-shadow: inset 0 0 0 1px #ffffffa0; }
+.ct .rgrid .rt-row.chosen.play { box-shadow: inset 3px 0 0 var(--drum), inset 0 0 0 1px #ffffffa0; }
+.ct .rgrid .rt-sample.flip { color: #e58bc0; }
+.ct .rgrid .rt-locks { color: #b9b4dd; font-weight: 500; }
+.ct .rgrid .rt-micro { display: flex; gap: 2px; align-items: center; }
+.ct .rgrid .rt-micro i { width: 7px; height: 7px; border-radius: 50%; box-sizing: border-box; border: 1px solid #6a6790; flex: none; }
+.ct .rgrid .rt-micro i:hover { border-color: #fff; }
+.ct .rgrid .rt-micro i.on { background: #e6e2ff; border-color: #e6e2ff; }
+.ct .rgrid .rt-micro i.cur { background: var(--drum); border-color: #fff; }
+.ct .rgrid .rt-row.on .rt-velocity:hover, .ct .rgrid .rt-row.on .rt-note:hover, .ct .rgrid .rt-row.on .rt-gate:hover, .ct .rgrid .rt-row.on .rt-probability:hover, .ct .rgrid .rt-row.on .rt-sample:hover { color: var(--drum); }
