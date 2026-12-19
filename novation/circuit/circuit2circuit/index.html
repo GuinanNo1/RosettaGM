@@ -129,7 +129,7 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>Circuit2Circuit <span>Circuit Tracks ⇄ Circuit Rhythm converter</span> <em class="badge" title="Version of the Circuit2Circuit code running in this page">For testing · <span id="version">v0.8</span></em></h1>
+    <h1>Circuit2Circuit <span>Circuit Tracks ⇄ Circuit Rhythm converter</span> <em class="badge" title="Version of the Circuit2Circuit code running in this page">For testing · <span id="version">v0.9</span></em></h1>
     <p class="helplinks"><a href="help.html">How it works</a></p>
     <p class="lede">Turn a project from a Circuit Tracks pack into a Circuit Rhythm pack, or the other way round. The project's scenes, chains and patterns stay as they were. Going to the Rhythm, each synth patch is played through TracksDECK's synth and recorded as Rhythm samples, so the melodies stay notes you can edit. Going to the Tracks, melodic tracks become notes for a synth patch you choose, and drum tracks keep their samples. Drums keep the pack's own samples either way.</p>
     <p class="alpha">For testing. The Rhythm project format was worked out by testing, so keep a backup of your packs, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
@@ -197,9 +197,9 @@
     <p class="hint">Circuit2Circuit will convert Tracks patches to samples. Each synth patch is played through TracksDECK's synth and recorded, only as long as the longest note the song plays with it, plus its release. The Rhythm plays each recording at the notes around it, Gated, so a note stops at its step's gate as on the Tracks.</p>
     <div class="options adv">
       <div class="field"><label for="coverage">Render coverage</label>
-        <select id="coverage"><option value="octave" selected>One render per octave (default)</option><option value="patch">One render per patch: lower fidelity, smaller pack</option><option value="pitch">One render per pitch: higher fidelity, bigger pack</option></select></div>
+        <select id="coverage"><option value="octave" selected>One render per octave (default)</option><option value="patch">One render per patch: lower fidelity, smaller pack</option><option value="pitch">One render per pitch: higher fidelity, bigger pack</option><option value="pitchvel">One render per pitch and velocity: highest fidelity, biggest pack</option></select></div>
     </div>
-    <p class="hint small simple-only">One render per octave: each covers six semitones either side. Advanced also offers one per patch (smaller pack) and one per pitch (closest to the Tracks).</p>
+    <p class="hint small simple-only">One render per octave: each covers six semitones either side. Advanced also offers one per patch (smaller pack), one per pitch, and one per pitch and velocity (closest to the Tracks).</p>
     <div class="c2c-meter" id="meter" hidden><div class="bar"><span class="own"></span><span class="ren"></span></div><p class="status" id="meter-text"></p></div>
     <div class="tablewrap">
       <table class="tracks c2c-renders" id="renders">
@@ -302,6 +302,6 @@
   <p>Synth renders: TracksDECK's synth engine, in your browser. Not affiliated with Novation or Focusrite; "Circuit Tracks", "Circuit Rhythm" and "Components" are their trademarks.</p>
 </footer>
 
-<script type="module" src="../js/c2c/app.js?v=20261218cell"></script>
+<script type="module" src="../js/c2c/app.js?v=20261219vel"></script>
 </body>
 </html>

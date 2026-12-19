@@ -9,15 +9,15 @@ import { loadPack, PRODUCTS } from '../pack.js';
 import { openPack, fetchBuf, shortName, wavSeconds, SAMPLE_LIMIT } from '../m2r/build.js?v=20261202micro';
 import { renderLayout, layoutSamples } from '../m2r/layout.js?v=20261203tune';
 import { sceneOrder, defaultOrderKind, PPQ, guessProgram } from '../song.js';
-import { planTracksToRhythm, convertTracksToRhythm, buildTracksToRhythm, projectChoices } from './plan.js?v=20261218cell';
-import { renderJobs } from './render.js?v=20261204lead';
-import { COVERAGE, noteName } from './coverage.js?v=20261202c2c2';
+import { planTracksToRhythm, convertTracksToRhythm, buildTracksToRhythm, projectChoices } from './plan.js?v=20261219vel';
+import { renderJobs } from './render.js?v=20261219vel';
+import { COVERAGE, noteName } from './coverage.js?v=20261219vel';
 import * as r2t from './r2tapp.js?v=20261218cell';
 
 // Shown next to "For testing" (from the code actually running). Bump it, with a line in
 // help.html's version list, on every change.
-export const VERSION = '0.8';
-export const VERSION_DATE = '18 Dec 2026';
+export const VERSION = '0.9';
+export const VERSION_DATE = '19 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
 const NAME_MAX = 16;
@@ -389,9 +389,10 @@ function renderRenders(res) {
   const wavs = res?.wavs;
   tb.innerHTML = prep.renders.map((r) => {
     const ps = [...r.pitches];
-    const plays = ps.length > 1 ? `${noteName(Math.min(...ps))}–${noteName(Math.max(...ps))}` : noteName(ps[0]);
+    const plays = ps.length > 1 ? `${noteName(Math.min(...ps))}–${noteName(Math.max(...ps))}` : noteName(ps[0])
+    const vels = r.vlo == null ? '' : ` vel ${r.vlo === r.vhi ? r.vlo : `${r.vlo}–${r.vhi}`}`;
     const sec = wavs?.has(r.id) ? `${wavSeconds(wavs.get(r.id)).toFixed(2)} s` : '…';
-    return `<tr><td class="c-play"><button class="playbtn" type="button" data-render="${r.id}" aria-label="Hear ${esc(r.name)}"${wavs ? '' : ' disabled'}>${PLAY_ICON}</button></td><td><div class="pname">${esc(r.name)}</div></td><td>${plays} <span class="psub">(${ps.length} note${ps.length > 1 ? 's' : ''})</span></td><td class="c-num">${r.hold.toFixed(2)} s</td><td class="c-num">${sec}</td><td class="c-num">${r.slot + 1}</td></tr>`;
+    return `<tr><td class="c-play"><button class="playbtn" type="button" data-render="${r.id}" aria-label="Hear ${esc(r.name)}"${wavs ? '' : ' disabled'}>${PLAY_ICON}</button></td><td><div class="pname">${esc(r.name)}</div></td><td>${plays}${vels} <span class="psub">(${ps.length} note${ps.length > 1 ? 's' : ''})</span></td><td class="c-num">${r.hold.toFixed(2)} s</td><td class="c-num">${sec}</td><td class="c-num">${r.slot + 1}</td></tr>`;
   }).join('') || '<tr><td colspan="6" class="psub">No synth notes to render.</td></tr>';
   tb.querySelectorAll('[data-render]').forEach((b) => b.addEventListener('click', () => auditionRender(b.dataset.render, b)));
   const meter = $('#meter');

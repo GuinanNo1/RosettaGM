@@ -19,7 +19,7 @@ const fs = require('fs');
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('http://localhost:8765/novation/circuit/circuit2circuit/index.html');
   await page.waitForFunction(() => document.querySelector('#base-status').textContent.startsWith('Ready'), null, { timeout: 30000 });
-  ok((await page.textContent('#version')) === 'v0.6', `version ${await page.textContent('#version')}`);
+  ok((await page.textContent('#version')) === 'v0.9', `version ${await page.textContent('#version')}`);
   ok(await page.evaluate(() => document.documentElement.classList.contains('simple')), 'starts in simple mode');
   ok(await page.isEnabled('input[name=direction][value=rhythm-tracks]') && await page.isChecked('input[name=direction][value=tracks-rhythm]'), 'Rhythm → Tracks offered, Tracks → Rhythm selected');
 
@@ -58,6 +58,11 @@ const fs = require('fs');
   // ---- Advanced: per patch, then the mono line
   await page.click('label.modeswitch');
   ok(await page.isVisible('#coverage'), 'Advanced shows the coverage choice');
+  await page.selectOption('#coverage', 'pitchvel');
+  await page.waitForTimeout(200);
+  await ready();
+  ok(await renders() === 22, `Voodoo pitch and velocity: ${await renders()} renders (expected 22)`);
+  console.log('  renders:', (await page.$$eval('#renders tbody tr', (r) => r.slice(0, 4).map((x) => x.innerText.replace(/\s+/g, ' ').trim()))).join(' | '));
   await page.selectOption('#coverage', 'patch');
   await page.waitForTimeout(200);
   await ready();

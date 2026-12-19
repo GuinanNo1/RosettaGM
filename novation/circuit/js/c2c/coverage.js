@@ -8,25 +8,41 @@
 //   'pitch'  one render per pitch the patch plays (closest, biggest pack)
 //   'octave' one render per octave: windows of ±6 semitones from the lowest pitch (default)
 //   'patch'  one render per patch, at the middle of its range (smallest pack)
+//   'pitchvel' one render per pitch and velocity band (VEL_BAND wide): the patch's own velocity
+//            response (filter and envelope depth, not only level) at each band (Advanced, 0.9)
 
 export const COVERAGE = {
   octave: 'One render per octave (default)',
   patch: 'One render per patch (lower fidelity, smaller pack)',
   pitch: 'One render per pitch (higher fidelity, bigger pack)',
+  pitchvel: 'One render per pitch and velocity (highest fidelity, biggest pack)',
 };
 // Widening order when the renders don't fit the Rhythm's sample limit.
-export const WIDER = { pitch: 'octave', octave: 'patch', patch: null };
+export const WIDER = { pitchvel: 'pitch', pitch: 'octave', octave: 'patch', patch: null };
+// 'pitchvel': velocities of one pitch within this many of the band's lowest share a render.
+export const VEL_BAND = 16;
 
 // uses: [{ pitch, seconds, vel }] (each step the patch plays: its MIDI pitch, gate in seconds
 // and velocity). Returns [{ root, pitches: Set, hold, vel }], lowest root first.
 //   hold: how long to hold the render's note: the longest gate it serves, with notes above the
 //   root counted longer (a sample played n semitones up runs 2^(n/12) times faster).
 //   vel: the average velocity of the steps it serves.
+//   vlo, vhi ('pitchvel' only): the velocities it serves.
 export function chooseRoots(uses, mode = 'octave') {
   const ps = [...new Set(uses.map((u) => u.pitch))].sort((a, b) => a - b);
   if (!ps.length) return [];
   const groups = [];
-  if (mode === 'patch') {
+  if (mode === 'pitchvel') {
+    for (const p of ps) {
+      const vs = [...new Set(uses.filter((u) => u.pitch === p).map((u) => u.vel))].sort((a, b) => a - b);
+      for (let i = 0; i < vs.length;) {
+        const lo = vs[i];
+        const band = vs.filter((v) => v >= lo && v < lo + VEL_BAND);
+        groups.push({ root: p, pitches: new Set([p]), vlo: lo, vhi: band[band.length - 1] });
+        i += band.length;
+      }
+    }
+  } else if (mode === 'patch') {
     groups.push({ root: Math.round((ps[0] + ps[ps.length - 1]) / 2), pitches: new Set(ps) });
   } else {
     const N = mode === 'octave' ? 6 : 0;
@@ -40,11 +56,24 @@ export function chooseRoots(uses, mode = 'octave') {
     }
   }
   for (const g of groups) {
-    const us = uses.filter((u) => g.pitches.has(u.pitch));
+    const us = uses.filter((u) => serves(g, u));
     g.hold = Math.max(...us.map((u) => u.seconds * 2 ** ((u.pitch - g.root) / 12)));
     g.vel = Math.round(us.reduce((a, u) => a + u.vel, 0) / us.length);
   }
   return groups;
+}
+
+// Whether render group g plays use u (its pitch, and its velocity in 'pitchvel').
+export const serves = (g, u) => g.pitches.has(u.pitch) && (g.vlo == null || (u.vel >= g.vlo && u.vel <= g.vhi));
+
+// The Circuit Tracks' amp level at velocity vel (1-127) for a patch's Env 1 Velocity byte
+// (js/pw/engine.js envVel, measured: velocity squared, 64 = no velocity response, below 64
+// inverted). The Rhythm scales a sample by its step's velocity linearly (RhythmDECK calibration),
+// so a step's velocity is set from the ratio of this to the render's (C2C 0.9).
+export function ampVel(setting, vel) {
+  const v = Math.max(1, Math.min(127, vel)) / 127;
+  const curve = 0.015 + 0.985 * v * v;
+  return setting >= 64 ? 1 - ((setting - 64) / 63) * (1 - curve) : Math.max(0.0075, 1 - ((64 - setting) / 64) * curve);
 }
 
 const NN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
