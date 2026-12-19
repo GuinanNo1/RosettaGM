@@ -489,6 +489,14 @@ export function buildGrid(o) {
       return [`${SHORT[key]} ${o.lockText(key, locks[0][1])}${locks.length > 1 ? '…' : ''}`];
     }).join(', ');
   }
+  // Scroll the list (not the page) so step k's row is in view, below the sticky header.
+  function showRow(k) {
+    const r = tbl.querySelector(`.rt-row[data-k="${k}"]`);
+    if (!r) return;
+    const top = r.getBoundingClientRect().top - tbl.getBoundingClientRect().top, hh = tbl.firstChild?.offsetHeight ?? 0;
+    if (top - hh < tblWrap.scrollTop) tblWrap.scrollTop = top - hh;
+    else if (top + r.offsetHeight > tblWrap.scrollTop + tblWrap.clientHeight) tblWrap.scrollTop = top + r.offsetHeight - tblWrap.clientHeight;
+  }
   function paintTracker() {
     const pp = o.pp(), t = o.track();
     const pats = Array.from({ length: 8 }, (_, i) => o.pattern(i));
@@ -498,8 +506,11 @@ export function buildGrid(o) {
     const nAll = sets.some((x) => x && isLong(x)) ? 32 : 16, n = isLong(sets[t]) ? 32 : 16;
     view = { kind: 'tracker', t, p, n, sw: 0, rh: 0, pats };
     root.dataset.kind = 'tracker';
-    trk.style.setProperty('--trh', `${Math.round(22 * Math.min(zf(), 2))}px`);
-    trk.style.setProperty('--trf', `${(0.74 * Math.min(zf(), 1.5)).toFixed(2)}rem`);
+    // At 100% (Fit) the rows shrink so the whole pattern (16 or 32 steps) fits without scrolling (0.7.1).
+    const fit = clamp(Math.floor((tblWrap.clientHeight - 4) / (n + 1)), 13, 22);
+    const rh = zi === 0 ? fit : Math.round(22 * Math.min(zf(), 2));
+    trk.style.setProperty('--trh', `${rh}px`);
+    trk.style.setProperty('--trf', `${(zi === 0 ? (rh < 16 ? 0.62 : rh < 19 ? 0.68 : 0.74) : 0.74 * Math.min(zf(), 1.5)).toFixed(2)}rem`);
     const sel = o.sel();
     // mini grid
     miniGrid.style.setProperty('--mn', nAll);
@@ -579,7 +590,8 @@ export function buildGrid(o) {
     o.audition(pp.stepSample(t, p, k), t, pp.stepNote(t, p, k));
   });
   tbl.addEventListener('wheel', (e) => {
-    const c = e.target.closest('.rt-row.on .rt-c');
+    // Only the chosen row's values change with the wheel (0.7.1, Ian): elsewhere it scrolls the list.
+    const c = e.target.closest('.rt-row.on.chosen .rt-c');
     if (!c || !view) return;
     const col = COLS.find(([x]) => c.classList.contains(`rt-${x}`))?.[0];
     if (!['note', 'sample', 'velocity', 'gate', 'probability'].includes(col)) return;
@@ -756,7 +768,7 @@ export function buildGrid(o) {
   // Enter adds or removes a hit, Delete / Backspace removes it, Ctrl+Z / Ctrl+Shift+Z undo and redo.
   function showStep(k) {
     if (!view) return;
-    if (view.kind === 'tracker') { tbl.querySelector(`.rt-row[data-k="${k}"]`)?.scrollIntoView({ block: 'nearest' }); return; }
+    if (view.kind === 'tracker') { showRow(k); return; }
     const x = k * view.sw, w = scroll.clientWidth - 60;
     if (x < scroll.scrollLeft) scroll.scrollLeft = x;
     else if (x + view.sw > scroll.scrollLeft + w) scroll.scrollLeft = x + view.sw - w;
@@ -838,7 +850,7 @@ export function buildGrid(o) {
     zOut.disabled = zi === 0;
     zIn.disabled = zi === ZOOMS.length - 1;
     zLab.textContent = `${Math.round(zf() * 100)}%`;
-    help.textContent = mode === 'tracker' ? '↑↓ step · ←→ track · Enter add or remove · Del remove · wheel a value' : mode === 'piano' ? '←→ step · ↑↓ note (Shift: octave) · Enter add or remove · Del remove' : '←→ step · ↑↓ track · Enter add or remove · Del remove';
+    help.textContent = mode === 'tracker' ? '↑↓ step · ←→ track · Enter add or remove · Del remove · wheel a value on the chosen row' : mode === 'piano' ? '←→ step · ↑↓ note (Shift: octave) · Enter add or remove · Del remove' : '←→ step · ↑↓ track · Enter add or remove · Del remove';
   }
   // The play head: the step each track is on, drawn on its own row.
   function playhead(pos) {
@@ -846,7 +858,7 @@ export function buildGrid(o) {
     if (view.kind === 'tracker') {
       const tp = pos?.tracks?.[view.t], at = tp && tp.step != null && tp.pattern === view.p ? tp.step : null;
       tbl.querySelectorAll('.rt-row.play').forEach((r) => { if (+r.dataset.k !== at) r.classList.remove('play'); });
-      if (at != null) tbl.querySelector(`.rt-row[data-k="${at}"]`)?.classList.add('play');
+      if (at != null) { tbl.querySelector(`.rt-row[data-k="${at}"]`)?.classList.add('play'); showRow(at); }   // the list follows the play head (0.7.1)
       miniGrid.querySelectorAll('.rt-mc.play').forEach((c) => c.classList.remove('play'));
       view.pats.forEach((q, t) => { const x = pos?.tracks?.[t]; if (x && x.step != null && x.pattern === q) miniGrid.querySelector(`.rt-mc[data-t="${t}"][data-k="${x.step}"]`)?.classList.add('play'); });
       return;
