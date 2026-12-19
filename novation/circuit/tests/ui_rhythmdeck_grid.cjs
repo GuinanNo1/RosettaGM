@@ -1,6 +1,7 @@
-// RhythmDECK drum grid (0.3) in a real browser: open the grid, add hits on two tracks, velocity by
+// RhythmDECK drum grid (0.3) and piano roll (0.4) in a real browser: open the grid, add hits on two tracks, velocity by
 // wheel, micro steps by Shift-click, the step lane (velocity, gate, probability, note, micro steps)
-// and a recorded knob, double-click to remove; screenshots light and dark.
+// and a recorded knob, double-click to remove; the piano roll: add, move, lengthen, remove notes;
+// screenshots light and dark.
 // Needs `python3 -m http.server 8765` running in the repo root.
 // node tests/ui_rhythmdeck_grid.cjs [out dir]
 const { chromium } = require('playwright');
@@ -24,7 +25,7 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     const raw = (t, k) => p.evaluate(([t, k]) => ({ ...rhythmdeck.proj.raw(t, 0).steps[k] }), [t, k]);
     const cell = (t, k) => `.rgrid .dcell[data-t="${t}"][data-k="${k}"]`;
 
-    await p.click('.rollbtn');
+    await p.click('.rollbtn[data-mode=grid]');
     check(await p.isVisible('.rgrid'), 'Drum grid button opens the grid');
     check(await p.locator('.rgrid .dk').count() === 8, 'eight track rows');
 
@@ -87,9 +88,45 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     await p.click(cell(0, 4));
     await p.keyboard.press('Space');
     await p.waitForTimeout(900);
-    await p.screenshot({ path: path.join(out, `rhythmdeck-0.3-grid-${scheme}.png`) });
+    await p.screenshot({ path: path.join(out, `rhythmdeck-0.4-grid-${scheme}.png`) });
     await p.keyboard.press('Space');
-    await p.click('.rollbtn');
+
+    // Piano roll of track 2: a bass line.
+    await p.click('.cbtn.trk[data-track="1"]');
+    await p.click('.rollbtn[data-mode=piano]');
+    check(await p.isVisible('.rgrid[data-kind=piano]'), 'Piano roll button opens the roll');
+    const rollAt = async (k, note) => {
+      const a = await p.locator('.rgrid .roll-area').boundingBox();
+      const sc = await p.evaluate(() => document.querySelector('.rgrid .roll-scroll').scrollTop);
+      const sb = await p.locator('.rgrid .roll-scroll').boundingBox();
+      const y = a.y + (108 - note + 0.5) * 13;
+      if (y < sb.y + 5 || y > sb.y + sb.height - 5) { await p.evaluate((t) => { document.querySelector('.rgrid .roll-scroll').scrollTop = t; }, (108 - note) * 13 - 100); return rollAt(k, note); }
+      return [a.x + (k + 0.5) * (a.width / 16), y];
+    };
+    const line = [[0, 48], [3, 48], [6, 55], [8, 53], [12, 51]];
+    for (const [k, note] of line) await p.mouse.click(...(await rollAt(k, note)));
+    const notes = await p.evaluate(() => [0, 3, 6, 8, 12].map((k) => rhythmdeck.proj.stepNote(1, 0, k)));
+    check(notes.join() === '48,48,55,53,51', `notes added on track 2 (${notes})`);
+    // Drag step 13's note to step 15, a tone up.
+    let [x, y] = await rollAt(12, 51);
+    await p.mouse.move(x - 10, y); await p.mouse.down();
+    const sw = (await p.locator('.rgrid .roll-area').boundingBox()).width / 16;
+    await p.mouse.move(x - 10 + 2 * sw, y - 2 * 13, { steps: 6 }); await p.mouse.up();
+    const moved = await p.evaluate(() => [rhythmdeck.proj.stepNote(1, 0, 12), rhythmdeck.proj.stepNote(1, 0, 14)]);
+    check(moved[0] == null && moved[1] === 53, `note moved to step 15, F3 (${moved})`);
+    // Lengthen step 1's note to 2 steps by its right edge.
+    [x, y] = await rollAt(0, 48);
+    await p.mouse.move(x + sw / 2 - 3, y); await p.mouse.down(); await p.mouse.move(x + sw * 1.5 - 3, y, { steps: 5 }); await p.mouse.up();
+    check((await raw(1, 0)).gate === 12, `gate of step 1 is 2 steps (${(await raw(1, 0)).gate})`);
+    // Double-click removes step 4's note.
+    [x, y] = await rollAt(3, 48);
+    await p.mouse.dblclick(x - 10, y);
+    check(!(await p.evaluate(() => rhythmdeck.proj.stepHas(1, 0, 3))), 'double-click removes a note');
+    await p.keyboard.press('Space');
+    await p.waitForTimeout(900);
+    await p.screenshot({ path: path.join(out, `rhythmdeck-0.4-roll-${scheme}.png`) });
+    await p.keyboard.press('Space');
+    await p.click('.rollbtn[data-mode=piano]');
     check(await p.isVisible('.pads') && !(await p.isVisible('.rgrid')), 'Pads goes back');
     check(!errors.length, `no page errors (${errors.join('; ')})`);
     await ctx.close();
