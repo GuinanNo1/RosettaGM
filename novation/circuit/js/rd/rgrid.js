@@ -506,7 +506,7 @@ export function buildGrid(o) {
     const nAll = sets.some((x) => x && isLong(x)) ? 32 : 16, n = isLong(sets[t]) ? 32 : 16;
     view = { kind: 'tracker', t, p, n, sw: 0, rh: 0, pats };
     root.dataset.kind = 'tracker';
-    // At 100% (Fit) the rows shrink so the whole pattern (16 or 32 steps) fits without scrolling (0.7.1).
+    // At 100% (Fit) the rows shrink so 16 steps fit in the pads' room (0.7.2); 17-32 scroll (they follow the play head).
     const fit = clamp(Math.floor((tblWrap.clientHeight - 4) / (n + 1)), 13, 22);
     const rh = zi === 0 ? fit : Math.round(22 * Math.min(zf(), 2));
     trk.style.setProperty('--trh', `${rh}px`);

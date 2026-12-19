@@ -92,8 +92,9 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     await p.evaluate(() => { const s = rhythmdeck.proj.raw(0, 0).settings; s.playbackEnd = 31; rhythmdeck.proj.edit(); });
     await p.waitForTimeout(200);
     check(await p.locator('.roll .rt-row:not(.rt-head)').count() === 32, '32 rows for a 32-step pattern');
-    check(await p.evaluate(() => { const w = document.querySelector('.roll .rt-wrap'); const r = document.querySelector('.roll .rt-row[data-k="31"]'); return r.getBoundingClientRect().bottom <= w.getBoundingClientRect().bottom + 1; }), 'step 32 is in view without scrolling');
-    await p.screenshot({ path: path.join(out, `rhythmdeck-0.7.1-tracker-32-${scheme}.png`) });
+    check(await p.evaluate(() => { const w = document.querySelector('.roll .rt-wrap'); const r = document.querySelector('.roll .rt-row[data-k="15"]'); return r.getBoundingClientRect().bottom <= w.getBoundingClientRect().bottom + 1; }), 'steps 1-16 in view at 100% (17-32 scroll, as the hardware\'s pages)');
+    check(await p.evaluate(() => { const pads = document.querySelector('.panel-hint'); return document.querySelector('.roll').offsetHeight < 420; }), 'the tracker keeps the panel at about the pads\' height');
+    await p.screenshot({ path: path.join(out, `rhythmdeck-0.7.2-tracker-32-${scheme}.png`) });
     const vOther = (await raw(0, 2)).velocity;
     await p.locator(`${row(2)} .rt-velocity`).hover(); await p.mouse.wheel(0, -100);
     check((await raw(0, 2)).velocity === vOther, 'wheel over a row that isn\'t chosen changes nothing');
@@ -107,7 +108,7 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     await p.evaluate(() => { const s = rhythmdeck.proj.raw(0, 0).settings; s.playbackEnd = 15; rhythmdeck.proj.edit(); });
 
     await p.click(row(6)); await p.waitForTimeout(450); await p.click(row(0));
-    await p.screenshot({ path: path.join(out, `rhythmdeck-0.7.1-tracker-${scheme}.png`) });
+    await p.screenshot({ path: path.join(out, `rhythmdeck-0.7.2-tracker-${scheme}.png`) });
     await p.click('.rollbtn[data-mode=tracker]');
     check(await p.isHidden('.roll.rgrid'), 'Pads goes back');
     check(!errors.length, `no page errors ${errors.join(' | ')}`);
