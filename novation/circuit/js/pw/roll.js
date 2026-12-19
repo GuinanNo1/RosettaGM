@@ -54,7 +54,8 @@ export function buildRoll(o) {
   laneSel.title = 'Which recorded knob the lane shows and edits (• has values in this pattern)';
   const laneInfo = el('span', 'lane-info');
   const laneBar = el('div', 'lane-bar');
-  laneBar.append(el('span', 'lane-title', 'Automation'), laneSel, laneInfo);
+  const laneTitle = el('span', 'lane-title', 'Automation');
+  laneBar.append(laneTitle, laneSel, laneInfo);
   const laneAxis = el('div', 'lane-axis');
   laneAxis.append(el('span', '', '127'), el('span', '', '0'));
   const laneArea = el('div', 'lane-area');
@@ -408,6 +409,7 @@ export function buildRoll(o) {
     laneSel.value = key;
     const per = pp.lanePositions(t, p);
     lv = { t, p, key, n, sw, per };
+    laneTitle.textContent = `${view.kind === 'drum' ? `Drum ${t - 3} · ` : ''}Pattern ${p + 1} · Automation`;   // the pattern shown (Ian, 19 Dec)
     const w = n * sw;
     laneArea.style.width = `${w}px`;
     laneArea.style.height = `${LANE_H}px`;

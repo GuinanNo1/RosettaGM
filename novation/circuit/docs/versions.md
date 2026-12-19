@@ -13,13 +13,14 @@ Each tool page shows its version next to its status badge, so you can tell which
 | Circuit2MIDI | 0.9 | alpha 0.9 |
 | Circuit2Circuit | 0.9 | For testing · v0.9 |
 | CircuitTrim | 0.6 | alpha 0.6 |
-| TracksDECK (was PatchWorker) | 0.34 | For testing · v0.34 (title line under the menu) |
-| RhythmDECK | 0.4 | For testing · v0.4 (title line under the menu) |
+| TracksDECK (was PatchWorker) | 0.35 | For testing · v0.35 (title line under the menu) |
+| RhythmDECK | 0.5 | For testing · v0.5 (title line under the menu) |
 | TracksMAKER, RhythmMAKER | – | Coming soon (placeholder pages) |
 
 Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 
 ## RhythmDECK
+- **0.5** (19 Dec 2026): Patterns view: double-click a pattern to edit it in the drum grid or piano roll (the one used last), even while another pattern plays; the LCD says "(chosen in Patterns)". Pads goes back to Patterns. The lane's title names the pattern shown ("Track 1 · Pattern 2"), with ▶ while it plays or "(playing N)" when another pattern of that track plays (Ian, 19 Dec).
 - **0.4** (19 Dec 2026): Piano roll beside the Drum grid (two buttons under the pads, Ian asked for both on every track; `js/rd/rgrid.js`): the chosen track's notes, C1-C8, C4 = the sample's own pitch outlined. One note per step (a Rhythm step holds one hit): click to add (drag right for the gate), drag to move, drag the right edge for the gate (Shift: sixths), double-click to remove, wheel for velocity, Shift-click for micro steps. The same step lane underneath.
 - **0.3** (19 Dec 2026): Drum grid (button under the pads in the step views; `js/rd/rgrid.js`, test `tests/ui_rhythmdeck_grid.cjs`): all eight tracks against the steps, each row the pattern its track plays. Click to add a hit, click a hit to choose and hear it, double-click to remove, wheel for velocity, Shift-click for micro steps; corners show a note other than the sample's pitch or a chance under 100%. A lane under the grid edits the chosen track: velocity, gate, probability, note and micro steps of each hit (drag across hits), or a recorded knob (the eight macros, sends, level, pan: draw per step or, with Shift, per sixth; a quick second press on a step clears it).
 - **0.2** (19 Dec 2026): MIDI out, as TracksDECK 0.34: tracks 1-8 on channels 1-8 at their played notes (60 = the sample's pitch).
@@ -85,6 +86,7 @@ See `circuit2circuit/help.html` (Versions).
 
 ## TracksDECK (was PatchWorker)
 Called PatchWorker up to 0.29; the entries below 0.30 use the old name and paths (`patchworker/`, `js/patchworker.js`, `css/patchworker.css`).
+- **0.35** (19 Dec 2026): Patterns view's hint now says that a double-click on a pattern opens it in the piano roll / drum grid (it already did, since 0.16; Ian hadn't found it). The automation lane's title names the pattern shown ("Pattern 2 · Automation"). `tests/ui_roll.cjs` takes SCHEME=light|dark and saves a screenshot of it.
 - **0.34** (19 Dec 2026): MIDI out (Web MIDI, `js/pw/midiout.js`, `js/pw/midiui.js`, shared with RhythmDECK; test `tests/ui_midiout.cjs`). A "MIDI out" toggle (off by default) and a "⚙ MIDI" settings button left of the keyboard status: output port, a channel per track (Circuit Tracks defaults: Synth 1 = 1, Synth 2 = 2, MIDI 1 = 3, MIDI 2 = 4, drums = 10 on notes 60/62/64/65), a delay in ms, and the MIDI keyboard on/off (it could only be turned on before). Notes of the playing project go out timed against the audio output; muted tracks stay quiet; Stop sends notes off. Hand-played notes don't go out. `js/player.js` calls `midiOut.note()` for each note it schedules.
 - **0.33** (16 Dec 2026): TracksGM v2 (`tracksgm/TracksGM_v2.circuittrackspack`: v1 with every mono patch set to poly) is the default pack; v1 stays downloadable on the TracksGM page. Saved edits to the default pack carry over.
 - **0.32** (3 Dec 2026): Circuit Tracks drums play with their Pitch and Decay as measured in calibration set 9 (3 Dec 2026): Pitch is a playback speed of 0.25 + 0.75 × value / 64 (−24 to +9.55 semitones; the old curve put −12 at 32, the real figure is −8.1), Decay the measured fade times on a sine (the old figures came from a kick that fades by itself). `js/pw/mixlaws.js` `drumRate`, `drumDecaySeconds`. Drum Distortion and EQ also measured differently from set 7's estimates (docs/circuit-tracks-file-formats.md); not changed yet. Automation recorded in patterns shorter than 32 steps now plays on the right steps: a position is a sixth of a step in every pattern (confirmed on the Tracks, 3 Dec 2026; `js/vendor/ncs.js` assumed 192 / length positions per step). The automation lane shows 6 positions a step in every pattern (it showed 12 in a 16-step pattern), and edits are saved where the Tracks plays them.

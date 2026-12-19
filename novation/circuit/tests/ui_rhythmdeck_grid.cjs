@@ -128,6 +128,28 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     await p.keyboard.press('Space');
     await p.click('.rollbtn[data-mode=piano]');
     check(await p.isVisible('.pads') && !(await p.isVisible('.rgrid')), 'Pads goes back');
+    // Patterns view: double-click track 1's pattern 2 to edit it in the grid (the roll was used last).
+    await p.click('.cbtn.view[data-view=patterns]');
+    await p.dblclick('.pad[data-ptrack="0"][data-pattern="1"]');
+    check(await p.isVisible('.rgrid[data-kind=piano]'), 'double-click on a pattern opens the roll used last');
+    const ar = await p.locator('.rgrid .roll-area').boundingBox();
+    await p.evaluate(() => { document.querySelector('.rgrid .roll-scroll').scrollTop = (108 - 60) * 13 - 100; });
+    const ar2 = await p.locator('.rgrid .roll-area').boundingBox();
+    await p.mouse.click(ar2.x + 2.5 * (ar2.width / 16), ar2.y + (108 - 60 + 0.5) * 13);
+    const p2 = await p.evaluate(() => [rhythmdeck.proj.stepNote(0, 1, 2), rhythmdeck.proj.stepHas(0, 0, 2)]);
+    check(p2[0] === 60 && !p2[1], `note went into pattern 2, not pattern 1 (${p2})`);
+    check((await p.textContent('.panel-lcd')).includes('pattern 2 (chosen in Patterns)'), 'LCD names the chosen pattern');
+    await p.click('.rollbtn[data-mode=grid]');
+    check(await p.isVisible('.rgrid[data-kind=drum]') && (await p.textContent('.rgrid .dk[data-t="0"]')).includes('P2'), 'drum grid keeps the chosen pattern on track 1');
+    check((await p.textContent('.rgrid .lane-title')).startsWith('Track 1 · Pattern 2'), `lane title names the pattern (${await p.textContent('.rgrid .lane-title')})`);
+    await p.keyboard.press('Space');
+    await p.waitForTimeout(700);
+    const lt = await p.textContent('.rgrid .lane-title');
+    check(/▶|playing/.test(lt), `while playing, the lane title shows it (${lt})`);
+    await p.screenshot({ path: path.join(out, `rhythmdeck-0.5-pattern2-${scheme}.png`) });
+    await p.keyboard.press('Space');
+    await p.click('.rollbtn[data-mode=grid]');
+    check(await p.isVisible('.pads'), 'Pads goes back');
     check(!errors.length, `no page errors (${errors.join('; ')})`);
     await ctx.close();
   }
