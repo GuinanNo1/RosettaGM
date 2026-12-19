@@ -69,3 +69,28 @@
 .rdlist li.on .play, .rdlist li.playing .play { color: var(--accent); }
 #pack-default { width: 100%; text-align: left; }
 .dock .dockhint { margin: 0; max-width: 30em; font-size: .78rem; color: var(--faint); }
+
+/* Drum grid (0.3, js/rd/rgrid.js): TracksDECK's grid (css/tracksdeck.css) with eight rows, each in
+   its track's colour and numbered; the chosen step has a white ring. */
+.rgrid .dk.t1, .rgrid .dcell.t1 { --drum: var(--t1); } .rgrid .dk.t2, .rgrid .dcell.t2 { --drum: var(--t2); }
+.rgrid .dk.t3, .rgrid .dcell.t3 { --drum: var(--t3); } .rgrid .dk.t4, .rgrid .dcell.t4 { --drum: var(--t4); }
+.rgrid .dk.t5, .rgrid .dcell.t5 { --drum: var(--t5); } .rgrid .dk.t6, .rgrid .dcell.t6 { --drum: var(--t6); }
+.rgrid .dk.t7, .rgrid .dcell.t7 { --drum: var(--t7); } .rgrid .dk.t8, .rgrid .dcell.t8 { --drum: var(--t8); }
+.ct .rgrid[data-kind] .roll-keys .dk { padding: 1px 4px; gap: 1px; cursor: pointer; font-size: 10px; white-space: nowrap; overflow: hidden; }
+.ct .rgrid .roll-keys .dk > * { flex: none; line-height: 1.15; }
+.ct .rgrid .roll-keys .dk span { overflow: hidden; text-overflow: ellipsis; }
+.ct .rgrid .roll-keys { width: 60px; }
+.ct .rgrid .lane-axis { width: 60px; }
+.ct .rgrid .dcell.cur:not(.on) { background: color-mix(in srgb, var(--drum) 10%, #26262f); }
+.ct .rgrid .dcell.cur.beat:not(.on) { background: color-mix(in srgb, var(--drum) 14%, #2b2b37); }
+.ct .rgrid .dcell.out:not(.on) { background: #17171f; }
+.ct .rgrid .dcell.chosen { outline: 2px solid #fff; outline-offset: -1px; opacity: 1 !important; z-index: 1; }
+.ct .rgrid .dcell .dtag { position: absolute; top: 1px; left: 3px; font: 600 8px var(--mono); color: #12111acc; pointer-events: none; white-space: nowrap; overflow: hidden; max-width: calc(100% - 4px); }
+.ct .rgrid .rg-head { bottom: auto; }
+.ct .lane[data-trk] { --trk: var(--t1); }
+.ct .lane[data-trk="1"] { --trk: var(--t2); } .ct .lane[data-trk="2"] { --trk: var(--t3); } .ct .lane[data-trk="3"] { --trk: var(--t4); }
+.ct .lane[data-trk="4"] { --trk: var(--t5); } .ct .lane[data-trk="5"] { --trk: var(--t6); } .ct .lane[data-trk="6"] { --trk: var(--t7); }
+.ct .lane[data-trk="7"] { --trk: var(--t8); }
+.ct .lane .lane-tick { fill: color-mix(in srgb, var(--trk) 18%, #24242e); cursor: pointer; }
+.ct .lane .lane-tick.on { fill: var(--trk); }
+.ct .lane .lane-empty { fill: #ffffff08; }

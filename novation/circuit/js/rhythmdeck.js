@@ -5,7 +5,7 @@
 // the browser's copy of the pack (js/rhythm.js writeRhythm), Download pack writes the zip.
 import { readZip, writeZipDeflate } from './vendor/zip.js';
 import { RhythmProject, packProjects } from './rd/rproject.js?v=20261219mo';
-import { buildPanel } from './rd/rpanel.js?v=20261219mo';
+import { buildPanel } from './rd/rpanel.js?v=20261219dg';
 import { MACRO_KEYS, MACRO_DEFAULTS, hpHz, lpHz } from './rd/rplayer.js?v=20261219mo';
 import { rhythmTuneSemis } from './c2c/macros.js';
 import { MidiKeys } from './pw/keys.js?v=20261122a';
@@ -596,6 +596,7 @@ async function start() {
     sampleCount: () => 128,
     sampleName,
     audition: (slot, t, note) => audition(slot, t, note),
+    lockText: (key, v) => (MACRO_KEYS.includes(key) ? macroText(MACRO_KEYS.indexOf(key), v) : key === 'pan' ? (v === 64 ? 'C' : v < 64 ? `L${64 - v}` : `R${v - 64}`) : String(v)),
     stopAudition: () => {},
     velocity: () => S.velocity,
     octave: () => S.octave,
