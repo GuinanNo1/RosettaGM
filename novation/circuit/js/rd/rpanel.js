@@ -217,7 +217,7 @@ export function buildPanel(root, api) {
   // The button of the shown one reads Pads and goes back to the view it came from.
   function openGrid(m) {
     if (st.view === 'grid' && dgrid.mode === m) { selectView(st.gridFrom ?? 'sample'); return; }
-    if (st.view !== 'grid') st.gridFrom = st.view;
+    if (st.view !== 'grid') { st.gridFrom = st.view; st.gridFocus = null; }
     dgrid.setMode(m);
     if (st.view === 'grid') paint(); else selectView('grid');
   }
@@ -229,7 +229,7 @@ export function buildPanel(root, api) {
   const LANE_PX = 124;   // the step lane under the grid: its list, the lane and gaps
   const dgrid = buildGrid({
     pp: () => pp, track: () => st.track, selectTrack: (t) => selectTrack(t),
-    pattern: (t) => viewPattern(t)?.index ?? null,
+    pattern: (t) => (st.gridFocus?.t === t ? st.gridFocus.p : viewPattern(t)?.index ?? null),
     velocity: () => velocity(), activeSample: (t) => activeSample(t), sampleName: (i) => api.sampleName(i),
     audition: (slot, t, note) => api.audition(slot, t, note),
     sel: () => st.sel, setSel: (k) => { if (st.sel !== k) { st.sel = k; paintLcd(); dgrid.paint(); } },
@@ -447,6 +447,18 @@ export function buildPanel(root, api) {
     paintLcd();
   });
   grid.addEventListener('pointerleave', () => { st.hover = null; paintLcd(); });
+  // Patterns view: double-click a pattern to edit it in the drum grid or piano roll (the one used
+  // last), whichever pattern is playing. Its button (Pads) goes back to Patterns.
+  grid.addEventListener('dblclick', (e) => {
+    const pad = e.target.closest('.pad');
+    if (st.view !== 'patterns' || pad?.dataset.pattern == null || !pp?.loaded) return;
+    const t = +pad.dataset.ptrack, p = +pad.dataset.pattern;
+    st.gridFrom = 'patterns';
+    selectTrack(t);
+    st.gridFocus = { t, p };
+    st.sel = null;
+    selectView('grid');
+  });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (st.mode || st.saveArm || st.flip != null || st.stepFlip != null) { st.mode = null; st.dupSrc = null; st.saveArm = false; st.flip = null; st.stepFlip = null; paint(); }
@@ -832,9 +844,9 @@ export function buildPanel(root, api) {
     if (st.view === 'velocity' && st.fixedVel) text += ' · Fixed Velocity';
     if (st.view === 'grid') text = text.replace('Drum grid', dgrid.mode === 'piano' ? 'Piano roll' : 'Drum grid');
     if (st.view === 'grid' && pp?.loaded) {
-      const vp = viewPattern(st.track);
-      text += ` · pattern ${vp ? vp.index + 1 : '-'}${st.sel != null ? ` · step ${st.sel + 1}` : ''}`;
-      if (st.gridStatus) text = `${dgrid.mode === 'piano' ? `Piano roll · track ${st.track + 1}` : 'Drum grid'} · ${st.gridStatus}`;
+      const fp = st.gridFocus?.t === st.track ? st.gridFocus.p : viewPattern(st.track)?.index;
+      text += ` · pattern ${fp != null ? fp + 1 : '-'}${st.gridFocus?.t === st.track ? ' (chosen in Patterns)' : ''}${st.sel != null ? ` · step ${st.sel + 1}` : ''}`;
+      if (st.gridStatus) text = `${dgrid.mode === 'piano' ? `Piano roll · track ${st.track + 1} · pattern ${fp != null ? fp + 1 : '-'}${st.gridFocus?.t === st.track ? ' (chosen in Patterns)' : ''}` : 'Drum grid'} · ${st.gridStatus}`;
     }
     if (pp?.loaded && pp.edited && (STEP_VIEWS.includes(st.view) || ['projects', 'grid'].includes(st.view))) text += ' · edited, not saved';
     lcd.textContent = text + pageText();
@@ -1231,7 +1243,7 @@ export function buildPanel(root, api) {
     const saveHint = st.saveArm && pp?.loaded ? ` Save is waiting: press Save again to save over project ${pp.entry.slot + 1}${st.view === 'projects' ? ', or press another project\'s pad to save there' : ', or go to Projects view and press Save, then a pad, to save to another project'}. Esc cancels.` : '';
     const v = st.view;
     if (v === 'projects') { setHint((st.saveArm && pp?.loaded ? '' : 'Press a project to load it, then ▶ (or Space) to play it. An empty project starts a new one. Edits stay here until you Save (a dot marks a project with unsaved edits, a ring one saved into the pack here).') + saveHint); paintProjects(); return; }
-    if (v === 'patterns') { setHint(pp?.loaded ? 'The lit pads are the patterns each track plays. Click a pattern to play it; hold it and press another (or Shift-click) to chain. ▼ ▲ show patterns 1-4 or 5-8.' + saveHint : none); paintPatterns(); return; }
+    if (v === 'patterns') { setHint(pp?.loaded ? 'The lit pads are the patterns each track plays. Click a pattern to play it; hold it and press another (or Shift-click) to chain. Double-click a pattern to edit it in the drum grid or piano roll (even while another one plays). ▼ ▲ show patterns 1-4 or 5-8.' + saveHint : none); paintPatterns(); return; }
     if (v === 'mixer') { setHint(pp?.loaded ? `Top row: mute each track. Pad 9: Mute Recall. Bottom rows: the 16 scenes (click to play, hold and press another or ⌘/Alt-click to chain, Shift-click to store, Clear or Duplicate first to clear or copy). The macro knobs set each track's ${st.mixMode === 'pan' ? 'pan (▲ for levels)' : 'level (▼ for pan)'}, as do the faders below. Press Mixer again for Grid FX.` + saveHint : none); paintMixer(); return; }
     if (v === 'gridfx') { setHint(pp?.loaded ? 'Grid FX (Circuit Rhythm 2.0): the 16 effects saved with the project, in their colours. They are kept and saved as they are, but not heard or edited in the browser yet. Top row: mutes; the knobs are still levels. Press Mixer again to go back.' : none); paintMixer(); return; }
     if (v === 'fx') { setHint(pp?.loaded ? `Rows 1-2: the 16 delay presets; row 3: the 8 reverb presets (bright: the project's). Pressing a preset makes the macro knobs that effect's send per track (now: ${st.fxMode} sends). Pad 25 turns FX on or off. Press FX again for Side Chain.` + saveHint : none); paintFx(); return; }

@@ -14,7 +14,7 @@ const fs = require('fs');
   const fails = [];
   const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) fails.push(what); };
   const errors = [];
-  const p = await (await browser.newContext({ viewport: { width: 1400, height: 950 } })).newPage();
+  const p = await (await browser.newContext({ viewport: { width: 1400, height: 950 }, deviceScaleFactor: 2, colorScheme: process.env.SCHEME || 'light' })).newPage();
   p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|fonts\./.test(m.text())) errors.push(m.text()); });
   p.on('pageerror', (e) => errors.push(e.message));
   await p.goto('http://localhost:8765/novation/circuit/tracksdeck/');
@@ -117,6 +117,8 @@ const fs = require('fs');
   // Synth pattern from Patterns view: the piano roll on that pattern.
   await p.dblclick('.pad[data-ptrack="1"][data-pattern="1"]');
   check(await view() === 'roll' && /Synth 2 · Piano roll · pattern 2/.test(await p.innerText('.panel-lcd')), 'double-clicking Synth 2 pattern 2 opens its piano roll');
+  check(/Pattern 2 · Automation/.test(await p.innerText('.lane-title')), 'the lane names the pattern shown');
+  await p.screenshot({ path: `${out}/roll-pattern2-${process.env.SCHEME || 'light'}.png` });
 
   check(!errors.length, `no console errors (${errors.join(' | ') || 'none'})`);
   await browser.close();

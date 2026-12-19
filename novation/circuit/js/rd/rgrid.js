@@ -384,7 +384,8 @@ export function buildGrid(o) {
     if (!list.some((x) => x.key === laneKey)) laneKey = 'velocity';
     const key = laneKey;
     const steps = pp.raw(t, p).steps, set = pp.raw(t, p).settings;
-    laneTrk.textContent = `Track ${t + 1}`;
+    laneTrk.textContent = `Track ${t + 1} · Pattern ${p + 1}`;
+    laneTrk.dataset.base = laneTrk.textContent;
     const groups = [['Step', list.filter((x) => !x.lock)], ['Recorded knobs', list.filter((x) => x.lock)]];
     laneSel.replaceChildren(...groups.map(([g, xs]) => { const og = el('optgroup'); og.label = g; og.append(...xs.map((x) => { const opt = el('option', '', x.label); opt.value = x.key; return opt; })); return og; }));
     laneSel.value = key;
@@ -546,6 +547,9 @@ export function buildGrid(o) {
       d.hidden = false;
       Object.assign(d.style, { left: `${tp.step * view.sw}px`, width: `${view.sw}px`, ...(view.kind === 'piano' ? { top: '0px', height: '100%' } : { top: `${t * view.rh}px`, height: `${view.rh}px` }), bottom: 'auto' });
     });
+    // The lane's title names the pattern shown, and the one playing when that is another.
+    const lp = lv && pos?.tracks?.[lv.t];
+    if (lv && laneTrk.dataset.base) laneTrk.textContent = `${laneTrk.dataset.base}${lp && lp.pattern != null && lp.pattern !== lv.p ? ` (playing ${lp.pattern + 1})` : lp && lp.step != null ? ' ▶' : ''}`;
     const tp = lv && pos?.tracks?.[lv.t];
     laneHead.hidden = !tp || tp.step == null || tp.pattern !== lv.p;
     if (!laneHead.hidden) { laneHead.style.left = `${tp.step * lv.sw}px`; laneHead.style.width = `${lv.sw}px`; }
