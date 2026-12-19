@@ -8,26 +8,30 @@
 //   'pitch'  one render per pitch the patch plays (closest, biggest pack)
 //   'octave' one render per octave: windows of ±6 semitones from the lowest pitch (default)
 //   'patch'  one render per patch, at the middle of its range (smallest pack)
-//   'pitchvel' one render per pitch and velocity band (VEL_BAND wide): the patch's own velocity
-//            response (filter and envelope depth, not only level) at each band (Advanced, 0.9)
+//   'pitchvel' one render per pitch, velocity band (VEL_BAND wide) and note length (Advanced,
+//            0.9): the patch's own velocity response (filter and envelope depth, not only level),
+//            and each note held for its own gate with its whole release, played One Shot (the
+//            other modes play Gated, which cuts a short note's release: Red Hot Car's organ)
 
 export const COVERAGE = {
   octave: 'One render per octave (default)',
   patch: 'One render per patch (lower fidelity, smaller pack)',
   pitch: 'One render per pitch (higher fidelity, bigger pack)',
-  pitchvel: 'One render per pitch and velocity (highest fidelity, biggest pack)',
+  pitchvel: 'One render per pitch, velocity and note length (closest to the Tracks, biggest pack)',
 };
 // Widening order when the renders don't fit the Rhythm's sample limit.
 export const WIDER = { pitchvel: 'pitch', pitch: 'octave', octave: 'patch', patch: null };
 // 'pitchvel': velocities of one pitch within this many of the band's lowest share a render.
 export const VEL_BAND = 16;
+// Note lengths are matched to the millisecond.
+const secsKey = (x) => Math.round(x * 1000) / 1000;
 
 // uses: [{ pitch, seconds, vel }] (each step the patch plays: its MIDI pitch, gate in seconds
 // and velocity). Returns [{ root, pitches: Set, hold, vel }], lowest root first.
 //   hold: how long to hold the render's note: the longest gate it serves, with notes above the
 //   root counted longer (a sample played n semitones up runs 2^(n/12) times faster).
 //   vel: the average velocity of the steps it serves.
-//   vlo, vhi ('pitchvel' only): the velocities it serves.
+//   vlo, vhi, secs ('pitchvel' only): the velocities and the gate (seconds) it serves.
 export function chooseRoots(uses, mode = 'octave') {
   const ps = [...new Set(uses.map((u) => u.pitch))].sort((a, b) => a - b);
   if (!ps.length) return [];
@@ -38,7 +42,9 @@ export function chooseRoots(uses, mode = 'octave') {
       for (let i = 0; i < vs.length;) {
         const lo = vs[i];
         const band = vs.filter((v) => v >= lo && v < lo + VEL_BAND);
-        groups.push({ root: p, pitches: new Set([p]), vlo: lo, vhi: band[band.length - 1] });
+        const vhi = band[band.length - 1];
+        const lens = [...new Set(uses.filter((u) => u.pitch === p && u.vel >= lo && u.vel <= vhi).map((u) => secsKey(u.seconds)))].sort((a, b) => a - b);
+        for (const secs of lens) groups.push({ root: p, pitches: new Set([p]), vlo: lo, vhi, secs });
         i += band.length;
       }
     }
@@ -63,8 +69,9 @@ export function chooseRoots(uses, mode = 'octave') {
   return groups;
 }
 
-// Whether render group g plays use u (its pitch, and its velocity in 'pitchvel').
-export const serves = (g, u) => g.pitches.has(u.pitch) && (g.vlo == null || (u.vel >= g.vlo && u.vel <= g.vhi));
+// Whether render group g plays use u (its pitch, and its velocity and gate in 'pitchvel').
+export const serves = (g, u) => g.pitches.has(u.pitch) && (g.vlo == null || (u.vel >= g.vlo && u.vel <= g.vhi))
+  && (g.secs == null || secsKey(u.seconds) === g.secs);
 
 // The Circuit Tracks' amp level at velocity vel (1-127) for a patch's Env 1 Velocity byte
 // (js/pw/engine.js envVel, measured: velocity squared, 64 = no velocity response, below 64

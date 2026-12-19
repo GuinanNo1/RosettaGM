@@ -197,9 +197,9 @@
     <p class="hint">Circuit2Circuit will convert Tracks patches to samples. Each synth patch is played through TracksDECK's synth and recorded, only as long as the longest note the song plays with it, plus its release. The Rhythm plays each recording at the notes around it, Gated, so a note stops at its step's gate as on the Tracks.</p>
     <div class="options adv">
       <div class="field"><label for="coverage">Render coverage</label>
-        <select id="coverage"><option value="octave" selected>One render per octave (default)</option><option value="patch">One render per patch: lower fidelity, smaller pack</option><option value="pitch">One render per pitch: higher fidelity, bigger pack</option><option value="pitchvel">One render per pitch and velocity: highest fidelity, biggest pack</option></select></div>
+        <select id="coverage"><option value="octave" selected>One render per octave (default)</option><option value="patch">One render per patch: lower fidelity, smaller pack</option><option value="pitch">One render per pitch: higher fidelity, bigger pack</option><option value="pitchvel">One render per pitch, velocity and note length: closest to the Tracks, biggest pack</option></select></div>
     </div>
-    <p class="hint small simple-only">One render per octave: each covers six semitones either side. Advanced also offers one per patch (smaller pack), one per pitch, and one per pitch and velocity (closest to the Tracks).</p>
+    <p class="hint small simple-only">One render per octave: each covers six semitones either side. Advanced also offers one per patch (smaller pack), one per pitch, and one per pitch, velocity and note length (closest to the Tracks).</p>
     <div class="c2c-meter" id="meter" hidden><div class="bar"><span class="own"></span><span class="ren"></span></div><p class="status" id="meter-text"></p></div>
     <div class="tablewrap">
       <table class="tracks c2c-renders" id="renders">

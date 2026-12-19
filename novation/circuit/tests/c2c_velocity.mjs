@@ -21,9 +21,9 @@ check(Math.abs(ampVel(127, 127) - 1) < 1e-9 && Math.abs(ampVel(127, 64) - (0.015
 check(ampVel(0, 1) > ampVel(0, 127), '0: inverted');
 
 console.log('chooseRoots pitchvel');
-const uses = [60, 60, 60, 60, 62].map((pitch, i) => ({ pitch, seconds: 0.2, vel: [20, 30, 100, 110, 90][i] }));
+const uses = [60, 60, 60, 60, 62, 62].map((pitch, i) => ({ pitch, seconds: [0.2, 0.2, 0.2, 0.2, 0.2, 0.5][i], vel: [20, 30, 100, 110, 90, 90][i] }));
 const gs = chooseRoots(uses, 'pitchvel');
-check(gs.length === 3, `3 renders (C4 20-30, C4 100-110, D4 90): ${gs.map((g) => `${noteName(g.root)} ${g.vlo}-${g.vhi} @${g.vel}`).join(', ')}`);
+check(gs.length === 4 && gs[3].hold === 0.5, `4 renders (C4 20-30, C4 100-110, D4 90 0.2 s, D4 90 0.5 s): ${gs.map((g) => `${noteName(g.root)} ${g.vlo}-${g.vhi} @${g.vel} ${g.hold}s`).join(', ')}`);
 check(uses.every((u) => gs.filter((g) => serves(g, u)).length === 1), 'each use served by exactly one render');
 
 if (PACK) {
@@ -47,8 +47,11 @@ if (PACK) {
       else if (set[r.patchIndex] === 64 && st.vel !== Math.round(127 / r.scale)) bad++;
     }
     check(bad === 0, `${mode}: ${n} synth steps have a render and a velocity in 1-127 (flat patches: all equal)`);
+    check(mode === 'pitchvel' ? prep.gatedTracks.length === 0 : prep.gatedTracks.length === prep.synthTracks.length, `${mode}: synth tracks ${mode === 'pitchvel' ? 'One Shot' : 'Gated'}`);
+    if (mode === 'pitchvel') check(prep.renders.every((r) => Math.abs(r.hold - r.secs) < 6e-4), 'pitchvel: each render held for exactly its gate');
     const res = await convertTracksToRhythm(src, entry, { instNames, kit, coverage: mode },
       (jobs) => renderJobs(jobs, { render: async (j) => { const x = new Float32Array(Math.ceil((j.hold + 0.1) * RATE)); x.fill(0.3 * ampVel(j.patch[P.env1_velocity.a], j.vel), 0, Math.ceil(j.hold * RATE)); return x; } }));
+    check(!res.prep.warnings.tooMany, `${mode}: conversion leaves no note without a render${res.widened.length ? ` (widened to ${res.prep.coverage})` : ''}`);
     let peak = 0;
     for (const w of res.wavs.values()) { const v = new DataView(w.buffer); for (let i = 44; i < w.length; i += 2) peak = Math.max(peak, Math.abs(v.getInt16(i, true))); }
     check(peak <= 32767 && peak > 28000, `${mode}: loudest render peaks at ${(peak / 32767).toFixed(2)}`);

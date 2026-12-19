@@ -377,7 +377,7 @@ function renderBudget() {
   const { plan, synthTracks } = state.prep;
   $('#budget').innerHTML = plan.tracks.map((tr, i) => {
     if (!tr) return `<div class="slot empty"><div class="tn"><span>Track ${i + 1}</span></div><div class="tr">Free</div></div>`;
-    const how = tr.kind === 'timing' ? 'Scene timing only' : `${tr.notes} steps · ${synthTracks.includes(i) ? 'Gated' : 'One Shot'}`;
+    const how = tr.kind === 'timing' ? 'Scene timing only' : `${tr.notes} steps · ${state.prep.gatedTracks.includes(i) ? 'Gated' : 'One Shot'}`;
     return `<div class="slot" style="border-left-color:var(--t${i})"><div class="tn"><span>Track ${i + 1}</span><span>${tr.kind === 'drum' ? 'Drums' : tr.kind === 'timing' ? 'Timing' : 'Synth'}</span></div><div class="tl">${esc(tr.label)}</div><div class="tr">${how}</div></div>`;
   }).join('');
 }
@@ -390,7 +390,7 @@ function renderRenders(res) {
   tb.innerHTML = prep.renders.map((r) => {
     const ps = [...r.pitches];
     const plays = ps.length > 1 ? `${noteName(Math.min(...ps))}–${noteName(Math.max(...ps))}` : noteName(ps[0])
-    const vels = r.vlo == null ? '' : ` vel ${r.vlo === r.vhi ? r.vlo : `${r.vlo}–${r.vhi}`}`;
+    const vels = r.vlo == null ? '' : ` vel ${r.vlo === r.vhi ? r.vlo : `${r.vlo}–${r.vhi}`}, ${r.secs.toFixed(2)} s`;
     const sec = wavs?.has(r.id) ? `${wavSeconds(wavs.get(r.id)).toFixed(2)} s` : '…';
     return `<tr><td class="c-play"><button class="playbtn" type="button" data-render="${r.id}" aria-label="Hear ${esc(r.name)}"${wavs ? '' : ' disabled'}>${PLAY_ICON}</button></td><td><div class="pname">${esc(r.name)}</div></td><td>${plays}${vels} <span class="psub">(${ps.length} note${ps.length > 1 ? 's' : ''})</span></td><td class="c-num">${r.hold.toFixed(2)} s</td><td class="c-num">${sec}</td><td class="c-num">${r.slot + 1}</td></tr>`;
   }).join('') || '<tr><td colspan="6" class="psub">No synth notes to render.</td></tr>';
@@ -410,7 +410,7 @@ function renderRenders(res) {
   for (const [slot, b] of state.gmBytes) if (used.has(slot)) gmSec += wavSeconds(b);
   $('#meter-text').innerHTML = `Pack samples: <b>${res.seconds.toFixed(1)} s</b> of the Circuit Rhythm's ${SAMPLE_LIMIT} s (the pack's own samples ${own.toFixed(1)} s, renders ${(ren - gmSec).toFixed(1)} s${gmSec ? `, RhythmInstGM ${gmSec.toFixed(1)} s` : ''}).`;
   const bits = [];
-  if (res.widened.length) bits.push(`${COVERAGE[res.widened[0]].split(':')[0].replace(' (default)', '')} didn't fit the sample limit, so the renders are ${COVERAGE[prep.coverage].split(':')[0].replace(' (default)', '').toLowerCase()}.`);
+  if (res.widened.length) bits.push(`${COVERAGE[res.widened[0]].split(':')[0].replace(' (default)', '')} didn't fit the sample limit or the 128 sample slots, so the renders are ${COVERAGE[prep.coverage].split(':')[0].replace(' (default)', '').toLowerCase()}.`);
   if (res.over) bits.push('The renders and the pack\'s own samples are still over the limit with one render per patch. Leave out a part, or mute a track below, to make room.');
   const gmUsed = state.gm.map((g, k) => (g != null ? `Synth ${k + 1} plays ${state.base.instNames[g]}` : null)).filter(Boolean);
   if (gmUsed.length) bits.push(`${gmUsed.join('; ')} (RhythmInstGM), not a render.`);
@@ -566,7 +566,7 @@ function renderWarnings() {
 // ---------- preview ----------
 const sec = (tick) => tick / PPQ * 60 / state.prep.plan.tempo;
 function layoutEvents(trackSet = null) {
-  const gated = new Set(state.prep.synthTracks);
+  const gated = new Set(state.prep.gatedTracks);
   return state.layRender.hits.filter((h) => !trackSet || trackSet.has(h.track))
     .map((h) => ({ t: sec(h.tick), d: sec(h.dur), track: h.track, vel: h.vel, part: `#${h.sample}`, rate: 2 ** ((h.note - 72) / 12), choke: true, gated: gated.has(h.track) }));
 }

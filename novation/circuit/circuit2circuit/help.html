@@ -169,7 +169,7 @@
       <li><b>One render per octave</b> (the default): each render covers six semitones either side of its note.</li>
       <li><b>One render per patch</b> (Advanced; lower fidelity, smaller pack): one render in the middle of the patch's range. It sounds better than you might expect, and leaves the most room for samples.</li>
       <li><b>One render per pitch</b> (Advanced; higher fidelity, bigger pack): every note the song plays has a render of its own, so it sounds close to the Tracks.</li>
-      <li><b>One render per pitch and velocity</b> (Advanced; highest fidelity, biggest pack): as one per pitch, with a render for each band of velocities (16 wide) the note is played at, for patches whose filter or envelope follows velocity.</li>
+      <li><b>One render per pitch, velocity and note length</b> (Advanced; closest to the Tracks, biggest pack): as one per pitch, with a render for each band of velocities (16 wide) and each note length the note is played at. Each render holds the note for exactly its length and keeps the patch's whole release, and the synth tracks play One Shot, so short notes ring out as on the Tracks (the other coverages play Gated, which cuts a short note's release).</li>
     </ul>
     <p>Every choice keeps the melody as notes: each step plays a render at its own pitch, so you can still edit the parts on the Rhythm.</p>
   </section>
@@ -187,7 +187,7 @@
 
   <section class="panel">
     <h2>The sample budget</h2>
-    <p>A Circuit Rhythm pack holds at most 228.1 s of samples, and no sample over 32 s. A Circuit2Circuit pack holds only the renders and the Tracks pack's own samples, no General MIDI samples. If they don't fit, Circuit2Circuit uses fewer renders (one per pitch and velocity, then one per pitch, then one per octave, then one per patch) and says so in step 3. If even one render per patch is too much, leave out a part or mute a track.</p>
+    <p>A Circuit Rhythm pack holds at most 228.1 s of samples, and no sample over 32 s. A Circuit2Circuit pack holds only the renders and the Tracks pack's own samples, no General MIDI samples. If they don't fit, Circuit2Circuit uses fewer renders (one per pitch, velocity and note length, then one per pitch, then one per octave, then one per patch) and says so in step 3. If even one render per patch is too much, leave out a part or mute a track.</p>
   </section>
 
   <section class="panel">
@@ -252,7 +252,7 @@
     <h2>Versions</h2>
     <p>The version is shown next to "For testing" at the top of the page. If it's older than the newest one here, refresh the page (Shift-reload); GitHub Pages can take about 10 minutes to serve a new version.</p>
     <ul>
-      <li><b>v0.9</b> (19 Dec 2026): Tracks → Rhythm: a new render coverage in Advanced, <i>One render per pitch and velocity</i>, renders each pitch again for each band of velocities it is played at (16 wide), so a patch whose filter or envelope follows velocity keeps that on the Rhythm. In every coverage, step velocities now follow the Tracks' velocity response: the Tracks' level follows velocity squared through the patch's Env 1 Velocity (and not at all at its centre, 64), while the Rhythm's follows velocity in a straight line, so a patch that ignores velocity on the Tracks no longer gets louder and quieter on the Rhythm.</li>
+      <li><b>v0.9</b> (19 Dec 2026): Tracks → Rhythm: a new render coverage in Advanced, <i>One render per pitch, velocity and note length</i>, renders each pitch again for each band of velocities (16 wide) and each note length it is played at, held for exactly that length with the patch's whole release, and plays the synth tracks One Shot. A patch whose filter or envelope follows velocity keeps that, and short notes keep their release (Red Hot Car's organ). If the renders need more than the free sample slots, it widens as it does for the sample limit. In every coverage, step velocities now follow the Tracks' velocity response: the Tracks' level follows velocity squared through the patch's Env 1 Velocity (and not at all at its centre, 64), while the Rhythm's follows velocity in a straight line, so a patch that ignores velocity on the Tracks no longer gets louder and quieter on the Rhythm.</li>
       <li><b>v0.8</b> (18 Dec 2026): click a pattern in the project grid (both directions) to mute that track in that scene, in the preview and in the pack. It is the scene's own mute, so it applies every time the scene plays, and Mute Recall is switched on so the Circuit uses it.</li>
       <li><b>v0.7</b> (16 Dec 2026): Rhythm → Tracks uses TracksGM v2 (the same patches, every one poly) by default.</li>
       <li><b>v0.6</b> (4 Dec 2026): Tracks → Rhythm: each rendered sample now starts right where the sound starts. Renders began with a short silence that the Rhythm stretched when it played a note lower than the render, so fast lines drifted out of time. Rhythm → Tracks: scenes last as long as on the Rhythm, even when a track you left out was the longest; unused Tracks tracks take the pattern lengths and chains of a Rhythm track, with no notes. A warning names any Grid FX pads changed on the Rhythm, since the Tracks has none.</li>

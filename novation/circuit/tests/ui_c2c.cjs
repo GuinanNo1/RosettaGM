@@ -61,7 +61,7 @@ const fs = require('fs');
   await page.selectOption('#coverage', 'pitchvel');
   await page.waitForTimeout(200);
   await ready();
-  ok(await renders() === 22, `Voodoo pitch and velocity: ${await renders()} renders (expected 22)`);
+  ok(await renders() === 29, `Voodoo pitch, velocity and length: ${await renders()} renders (expected 29)`);
   console.log('  renders:', (await page.$$eval('#renders tbody tr', (r) => r.slice(0, 4).map((x) => x.innerText.replace(/\s+/g, ' ').trim()))).join(' | '));
   await page.selectOption('#coverage', 'patch');
   await page.waitForTimeout(200);
