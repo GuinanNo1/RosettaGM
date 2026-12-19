@@ -43,7 +43,7 @@ const DEFAULT_SAMPLES = [0, 2, 4, 6, 8, 10, 12, 14];
 const pad3 = (n) => String(n).padStart(3, '0');
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 import { PLAYBACK_MODES } from './rplayer.js?v=20261219mo';
-import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261219t4';
+import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261219t5';
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
