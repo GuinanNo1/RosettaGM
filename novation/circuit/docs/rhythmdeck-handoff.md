@@ -45,6 +45,7 @@ Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI test
 ## Editing tools (0.6)
 - Ian (19 Dec) chose option A of three mock-ups (project files `circuit/mockups/deck-editor-option-A/B/C.png`) and wants option C, a Tracker view (one row per step, every value as text), as an extra view beside Drum grid and Piano roll: next PR. TracksDECK gets the same tools once Ian is happy with RhythmDECK.
 - Undo: `RhythmProject` keeps copies of the project (`resetHistory`, `commit`, `mark`, `undo`, `redo`); `edit()`, `mixEdited()`, `sceneEdited()` and `recRefresh()` commit. One undo step per gesture: `rpanel.js` calls `mark()` on each press, key and run of wheel turns. Load and Revert clear it.
+- Step views: Sample and Note pads follow the grid's clicks (empty adds, hit plays and chooses, double-click removes, Shift-click to Micro Step view); the inspector (`buildInspector` in `rgrid.js`) also sits under the LCD there.
 - Zoom (localStorage `circuitgm-rhythmdeck-zoom`), inspector, keys, micro-step presses: `js/rd/rgrid.js`; styles at the end of `css/rhythmdeck.css`. Test `tests/ui_rhythmdeck_edit.cjs`.
 
 ## Sound: measured and guessed

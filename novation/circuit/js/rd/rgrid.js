@@ -138,7 +138,11 @@ export function buildGrid(o) {
   const lane = el('div', 'lane');
   lane.append(laneBar, laneRow);
   root.append(lane);
-  const insp = el('div', 'rg-insp');
+  const inspector = buildInspector({
+    o, pattern: (t) => view?.pats[t], n: () => view?.n ?? 16, moveSel: (d) => moveSel(d), addOrRemove: () => addOrRemove(), showStep: (k) => showStep(k),
+    microPress: (...a) => microPress(...a), microChosen: (...a) => microChosen(...a), tbtn: (...a) => tbtn(...a),
+  });
+  const insp = inspector.el, paintInspector = () => inspector.paint();
   root.append(insp);
   let laneKey = 'velocity';
   let lv = null;      // { t, p, key, n, sw }
@@ -612,92 +616,6 @@ export function buildGrid(o) {
   laneArea.addEventListener('pointerleave', () => { if (!ldrag) o.status(''); });
 
 
-  // ---- step inspector (0.6): every value of the chosen step, to type, wheel or pick
-  const field = (f, label, input, title) => { const w = el('label', 'ri-f'); w.append(el('span', '', label), input); input.dataset.f = f; if (title) w.title = title; return w; };
-  const num = (v, lo, hi) => { const i = el('input', 'ri-v'); i.type = 'number'; i.min = lo; i.max = hi; i.value = v; return i; };
-  const pick = (opts, v) => { const sl = el('select', 'ri-v'); opts.forEach(([val, text]) => { const op = el('option', '', text); op.value = val; sl.append(op); }); sl.value = String(v); return sl; };
-  function paintInspector() {
-    const pp = o.pp(), t = o.track(), p = view?.pats[t];
-    insp.hidden = p == null;
-    if (p == null) return;
-    const focus = insp.contains(document.activeElement) ? document.activeElement.dataset.f : null;
-    const k = o.sel() != null && o.sel() < view.n ? o.sel() : null;
-    insp.dataset.trk = t;
-    const r1 = el('div', 'ri-row'), r2 = el('div', 'ri-row');
-    const prev = tbtn('ri-prev', '◀', 'Previous step (←)', () => moveSel(-1)), next = tbtn('ri-next', '▶', 'Next step (→)', () => moveSel(1));
-    r1.append(el('b', 'ri-trk', `Track ${t + 1}`), field('step', 'Step', num(k == null ? '' : k + 1, 1, view.n), 'The chosen step: type a number, or use ◀ ▶ or the arrow keys'), prev, next);
-    if (k == null) { r1.append(el('span', 'ri-note', 'Click a step, or press → to choose one.')); insp.replaceChildren(r1); return; }
-    const s = pp.raw(t, p).steps[k];
-    if (!s.mask) {
-      r1.append(el('span', 'ri-note', 'Empty step.'), tbtn('ri-add', 'Add hit', 'Add a hit here (Enter)', () => addOrRemove()));
-      insp.replaceChildren(r1);
-    } else {
-      const smp = pp.stepSample(t, p, k), act = o.activeSample(t);
-      const samples = Array.from({ length: 128 }, (_, i) => [i, `${pad3(i + 1)} ${o.sampleName(i) || ''}${i === act ? ' (track)' : ''}`]);
-      const note = el('input', 'ri-v');
-      note.type = 'text'; note.size = 4; note.value = nn(s.note - 12);
-      const mic = pp.stepMicro(t, p, k), micro = el('span', 'ri-micro');
-      mic.forEach((on, m) => { const b = el('button', `ri-tick${on ? ' on' : ''}${on && microChosen(t, p, k, m) ? ' cur' : ''}`, String(m + 1)); b.type = 'button'; b.dataset.m = m; b.title = m ? `Micro step ${m + 1}: ${m}/6 of a step late` : 'Micro step 1: on the step'; micro.append(b); });
-      r1.append(
-        field('sample', 'Sample', pick(samples, smp), smp !== act ? `A sample flip: this step plays its own sample (the track's is ${pad3(act + 1)} ${o.sampleName(act) || ''})` : 'The sample this step plays (pick another for a sample flip)'),
-        field('note', 'Note', note, 'Note: type C4, D#4, Eb3 or a MIDI number; wheel for semitones (Shift: octaves). C4 is the sample\'s own pitch'),
-        field('velocity', 'Vel', num(s.velocity, 1, 127), 'Velocity 1-127'),
-        field('gate', 'Gate', pick(Array.from({ length: 96 }, (_, i) => [i + 1, gateText(i + 1).replace(/ steps?$/, '')]), s.gate), 'Gate in steps and sixths of a step'),
-        field('probability', 'Prob', pick(Array.from({ length: 8 }, (_, i) => [i, probText(i)]), s.probability), 'Probability'),
-        Object.assign(el('span', 'ri-lab', 'Micro'), { title: 'Micro steps: the six sixths of the step that play. Click an empty one to add it, click one that plays to hear it, double-click it to remove it' }), micro,
-        tbtn('ri-del', 'Remove', 'Remove the hit (Delete)', () => addOrRemove()));
-      const all = RHYTHM_LANES.map((key) => {
-        const locks = pp.laneLocks(t, p, key).filter(([pos]) => pos >= k - 1e-6 && pos < k + 1 - 1e-6);
-        const at = locks.find(([pos]) => Math.abs(pos - k) < 1e-6) ?? locks[0];
-        const i = num(at ? at[1] : '', 0, 127);
-        i.placeholder = '·';
-        if (locks.length > 1 || (at && Math.abs(at[0] - k) > 1e-6)) i.classList.add('sub');
-        return field(`lock:${key}`, SHORT[key], i, `${LOCK_LABELS[key]} on this step${at ? `: ${o.lockText(key, at[1])}` : ': not recorded (the knob\'s value plays)'}${locks.length > 1 ? ' · also changes within the step (the lane shows each sixth)' : ''}. Type 0-127, empty clears it.`);
-      });
-      r2.append(el('span', 'ri-lab', 'Knobs'), ...all);
-      insp.replaceChildren(r1, r2);
-    }
-    if (focus) insp.querySelector(`[data-f="${CSS.escape(focus)}"]`)?.focus();
-  }
-  function setField(f, raw) {
-    const pp = o.pp(), t = o.track(), p = view?.pats[t], k = o.sel();
-    if (p == null || k == null) return;
-    if (f === 'step') { const v = clamp(parseInt(raw, 10) - 1, 0, view.n - 1); if (Number.isFinite(v)) { o.setSel(v); showStep(v); } return; }
-    const s = pp.raw(t, p).steps[k];
-    if (!s.mask) return;
-    if (f === 'sample') { pp.flipStep(t, p, k, +raw, o.velocity(), { keep: true }); o.audition(+raw, t, pp.stepNote(t, p, k)); return; }
-    if (f === 'note') { const n = parseNote(raw); if (n == null) { paintInspector(); o.flash('Type a note such as C4, D#4 or Eb3, or a MIDI number.'); return; } pp.setStepNote(t, p, k, clamp(n, ROLL_LO, ROLL_HI), o.velocity()); o.audition(pp.stepSample(t, p, k), t, pp.stepNote(t, p, k)); return; }
-    if (f === 'velocity') { const v = parseInt(raw, 10); if (Number.isFinite(v)) pp.setVelocity(t, p, k, v); else paintInspector(); return; }
-    if (f === 'gate') { pp.setGate(t, p, k, +raw); return; }
-    if (f === 'probability') { pp.setProbability(t, p, k, +raw); return; }
-    if (f.startsWith('lock:')) {
-      const key = f.slice(5);
-      if (String(raw).trim() === '') { if (!pp.clearLaneStep(t, p, key, k)) paintInspector(); return; }
-      const v = parseInt(raw, 10);
-      if (!Number.isFinite(v)) { paintInspector(); return; }
-      pp.setLaneValue(t, p, key, k, null, clamp(v, 0, 127));
-      pp.commitLanes();
-    }
-  }
-  insp.addEventListener('change', (e) => { const f = e.target.dataset?.f; if (f) setField(f, e.target.value); });
-  insp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset?.f && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); } });
-  insp.addEventListener('click', (e) => {
-    const b = e.target.closest('.ri-tick');
-    if (!b) return;
-    microPress(o.track(), view?.pats[o.track()], o.sel(), +b.dataset.m);
-  });
-  // The wheel over a value: up or down one (Shift: ten, or an octave for the note), one option in a list.
-  insp.addEventListener('wheel', (e) => {
-    const i = e.target.closest('[data-f]');
-    if (!i || i.dataset.f === 'step' && o.sel() == null) return;
-    e.preventDefault();
-    const d = e.deltaY < 0 ? 1 : -1;
-    if (i.tagName === 'SELECT') { const at = clamp(i.selectedIndex + d, 0, i.options.length - 1); if (at === i.selectedIndex) return; i.selectedIndex = at; }
-    else if (i.dataset.f === 'note') { const n = parseNote(i.value); if (n == null) return; i.value = nn(clamp(n + d * (e.shiftKey ? 12 : 1), ROLL_LO, ROLL_HI)); }
-    else { const lo = +i.min, hi = +i.max, cur = i.value === '' ? (i.dataset.f.startsWith('lock:') ? 64 : lo) : +i.value; i.value = clamp(cur + d * (e.shiftKey ? 10 : 1), lo, hi); }
-    setField(i.dataset.f, i.value);
-  }, { passive: false });
-
   // ---- arrow keys (0.6): ←→ the chosen step, ↑↓ the track (drum grid) or the note (piano roll),
   // Enter adds or removes a hit, Delete / Backspace removes it, Ctrl+Z / Ctrl+Shift+Z undo and redo.
   function showStep(k) {
@@ -796,3 +714,101 @@ export function buildGrid(o) {
   }
   return { el: root, paint, playhead, get mode() { return mode; }, setMode: (m) => { mode = m; view = null; closeMicro(); }, get laneKey() { return laneKey; }, chooseLane: (key) => { laneKey = key; paint(); } };
 }
+
+// ---- step inspector (0.6): every value of the chosen step, to type, wheel or pick. Used under the
+// drum grid / piano roll and under the pads in the step views (rpanel.js).
+// c: { o (as buildGrid's), pattern(t), n(), moveSel(d), addOrRemove(), showStep(k), microPress(t, p, k, m),
+// microChosen(t, p, k, m), tbtn(cls, text, title, fn) }
+export function buildInspector(c) {
+  const o = c.o;
+  const insp = el('div', 'rg-insp');
+  // ---- step inspector (0.6): every value of the chosen step, to type, wheel or pick
+  const field = (f, label, input, title) => { const w = el('label', 'ri-f'); w.append(el('span', '', label), input); input.dataset.f = f; if (title) w.title = title; return w; };
+  const num = (v, lo, hi) => { const i = el('input', 'ri-v'); i.type = 'number'; i.min = lo; i.max = hi; i.value = v; return i; };
+  const pick = (opts, v) => { const sl = el('select', 'ri-v'); opts.forEach(([val, text]) => { const op = el('option', '', text); op.value = val; sl.append(op); }); sl.value = String(v); return sl; };
+  function paintInspector() {
+    const pp = o.pp(), t = o.track(), p = c.pattern(t);
+    insp.hidden = p == null;
+    if (p == null) return;
+    const focus = insp.contains(document.activeElement) ? document.activeElement.dataset.f : null;
+    const k = o.sel() != null && o.sel() < c.n() ? o.sel() : null;
+    insp.dataset.trk = t;
+    const r1 = el('div', 'ri-row'), r2 = el('div', 'ri-row');
+    const prev = c.tbtn('ri-prev', '◀', 'Previous step (←)', () => c.moveSel(-1)), next = c.tbtn('ri-next', '▶', 'Next step (→)', () => c.moveSel(1));
+    r1.append(el('b', 'ri-trk', `Track ${t + 1}`), field('step', 'Step', num(k == null ? '' : k + 1, 1, c.n()), 'The chosen step: type a number, or use ◀ ▶ or the arrow keys'), prev, next);
+    if (k == null) { r1.append(el('span', 'ri-note', 'Click a step, or press → to choose one.')); insp.replaceChildren(r1); return; }
+    const s = pp.raw(t, p).steps[k];
+    if (!s.mask) {
+      r1.append(el('span', 'ri-note', 'Empty step.'), c.tbtn('ri-add', 'Add hit', 'Add a hit here (Enter)', () => c.addOrRemove()));
+      insp.replaceChildren(r1);
+    } else {
+      const smp = pp.stepSample(t, p, k), act = o.activeSample(t);
+      const samples = Array.from({ length: 128 }, (_, i) => [i, `${pad3(i + 1)} ${o.sampleName(i) || ''}${i === act ? ' (track)' : ''}`]);
+      const note = el('input', 'ri-v');
+      note.type = 'text'; note.size = 4; note.value = nn(s.note - 12);
+      const mic = pp.stepMicro(t, p, k), micro = el('span', 'ri-micro');
+      mic.forEach((on, m) => { const b = el('button', `ri-tick${on ? ' on' : ''}${on && c.microChosen(t, p, k, m) ? ' cur' : ''}`, String(m + 1)); b.type = 'button'; b.dataset.m = m; b.title = m ? `Micro step ${m + 1}: ${m}/6 of a step late` : 'Micro step 1: on the step'; micro.append(b); });
+      r1.append(
+        field('sample', 'Sample', pick(samples, smp), smp !== act ? `A sample flip: this step plays its own sample (the track's is ${pad3(act + 1)} ${o.sampleName(act) || ''})` : 'The sample this step plays (pick another for a sample flip)'),
+        field('note', 'Note', note, 'Note: type C4, D#4, Eb3 or a MIDI number; wheel for semitones (Shift: octaves). C4 is the sample\'s own pitch'),
+        field('velocity', 'Vel', num(s.velocity, 1, 127), 'Velocity 1-127'),
+        field('gate', 'Gate', pick(Array.from({ length: 96 }, (_, i) => [i + 1, gateText(i + 1).replace(/ steps?$/, '')]), s.gate), 'Gate in steps and sixths of a step'),
+        field('probability', 'Prob', pick(Array.from({ length: 8 }, (_, i) => [i, probText(i)]), s.probability), 'Probability'),
+        Object.assign(el('span', 'ri-lab', 'Micro'), { title: 'Micro steps: the six sixths of the step that play. Click an empty one to add it, click one that plays to hear it, double-click it to remove it' }), micro,
+        c.tbtn('ri-del', 'Remove', 'Remove the hit (Delete)', () => c.addOrRemove()));
+      const all = RHYTHM_LANES.map((key) => {
+        const locks = pp.laneLocks(t, p, key).filter(([pos]) => pos >= k - 1e-6 && pos < k + 1 - 1e-6);
+        const at = locks.find(([pos]) => Math.abs(pos - k) < 1e-6) ?? locks[0];
+        const i = num(at ? at[1] : '', 0, 127);
+        i.placeholder = '·';
+        if (locks.length > 1 || (at && Math.abs(at[0] - k) > 1e-6)) i.classList.add('sub');
+        return field(`lock:${key}`, SHORT[key], i, `${LOCK_LABELS[key]} on this step${at ? `: ${o.lockText(key, at[1])}` : ': not recorded (the knob\'s value plays)'}${locks.length > 1 ? ' · also changes within the step (the lane shows each sixth)' : ''}. Type 0-127, empty clears it.`);
+      });
+      r2.append(el('span', 'ri-lab', 'Knobs'), ...all);
+      insp.replaceChildren(r1, r2);
+    }
+    if (focus) insp.querySelector(`[data-f="${CSS.escape(focus)}"]`)?.focus();
+  }
+  function setField(f, raw) {
+    const pp = o.pp(), t = o.track(), p = c.pattern(t), k = o.sel();
+    if (p == null || k == null) return;
+    if (f === 'step') { const v = clamp(parseInt(raw, 10) - 1, 0, c.n() - 1); if (Number.isFinite(v)) { o.setSel(v); c.showStep(v); } return; }
+    const s = pp.raw(t, p).steps[k];
+    if (!s.mask) return;
+    if (f === 'sample') { pp.flipStep(t, p, k, +raw, o.velocity(), { keep: true }); o.audition(+raw, t, pp.stepNote(t, p, k)); return; }
+    if (f === 'note') { const n = parseNote(raw); if (n == null) { paintInspector(); o.flash('Type a note such as C4, D#4 or Eb3, or a MIDI number.'); return; } pp.setStepNote(t, p, k, clamp(n, ROLL_LO, ROLL_HI), o.velocity()); o.audition(pp.stepSample(t, p, k), t, pp.stepNote(t, p, k)); return; }
+    if (f === 'velocity') { const v = parseInt(raw, 10); if (Number.isFinite(v)) pp.setVelocity(t, p, k, v); else paintInspector(); return; }
+    if (f === 'gate') { pp.setGate(t, p, k, +raw); return; }
+    if (f === 'probability') { pp.setProbability(t, p, k, +raw); return; }
+    if (f.startsWith('lock:')) {
+      const key = f.slice(5);
+      if (String(raw).trim() === '') { if (!pp.clearLaneStep(t, p, key, k)) paintInspector(); return; }
+      const v = parseInt(raw, 10);
+      if (!Number.isFinite(v)) { paintInspector(); return; }
+      pp.setLaneValue(t, p, key, k, null, clamp(v, 0, 127));
+      pp.commitLanes();
+    }
+  }
+  insp.addEventListener('change', (e) => { const f = e.target.dataset?.f; if (f) setField(f, e.target.value); });
+  insp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset?.f && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); } });
+  insp.addEventListener('click', (e) => {
+    const b = e.target.closest('.ri-tick');
+    if (!b) return;
+    c.microPress(o.track(), c.pattern(o.track()), o.sel(), +b.dataset.m);
+  });
+  // The wheel over a value: up or down one (Shift: ten, or an octave for the note), one option in a list.
+  insp.addEventListener('wheel', (e) => {
+    const i = e.target.closest('[data-f]');
+    if (!i || i.dataset.f === 'step' && o.sel() == null) return;
+    e.preventDefault();
+    const d = e.deltaY < 0 ? 1 : -1;
+    if (i.tagName === 'SELECT') { const at = clamp(i.selectedIndex + d, 0, i.options.length - 1); if (at === i.selectedIndex) return; i.selectedIndex = at; }
+    else if (i.dataset.f === 'note') { const n = parseNote(i.value); if (n == null) return; i.value = nn(clamp(n + d * (e.shiftKey ? 12 : 1), ROLL_LO, ROLL_HI)); }
+    else { const lo = +i.min, hi = +i.max, cur = i.value === '' ? (i.dataset.f.startsWith('lock:') ? 64 : lo) : +i.value; i.value = clamp(cur + d * (e.shiftKey ? 10 : 1), lo, hi); }
+    setField(i.dataset.f, i.value);
+  }, { passive: false });
+
+  return { el: insp, paint: paintInspector };
+}
+
+export function tbtnOf(cls, text, title, fn) { const b = el('button', `btn small rg-tool ${cls}`, text); b.type = 'button'; b.title = title; b.addEventListener('click', fn); return b; }

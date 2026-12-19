@@ -157,3 +157,8 @@
 .ct .rgrid .rg-insp { height: 96px; }
 .ct .rgrid .rg-insp { height: auto; min-height: 106px; overflow: visible; }
 .ct .rgrid .ri-row + .ri-row { gap: 4px 6px; }
+/* Step views (0.6): the chosen step's values under the LCD; Undo / Redo beside the grid buttons */
+.ct .padinsp[hidden], .ct .undo-pair[hidden] { display: none; }
+.ct .padinsp .rg-insp { margin: 0 0 6px; min-height: 0; }
+.ct .pad-tools .undo-pair { display: inline-flex; gap: 6px; margin-left: 6px; }
+.ct .pad-tools .undo-pair .btn:disabled { opacity: .4; cursor: default; }
