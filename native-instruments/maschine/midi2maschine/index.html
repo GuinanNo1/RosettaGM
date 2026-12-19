@@ -53,7 +53,7 @@ ol.steps li { margin: 4px 0; }
 .m2ms-bar { height: 8px; border-radius: 4px; background: var(--soft); border: 1px solid var(--line); overflow: hidden; margin: 8px 0; cursor: pointer; }
 .m2ms-bar span { display: block; height: 100%; width: 0; background: var(--accent); }
 .m2ms-pack { margin: 8px 0; }
-.m2ms-pack .hint { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.m2ms-pack .hint { line-height: 2.2; }
 .m2ms-pack .btn { white-space: nowrap; }
 </style>
 </head>
@@ -159,8 +159,8 @@ ol.steps li { margin: 4px 0; }
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2Maschine <span>MIDI file → Maschine+ project</span> <em class="badge" title="Version of the MIDI2Maschine code running in this page">For testing · <span id="version">v0.7</span></em></h1>
-    <p class="lede">Load a Standard MIDI File and get a project for the Maschine+ (Maschine 3). Each MIDI channel becomes a group playing a <b>MaschineGM</b> sound: General MIDI instruments as looped stereo multisamples from GeneralUser GS, and a GM drum kit for channel 10 (Standard, or another of the 8 kits in Advanced mode). The project points at the MaschineGM sounds in your Maschine user folder, so it holds no samples of its own.</p>
+    <h1>MIDI2Maschine <span>MIDI file → Maschine+ project</span> <em class="badge" title="Version of the MIDI2Maschine code running in this page">For testing · <span id="version">v0.8</span></em></h1>
+    <p class="lede">Load a Standard MIDI File and get a project for the Maschine+ (Maschine 3). Each MIDI channel becomes a group playing a <b>MaschineGM</b> sound: General MIDI instruments as looped stereo multisamples from GeneralUser GS, and a GM drum kit for channel 10 (Standard, or another of the 8 kits in Advanced mode). The project points at the MaschineGM sounds in your Maschine user folder; the download can carry the samples each song needs, beside the project.</p>
     <p class="alpha"><b>For testing.</b> Tested on a Maschine+ running Maschine 3.7.1 with Ode to Joy (five parts, 8 and 40 bars) on an earlier template. Limits for now: 8 parts, about 6,000 notes per part (1,024 per pattern when the song is cut into patterns), one tempo. Cutting the song into patterns (Advanced) is new in 0.5 and not tested on the hardware yet. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
     <ul class="warnings" style="margin-top:10px"><li>Note: downloaded Maschine Projects currently have some clipped audio. This should be fixed on the next release (if I can find the cause!) I will be testing on Maschine v3 too.</li></ul>
   </div>
@@ -175,7 +175,7 @@ ol.steps li { margin: 4px 0; }
         <input type="checkbox" id="advanced" role="switch" aria-label="Advanced mode">
         <span class="ms-adv">Advanced</span>
       </label>
-      <p class="modenote simple-only">You're in <b>simple mode</b>: MIDI2Maschine gives each part the MaschineGM sound for its General MIDI program. Try <b>Advanced</b> to pick each part's sound and to put the sounds the project needs into the download.</p>
+      <p class="modenote simple-only">You're in <b>simple mode</b>: MIDI2Maschine gives each part the MaschineGM sound for its General MIDI program. Try <b>Advanced</b> to pick each part's sound and drum kit and to cut the song into shorter patterns.</p>
       <p class="modenote adv">You're in <b>Advanced mode</b>: every setting is shown. Switch back to Simple at any time; your picks are kept and still applied.</p>
       <p class="modenote changed" id="mode-changed" hidden></p>
     </div>
@@ -212,7 +212,7 @@ ol.steps li { margin: 4px 0; }
     <div class="m2ms-bar" id="bar" title="Click to play from here"><span></span></div>
     <p class="hint">Each row is a group, each column a stretch of the song (<span class="simple-only">a few bars of the one long pattern</span><span class="adv">a scene when the song is cut into patterns, otherwise a few bars of the one long pattern</span>). A coloured cell has notes. Click a cell to mute that group there, or a group's dot to mute it everywhere: muted notes are silent in the preview and left out of the project (the group keeps its sound). Click a column's number to play from there; S plays a group on its own.</p>
     <div class="gridwrap"><div class="grid" id="grid"></div></div>
-    <p class="hint">The preview plays the same General MIDI sounds rendered from GeneralUser GS as the MaschineGM pack, through the <a href="../../../teenage-engineering/ep/pack/">EP_GM</a> samples, without the Maschine's own effects.</p>
+    <p class="hint">The preview plays the same General MIDI sounds rendered from GeneralUser GS as the MaschineGM pack, through the lighter <a href="../../../teenage-engineering/ep/pack/">EP_GM</a> samples (one sample per instrument), without the Maschine's own effects.</p>
   </section>
 
   <section class="panel after-load" id="step-save" hidden>
@@ -222,14 +222,17 @@ ol.steps li { margin: 4px 0; }
       <button class="btn primary big" id="build" type="button">Download project (zip)</button>
       <span class="status" id="build-status"></span>
     </div>
-    <div class="adv m2ms-pack">
-      <p><label><input type="checkbox" id="with-sounds"> Put the sounds the project needs into the zip</label></p>
-      <p class="hint">The sounds come from your copy of the MaschineGM pack: <label class="btn" for="pack-zip">Choose the pack zip…</label> <input type="file" id="pack-zip" accept=".zip" hidden> or <label class="btn" for="pack-folder">its Sounds folder…</label> <input type="file" id="pack-folder" webkitdirectory hidden> <span id="pack-status">Nothing is uploaded.</span></p>
+    <div class="m2ms-pack">
+      <p><label><input type="checkbox" id="with-sounds" checked> Put the samples the project needs into the download</label></p>
+      <p class="hint">They come from your copy of the MaschineGM pack: <a href="https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.2/MaschineGM-v0.2.zip">download it</a> once (v0.2, zip, 309 MB, all 136 sounds), then <label class="btn" for="pack-zip">Choose the pack zip…</label> <input type="file" id="pack-zip" accept=".zip" hidden> <span class="adv">or <label class="btn" for="pack-folder">its Sounds folder…</label> <input type="file" id="pack-folder" webkitdirectory hidden></span> <span id="pack-status">Nothing is uploaded.</span></p>
+      <p class="hint">Already copied the MaschineGM pack's <code>Sounds</code> folder to your Maschine? Untick the box: the download then holds just the project, which plays the sounds already there.</p>
     </div>
     <h3 class="r2e-sub">On the Maschine+</h3>
     <ol class="hint steps">
-      <li>The project needs these MaschineGM sounds in the <code>Sounds</code> folder of your Maschine user folder (on the SD card: <code>Native Instruments/Maschine 3/Sounds/</code>), each as its <code>.mxsnd</code> file and its <code>… Samples</code> folder: <span id="needed"></span>. If you don't have them yet, <a href="https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.2/MaschineGM-v0.2.zip">download the MaschineGM pack</a> (v0.2, zip, 309 MB, all 136 sounds) and copy the contents of its <code>Sounds</code> folder there once.</li>
-      <li>Unzip the download and copy its <code>Projects</code> folder into the same Maschine user folder (put the Maschine+ in Storage mode first).</li>
+      <li class="if-sounds">Unzip the download. Its <code>Projects</code> folder holds the project (<code><span class="pname"></span>.mxprj</code>) and a <code><span class="pname"></span> Samples</code> folder with the samples it plays, from these MaschineGM sounds: <span id="needed"></span>.</li>
+      <li class="if-sounds">Put the Maschine+ in Storage mode and copy both (the <code>.mxprj</code> file and the Samples folder, not the <code>Projects</code> folder itself) into <code>Native Instruments/Maschine 3/Projects/</code> on the SD card.</li>
+      <li class="if-nosounds">Unzip the download. Its <code>Projects</code> folder holds the project (<code><span class="pname"></span>.mxprj</code>). It plays these MaschineGM sounds, which must already be in <code>Native Instruments/Maschine 3/Sounds/</code> (each <code>.mxsnd</code> file with its <code>… Samples</code> folder, from the pack): <span id="needed2"></span>.</li>
+      <li class="if-nosounds">Put the Maschine+ in Storage mode and copy the <code>.mxprj</code> file (not the <code>Projects</code> folder itself) into <code>Native Instruments/Maschine 3/Projects/</code> on the SD card.</li>
       <li>On the Maschine+, open the project from the browser (<i>USER › Projects</i>) and press play. With one long pattern the song plays from bar 1: each group's Pattern 1, all in Scene 1.<span class="adv"> With shorter patterns, Scene 1 holds the first section; play Scenes 1, 2, 3… in order in Ideas view, or line them up in Song view (the arranger isn't written yet).</span></li>
     </ol>
     <h3 class="r2e-sub">What comes across</h3>
@@ -244,6 +247,6 @@ ol.steps li { margin: 4px 0; }
 <footer class="wrap sitefoot">
   <p>The Maschine project format was worked out from projects saved by the Maschine software. Samples rendered from GeneralUser GS by S. Christian Collins. Not affiliated with Native Instruments; "Maschine" and "Maschine+" are their trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2ms/app.js?v=20261218lv"></script>
+<script type="module" src="../js/m2ms/app.js?v=20261219pk"></script>
 </body>
 </html>

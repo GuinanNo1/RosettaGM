@@ -5,7 +5,7 @@
 import { audio, decodeSample, playNote } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
 
 const PACK = '../../../teenage-engineering/ep/pack/EP_GM/';
-let index = null;                                  // { inst: Map program -> file, drums: Map note -> file }
+let index = null;                                  // { inst: Map program -> file, drums: Map note -> file, kits: Map GS program -> Map note -> file }
 const samples = new Map();                         // file -> Promise of a decoded sample
 
 export async function loadIndex() {
@@ -16,8 +16,12 @@ export async function loadIndex() {
   ]);
   const inst = new Map(m.instruments.map((i) => [i.program, i.file]));
   const drums = new Map();
-  for (const k of d.kits) for (const s of k.sounds) if (!drums.has(s.note)) drums.set(s.note, s.file);   // Std kit first
-  index = { inst, drums };
+  const kits = new Map();
+  for (const k of d.kits) {
+    kits.set(k.gs_program, new Map(k.sounds.map((s) => [s.note, s.file])));
+    for (const s of k.sounds) if (!drums.has(s.note)) drums.set(s.note, s.file);   // Std kit first
+  }
+  index = { inst, drums, kits };
   return index;
 }
 
@@ -30,9 +34,10 @@ export const sample = (file) => {
   return samples.get(file);
 };
 
-// The EP_GM file for one note of a track (null: nothing to play it with).
+// The EP_GM file for one note of a track (null: nothing to play it with). A drum track with a kit
+// (its GS program, 0 Standard ... 48 Orchestra) plays that EP_GM kit's sound when it has one.
 function fileFor(track, note) {
-  if (track.kind === 'drums') return index.drums.get(note) ?? null;
+  if (track.kind === 'drums') return index.kits.get(track.kit)?.get(note) ?? index.drums.get(note) ?? null;
   return index.inst.get(track.gmProgram ?? 1) ?? null;           // no program change: piano
 }
 
