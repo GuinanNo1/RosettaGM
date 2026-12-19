@@ -14,12 +14,13 @@ Each tool page shows its version next to its status badge, so you can tell which
 | Circuit2Circuit | 0.9 | For testing · v0.9 |
 | CircuitTrim | 0.6 | alpha 0.6 |
 | TracksDECK (was PatchWorker) | 0.35 | For testing · v0.35 (title line under the menu) |
-| RhythmDECK | 0.7.4 | For testing · v0.7.4 (title line under the menu) |
+| RhythmDECK | 0.7.5 | For testing · v0.7.5 (title line under the menu) |
 | TracksMAKER, RhythmMAKER | – | Coming soon (placeholder pages) |
 
 Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 
 ## RhythmDECK
+- **0.7.5** (19 Dec 2026): Sample and Note views (Ian): the step shown in the box under the LCD has a white ring on its pad; ←→ on the computer keyboard choose the step in every step view (they worked only by chance before, and stopped after a visit to the drum grid); in a 32-step pattern the pads turn to the step's page. Test `tests/ui_rhythmdeck_padsel.cjs`.
 - **0.7.4** (19 Dec 2026): fix (Ian): after opening another pack, samples already heard in the first pack (by slot number, e.g. Red Hot Car's 121 and 124, 108-128) kept playing instead of the new pack's; decoded samples are now dropped when the pack changes (`RhythmProject.load`). Test `tests/ui_rhythmdeck_packswitch.cjs <pack> <pack>`.
 - **0.7.3** (19 Dec 2026): cursors (Ian): the ordinary arrow over hits in the drum grid, notes in the piano roll and rows in the tracker, instead of a hand that hid small steps; the closed hand shows only while dragging a note, ↔ on a note's right edge and while lengthening it.
 - **0.7.2** (19 Dec 2026): the Tracker takes only the room of the pads and the step box under them (Ian), so the panel keeps the Rhythm's near-square buttons; the drum grid and piano roll still add their lane. At 100% the rows fit 16 steps; in a 32-step pattern steps 17-32 scroll, following the play head and the chosen step.

@@ -43,7 +43,7 @@ const DEFAULT_SAMPLES = [0, 2, 4, 6, 8, 10, 12, 14];
 const pad3 = (n) => String(n).padStart(3, '0');
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 import { PLAYBACK_MODES } from './rplayer.js?v=20261219mo';
-import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261219t5';
+import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261219t6';
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -242,7 +242,7 @@ export function buildPanel(root, api) {
       lockText: (key, v) => api.lockText?.(key, v) ?? String(v),
     },
     pattern: (t) => (t === st.track ? editTarget()?.p ?? null : null), n: padLen,
-    moveSel: (d) => { const n = padLen(); st.sel = st.sel == null || st.sel >= n ? (d > 0 ? 0 : n - 1) : (st.sel + d + n) % n; paint(); },
+    moveSel: (d) => padMove(d),
     addOrRemove: () => { const tg = editTarget(); if (!tg || st.sel == null) return; padToggle(tg.t, tg.p, st.sel); },
     showStep: () => {},
     // A press on a micro step: on an empty one adds it, on one that plays hears it, a second press removes it.
@@ -259,6 +259,21 @@ export function buildPanel(root, api) {
     tbtn: tbtnOf,
   });
   const padInspBox = h('div', { class: 'rgrid padinsp' }, padInsp.el);
+  // ←→ (the arrow keys or the box's ◀ ▶) choose the step in the step views; a 32-step pattern turns
+  // to the page the step is on (0.7.5, Ian).
+  function padMove(d) {
+    const n = padLen();
+    st.sel = st.sel == null || st.sel >= n ? (d > 0 ? 0 : n - 1) : (st.sel + d + n) % n;
+    if (n > 16) st.spage[st.track] = st.sel >= 16 ? 1 : 0;
+    paint();
+  }
+  document.addEventListener('keydown', (e) => {
+    if (root.hidden || !pp?.loaded || !PAD_INSP_VIEWS.includes(st.view) || padInspBox.hidden) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    const tag = e.target.tagName ?? '';
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag) || e.target.isContentEditable || e.target.getAttribute?.('role') === 'slider') return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); padMove(e.key === 'ArrowLeft' ? -1 : 1); }
+  });
   // Sample and Note views: add a hit on an empty step, or remove the step's hit.
   function padToggle(t, p, k) {
     const on = st.view === 'note' ? pp.toggleNote(t, p, k, st.lastNote, velocity()) : pp.toggleHit(t, p, k, activeSample(t), velocity());
@@ -935,6 +950,7 @@ export function buildPanel(root, api) {
       }
     }
     if (vp && !['sample', 'note', 'pattern'].includes(st.view) && st.sel === k) cls += ' sel';
+    if (vp && ['sample', 'note'].includes(st.view) && st.sel === k) cls += ' cursel';   // the step in the box under the LCD (0.7.5)
     if (st.heldStep === k || st.stepFlip === k) cls += ' armed';
     if (st.mode === 'dup' && st.dupSrc === k) cls += ' src';
     return cls;

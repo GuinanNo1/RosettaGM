@@ -208,3 +208,5 @@
 .ct .rgrid .dcell, .ct .rgrid .rnote, .ct .rgrid .rt-row, .ct .rgrid .rt-mc { cursor: default; }
 .ct .rgrid .roll-area.drag-move, .ct .rgrid .roll-area.drag-move .rnote { cursor: grabbing; }
 .ct .rgrid .roll-area.drag-size, .ct .rgrid .roll-area.drag-size .rnote { cursor: ew-resize; }
+/* Sample and Note views (0.7.5, Ian): a ring on the step shown in the box under the LCD. */
+.ct .pad.step.cursel { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #ffffff80; }
