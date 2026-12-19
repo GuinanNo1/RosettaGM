@@ -16,7 +16,7 @@ and FX sends; as close to a Circuit Rhythm in the browser as we can, with extra 
 | `js/rd/rplayer.js` | the player (`js/player.js` + per-hit macros, playback modes, reverse, choke) |
 | `js/rhythm.js` `writeRhythm` | writes a parsed project back over its own bytes; unedited projects come back byte-identical (TEARDROP, Voodoo People DL, MACRO_TESTedit2) |
 | `css/rhythmdeck.css` | track colours `--t1`…`--t8` on top of `css/tracksdeck.css` |
-| `js/rd/rgrid.js` | the Drum grid (0.3) and Piano roll (0.4, chosen track, one note per step), and a lane for step values and recorded knobs |
+| `js/rd/rgrid.js` | the Drum grid (0.3), Piano roll (0.4, chosen track, one note per step) and Tracker (0.7), and a lane for step values and recorded knobs |
 | `tests/ui_rhythmdeck_grid.cjs` | browser test of the grid and lane, light and dark screenshots |
 | `tests/ui_rhythmdeck.cjs` | browser test: hits, velocity, micro steps, macro, play, Save, Download pack, read back, reload |
 
@@ -43,9 +43,11 @@ Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI test
 - Shared with TracksDECK: `js/pw/midiout.js` (channels, timing, notes off), `js/pw/midiui.js` (toggle and ⚙ MIDI dialog), hook in `js/player.js` `schedule()`. Tracks 1-8 go out on channels 1-8 at the step's note; muted tracks don't send. Test `node tests/ui_midiout.cjs [out] [pack with songs]` (fake Web MIDI output). Not yet tried with real gear.
 
 ## Editing tools (0.6)
-- Ian (19 Dec) chose option A of three mock-ups (project files `circuit/mockups/deck-editor-option-A/B/C.png`) and wants option C, a Tracker view (one row per step, every value as text), as an extra view beside Drum grid and Piano roll: next PR. TracksDECK gets the same tools once Ian is happy with RhythmDECK.
+- Ian (19 Dec) chose option A of three mock-ups (project files `circuit/mockups/deck-editor-option-A/B/C.png`) and wants option C, a Tracker view (one row per step, every value as text), as an extra view beside Drum grid and Piano roll: built in 0.7. TracksDECK gets the same tools once Ian is happy with RhythmDECK.
 - Undo: `RhythmProject` keeps copies of the project (`resetHistory`, `commit`, `mark`, `undo`, `redo`); `edit()`, `mixEdited()`, `sceneEdited()` and `recRefresh()` commit. One undo step per gesture: `rpanel.js` calls `mark()` on each press, key and run of wheel turns. Load and Revert clear it.
 - Step views: Sample and Note pads follow the grid's clicks (empty adds, hit plays and chooses, double-click removes, Shift-click to Micro Step view); the inspector (`buildInspector` in `rgrid.js`) also sits under the LCD there.
+- Tracker (0.7, mock-up option C): third mode of `buildGrid` in `rgrid.js` (`paintTracker`, `.rtrk`; styles `css/rhythmdeck.css` "Tracker"). One row per step of the chosen track, a mini grid of all eight tracks; the lane is hidden in this mode, the inspector stays. Keys turn with the layout: ↑↓ step, ←→ track. The Locks column shows each knob's first value on the step through `lockText` (… when it changes within the step). Not built from the mock-up: Copy / Paste, typing straight into a cell (the inspector does that), Shift+Enter micro sub-rows. Test `tests/ui_rhythmdeck_tracker.cjs`.
+- Next: Ian tries the Tracker; then port the editing tools (0.6 toolbar, inspector, click rule, Tracker) to TracksDECK.
 - Zoom (localStorage `circuitgm-rhythmdeck-zoom`), inspector, keys, micro-step presses: `js/rd/rgrid.js`; styles at the end of `css/rhythmdeck.css`. Test `tests/ui_rhythmdeck_edit.cjs`.
 
 ## Sound: measured and guessed
