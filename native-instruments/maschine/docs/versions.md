@@ -8,10 +8,10 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Tool | Current | Shown as |
 |---|---|---|
 | Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
-| MIDI2Maschine | 0.8 | For testing · v0.8 |
-| Circuit2Maschine | 0.6.1 | For testing · v0.6.1 |
-| EP2Maschine | 0.2 | For testing · v0.2 |
-| Move2Maschine | 0.2 | For testing · v0.2 |
+| MIDI2Maschine | 0.8.1 | For testing · v0.8.1 |
+| Circuit2Maschine | 0.6.2 | For testing · v0.6.2 |
+| EP2Maschine | 0.2.1 | For testing · v0.2.1 |
+| Move2Maschine | 0.2.1 | For testing · v0.2.1 |
 | mxprj.js reader | 0.2.2 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
 
@@ -21,6 +21,16 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
   groups at 0 dB summed to +11 dBFS peaks and -3.7 dBFS RMS in its loudest scene, so the master Limiter squashed
   the mix. The fader floats are `plan.groups[].fader` (found with `tools/mplus_faders.py`); the shared writer
   writes them only when the spec has `fader`, so the other converters' output is unchanged.
+
+## MIDI2Maschine 0.8.1, Circuit2Maschine 0.6.2, EP2Maschine 0.2.1, Move2Maschine 0.2.1 (19 Dec 2026)
+
+- Projects opened with Note Repeat on and Loop (Restart) on (Ian). Found from Ian's saves of a MIDI2Maschine 0.8
+  project (original, Note Repeat off, Loop off): Loop is archive row 48 of Template 5, the row before the loop
+  doubles; Note Repeat is the 367th row from the end in Template 5 and Template 3. Both switched off in
+  `data/c2m-template.mxprj` and `data/m2m-template.mxprj` (and Template 3's row 71, the old Template 4 lock row)
+  by `tools/switch_off_repeat_loop.py`, in place and the same length ("00 01 00 01 00 00 00 00": value as a 1-byte
+  zero), so the plans are unchanged. The loop length is still written; Loop is just off. Not yet confirmed on the
+  Maschine+.
 
 ## MIDI2Maschine 0.8 (19 Dec 2026)
 
