@@ -295,6 +295,7 @@ export function buildGrid(o) {
       drag = { mode: resize ? 'resize' : 'move', nd, k, note: +nd.dataset.note, x0: pos.x, y0: pos.y, w0: nd.offsetWidth, l0: nd.offsetLeft, moved: false };
       o.setSel(k);   // repaints after the drag (paint waits while one is on)
       if (!resize) o.audition(pp.stepSample(t, p, k), t, drag.note);
+      area.classList.add(resize ? 'drag-size' : 'drag-move');   // the drag cursor shows only while dragging (0.7.3)
     } else {
       const k = Math.floor(pos.x / sw), note = ROLL_HI - Math.floor(pos.y / view.rh);
       if (k < 0 || k >= n || note < ROLL_LO || note > ROLL_HI) return;
@@ -330,6 +331,7 @@ export function buildGrid(o) {
   function pianoEnd() {
     const d = drag, pp = o.pp(), { t, p } = view;
     drag = null;
+    area.classList.remove('drag-move', 'drag-size');
     if (d.mode === 'add') {
       const had = pp.stepHas(t, p, d.k);
       pp.setStepNote(t, p, d.k, d.note, o.velocity());
