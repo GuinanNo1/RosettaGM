@@ -14,12 +14,13 @@ Each tool page shows its version next to its status badge, so you can tell which
 | Circuit2Circuit | 0.8 | For testing · v0.8 |
 | CircuitTrim | 0.6 | alpha 0.6 |
 | TracksDECK (was PatchWorker) | 0.34 | For testing · v0.34 (title line under the menu) |
-| RhythmDECK | 0.2 | For testing · v0.2 (title line under the menu) |
+| RhythmDECK | 0.3 | For testing · v0.3 (title line under the menu) |
 | TracksMAKER, RhythmMAKER | – | Coming soon (placeholder pages) |
 
 Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 
 ## RhythmDECK
+- **0.3** (19 Dec 2026): Drum grid (button under the pads in the step views; `js/rd/rgrid.js`, test `tests/ui_rhythmdeck_grid.cjs`): all eight tracks against the steps, each row the pattern its track plays. Click to add a hit, click a hit to choose and hear it, double-click to remove, wheel for velocity, Shift-click for micro steps; corners show a note other than the sample's pitch or a chance under 100%. A lane under the grid edits the chosen track: velocity, gate, probability, note and micro steps of each hit (drag across hits), or a recorded knob (the eight macros, sends, level, pan: draw per step or, with Shift, per sixth; a quick second press on a step clears it).
 - **0.2** (19 Dec 2026): MIDI out, as TracksDECK 0.34: tracks 1-8 on channels 1-8 at their played notes (60 = the sample's pitch).
 - **0.1.1** (19 Dec 2026): the sound follows the Circuit Rhythm calibration (`docs/circuit-rhythm-calibration.md`, scripts in `tools/rhythm-calibration/`): sends linear (`rhythmSendGain`), master filter twice as steep as the Tracks' (`rhythmMasterFilter` in `js/pw/mixlaws.js`), track LP / HP corners from the fitted formulas, Resonance as the LP peak in dB (+2.5 / +6 / +12 dB at 32 / 64 / 96), Start and Length linear across the whole sample, Slope flat from 64 to 96 with fade-ins above. Levels, pans, velocity and Tune already matched. TracksDECK unchanged.
 - **0.1** (18 Dec 2026): first version (`rhythmdeck/`, `js/rhythmdeck.js`, `js/rd/`, `css/rhythmdeck.css`; test `tests/ui_rhythmdeck.cjs`; handoff `docs/rhythmdeck-handoff.md`). Opens a .circuitrhythmpack (RhythmDrumGM by default), plays its projects through the eight macros, playback modes, Reverse, Choke, mixer, FX and side chains, on a panel labelled like the Circuit Rhythm; Sample, Sample Mode, Note, Expanded Note, Velocity, Gate, Micro Step, Probability, Pattern Settings, Patterns, Mixer (Grid FX shown), FX, Side Chain, Tempo, Projects and Drum Pads views; Record; Save into the pack and Download pack (`writeRhythm` in `js/rhythm.js`, byte-identical on unedited projects). Shared changes: `js/song.js` `songOf(..., { sampleLocks })`, `js/pw/mixer.js` `rhythmShape` and 8-track mixes (TracksDECK and Circuit2MIDI unchanged).

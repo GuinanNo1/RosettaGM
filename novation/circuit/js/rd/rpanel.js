@@ -24,6 +24,7 @@ export const VIEWS = [
   { id: 'projects', label: 'Projects' }, { id: 'patterns', label: 'Patterns' },
   { id: 'mixer', label: 'Mixer' }, { id: 'gridfx', label: 'Grid FX' },
   { id: 'fx', label: 'FX' }, { id: 'sidechain', label: 'Side Chain' }, { id: 'tempo', label: 'Tempo' },
+  { id: 'grid', label: 'Drum grid' },   // not on the Rhythm: the browser's grid of all eight tracks (rgrid.js)
 ];
 const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 export const noteName = (n) => `${NOTE_NAMES[((n % 12) + 12) % 12]}${Math.floor(n / 12) - 1}`;
@@ -42,6 +43,7 @@ const DEFAULT_SAMPLES = [0, 2, 4, 6, 8, 10, 12, 14];
 const pad3 = (n) => String(n).padStart(3, '0');
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 import { PLAYBACK_MODES } from './rplayer.js?v=20261219mo';
+import { buildGrid } from './rgrid.js?v=20261219dg';
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -210,8 +212,26 @@ export function buildPanel(root, api) {
   const lcd = h('p', { class: 'panel-lcd', role: 'status' });
   const hint = h('p', { class: 'panel-hint' });
   const projRevertBtn = h('button', { type: 'button', class: 'btn small', text: 'Revert project', title: 'Drop the edits made since the project was last saved', onclick: () => { pp?.revert(); flash('Project back to its saved version.'); } });
-  const tools = h('div', { class: 'pad-tools' }, h('span', { class: 'grow' }), projRevertBtn);
+  // Drum grid (0.3): all eight tracks against the steps, with a lane for step values and
+  // recorded knobs, shown instead of the pads (rgrid.js). The button goes back to the view it came from.
+  const gridBtn = h('button', { type: 'button', class: 'btn small rollbtn', title: 'Show all eight tracks as a drum grid, with a lane for velocity, gate, probability, note, micro steps and recorded knobs, instead of the pads', onclick: () => {
+    if (st.view === 'grid') { selectView(st.gridFrom ?? 'sample'); return; }
+    st.gridFrom = st.view;
+    selectView('grid');
+  } });
+  const tools = h('div', { class: 'pad-tools' }, gridBtn, h('span', { class: 'grow' }), projRevertBtn);
   const grid = h('div', { class: 'pads', role: 'group', 'aria-label': 'Pads' });
+  let lastGridH = 0;
+  const LANE_PX = 124;   // the step lane under the grid: its list, the lane and gaps
+  const dgrid = buildGrid({
+    pp: () => pp, track: () => st.track, selectTrack: (t) => selectTrack(t),
+    pattern: (t) => viewPattern(t)?.index ?? null,
+    velocity: () => velocity(), activeSample: (t) => activeSample(t), sampleName: (i) => api.sampleName(i),
+    audition: (slot, t, note) => api.audition(slot, t, note),
+    sel: () => st.sel, setSel: (k) => { if (st.sel !== k) { st.sel = k; paintLcd(); dgrid.paint(); } },
+    status: (text) => { st.gridStatus = text; paintLcd(); }, flash: (text) => flash(text),
+    lockText: (key, v) => api.lockText?.(key, v) ?? String(v),
+  });
 
   // Mixer view: each track's level and pan under the pads (the knobs set them too).
   const panText = (v) => (v === 64 ? 'C' : v < 64 ? `L${64 - v}` : `R${v - 64}`);
@@ -342,7 +362,7 @@ export function buildPanel(root, api) {
       h('div', { class: 'c-m r2 tracks-row', role: 'group', 'aria-label': 'Tracks' }, trackBtns),
       h('div', { class: 'c-r r2' }, vPatterns),
       h('div', { class: 'c-l rg stepcol' }, vNote, vVel, vGate, vPat),
-      h('div', { class: 'c-m rg padzone' }, grid, tempobox),
+      h('div', { class: 'c-m rg padzone' }, grid, dgrid.el, tempobox),
       h('div', { class: 'c-r rg rightcol' }, vMixer, vFx, recBtn, playBtn),
       h('div', { class: 'c-m rs status' }, lcd, tools, mixbox, sendbox, hint))));
 
@@ -563,6 +583,7 @@ export function buildPanel(root, api) {
     paint();
   }
 
+  window.addEventListener('resize', () => { if (st.view === 'grid' && !root.hidden) dgrid.paint(); });
   function selectTrack(i) {
     st.track = i;
     st.flip = null;
@@ -753,7 +774,11 @@ export function buildPanel(root, api) {
     upBtn.classList.toggle('idle', !live && (paged ? getPage() >= n - 1 : !keys || api.octave() >= 6));
     const stepView = STEP_VIEWS.includes(st.view);
     const projEdit = !!pp?.loaded && pp.edited;
-    tools.hidden = !projEdit;
+    const gridable = !!pp?.loaded && (stepView || st.view === 'grid');
+    tools.hidden = !projEdit && !gridable;
+    projRevertBtn.hidden = !projEdit;
+    gridBtn.hidden = !gridable;
+    gridBtn.textContent = st.view === 'grid' ? 'Pads' : 'Drum grid';
     copyBtn.classList.toggle('on', st.mode === 'dup');
     copyBtn.classList.toggle('idle', !((stepView || st.view === 'mixer') && pp?.loaded));
     clearBtn.classList.toggle('on', st.mode === 'clear');
@@ -800,7 +825,12 @@ export function buildPanel(root, api) {
     }
     if ((st.view === 'note' || st.view === 'expand')) text += ` · octave C${api.octave()} · next step ${noteName(st.lastNote)}`;
     if (st.view === 'velocity' && st.fixedVel) text += ' · Fixed Velocity';
-    if (pp?.loaded && pp.edited && (STEP_VIEWS.includes(st.view) || st.view === 'projects')) text += ' · edited, not saved';
+    if (st.view === 'grid' && pp?.loaded) {
+      const vp = viewPattern(st.track);
+      text += ` · pattern ${vp ? vp.index + 1 : '-'}${st.sel != null ? ` · step ${st.sel + 1}` : ''}`;
+      if (st.gridStatus) text = `Drum grid · ${st.gridStatus}`;
+    }
+    if (pp?.loaded && pp.edited && (STEP_VIEWS.includes(st.view) || ['projects', 'grid'].includes(st.view))) text += ' · edited, not saved';
     lcd.textContent = text + pageText();
   }
 
@@ -1179,7 +1209,10 @@ export function buildPanel(root, api) {
     mixbox.hidden = !['mixer', 'gridfx'].includes(st.view);
     sendbox.hidden = st.view !== 'fx';
     tempobox.hidden = st.view !== 'tempo';
-    grid.hidden = st.view === 'tempo';
+    if (!grid.hidden && grid.offsetHeight) lastGridH = grid.offsetHeight;
+    grid.hidden = st.view === 'tempo' || st.view === 'grid';
+    dgrid.el.hidden = st.view !== 'grid';
+    if (st.view === 'grid') dgrid.el.style.height = `${(lastGridH || 330) + LANE_PX}px`;
     trackBtns.forEach((b, i) => { const on = i === st.track; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     viewBtns.forEach((b) => { const on = b.dataset.view === st.view || b.dataset.secondary === st.view; b.classList.toggle('on', on); b.classList.toggle('second', b.dataset.secondary === st.view); b.setAttribute('aria-pressed', String(on)); });
     vol.refresh();
@@ -1197,6 +1230,12 @@ export function buildPanel(root, api) {
     if (v === 'gridfx') { setHint(pp?.loaded ? 'Grid FX (Circuit Rhythm 2.0): the 16 effects saved with the project, in their colours. They are kept and saved as they are, but not heard or edited in the browser yet. Top row: mutes; the knobs are still levels. Press Mixer again to go back.' : none); paintMixer(); return; }
     if (v === 'fx') { setHint(pp?.loaded ? `Rows 1-2: the 16 delay presets; row 3: the 8 reverb presets (bright: the project's). Pressing a preset makes the macro knobs that effect's send per track (now: ${st.fxMode} sends). Pad 25 turns FX on or off. Press FX again for Side Chain.` + saveHint : none); paintFx(); return; }
     if (v === 'sidechain') { setHint(pp?.loaded ? `Side chain for tracks ${st.scPage * 2 + 1} (row 3) and ${st.scPage * 2 + 2} (row 4): Off, or presets 1-7. Top row: the track whose hits duck track ${st.scTrack + 1}. ▼ ▲ for the other tracks. A muted source doesn't duck.` + saveHint : none); paintSidechain(); return; }
+    if (v === 'grid') {
+      setHint(pp?.loaded ? 'Drum grid: each row is a track and the pattern it plays. Click an empty cell to add a hit (the track\'s sample), click a hit to choose it and hear it, double-click it to remove it, scroll the wheel over it for velocity; click a row\'s number to choose the track. Marks along a hit\'s foot are its six micro steps: Shift-click a cell (or click an outlined hit) to turn them on or off. Pink hits play a sample of their own; a corner shows a note other than the sample\'s own pitch, or a chance under 100%. The lane underneath edits the chosen track: velocity, gate, probability, note and micro steps of each hit, or a recorded knob (choose it in the list; drag to draw, Shift for sixths of a step, double-click a step to clear it). Pads goes back.' + saveHint : none);
+      dgrid.paint();
+      dgrid.playhead(st.pos);
+      return;
+    }
     if (v === 'tempo') { setHint(pp?.loaded ? 'Tempo and swing. Save keeps them in the project.' + saveHint : none); paintTempo(); return; }
     if (v === 'samplemode') { setHint(`Sample Mode for track ${st.track + 1}: pads 25-27 One Shot, Gated or Loop; 28 Reverse; 29 Choke; 31 Keyboard, 32 Slice. Saved with the project. Press Sample again to go back.`); paintSampleMode(); return; }
     if (v === 'samplerec') { setHint('Sample Rec records audio on the Circuit Rhythm itself, so it has no browser version. Press Sample Rec again (or Shift + Sample Rec) for Drum Pads.'); st.pads.forEach((p) => { clearPad(p); p.className = 'pad off'; }); return; }
@@ -1227,6 +1266,9 @@ export function buildPanel(root, api) {
       const cur = pos?.tracks?.[st.track];
       if ((prev?.tracks?.[st.track]?.pattern) !== cur?.pattern) paint();
       for (const p of st.pads) if (p.dataset.step != null) p.classList.toggle('play', !!pos && cur && +p.dataset.step === cur.step && vp?.index === cur.pattern);
+    } else if (st.view === 'grid') {
+      if (!prev || !pos || prev.tracks.some((x, i) => x?.pattern !== pos.tracks[i]?.pattern)) dgrid.paint();
+      dgrid.playhead(pos);
     } else if (st.view === 'patterns') {
       if (!prev || !pos || prev.tracks.some((x, i) => x?.pattern !== pos.tracks[i]?.pattern)) paintPatterns();
     } else if (st.view === 'mixer') {
