@@ -94,3 +94,11 @@
 .ct .lane .lane-tick { fill: color-mix(in srgb, var(--trk) 18%, #24242e); cursor: pointer; }
 .ct .lane .lane-tick.on { fill: var(--trk); }
 .ct .lane .lane-empty { fill: #ffffff08; }
+
+/* Piano roll (0.4): the chosen track's notes in its colour; C4 (the sample's own pitch) outlined. */
+.ct .rgrid[data-trk] .rnote { --trk: var(--drum); }
+.ct .rgrid .rnote.chosen { outline: 2px solid #fff; outline-offset: -1px; opacity: 1 !important; z-index: 1; }
+.ct .rgrid .rnote.multi { box-shadow: inset 0 0 0 2px #4f8bff; }
+.ct .rgrid .roll-row.root { position: absolute; left: 0; right: 0; height: 13px; box-shadow: inset 0 0 0 1px #ffffff40; background: #ffffff0a; pointer-events: none; }
+.ct .rgrid .roll-keys .rk { height: 13px; }
+.ct .rgrid .rg-head { z-index: 1; }

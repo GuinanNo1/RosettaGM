@@ -16,7 +16,7 @@ and FX sends; as close to a Circuit Rhythm in the browser as we can, with extra 
 | `js/rd/rplayer.js` | the player (`js/player.js` + per-hit macros, playback modes, reverse, choke) |
 | `js/rhythm.js` `writeRhythm` | writes a parsed project back over its own bytes; unedited projects come back byte-identical (TEARDROP, Voodoo People DL, MACRO_TESTedit2) |
 | `css/rhythmdeck.css` | track colours `--t1`…`--t8` on top of `css/tracksdeck.css` |
-| `js/rd/rgrid.js` | the Drum grid (0.3): eight tracks against the steps, and a lane for step values and recorded knobs |
+| `js/rd/rgrid.js` | the Drum grid (0.3) and Piano roll (0.4, chosen track, one note per step), and a lane for step values and recorded knobs |
 | `tests/ui_rhythmdeck_grid.cjs` | browser test of the grid and lane, light and dark screenshots |
 | `tests/ui_rhythmdeck.cjs` | browser test: hits, velocity, micro steps, macro, play, Save, Download pack, read back, reload |
 
@@ -60,7 +60,7 @@ lock until the knob is turned (Arrhythmia, github.com/llcoolkm/arrhythmia, MIT,
 
 - Track row bytes 2-5 (reverse, choke, slice, slices) are inferred, not confirmed by a save.
 - Slice playback, drum pad repeat rates, Grid FX sound and editing, the master filter law.
-- Drum grid done in 0.3 (Ian asked for step parameter editing as in TracksDECK). Ideas left: drag a hit to move it, a gate shown as the hit's length, copy and paste of steps in the grid.
+- Drum grid (0.3) and Piano roll (0.4) done (Ian asked for step parameter editing as in TracksDECK, and both buttons on every track). Ideas left: drag a hit to move it in the drum grid, copy and paste of steps. Double-clicks are detected in the press handler: the repaint after the first press stops the browser's dblclick.
 - Help page.
 - Hardware check: a project saved here loaded onto the Rhythm with Components.
 

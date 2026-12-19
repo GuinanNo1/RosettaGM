@@ -24,7 +24,7 @@ export const VIEWS = [
   { id: 'projects', label: 'Projects' }, { id: 'patterns', label: 'Patterns' },
   { id: 'mixer', label: 'Mixer' }, { id: 'gridfx', label: 'Grid FX' },
   { id: 'fx', label: 'FX' }, { id: 'sidechain', label: 'Side Chain' }, { id: 'tempo', label: 'Tempo' },
-  { id: 'grid', label: 'Drum grid' },   // not on the Rhythm: the browser's grid of all eight tracks (rgrid.js)
+  { id: 'grid', label: 'Drum grid' },   // not on the Rhythm: the browser's drum grid or piano roll (rgrid.js)
 ];
 const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 export const noteName = (n) => `${NOTE_NAMES[((n % 12) + 12) % 12]}${Math.floor(n / 12) - 1}`;
@@ -43,7 +43,7 @@ const DEFAULT_SAMPLES = [0, 2, 4, 6, 8, 10, 12, 14];
 const pad3 = (n) => String(n).padStart(3, '0');
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 import { PLAYBACK_MODES } from './rplayer.js?v=20261219mo';
-import { buildGrid } from './rgrid.js?v=20261219dg';
+import { buildGrid } from './rgrid.js?v=20261219pr';
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -212,14 +212,18 @@ export function buildPanel(root, api) {
   const lcd = h('p', { class: 'panel-lcd', role: 'status' });
   const hint = h('p', { class: 'panel-hint' });
   const projRevertBtn = h('button', { type: 'button', class: 'btn small', text: 'Revert project', title: 'Drop the edits made since the project was last saved', onclick: () => { pp?.revert(); flash('Project back to its saved version.'); } });
-  // Drum grid (0.3): all eight tracks against the steps, with a lane for step values and
-  // recorded knobs, shown instead of the pads (rgrid.js). The button goes back to the view it came from.
-  const gridBtn = h('button', { type: 'button', class: 'btn small rollbtn', title: 'Show all eight tracks as a drum grid, with a lane for velocity, gate, probability, note, micro steps and recorded knobs, instead of the pads', onclick: () => {
-    if (st.view === 'grid') { selectView(st.gridFrom ?? 'sample'); return; }
-    st.gridFrom = st.view;
-    selectView('grid');
-  } });
-  const tools = h('div', { class: 'pad-tools' }, gridBtn, h('span', { class: 'grow' }), projRevertBtn);
+  // Drum grid (0.3) and piano roll (0.4): all eight tracks against the steps, or the chosen track's
+  // notes, with a lane for step values and recorded knobs, shown instead of the pads (rgrid.js).
+  // The button of the shown one reads Pads and goes back to the view it came from.
+  function openGrid(m) {
+    if (st.view === 'grid' && dgrid.mode === m) { selectView(st.gridFrom ?? 'sample'); return; }
+    if (st.view !== 'grid') st.gridFrom = st.view;
+    dgrid.setMode(m);
+    if (st.view === 'grid') paint(); else selectView('grid');
+  }
+  const gridBtn = h('button', { type: 'button', class: 'btn small rollbtn', 'data-mode': 'grid', title: 'Show all eight tracks as a drum grid, with a lane for velocity, gate, probability, note, micro steps and recorded knobs, instead of the pads', onclick: () => openGrid('grid') });
+  const pianoBtn = h('button', { type: 'button', class: 'btn small rollbtn', 'data-mode': 'piano', title: 'Show the chosen track\'s pattern as a piano roll (its notes against the steps), with the same lane, instead of the pads', onclick: () => openGrid('piano') });
+  const tools = h('div', { class: 'pad-tools' }, gridBtn, pianoBtn, h('span', { class: 'grow' }), projRevertBtn);
   const grid = h('div', { class: 'pads', role: 'group', 'aria-label': 'Pads' });
   let lastGridH = 0;
   const LANE_PX = 124;   // the step lane under the grid: its list, the lane and gaps
@@ -777,8 +781,9 @@ export function buildPanel(root, api) {
     const gridable = !!pp?.loaded && (stepView || st.view === 'grid');
     tools.hidden = !projEdit && !gridable;
     projRevertBtn.hidden = !projEdit;
-    gridBtn.hidden = !gridable;
-    gridBtn.textContent = st.view === 'grid' ? 'Pads' : 'Drum grid';
+    gridBtn.hidden = pianoBtn.hidden = !gridable;
+    gridBtn.textContent = st.view === 'grid' && dgrid.mode === 'grid' ? 'Pads' : 'Drum grid';
+    pianoBtn.textContent = st.view === 'grid' && dgrid.mode === 'piano' ? 'Pads' : 'Piano roll';
     copyBtn.classList.toggle('on', st.mode === 'dup');
     copyBtn.classList.toggle('idle', !((stepView || st.view === 'mixer') && pp?.loaded));
     clearBtn.classList.toggle('on', st.mode === 'clear');
@@ -825,10 +830,11 @@ export function buildPanel(root, api) {
     }
     if ((st.view === 'note' || st.view === 'expand')) text += ` · octave C${api.octave()} · next step ${noteName(st.lastNote)}`;
     if (st.view === 'velocity' && st.fixedVel) text += ' · Fixed Velocity';
+    if (st.view === 'grid') text = text.replace('Drum grid', dgrid.mode === 'piano' ? 'Piano roll' : 'Drum grid');
     if (st.view === 'grid' && pp?.loaded) {
       const vp = viewPattern(st.track);
       text += ` · pattern ${vp ? vp.index + 1 : '-'}${st.sel != null ? ` · step ${st.sel + 1}` : ''}`;
-      if (st.gridStatus) text = `Drum grid · ${st.gridStatus}`;
+      if (st.gridStatus) text = `${dgrid.mode === 'piano' ? `Piano roll · track ${st.track + 1}` : 'Drum grid'} · ${st.gridStatus}`;
     }
     if (pp?.loaded && pp.edited && (STEP_VIEWS.includes(st.view) || ['projects', 'grid'].includes(st.view))) text += ' · edited, not saved';
     lcd.textContent = text + pageText();
@@ -1231,7 +1237,8 @@ export function buildPanel(root, api) {
     if (v === 'fx') { setHint(pp?.loaded ? `Rows 1-2: the 16 delay presets; row 3: the 8 reverb presets (bright: the project's). Pressing a preset makes the macro knobs that effect's send per track (now: ${st.fxMode} sends). Pad 25 turns FX on or off. Press FX again for Side Chain.` + saveHint : none); paintFx(); return; }
     if (v === 'sidechain') { setHint(pp?.loaded ? `Side chain for tracks ${st.scPage * 2 + 1} (row 3) and ${st.scPage * 2 + 2} (row 4): Off, or presets 1-7. Top row: the track whose hits duck track ${st.scTrack + 1}. ▼ ▲ for the other tracks. A muted source doesn't duck.` + saveHint : none); paintSidechain(); return; }
     if (v === 'grid') {
-      setHint(pp?.loaded ? 'Drum grid: each row is a track and the pattern it plays. Click an empty cell to add a hit (the track\'s sample), click a hit to choose it and hear it, double-click it to remove it, scroll the wheel over it for velocity; click a row\'s number to choose the track. Marks along a hit\'s foot are its six micro steps: Shift-click a cell (or click an outlined hit) to turn them on or off. Pink hits play a sample of their own; a corner shows a note other than the sample\'s own pitch, or a chance under 100%. The lane underneath edits the chosen track: velocity, gate, probability, note and micro steps of each hit, or a recorded knob (choose it in the list; drag to draw, Shift for sixths of a step, double-click a step to clear it). Pads goes back.' + saveHint : none);
+      if (dgrid.mode === 'piano') setHint(pp?.loaded ? `Piano roll of track ${st.track + 1} (1-8 or the track buttons choose another): a Rhythm step plays one note, so each step has at most one. Click to add a note (drag right for a longer gate; on a step with a hit it changes that hit's note), drag a note to move it, drag its right edge for its gate (whole steps; hold Shift for sixths), click it to hear it, double-click it to remove it, scroll the wheel over it for velocity, Shift-click it for micro steps. C4 (outlined) is the sample's own pitch. The lane underneath edits velocity, gate, probability, note, micro steps or a recorded knob. Pads goes back.` + saveHint : none);
+      else setHint(pp?.loaded ? 'Drum grid: each row is a track and the pattern it plays. Click an empty cell to add a hit (the track\'s sample), click a hit to choose it and hear it, double-click it to remove it, scroll the wheel over it for velocity; click a row\'s number to choose the track. Marks along a hit\'s foot are its six micro steps: Shift-click a cell (or click an outlined hit) to turn them on or off. Pink hits play a sample of their own; a corner shows a note other than the sample\'s own pitch, or a chance under 100%. The lane underneath edits the chosen track: velocity, gate, probability, note and micro steps of each hit, or a recorded knob (choose it in the list; drag to draw, Shift for sixths of a step, double-click a step to clear it). Pads goes back.' + saveHint : none);
       dgrid.paint();
       dgrid.playhead(st.pos);
       return;
