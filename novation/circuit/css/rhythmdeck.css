@@ -102,3 +102,63 @@
 .ct .rgrid .roll-row.root { position: absolute; left: 0; right: 0; height: 13px; box-shadow: inset 0 0 0 1px #ffffff40; background: #ffffff0a; pointer-events: none; }
 .ct .rgrid .roll-keys .rk { height: 13px; }
 .ct .rgrid .rg-head { z-index: 1; }
+
+/* Editing tools (0.6, js/rd/rgrid.js): toolbar (undo, redo, zoom), scroll bars when zoomed, sample
+   names on hits, a keyboard cursor and the step inspector under the lane. */
+.ct .rgrid .rg-tools { flex: none; display: flex; align-items: center; gap: 5px; height: 28px; margin-bottom: 6px; flex-wrap: nowrap; overflow: hidden; }
+.ct .rgrid .rg-tools .btn { min-width: 30px; padding: 0 9px; height: 26px; }
+.ct .rgrid .rg-tools .btn:disabled { opacity: .4; cursor: default; }
+.ct .rgrid .rg-sep { width: 1px; height: 18px; background: #ffffff22; margin: 0 4px; }
+.ct .rgrid .rg-lab, .ct .rgrid .rg-zlab { font: 600 .7rem var(--head); color: var(--muted); }
+.ct .rgrid .rg-zlab { font-family: var(--mono); min-width: 3.2em; }
+.ct .rgrid .rg-help { margin-left: auto; font: .68rem var(--head); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct .rgrid .roll-scroll, .ct .rgrid[data-kind=drum] .roll-scroll { overflow: auto; scrollbar-width: thin; scrollbar-color: #5a5a6a #1c1c24; }
+.ct .rgrid .roll-keys { background: #15151d; }
+.ct .rgrid .roll-keys .rk { height: var(--rh, 13px); line-height: calc(var(--rh, 13px) - 1px); }
+.ct .rgrid .roll-row.black, .ct .rgrid .roll-row.root { height: var(--rh, 13px); }
+.ct .rgrid .rnote { height: calc(var(--rh, 13px) - 2px); overflow: hidden; }
+.ct .rgrid .rnote.flip { background: #e58bc0; }
+.ct .rgrid .rnote .rname { position: absolute; left: 4px; right: 8px; top: 50%; transform: translateY(-50%); font: 700 9px var(--mono); color: #12111a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.ct .rgrid .dcell .dname { position: absolute; left: 4px; right: 4px; top: 50%; transform: translateY(-60%); font: 700 9px var(--mono); color: #12111a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; text-align: left; }
+.ct .rgrid .rcursor { position: absolute; box-sizing: border-box; border: 2px dashed #fff; border-radius: 3px; pointer-events: none; z-index: 1; }
+.ct .rgrid .lane-scroll { flex: 1; overflow: hidden; }
+.ct .rgrid .rg-insp { flex: none; margin-top: 6px; padding: 5px 8px; border-radius: 8px; background: #1d1b2c; border: 1px solid #3d3766; font: .72rem var(--mono); color: #d9d4ff; display: flex; flex-direction: column; gap: 4px; }
+.ct .rgrid .rg-insp[hidden] { display: none; }
+.ct .rgrid .ri-row { display: flex; align-items: center; gap: 4px 7px; flex-wrap: wrap; min-height: 24px; }
+.ct .rgrid .ri-trk { font: 700 .76rem var(--head); color: var(--drum, var(--t1)); }
+.ct .rgrid .rg-insp[data-trk="0"] { --drum: var(--t1); } .ct .rgrid .rg-insp[data-trk="1"] { --drum: var(--t2); }
+.ct .rgrid .rg-insp[data-trk="2"] { --drum: var(--t3); } .ct .rgrid .rg-insp[data-trk="3"] { --drum: var(--t4); }
+.ct .rgrid .rg-insp[data-trk="4"] { --drum: var(--t5); } .ct .rgrid .rg-insp[data-trk="5"] { --drum: var(--t6); }
+.ct .rgrid .rg-insp[data-trk="6"] { --drum: var(--t7); } .ct .rgrid .rg-insp[data-trk="7"] { --drum: var(--t8); }
+.ct .rgrid .ri-f { display: inline-flex; align-items: center; gap: 4px; }
+.ct .rgrid .ri-f > span, .ct .rgrid .ri-lab { color: #9a97b8; font: 600 .68rem var(--head); }
+.ct .rgrid .ri-v { font: 600 .72rem var(--mono); height: 22px; box-sizing: border-box; border-radius: 4px; border: 1px solid #4a4480; background: #0f1014; color: #e6e2ff; padding: 0 4px; }
+.ct .rgrid input.ri-v { width: 3.6em; text-align: center; -moz-appearance: textfield; }
+.ct .rgrid input.ri-v::-webkit-inner-spin-button { display: none; }
+.ct .rgrid input.ri-v[data-f="note"] { width: 3.4em; }
+.ct .rgrid input.ri-v[data-f^="lock:"] { width: 2.7em; }
+.ct .rgrid .ri-row + .ri-row .ri-f { gap: 2px; }
+.ct .rgrid input.ri-v.sub { border-style: dashed; }
+.ct .rgrid select.ri-v[data-f="sample"] { max-width: 160px; }
+.ct .rgrid .ri-tick { width: 18px; }
+.ct .rgrid .ri-v:focus { outline: none; border-color: var(--drum, #ffb057); color: var(--drum, #ffb057); }
+.ct .rgrid .rg-insp .btn { height: 22px; min-width: 26px; padding: 0 7px; font-size: .7rem; }
+.ct .rgrid .ri-note { color: var(--muted); font-family: var(--head); }
+.ct .rgrid .ri-micro { display: inline-flex; gap: 2px; }
+.ct .rgrid .ri-tick { width: 20px; height: 22px; border-radius: 3px; border: 1px solid #3d3a55; background: #26262f; color: #8d8aa8; font: 600 .66rem var(--mono); cursor: pointer; padding: 0; }
+.ct .rgrid .ri-tick.on { background: var(--drum, #ffb057); color: #12111a; border-color: transparent; }
+.micropop .mp-tick.cur, .ct .rgrid .ri-tick.cur { outline: 2px solid #fff; outline-offset: 1px; }
+.ct .lane .lane-tick.cur { stroke: #fff; stroke-width: 2; }
+.ct .rgrid select.ri-v { appearance: auto; }
+.ct .rgrid input.ri-v[data-f^="lock:"] { width: 2.5em; }
+/* a steady height, so the grid and lane above don't move when another step is chosen */
+.ct .rgrid .rg-insp { height: 88px; box-sizing: border-box; overflow-y: auto; scrollbar-width: thin; }
+.ct .rgrid .ri-row { flex: none; }
+.ct .rgrid .rg-insp { height: 96px; }
+.ct .rgrid .rg-insp { height: auto; min-height: 106px; overflow: visible; }
+.ct .rgrid .ri-row + .ri-row { gap: 4px 6px; }
+/* Step views (0.6): the chosen step's values under the LCD; Undo / Redo beside the grid buttons */
+.ct .padinsp[hidden], .ct .undo-pair[hidden] { display: none; }
+.ct .padinsp .rg-insp { margin: 0 0 6px; min-height: 0; }
+.ct .pad-tools .undo-pair { display: inline-flex; gap: 6px; margin-left: 6px; }
+.ct .pad-tools .undo-pair .btn:disabled { opacity: .4; cursor: default; }

@@ -78,7 +78,7 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     const lp = await p.evaluate(() => rhythmdeck.proj.laneLocks(2, 0, 'lp'));
     check(lp.length === 8 && lp[0][1] > lp[7][1], `LP lane recorded on 8 steps (${lp.map((x) => x[1])})`);
     await p.mouse.dblclick(...at(7, 0.5));
-    check((await p.evaluate(() => rhythmdeck.proj.laneLocks(2, 0, 'lp'))).length === 7, 'double-click clears a recorded step');
+    check((await p.evaluate(() => rhythmdeck.proj.laneLocks(2, 0, 'lp'))).length === 7, `double-click clears a recorded step (${JSON.stringify(await p.evaluate(() => rhythmdeck.proj.laneLocks(2, 0, 'lp')))})`);
 
     // Double-click removes a hit; the pads show the same data.
     await p.dblclick(cell(2, 14));

@@ -43,7 +43,7 @@ const DEFAULT_SAMPLES = [0, 2, 4, 6, 8, 10, 12, 14];
 const pad3 = (n) => String(n).padStart(3, '0');
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 import { PLAYBACK_MODES } from './rplayer.js?v=20261219mo';
-import { buildGrid } from './rgrid.js?v=20261219pr';
+import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261219ed';
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -220,13 +220,54 @@ export function buildPanel(root, api) {
     if (st.view !== 'grid') { st.gridFrom = st.view; st.gridFocus = null; }
     dgrid.setMode(m);
     if (st.view === 'grid') paint(); else selectView('grid');
+    document.activeElement?.blur?.();   // so Enter and the arrow keys edit the grid (0.6), not press this button again
   }
   const gridBtn = h('button', { type: 'button', class: 'btn small rollbtn', 'data-mode': 'grid', title: 'Show all eight tracks as a drum grid, with a lane for velocity, gate, probability, note, micro steps and recorded knobs, instead of the pads', onclick: () => openGrid('grid') });
   const pianoBtn = h('button', { type: 'button', class: 'btn small rollbtn', 'data-mode': 'piano', title: 'Show the chosen track\'s pattern as a piano roll (its notes against the steps), with the same lane, instead of the pads', onclick: () => openGrid('piano') });
-  const tools = h('div', { class: 'pad-tools' }, gridBtn, pianoBtn, h('span', { class: 'grow' }), projRevertBtn);
+  // Undo / Redo (0.6) under the pads; the grid has its own in its toolbar.
+  const undoBtn = tbtnOf('rg-undo', '↶ Undo', 'Undo the last edit (Ctrl+Z, or ⌘Z on a Mac)', () => { if (pp?.loaded) flash(pp.undo() ? 'Undone.' : 'Nothing to undo.'); });
+  const redoBtn = tbtnOf('rg-redo', '↷ Redo', 'Redo what was undone (Ctrl+Shift+Z or Ctrl+Y; ⌘⇧Z on a Mac)', () => { if (pp?.loaded) flash(pp.redo() ? 'Redone.' : 'Nothing to redo.'); });
+  const undoPair = h('span', { class: 'undo-pair' }, undoBtn, redoBtn);
+  const tools = h('div', { class: 'pad-tools' }, gridBtn, pianoBtn, undoPair, h('span', { class: 'grow' }), projRevertBtn);
+  // The chosen step's values under the LCD in the step views (0.6), as under the drum grid.
+  const PAD_INSP_VIEWS = ['sample', 'note', 'velocity', 'gate', 'probability', 'micro'];
+  const padLen = () => { const tg = editTarget(); return tg && isLong(tg.set) ? 32 : 16; };
+  let padMicroLast = null, padMicroSel = null;
+  const padInsp = buildInspector({
+    o: {
+      pp: () => pp, track: () => st.track, sel: () => st.sel, setSel: (k) => { st.sel = k; paint(); },
+      velocity: () => velocity(), activeSample: (t) => activeSample(t), sampleName: (i) => api.sampleName(i),
+      audition: (slot, t, note) => api.audition(slot, t, note), flash: (text) => flash(text), status: () => {},
+      lockText: (key, v) => api.lockText?.(key, v) ?? String(v),
+    },
+    pattern: (t) => (t === st.track ? editTarget()?.p ?? null : null), n: padLen,
+    moveSel: (d) => { const n = padLen(); st.sel = st.sel == null || st.sel >= n ? (d > 0 ? 0 : n - 1) : (st.sel + d + n) % n; paint(); },
+    addOrRemove: () => { const tg = editTarget(); if (!tg || st.sel == null) return; padToggle(tg.t, tg.p, st.sel); },
+    showStep: () => {},
+    // A press on a micro step: on an empty one adds it, on one that plays hears it, a second press removes it.
+    microPress: (t, p, k, m) => {
+      const mic = pp.stepMicro(t, p, k), now = performance.now();
+      const again = padMicroLast && padMicroLast.t === t && padMicroLast.k === k && padMicroLast.m === m && now - padMicroLast.at < 400;
+      padMicroLast = { t, k, m, at: now };
+      padMicroSel = { t, p, k, m };
+      if (mic[m] && !again) { api.audition(pp.stepSample(t, p, k), t, pp.stepNote(t, p, k)); paint(); return; }
+      const on = pp.toggleMicro(t, p, k, m, activeSample(t), velocity());
+      if (on[m]) { padMicroLast = null; api.audition(pp.stepSample(t, p, k), t, pp.stepNote(t, p, k)); } else { padMicroSel = null; flash(`Step ${k + 1}: micro step ${m + 1} removed.`); }
+    },
+    microChosen: (t, p, k, m) => !!padMicroSel && padMicroSel.t === t && padMicroSel.p === p && padMicroSel.k === k && padMicroSel.m === m,
+    tbtn: tbtnOf,
+  });
+  const padInspBox = h('div', { class: 'rgrid padinsp' }, padInsp.el);
+  // Sample and Note views: add a hit on an empty step, or remove the step's hit.
+  function padToggle(t, p, k) {
+    const on = st.view === 'note' ? pp.toggleNote(t, p, k, st.lastNote, velocity()) : pp.toggleHit(t, p, k, activeSample(t), velocity());
+    if (on) api.audition(pp.stepSample(t, p, k), t, pp.stepNote(t, p, k));
+    else flash(`Step ${k + 1}: hit removed.`);
+    paint();
+  }
   const grid = h('div', { class: 'pads', role: 'group', 'aria-label': 'Pads' });
   let lastGridH = 0;
-  const LANE_PX = 124;   // the step lane under the grid: its list, the lane and gaps
+  const LANE_PX = 124 + 34 + 112;   // under and over the grid: the step lane, the toolbar (0.6) and the step inspector (0.6)
   const dgrid = buildGrid({
     pp: () => pp, track: () => st.track, selectTrack: (t) => selectTrack(t),
     pattern: (t) => (st.gridFocus?.t === t ? st.gridFocus.p : viewPattern(t)?.index ?? null),
@@ -236,6 +277,12 @@ export function buildPanel(root, api) {
     status: (text) => { st.gridStatus = text; paintLcd(); }, flash: (text) => flash(text),
     lockText: (key, v) => api.lockText?.(key, v) ?? String(v),
   });
+
+  // Undo (0.6): each new press, key or run of wheel turns starts a new undo step (RhythmProject.mark).
+  let lastWheel = 0;
+  document.addEventListener('pointerdown', () => pp?.mark?.(), true);
+  document.addEventListener('keydown', (e) => { if (!e.repeat) pp?.mark?.(); }, true);
+  document.addEventListener('wheel', () => { const now = performance.now(); if (now - lastWheel > 600) pp?.mark?.(); lastWheel = now; }, { capture: true, passive: true });
 
   // Mixer view: each track's level and pan under the pads (the knobs set them too).
   const panText = (v) => (v === 64 ? 'C' : v < 64 ? `L${64 - v}` : `R${v - 64}`);
@@ -368,7 +415,7 @@ export function buildPanel(root, api) {
       h('div', { class: 'c-l rg stepcol' }, vNote, vVel, vGate, vPat),
       h('div', { class: 'c-m rg padzone' }, grid, dgrid.el, tempobox),
       h('div', { class: 'c-r rg rightcol' }, vMixer, vFx, recBtn, playBtn),
-      h('div', { class: 'c-m rs status' }, lcd, tools, mixbox, sendbox, hint))));
+      h('div', { class: 'c-m rs status' }, lcd, padInspBox, tools, mixbox, sendbox, hint))));
 
   // ---- pads
   const keyDown = new Map();   // pointerId -> note (Note view keys)
@@ -388,7 +435,12 @@ export function buildPanel(root, api) {
       e.preventDefault();
       if (!pp?.loaded || !viewPattern(st.track)) { flash('Choose a project in Projects view first.'); return; }
       const k = +d.step;
-      if ((st.view === 'sample' || st.view === 'note') && !st.mode && st.flip == null) { stepHold(k); return; }
+      if ((st.view === 'sample' || st.view === 'note') && !st.mode && st.flip == null) {
+        // Shift-click (0.6): the step's micro steps, in Micro Step view.
+        if (isShift(e)) { useShift(); st.sel = k; selectView('micro'); flash(`Step ${k + 1}'s micro steps: pads 17-22 (or the boxes under the LCD). Note or Sample goes back.`); return; }
+        stepHold(k);
+        return;
+      }
       stepPress(k, e);
       return;
     }
@@ -529,6 +581,7 @@ export function buildPanel(root, api) {
   // Sample and Note views' steps: a quick tap adds or removes the hit; holding a step shows its
   // sample (Sample view) or lets a key give it a note (Note view); a long press in Sample view arms
   // the step for a sample flip.
+  let lastStepTap = null;
   function stepHold(k) {
     const t = st.track, vp = viewPattern(t), down = performance.now();
     if (st.stepFlip === k) { st.stepFlip = null; paint(); return; }
@@ -551,11 +604,18 @@ export function buildPanel(root, api) {
       st.heldStepInfo = null;
       if (used) { paint(); return; }
       if (performance.now() - down < 500 || st.view === 'note') {
-        const on = st.view === 'note'
-          ? pp.toggleNote(t, vp.index, k, st.lastNote, velocity())
-          : pp.toggleHit(t, vp.index, k, activeSample(t), velocity());
-        if (on) api.audition(pp.stepSample(t, vp.index, k), t, pp.stepNote(t, vp.index, k));
-        paint();
+        // 0.6, as the drum grid (Ian): a press on an empty step adds a hit; on a hit it plays it and
+        // chooses it (its values under the LCD); a second press soon after removes it.
+        const now = performance.now(), again = lastStepTap && lastStepTap.k === k && lastStepTap.t === t && now - lastStepTap.at < 400;
+        st.sel = k;
+        if (pp.stepHas(t, vp.index, k) && !again) {
+          lastStepTap = { k, t, at: now };
+          api.audition(pp.stepSample(t, vp.index, k), t, pp.stepNote(t, vp.index, k));
+          paint();
+        } else {
+          lastStepTap = null;
+          padToggle(t, vp.index, k);
+        }
       } else {
         st.stepFlip = k;
         paint();
@@ -1230,6 +1290,11 @@ export function buildPanel(root, api) {
     if (!grid.hidden && grid.offsetHeight) lastGridH = grid.offsetHeight;
     grid.hidden = st.view === 'tempo' || st.view === 'grid';
     dgrid.el.hidden = st.view !== 'grid';
+    padInspBox.hidden = !pp?.loaded || !PAD_INSP_VIEWS.includes(st.view) || !editTarget();
+    if (!padInspBox.hidden) padInsp.paint();
+    undoPair.hidden = st.view === 'grid';
+    undoBtn.disabled = !pp?.canUndo;
+    redoBtn.disabled = !pp?.canRedo;
     if (st.view === 'grid') dgrid.el.style.height = `${(lastGridH || 330) + LANE_PX}px`;
     trackBtns.forEach((b, i) => { const on = i === st.track; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     viewBtns.forEach((b) => { const on = b.dataset.view === st.view || b.dataset.secondary === st.view; b.classList.toggle('on', on); b.classList.toggle('second', b.dataset.secondary === st.view); b.setAttribute('aria-pressed', String(on)); });
@@ -1249,8 +1314,8 @@ export function buildPanel(root, api) {
     if (v === 'fx') { setHint(pp?.loaded ? `Rows 1-2: the 16 delay presets; row 3: the 8 reverb presets (bright: the project's). Pressing a preset makes the macro knobs that effect's send per track (now: ${st.fxMode} sends). Pad 25 turns FX on or off. Press FX again for Side Chain.` + saveHint : none); paintFx(); return; }
     if (v === 'sidechain') { setHint(pp?.loaded ? `Side chain for tracks ${st.scPage * 2 + 1} (row 3) and ${st.scPage * 2 + 2} (row 4): Off, or presets 1-7. Top row: the track whose hits duck track ${st.scTrack + 1}. ▼ ▲ for the other tracks. A muted source doesn't duck.` + saveHint : none); paintSidechain(); return; }
     if (v === 'grid') {
-      if (dgrid.mode === 'piano') setHint(pp?.loaded ? `Piano roll of track ${st.track + 1} (1-8 or the track buttons choose another): a Rhythm step plays one note, so each step has at most one. Click to add a note (drag right for a longer gate; on a step with a hit it changes that hit's note), drag a note to move it, drag its right edge for its gate (whole steps; hold Shift for sixths), click it to hear it, double-click it to remove it, scroll the wheel over it for velocity, Shift-click it for micro steps. C4 (outlined) is the sample's own pitch. The lane underneath edits velocity, gate, probability, note, micro steps or a recorded knob. Pads goes back.` + saveHint : none);
-      else setHint(pp?.loaded ? 'Drum grid: each row is a track and the pattern it plays. Click an empty cell to add a hit (the track\'s sample), click a hit to choose it and hear it, double-click it to remove it, scroll the wheel over it for velocity; click a row\'s number to choose the track. Marks along a hit\'s foot are its six micro steps: Shift-click a cell (or click an outlined hit) to turn them on or off. Pink hits play a sample of their own; a corner shows a note other than the sample\'s own pitch, or a chance under 100%. The lane underneath edits the chosen track: velocity, gate, probability, note and micro steps of each hit, or a recorded knob (choose it in the list; drag to draw, Shift for sixths of a step, double-click a step to clear it). Pads goes back.' + saveHint : none);
+      if (dgrid.mode === 'piano') setHint(pp?.loaded ? `Piano roll of track ${st.track + 1} (1-8 or the track buttons choose another): a Rhythm step plays one note, so each step has at most one. Click to add a note (drag right for a longer gate; on a step with a hit it changes that hit's note), drag a note to move it, drag its right edge for its gate (whole steps; hold Shift for sixths), click it to hear it, double-click it to remove it, scroll the wheel over it for velocity, Shift-click it for micro steps. C4 (outlined) is the sample's own pitch. The lane underneath edits velocity, gate, probability, note, micro steps or a recorded knob. Pads goes back. The toolbar has Undo / Redo (Ctrl+Z) and Zoom; the box at the bottom shows every value of the chosen step to type, pick or wheel; ←→ ↑↓, Enter and Delete edit from the keyboard.` + saveHint : none);
+      else setHint(pp?.loaded ? 'Drum grid: each row is a track and the pattern it plays. Click an empty cell to add a hit (the track\'s sample), click a hit to choose it and hear it, double-click it to remove it, scroll the wheel over it for velocity; click a row\'s number to choose the track. Marks along a hit\'s foot are its six micro steps: Shift-click a cell (or click an outlined hit) to turn them on or off. Pink hits play a sample of their own; a corner shows a note other than the sample\'s own pitch, or a chance under 100%. The lane underneath edits the chosen track: velocity, gate, probability, note and micro steps of each hit, or a recorded knob (choose it in the list; drag to draw, Shift for sixths of a step, double-click a step to clear it). Pads goes back. The toolbar has Undo / Redo (Ctrl+Z) and Zoom; the box at the bottom shows every value of the chosen step to type, pick or wheel; ←→ ↑↓, Enter and Delete edit from the keyboard.' + saveHint : none);
       dgrid.paint();
       dgrid.playhead(st.pos);
       return;
