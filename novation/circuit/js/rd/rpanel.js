@@ -43,7 +43,7 @@ const DEFAULT_SAMPLES = [0, 2, 4, 6, 8, 10, 12, 14];
 const pad3 = (n) => String(n).padStart(3, '0');
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 import { PLAYBACK_MODES } from './rplayer.js?v=20261219mo';
-import { buildGrid } from './rgrid.js?v=20261219pr';
+import { buildGrid } from './rgrid.js?v=20261219ed';
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -220,13 +220,14 @@ export function buildPanel(root, api) {
     if (st.view !== 'grid') { st.gridFrom = st.view; st.gridFocus = null; }
     dgrid.setMode(m);
     if (st.view === 'grid') paint(); else selectView('grid');
+    document.activeElement?.blur?.();   // so Enter and the arrow keys edit the grid (0.6), not press this button again
   }
   const gridBtn = h('button', { type: 'button', class: 'btn small rollbtn', 'data-mode': 'grid', title: 'Show all eight tracks as a drum grid, with a lane for velocity, gate, probability, note, micro steps and recorded knobs, instead of the pads', onclick: () => openGrid('grid') });
   const pianoBtn = h('button', { type: 'button', class: 'btn small rollbtn', 'data-mode': 'piano', title: 'Show the chosen track\'s pattern as a piano roll (its notes against the steps), with the same lane, instead of the pads', onclick: () => openGrid('piano') });
   const tools = h('div', { class: 'pad-tools' }, gridBtn, pianoBtn, h('span', { class: 'grow' }), projRevertBtn);
   const grid = h('div', { class: 'pads', role: 'group', 'aria-label': 'Pads' });
   let lastGridH = 0;
-  const LANE_PX = 124;   // the step lane under the grid: its list, the lane and gaps
+  const LANE_PX = 124 + 34 + 112;   // under and over the grid: the step lane, the toolbar (0.6) and the step inspector (0.6)
   const dgrid = buildGrid({
     pp: () => pp, track: () => st.track, selectTrack: (t) => selectTrack(t),
     pattern: (t) => (st.gridFocus?.t === t ? st.gridFocus.p : viewPattern(t)?.index ?? null),
@@ -236,6 +237,12 @@ export function buildPanel(root, api) {
     status: (text) => { st.gridStatus = text; paintLcd(); }, flash: (text) => flash(text),
     lockText: (key, v) => api.lockText?.(key, v) ?? String(v),
   });
+
+  // Undo (0.6): each new press, key or run of wheel turns starts a new undo step (RhythmProject.mark).
+  let lastWheel = 0;
+  document.addEventListener('pointerdown', () => pp?.mark?.(), true);
+  document.addEventListener('keydown', (e) => { if (!e.repeat) pp?.mark?.(); }, true);
+  document.addEventListener('wheel', () => { const now = performance.now(); if (now - lastWheel > 600) pp?.mark?.(); lastWheel = now; }, { capture: true, passive: true });
 
   // Mixer view: each track's level and pan under the pads (the knobs set them too).
   const panText = (v) => (v === 64 ? 'C' : v < 64 ? `L${64 - v}` : `R${v - 64}`);
@@ -1249,8 +1256,8 @@ export function buildPanel(root, api) {
     if (v === 'fx') { setHint(pp?.loaded ? `Rows 1-2: the 16 delay presets; row 3: the 8 reverb presets (bright: the project's). Pressing a preset makes the macro knobs that effect's send per track (now: ${st.fxMode} sends). Pad 25 turns FX on or off. Press FX again for Side Chain.` + saveHint : none); paintFx(); return; }
     if (v === 'sidechain') { setHint(pp?.loaded ? `Side chain for tracks ${st.scPage * 2 + 1} (row 3) and ${st.scPage * 2 + 2} (row 4): Off, or presets 1-7. Top row: the track whose hits duck track ${st.scTrack + 1}. ▼ ▲ for the other tracks. A muted source doesn't duck.` + saveHint : none); paintSidechain(); return; }
     if (v === 'grid') {
-      if (dgrid.mode === 'piano') setHint(pp?.loaded ? `Piano roll of track ${st.track + 1} (1-8 or the track buttons choose another): a Rhythm step plays one note, so each step has at most one. Click to add a note (drag right for a longer gate; on a step with a hit it changes that hit's note), drag a note to move it, drag its right edge for its gate (whole steps; hold Shift for sixths), click it to hear it, double-click it to remove it, scroll the wheel over it for velocity, Shift-click it for micro steps. C4 (outlined) is the sample's own pitch. The lane underneath edits velocity, gate, probability, note, micro steps or a recorded knob. Pads goes back.` + saveHint : none);
-      else setHint(pp?.loaded ? 'Drum grid: each row is a track and the pattern it plays. Click an empty cell to add a hit (the track\'s sample), click a hit to choose it and hear it, double-click it to remove it, scroll the wheel over it for velocity; click a row\'s number to choose the track. Marks along a hit\'s foot are its six micro steps: Shift-click a cell (or click an outlined hit) to turn them on or off. Pink hits play a sample of their own; a corner shows a note other than the sample\'s own pitch, or a chance under 100%. The lane underneath edits the chosen track: velocity, gate, probability, note and micro steps of each hit, or a recorded knob (choose it in the list; drag to draw, Shift for sixths of a step, double-click a step to clear it). Pads goes back.' + saveHint : none);
+      if (dgrid.mode === 'piano') setHint(pp?.loaded ? `Piano roll of track ${st.track + 1} (1-8 or the track buttons choose another): a Rhythm step plays one note, so each step has at most one. Click to add a note (drag right for a longer gate; on a step with a hit it changes that hit's note), drag a note to move it, drag its right edge for its gate (whole steps; hold Shift for sixths), click it to hear it, double-click it to remove it, scroll the wheel over it for velocity, Shift-click it for micro steps. C4 (outlined) is the sample's own pitch. The lane underneath edits velocity, gate, probability, note, micro steps or a recorded knob. Pads goes back. The toolbar has Undo / Redo (Ctrl+Z) and Zoom; the box at the bottom shows every value of the chosen step to type, pick or wheel; ←→ ↑↓, Enter and Delete edit from the keyboard.` + saveHint : none);
+      else setHint(pp?.loaded ? 'Drum grid: each row is a track and the pattern it plays. Click an empty cell to add a hit (the track\'s sample), click a hit to choose it and hear it, double-click it to remove it, scroll the wheel over it for velocity; click a row\'s number to choose the track. Marks along a hit\'s foot are its six micro steps: Shift-click a cell (or click an outlined hit) to turn them on or off. Pink hits play a sample of their own; a corner shows a note other than the sample\'s own pitch, or a chance under 100%. The lane underneath edits the chosen track: velocity, gate, probability, note and micro steps of each hit, or a recorded knob (choose it in the list; drag to draw, Shift for sixths of a step, double-click a step to clear it). Pads goes back. The toolbar has Undo / Redo (Ctrl+Z) and Zoom; the box at the bottom shows every value of the chosen step to type, pick or wheel; ←→ ↑↓, Enter and Delete edit from the keyboard.' + saveHint : none);
       dgrid.paint();
       dgrid.playhead(st.pos);
       return;

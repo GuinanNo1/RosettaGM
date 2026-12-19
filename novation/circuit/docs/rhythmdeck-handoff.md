@@ -42,6 +42,11 @@ Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI test
 ## MIDI out (0.2)
 - Shared with TracksDECK: `js/pw/midiout.js` (channels, timing, notes off), `js/pw/midiui.js` (toggle and ⚙ MIDI dialog), hook in `js/player.js` `schedule()`. Tracks 1-8 go out on channels 1-8 at the step's note; muted tracks don't send. Test `node tests/ui_midiout.cjs [out] [pack with songs]` (fake Web MIDI output). Not yet tried with real gear.
 
+## Editing tools (0.6)
+- Ian (19 Dec) chose option A of three mock-ups (project files `circuit/mockups/deck-editor-option-A/B/C.png`) and wants option C, a Tracker view (one row per step, every value as text), as an extra view beside Drum grid and Piano roll: next PR. TracksDECK gets the same tools once Ian is happy with RhythmDECK.
+- Undo: `RhythmProject` keeps copies of the project (`resetHistory`, `commit`, `mark`, `undo`, `redo`); `edit()`, `mixEdited()`, `sceneEdited()` and `recRefresh()` commit. One undo step per gesture: `rpanel.js` calls `mark()` on each press, key and run of wheel turns. Load and Revert clear it.
+- Zoom (localStorage `circuitgm-rhythmdeck-zoom`), inspector, keys, micro-step presses: `js/rd/rgrid.js`; styles at the end of `css/rhythmdeck.css`. Test `tests/ui_rhythmdeck_edit.cjs`.
+
 ## Sound: measured and guessed
 
 0.1.1 follows the Circuit Rhythm calibration of 19 Dec 2026 (`docs/circuit-rhythm-calibration.md`,

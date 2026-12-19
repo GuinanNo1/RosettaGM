@@ -22,7 +22,24 @@
 //   The recorded knobs (the eight macros, sends, level, pan): as TracksDECK's automation lane, one
 //     value per step (Shift: per sixth of a step); a dashed line where the last value holds;
 //     double-click a step to clear it.
+// Editing tools (0.6): toolbar (undo / redo via RhythmProject's history, zoom with scroll bars),
+// sample names on hits, a step inspector under the lane (every value of the chosen step: type, pick
+// or wheel), arrow keys / Enter / Delete, and micro steps that work like hits (click hears and
+// chooses one, double-click removes it, click on an empty sixth adds it).
 import { RHYTHM_LANES } from '../rhythm.js';
+
+const ZOOMS = [1, 1.5, 2, 3, 4];
+const ZOOM_KEY = 'circuitgm-rhythmdeck-zoom';
+const SHORT = { tune: 'Tune', start: 'Start', length: 'Len', slope: 'Slope', distortion: 'Dist', hp: 'HP', lp: 'LP', resonance: 'Res', reverb_send: 'Rev', delay_send: 'Dly', level: 'Lvl', pan: 'Pan' };
+// A note name (C4, C#4, C♯4, Db4) or a MIDI number, as MIDI; null when it can't be read.
+function parseNote(text) {
+  const t = String(text).trim();
+  if (/^\d+$/.test(t)) return +t;
+  const m = /^([a-gA-G])([#♯b♭]?)(-?\d)$/.exec(t);
+  if (!m) return null;
+  const base = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }[m[1].toLowerCase()];
+  return base + (m[2] === '#' || m[2] === '♯' ? 1 : m[2] ? -1 : 0) + (+m[3] + 1) * 12;
+}
 
 const LOCK_LABELS = { tune: 'Tune', start: 'Start', length: 'Length', slope: 'Slope', distortion: 'Distortion', hp: 'HP filter', lp: 'LP filter', resonance: 'Resonance', reverb_send: 'Reverb send', delay_send: 'Delay send', level: 'Level', pan: 'Pan' };
 const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
@@ -61,6 +78,38 @@ export function buildGrid(o) {
   scroll.append(body);
   root.append(scroll);
   const heads = Array.from({ length: 8 }, () => { const d = el('div', 'roll-head rg-head'); d.hidden = true; return d; });
+  // ---- toolbar (0.6): undo / redo, zoom (scroll bars appear when zoomed in), the keys
+  let zi = clamp(+(localStorage.getItem(ZOOM_KEY) ?? 0) || 0, 0, ZOOMS.length - 1);
+  const zf = () => ZOOMS[zi];
+  let curNote = 60;   // piano roll: the row the keyboard cursor is on, on an empty step
+  const tbtn = (cls, text, title, fn) => { const b = el('button', `btn small rg-tool ${cls}`, text); b.type = 'button'; b.title = title; b.addEventListener('click', fn); return b; };
+  const undoB = tbtn('rg-undo', '↶ Undo', 'Undo the last edit (Ctrl+Z, or ⌘Z on a Mac)', () => undoRedo(false));
+  const redoB = tbtn('rg-redo', '↷ Redo', 'Redo what was undone (Ctrl+Shift+Z or Ctrl+Y; ⌘⇧Z on a Mac)', () => undoRedo(true));
+  const zOut = tbtn('rg-zout', '−', 'Zoom out', () => zoom(-1));
+  const zIn = tbtn('rg-zin', '+', 'Zoom in: bigger steps and rows; scroll bars appear', () => zoom(1));
+  const zFit = tbtn('rg-zfit', 'Fit', 'Back to the whole pattern in view (100%)', () => zoom(0));
+  const zLab = el('span', 'rg-zlab');
+  const help = el('span', 'rg-help', '←→ step · ↑↓ track · Enter add or remove · Del remove');
+  const bar = el('div', 'rg-tools');
+  bar.append(undoB, redoB, el('span', 'rg-sep'), el('span', 'rg-lab', 'Zoom'), zOut, zIn, zFit, zLab, help);
+  root.prepend(bar);
+  function undoRedo(redo) {
+    const pp = o.pp();
+    if (!pp?.loaded) return;
+    const ok = redo ? pp.redo() : pp.undo();
+    o.flash(ok ? (redo ? 'Redone.' : 'Undone.') : (redo ? 'Nothing to redo.' : 'Nothing to undo.'));
+  }
+  function zoom(d) {
+    const fx = scroll.scrollWidth > scroll.clientWidth ? (scroll.scrollLeft + scroll.clientWidth / 2) / scroll.scrollWidth : 0;
+    const fy = scroll.scrollHeight > scroll.clientHeight ? (scroll.scrollTop + scroll.clientHeight / 2) / scroll.scrollHeight : null;
+    zi = d === 0 ? 0 : clamp(zi + d, 0, ZOOMS.length - 1);
+    localStorage.setItem(ZOOM_KEY, String(zi));
+    paint(true);
+    if (zi === 0) { scroll.scrollLeft = 0; } else if (fx) scroll.scrollLeft = fx * scroll.scrollWidth - scroll.clientWidth / 2;
+    else if (o.sel() != null && view) scroll.scrollLeft = o.sel() * view.sw - scroll.clientWidth / 3;
+    if (fy != null) scroll.scrollTop = fy * scroll.scrollHeight - scroll.clientHeight / 2;
+    syncLane();
+  }
   let view = null;   // { n, sw, rh, pats } (grid) or { kind: 'piano', t, p, n, sw } (roll)
   let mode = 'grid';
   let lastNote = null;   // piano roll: the last press on a note { k, at }
@@ -81,10 +130,16 @@ export function buildGrid(o) {
   const laneHead = el('div', 'roll-head lane-head');
   laneArea.append(laneSvg, laneHead);
   const laneRow = el('div', 'lane-row');
-  laneRow.append(laneAxis, laneArea);
+  const laneScroll = el('div', 'lane-scroll');   // follows the grid's horizontal scroll
+  laneScroll.append(laneArea);
+  laneRow.append(laneAxis, laneScroll);
+  const syncLane = () => { laneScroll.scrollLeft = scroll.scrollLeft; };
+  scroll.addEventListener('scroll', syncLane);
   const lane = el('div', 'lane');
   lane.append(laneBar, laneRow);
   root.append(lane);
+  const insp = el('div', 'rg-insp');
+  root.append(insp);
   let laneKey = 'velocity';
   let lv = null;      // { t, p, key, n, sw }
   let ldrag = null;
@@ -99,11 +154,12 @@ export function buildGrid(o) {
     const pats = Array.from({ length: 8 }, (_, t) => o.pattern(t));
     const sets = pats.map((p, t) => (p == null ? null : pp.raw(t, p).settings));
     const n = sets.some((s) => s && isLong(s)) ? 32 : 16;
-    const width = Math.max(200, root.clientWidth - 60 - 14);
+    const width = Math.max(200, root.clientWidth - 60 - 14) * zf();
     const sw = width / n;
-    const rh = Math.max(24, Math.floor((scroll.clientHeight - 2) / 8));
+    const rh = Math.max(24, Math.floor((scroll.clientHeight - 2) / 8)) * (zf() > 1 ? Math.min(zf(), 2) : 1);
     view = { kind: 'drum', n, sw, rh, pats };
     root.dataset.kind = 'drum';
+    root.style.setProperty('--rh', `${rh}px`);
     body.style.height = `${rh * 8}px`;
     area.style.width = `${width}px`;
     area.style.setProperty('--sw', `${sw}px`);
@@ -140,6 +196,7 @@ export function buildGrid(o) {
           const note = s.note - 12;
           const tag = [note !== 60 ? nn(note) : '', s.probability < 7 ? probText(s.probability) : ''].filter(Boolean).join(' ');
           if (tag && sw > 22) c.append(el('span', 'dtag', tag));
+          if (sw >= 54 && rh >= 30) c.append(el('span', 'dname', `${pad3(smp + 1)} ${o.sampleName(smp) || ''}`));
           tip += ` · ${pad3(smp + 1)} ${o.sampleName(smp) || ''}${smp !== act ? ' (its own sample)' : ''} · ${nn(note)} · velocity ${s.velocity} · gate ${gateText(s.gate)} · ${probText(s.probability)} · micro step${mic.filter(Boolean).length > 1 ? 's' : ''} ${mic.flatMap((m, i) => (m ? [i + 1] : [])).join(', ')}`;
         } else tip += ' · click to add a hit, Shift-click for micro steps';
         c.title = tip;
@@ -156,13 +213,14 @@ export function buildGrid(o) {
     if (p == null) { view = null; return; }
     const set = pp.raw(t, p).settings;
     const n = isLong(set) ? 32 : 16;
-    const width = Math.max(200, root.clientWidth - KEY_W - 14);
+    const width = Math.max(200, root.clientWidth - KEY_W - 14) * zf();
     const sw = width / n;
     const first = !view || view.kind !== 'piano' || view.t !== t;
-    view = { kind: 'piano', t, p, n, sw, rh: ROW_H, pats };
+    view = { kind: 'piano', t, p, n, sw, rh: ROW_H * zf(), pats };
     root.dataset.kind = 'piano';
+    root.style.setProperty('--rh', `${view.rh}px`);
     const rows = ROLL_HI - ROLL_LO + 1;
-    body.style.height = `${rows * ROW_H}px`;
+    body.style.height = `${rows * view.rh}px`;
     area.style.width = `${width}px`;
     area.style.setProperty('--sw', `${sw}px`);
     keys.replaceChildren(...Array.from({ length: rows }, (_, r) => {
@@ -180,7 +238,7 @@ export function buildGrid(o) {
     area.append(shade);
     for (let r = 0; r < rows; r++) {
       const note = ROLL_HI - r;
-      if (BLACK.includes(note % 12) || note === 60) { const d = el('div', `roll-row${BLACK.includes(note % 12) ? ' black' : ' root'}`); d.style.top = `${r * ROW_H}px`; area.append(d); }
+      if (BLACK.includes(note % 12) || note === 60) { const d = el('div', `roll-row${BLACK.includes(note % 12) ? ' black' : ' root'}`); d.style.top = `${r * view.rh}px`; area.append(d); }
     }
     const sel = o.sel();
     for (let k = 0; k < n; k++) {
@@ -189,15 +247,23 @@ export function buildGrid(o) {
       const note = clamp(s.note - 12, ROLL_LO, ROLL_HI);
       const mic = pp.stepMicro(t, p, k), m0 = Math.max(0, mic.indexOf(true));
       const d = el('div', `rnote${k < lo || k > hi ? ' out' : ''}${sel === k ? ' chosen' : ''}${mic.filter(Boolean).length > 1 ? ' multi' : ''}`);
-      Object.assign(d.style, { left: `${(k + m0 / 6) * sw}px`, top: `${rowOf(note) * ROW_H}px`, width: `${Math.max(5, (s.gate / 6) * sw - 1)}px`, opacity: String(0.45 + 0.55 * (s.velocity / 127)) });
+      Object.assign(d.style, { left: `${(k + m0 / 6) * sw}px`, top: `${rowOf(note) * view.rh}px`, width: `${Math.max(5, (s.gate / 6) * sw - 1)}px`, opacity: String(0.45 + 0.55 * (s.velocity / 127)) });
       d.dataset.k = k; d.dataset.note = note;
-      d.title = `${nn(s.note - 12)} · step ${k + 1}${m0 ? ` +${m0}/6` : ''} · gate ${gateText(s.gate)} · velocity ${s.velocity} · ${probText(s.probability)}${mic.filter(Boolean).length > 1 ? ` · micro steps ${mic.flatMap((x, i) => (x ? [i + 1] : [])).join(', ')}` : ''}`;
+      const smp = pp.stepSample(t, p, k);
+      if (smp !== o.activeSample(t)) d.classList.add('flip');
+      if ((s.gate / 6) * sw > 34 && view.rh >= 13) d.append(el('span', 'rname', `${pad3(smp + 1)} ${o.sampleName(smp) || ''}`));
+      d.title = `${pad3(smp + 1)} ${o.sampleName(smp) || ''}${smp !== o.activeSample(t) ? ' (its own sample)' : ''} · ${nn(s.note - 12)} · step ${k + 1}${m0 ? ` +${m0}/6` : ''} · gate ${gateText(s.gate)} · velocity ${s.velocity} · ${probText(s.probability)}${mic.filter(Boolean).length > 1 ? ` · micro steps ${mic.flatMap((x, i) => (x ? [i + 1] : [])).join(', ')}` : ''}`;
       area.append(d);
+    }
+    if (sel != null && sel < n) {
+      const s = pp.raw(t, p).steps[sel];
+      if (s.mask) curNote = clamp(s.note - 12, ROLL_LO, ROLL_HI);
+      else { const c = el('div', 'rcursor'); Object.assign(c.style, { left: `${sel * sw}px`, top: `${rowOf(curNote) * view.rh}px`, width: `${sw - 1}px`, height: `${view.rh}px` }); c.title = `Keyboard cursor: ${nn(curNote)} on step ${sel + 1} (Enter adds a note here)`; area.append(c); }
     }
     if (first && !keepScroll) {
       const notes = [...area.querySelectorAll('.rnote')].map((d) => +d.dataset.note);
       const mid = notes.length ? (Math.max(...notes) + Math.min(...notes)) / 2 : 60;
-      scroll.scrollTop = Math.max(0, rowOf(Math.round(mid)) * ROW_H - scroll.clientHeight / 2);
+      scroll.scrollTop = Math.max(0, rowOf(Math.round(mid)) * view.rh - scroll.clientHeight / 2);
     }
   }
   const at = (e) => { const b = area.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
@@ -224,11 +290,11 @@ export function buildGrid(o) {
       o.setSel(k);   // repaints after the drag (paint waits while one is on)
       if (!resize) o.audition(pp.stepSample(t, p, k), t, drag.note);
     } else {
-      const k = Math.floor(pos.x / sw), note = ROLL_HI - Math.floor(pos.y / ROW_H);
+      const k = Math.floor(pos.x / sw), note = ROLL_HI - Math.floor(pos.y / view.rh);
       if (k < 0 || k >= n || note < ROLL_LO || note > ROLL_HI) return;
       if (e.shiftKey) return;
       const ghost = el('div', 'rnote ghost');
-      Object.assign(ghost.style, { left: `${k * sw}px`, top: `${rowOf(note) * ROW_H}px`, width: `${sw - 1}px` });
+      Object.assign(ghost.style, { left: `${k * sw}px`, top: `${rowOf(note) * view.rh}px`, width: `${sw - 1}px` });
       area.append(ghost);
       drag = { mode: 'add', nd: ghost, k, note, x0: pos.x, gate: 6, moved: false };
       o.audition(o.activeSample(t), t, note);
@@ -249,9 +315,9 @@ export function buildGrid(o) {
       o.status(`${nn(drag.note)} · gate ${gateText(drag.gate)}`);
     } else if (drag.moved) {
       drag.toK = clamp(drag.k + Math.round(dx / sw), 0, n - 1);
-      drag.toNote = clamp(drag.note - Math.round((pos.y - drag.y0) / ROW_H), ROLL_LO, ROLL_HI);
+      drag.toNote = clamp(drag.note - Math.round((pos.y - drag.y0) / view.rh), ROLL_LO, ROLL_HI);
       drag.nd.style.left = `${drag.l0 + (drag.toK - drag.k) * sw}px`;
-      drag.nd.style.top = `${rowOf(drag.toNote) * ROW_H}px`;
+      drag.nd.style.top = `${rowOf(drag.toNote) * view.rh}px`;
       o.status(`${nn(drag.toNote)} · step ${drag.toK + 1}`);
     }
   }
@@ -284,6 +350,30 @@ export function buildGrid(o) {
     if (k) o.audition(o.activeSample(o.track()), o.track(), +k.dataset.note);
   });
 
+  // ---- a press on one micro step (0.6, as hits in the grid): on an empty sixth it adds it; on one
+  // that plays it is heard and chosen (the inspector shows it); a second press soon after removes it.
+  let lastMicro = null, selMicro = null;
+  function microPress(t, p, k, m) {
+    const pp = o.pp(), mic = pp.stepMicro(t, p, k), now = performance.now();
+    const again = lastMicro && lastMicro.t === t && lastMicro.p === p && lastMicro.k === k && lastMicro.m === m && now - lastMicro.at < 400;
+    lastMicro = { t, p, k, m, at: now };
+    selMicro = { t, p, k, m };
+    if (mic[m] && !again) {
+      if (o.sel() !== k) o.setSel(k); else paint(true);
+      paintPop();
+      o.audition(pp.stepSample(t, p, k), t, pp.stepNote(t, p, k));
+      o.status(`Track ${t + 1} step ${k + 1} · micro step ${m + 1}${m ? ` (+${m}/6)` : ''} · double-click removes it`);
+      return;
+    }
+    if (again) lastMicro = null;
+    const now2 = pp.toggleMicro(t, p, k, m, o.activeSample(t), o.velocity());
+    if (o.sel() !== k) o.setSel(k);
+    paintPop();
+    if (now2[m]) { lastMicro = null; o.audition(pp.stepSample(t, p, k), t, pp.stepNote(t, p, k)); }
+    else { selMicro = null; o.flash(`Track ${t + 1} step ${k + 1}: micro step ${m + 1} removed.`); }
+  }
+  const microChosen = (t, p, k, m) => selMicro && selMicro.t === t && selMicro.p === p && selMicro.k === k && selMicro.m === m;
+
   // ---- micro steps of a step: a small box over the grid
   const pop = el('div', 'micropop');
   pop.hidden = true;
@@ -304,7 +394,7 @@ export function buildGrid(o) {
     const { t, p, k } = popAt, mic = o.pp().stepMicro(t, p, k);
     pop.replaceChildren(
       el('span', 'mp-title', `Track ${t + 1} · step ${k + 1}: micro steps`),
-      ...mic.map((on, m) => { const b = el('button', `mp-tick${on ? ' on' : ''}`, String(m + 1)); b.type = 'button'; b.dataset.m = m; b.title = m ? `Micro step ${m + 1}: ${m}/6 of a step late` : 'Micro step 1: on the step'; return b; }),
+      ...mic.map((on, m) => { const b = el('button', `mp-tick${on ? ' on' : ''}${on && microChosen(t, p, k, m) ? ' cur' : ''}`, String(m + 1)); b.type = 'button'; b.dataset.m = m; b.title = m ? `Micro step ${m + 1}: ${m}/6 of a step late` : 'Micro step 1: on the step'; return b; }),
       Object.assign(el('button', 'mp-clear', 'Clear'), { type: 'button', title: 'Remove the hit on this step', disabled: !mic.some(Boolean) }),
       Object.assign(el('button', 'mp-close', '×'), { type: 'button', title: 'Close (Esc)' }));
   }
@@ -315,10 +405,7 @@ export function buildGrid(o) {
     const pp = o.pp(), { t, p, k } = popAt;
     if (b.classList.contains('mp-close')) { closeMicro(); return; }
     if (b.classList.contains('mp-clear')) { pp.clearStep(t, p, k); closeMicro(); return; }
-    const m = +b.dataset.m;
-    const mic = pp.toggleMicro(t, p, k, m, o.activeSample(t), o.velocity());
-    if (mic[m]) o.audition(pp.stepSample(t, p, k), t, pp.stepNote(t, p, k));
-    paintPop();
+    microPress(t, p, k, +b.dataset.m);
   });
   document.addEventListener('pointerdown', (e) => { if (popAt && !pop.contains(e.target) && !e.target.closest?.('.dcell')) closeMicro(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && popAt) closeMicro(); });
@@ -363,7 +450,7 @@ export function buildGrid(o) {
     const c = e.target.closest('.dcell, .rnote');
     if (c) { o.status(c.title); return; }
     if (view?.kind === 'piano') {
-      const pos = at(e), note = ROLL_HI - Math.floor(pos.y / ROW_H), k = Math.floor(pos.x / view.sw);
+      const pos = at(e), note = ROLL_HI - Math.floor(pos.y / view.rh), k = Math.floor(pos.x / view.sw);
       if (note >= ROLL_LO && k >= 0 && k < view.n) { o.status(`${nn(note)} · step ${k + 1}`); return; }
     }
     o.status('');
@@ -424,11 +511,11 @@ export function buildGrid(o) {
         any = true;
         for (let m = 0; m < 6; m++) {
           const on = (s.mask >> m) & 1;
-          svg += `<rect class="lane-tick${on ? ' on' : ''}" x="${k * sw + 1 + (m * (sw - 2)) / 6 + 0.5}" y="${LANE_H / 2 - 14}" width="${Math.max(1, (sw - 2) / 6 - 1)}" height="28" rx="1"><title>Step ${k + 1} micro step ${m + 1}: ${on ? 'on' : 'off'}</title></rect>`;
+          svg += `<rect class="lane-tick${on ? ' on' : ''}${on && microChosen(t, p, k, m) ? ' cur' : ''}" x="${k * sw + 1 + (m * (sw - 2)) / 6 + 0.5}" y="${LANE_H / 2 - 14}" width="${Math.max(1, (sw - 2) / 6 - 1)}" height="28" rx="1"><title>Step ${k + 1} micro step ${m + 1}: ${on ? 'on' : 'off'}</title></rect>`;
         }
       }
       laneInfo.textContent = any ? '' : 'No hits in this pattern yet: add some in the grid';
-      laneArea.title = 'Micro steps: each step in sixths; click a sixth to turn it on or off (on an empty step it adds a hit there)';
+      laneArea.title = 'Micro steps: each step in sixths. Click an empty sixth to add it (on an empty step it adds a hit there); click one that plays to hear it and see it below; double-click it to remove it';
     } else {
       // A recorded knob, as TracksDECK's automation lane.
       laneAxis.replaceChildren(el('span', '', '127'), el('span', '', ''), el('span', '', '0'));
@@ -476,9 +563,7 @@ export function buildGrid(o) {
     const { x, f } = laneAt(e);
     if (lv.key === 'micro') {
       const k = Math.floor(x / lv.sw), m = clamp(Math.floor(((x - k * lv.sw) / lv.sw) * 6), 0, 5);
-      const pp = o.pp(), mic = pp.toggleMicro(lv.t, lv.p, k, m, o.activeSample(lv.t), o.velocity());
-      if (mic[m]) o.audition(pp.stepSample(lv.t, lv.p, k), lv.t, pp.stepNote(lv.t, lv.p, k));
-      o.status(`Track ${lv.t + 1} step ${k + 1} · micro step ${m + 1} ${mic[m] ? 'on' : 'off'}`);
+      microPress(lv.t, lv.p, k, m);
       return;
     }
     const lock = !STEP_LANES[lv.key], sixths = lock && e.shiftKey;
@@ -526,16 +611,171 @@ export function buildGrid(o) {
   laneArea.addEventListener('pointercancel', laneEnd);
   laneArea.addEventListener('pointerleave', () => { if (!ldrag) o.status(''); });
 
+
+  // ---- step inspector (0.6): every value of the chosen step, to type, wheel or pick
+  const field = (f, label, input, title) => { const w = el('label', 'ri-f'); w.append(el('span', '', label), input); input.dataset.f = f; if (title) w.title = title; return w; };
+  const num = (v, lo, hi) => { const i = el('input', 'ri-v'); i.type = 'number'; i.min = lo; i.max = hi; i.value = v; return i; };
+  const pick = (opts, v) => { const sl = el('select', 'ri-v'); opts.forEach(([val, text]) => { const op = el('option', '', text); op.value = val; sl.append(op); }); sl.value = String(v); return sl; };
+  function paintInspector() {
+    const pp = o.pp(), t = o.track(), p = view?.pats[t];
+    insp.hidden = p == null;
+    if (p == null) return;
+    const focus = insp.contains(document.activeElement) ? document.activeElement.dataset.f : null;
+    const k = o.sel() != null && o.sel() < view.n ? o.sel() : null;
+    insp.dataset.trk = t;
+    const r1 = el('div', 'ri-row'), r2 = el('div', 'ri-row');
+    const prev = tbtn('ri-prev', '◀', 'Previous step (←)', () => moveSel(-1)), next = tbtn('ri-next', '▶', 'Next step (→)', () => moveSel(1));
+    r1.append(el('b', 'ri-trk', `Track ${t + 1}`), field('step', 'Step', num(k == null ? '' : k + 1, 1, view.n), 'The chosen step: type a number, or use ◀ ▶ or the arrow keys'), prev, next);
+    if (k == null) { r1.append(el('span', 'ri-note', 'Click a step, or press → to choose one.')); insp.replaceChildren(r1); return; }
+    const s = pp.raw(t, p).steps[k];
+    if (!s.mask) {
+      r1.append(el('span', 'ri-note', 'Empty step.'), tbtn('ri-add', 'Add hit', 'Add a hit here (Enter)', () => addOrRemove()));
+      insp.replaceChildren(r1);
+    } else {
+      const smp = pp.stepSample(t, p, k), act = o.activeSample(t);
+      const samples = Array.from({ length: 128 }, (_, i) => [i, `${pad3(i + 1)} ${o.sampleName(i) || ''}${i === act ? ' (track)' : ''}`]);
+      const note = el('input', 'ri-v');
+      note.type = 'text'; note.size = 4; note.value = nn(s.note - 12);
+      const mic = pp.stepMicro(t, p, k), micro = el('span', 'ri-micro');
+      mic.forEach((on, m) => { const b = el('button', `ri-tick${on ? ' on' : ''}${on && microChosen(t, p, k, m) ? ' cur' : ''}`, String(m + 1)); b.type = 'button'; b.dataset.m = m; b.title = m ? `Micro step ${m + 1}: ${m}/6 of a step late` : 'Micro step 1: on the step'; micro.append(b); });
+      r1.append(
+        field('sample', 'Sample', pick(samples, smp), smp !== act ? `A sample flip: this step plays its own sample (the track's is ${pad3(act + 1)} ${o.sampleName(act) || ''})` : 'The sample this step plays (pick another for a sample flip)'),
+        field('note', 'Note', note, 'Note: type C4, D#4, Eb3 or a MIDI number; wheel for semitones (Shift: octaves). C4 is the sample\'s own pitch'),
+        field('velocity', 'Vel', num(s.velocity, 1, 127), 'Velocity 1-127'),
+        field('gate', 'Gate', pick(Array.from({ length: 96 }, (_, i) => [i + 1, gateText(i + 1).replace(/ steps?$/, '')]), s.gate), 'Gate in steps and sixths of a step'),
+        field('probability', 'Prob', pick(Array.from({ length: 8 }, (_, i) => [i, probText(i)]), s.probability), 'Probability'),
+        Object.assign(el('span', 'ri-lab', 'Micro'), { title: 'Micro steps: the six sixths of the step that play. Click an empty one to add it, click one that plays to hear it, double-click it to remove it' }), micro,
+        tbtn('ri-del', 'Remove', 'Remove the hit (Delete)', () => addOrRemove()));
+      const all = RHYTHM_LANES.map((key) => {
+        const locks = pp.laneLocks(t, p, key).filter(([pos]) => pos >= k - 1e-6 && pos < k + 1 - 1e-6);
+        const at = locks.find(([pos]) => Math.abs(pos - k) < 1e-6) ?? locks[0];
+        const i = num(at ? at[1] : '', 0, 127);
+        i.placeholder = '·';
+        if (locks.length > 1 || (at && Math.abs(at[0] - k) > 1e-6)) i.classList.add('sub');
+        return field(`lock:${key}`, SHORT[key], i, `${LOCK_LABELS[key]} on this step${at ? `: ${o.lockText(key, at[1])}` : ': not recorded (the knob\'s value plays)'}${locks.length > 1 ? ' · also changes within the step (the lane shows each sixth)' : ''}. Type 0-127, empty clears it.`);
+      });
+      r2.append(el('span', 'ri-lab', 'Knobs'), ...all);
+      insp.replaceChildren(r1, r2);
+    }
+    if (focus) insp.querySelector(`[data-f="${CSS.escape(focus)}"]`)?.focus();
+  }
+  function setField(f, raw) {
+    const pp = o.pp(), t = o.track(), p = view?.pats[t], k = o.sel();
+    if (p == null || k == null) return;
+    if (f === 'step') { const v = clamp(parseInt(raw, 10) - 1, 0, view.n - 1); if (Number.isFinite(v)) { o.setSel(v); showStep(v); } return; }
+    const s = pp.raw(t, p).steps[k];
+    if (!s.mask) return;
+    if (f === 'sample') { pp.flipStep(t, p, k, +raw, o.velocity(), { keep: true }); o.audition(+raw, t, pp.stepNote(t, p, k)); return; }
+    if (f === 'note') { const n = parseNote(raw); if (n == null) { paintInspector(); o.flash('Type a note such as C4, D#4 or Eb3, or a MIDI number.'); return; } pp.setStepNote(t, p, k, clamp(n, ROLL_LO, ROLL_HI), o.velocity()); o.audition(pp.stepSample(t, p, k), t, pp.stepNote(t, p, k)); return; }
+    if (f === 'velocity') { const v = parseInt(raw, 10); if (Number.isFinite(v)) pp.setVelocity(t, p, k, v); else paintInspector(); return; }
+    if (f === 'gate') { pp.setGate(t, p, k, +raw); return; }
+    if (f === 'probability') { pp.setProbability(t, p, k, +raw); return; }
+    if (f.startsWith('lock:')) {
+      const key = f.slice(5);
+      if (String(raw).trim() === '') { if (!pp.clearLaneStep(t, p, key, k)) paintInspector(); return; }
+      const v = parseInt(raw, 10);
+      if (!Number.isFinite(v)) { paintInspector(); return; }
+      pp.setLaneValue(t, p, key, k, null, clamp(v, 0, 127));
+      pp.commitLanes();
+    }
+  }
+  insp.addEventListener('change', (e) => { const f = e.target.dataset?.f; if (f) setField(f, e.target.value); });
+  insp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset?.f && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); } });
+  insp.addEventListener('click', (e) => {
+    const b = e.target.closest('.ri-tick');
+    if (!b) return;
+    microPress(o.track(), view?.pats[o.track()], o.sel(), +b.dataset.m);
+  });
+  // The wheel over a value: up or down one (Shift: ten, or an octave for the note), one option in a list.
+  insp.addEventListener('wheel', (e) => {
+    const i = e.target.closest('[data-f]');
+    if (!i || i.dataset.f === 'step' && o.sel() == null) return;
+    e.preventDefault();
+    const d = e.deltaY < 0 ? 1 : -1;
+    if (i.tagName === 'SELECT') { const at = clamp(i.selectedIndex + d, 0, i.options.length - 1); if (at === i.selectedIndex) return; i.selectedIndex = at; }
+    else if (i.dataset.f === 'note') { const n = parseNote(i.value); if (n == null) return; i.value = nn(clamp(n + d * (e.shiftKey ? 12 : 1), ROLL_LO, ROLL_HI)); }
+    else { const lo = +i.min, hi = +i.max, cur = i.value === '' ? (i.dataset.f.startsWith('lock:') ? 64 : lo) : +i.value; i.value = clamp(cur + d * (e.shiftKey ? 10 : 1), lo, hi); }
+    setField(i.dataset.f, i.value);
+  }, { passive: false });
+
+  // ---- arrow keys (0.6): ←→ the chosen step, ↑↓ the track (drum grid) or the note (piano roll),
+  // Enter adds or removes a hit, Delete / Backspace removes it, Ctrl+Z / Ctrl+Shift+Z undo and redo.
+  function showStep(k) {
+    if (!view) return;
+    const x = k * view.sw, w = scroll.clientWidth - 60;
+    if (x < scroll.scrollLeft) scroll.scrollLeft = x;
+    else if (x + view.sw > scroll.scrollLeft + w) scroll.scrollLeft = x + view.sw - w;
+  }
+  function showNote(note) {
+    if (view?.kind !== 'piano') return;
+    const y = rowOf(note) * view.rh;
+    if (y < scroll.scrollTop) scroll.scrollTop = y - view.rh;
+    else if (y + view.rh > scroll.scrollTop + scroll.clientHeight) scroll.scrollTop = y + 2 * view.rh - scroll.clientHeight;
+  }
+  function moveSel(d) {
+    if (!view) return;
+    const k = o.sel() == null || o.sel() >= view.n ? (d > 0 ? 0 : view.n - 1) : (o.sel() + d + view.n) % view.n;
+    o.setSel(k);
+    showStep(k);
+  }
+  function addOrRemove() {
+    const pp = o.pp(), t = o.track(), p = view?.pats[t], k = o.sel();
+    if (p == null || k == null) return;
+    if (pp.stepHas(t, p, k)) { closeMicro(); pp.clearStep(t, p, k); o.flash(`Track ${t + 1} step ${k + 1}: hit removed.`); return; }
+    if (view.kind === 'piano') pp.setStepNote(t, p, k, curNote, o.velocity());
+    else pp.toggleHit(t, p, k, o.activeSample(t), o.velocity());
+    o.audition(pp.stepSample(t, p, k), t, pp.stepNote(t, p, k));
+  }
+  document.addEventListener('keydown', (e) => {
+    if (root.hidden || !view || !o.pp()?.loaded) return;
+    const tag = e.target.tagName ?? '';
+    const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(tag) || e.target.isContentEditable || e.target.getAttribute?.('role') === 'slider';
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && !e.altKey && /^[zy]$/i.test(e.key)) {
+      if (typing && tag !== 'SELECT') return;
+      e.preventDefault();
+      undoRedo(e.key.toLowerCase() === 'y' || e.shiftKey);
+      return;
+    }
+    if (typing || mod || e.altKey) return;
+    const pp = o.pp(), t = o.track(), p = view.pats[t];
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); moveSel(e.key === 'ArrowLeft' ? -1 : 1); return; }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const d = e.key === 'ArrowUp' ? 1 : -1;
+      if (view.kind !== 'piano') { const nt = clamp(t - d, 0, 7); if (nt !== t) o.selectTrack(nt); return; }
+      const k = o.sel();
+      const step = e.shiftKey ? 12 : 1;
+      if (p != null && k != null && pp.stepHas(t, p, k)) {
+        const n = clamp(pp.stepNote(t, p, k) + d * step, ROLL_LO, ROLL_HI);
+        pp.setStepNote(t, p, k, n, o.velocity());
+        o.audition(pp.stepSample(t, p, k), t, n);
+        showNote(n);
+      } else { curNote = clamp(curNote + d * step, ROLL_LO, ROLL_HI); paint(true); showNote(curNote); o.status(`Cursor ${nn(curNote)}${k != null ? ` · step ${k + 1}` : ''}`); }
+      return;
+    }
+    if (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') { e.preventDefault(); addOrRemove(); return; }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && p != null && o.sel() != null && pp.stepHas(t, p, o.sel())) { e.preventDefault(); addOrRemove(); }
+  });
+
   // ---- drawing
   function paint(keepScroll = false) {
     if (root.hidden || ldrag || drag) return;
     const pp = o.pp();
-    if (!pp?.loaded) { view = null; lv = null; lane.hidden = true; area.replaceChildren(); keys.replaceChildren(); return; }
+    if (!pp?.loaded) { view = null; lv = null; lane.hidden = true; insp.hidden = true; area.replaceChildren(); keys.replaceChildren(); return; }
     root.dataset.trk = o.track();
     lane.hidden = false;
     if (mode === 'piano') paintPiano(keepScroll); else paintGrid();
-    if (!view) { lane.hidden = true; return; }
+    if (!view) { lane.hidden = true; insp.hidden = true; return; }
     paintLane();
+    syncLane();
+    paintInspector();
+    undoB.disabled = !pp.canUndo;
+    redoB.disabled = !pp.canRedo;
+    zOut.disabled = zi === 0;
+    zIn.disabled = zi === ZOOMS.length - 1;
+    zLab.textContent = `${Math.round(zf() * 100)}%`;
+    help.textContent = mode === 'piano' ? '←→ step · ↑↓ note (Shift: octave) · Enter add or remove · Del remove' : '←→ step · ↑↓ track · Enter add or remove · Del remove';
   }
   // The play head: the step each track is on, drawn on its own row.
   function playhead(pos) {

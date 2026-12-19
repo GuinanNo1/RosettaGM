@@ -146,6 +146,7 @@ export class RhythmProject {
     this.applyMix();
     if (this.muteRecall) this.recallMutes(this.scene);
     this.rerender();
+    this.resetHistory();
     await this.loadSamples();
     this.o.onChange?.();
     if (was) this.play();
@@ -310,6 +311,7 @@ export class RhythmProject {
   }
   sceneEdited(i) {
     const pick = !this.custom && i === this.scene;
+    this.commit();
     this.entry.edited = true;
     this.song = this.songOf();
     if (pick) this.sel = this.song.scenes[i].chains.map((x) => ({ ...x }));
@@ -321,6 +323,7 @@ export class RhythmProject {
   get edited() { return !!this.entry?.edited; }
   raw(t, p) { return this.proj.patterns[t][p]; }
   edit() {
+    this.commit();
     this.entry.edited = true;
     this.song = this.songOf();
     this.changed(false);
@@ -529,7 +532,42 @@ export class RhythmProject {
     this.mixEdited();
   }
   setSidechainSource(t, source) { this.setRow(t, ROW.sc, source); }
-  mixEdited() { this.entry.edited = true; this.applyMix(); this.o.onChange?.(); }
+  mixEdited() { this.commit(); this.entry.edited = true; this.applyMix(); this.o.onChange?.(); }
+
+  // ---- undo and redo (0.6): a copy of the project after each committed edit. An edit pushes the
+  // copy made after the one before it, so edits that change the project before they commit (lane
+  // drags, a recording pass) undo in one go. Edits made in one gesture (a press and its drag, a run
+  // of wheel turns, a knob turn) are one undo step: the page calls mark() on each new gesture.
+  // Tempo, swing, mutes and Mute Recall are not undone.
+  resetHistory() { this.hist = { undo: [], redo: [], last: this.proj ? structuredClone(this.proj) : null, gesture: 0, pushed: -1 }; }
+  mark() { if (!this.hist) this.resetHistory(); this.hist.gesture++; }
+  commit(key) {
+    const h = this.hist;
+    if (!h || !h.last) { this.resetHistory(); return; }
+    const g = key ?? h.gesture;
+    if (g !== h.pushed) { h.undo.push(h.last); if (h.undo.length > 100) h.undo.shift(); h.redo.length = 0; h.pushed = g; }
+    h.last = structuredClone(this.proj);
+  }
+  get canUndo() { return !!this.hist?.undo.length; }
+  get canRedo() { return !!this.hist?.redo.length; }
+  undo() { return this.travel('undo', 'redo'); }
+  redo() { return this.travel('redo', 'undo'); }
+  travel(from, to) {
+    const h = this.hist;
+    if (!this.loaded || !h?.[from].length) return false;
+    h[to].push(h.last ?? structuredClone(this.proj));
+    const snap = h[from].pop();
+    this.entry.project = snap;
+    h.last = structuredClone(snap);
+    h.pushed = -1;
+    h.gesture++;
+    this.entry.edited = true;
+    this.song = this.songOf();
+    if (!this.custom) this.sel = this.song.scenes[this.scene].chains.map((x) => ({ ...x }));
+    this.applyMix();
+    this.changed(false);
+    return true;
+  }
   applyMix() {
     if (!this.proj) return;
     this.player.setProject(rhythmMix(this.proj, this.tempo));
@@ -629,6 +667,7 @@ export class RhythmProject {
     this.tempo = this.proj.tempo || 120;
     this.swing = this.proj.swing || 50;
     this.song = this.songOf();
+    this.resetHistory();
     this.applyMix();
     this.changed(false);
   }
@@ -670,7 +709,7 @@ export class RhythmProject {
   // ---- Record mode (User Guide pp. 30, 37, 43): hits and notes played by hand go into the
   // pattern each track plays, on the nearest step (Rec Quantise) or micro step; turned knobs
   // write their value until Record ends.
-  setRecording(on) { this.rec.on = !!on; if (!on) this.recEnd(); }
+  setRecording(on) { this.rec.on = !!on; if (on) this.rec.pass = (this.rec.pass ?? 0) + 1; else this.recEnd(); }
   get recording() { return this.rec.on; }
   recPlace(t) {
     if (!this.playing) return null;
@@ -744,6 +783,7 @@ export class RhythmProject {
   }
   recRefresh(drop = null) {
     this.rec.refreshed = performance.now();
+    this.commit(`rec${this.rec.pass ?? ''}`);
     this.entry.edited = true;
     this.song = this.songOf();
     this.rerender();
