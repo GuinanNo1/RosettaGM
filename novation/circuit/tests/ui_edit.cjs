@@ -142,7 +142,9 @@ const fs = require('fs');
   await p.click(pad(dk));
   check(await pw(([pt, k]) => window.tracksdeck.proj.stepHas(4, pt, k), [dp, dk]), `Drum 1: a tap adds a hit on step ${dk + 1}`);
   await p.click(pad(dk));
-  check(!(await pw(([pt, k]) => window.tracksdeck.proj.stepHas(4, pt, k), [dp, dk])), 'and another tap removes it');
+  check(await pw(([pt, k]) => window.tracksdeck.proj.stepHas(4, pt, k), [dp, dk]) && await pw(() => window.tracksdeck.panel().state.sel) === dk, 'a tap on the hit plays and chooses it (0.36, Ian\'s click rule)');
+  await p.click(pad(dk));
+  check(!(await pw(([pt, k]) => window.tracksdeck.proj.stepHas(4, pt, k), [dp, dk])), 'and a second tap soon after (a double-click) removes it');
   await p.click(pad(dk));
 
   // ---- Drum sample pads (bottom rows): 16 of the 64 samples, tap = the track's sample, hold =

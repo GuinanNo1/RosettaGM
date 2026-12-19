@@ -9,12 +9,12 @@ import { PatchSynth, waveTable, lfoShape, envelopePoints } from './pw/engine.js?
 import { TracksLink, VIEW_CODES } from './pw/midi.js?v=20261114s';
 import { openPack, buildPack, bankSyx, slotEdited, slotBlank, editedSlots, projectsFollowing, download,
   fileSafe, session, PATCH_SLOTS } from './pw/packio.js?v=20261127g';
-import { buildPanel } from './pw/panel.js?v=20261219pf';
+import { buildPanel } from './pw/panel.js?v=20261219ed';
 import { drumRate } from './pw/mixlaws.js?v=20261203drum';
 import { MidiKeys, SYNTH_CHANNELS } from './pw/keys.js?v=20261122a';
 import { MidiOut } from './pw/midiout.js?v=20261219mo';
 import { mountMidi } from './pw/midiui.js?v=20261219mo';
-import { ProjectPlayer, packProjects } from './pw/project.js?v=20261219mo';
+import { ProjectPlayer, packProjects } from './pw/project.js?v=20261219ed';
 
 const DEFAULT_PACK = '../tracksgm/TracksGM_v2.circuittrackspack';
 // TracksDECK is Offline only for now (plan-patchworker-tracks-first.md, 22 Nov 2026): the browser is
@@ -1967,8 +1967,10 @@ function bindKeys() {
   const down = new Map();
   window.addEventListener('keydown', (e) => {
     if ($('#dlg').open) return;
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? redo : undo)(); return; }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+    // Ctrl+Z / Ctrl+Y: on the TRACKS face with a project loaded, the project's edits (0.36); otherwise the patch's.
+    const projUndo = document.body.dataset.face === 'tracks' && proj.loaded && tracksPanel?.undoProject;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (projUndo) tracksPanel.undoProject(e.shiftKey); else (e.shiftKey ? redo : undo)(); return; }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); if (projUndo) tracksPanel.undoProject(true); else redo(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey || typing(e)) return;
     const key = e.key.toLowerCase();
     // Space: the project once one is loaded (Project in the bottom bar, or Projects view); otherwise the loop.

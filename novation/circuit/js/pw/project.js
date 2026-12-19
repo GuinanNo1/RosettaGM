@@ -145,6 +145,7 @@ export class ProjectPlayer {
     if (this.muteRecall) this.recallMutes(this.scene);
     this.rerender();
     this.linkSynths();
+    this.resetHistory();
     await this.loadSamples();
     this.o.onChange?.();
     if (was) this.play();
@@ -412,6 +413,7 @@ export class ProjectPlayer {
   sceneEdited(i) {
     // The scene being chosen (and not since changed in Patterns view) takes its new patterns.
     const pick = !this.custom && i === this.scene;
+    this.commit();
     this.entry.edited = true;
     this.song = songOf(songPack(this.pack, this.o.patchName), this.entry);
     if (pick) this.sel = this.song.scenes[i].chains.map((x) => ({ ...x }));
@@ -436,6 +438,7 @@ export class ProjectPlayer {
   isDrum(t) { return t >= 4; }
   // After any edit: rebuild the song model, keep what is selected, re-render (at the same point).
   edit() {
+    this.commit();
     this.entry.edited = true;
     this.song = songOf(songPack(this.pack, this.o.patchName), this.entry);
     this.changed(false);
@@ -773,7 +776,48 @@ export class ProjectPlayer {
     this.applyFx();
     this.muteRecall = pr.muteRecall !== 0;
     this.song = songOf(songPack(this.pack, this.o.patchName), this.entry);
+    this.resetHistory();
     this.changed(false);
+  }
+
+  // ---- undo and redo (0.36, as RhythmDECK 0.6): a copy of the project (with its levels and pans)
+  // after each committed edit. An edit pushes the copy made after the one before it, so edits that
+  // change the project before they commit (lane drags, a recording pass) undo in one go. Edits made
+  // in one gesture (a press and its drag, a run of wheel turns) are one undo step: the panel calls
+  // mark() on each new gesture. Not undone: tempo, swing, mutes, Mute Recall, macro knobs and patches
+  // (the patch editor has its own undo).
+  snapshot() { return structuredClone({ project: this.entry.project, levels: this.levels, pans: this.pans }); }
+  resetHistory() { this.hist = { undo: [], redo: [], last: this.entry?.project ? this.snapshot() : null, gesture: 0, pushed: -1 }; }
+  mark() { if (!this.hist) this.resetHistory(); this.hist.gesture++; }
+  commit(key) {
+    const h = this.hist;
+    if (!h || !h.last) { this.resetHistory(); return; }
+    const g = key ?? h.gesture;
+    if (g !== h.pushed) { h.undo.push(h.last); if (h.undo.length > 100) h.undo.shift(); h.redo.length = 0; h.pushed = g; }
+    h.last = this.snapshot();   // commit() runs after the edit has changed the project
+  }
+  get canUndo() { return !!this.hist?.undo.length; }
+  get canRedo() { return !!this.hist?.redo.length; }
+  undo() { return this.travel('undo', 'redo'); }
+  redo() { return this.travel('redo', 'undo'); }
+  travel(from, to) {
+    const h = this.hist;
+    if (!this.loaded || !h?.[from].length) return false;
+    h[to].push(h.last ?? this.snapshot());
+    const snap = h[from].pop();
+    this.entry.project = snap.project;
+    this.levels = snap.levels;
+    this.pans = snap.pans;
+    h.last = structuredClone(snap);
+    h.pushed = -1;
+    h.gesture++;
+    this.entry.edited = true;
+    this.applyLevels();
+    this.applyFx();
+    this.song = songOf(songPack(this.pack, this.o.patchName), this.entry);
+    if (!this.custom) this.sel = this.song.scenes[this.scene].chains.map((x) => ({ ...x }));
+    this.changed(false);
+    return true;
   }
   patternHasNotes(track, p) { return !!this.song?.tracks[track].patterns[p]?.steps.some((s) => s.hits.length); }
 
@@ -833,6 +877,7 @@ export class ProjectPlayer {
     v = Math.max(0, Math.min(127, Math.round(v)));
     if (this[what][t] === v) return;
     this[what][t] = v;
+    this.commit();
     this.entry.edited = true;
     this.applyLevels();
     this.o.onChange?.();
@@ -923,7 +968,7 @@ export class ProjectPlayer {
     pr.sidechain[i] = { ...pr.sidechain[i], source };
     this.fxEdited();
   }
-  fxEdited() { this.entry.edited = true; this.applyFx(); this.o.onChange?.(); }
+  fxEdited() { this.commit(); this.entry.edited = true; this.applyFx(); this.o.onChange?.(); }
   // The project's reverb, delay, FX on/off, sends and side chains into the mixer. MIDI 1/2 sends
   // and side chains are kept and saved (on the hardware they act on the rear inputs) but the
   // browser's MIDI sketch doesn't use them.
@@ -998,6 +1043,7 @@ export class ProjectPlayer {
   // recorded is heard from the next time round, without stopping playback. Save keeps it.
   setRecording(on) {
     this.rec.on = !!on;
+    if (on) this.rec.pass = (this.rec.pass ?? 0) + 1;
     if (!on) this.recEnd();
   }
   get recording() { return this.rec.on; }
@@ -1100,6 +1146,7 @@ export class ProjectPlayer {
   // Re-render after a recorded edit and hand the new events to the player without stopping it.
   recRefresh(drop = null) {
     this.rec.refreshed = performance.now();
+    this.commit(`rec${this.rec.pass ?? ''}`);
     this.entry.edited = true;
     this.song = songOf(songPack(this.pack, this.o.patchName), this.entry);
     this.rerender();

@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../css/tracksdeck.css?v=20261219mo">
+<link rel="stylesheet" href="../css/tracksdeck.css?v=20261219ed">
 </head>
 <body class="doc">
 <nav class="topnav" aria-label="RosettaGM">
@@ -193,8 +193,17 @@
   <p><b>Scales</b> (User Guide pages 30 to 32): rows 1 and 2 choose the root note, laid out as one octave of a piano (bright pads are the notes in the scale, the root is sand); rows 3 and 4 choose one of the 16 scales. Note view's keyboard follows them: with Chromatic it is a one-octave piano; with any other scale each of the two rows holds eight notes of the scale rising from the root, and the top row starts on the last note of the bottom row (the root pads are paler). The scale and root belong to the project and are saved with it. Changing the root transposes the project's synth and MIDI notes. Changing the scale is not destructive: a note that is not in the new scale plays the nearest note in it, and choosing the old scale again plays it as before. (Which way a note exactly halfway goes is not in the guide: TracksDECK goes down, to be checked on a Circuit Tracks.) With no project loaded, Scales only sets the keyboard, which starts as Chromatic.</p>
   <p><b>Piano roll and drum grid</b> (not on the Circuit Tracks, which has no screen): in Note view, the <b>Piano roll</b> button under the pads (<b>Drum grid</b> on a drum track) shows the pattern instead of the pads; <b>Pads</b> (or Note) goes back. In Patterns view, <b>double-click a pattern</b> to open it there; press Patterns to go back. They edit the same pattern as the pads, and Save keeps the changes.</p>
   <ul>
-    <li><b>Piano roll</b> (Synth 1 / 2, MIDI 1 / 2): one row per note (only the scale's notes unless the scale is Chromatic), one column per step (32 for a longer pattern; steps outside the pattern are shaded). Click an empty cell to add a note, dragging right to make it longer; drag a note to move it; drag its right edge to change its length (whole steps, or sixths of a step with Shift held); click a note to remove it; scroll the mouse wheel over a note to change its velocity (shown by its brightness). Click a key on the left to hear it. ▼ ▲ scroll an octave. A step holds up to 6 notes.</li>
-    <li><b>Drum grid</b>: Drum 1 to 4 in rows, each the pattern its track plays (shown on the left with the track's sample). Click a cell to add a hit with the track's sample, or remove one; scroll the wheel over a hit for its velocity. Pink hits play a sample of their own, with its number on the cell; hover for the name. Change samples in Note view.</li>
+    <li><b>Piano roll</b> (Synth 1 / 2, MIDI 1 / 2): one row per note (only the scale's notes unless the scale is Chromatic), one column per step (32 for a longer pattern; steps outside the pattern are shaded). Click an empty cell to add a note, dragging right to make it longer; drag a note to move it; drag its right edge to change its length (whole steps, or sixths of a step with Shift held); click a note to hear and choose it, double-click it to remove it; scroll the mouse wheel over a note to change its velocity (shown by its brightness). Click a key on the left to hear it. ▼ ▲ scroll an octave. A step holds up to 6 notes.</li>
+    <li><b>Drum grid</b>: Drum 1 to 4 in rows, each the pattern its track plays (shown on the left with the track's sample; click D1 to D4 to choose the drum). Click a cell to add a hit with the track's sample; scroll the wheel over a hit for its velocity. Pink hits play a sample of their own, with its number on the cell; hover for the name.</li>
+    <li><b>Tracker</b> (0.36): the <b>Tracker</b> button beside Piano roll / Drum grid shows the chosen track's pattern as a list, one row per step with every value as text (notes or sample, velocity, gate, probability, micro steps, recorded knobs), and a mini grid of all eight tracks on the left (click a row or cell to choose a track and step). Scroll the wheel over a value of the chosen row to change it (Shift: by ten, an octave or a sixth). ↑↓ choose the step, ←→ the track.</li>
+  </ul>
+  <p><b>Editing tools</b> (0.36, as in RhythmDECK), in all three views:</p>
+  <ul>
+    <li><b>Clicks</b>: click an empty step to add a note or hit; click a note or hit to hear it and choose it; double-click it to remove it; Shift-click it for its micro steps. In the piano roll the chosen note is outlined.</li>
+    <li><b>Undo / Redo</b> in the toolbar (also under the pads in the step views), or Ctrl+Z / Ctrl+Shift+Z (⌘Z / ⌘⇧Z on a Mac) on the TRACKS face: steps, notes, recorded knobs, scenes, scale, levels, pans and FX. Tempo, swing, mutes, macro knobs and patches aren't undone (the patch editor has its own undo on the EDITOR face).</li>
+    <li><b>Zoom</b> − / + / Fit: bigger steps and rows, with scroll bars.</li>
+    <li><b>The step box</b> under the lane shows every value of the chosen step: for a synth its notes (click one to edit just that note), note, velocity, gate, probability, micro step and tie; for a drum its sample, velocity, probability and micro steps; and the recorded knobs on that step. Type, pick or scroll the wheel over a value. In drum Note view and in Velocity, Gate, Probability and Micro step views the same box sits under the display, with a ring on the chosen step pad.</li>
+    <li><b>Keys</b>: ←→ the step; ↑↓ the drum (drum grid) or the chosen note (piano roll; Shift for an octave); Enter adds or removes; Delete removes.</li>
   </ul>
   <p><b>Record mode</b> (User Guide pages 35 to 37, 62 to 64 and 71). Press <b>Record</b> (or the <b>R</b> key) to turn it on: the button lights and the step cursor turns red and thicker. Press it again to stop; hold it for more than half a second and Record mode ends when you let go, to punch in and out. While the project plays:</p>
   <ul>
@@ -264,7 +273,7 @@
     <li><b>A MIDI keyboard plays nothing:</b> check that the top right says <b>Keyboard:</b> and its name. Safari has no Web MIDI. For a Circuit Tracks, switch on MIDI note Tx in its Setup view.</li>
     <li><b>You hear the Circuit Tracks as well as the browser:</b> play from its MIDI 1 or MIDI 2 track, or turn its volume down.</li>
   </ul>
-  <p>TracksDECK is v0.33 (for testing): keep copies of your packs, and please report problems on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>. Not affiliated with Novation or Focusrite.</p>
+  <p>TracksDECK is v0.36 (for testing): keep copies of your packs, and please report problems on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>. Not affiliated with Novation or Focusrite.</p>
 </main>
 </body>
 </html>
