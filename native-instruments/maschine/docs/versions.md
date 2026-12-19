@@ -24,14 +24,17 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 
 ## MIDI2Maschine 0.8 (19 Dec 2026)
 
-- The MaschineGM sounds are step 2 (both modes), right after loading the MIDI file. "Put the sounds the song
-  needs into the download" is ticked by default; untick it when the pack is already on the Maschine (Ian).
-  Without a pack chosen, the download asks for it (or the untick).
-- Previews: once the pack zip (or, in Advanced, its Sounds folder) is chosen, the song and part previews play
-  the pack's own zones (root, loop) instead of EP_GM; sounds missing from the pack fall back to EP_GM. Without
-  the pack, the EP_GM drum samples now follow the kit picked in Advanced (`kit` on the preview track, the
-  EP_GM kit's `gs_program`); before, every kit previewed as Standard.
-- The browser can't fetch the release zip itself (no CORS on GitHub release downloads), so the user chooses it.
+- "Put the samples the project needs into the download" is shown in both modes (step 4) and ticked by default;
+  untick it when the MaschineGM pack is already on the Maschine (Ian). Without a pack chosen, the download asks
+  for the pack zip (or the untick).
+- Same zip layout as the other x2Maschine converters (Ian): `Projects/<name>.mxprj` and
+  `Projects/<name> Samples/` with the WAVs of the MaschineGM sounds used (no `.mxsnd`), and the project's zones
+  point there (`buildProject(..., { withSamples })`). Unticked: just the `.mxprj`, pointing at
+  `Sounds/<sound> Samples/` as before (byte-identical to 0.7).
+- Page and read-me say to copy the `.mxprj` file and the Samples folder, not the `Projects` folder itself, into
+  `Native Instruments/Maschine 3/Projects/`.
+- Previews stay on EP_GM (Ian), but the drum samples now follow the kit picked in Advanced (`kit` on the preview
+  track, the EP_GM kit's `gs_program`); before, every kit previewed as Standard.
 
 ## MIDI2Maschine 0.7, Circuit2Maschine 0.6, EP2Maschine 0.2, Move2Maschine 0.2 (17 Dec 2026)
 

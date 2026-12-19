@@ -49,14 +49,12 @@ export async function gmFileForChoice(c) {
 }
 
 // result: projectToMidi()'s result. opts: { tempo, from (seconds), solo (track key or null),
-// onPosition(seconds), onEnd(), pick, load }. pick(track, note) -> { file, pitched } or null, and
-// load(item) -> Promise of a decoded sample, let a page play other samples (MIDI2Maschine: the
-// MaschineGM pack); pick returning undefined falls back to the EP_GM sample.
+// onPosition(seconds), onEnd() }.
 export class SongPreview {
   constructor() { this.song = null; }
   get playing() { return !!this.song; }
 
-  async start(result, { tempo = 120, from = 0, solo = null, onPosition, onEnd, pick, load } = {}) {
+  async start(result, { tempo = 120, from = 0, solo = null, onPosition, onEnd } = {}) {
     this.stop();
     await loadIndex();
     const secs = (tick) => (tick / result.ppq) * 60 / tempo;
@@ -64,15 +62,13 @@ export class SongPreview {
     for (const t of result.tracks) {
       if (solo != null && t.key !== solo) continue;
       for (const e of t.events) {
-        let how = pick?.(t, e.note);
-        if (how === undefined) { const file = fileFor(t, e.note); how = file && { file, pitched: t.kind !== 'drums' }; }
-        if (how) list.push({ at: secs(e.tick), dur: secs(e.dur), note: e.note, vel: e.vel, ...how });
+        const file = fileFor(t, e.note);
+        if (file) list.push({ at: secs(e.tick), dur: secs(e.dur), note: e.note, vel: e.vel, file, pitched: t.kind !== 'drums' });
       }
     }
     list.sort((a, b) => a.at - b.at);
     if (!list.length) return false;
-    const get = (x) => (x.own && load ? load(x) : sample(x.file));
-    await Promise.all([...new Map(list.map((x) => [x.file, x])).values()].map(get));
+    await Promise.all([...new Set(list.map((x) => x.file))].map(sample));
     const ac = audio();
     const out = ac.createGain();
     out.gain.value = 0.5;
@@ -86,7 +82,7 @@ export class SongPreview {
       end = Math.min(end, list[list.length - 1].at + list[list.length - 1].dur + 1);
     }
     const idx = list.findIndex((x) => x.at >= start);
-    this.song = { get, list, idx: idx < 0 ? list.length : idx, t0: ac.currentTime + 0.15 - start, out, end, onPosition, onEnd, solo };
+    this.song = { list, idx: idx < 0 ? list.length : idx, t0: ac.currentTime + 0.15 - start, out, end, onPosition, onEnd, solo };
     this.song.timer = setInterval(() => this.tick(), 50);
     return true;
   }
@@ -98,7 +94,7 @@ export class SongPreview {
     const horizon = pos + 0.4;
     while (s.idx < s.list.length && s.list[s.idx].at < horizon) {
       const x = s.list[s.idx++];
-      s.get(x).then((smp) => {
+      sample(x.file).then((smp) => {
         if (this.song !== s) return;
         const when = Math.max(s.t0 + x.at, ac.currentTime);
         playNote(smp, { note: x.note, vel: x.vel, dur: Math.max(0.05, x.dur) }, when, { pitched: x.pitched, root: 60 }, s.out);

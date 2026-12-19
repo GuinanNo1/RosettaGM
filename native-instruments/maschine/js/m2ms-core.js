@@ -144,7 +144,9 @@ export function arrange(song, plan, zones, choices = {}, opts = {}) {
 // Build the project. template: Uint8Array of data/m2m-template.mxprj (one long pattern) or
 // data/c2m-template.mxprj with data/c2m-plan.json (patterns of opts.bars bars as scenes).
 // muted: MIDI channels whose group keeps its sound but gets no notes (the page's mutes).
-export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschine', choices = {}, muted = new Set(), bars, cellMutes } = {}) {
+// withSamples: the zones point at Projects/<name> Samples/ (the samples saved beside the project, as the other
+// x2Maschine converters do) instead of the MaschineGM sounds in the user folder's Sounds/.
+export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschine', choices = {}, muted = new Set(), bars, cellMutes, withSamples = false } = {}) {
   const r = arrange(song, plan, zones, choices, { bars, cellMutes });
   const groups = plan.groups.map((gp, g) => {
     const part = r.parts.find((p) => p.group === g);
@@ -152,7 +154,7 @@ export function buildProject(template, plan, zones, song, { name = 'MIDI2Maschin
     const snd = zones[part.key];
     const out = {
       name: snd.name, type: part.drums ? 0 : 2, notes: muted.has(part.ch) ? [] : part.notes,
-      zones: snd.zones.map((zn) => ({ ...zn, path: `Sounds/${snd.name} Samples/${zn.file}` })),
+      zones: snd.zones.map((zn) => ({ ...zn, path: withSamples ? `Projects/${name} Samples/${zn.file}` : `Sounds/${snd.name} Samples/${zn.file}` })),
     };
     if (r.split) {
       out.notes = [];
