@@ -4,13 +4,14 @@ import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
 import { readSvd, readPattern, isEmpty, arrange, writePatterns, sourceTone, sh4dgmSourceTone, gmKit, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261215g';
-const VERSION = '0.11.1';      // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
-import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName, loadToneAudio, toneAudioBtn, stopToneAudio, sh4dgmSetup, sh4dgmIndex, sh4dgmBase, sh4dgmNote, sh4dgmWrites } from './sh4d-ui.js?v=20261215h';
+const VERSION = '0.12';      // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
+import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName, loadToneAudio, toneAudioBtn, stopToneAudio, sh4dgmSetup, sh4dgmIndex, sh4dgmBase, sh4dgmNote, sh4dgmWrites, loadToneOctaves, toneOctave } from './sh4d-ui.js?v=20261220o';
 loadToneAudio(new URL('../audio/tones/index.json', import.meta.url));   // ▶ = the tone or kit recorded on an SH-4d
 loadToneAudio(new URL('../audio/sh4dgm/index.json', import.meta.url));  // ▶ for SH4dGM user tones 001-128
+const octsReady = loadToneOctaves(new URL('../data/sh4d-tone-octaves.json?v=20261220', import.meta.url));
 
 const $ = (s) => document.querySelector(s);
-const state = { tones: null, svd: null, idx: null, slots: [], song: null, file: '', assign: {}, picked: [null, null, null, null], r: null, orig: {}, edPart: 0 };
+const state = { tones: null, svd: null, idx: null, slots: [], song: null, file: '', assign: {}, picked: [null, null, null, null], oct: [0, 0, 0, 0], r: null, orig: {}, edPart: 0 };
 $('#version').textContent = `v${VERSION}`;
 setupMode('m2sh');
 const showSteps = () => document.querySelectorAll('.after-load').forEach((e) => { e.hidden = !(state.svd && state.song); });
@@ -27,7 +28,7 @@ function dropZone(zone, input, fn) {
 dropZone($('#drop-svd'), $('#svd'), async (file) => {
   $('#svd-status').textContent = `Reading ${file.name}…`;
   try {
-    await tonesReady;
+    await tonesReady; await octsReady;
     const svd = readSvd(await file.arrayBuffer());
     const gm = await sh4dgmSetup(svd);   // before state.svd, so a source loaded meanwhile waits for this
     state.svd = svd; state.gm = gm; state.idx = sh4dgmIndex(state.tones, svd, gm);
@@ -123,6 +124,16 @@ function renderTones() {
     } else if (src.length) tr.lastElementChild.append(tonePicker(state.idx, toneFor(k), (t) => { state.picked[k] = t; update(); }));
     else tr.lastElementChild.innerHTML = '<span class="small-note">Kept as it is</span>';
     if (src.length) tr.lastElementChild.prepend(toneAudioBtn(() => toneFor(k)));
+    const oc = document.createElement('td');
+    if (src.length && k < 4) {
+      const sel = document.createElement('select');
+      sel.setAttribute('aria-label', `${partName(k)} octave`); sel.title = 'Where the part sounds, compared with the MIDI file. The preview follows it.';
+      sel.innerHTML = [-3, -2, -1, 0, 1, 2, 3].map((o) => `<option value="${o}"${o === state.oct[k] ? ' selected' : ''}>${o ? `${o > 0 ? '+' : '−'}${Math.abs(o)} octave${Math.abs(o) > 1 ? 's' : ''}` : 'As the MIDI file'}</option>`).join('');
+      sel.addEventListener('change', () => { state.oct[k] = +sel.value; update(); });
+      oc.append(sel, Object.assign(document.createElement('div'), { className: 'small-note oct-note' }));
+      oc.lastChild.dataset.k = k;
+    }
+    tr.append(oc);
     tb.append(tr);
   }
   update();
@@ -157,7 +168,30 @@ function cellsToNotes(cells) {
   return out;
 }
 
-const previewOf = (p) => ({ len: p.length, tempo: p.tempo, parts: p.parts.map(cellsToNotes) });
+// Octaves (20 Dec 2026): each tone sounds some octaves above or below the notes it's given (toneOct).
+// Notes are written moved by (octave box - toneOct), so the SH-4d plays the part where the box says;
+// the preview plays the written notes moved by toneOct, i.e. what the SH-4d will play.
+const toneOct = (k) => (k < 4 ? toneOctave(toneFor(k), state.svd) : { oct: 0, how: null });
+const sounding = (cells, by) => cellsToNotes(cells).map((e) => (by ? { ...e, note: e.note + by } : e));
+const previewOf = (p) => ({ len: p.length, tempo: p.tempo, parts: p.parts.map((c, k) => sounding(c, k < 4 ? 12 * toneOct(k).oct : 0)) });
+// Move part k's notes by `by` semitones; a note that would leave 0-127 is folded back by octaves.
+function shiftPart(pats, k, by) {
+  if (!by) return 0;
+  let folded = 0;
+  for (const p of pats) for (const cell of p.parts[k]) for (const n of cell) {
+    let v = n.note + by;
+    if (v < 0 || v > 127) { folded++; while (v < 0) v += 12; while (v > 127) v -= 12; }
+    n.note = v;
+  }
+  return folded;
+}
+function octaveNotes() {
+  document.querySelectorAll('#tones .oct-note').forEach((el) => {
+    const { oct, how } = toneOct(+el.dataset.k);
+    el.textContent = !how ? "Tone's octave not known: check with its ▶." : !oct ? `Tone plays as written (${how === 'measured' ? 'measured' : 'its Octave setting'}).`
+      : `Tone sounds ${Math.abs(oct)} octave${Math.abs(oct) > 1 ? 's' : ''} ${oct > 0 ? 'higher' : 'lower'} than written (${how === 'measured' ? 'measured' : 'its Octave setting'}): notes are written to make up for it.`;
+  });
+}
 function renderPats() {
   const r = state.r;
   const tones = [0, 1, 2, 3, 4].map(toneFor);
@@ -183,8 +217,12 @@ function update() {
     count: Math.max(0, +$('#count').value || 0), name: $('#pname').value,
     blank: $('#chain').checked && $('#blank').checked,
   });
+  let folded = 0;
+  for (let k = 0; k < 4; k++) folded += shiftPart(r.pats, k, 12 * (state.oct[k] - toneOct(k).oct));
+  octaveNotes();
   const over = r.pats.filter((p) => state.slots[p.slot].used).map((p) => slotName(p.slot));
   const warn = [...r.warn];
+  if (folded) warn.push(`${folded} note step${folded > 1 ? 's' : ''} moved back an octave or more: the octave setting took them outside the SH-4d's note range.`);
   if (over.length) warn.unshift(`${over.length === 1 ? 'Pattern' : 'Patterns'} ${over.join(', ')} already ${over.length === 1 ? 'holds' : 'hold'} notes: the four synth parts there will be replaced.`);
   if (!Object.keys(state.assign).length) warn.unshift('No MIDI part is on an SH-4d part yet.');
   $('#warnings').innerHTML = warn.map((w) => `<li>${esc(w)}</li>`).join('');

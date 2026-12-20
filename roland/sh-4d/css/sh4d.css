@@ -36,7 +36,8 @@ ol.steps li { margin: 4px 0; }
 #parts .playbtn, #tracks .playbtn, #tones .playbtn { display: inline-flex; margin-right: 6px; }
 .playbtn[hidden] { display: none !important; }
 #tones .sh-tone { display: inline-flex; vertical-align: middle; }
-#tones td:last-child { white-space: nowrap; }
+#tones td:nth-child(3) { white-space: nowrap; }
+#tones .oct-note { max-width: 22em; margin-top: 2px; }
 .sh-edited { font: italic 400 0.72rem var(--body, inherit); color: var(--accent); }
 .sh-edgrid { --cw: 13px; --ch: 15px; gap: 1px; }
 .sh-edgrid b { font-size: 0.66rem; }

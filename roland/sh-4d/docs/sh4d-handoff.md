@@ -177,3 +177,10 @@ recording thread (script `roland/sh-4d/tools/record_sh4d_tones.py`, PR 96, merge
 SH4dDECK restore confirmed 13 Dec (Apricots via Circuit2SH4d, drums + pads edited). 0.3: mixer columns and faders like the unit. The `hits` map (86.64.PC.NOTE) is unused so far: for a drum grid.
 Next: confirm mixer bytes, decode pattern FX types (record 0x22C-0x4FF), Mix Level, copy/paste
 patterns to repeat sections (Ian's ask), drum hit previews.
+
+## Tone octaves (20 Dec 2026, MIDI2SH4d 0.12)
+SH-4d tones sound in different octaves for the same note (most basses and many presets an octave down).
+`tools/measure_tone_octaves.py` finds the lowest strong partial of each ▶ recording and writes
+`data/sh4d-tone-octaves.json` (831 of 1048 tones; noisy, FX and coarse-tuned ones are left out). MIDI2SH4d writes
+each part moved by (Octave box − tone octave) and the Play preview plays written notes + tone octave, so the preview
+matches the SH-4d. Re-run the script after new recordings. Not yet in Circuit2SH4d / Move2SH4d; untested on hardware.

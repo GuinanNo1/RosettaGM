@@ -24,7 +24,7 @@
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-m2sh')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 <link rel="stylesheet" href="../../../css/app.css?v=20261212pv">
-<link rel="stylesheet" href="../css/sh4d.css?v=20261213t">
+<link rel="stylesheet" href="../css/sh4d.css?v=20261220o">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -131,7 +131,7 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2SH4d <span>MIDI file → Roland SH-4d patterns</span> <em class="badge" title="Version of the MIDI2SH4d code running in this page">For testing · <span id="version">v0.11.1</span></em></h1>
+    <h1>MIDI2SH4d <span>MIDI file → Roland SH-4d patterns</span> <em class="badge" title="Version of the MIDI2SH4d code running in this page">For testing · <span id="version">v0.12</span></em></h1>
     <p class="lede">Put a Standard MIDI File into your own SH-4d backup: pick which MIDI part plays on each of the SH-4d's four synth parts, pick a tone for each part from the SH-4d's tone list, choose the pattern slot, preview, and download the patched backup to restore.</p>
     <p class="alpha"><b>For testing.</b> A pattern written this way has restored and played on an SH-4d. Tones, tempo, 64-step patterns, ties and chains have played on an SH-4d; drums on the rhythm part are new and untested. Keep your original backup. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
@@ -182,11 +182,11 @@
 
   <section class="panel after-load" id="step-tones" hidden>
     <h2><span class="num">4</span> Pick the tones</h2>
-    <p class="hint">Pick a <b>Model</b> (the OSC model, as in the SH-4d's Tone List), then a <b>Sound</b>; press ▶ to hear it as recorded on an SH-4d (kits play a short groove). Each part starts on the <a href="../pack/">SH4dGM</a> user tone (001-128) for its General MIDI instrument. If your backup's user tones 001-128 are empty, the saved file gets the SH4dGM tones there; if they hold your own sounds, parts start on the SH-4d presets of the SH4dGM map instead (switch with <b>Tones</b>). Chords on a mono lead (081-088) use a poly preset. The rhythm part starts on the SH4dGM kit for the file's drum kit (Big Breaks Kit for the standard kit); pick <b>Keep the pattern's kit</b> or another of the 49 preset kits to change it.</p>
+    <p class="hint">Pick a <b>Model</b> (the OSC model, as in the SH-4d's Tone List), then a <b>Sound</b>; press ▶ to hear it as recorded on an SH-4d (kits play a short groove). Each part starts on the <a href="../pack/">SH4dGM</a> user tone (001-128) for its General MIDI instrument. If your backup's user tones 001-128 are empty, the saved file gets the SH4dGM tones there; if they hold your own sounds, parts start on the SH-4d presets of the SH4dGM map instead (switch with <b>Tones</b>). Chords on a mono lead (081-088) use a poly preset. <b>Octave</b>: SH-4d tones sound in different octaves (many presets an octave below the note they get). Each part is written so it plays where the MIDI file does, as the preview plays it; pick another octave to move the part, and the preview follows. The rhythm part starts on the SH4dGM kit for the file's drum kit (Big Breaks Kit for the standard kit); pick <b>Keep the pattern's kit</b> or another of the 49 preset kits to change it.</p>
     <p class="sh-opts"><label>Tones <select id="toneset"><option value="gm">SH4dGM user tones (001-128)</option><option value="presets">SH-4d presets (SH4dGM map)</option></select></label> <span class="small-note" id="toneset-note"></span></p>
     <div class="tablewrap">
       <table class="tracks" id="tones">
-        <thead><tr><th>SH-4d part</th><th>MIDI parts</th><th>Model and sound, or kit</th></tr></thead>
+        <thead><tr><th>SH-4d part</th><th>MIDI parts</th><th>Model and sound, or kit</th><th>Octave</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -264,6 +264,6 @@
 <footer class="wrap sitefoot">
   <p>The SH-4d backup format was decoded by RosettaGM from backups of an SH-4d; tone names are from Roland's SH-4d Reference Manual. Not affiliated with Roland; "SH-4d" is Roland's trademark. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2sh-app.js?v=20261215h"></script>
+<script type="module" src="../js/m2sh-app.js?v=20261220o"></script>
 </body>
 </html>
