@@ -1,12 +1,13 @@
 // SH4dGM page 0.6 (Ian, 20 Dec 2026): five steps, each greyed until the one before it is done.
 // 1 Backup (how to), 2 Upload (the visitor's SH4d.svd), 3 Choose (fresh / add / mix), 4 Build, 5 Download.
-//   fresh: user tones 001-128 = SH4dGM v0.1, 129-256 = INIT TONE (data/sh4d-init-tones.json); patterns and kits kept.
+//   fresh: user tones 001-128 = SH4dGM v0.1, 129-256 = INIT TONE (data/sh4d-init-tones.json), all 128 patterns emptied
+//          (data/sh4d-init-pattern.json; Ian 20 Dec: patterns without their sounds sound awful). Kits kept.
 //   add:   the 128 tones from a start the visitor picks (001-129), suggested where they cover fewest own tones.
 //   mix:   per General MIDI instrument, the SH4dGM tone or a preset (Try… picks another). Presets aren't in
 //          backups, so preset rows keep their user tone and step 5 lists the presets to save there on the SH-4d.
 // ▶ SH4dGM plays audio/sh4dgm/, ▶ SH-4d the preset recordings (audio/tones/), ▶ GM the EP_GM samples.
 import { loadTones, esc, tonePicker, loadToneAudio, toneAudioBtn, stopToneAudio, playGm, stopGm, PLAY_ICON, loadSh4dgmBank, download } from './sh4d-ui.js?v=20261215h';
-import { toneIndex, readSvd, sh4dgmNames, writeSh4dgm, TONE_MODELS, TONE_REC, USER_TONES, SH4DGM_TONES } from './sh4d-core.js?v=20261220a';
+import { toneIndex, readSvd, readPattern, isEmpty, emptyPatterns, sh4dgmNames, writeSh4dgm, TONE_MODELS, TONE_REC, USER_TONES, SH4DGM_TONES, PATTERNS } from './sh4d-core.js?v=20261220b';
 
 const FAMILIES = ['Piano', 'Chromatic Percussion', 'Organ', 'Guitar', 'Bass', 'Strings', 'Ensemble', 'Brass', 'Reed', 'Pipe', 'Synth Lead', 'Synth Pad', 'Synth Effects', 'Ethnic', 'Percussive', 'Sound Effects'];
 const $ = (s) => document.querySelector(s);
@@ -25,6 +26,8 @@ const idx = toneIndex(tones);
 const bank = await loadSh4dgmBank().catch(() => null);
 const initTone = fetch(new URL('../data/sh4d-init-tones.json?v=20261215', import.meta.url)).then((r) => r.json())
   .then((j) => Uint8Array.from(atob(j.sh4d), (c) => c.charCodeAt(0))).catch(() => null);
+const initPattern = fetch(new URL('../data/sh4d-init-pattern.json?v=20261220', import.meta.url)).then((r) => r.json())
+  .then((j) => Uint8Array.from(atob(j.pattern), (c) => c.charCodeAt(0))).catch(() => null);
 const gmName = (p) => tones.gm.tones[p][0];
 const user = bank ? sh4dgmNames(bank).map((name, p) => ({ msb: 87, lsb: 0, pc: p, name, sh4dgm: true })) : [];
 
@@ -76,6 +79,7 @@ async function readBackup(file) {
     const svd = readSvd(await file.arrayBuffer());
     if (svd.patc == null) throw new Error('this backup has no user tones');
     bk = svd;
+    bk.usedPatterns = Array.from({ length: PATTERNS }, (_, i) => i).filter((i) => !isEmpty(readPattern(svd, i))).length;
     const own = svd.userNames.filter(isOwn).length;
     $('#bk-status').textContent = `${file.name} read: ${own ? `${own} of your 256 user tones hold sounds of your own` : 'your user tones hold no sounds of your own'}.`
       + (/^sh4d\.svd$/i.test(file.name) ? '' : ' The file you download is named SH4d.svd.');
@@ -197,7 +201,7 @@ function update() {
   if (warn) {
     const shown = l.slice(0, 6).map((t) => `${pad3(t.slot + 1)} ${t.name}`).join(', ');
     list.innerHTML = (l.length ? `<li><b>Warning: this replaces ${l.length} of your own saved user tone${l.length > 1 ? 's' : ''}:</b> ${esc(shown)}${l.length > 6 ? ` and ${l.length - 6} more` : ''}. After the restore they are gone from the SH-4d; only your original backup still has them.</li>` : '')
-      + (k === 'fresh' ? '<li><b>Warning: Fresh start replaces all 256 user tones.</b> Any sounds you saved there are lost from the SH-4d. Your patterns stay, but a pattern that used one of your user tones will play the SH4dGM tone or an empty tone in its place. Keep your original backup to get them back.</li>' : '');
+      + (k === 'fresh' ? `<li><b>Warning: Fresh start replaces all 256 user tones and empties all 128 patterns${bk?.usedPatterns ? ` (${bk.usedPatterns} of yours hold notes)` : ''}.</b> After the restore, every sound and pattern you saved is gone from the SH-4d. Only your original backup can bring them back.</li>` : '');
   } else $('#lose-ok').checked = false;
   $('#build').disabled = !bk || !k || (warn && !$('#lose-ok').checked);
 }
@@ -213,8 +217,11 @@ $('#build').addEventListener('click', async () => {
     const init = await initTone;
     if (!init) { $('#built').textContent = "Couldn't load the empty tone template. Reload the page to try again."; return; }
     writeSh4dgm(out, bank);
+    const pat = await initPattern;
+    if (!pat) { $('#built').textContent = "Couldn't load the empty pattern template. Reload the page to try again."; return; }
     for (let n = SH4DGM_TONES; n < USER_TONES; n++) { out.u8.set(init, out.patc + 16 + n * TONE_REC); out.userNames[n] = 'INIT TONE'; }
-    msg = 'Built: user tones 001-128 are SH4dGM v0.1, 129-256 are empty. Patterns and kits are as in your backup.';
+    emptyPatterns(out, pat);
+    msg = 'Built: user tones 001-128 are SH4dGM v0.1, 129-256 are empty, and all 128 patterns are empty.';
   } else if (k === 'add') {
     const s = start();
     writeSh4dgm(out, bank, s);

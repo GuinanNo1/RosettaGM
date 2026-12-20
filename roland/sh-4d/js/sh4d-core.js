@@ -539,6 +539,17 @@ export function writeSh4dgm(svd, bank, start = 0, only = null) {
     svd.userNames[start + i] = recName(bank, i * TONE_REC);
   }
 }
+// Empty all 128 patterns (in place): each slot gets the unit's own empty pattern record (data/sh4d-init-pattern.json,
+// same in every empty slot apart from its name) named "PATTERN gg-nn", and Pattern Chain goes off. SH4dGM page Fresh start.
+export function emptyPatterns(svd, rec) {
+  if (rec.length !== REC) throw new Error('The empty pattern template is the wrong size.');
+  for (let i = 0; i < PATTERNS; i++) {
+    const r = svd.base + i * REC, name = `PATTERN ${String(Math.floor(i / 16) + 1).padStart(2, '0')}-${String((i % 16) + 1).padStart(2, '0')}`.padEnd(16, ' ');
+    svd.u8.set(rec, r);
+    for (let j = 0; j < 16; j++) svd.u8[r + j] = name.charCodeAt(j);
+  }
+  if (svd.sysChain != null) svd.u8[svd.sysChain] = 0;
+}
 export const sh4dgmNames = (bank) => Array.from({ length: SH4DGM_TONES }, (_, i) => recName(bank, i * TONE_REC));
 // The SH4dGM user tone for a source (idx built with the bank's names): user tone program+1, except chordal
 // parts whose user tone is MONO (leads 081-088): they take the preset map's poly tone instead.
