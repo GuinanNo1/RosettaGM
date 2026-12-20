@@ -131,7 +131,7 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>SH4d<span class="gm">GM</span> <span>General MIDI tones for the Roland SH-4d</span> <em class="badge" title="Versions of the SH4dGM tones and of this page">For testing · tones v0.1 · page 0.6</em></h1>
+    <h1>SH4d<span class="gm">GM</span> <span>General MIDI tones for the Roland SH-4d</span> <em class="badge" title="Versions of the SH4dGM tones and of this page">For testing · tones v0.1 · page 0.6.1</em></h1>
     <p class="lede">128 General MIDI sounds for the SH-4d, as user tones. The SH-4d only takes new sounds from a full backup, so you get them in five steps below. <a href="../midi2sh4d/">MIDI2SH4d</a>, <a href="../circuit2sh4d/">Circuit2SH4d</a> and <a href="../move2sh4d/">Move2SH4d</a> use these tones.</p>
   </div>
 </header>
@@ -167,7 +167,7 @@
     <h2><b>3</b> Choose <span>Pick the set you want</span></h2>
     <div class="sgm-body">
       <div class="sgm-choices" role="radiogroup" aria-label="Which set to build">
-        <label class="sgm-choice"><input type="radio" name="kind" value="fresh" checked><b>Fresh start <em class="sgm-rec">Simple</em></b><span>Only SH4dGM sounds: they replace all 256 of your user tones (001-128 SH4dGM, 129-256 empty). Your patterns and kits stay.</span></label>
+        <label class="sgm-choice"><input type="radio" name="kind" value="fresh" checked><b>Fresh start <em class="sgm-rec">Simple</em></b><span>A clean SH-4d with only SH4dGM sounds: user tones 001-128 SH4dGM, 129-256 empty, and all 128 patterns empty. Your own sounds and patterns are replaced.</span></label>
         <label class="sgm-choice"><input type="radio" name="kind" value="add"><b>Add to my sounds</b><span>The 128 SH4dGM tones go into free user tones. Your patterns, kits and your own tones stay.</span></label>
         <label class="sgm-choice"><input type="radio" name="kind" value="mix"><b>Custom mix</b><span>For each General MIDI instrument, pick the SH4dGM tone or one of the SH-4d's own presets.</span></label>
       </div>
@@ -178,7 +178,7 @@
     <h2><b>4</b> Build <span>Check the sounds and build your file</span></h2>
     <div class="sgm-body">
       <div class="sgm-k" data-k="fresh">
-        <p>SH4dGM goes into user tones 001-128: General MIDI instrument 1 is user tone 001, and so on. User tones 129-256 are emptied (INIT TONE).</p>
+        <p>SH4dGM goes into user tones 001-128: General MIDI instrument 1 is user tone 001, and so on. User tones 129-256 are emptied (INIT TONE), and so are all 128 patterns.</p>
       </div>
       <div class="sgm-k" data-k="add">
         <p class="sh-opts"><label>Put the 128 tones in user tones <input type="number" id="start" min="1" max="129" value="1"></label> <span id="range"></span></p>
@@ -229,6 +229,6 @@
 <footer class="wrap sitefoot">
   <p>Not affiliated with Roland; product names are trademarks of their owners. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/sh4dgm-pack.js?v=20261220a"></script>
+<script type="module" src="../js/sh4dgm-pack.js?v=20261220b"></script>
 </body>
 </html>
