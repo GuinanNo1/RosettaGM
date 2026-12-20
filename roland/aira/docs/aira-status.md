@@ -37,4 +37,8 @@ patterns run side by side: same slot numbers, same lengths, so a future Deck can
 - J-6 (chord synth) and P-6 (sampler): need a backup from each to read the pattern files; add a writer
   beside s1-core.js, enable the J6/P6 buttons, one zip each. E-4 has no sequencer.
 - s1DECK (`roland/aira/s1deck/`) and s1_2MIDI (`roland/aira/s1-2midi/`): "Planned" pages and menu entries (Ian, 20 Dec 2026); build them next.
+- S-1 effects (Ian, 20 Dec 2026): look at adding some reverb and/or delay to the S-1 patterns in a future build. The pattern
+  header already holds them (`DELAY_SW`, `DELAY_LEVEL`, `DELAY_TIME`/`DELAY_TEMPO`, `DELAY_FEEDBACK`, `REVERB_TYPE`, `REVERB_LEVEL`,
+  `REVERB_TIME`, … see s1-file-format.md); today they come unchanged from the chosen sound. Idea: an "S-1 effects" choice (keep the
+  sound's / none / a little reverb / a little delay), checked by ear on Ian's S-1.
 - S-1 step editing in the editor; per-pattern sound choice; an AIRA Deck that chains the machines.
