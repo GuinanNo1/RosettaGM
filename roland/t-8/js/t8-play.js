@@ -1,4 +1,5 @@
-// A small WebAudio stand-in for the T-8, step by step, shared by MIDI2t8 and T8DECK.
+// A small WebAudio stand-in for the T-8, step by step, shared by MIDI2Aira, t82MIDI and t8DECK
+// (MIDI2Aira's S-1 notes play on a simple square voice).
 // Patterns are { length, rhythm[32] {AC,BD,SD,LT,HT,CH,OH: {vel}}, bass[32] {state, note, accent, slide} }.
 // Every sound of one playback goes through its own bus, so stopping cuts held bass notes and
 // sounds already scheduled ahead. The player reads the pattern objects on each step, so edits
@@ -34,6 +35,14 @@ export function createPlayer({ pats, tempo, onStep = () => {}, onStop = () => {}
     OH: (t, a) => noise(t, 0.3, a * 0.3, 'highpass', 6000),
   };
   const hz = (n) => 440 * 2 ** ((n - 69) / 12);
+  // MIDI2Aira's S-1 lane (p.s1[step] = [{ note, vel, tie, len }]): a plain square voice per note.
+  function synth(t, note, vel, dur) {
+    const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), a = 0.09 * (vel / 127 + 0.3);
+    o.type = 'square'; o.frequency.value = hz(note); f.type = 'lowpass'; f.frequency.value = 2400;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + 0.005);
+    g.gain.setTargetAtTime(a * 0.6, t + 0.02, 0.1); g.gain.setTargetAtTime(0, t + dur, 0.03);
+    o.connect(f).connect(g).connect(bus); o.start(t); o.stop(t + dur + 0.2);
+  }
 
   // The note a tie continues: walk back to the step that started it.
   function tiedNote(list, pi, s) {
@@ -71,6 +80,7 @@ export function createPlayer({ pats, tempo, onStep = () => {}, onStop = () => {}
         if (!p) { const b = bus; clearInterval(timer); setTimeout(() => { if (bus === b) stop(); }, Math.max(0, (t - ctx.currentTime) * 1000) + 300); return; }
         const row = p.rhythm[s], acc = row.AC ? 1.4 : 1;
         for (const k in DRUM) if (row[k]) DRUM[k](t, Math.min(1, row[k].vel / 10 * 0.7 * acc));
+        for (const e of p.s1?.[s] ?? []) if (!e.tie) synth(t, e.note, e.vel, Math.max(0.03, e.len * sd * 0.95));
         const bl = p.blen ?? p.length, b = p.bass[s % bl];   // the bass may be shorter than the drums
         if (b.state === 1) {
           if (osc && !(osc.slide)) { og.gain.setTargetAtTime(0, t, 0.01); osc.stop(t + 0.1); osc = null; }

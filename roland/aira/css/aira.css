@@ -1,0 +1,15 @@
+/* MIDI2Aira (on top of roland/t-8/css/t8.css) */
+.aira-btns { grid-template-columns: repeat(5, 26px); }
+.aira-btns .role:disabled { opacity: 0.35; cursor: default; }
+.role[data-role="BS"][aria-pressed="true"] { background: var(--m1); }
+.aira-s1backup { margin: 6px 0; }
+.aira-s1sound { margin-top: 10px; }
+.aira-s1sound > label { display: flex; gap: 8px; align-items: center; }
+.aira-s1sound .small-note { color: var(--muted); }
+.t8-grid i.s1 { background: var(--s1); }
+.t8-grid i.s1t { background: color-mix(in srgb, var(--s1) 45%, transparent); }
+.pgrid .s1c { height: 100%; min-width: var(--cw, 26px); display: flex; align-items: center; justify-content: center; border-radius: 3px; background: var(--cell-empty); font: 500 0.6rem var(--mono); color: #fff; overflow: hidden; white-space: nowrap; }
+.pgrid .s1c.beat { border-left: 1px solid var(--line); }
+.pgrid .s1c.on { background: var(--s1); }
+.pgrid .s1c.tie { background: color-mix(in srgb, var(--s1) 45%, transparent); color: var(--ink); }
+.pgrid .s1c.play { outline: 1px solid var(--accent); }

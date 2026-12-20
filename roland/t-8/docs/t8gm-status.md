@@ -73,7 +73,7 @@ BACKUP-2 unchanged, BACKUP-3 shuffle 90 on 1-01 and 50 on 1-02). Format notes: `
   arranged pattern objects in place (so the running preview and the download pick them up);
   any rebuild (parts, drum map, step 4 settings) drops them. Save becomes step 6.
 
-## MIDI2t8 0.1 (`roland/t-8/midi2t8/`, for testing)
+## MIDI2t8 0.1 (`roland/t-8/midi2t8/`, for testing; grew into MIDI2Aira 20 Dec 2026, see roland/aira/docs/aira-status.md)
 
 - Core `roland/t-8/js/m2t8-core.js`, page `roland/t-8/js/m2t8-app.js`. Test: `node roland/t-8/tests/m2t8_check.mjs [backup dir] [song.mid out dir [slot 1-64]]`.
 - Part picker (Bass / Drums / Off), GM drum note -> T-8 sound table with per-note override, start
