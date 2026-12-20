@@ -25,7 +25,7 @@ patterns run side by side: same slot numbers, same lengths, so a future Deck can
 ## To test on hardware (Ian)
 
 1. Restore a MIDI2Aira S-1 zip made with the S-1 backup loaded (full 64): notes, chords, ties, tempo, sound.
-2. Restore a zip made without a backup (only new files): does the S-1 accept a part set?
+2. Restore a zip made without a backup (only new files). Partial sets are documented to work (a patch pack's install notes), so this is a confirmation.
 3. Sync T-8 + S-1 and play the same pattern numbers together.
 
 ## Next

@@ -15,7 +15,7 @@ setupMode('m2a');
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const state = { song: null, file: '', drums: [], bass: '', s1: [], s1r: null, s1backup: null, map: {}, r: null, backup: null, orig: {}, edStep: 0, undo: [], clip: null };
-const VERSION_AIRA = '0.7';                                    // MIDI2t8 0.6 + S-1
+const VERSION_AIRA = '0.7.1';                                    // MIDI2t8 0.6 + S-1
 $('#version').textContent = `v${VERSION_AIRA}`;
 const startPick = startPicker($('#start-bank'), $('#start-num'), () => { if (state.song) update(); });
 startPick.fill(Array(SLOTS).fill(''));

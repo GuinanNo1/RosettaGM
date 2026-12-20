@@ -8,8 +8,9 @@ restoring data", p.63). Not yet confirmed by a restore of a MIDI2Aira file.
 - Backup: hold **PLAY** while switching on; after 1-2 minutes the `S-1` drive appears. Copy all of `BACKUP/`.
 - Restore: same start, copy the files into `RESTORE/`, eject, press **HOLD**, wait for `dOnE`, switch off.
 - 64 files, flat: `S1_PTN1-01.PRM` … `S1_PTN4-16.PRM` (bank 1-4, number 01-16). File dates are 1 Jan 2022.
-- Open question: does the S-1 accept fewer than 64 files in `RESTORE/`? MIDI2Aira writes all 64 when the
-  user's backup is loaded, otherwise only the new patterns.
+- Partial restores work: a commercial patch pack's install notes (found by Ian, 20 Dec 2026) say you can
+  restore one to 64 files, and renaming a file (e.g. `S1_PTN4-16.PRM` to `S1_PTN2-05.PRM`) restores it into
+  that slot. MIDI2Aira writes all 64 when the user's backup is loaded, otherwise only the new patterns.
 
 ## Layout (plain text, LF, `KEY<tab>= VALUE`, 689 lines)
 
