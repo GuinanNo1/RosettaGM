@@ -528,11 +528,16 @@ export function sh4dgmState(svd, bank) {
   return 'own';
 }
 // Copy the bank into user tones 001-128 (in place) and refresh the backup's user tone names.
-export function writeSh4dgm(svd, bank) {
+// start: first user tone, 0-based (0-128; SH4dGM page step 4b). only: [bool x128], false = leave that slot as it is (step 4c).
+export function writeSh4dgm(svd, bank, start = 0, only = null) {
   if (svd.patc == null) throw new Error('This backup has no user tone chunk.');
   if (bank.length !== SH4DGM_TONES * TONE_REC) throw new Error('The SH4dGM tone bank is the wrong size.');
-  svd.u8.set(bank, svd.patc + 16);
-  for (let i = 0; i < SH4DGM_TONES; i++) svd.userNames[i] = recName(bank, i * TONE_REC);
+  if (start < 0 || start + SH4DGM_TONES > USER_TONES) throw new Error('The SH4dGM tones must fit in user tones 001-256.');
+  for (let i = 0; i < SH4DGM_TONES; i++) {
+    if (only && !only[i]) continue;
+    svd.u8.set(bank.subarray(i * TONE_REC, (i + 1) * TONE_REC), svd.patc + 16 + (start + i) * TONE_REC);
+    svd.userNames[start + i] = recName(bank, i * TONE_REC);
+  }
 }
 export const sh4dgmNames = (bank) => Array.from({ length: SH4DGM_TONES }, (_, i) => recName(bank, i * TONE_REC));
 // The SH4dGM user tone for a source (idx built with the bank's names): user tone program+1, except chordal
