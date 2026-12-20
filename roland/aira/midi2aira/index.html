@@ -77,6 +77,7 @@
           <li><a href="../../../teenage-engineering/ep/ep2midi/">EP2MIDI</a></li>
           <li><a href="../../../native-instruments/maschine/maschine2midi/">Maschine2MIDI</a></li>
           <li><a href="../../t-8/t82midi/">t82MIDI</a></li>
+          <li><a href="../s1-2midi/">s1_2MIDI (soon)</a></li>
           <li><a href="../../sh-4d/sh4d2midi/">SH4d2MIDI</a></li>
           <li><a href="../../../yamaha/seqtrak/seqtrak2midi/">Seqtrak2MIDI</a></li>
           <li class="navhead">Make for Move</li>
@@ -92,9 +93,7 @@
           <li><a href="../../../novation/circuit/midi2circuit/">MIDI2Circuit</a></li>
           <li><a href="../../../novation/circuit/midi2rhythm/">MIDI2Rhythm</a></li>
           <li><a href="../../../novation/circuit/circuit2circuit/">Circuit2Circuit</a></li>
-          <li class="navhead">Make for AIRA</li>
-          <li><a href="./" aria-current="page">MIDI2Aira</a></li>
-          <li class="navhead">Make for T-8</li>
+          <li class="navhead">Make for AIRA Compact (T-8, S-1)</li>
           <li><a href="./" aria-current="page">MIDI2Aira</a></li>
           <li class="navhead">Make for SH-4d</li>
           <li><a href="../../sh-4d/midi2sh4d/">MIDI2SH4d</a></li>
@@ -118,6 +117,7 @@
           <li><a href="../../../novation/circuit/rhythmdeck/">RhythmDECK</a></li>
           <li><a href="../../../novation/circuit/rhythmmaker/">RhythmMAKER (soon)</a></li>
           <li><a href="../../t-8/t8deck/">t8DECK</a></li>
+          <li><a href="../s1deck/">s1DECK (soon)</a></li>
           <li><a href="../../sh-4d/sh4ddeck/">SH4dDECK</a></li>
         </ul>
       </li>
@@ -132,9 +132,9 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2Aira <span>MIDI file → Roland AIRA Compact patterns</span> <em class="badge" title="Version of the MIDI2Aira code running in this page">For testing · <span id="version">v0.8</span></em></h1>
+    <h1>MIDI2Aira <span>MIDI file → Roland AIRA Compact patterns</span> <em class="badge" title="Version of the MIDI2Aira code running in this page">For testing · <span id="version">v0.8.1</span></em></h1>
     <p class="lede">Load a Standard MIDI File and get patterns for Roland's AIRA Compact machines that play side by side: the drum parts and one bass part on the <b>T-8</b>, and any parts you like on the <b>S-1</b> (up to four notes at a time, with one S-1 sound for the whole song). The song is cut into patterns of one or two bars (up to 32 steps), followed by one pattern of 2 bars of silence so the machines don't run on into another pattern. Every machine gets the same pattern numbers and the same lengths, so pattern 1-05 on the T-8 and 1-05 on the S-1 are the same bars of the song. You get one zip for each machine, for its <code>RESTORE</code> drive. J-6 and P-6 are planned. MIDI2Aira grew out of MIDI2t8.</p>
-    <p class="alpha"><b>For testing.</b> The T-8 side is MIDI2t8, which has been restored and played on a T-8. <b>The S-1 side is new and not yet tried on an S-1.</b> Back up each machine before restoring (see step 5). Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <p class="alpha"><b>For testing.</b> The T-8 side is MIDI2t8, which has been restored and played on a T-8. The S-1 side has also worked: a song restored on an S-1 and a T-8 played together. Back up each machine before restoring (see step 5). Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
@@ -286,6 +286,6 @@
 <footer class="wrap sitefoot">
   <p>The T-8 pattern format was first decoded by <a href="https://github.com/wcmCloud/Roland-Aira-Compact-T8">Roland-Aira-Compact-T8</a> and checked against backups from a T-8. The S-1 format was read from S-1 backups. Not affiliated with Roland; "T-8", "S-1" and "AIRA Compact" are Roland's trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2a-app.js?v=20261220sl"></script>
+<script type="module" src="../js/m2a-app.js?v=20261220mn"></script>
 </body>
 </html>
