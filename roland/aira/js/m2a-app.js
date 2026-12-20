@@ -7,15 +7,15 @@ import { parseMidi, alignToMeter, GM_NAMES } from '../../../novation/circuit/js/
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
-import { createPlayer } from '../../t-8/js/t8-play.js?v=20261220ai';
+import { createPlayer } from '../../t-8/js/t8-play.js?v=20261220oc';
 import { arrange, autoGrid, stepsPerBar, defaultPicks, drumNotes, files, slotHasNotes, slotName, slotPath, DRUM_MAP, VOICE_NAMES, SLOTS, VERSION } from '../../t-8/js/m2t8-core.js?v=20261213ed';
-import { arrangeS1, maxPoly, s1Files, readS1, readS1Backup, s1HasNotes, headValue, INIT_SOUND, ASSIGN } from './s1-core.js?v=20261220ai';
+import { arrangeS1, maxPoly, s1Files, readS1, readS1Backup, s1HasNotes, headValue, INIT_SOUND, ASSIGN, RANGE_FEET, PREVIEW_RANGE, rangeFor } from './s1-core.js?v=20261220oc';
 setupMode('m2a');
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const state = { song: null, file: '', drums: [], bass: '', s1: [], s1r: null, s1backup: null, map: {}, r: null, backup: null, orig: {}, edStep: 0, undo: [], clip: null };
-const VERSION_AIRA = '0.9.1';                                    // MIDI2t8 0.6 + S-1
+const VERSION_AIRA = '0.10';                                    // MIDI2t8 0.6 + S-1
 $('#version').textContent = `v${VERSION_AIRA}`;
 const startPick = startPicker($('#start-bank'), $('#start-num'), () => { if (state.song) update(); });
 startPick.fill(Array(SLOTS).fill(''));
@@ -122,7 +122,7 @@ function playPart(id) {
       else noise(t, 0.05, a * 0.35, 'highpass', 7000);
     } else {
       const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-      o.type = 'square'; o.frequency.value = hz(n.note); f.type = 'lowpass'; f.frequency.value = 2400;
+      o.type = 'square'; o.frequency.value = hz(n.note + (state.s1.includes(id) ? s1Shift() : 0)); f.type = 'lowpass'; f.frequency.value = 2400;
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * 0.3, t + 0.005); g.gain.setTargetAtTime(0, t + dur, 0.03);
       o.connect(f).connect(g).connect(bus); o.start(t); o.stop(t + dur + 0.2);
     }
@@ -229,14 +229,30 @@ function s1Assign() {
   const mode = +headValue(s1Sound().head, 'ASSIGN_MODE');
   return state.s1r?.chords && $('#s1-poly').checked && mode < 2 ? 2 : undefined;
 }
+// S-1 octave (Ian, 20 Dec 2026): the download sets the sound's VCO RANGE so the S-1 plays at the
+// preview's pitch (8'), moved by the octave switch; "keep" leaves the sound's own range.
+// The notes stay as in the MIDI file; the preview follows the range.
+function s1Range() {
+  const v = $('#s1-oct').value;
+  return v === 'keep' ? undefined : rangeFor(+v);
+}
+function s1Shift() {
+  const r = s1Range() ?? +headValue(s1Sound().head, 'VCO_RANGE');
+  return 12 * ((Number.isFinite(r) ? r : PREVIEW_RANGE) - PREVIEW_RANGE);
+}
 function renderS1Sound() {
   const snd = s1Sound(), mode = +headValue(snd.head, 'ASSIGN_MODE');
+  const own = RANGE_FEET[+headValue(snd.head, 'VCO_RANGE')] ?? '?', set = s1Range();
+  $('#s1-oct-note').textContent = set === undefined
+    ? `The S-1 plays at the sound's own range (${own}); the preview follows it.`
+    : `The sound's own range is ${own}; the download sets ${RANGE_FEET[set]}${set === PREVIEW_RANGE ? ', the pitch the preview plays' : ''}.`;
   $('#s1-pick').hidden = !state.s1backup;
   $('#s1-sound-note').textContent = snd.from
     ? `The sound of pattern ${snd.from} in your S-1 backup (${ASSIGN[mode] ?? '?'}) plays every new S-1 pattern.`
     : 'No S-1 backup added: the new S-1 patterns get the S-1\'s blank sound (a square wave, Poly). Add your S-1 backup in step 1 to use one of your own sounds.';
 }
 $('#s1-poly').addEventListener('change', () => { if (state.song) update(); });
+$('#s1-oct').addEventListener('change', () => { renderS1Sound(); stopPartPv(); });
 
 const ROWS = [['AC', 'AC'], ['BD', 'BD'], ['SD', 'SD'], ['LT', 'Tom'], ['HT', 'Clp'], ['CH', 'CH'], ['OH', 'OH']];
 function renderPats() {
@@ -389,6 +405,7 @@ $('#ed-stop').addEventListener('click', stop);
 // edits are heard on the next pass.
 const player = createPlayer({
   pats: () => state.r?.pats ?? [],
+  s1Shift: () => s1Shift(),
   tempo: () => state.r.tempo,
   onStep(pi, s) {
     const p = state.r.pats[pi]; if (!p) return;
@@ -481,7 +498,7 @@ function saveZip(list, name) {
 }
 $('#build-s1').addEventListener('click', () => {
   const r = state.r; if (!r?.pats.length || !state.s1r) return;
-  const list = s1Files(r, { head: s1Sound().head, assign: s1Assign(), backup: state.s1backup });
+  const list = s1Files(r, { head: s1Sound().head, assign: s1Assign(), range: s1Range(), backup: state.s1backup });
   saveZip(list, `${baseName()} S-1.zip`);
   $('#build-s1-status').textContent = `Saved ${list.length} S-1 pattern files (${r.pats.length} new).`;
 });

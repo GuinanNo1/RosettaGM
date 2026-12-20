@@ -132,7 +132,7 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2Aira <span>MIDI file → Roland AIRA Compact patterns</span> <em class="badge" title="Version of the MIDI2Aira code running in this page">For testing · <span id="version">v0.9.1</span></em></h1>
+    <h1>MIDI2Aira <span>MIDI file → Roland AIRA Compact patterns</span> <em class="badge" title="Version of the MIDI2Aira code running in this page">For testing · <span id="version">v0.10</span></em></h1>
     <p class="lede">Load a Standard MIDI File and get patterns for Roland's AIRA Compact machines that play side by side: the drum parts and one bass part on the <b>T-8</b>, and any parts you like on the <b>S-1</b> (up to four notes at a time, with one S-1 sound for the whole song). The song is cut into patterns of one or two bars (up to 32 steps), followed by one pattern of 2 bars of silence so the machines don't run on into another pattern. Every machine gets the same pattern numbers and the same lengths, so pattern 1-05 on the T-8 and 1-05 on the S-1 are the same bars of the song. You get one zip for each machine, for its <code>RESTORE</code> drive. J-6 and P-6 are planned. MIDI2Aira grew out of MIDI2t8.</p>
     <p class="alpha"><b>For testing.</b> The T-8 side is MIDI2t8, which has been restored and played on a T-8. The S-1 side has also worked: a song restored on an S-1 and a T-8 played together. Back up each machine before restoring (see step 5). Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
@@ -180,6 +180,11 @@
       <p class="t8-opts" id="s1-pick" hidden><label>From my S-1 pattern: bank <select id="s1-bank" aria-label="S-1 sound: bank"></select></label> <label>Pattern <select id="s1-num" aria-label="S-1 sound: pattern"></select></label></p>
       <p class="hint" id="s1-poly-note"></p>
       <p class="hint" id="s1-sound-note"></p>
+      <p class="t8-opts"><label>S-1 octave <select id="s1-oct" aria-label="S-1 octave">
+        <option value="-3">−3 (64')</option><option value="-2">−2 (32')</option><option value="-1">−1 (16')</option>
+        <option value="0" selected>0 (8', as the preview)</option><option value="1">+1 (4')</option><option value="2">+2 (2')</option>
+        <option value="keep">The sound's own range</option></select></label></p>
+      <p class="hint" id="s1-oct-note"></p>
       <label><input type="checkbox" id="s1-poly" checked> Switch to Poly when the S-1 part has chords <span class="small-note">(if the sound is Mono or Unison)</span></label>
     </div>
   </section>
@@ -287,6 +292,6 @@
 <footer class="wrap sitefoot">
   <p>The T-8 pattern format was first decoded by <a href="https://github.com/wcmCloud/Roland-Aira-Compact-T8">Roland-Aira-Compact-T8</a> and checked against backups from a T-8. The S-1 format was read from S-1 backups. Not affiliated with Roland; "T-8", "S-1" and "AIRA Compact" are Roland's trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2a-app.js?v=20261220mt"></script>
+<script type="module" src="../js/m2a-app.js?v=20261220oc"></script>
 </body>
 </html>
