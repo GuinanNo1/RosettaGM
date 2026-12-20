@@ -1,6 +1,6 @@
 // Shared page bits for MIDI2SH4d and SH4d2MIDI: tone picker (group, then name), pattern roll
 // drawing and a small WebAudio preview player.
-import { toneLabel, toneIndex, sh4dgmState, sh4dgmNames, writeSh4dgm } from './sh4d-core.js?v=20261215g';
+import { toneLabel, toneIndex, sh4dgmState, sh4dgmNames, writeSh4dgm, readTone } from './sh4d-core.js?v=20261215g';
 import { SongPreview } from '../../../native-instruments/maschine/js/m2mid/preview.js?v=20261207s';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -169,6 +169,24 @@ export function toneAudioBtn(getTone) {
   });
   sync(); b.sync = sync;
   return b;
+}
+
+// Which octave a tone sounds in, relative to the notes it's given (Ian, 20 Dec 2026: the preview played
+// Wii Shop an octave away from what the SH-4d played). Presets and SH4dGM v0.1 tones: measured from their
+// ▶ recordings (data/sh4d-tone-octaves.json, tools/measure_tone_octaves.py). Other user tones: their own
+// Octave setting from the backup. Returns { oct, how: 'measured' | 'setting' | null (unknown, 0) }.
+let toneOcts = null;
+export async function loadToneOctaves(url) {
+  try { const r = await fetch(url); toneOcts = r.ok ? (await r.json()).octaves ?? {} : {}; } catch { toneOcts = {}; }
+  return toneOcts;
+}
+export function toneOctave(t, svd) {
+  if (!t || t.msb === 86) return { oct: 0, how: null };
+  if (t.msb !== 87 || t.sh4dgm) {
+    const o = toneOcts?.[`${t.msb}.${t.lsb}.${t.pc}`];
+    return o == null ? { oct: 0, how: null } : { oct: o, how: 'measured' };
+  }
+  try { const o = readTone(svd, t.lsb * 128 + t.pc).octave; return { oct: o ?? 0, how: o == null ? null : 'setting' }; } catch { return { oct: 0, how: null }; }
 }
 
 // SH4dGM user tone bank (128 records, data/sh4dgm-v0.1.bin), fetched once.
