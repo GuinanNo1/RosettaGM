@@ -15,7 +15,7 @@ setupMode('m2a');
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const state = { song: null, file: '', drums: [], bass: '', s1: [], s1r: null, s1backup: null, map: {}, r: null, backup: null, orig: {}, edStep: 0, undo: [], clip: null };
-const VERSION_AIRA = '0.7.1';                                    // MIDI2t8 0.6 + S-1
+const VERSION_AIRA = '0.8';                                    // MIDI2t8 0.6 + S-1
 $('#version').textContent = `v${VERSION_AIRA}`;
 const startPick = startPicker($('#start-bank'), $('#start-num'), () => { if (state.song) update(); });
 startPick.fill(Array(SLOTS).fill(''));
@@ -35,7 +35,7 @@ drop.addEventListener('drop', (ev) => { ev.preventDefault(); if (ev.dataTransfer
 $('#file').addEventListener('change', (ev) => { if (ev.target.files[0]) load(ev.target.files[0]); });
 
 async function load(file) {
-  stop();
+  stop(); stopPartPv();
   $('#load-status').textContent = `Reading ${file.name}…`;
   try {
     const song = parseMidi(await file.arrayBuffer());
@@ -67,17 +67,76 @@ function renderParts() {
       ? `<button type="button" class="role" data-role="${r}" disabled title="${title}">${label}</button>`
       : `<button type="button" class="role" data-id="${s.id}" data-role="${r}" aria-pressed="${role === r}" title="${role === r ? 'Click again to leave this part out' : title}">${label}</button>`;
     const range = s.isDrum ? '' : `${noteName(s.range[0])}–${noteName(s.range[1])}`;
-    return `<tr><td>${esc(s.name)}</td>
-      <td class="c-roles"><div class="trackbtns aira-btns" role="group" aria-label="AIRA machine for ${esc(s.name)}">${btn('DR', 'Dr', 'Play this part on the T-8 drums')}${btn('BS', 'Bs', 'Play this part on the T-8 bass (one part)')}${btn('S1', 'S1', 'Play this part on the S-1 (up to 4 notes at a time; several parts can share it)')}${btn('J6', 'J6', 'J-6: coming later', true)}${btn('P6', 'P6', 'P-6: coming later', true)}</div></td>
-      <td>${s.channel + 1}</td><td>${esc(s.isDrum ? 'Drums' : GM_NAMES[s.program] ?? '')}</td><td class="c-num">${s.notes.length}</td><td>${range}</td></tr>`;
+    const t8 = role === 'DR' || role === 'BS';
+    // T-8 parts choose drums or bass beside the channel number (Ian, 20 Dec 2026).
+    const sub = (r, label, title) => `<button type="button" class="role" data-id="${s.id}" data-role="${r}" data-sub="1" aria-pressed="${role === r}" title="${title}">${label}</button>`;
+    const t8sub = t8 ? `<span class="trackbtns aira-t8" role="group" aria-label="T-8 drums or bass for ${esc(s.name)}">${sub('DR', 'Dr', 'T-8 drums')}${sub('BS', 'Bs', 'T-8 bass (one part)')}</span>` : '';
+    return `<tr><td><button type="button" class="t8-mini aira-pv" data-pv="${s.id}" aria-pressed="${partPv.id === s.id}" title="Hear this part from the MIDI file (16 bars from Start at bar)">${partPv.id === s.id ? '■' : '▶'}</button> ${esc(s.name)}</td>
+      <td class="c-roles"><div class="trackbtns aira-btns" role="group" aria-label="AIRA machine for ${esc(s.name)}"><button type="button" class="role" data-id="${s.id}" data-role="T8" aria-pressed="${t8}" title="${t8 ? 'Click again to leave this part out' : 'Play this part on the T-8 (drums or bass: pick beside the channel)'}">T8</button>${btn('S1', 'S1', 'Play this part on the S-1 (up to 4 notes at a time; several parts can share it)')}${btn('J6', 'J6', 'J-6: coming later', true)}${btn('P6', 'P6', 'P-6: coming later', true)}</div></td>
+      <td class="aira-ch">${s.channel + 1}${t8sub}</td><td>${esc(s.isDrum ? 'Drums' : GM_NAMES[s.program] ?? '')}</td><td class="c-num">${s.notes.length}</td><td>${range}</td></tr>`;
   });
   $('#parts tbody').innerHTML = rows.join('');
   renderDrums();
 }
+// ▶ on a part: hear that part as it is in the MIDI file (before conversion), 16 bars from Start at
+// bar, on simple stand-in sounds (Ian, 20 Dec 2026). One part at a time; the pattern preview stops it.
+const partPv = { id: '', ctx: null, bus: null, timer: 0 };
+function stopPartPv() {
+  if (partPv.bus) { const b = partPv.bus; b.gain.setTargetAtTime(0, partPv.ctx.currentTime, 0.01); setTimeout(() => b.disconnect(), 100); }
+  clearTimeout(partPv.timer);
+  const was = partPv.id; Object.assign(partPv, { id: '', bus: null });
+  const btn = was && document.querySelector(`.aira-pv[data-pv="${was}"]`);
+  if (btn) { btn.setAttribute('aria-pressed', 'false'); btn.textContent = '▶'; }
+}
+function playPart(id) {
+  const src = state.song.sources.find((x) => x.id === id); if (!src) return;
+  stop(); stopPartPv();
+  const ctx = partPv.ctx ??= new AudioContext(); ctx.resume();
+  const bus = ctx.createGain(); bus.connect(ctx.destination);
+  const song = state.song, bar = song.ppq * 4 * song.timeSig.num / song.timeSig.den;
+  const t0 = (Math.max(1, +$('#frombar').value || 1) - 1) * bar, t1 = t0 + 16 * bar, sec = 60 / song.tempo / song.ppq;
+  const now = ctx.currentTime + 0.05;
+  const hz = (n) => 440 * 2 ** ((n - 69) / 12);
+  const env = (node, t, a, dur) => { const g = ctx.createGain(); g.gain.setValueAtTime(a, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); node.connect(g).connect(bus); };
+  const noise = (t, dur, a, type, f) => {
+    const n = ctx.createBufferSource(), len = Math.ceil(ctx.sampleRate * dur), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    n.buffer = buf; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; n.connect(fl); env(fl, t, a, dur); n.start(t);
+  };
+  const thump = (t, f0, f1, dur, a) => { const o = ctx.createOscillator(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); env(o, t, a, dur); o.start(t); o.stop(t + dur); };
+  let end = 0;
+  for (const n of src.notes) {
+    if (n.tick < t0 || n.tick >= t1) continue;
+    const t = now + (n.tick - t0) * sec, a = 0.15 + n.vel / 127 * 0.35, dur = Math.max(0.05, n.dur * sec);
+    end = Math.max(end, t + dur);
+    if (src.isDrum) {
+      const v = DRUM_MAP[n.note];
+      if (v === 'BD') thump(t, 150, 45, 0.35, a);
+      else if (v === 'SD') { thump(t, 220, 160, 0.1, a * 0.5); noise(t, 0.18, a * 0.6, 'highpass', 1500); }
+      else if (v === 'LT') thump(t, 180, 110, 0.3, a * 0.8);
+      else if (v === 'HT') noise(t, 0.15, a * 0.6, 'bandpass', 1200);
+      else if (v === 'OH') noise(t, 0.3, a * 0.3, 'highpass', 6000);
+      else noise(t, 0.05, a * 0.35, 'highpass', 7000);
+    } else {
+      const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = 'square'; o.frequency.value = hz(n.note); f.type = 'lowpass'; f.frequency.value = 2400;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * 0.3, t + 0.005); g.gain.setTargetAtTime(0, t + dur, 0.03);
+      o.connect(f).connect(g).connect(bus); o.start(t); o.stop(t + dur + 0.2);
+    }
+  }
+  Object.assign(partPv, { id, bus, timer: setTimeout(stopPartPv, Math.max(0, end - ctx.currentTime) * 1000 + 400) });
+  const btn = document.querySelector(`.aira-pv[data-pv="${id}"]`);
+  if (btn) { btn.setAttribute('aria-pressed', 'true'); btn.textContent = '■'; }
+}
 $('#parts').addEventListener('click', (ev) => {
+  const pv = ev.target.closest('.aira-pv');
+  if (pv) { if (partPv.id === pv.dataset.pv) stopPartPv(); else playPart(pv.dataset.pv); return; }
   const b = ev.target.closest('.role'); if (!b) return;
-  const { id, role } = b.dataset;
-  const was = b.getAttribute('aria-pressed') === 'true';   // a second click leaves the part out
+  const { id, sub } = b.dataset;
+  let { role } = b.dataset;
+  if (sub && b.getAttribute('aria-pressed') === 'true') return;      // Dr/Bs: pick one, no toggle off
+  const was = !sub && b.getAttribute('aria-pressed') === 'true';     // a second click leaves the part out
+  if (role === 'T8') role = state.song.sources.find((x) => x.id === id)?.isDrum ? 'DR' : 'BS';
   state.drums = state.drums.filter((d) => d !== id);
   state.s1 = state.s1.filter((d) => d !== id);
   if (state.bass === id) state.bass = '';
@@ -120,6 +179,7 @@ const shuffle = () => Math.max(0, Math.min(100, Math.round(+$('#shuffle').value 
 function update() {
   stop();
   const r = state.r = arrange(state.song, opts());
+  addSilence(r);
   state.orig = {}; state.undo = [];                          // a rebuild drops hand edits
   const over = state.backup ? r.pats.filter((p) => slotHasNotes(state.backup, p.slot)).map((p) => slotName(p.slot)) : [];
   const s1r = state.s1r = state.s1.length ? arrangeS1(state.song, r, state.s1, opts().fromBar) : null;
@@ -140,6 +200,15 @@ function update() {
   $('#s1-tempo').textContent = `${Math.round(r.tempo)} BPM`;
   document.querySelectorAll('.s1-only').forEach((e) => { e.hidden = !s1r; });
   renderEditPicker();
+}
+
+// Two bars of silence after the song, so a machine that plays on doesn't run into a recorded
+// pattern (Ian, 20 Dec 2026). One blank pattern of up to 32 steps, on every machine.
+function addSilence(r) {
+  const last = r.pats.at(-1); if (!last) return;
+  if (last.slot + 1 >= SLOTS) { r.warn.push(`No room for the 2 bars of silence after the song: the last pattern is ${slotName(last.slot)}.`); return; }
+  const len = Math.min(32, 2 * r.spb);
+  r.pats.push({ slot: last.slot + 1, length: len, silence: true, rhythm: Array.from({ length: 32 }, () => ({})), bass: Array.from({ length: 32 }, () => ({ state: 0 })) });
 }
 
 // ---------- S-1 sound: one for the whole song ----------
@@ -182,7 +251,7 @@ function renderPats() {
     }
     const bar = (opts().fromBar - 1) + i * r.bars + 1;
     const ed = state.orig[p.slot] ? ' <em class="t8-edited">edited</em>' : '';
-    return `<div class="t8-pat" data-i="${i}"><h4><button type="button" class="t8-mini" data-i="${i}" aria-pressed="false" title="Play this pattern">▶</button>${slotName(p.slot)}${ed} <span>bar ${bar}</span></h4><div class="t8-grid" style="--n:${p.length}">${g}</div></div>`;
+    return `<div class="t8-pat" data-i="${i}"><h4><button type="button" class="t8-mini" data-i="${i}" aria-pressed="false" title="Play this pattern">▶</button>${slotName(p.slot)}${ed} <span>${p.silence ? '2 bars of silence' : `bar ${bar}`}</span></h4><div class="t8-grid" style="--n:${p.length}">${g}</div></div>`;
   }).join('');
 }
 
@@ -339,7 +408,7 @@ function stop() { player.stop(); }
 // Play from pattern `from` to the end, or (one) loop that pattern until stopped.
 function play(from, one = false) {
   if (!state.r?.pats.length) return;
-  player.stop(); player.play(from, one);
+  stopPartPv(); player.stop(); player.play(from, one);
   $('#play').textContent = 'Stop';
   const ed = editPat() === state.r.pats[from];
   if (one) {

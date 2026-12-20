@@ -14,6 +14,10 @@ patterns run side by side: same slot numbers, same lengths, so a future Deck can
 - Ian's S-1 files: `~/Documents/Claude/Roland/S-1/` (BACKUP, manual). The "S-1 ULTIMATE PATCHES" folder is a
   commercial pack: format examples only, never in the repo.
 
+## Since 0.7
+
+- 0.7.1/0.7 worked on Ian's S-1 + T-8 (20 Dec 2026). 0.8: blank 2-bar pattern after the song (all machines), T8 button with Dr/Bs beside the channel.
+
 ## How the S-1 side works
 
 - Parts marked S1 are merged; each note goes to its nearest step; longer notes become ties (gate 100 + same
