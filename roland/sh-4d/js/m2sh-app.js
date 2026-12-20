@@ -1,17 +1,17 @@
 // MIDI2SH4d page: a Standard MIDI File patched into the user's own SH-4d backup (SH4d.svd).
 // Reader/writer and arranger: roland/sh-4d/js/sh4d-core.js (also run by tests/sh4d_check.mjs).
-import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
+import { parseMidi, alignToMeter, GM_NAMES } from '../../../novation/circuit/js/midifile.js?v=20261220mt';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
-import { readSvd, readPattern, isEmpty, arrange, writePatterns, sourceTone, sh4dgmSourceTone, gmKit, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261215g';
-const VERSION = '0.12';      // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
-import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName, loadToneAudio, toneAudioBtn, stopToneAudio, sh4dgmSetup, sh4dgmIndex, sh4dgmBase, sh4dgmNote, sh4dgmWrites, loadToneOctaves, toneOctave } from './sh4d-ui.js?v=20261220o';
+import { readSvd, readPattern, isEmpty, arrange, writePatterns, sourceTone, sh4dgmSourceTone, gmKit, toneLabel, slotName, readMix, drumPad, gmDrumName, DRUM_LO, DRUM_HI, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261220d';
+const VERSION = '0.13';      // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
+import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName, loadToneAudio, toneAudioBtn, stopToneAudio, sh4dgmSetup, sh4dgmIndex, sh4dgmBase, sh4dgmNote, sh4dgmWrites, loadToneOctaves, toneOctave, hitAudioBtn } from './sh4d-ui.js?v=20261220d';
 loadToneAudio(new URL('../audio/tones/index.json', import.meta.url));   // ▶ = the tone or kit recorded on an SH-4d
 loadToneAudio(new URL('../audio/sh4dgm/index.json', import.meta.url));  // ▶ for SH4dGM user tones 001-128
 const octsReady = loadToneOctaves(new URL('../data/sh4d-tone-octaves.json?v=20261220', import.meta.url));
 
 const $ = (s) => document.querySelector(s);
-const state = { tones: null, svd: null, idx: null, slots: [], song: null, file: '', assign: {}, picked: [null, null, null, null], oct: [0, 0, 0, 0], r: null, orig: {}, edPart: 0 };
+const state = { tones: null, svd: null, idx: null, slots: [], song: null, file: '', assign: {}, picked: [null, null, null, null], oct: [0, 0, 0, 0], drumMap: {}, r: null, orig: {}, edPart: 0 };
 $('#version').textContent = `v${VERSION}`;
 setupMode('m2sh');
 const showSteps = () => document.querySelectorAll('.after-load').forEach((e) => { e.hidden = !(state.svd && state.song); });
@@ -49,9 +49,12 @@ dropZone($('#drop'), $('#file'), async (file) => {
   player.stop();
   $('#load-status').textContent = `Reading ${file.name}…`;
   try {
-    const song = parseMidi(await file.arrayBuffer());
+    const raw = parseMidi(await file.arrayBuffer());
+    // Bars follow the meter most of the song is in, not the first one (as MIDI2Aira, PR 143; Ian's Wii Shop: 3/4 + 2/4 lead-in, then 4/4).
+    const al = alignToMeter(raw), song = al.changed ? { ...al.song, timeSigChanges: 0 } : al.song;
+    state.meterNote = al.changed ? `The file starts in ${raw.timeSig.num}/${raw.timeSig.den}, but most of it is in ${al.meter.num}/${al.meter.den}, so the patterns use ${al.meter.num}/${al.meter.den} bars${al.pad ? `; the song starts after ${Math.round(al.pad / (song.ppq / 4))} sixteenths of silence so the bar lines fall where the ${al.meter.num}/${al.meter.den} part puts them` : ''}.` : '';
     if (!song.sources.some((s) => s.notes.length)) throw new Error('This MIDI file has no notes.');
-    state.song = song; state.file = file.name; state.picked = [null, null, null, null];
+    state.song = song; state.file = file.name; state.picked = [null, null, null, null]; state.drumMap = {};
     // Default: the four busiest non-drum parts, in file order, on parts 1-4.
     const busy = song.sources.filter((s) => s.notes.length && !s.isDrum).sort((a, b) => b.notes.length - a.notes.length).slice(0, 4);
     const order = song.sources.filter((s) => busy.includes(s));
@@ -107,7 +110,7 @@ $('#toneset').addEventListener('change', () => {
   if (state.song) renderTones();
 });
 // After a tone or kit change: stop its ▶ and show it only when there's a recording.
-$('#tones').addEventListener('change', () => { stopToneAudio(); $('#tones').querySelectorAll('.playbtn').forEach((b) => b.sync?.()); });
+$('#tones').addEventListener('change', () => { stopToneAudio(); document.querySelectorAll('#tones .playbtn, #drummap .playbtn').forEach((b) => b.sync?.()); renderKitNote(); });
 function renderTones() {
   stopToneAudio();
   const tb = $('#tones tbody'); tb.innerHTML = '';
@@ -136,8 +139,54 @@ function renderTones() {
     tr.append(oc);
     tb.append(tr);
   }
+  renderDrums();
   update();
 }
+
+// Drum map (20 Dec 2026, Ian): each GM drum note on the rhythm part -> a pad (36-62) of the kit, or left out.
+// ▶ GM plays the MIDI file's sound, ▶ SH-4d the picked pad of the chosen kit (recorded hits).
+// The kit for the ▶: the picked one, or with "Keep the pattern's kit" the kit in the first pattern slot.
+const kitPc = () => {
+  const t = toneFor(4); if (t) return t.pc;
+  const m = state.svd && readMix(state.svd, startPick.value).parts[4];
+  return m && m.msb === 86 && m.lsb === 64 ? m.pc : null;
+};
+function drumNotesUsed() {
+  const c = new Map();
+  for (const s of sourcesOn(4)) for (const n of s.notes) c.set(n.note, (c.get(n.note) ?? 0) + 1);
+  return [...c].sort((a, b) => a[0] - b[0]);
+}
+const PADS = Array.from({ length: DRUM_HI - DRUM_LO + 1 }, (_, i) => DRUM_LO + i);
+function renderKitNote() {
+  const pc = kitPc(), t = state.idx?.kits[pc];
+  $('#drum-kit').textContent = t ? `Pads of ${String(pc + 1).padStart(2, '0')} ${t.name}.` : "The pattern's kit isn't a preset kit, so the SH-4d ▶ can't play its pads.";
+}
+function renderDrums() {
+  const used = state.song ? drumNotesUsed() : [];
+  $('#drum-box').hidden = !used.length;
+  const tb = $('#drummap tbody'); tb.innerHTML = '';
+  for (const [note, count] of used) {
+    const pad = drumPad(note, state.drumMap), tr = document.createElement('tr');
+    const moved = pad != null && pad !== note && !(note === 35 && pad === 36) && !(note in state.drumMap);
+    tr.innerHTML = `<td><button class="playbtn" type="button" data-gmdrum="${note}" aria-label="Play ${esc(gmDrumName(note))} with General MIDI sounds" title="Hear the General MIDI sound">${PLAY_ICON}</button> ${note} ${esc(gmDrumName(note))}</td><td class="c-num">${count}</td><td></td><td class="small-note">${moved ? 'Not in the kit: moved to a similar pad' : ''}</td>`;
+    const sel = document.createElement('select');
+    sel.setAttribute('aria-label', `SH-4d pad for ${gmDrumName(note)}`); sel.dataset.note = note;
+    sel.innerHTML = PADS.map((n) => `<option value="${n}"${n === pad ? ' selected' : ''}>${n} ${esc(gmDrumName(n))}</option>`).join('') + `<option value=""${pad == null ? ' selected' : ''}>Leave out</option>`;
+    const btn = hitAudioBtn(() => { const pc = kitPc(), n = drumPad(note, state.drumMap); return pc == null || n == null ? null : { pc, note: n }; });
+    tr.children[2].append(btn, sel);
+    tb.append(tr);
+  }
+  if (used.length) renderKitNote();
+}
+$('#drummap').addEventListener('change', (ev) => {
+  const s = ev.target.closest('select'); if (!s) return;
+  state.drumMap[s.dataset.note] = s.value; stopToneAudio(); renderDrums(); update();
+});
+$('#drummap').addEventListener('click', (ev) => {
+  const g = ev.target.closest('[data-gmdrum]'); if (!g) return;
+  const note = +g.dataset.gmdrum;
+  playGm(g, { events: [{ tick: 0, dur: 48, note, vel: 100 }], ppq: 96, tempo: 120, program: 0, drums: true });
+});
 
 // ---------- Step 5: arrange and preview ----------
 const startPick = startPicker($('#start-bank'), $('#start-num'), () => update());
@@ -215,13 +264,13 @@ function update() {
   const r = state.r = arrange(state.song, {
     assign: state.assign, start, steps: +$('#steps').value, fromBar: Math.max(1, +$('#frombar').value || 1),
     count: Math.max(0, +$('#count').value || 0), name: $('#pname').value,
-    blank: $('#chain').checked && $('#blank').checked,
+    blank: $('#chain').checked && $('#blank').checked, drumMap: state.drumMap,
   });
   let folded = 0;
   for (let k = 0; k < 4; k++) folded += shiftPart(r.pats, k, 12 * (state.oct[k] - toneOct(k).oct));
   octaveNotes();
   const over = r.pats.filter((p) => state.slots[p.slot].used).map((p) => slotName(p.slot));
-  const warn = [...r.warn];
+  const warn = [...(state.meterNote ? [state.meterNote] : []), ...r.warn];
   if (folded) warn.push(`${folded} note step${folded > 1 ? 's' : ''} moved back an octave or more: the octave setting took them outside the SH-4d's note range.`);
   if (over.length) warn.unshift(`${over.length === 1 ? 'Pattern' : 'Patterns'} ${over.join(', ')} already ${over.length === 1 ? 'holds' : 'hold'} notes: the four synth parts there will be replaced.`);
   if (!Object.keys(state.assign).length) warn.unshift('No MIDI part is on an SH-4d part yet.');
@@ -243,8 +292,6 @@ const views = viewSwitch($('#views'), () => { if (state.r) renderEditor(); });
 const follow = patternFollower(views, picker);   // the view keeps up with the pattern playing
 const editPat = () => state.r?.pats.find((p) => p.slot === picker.slot());
 const clone = (p) => JSON.parse(JSON.stringify(p));
-// GM drum names for the rhythm part's notes 35-62 (the SH-4d kit plays notes 36-62).
-const DRUMS = ['Acoustic Bass Drum', 'Bass Drum 1', 'Side Stick', 'Acoustic Snare', 'Hand Clap', 'Electric Snare', 'Low Floor Tom', 'Closed Hi-Hat', 'High Floor Tom', 'Pedal Hi-Hat', 'Low Tom', 'Open Hi-Hat', 'Low-Mid Tom', 'Hi-Mid Tom', 'Crash Cymbal 1', 'High Tom', 'Ride Cymbal 1', 'Chinese Cymbal', 'Ride Bell', 'Tambourine', 'Splash Cymbal', 'Cowbell', 'Crash Cymbal 2', 'Vibraslap', 'Ride Cymbal 2', 'Hi Bongo', 'Low Bongo', 'Mute Hi Conga'];
 $('#ed-parts').innerHTML = [0, 1, 2, 3, 4].map((k) => `<button type="button" class="role" style="--c:var(${PART_VARS[k]})" data-k="${k}" aria-pressed="${k === 0}" title="Edit ${partName(k)}">${k === 4 ? 'R' : k + 1}</button>`).join('');
 $('#ed-parts').addEventListener('click', (ev) => { const b = ev.target.closest('[data-k]'); if (!b) return; state.edPart = +b.dataset.k; renderEditor(); });
 
@@ -269,7 +316,7 @@ function renderEditor() {
   let g = '<b></b>';
   for (let s = 0; s < p.length; s++) g += `<u class="${s % 4 ? '' : 'beat'}">${s % 4 ? '' : s + 1}</u>`;
   for (const note of rowsFor(p, k)) {
-    const label = k === RHYTHM ? `${note} ${DRUMS[note - 35]}` : noteName(note);
+    const label = k === RHYTHM ? `${note} ${gmDrumName(note)}` : noteName(note);
     g += `<b class="${k !== RHYTHM && note % 12 === 0 ? 'oct' : ''}" title="${esc(label)}">${esc(label)}</b>`;
     for (let s = 0; s < p.length; s++) {
       const n = cells[s].find((x) => x.note === note);

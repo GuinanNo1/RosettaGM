@@ -24,7 +24,7 @@ should be all most of them need. Check each tool's tests and its "time signature
 | MIDI2Rhythm | `novation/circuit/js/m2r/app.js`, `m2r/arrange.js` |
 | MIDI2EP | `teenage-engineering/ep/js/sources/midi.js` |
 | MIDI2Maschine | `native-instruments/maschine/js/m2ms-core.js` (writes the project meter: use the main one) |
-| MIDI2SH4d | `roland/sh-4d/js/m2sh-app.js`, `sh4d-core.js` |
+| MIDI2SH4d | done 20 Dec (0.13): `m2sh-app.js` calls `alignToMeter` |
 | MIDI2Seqtrak | `yamaha/seqtrak/js/stk-write.js`, `stk-write-app.js` |
 | MIDI2Move | **own parser**: `ableton/move/js/m2m-core.js` `parseMidi` (line ~162 takes the first `timesig`); port `mainMeter` there or switch it to midifile.js. The Set's `timeSignature` should be the main meter (Wii Shop became a 3/4 Set on 6 Dec). |
 

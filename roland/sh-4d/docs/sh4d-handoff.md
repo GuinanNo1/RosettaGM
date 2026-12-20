@@ -184,3 +184,10 @@ SH-4d tones sound in different octaves for the same note (most basses and many p
 `data/sh4d-tone-octaves.json` (831 of 1048 tones; noisy, FX and coarse-tuned ones are left out). MIDI2SH4d writes
 each part moved by (Octave box − tone octave) and the Play preview plays written notes + tone octave, so the preview
 matches the SH-4d. Re-run the script after new recordings. Not yet in Circuit2SH4d / Move2SH4d; untested on hardware.
+
+## Drum map and main meter (20 Dec 2026, MIDI2SH4d 0.13)
+`drumPad(note, map)` / `DRUM_DEFAULT` in sh4d-core.js: GM drum notes outside the kit's pads (36-62) go to a similar pad
+(maracas/cabasa/shaker -> 42, claves/woodblocks -> 37, congas -> 60/61, timbales/surdos -> toms, agogo -> 56 cowbell,
+triangles -> 53, whistles/jingle bells -> 54) instead of being dropped. MIDI2SH4d step 4 shows a Drum sounds table with
+a pad picker per GM note, ▶ GM and ▶ recorded hit (audio/tones/index.json "hits"). Pads are labelled by GM slot: kit
+instrument names aren't decoded. MIDI2SH4d also uses `alignToMeter` (docs/meter-handoff.md). Untested on hardware.
