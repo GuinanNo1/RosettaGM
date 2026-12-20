@@ -5,11 +5,11 @@
 // sounds already scheduled ahead. The player reads the pattern objects on each step, so edits
 // made while it plays are heard on the next pass.
 //
-// createPlayer({ pats: () => [pattern], tempo: () => bpm, onStep(pi, s), onStop() })
+// createPlayer({ pats: () => [pattern], tempo: () => bpm, onStep(pi, s), onStop(), s1Shift: () => semitones })
 //   .play(from, one)  play from pattern `from` to the end, or loop that one pattern (one = true)
 //   .stop()           stop (onStop is called)
 //   .playing          true while playing; .looping: index of the looped pattern, or -1
-export function createPlayer({ pats, tempo, onStep = () => {}, onStop = () => {} }) {
+export function createPlayer({ pats, tempo, onStep = () => {}, onStop = () => {}, s1Shift = () => 0 }) {
   let ctx = null, timer = null, bus = null, looping = -1;
 
   function noise(t, dur, gain, type, freq) {
@@ -80,7 +80,7 @@ export function createPlayer({ pats, tempo, onStep = () => {}, onStop = () => {}
         if (!p) { const b = bus; clearInterval(timer); setTimeout(() => { if (bus === b) stop(); }, Math.max(0, (t - ctx.currentTime) * 1000) + 300); return; }
         const row = p.rhythm[s], acc = row.AC ? 1.4 : 1;
         for (const k in DRUM) if (row[k]) DRUM[k](t, Math.min(1, row[k].vel / 10 * 0.7 * acc));
-        for (const e of p.s1?.[s] ?? []) if (!e.tie) synth(t, e.note, e.vel, Math.max(0.03, e.len * sd * 0.95));
+        for (const e of p.s1?.[s] ?? []) if (!e.tie) synth(t, e.note + s1Shift(), e.vel, Math.max(0.03, e.len * sd * 0.95));
         const bl = p.blen ?? p.length, b = p.bass[s % bl];   // the bass may be shorter than the drums
         if (b.state === 1) {
           if (osc && !(osc.slide)) { og.gain.setTargetAtTime(0, t, 0.01); osc.stop(t + 0.1); osc = null; }

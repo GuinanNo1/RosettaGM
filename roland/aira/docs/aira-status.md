@@ -23,7 +23,9 @@ patterns run side by side: same slot numbers, same lengths, so a future Deck can
 - Parts marked S1 are merged; each note goes to its nearest step; longer notes become ties (gate 100 + same
   note next step); max 4 notes a step (quietest dropped, warned).
 - "Patch by number" = the sound (header) of that pattern in the user's S-1 backup, copied into every new S-1
-  pattern; LENG and TEMPO set per pattern, MOTION_CC cleared. No backup: INIT sound (factory blank pattern).
+  pattern; LENG and TEMPO set per pattern, MOTION_CC cleared. 0.10: VCO_RANGE set from the S-1 octave switch
+  (0 = 8' = `PREVIEW_RANGE`, assumed to play MIDI notes at written pitch; check by ear and change that constant
+  if the S-1 sits an octave off), TRANSPOSE 0. Ian found the Ultimate patches played low (likely 16'/32' ranges). No backup: INIT sound (factory blank pattern).
 - With an S-1 backup the zip holds all 64 patterns; without, only the new ones.
 
 ## To test on hardware (Ian)

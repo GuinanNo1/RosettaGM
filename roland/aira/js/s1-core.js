@@ -47,12 +47,14 @@ export function readS1(text) {
 export const headValue = (head, k) => head.find(([key]) => key === k)?.[1];
 
 // head: the sound (from readS1 or INIT_SOUND); length 1-64; tempo in BPM; steps: [n] of [{ note, vel, gate }];
-// assign: ASSIGN_MODE to set (or undefined to keep the sound's). Motions are cleared: they belong to
+// assign: ASSIGN_MODE to set (or undefined to keep the sound's). range: VCO_RANGE to set (and
+// pattern TRANSPOSE 0), or undefined to keep the sound's. Motions are cleared: they belong to
 // the pattern the sound came from, not to the new notes.
-export function writeS1({ head = INIT_SOUND, length = 16, tempo = 120, steps = [], assign }) {
+export function writeS1({ head = INIT_SOUND, length = 16, tempo = 120, steps = [], assign, range }) {
   const set = { LENG: Math.max(1, Math.min(S1_STEPS, length)), TEMPO: Math.round(Math.max(40, Math.min(300, tempo)) * 100) };
   for (let i = 1; i <= 8; i++) set['MOTION_CC' + i] = -1;
   if (assign !== undefined) set.ASSIGN_MODE = assign;
+  if (range !== undefined) { set.VCO_RANGE = range; set.TRANSPOSE = 0; }
   const out = head.map(([k, v]) => `${k}\t= ${k in set ? set[k] : v}`);
   for (let s = 0; s < S1_STEPS; s++) {
     const ns = steps[s] ?? [];
@@ -137,13 +139,19 @@ export function maxPoly(notes) {
   for (const [, d] of ev) { now += d; if (now > max) max = now; }
   return max;
 }
+// VCO RANGE (0-5 = 64', 32', 16', 8', 4', 2'). PREVIEW_RANGE is the range the page's preview
+// plays at (MIDI note numbers as written): 8', untested by ear on the S-1 (20 Dec 2026). The page's
+// octave switch moves the range from there, so the notes stay as in the MIDI file.
+export const RANGE_FEET = ["64'", "32'", "16'", "8'", "4'", "2'"];
+export const PREVIEW_RANGE = 3;
+export const rangeFor = (oct) => Math.max(0, Math.min(5, PREVIEW_RANGE + oct));
 const gateOf = (steps) => Math.max(1, Math.min(99, Math.round(steps * 100)));
 
 // The S-1 files for a result: [{ name, text }]. With a backup (Map name -> text) the download holds
 // all 64 patterns, with the new ones in place; without one, only the new patterns.
 // head: the sound for the new patterns; assign: ASSIGN_MODE to force (or undefined).
-export function s1Files(r, { head = INIT_SOUND, assign, backup = null } = {}) {
+export function s1Files(r, { head = INIT_SOUND, assign, range, backup = null } = {}) {
   const out = new Map(backup ?? []);
-  for (const p of r.pats) out.set(s1Name(p.slot), writeS1({ head, length: p.length, tempo: r.tempo, steps: p.s1, assign }));
+  for (const p of r.pats) out.set(s1Name(p.slot), writeS1({ head, length: p.length, tempo: r.tempo, steps: p.s1, assign, range }));
   return [...out].sort(([a], [b]) => a.localeCompare(b)).map(([name, text]) => ({ name, text }));
 }

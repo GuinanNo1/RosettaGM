@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { parseMidi, alignToMeter } from '../../../novation/circuit/js/midifile.js';
 import { writeSMF } from '../../../novation/circuit/js/midiwrite.js';
 import { arrange, defaultPicks, files } from '../../t-8/js/m2t8-core.js';
-import { arrangeS1, maxPoly, readS1, writeS1, s1Files, s1Name, headValue, INIT_SOUND } from '../js/s1-core.js';
+import { arrangeS1, maxPoly, readS1, writeS1, s1Files, s1Name, headValue, INIT_SOUND, rangeFor } from '../js/s1-core.js';
 
 const [bdir, mid, outDir, soundArg] = process.argv.slice(2);
 let fail = 0;
@@ -46,6 +46,9 @@ ok(st[4][0].note === 62 && st[4][0].gate === 50 && st[5][0].gate === 50, 'repeat
 const files1 = s1Files(r, {});
 ok(files1.length === 2 && files1[0].name === 'S1_PTN2-01.PRM', 'S-1 files in the same slots as the T-8 (2-01, 2-02)');
 ok(headValue(readS1(files1[0].text).head, 'TEMPO') === '12000' && headValue(readS1(files1[0].text).head, 'LENG') === '16', 'tempo and length');
+const rh = readS1(s1Files(r, { range: rangeFor(-1) })[0].text).head;
+ok(headValue(rh, 'VCO_RANGE') === '2' && headValue(rh, 'TRANSPOSE') === '0', 'octave -1 writes VCO RANGE 16\'');
+ok(headValue(readS1(files1[0].text).head, 'VCO_RANGE') === '2' && rangeFor(0) === 3 && rangeFor(5) === 5, 'no range given keeps the sound\'s; 0 = 8\'');
 ok(s1Name(63) === 'S1_PTN4-16.PRM', 'slot names');
 const blank = writeS1({ length: 16, tempo: 100 });
 ok(blank.split('\n').length === 690, 'a pattern file has 689 lines');
