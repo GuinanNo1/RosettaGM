@@ -3,7 +3,7 @@
 // T-8 drums + bass (roland/t-8/js/m2t8-core.js) and S-1 (./s1-core.js, up to 4 notes a step, one
 // sound for the whole song). One zip per machine, each merged over that machine's backup.
 // J-6 and P-6 buttons are placeholders for later machines.
-import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
+import { parseMidi, alignToMeter, GM_NAMES } from '../../../novation/circuit/js/midifile.js?v=20261220mt';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
@@ -15,7 +15,7 @@ setupMode('m2a');
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const state = { song: null, file: '', drums: [], bass: '', s1: [], s1r: null, s1backup: null, map: {}, r: null, backup: null, orig: {}, edStep: 0, undo: [], clip: null };
-const VERSION_AIRA = '0.9';                                    // MIDI2t8 0.6 + S-1
+const VERSION_AIRA = '0.9.1';                                    // MIDI2t8 0.6 + S-1
 $('#version').textContent = `v${VERSION_AIRA}`;
 const startPick = startPicker($('#start-bank'), $('#start-num'), () => { if (state.song) update(); });
 startPick.fill(Array(SLOTS).fill(''));
@@ -38,7 +38,10 @@ async function load(file) {
   stop(); stopPartPv();
   $('#load-status').textContent = `Reading ${file.name}…`;
   try {
-    const song = parseMidi(await file.arrayBuffer());
+    const raw = parseMidi(await file.arrayBuffer());
+    // Bars follow the meter most of the song is in, not the first one (Ian's Wii Shop: 3/4 + 2/4 lead-in, then 4/4).
+    const al = alignToMeter(raw), song = al.song;
+    state.meterNote = al.changed ? `The file starts in ${raw.timeSig.num}/${raw.timeSig.den}, but most of it is in ${al.meter.num}/${al.meter.den}, so the patterns use ${al.meter.num}/${al.meter.den} bars${al.pad ? `; the song starts after ${Math.round(al.pad / (song.ppq / 4))} sixteenths of silence so the bar lines fall where the ${al.meter.num}/${al.meter.den} part puts them` : ''}.` : '';
     if (!song.sources.some((s) => s.notes.length)) throw new Error('This MIDI file has no notes.');
     const picks = defaultPicks(song);
     const s1 = song.sources.filter((x) => !x.isDrum && x.notes.length && x.id !== picks.bass).sort((a, b) => b.notes.length - a.notes.length)[0];
@@ -183,7 +186,7 @@ function update() {
   state.orig = {}; state.undo = [];                          // a rebuild drops hand edits
   const over = state.backup ? r.pats.filter((p) => slotHasNotes(state.backup, p.slot)).map((p) => slotName(p.slot)) : [];
   const s1r = state.s1r = state.s1.length ? arrangeS1(state.song, r, state.s1, opts().fromBar) : null;
-  const warn = [...r.warn, ...(s1r?.warn ?? [])];
+  const warn = [...(state.meterNote ? [state.meterNote] : []), ...r.warn.filter((w) => !(state.meterNote && w.startsWith('The time signature changes'))), ...(s1r?.warn ?? [])];
   if (s1r) {
     const snd = s1Sound(), mode = +headValue(snd.head, 'ASSIGN_MODE');
     const s1over = state.s1backup ? r.pats.filter((p) => s1HasNotes(state.s1backup, p.slot)).map((p) => slotName(p.slot)) : [];

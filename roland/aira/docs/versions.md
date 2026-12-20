@@ -2,6 +2,7 @@
 
 | Tool | Version | Date | Notes |
 |---|---|---|---|
+| MIDI2Aira | 0.9.1 | 20 Dec 2026 | Bars follow the meter most of the song is in (shared `mainMeter`/`alignToMeter` in midifile.js), not the first one: Ian's Wii Shop (3/4 + 2/4 lead-in, then 4/4) now cuts on 4/4 bars. |
 | MIDI2Aira | 0.9 | 20 Dec 2026 | Polyphony shown: Max notes column per part (most notes at once in the MIDI file), and an S-1 line with the most notes on a step, steps over 4 and notes left out (4 loudest stay, Ian). |
 | MIDI2Aira | 0.8.1 | 20 Dec 2026 | Status text: restoring has worked on Ian's S-1 and T-8. Menu: MIDI2Aira listed once (Make for AIRA Compact); s1DECK and s1_2MIDI planned pages. |
 | MIDI2Aira | 0.8 | 20 Dec 2026 | Ian's first test worked. A blank 2-bar pattern after the song on every machine; the machine buttons are T8 / S1 / J6 / P6, with Dr / Bs for a T-8 part beside its MIDI channel; ▶ on each part plays it from the MIDI file (16 bars from Start at bar). |

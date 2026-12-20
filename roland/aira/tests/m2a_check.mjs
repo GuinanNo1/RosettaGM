@@ -6,7 +6,7 @@
 //                                                         write T-8 + S-1 RESTORE folders
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { parseMidi } from '../../../novation/circuit/js/midifile.js';
+import { parseMidi, alignToMeter } from '../../../novation/circuit/js/midifile.js';
 import { writeSMF } from '../../../novation/circuit/js/midiwrite.js';
 import { arrange, defaultPicks, files } from '../../t-8/js/m2t8-core.js';
 import { arrangeS1, maxPoly, readS1, writeS1, s1Files, s1Name, headValue, INIT_SOUND } from '../js/s1-core.js';
@@ -49,6 +49,12 @@ ok(headValue(readS1(files1[0].text).head, 'TEMPO') === '12000' && headValue(read
 ok(s1Name(63) === 'S1_PTN4-16.PRM', 'slot names');
 const blank = writeS1({ length: 16, tempo: 100 });
 ok(blank.split('\n').length === 690, 'a pattern file has 689 lines');
+
+// Main meter: a 3/4 bar then 4/4 -> 4/4, notes moved a quarter later so bar 2 lands on a 4/4 bar line.
+const m34 = { ...song, timeSig: { num: 3, den: 4 }, timeSigs: [{ tick: 0, num: 3, den: 4 }, { tick: 3 * q, num: 4, den: 4 }] };
+const al = alignToMeter(m34);
+ok(al.meter.num === 4 && al.pad === q && al.song.sources[0].notes[0].tick === song.sources[0].notes[0].tick + q, 'alignToMeter: 4/4, one quarter of padding');
+ok(!alignToMeter(song).changed, 'alignToMeter leaves a plain 4/4 song alone');
 
 // 2. A real backup reads back and rewrites unchanged (motions aside).
 let backup = null;

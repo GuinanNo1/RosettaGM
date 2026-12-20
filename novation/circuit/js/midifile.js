@@ -231,6 +231,7 @@ export function parseMidi(buffer) {
     tempoChanges: tempos.filter((t, i) => i > 0 && Math.abs(t.bpm - tempos[i - 1].bpm) > 0.5).length,
     timeSig: timeSigs.length ? { num: timeSigs[0].num, den: timeSigs[0].den } : { num: 4, den: 4 },
     timeSigChanges: timeSigs.filter((s, i) => i > 0 && (s.num !== timeSigs[i - 1].num || s.den !== timeSigs[i - 1].den)).length,
+    timeSigs: timeSigs.map((s) => ({ tick: s.tick, num: s.num, den: s.den })),   // every meter event, for mainMeter()
     lengthTicks,
     sources,
     collapsed,
@@ -296,4 +297,36 @@ function indexOf(d, seq) {
 export function noteName(n) {
   const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   return `${names[n % 12]}${Math.floor(n / 12) - 1}`;
+}
+
+// The meter most of the song is in (longest total time), and where it first starts: { num, den, tick }.
+// A file like Ian's Wii Shop opens with 3/4 + 3/4 + 2/4 bars and is 4/4 from bar 3; timeSig (the first
+// meter) then cuts every bar in the wrong place. Used by MIDI2Aira (20 Dec 2026); the other MIDI2 tools
+// still use timeSig: docs/meter-handoff.md.
+export function mainMeter(song) {
+  const sigs = song.timeSigs?.length ? song.timeSigs : [{ tick: 0, ...song.timeSig }];
+  const total = {};
+  sigs.forEach((s, i) => {
+    const k = `${s.num}/${s.den}`, end = i + 1 < sigs.length ? sigs[i + 1].tick : Math.max(song.lengthTicks, s.tick);
+    total[k] = (total[k] ?? 0) + Math.max(0, end - s.tick);
+  });
+  const best = Object.entries(total).sort((a, b) => b[1] - a[1])[0][0];
+  const first = sigs.find((s) => `${s.num}/${s.den}` === best);
+  return { num: first.num, den: first.den, tick: first.tick };
+}
+
+// A copy of the song in its main meter, with bar lines where that meter puts them: when the bars
+// before it don't add up to whole bars of it, the notes move later by the difference (silence at the
+// start) so every later bar line lands on a whole bar. Returns { song, meter, pad (ticks added), changed }.
+export function alignToMeter(song) {
+  const meter = mainMeter(song);
+  const bar = song.ppq * 4 * meter.num / meter.den;
+  const lead = ((meter.tick % bar) + bar) % bar;
+  const pad = lead ? bar - lead : 0;
+  const changed = meter.num !== song.timeSig.num || meter.den !== song.timeSig.den || pad > 0;
+  if (!changed) return { song, meter, pad: 0, changed: false };
+  const moved = (n) => ({ ...n, tick: n.tick + pad });
+  const out = { ...song, timeSig: { num: meter.num, den: meter.den }, lengthTicks: song.lengthTicks + pad,
+    sources: song.sources.map((s) => ({ ...s, notes: s.notes.map(moved) })) };
+  return { song: out, meter, pad, changed };
 }
