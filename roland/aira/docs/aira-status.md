@@ -16,6 +16,7 @@ patterns run side by side: same slot numbers, same lengths, so a future Deck can
 
 ## Since 0.7
 
+- 0.10 TESTED on Ian's T-8 + S-1 (20 Dec 2026): runs in time, patterns in sync, S-1 range/pitch right (8' = preview pitch confirmed).
 - 0.7.1/0.7 worked on Ian's S-1 + T-8 (20 Dec 2026). 0.8: blank 2-bar pattern after the song (all machines), T8 button with Dr/Bs beside the channel.
 
 ## How the S-1 side works
