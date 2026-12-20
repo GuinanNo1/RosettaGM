@@ -191,3 +191,9 @@ matches the SH-4d. Re-run the script after new recordings. Not yet in Circuit2SH
 triangles -> 53, whistles/jingle bells -> 54) instead of being dropped. MIDI2SH4d step 4 shows a Drum sounds table with
 a pad picker per GM note, ▶ GM and ▶ recorded hit (audio/tones/index.json "hits"). Pads are labelled by GM slot: kit
 instrument names aren't decoded. MIDI2SH4d also uses `alignToMeter` (docs/meter-handoff.md). Untested on hardware.
+
+## Hardware test, 20 Dec 2026 evening (MIDI2SH4d 0.13, Ian's Wii Shop)
+Passed: the saved SH4d.svd restores and plays through; drum picking works (maracas/claves now heard); the main-meter
+fix puts Wii Shop in 4/4 bars. Octave box: no complaint reported. Next: Ian tries other MIDI files; then, if wanted,
+the Octave box and Drum sounds table in Circuit2SH4d / Move2SH4d (they already get `DRUM_DEFAULT` through `arrange`),
+and kit pad names (not in backups: would need the manual's Rhythm Set List per kit or by-ear labels).
