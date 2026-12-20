@@ -9,6 +9,11 @@ synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d
   Fresh start (Simple default, Ian), Add to my sounds (`writeSh4dgm(svd, bank, start)`), Custom mix
   (`writeSh4dgm(svd, bank, 0, only)`; presets aren't in backups, so preset rows keep their user tone and step 5
   lists presets to save by hand). Converters still only find SH4dGM in user tones 001-128.
+- 20 Dec: 0.6.1 Fresh start also empties all 128 patterns (`emptyPatterns`, `data/sh4d-init-pattern.json` = the unit's
+  own empty pattern) and turns Pattern Chain off. Restore-tested OK on Ian's SH-4d (project files
+  `sh4d/fresh-start-test/SH4d.svd`). Next for v0.2: SH4dGM tones have no category, so the SH-4d's category browser
+  lists them under "No assign" (the model browser's User Tone entry lists 001-256 in order). Decode the tone
+  category byte (one-change backup: give a few INIT tones known categories) and set it per GM family.
 
 - Bank file: `roland/sh-4d/data/sh4dgm-v0.1.bin` = user tones 001-128 of backup-13 (128 x 0x800 bytes). Rebuild it
   from a new backup the same way (PATc +0x10, first 128 records) when v0.2 lands, and re-record `audio/sh4dgm/`.
