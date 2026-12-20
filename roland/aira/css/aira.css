@@ -1,5 +1,9 @@
 /* MIDI2Aira (on top of roland/t-8/css/t8.css) */
-.aira-btns { grid-template-columns: repeat(5, 26px); }
+.aira-btns { grid-template-columns: repeat(4, 26px); }
+.role[data-role="T8"][aria-pressed="true"] { background: var(--dr); }
+.aira-pv { vertical-align: middle; margin-right: 4px; }
+.aira-ch { white-space: nowrap; }
+.aira-t8 { display: inline-grid; grid-template-columns: repeat(2, 26px); vertical-align: middle; margin: 0 0 0 10px; }
 .aira-btns .role:disabled { opacity: 0.35; cursor: default; }
 .role[data-role="BS"][aria-pressed="true"] { background: var(--m1); }
 .aira-s1backup { margin: 6px 0; }
