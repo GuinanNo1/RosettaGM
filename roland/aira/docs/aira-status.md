@@ -36,4 +36,5 @@ patterns run side by side: same slot numbers, same lengths, so a future Deck can
 
 - J-6 (chord synth) and P-6 (sampler): need a backup from each to read the pattern files; add a writer
   beside s1-core.js, enable the J6/P6 buttons, one zip each. E-4 has no sequencer.
+- s1DECK (`roland/aira/s1deck/`) and s1_2MIDI (`roland/aira/s1-2midi/`): "Planned" pages and menu entries (Ian, 20 Dec 2026); build them next.
 - S-1 step editing in the editor; per-pattern sound choice; an AIRA Deck that chains the machines.

@@ -54,12 +54,17 @@ def menu_groups():
         groups[0][2].extend((d["path"], d["menu"]) for d in m["devices"])
     groups.append(("General MIDI Packs", None, [(t["path"], t["name"]) for t in TOOLS if t["kind"] == "pack"]))
     items = [("converters/", "Converter finder"), ("head", FMT["midi"]["menu"])]
-    items += [(t["path"], t["name"]) for t in conv if "midi" in t["to"]]
+    label = lambda t: t["name"] + (" (soon)" if t.get("soon") else "")
+    items += [(t["path"], label(t)) for t in conv if "midi" in t["to"]]
+    # One heading per device; a converter that makes files for several devices (MIDI2Aira: T-8 and
+    # S-1) is listed once, under the first of them, so no heading repeats it (Ian, 20 Dec 2026).
+    listed = set()
     for d in DEVICES:
-        mine = [t for t in conv if any(FMT[f].get("device") == d["id"] for f in t["to"])]
+        mine = [t for t in conv if t["path"] not in listed and any(FMT[f].get("device") == d["id"] for f in t["to"] if f != "midi")]
         if mine:
             items.append(("head", "Make for " + DATA["deviceMenu"].get(d["id"], d["name"])))
-            items += [(t["path"], t["name"]) for t in mine]
+            items += [(t["path"], label(t)) for t in mine]
+            listed.update(t["path"] for t in mine)
     groups.append(("MIDI Converters", "navconv", items))
     groups.append(("Decks &amp; Makers", None, [(t["path"], t["name"] + (" (soon)" if t.get("soon") else "")) for t in TOOLS if t["kind"] == "deck"]))
     groups.append(("Pack Trimming", None, [(t["path"], t["name"]) for t in TOOLS if t["kind"] == "trim"]))
@@ -185,7 +190,7 @@ def finder_grid(page, ind):
         for c in cols:
             hit = [t for t in conv if r in t["from"] and c in t["to"]]
             if hit:
-                cells.append("<td>" + "<br>".join(f'<a href="{rel(t["path"], page)}">{esc(t["name"])}</a>' + (f'<small>{esc(t["note"])}</small>' if t.get("note") else "") for t in hit) + "</td>")
+                cells.append("<td>" + "<br>".join(f'<a href="{rel(t["path"], page)}">{esc(t["name"])}</a>' + (" (soon)" if t.get("soon") else "") + (f'<small>{esc(t["note"])}</small>' if t.get("note") else "") for t in hit) + "</td>")
             elif r == c:
                 cells.append('<td class="same"></td>')
             else:

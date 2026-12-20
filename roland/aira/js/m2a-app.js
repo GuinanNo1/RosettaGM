@@ -3,19 +3,19 @@
 // T-8 drums + bass (roland/t-8/js/m2t8-core.js) and S-1 (./s1-core.js, up to 4 notes a step, one
 // sound for the whole song). One zip per machine, each merged over that machine's backup.
 // J-6 and P-6 buttons are placeholders for later machines.
-import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
+import { parseMidi, alignToMeter, GM_NAMES } from '../../../novation/circuit/js/midifile.js?v=20261220mt';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
 import { createPlayer } from '../../t-8/js/t8-play.js?v=20261220ai';
 import { arrange, autoGrid, stepsPerBar, defaultPicks, drumNotes, files, slotHasNotes, slotName, slotPath, DRUM_MAP, VOICE_NAMES, SLOTS, VERSION } from '../../t-8/js/m2t8-core.js?v=20261213ed';
-import { arrangeS1, s1Files, readS1, readS1Backup, s1HasNotes, headValue, INIT_SOUND, ASSIGN } from './s1-core.js?v=20261220ai';
+import { arrangeS1, maxPoly, s1Files, readS1, readS1Backup, s1HasNotes, headValue, INIT_SOUND, ASSIGN } from './s1-core.js?v=20261220ai';
 setupMode('m2a');
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const state = { song: null, file: '', drums: [], bass: '', s1: [], s1r: null, s1backup: null, map: {}, r: null, backup: null, orig: {}, edStep: 0, undo: [], clip: null };
-const VERSION_AIRA = '0.8';                                    // MIDI2t8 0.6 + S-1
+const VERSION_AIRA = '0.9.1';                                    // MIDI2t8 0.6 + S-1
 $('#version').textContent = `v${VERSION_AIRA}`;
 const startPick = startPicker($('#start-bank'), $('#start-num'), () => { if (state.song) update(); });
 startPick.fill(Array(SLOTS).fill(''));
@@ -38,7 +38,10 @@ async function load(file) {
   stop(); stopPartPv();
   $('#load-status').textContent = `Reading ${file.name}…`;
   try {
-    const song = parseMidi(await file.arrayBuffer());
+    const raw = parseMidi(await file.arrayBuffer());
+    // Bars follow the meter most of the song is in, not the first one (Ian's Wii Shop: 3/4 + 2/4 lead-in, then 4/4).
+    const al = alignToMeter(raw), song = al.song;
+    state.meterNote = al.changed ? `The file starts in ${raw.timeSig.num}/${raw.timeSig.den}, but most of it is in ${al.meter.num}/${al.meter.den}, so the patterns use ${al.meter.num}/${al.meter.den} bars${al.pad ? `; the song starts after ${Math.round(al.pad / (song.ppq / 4))} sixteenths of silence so the bar lines fall where the ${al.meter.num}/${al.meter.den} part puts them` : ''}.` : '';
     if (!song.sources.some((s) => s.notes.length)) throw new Error('This MIDI file has no notes.');
     const picks = defaultPicks(song);
     const s1 = song.sources.filter((x) => !x.isDrum && x.notes.length && x.id !== picks.bass).sort((a, b) => b.notes.length - a.notes.length)[0];
@@ -73,7 +76,7 @@ function renderParts() {
     const t8sub = t8 ? `<span class="trackbtns aira-t8" role="group" aria-label="T-8 drums or bass for ${esc(s.name)}">${sub('DR', 'Dr', 'T-8 drums')}${sub('BS', 'Bs', 'T-8 bass (one part)')}</span>` : '';
     return `<tr><td><button type="button" class="t8-mini aira-pv" data-pv="${s.id}" aria-pressed="${partPv.id === s.id}" title="Hear this part from the MIDI file (16 bars from Start at bar)">${partPv.id === s.id ? '■' : '▶'}</button> ${esc(s.name)}</td>
       <td class="c-roles"><div class="trackbtns aira-btns" role="group" aria-label="AIRA machine for ${esc(s.name)}"><button type="button" class="role" data-id="${s.id}" data-role="T8" aria-pressed="${t8}" title="${t8 ? 'Click again to leave this part out' : 'Play this part on the T-8 (drums or bass: pick beside the channel)'}">T8</button>${btn('S1', 'S1', 'Play this part on the S-1 (up to 4 notes at a time; several parts can share it)')}${btn('J6', 'J6', 'J-6: coming later', true)}${btn('P6', 'P6', 'P-6: coming later', true)}</div></td>
-      <td class="aira-ch">${s.channel + 1}${t8sub}</td><td>${esc(s.isDrum ? 'Drums' : GM_NAMES[s.program] ?? '')}</td><td class="c-num">${s.notes.length}</td><td>${range}</td></tr>`;
+      <td class="aira-ch">${s.channel + 1}${t8sub}</td><td>${esc(s.isDrum ? 'Drums' : GM_NAMES[s.program] ?? '')}</td><td class="c-num">${s.notes.length}</td><td class="c-num" title="The most notes this part plays at once">${maxPoly(s.notes)}</td><td>${range}</td></tr>`;
   });
   $('#parts tbody').innerHTML = rows.join('');
   renderDrums();
@@ -183,7 +186,7 @@ function update() {
   state.orig = {}; state.undo = [];                          // a rebuild drops hand edits
   const over = state.backup ? r.pats.filter((p) => slotHasNotes(state.backup, p.slot)).map((p) => slotName(p.slot)) : [];
   const s1r = state.s1r = state.s1.length ? arrangeS1(state.song, r, state.s1, opts().fromBar) : null;
-  const warn = [...r.warn, ...(s1r?.warn ?? [])];
+  const warn = [...(state.meterNote ? [state.meterNote] : []), ...r.warn.filter((w) => !(state.meterNote && w.startsWith('The time signature changes'))), ...(s1r?.warn ?? [])];
   if (s1r) {
     const snd = s1Sound(), mode = +headValue(snd.head, 'ASSIGN_MODE');
     const s1over = state.s1backup ? r.pats.filter((p) => s1HasNotes(state.s1backup, p.slot)).map((p) => slotName(p.slot)) : [];
@@ -191,6 +194,7 @@ function update() {
     if (s1r.chords && mode !== 2 && mode !== 3 && !$('#s1-poly').checked) warn.push(`The S-1 part has chords on ${s1r.chords} step${s1r.chords > 1 ? 's' : ''}, but the S-1 sound is set to ${ASSIGN[mode] ?? 'Mono'}, so it plays one note at a time. Tick "Switch to Poly" to hear the chords.`);
   }
   renderS1Sound();
+  $('#s1-poly-note').textContent = s1r ? `The S1 part${state.s1.length > 1 ? 's play' : ' plays'} up to ${s1r.maxNotes} note${s1r.maxNotes === 1 ? '' : 's'} on a step${s1r.busy ? `; ${s1r.busy} step${s1r.busy > 1 ? 's have' : ' has'} more than the S-1's 4, so ${s1r.dropped} quiet note${s1r.dropped === 1 ? ' is' : 's are'} left out (the 4 loudest stay)` : ', within the S-1\'s 4 voices'}.` : '';
   if (over.length) warn.unshift(`${over.length === 1 ? 'Pattern' : 'Patterns'} ${over.join(', ')} in your backup already ${over.length === 1 ? 'holds' : 'hold'} notes: the new ${over.length === 1 ? 'pattern replaces it' : 'patterns replace them'}.`);
   $('#warnings').innerHTML = warn.map((w) => `<li>${esc(w)}</li>`).join('');
   renderPats();

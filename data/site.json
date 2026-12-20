@@ -237,7 +237,7 @@
   "t-8": "T-8",
   "sh-4d": "SH-4d",
   "seqtrak": "SEQTRAK",
-  "aira": "AIRA"
+  "aira": "AIRA Compact (T-8, S-1)"
  },
  "tools": [
   {
@@ -487,6 +487,18 @@
    ]
   },
   {
+   "name": "s1_2MIDI",
+   "path": "roland/aira/s1-2midi/",
+   "kind": "converter",
+   "from": [
+    "s-1"
+   ],
+   "to": [
+    "midi"
+   ],
+   "soon": true
+  },
+  {
    "name": "MIDI2SH4d",
    "path": "roland/sh-4d/midi2sh4d/",
    "kind": "converter",
@@ -590,6 +602,12 @@
    "name": "t8DECK",
    "path": "roland/t-8/t8deck/",
    "kind": "deck"
+  },
+  {
+   "name": "s1DECK",
+   "path": "roland/aira/s1deck/",
+   "kind": "deck",
+   "soon": true
   },
   {
    "name": "SH4dDECK",

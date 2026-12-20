@@ -187,6 +187,7 @@ hardware recordings stay local; the repo only describes the method.
   MIDI2Rhythm (already bar-aligned), project switching on the Tracks, the parked "one pattern
   per project" option.
 - `<maker>/<device>/docs/versions.md`: the version shown on each tool page of that family.
+- `docs/meter-handoff.md`: MIDI files whose first meter isn't the main one (Wii Shop); MIDI2Aira uses `mainMeter`/`alignToMeter`, the other MIDI2 tools still need it; future "follow meter changes".
 - `README.md`: RosettaGM layout; `novation/circuit/README.md`: Circuit files and test
   commands (run from `novation/circuit/`, with the repo root served on port 8765).
 
