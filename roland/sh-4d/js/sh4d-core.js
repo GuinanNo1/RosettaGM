@@ -203,6 +203,28 @@ export function writePatterns(svd, pats, tones, chain = false) {
   return u8;
 }
 
+// ---------- GM drums -> kit pads ----------
+// SH-4d kits have pads on notes 36-62, laid out GM-style (36 kick, 38 snare, 42 closed hat). GM drum notes
+// outside that go to the closest pad by default (20 Dec 2026, Ian: Wii Shop's maracas and claves were
+// dropped); MIDI2SH4d's drum map lets the user pick any pad or leave a sound out.
+export const GM_DRUM_NAMES = { 27: 'High Q', 28: 'Slap', 29: 'Scratch Push', 30: 'Scratch Pull', 31: 'Sticks', 32: 'Square Click', 33: 'Metronome Click', 34: 'Metronome Bell',
+  35: 'Acoustic Bass Drum', 36: 'Bass Drum 1', 37: 'Side Stick', 38: 'Acoustic Snare', 39: 'Hand Clap', 40: 'Electric Snare', 41: 'Low Floor Tom', 42: 'Closed Hi-Hat',
+  43: 'High Floor Tom', 44: 'Pedal Hi-Hat', 45: 'Low Tom', 46: 'Open Hi-Hat', 47: 'Low-Mid Tom', 48: 'Hi-Mid Tom', 49: 'Crash Cymbal 1', 50: 'High Tom', 51: 'Ride Cymbal 1',
+  52: 'Chinese Cymbal', 53: 'Ride Bell', 54: 'Tambourine', 55: 'Splash Cymbal', 56: 'Cowbell', 57: 'Crash Cymbal 2', 58: 'Vibraslap', 59: 'Ride Cymbal 2', 60: 'Hi Bongo',
+  61: 'Low Bongo', 62: 'Mute Hi Conga', 63: 'Open Hi Conga', 64: 'Low Conga', 65: 'High Timbale', 66: 'Low Timbale', 67: 'High Agogo', 68: 'Low Agogo', 69: 'Cabasa',
+  70: 'Maracas', 71: 'Short Whistle', 72: 'Long Whistle', 73: 'Short Guiro', 74: 'Long Guiro', 75: 'Claves', 76: 'Hi Wood Block', 77: 'Low Wood Block', 78: 'Mute Cuica',
+  79: 'Open Cuica', 80: 'Mute Triangle', 81: 'Open Triangle', 82: 'Shaker', 83: 'Jingle Bell', 84: 'Belltree', 85: 'Castanets', 86: 'Mute Surdo', 87: 'Open Surdo' };
+export const gmDrumName = (n) => GM_DRUM_NAMES[n] ?? `Note ${n}`;
+// Default pad for GM drum notes outside 36-62: the nearest sound of the same kind.
+export const DRUM_DEFAULT = { 27: 37, 28: 39, 29: 39, 30: 39, 31: 37, 32: 37, 33: 37, 34: 53, 35: 36,
+  63: 60, 64: 61, 65: 50, 66: 47, 67: 56, 68: 56, 69: 42, 70: 42, 71: 54, 72: 54, 73: 42, 74: 46, 75: 37,
+  76: 37, 77: 37, 78: 60, 79: 61, 80: 53, 81: 53, 82: 42, 83: 54, 84: 54, 85: 37, 86: 41, 87: 43 };
+// Pad for GM note n: map[n] when set (null or '' = leave out), else n itself (36-62) or DRUM_DEFAULT.
+export function drumPad(n, map = {}) {
+  if (n in map) { const v = map[n]; return v === '' || v == null ? null : +v; }
+  return n >= DRUM_LO && n <= DRUM_HI ? n : DRUM_DEFAULT[n] ?? null;
+}
+
 // ---------- MIDI -> patterns ----------
 // song: parseMidi() result. opts: { assign: { sourceId: part 0-3 }, start: slot, steps: 16|32|64
 // (read as 1, 2 or 4 bars of the song's meter: 12/8 makes 24 or 48-step patterns), fromBar (1-based), count (max patterns), name, blank (add an empty 2-bar pattern at the end) }.
@@ -236,8 +258,8 @@ export function arrange(song, opts) {
     for (const e0 of src.notes) {
       let e = e0;
       if (k === RHYTHM) {                                  // one step per hit, on the kit's notes 36-62
-        const note = e.note === 35 ? 36 : e.note;
-        if (note < DRUM_LO || note > DRUM_HI) { noDrum++; continue; }
+        const note = drumPad(e.note, opts.drumMap);
+        if (note == null) { noDrum++; continue; }
         e = { ...e, note, dur: Math.min(e.dur, q * 0.8) };
       }
       const exact = e.tick / q, s0 = Math.round(exact) - from;
@@ -260,7 +282,7 @@ export function arrange(song, opts) {
   if (opts.blank && pats.length < room) pats.push({ slot: opts.start + pats.length, length: 32, tempo: song.tempo, blank: true,
     name: `${(opts.name || '').slice(0, 12).trimEnd()} END`.trim(), parts: [0, 1, 2, 3, 4].map(() => Array.from({ length: 32 }, () => [])) });
   else if (opts.blank) warn.push('No slot left for the closing blank pattern.');
-  if (noDrum) warn.push(`${noDrum} drum hit${noDrum > 1 ? 's' : ''} left out: notes outside 35-62 have no rhythm instrument.`);
+  if (noDrum) warn.push(`${noDrum} drum hit${noDrum > 1 ? 's' : ''} left out (set to Leave out in the drum map, or a note with no pad).`);
   if (dropped) warn.push(`${dropped} note${dropped > 1 ? 's' : ''} left out: more than ${MAX_NOTES} notes at once on one part.`);
   if (offGrid) warn.push(`${offGrid} note${offGrid > 1 ? 's' : ''} between 16ths moved to the nearest step.`);
   if (song.tempo < 40 || song.tempo > 300) warn.push('The SH-4d tempo range is 40 to 300 BPM: the tempo is clamped.');

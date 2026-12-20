@@ -1,6 +1,6 @@
 // Shared page bits for MIDI2SH4d and SH4d2MIDI: tone picker (group, then name), pattern roll
 // drawing and a small WebAudio preview player.
-import { toneLabel, toneIndex, sh4dgmState, sh4dgmNames, writeSh4dgm, readTone } from './sh4d-core.js?v=20261215g';
+import { toneLabel, toneIndex, sh4dgmState, sh4dgmNames, writeSh4dgm, readTone } from './sh4d-core.js?v=20261220d';
 import { SongPreview } from '../../../native-instruments/maschine/js/m2mid/preview.js?v=20261207s';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -139,7 +139,7 @@ export async function playGm(btn, { events, ppq, tempo, program, drums = false }
 // Tone audio previews (recordings of the SH-4d's own tones, made separately). Manifest at
 // roland/sh-4d/audio/tones/index.json: { base?: url prefix, tones: { "MSB.LSB.PC": file } } (PC 0-based,
 // kits as 86.64.PC). Until it exists, toneAudioBtn returns an empty, hidden button.
-let toneAudio = null, toneEl = null, toneBtn = null;
+let toneAudio = null, toneHits = {}, toneEl = null, toneBtn = null;
 export async function loadToneAudio(url) {
   try {
     const r = await fetch(url); if (!r.ok) return (toneAudio ??= {});
@@ -147,6 +147,7 @@ export async function loadToneAudio(url) {
     const base = j.base ? new URL(j.base, url) : new URL('.', url);
     // Several manifests merge (audio/tones/ for presets and kits, audio/sh4dgm/ for the SH4dGM user tones).
     toneAudio = { ...toneAudio, ...Object.fromEntries(Object.entries(j.tones ?? {}).map(([k, f]) => [k, new URL(f, base).href])) };
+    Object.assign(toneHits, Object.fromEntries(Object.entries(j.hits ?? {}).map(([k, f]) => [k, new URL(f, base).href])));   // "86.64.PC.NOTE": one kit pad
   } catch { toneAudio ??= {}; }
   return toneAudio;
 }
@@ -157,13 +158,20 @@ export const hasToneAudio = (t) => !!(t && (t.msb !== 87 || t.sh4dgm) && toneAud
 export function stopToneAudio() { if (toneEl) { toneEl.onended = null; toneEl.pause(); toneEl.removeAttribute('src'); toneEl.load(); toneEl = null; } if (toneBtn) { toneBtn.innerHTML = PLAY_ICON; toneBtn.classList.remove('on'); } toneBtn = null; }
 // A ▶ button for tone t (getTone() is read on each press, so the button follows the picker).
 export function toneAudioBtn(getTone) {
+  return audioBtn(() => { const t = getTone(); return hasToneAudio(t) ? toneAudio[`${t.msb}.${t.lsb}.${t.pc}`] : null; }, 'Hear this tone (recorded on an SH-4d)');
+}
+// A ▶ for one pad of a preset kit: getHit() returns { pc, note } (kit 0-based, pad note 36-62) or null.
+export function hitAudioBtn(getHit) {
+  return audioBtn(() => { const h = getHit(); return h ? toneHits[`86.64.${h.pc}.${h.note}`] ?? null : null; }, 'Hear this pad of the kit (recorded on an SH-4d)');
+}
+function audioBtn(getUrl, title) {
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'playbtn'; b.innerHTML = PLAY_ICON; b.title = 'Hear this tone (recorded on an SH-4d)';
-  const sync = () => { b.hidden = !hasToneAudio(getTone()); };
+  b.type = 'button'; b.className = 'playbtn'; b.innerHTML = PLAY_ICON; b.title = title;
+  const sync = () => { b.hidden = !getUrl(); };
   b.addEventListener('click', () => {
     const again = toneBtn === b; stopToneAudio(); if (again) return;
-    const t = getTone(); if (!hasToneAudio(t)) return;
-    toneEl = new Audio(); toneEl.src = toneAudio[`${t.msb}.${t.lsb}.${t.pc}`]; const el = toneEl; el.onended = () => { if (toneEl === el) stopToneAudio(); };
+    const url = getUrl(); if (!url) return;
+    toneEl = new Audio(); toneEl.src = url; const el = toneEl; el.onended = () => { if (toneEl === el) stopToneAudio(); };
     el.play().catch(() => { if (toneEl === el) stopToneAudio(); });
     toneBtn = b; b.classList.add('on'); b.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8"/></svg>';
   });

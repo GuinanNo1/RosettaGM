@@ -154,3 +154,5 @@ ol.steps li { margin: 4px 0; }
 #start { width: 4.5em; font: inherit; }
 .gmmap .shplay.sgmplay::after { content: 'SH4dGM'; }
 .sgm-rec { font: 600 0.7rem var(--head); font-style: normal; color: var(--accent); margin-left: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+#drummap .playbtn { display: inline-flex; margin-right: 6px; vertical-align: middle; }
+#drummap td:nth-child(3) { white-space: nowrap; }
