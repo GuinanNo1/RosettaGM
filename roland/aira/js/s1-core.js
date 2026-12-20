@@ -82,6 +82,7 @@ export const s1HasNotes = (backup, i) => { const t = backup?.get(s1Name(i)); ret
 // Each note goes to its nearest step; a note longer than a step is written as a tie (gate 100 and
 // the same note on the next steps, as the S-1 records ties), the last step's gate is what's left.
 // Up to 4 notes a step: the loudest stay (held notes before new ones at the same velocity).
+// maxNotes: the most notes on one step before that; busy: steps that had more than 4.
 // Adds p.s1 = [per] of [{ note, vel, gate, tie, len }] to each pattern (tie: continues the note
 // before; len: the note's length in steps, for the preview). Returns { notes, dropped, chords, warn }.
 export function arrangeS1(song, r, ids, fromBar = 1) {
@@ -108,8 +109,9 @@ export function arrangeS1(song, r, ids, fromBar = 1) {
   }
   // Gate 100 followed by the same note reads as a tie: keep separate notes apart.
   cells.forEach((c, k) => { if (c) for (const e of c.values()) if (e.gate === 100 && !cells[k + 1]?.get(e.note)?.tie && cells[k + 1]?.has(e.note)) e.gate = 99; });
-  // Polyphony: the S-1 plays 4 notes a step.
-  let dropped = 0, chords = 0;
+  // Polyphony: the S-1 plays 4 notes a step. maxNotes/busy: before dropping, for the page's summary.
+  let dropped = 0, chords = 0, maxNotes = 0, busy = 0;
+  cells.forEach((c) => { if (c) { maxNotes = Math.max(maxNotes, c.size); if (c.size > S1_VOICES) busy++; } });
   cells.forEach((c, k) => {
     if (!c || c.size <= S1_VOICES) { if (c && [...c.values()].filter((e) => !e.tie).length + [...c.values()].filter((e) => e.tie).length > 1) chords++; return; }
     chords++;
@@ -126,7 +128,14 @@ export function arrangeS1(song, r, ids, fromBar = 1) {
   });
   const warn = [];
   if (dropped) warn.push(`${dropped} S-1 note${dropped > 1 ? 's' : ''} left out: the S-1 plays up to 4 notes at a time, so the quietest notes in bigger chords were dropped.`);
-  return { notes: count - dropped, dropped, chords, warn };
+  return { notes: count - dropped, dropped, chords, maxNotes, busy, warn };
+}
+// The most notes a part plays at once (from the MIDI file, before any step rounding).
+export function maxPoly(notes) {
+  const ev = notes.flatMap((n) => [[n.tick, 1], [n.tick + Math.max(1, n.dur), -1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  let now = 0, max = 0;
+  for (const [, d] of ev) { now += d; if (now > max) max = now; }
+  return max;
 }
 const gateOf = (steps) => Math.max(1, Math.min(99, Math.round(steps * 100)));
 

@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { parseMidi } from '../../../novation/circuit/js/midifile.js';
 import { writeSMF } from '../../../novation/circuit/js/midiwrite.js';
 import { arrange, defaultPicks, files } from '../../t-8/js/m2t8-core.js';
-import { arrangeS1, readS1, writeS1, s1Files, s1Name, headValue, INIT_SOUND } from '../js/s1-core.js';
+import { arrangeS1, maxPoly, readS1, writeS1, s1Files, s1Name, headValue, INIT_SOUND } from '../js/s1-core.js';
 
 const [bdir, mid, outDir, soundArg] = process.argv.slice(2);
 let fail = 0;
@@ -36,6 +36,8 @@ const padId = song.sources.find((s) => s.name === 'Pad').id;
 const s1 = arrangeS1(song, r, [padId]);
 ok(r.pats.length === 2 && r.pats.every((p) => p.s1.length === 16), 'S-1 steps on every T-8 pattern, same length');
 ok(s1.dropped === 1 && s1.warn.length === 1, 'fifth chord note dropped and reported');
+ok(s1.maxNotes === 5 && s1.busy === 1, 'polyphony summary: 5 notes at most, 1 step over 4');
+ok(maxPoly(song.sources.find((s) => s.name === 'Pad').notes) === 5, 'maxPoly of the pad part');
 const st = readS1(writeS1({ length: 16, tempo: r.tempo, steps: r.pats[0].s1 })).steps;
 ok(st[0].length === 4 && st[0].every((n) => n.gate === 100), 'step 1: 4-note chord, gate 100 (tie)');
 ok(st[1].every((n) => n.gate === 100) && st[2].length === 4 && st[2].every((n) => n.gate === 99), 'tie carried on step 2, ends on step 3');
