@@ -109,6 +109,16 @@
    "name": "Roland",
    "devices": [
     {
+     "id": "aira",
+     "path": "roland/aira/",
+     "name": "AIRA Compact",
+     "menu": "AIRA Compact (T-8, S-1)",
+     "status": "alpha",
+     "statusText": "For testing",
+     "kind": "Roland AIRA Compact: T-8, S-1 (J-6, P-6 planned)",
+     "blurb": "MIDI2Aira turns a MIDI file into patterns for several AIRA Compact machines at once: drums and bass on the T-8, up to four-note parts on the S-1, with the same pattern numbers and lengths on each so they play side by side. One zip per machine for its RESTORE drive. The T-8 tools have their own page."
+    },
+    {
      "id": "t-8",
      "path": "roland/t-8/",
      "name": "T-8",
@@ -117,7 +127,7 @@
      "status": "alpha",
      "statusText": "For testing",
      "kind": "Roland T-8 (AIRA Compact)",
-     "blurb": "MIDI2t8 turns a MIDI file into T-8 patterns: the drum parts on the T-8's six drum sounds and one part on its bass, cut into patterns of up to 32 steps for the T-8's RESTORE drive. Restoring has worked on a T-8. t82MIDI saves the patterns in a T-8 backup as a General MIDI file. t8DECK makes and edits all 64 patterns, with a drum grid and a bass piano roll."
+     "blurb": "MIDI2Aira (formerly MIDI2t8) turns a MIDI file into T-8 patterns: the drum parts on the T-8's six drum sounds and one part on its bass, cut into patterns of up to 32 steps for the T-8's RESTORE drive. Restoring has worked on a T-8. t82MIDI saves the patterns in a T-8 backup as a General MIDI file. t8DECK makes and edits all 64 patterns, with a drum grid and a bass piano roll."
     },
     {
      "id": "sh-4d",
@@ -204,6 +214,11 @@
    "device": "t-8"
   },
   {
+   "id": "s-1",
+   "label": "S-1",
+   "device": "aira"
+  },
+  {
    "id": "sh-4d",
    "label": "SH-4d",
    "device": "sh-4d"
@@ -221,7 +236,8 @@
   "maschine": "Maschine",
   "t-8": "T-8",
   "sh-4d": "SH-4d",
-  "seqtrak": "SEQTRAK"
+  "seqtrak": "SEQTRAK",
+  "aira": "AIRA"
  },
  "tools": [
   {
@@ -448,14 +464,15 @@
    ]
   },
   {
-   "name": "MIDI2t8",
-   "path": "roland/t-8/midi2t8/",
+   "name": "MIDI2Aira",
+   "path": "roland/aira/midi2aira/",
    "kind": "converter",
    "from": [
     "midi"
    ],
    "to": [
-    "t-8"
+    "t-8",
+    "s-1"
    ]
   },
   {
@@ -598,6 +615,7 @@
   "maschinegm/": "native-instruments/maschine/",
   "seqtrakgm/": "yamaha/seqtrak/",
   "trackergm/": "polyend/tracker/",
-  "t8gm/": "roland/t-8/"
+  "t8gm/": "roland/t-8/",
+  "roland/t-8/midi2t8/": "roland/aira/midi2aira/"
  }
 }

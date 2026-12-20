@@ -1,18 +1,22 @@
-// MIDI2t8 page: a Standard MIDI File -> Roland T-8 pattern files (zip with BASS/ and RHYTHM/ for
-// the T-8's RESTORE drive), merged over the user's backup when one is added. Writer and arranger:
-// roland/t-8/js/m2t8-core.js (also run by roland/t-8/tests/m2t8_check.mjs).
+// MIDI2Aira page (grown from MIDI2t8, 20 Dec 2026): a Standard MIDI File -> Roland AIRA Compact
+// patterns that run side by side, slot for slot and step for step, so they can be chained together:
+// T-8 drums + bass (roland/t-8/js/m2t8-core.js) and S-1 (./s1-core.js, up to 4 notes a step, one
+// sound for the whole song). One zip per machine, each merged over that machine's backup.
+// J-6 and P-6 buttons are placeholders for later machines.
 import { parseMidi, GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
-import { createPlayer } from './t8-play.js?v=20261213ed';
-import { arrange, autoGrid, stepsPerBar, defaultPicks, drumNotes, files, slotHasNotes, slotName, slotPath, DRUM_MAP, VOICE_NAMES, SLOTS, VERSION } from './m2t8-core.js?v=20261213ed';
-setupMode('m2t8');
+import { createPlayer } from '../../t-8/js/t8-play.js?v=20261220ai';
+import { arrange, autoGrid, stepsPerBar, defaultPicks, drumNotes, files, slotHasNotes, slotName, slotPath, DRUM_MAP, VOICE_NAMES, SLOTS, VERSION } from '../../t-8/js/m2t8-core.js?v=20261213ed';
+import { arrangeS1, s1Files, readS1, readS1Backup, s1HasNotes, headValue, INIT_SOUND, ASSIGN } from './s1-core.js?v=20261220ai';
+setupMode('m2a');
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const state = { song: null, file: '', drums: [], bass: '', map: {}, r: null, backup: null, orig: {}, edStep: 0, undo: [], clip: null };
-$('#version').textContent = `v${VERSION}`;
+const state = { song: null, file: '', drums: [], bass: '', s1: [], s1r: null, s1backup: null, map: {}, r: null, backup: null, orig: {}, edStep: 0, undo: [], clip: null };
+const VERSION_AIRA = '0.7.1';                                    // MIDI2t8 0.6 + S-1
+$('#version').textContent = `v${VERSION_AIRA}`;
 const startPick = startPicker($('#start-bank'), $('#start-num'), () => { if (state.song) update(); });
 startPick.fill(Array(SLOTS).fill(''));
 const showSteps = (on) => document.querySelectorAll('.after-load').forEach((e) => { e.hidden = !on; });
@@ -36,7 +40,9 @@ async function load(file) {
   try {
     const song = parseMidi(await file.arrayBuffer());
     if (!song.sources.some((s) => s.notes.length)) throw new Error('This MIDI file has no notes.');
-    Object.assign(state, { song, file: file.name, map: {}, ...defaultPicks(song) });
+    const picks = defaultPicks(song);
+    const s1 = song.sources.filter((x) => !x.isDrum && x.notes.length && x.id !== picks.bass).sort((a, b) => b.notes.length - a.notes.length)[0];
+    Object.assign(state, { song, file: file.name, map: {}, ...picks, s1: s1 ? [s1.id] : [] });
     $('#load-status').textContent = '';
     const sig = `${song.timeSig.num}/${song.timeSig.den}`;
     const bars = Math.ceil(song.lengthTicks / (song.ppq * 4 * song.timeSig.num / song.timeSig.den));
@@ -56,11 +62,13 @@ async function load(file) {
 // ---------- Step 2: parts ----------
 function renderParts() {
   const rows = state.song.sources.filter((s) => s.notes.length).map((s) => {
-    const role = state.drums.includes(s.id) ? 'DR' : state.bass === s.id ? 'BS' : 'OFF';
-    const btn = (r, label, title) => `<button type="button" class="role" data-id="${s.id}" data-role="${r}" aria-pressed="${role === r}" title="${title}">${label}</button>`;
+    const role = state.drums.includes(s.id) ? 'DR' : state.bass === s.id ? 'BS' : state.s1.includes(s.id) ? 'S1' : 'OFF';
+    const btn = (r, label, title, off) => off
+      ? `<button type="button" class="role" data-role="${r}" disabled title="${title}">${label}</button>`
+      : `<button type="button" class="role" data-id="${s.id}" data-role="${r}" aria-pressed="${role === r}" title="${role === r ? 'Click again to leave this part out' : title}">${label}</button>`;
     const range = s.isDrum ? '' : `${noteName(s.range[0])}–${noteName(s.range[1])}`;
     return `<tr><td>${esc(s.name)}</td>
-      <td class="c-roles"><div class="roles">${btn('BS', 'Bass', 'Play this part on the T-8 bass')}${btn('DR', 'Drums', 'Play this part on the T-8 drums')}${btn('OFF', 'Off', 'Leave this part out')}</div></td>
+      <td class="c-roles"><div class="trackbtns aira-btns" role="group" aria-label="AIRA machine for ${esc(s.name)}">${btn('DR', 'Dr', 'Play this part on the T-8 drums')}${btn('BS', 'Bs', 'Play this part on the T-8 bass (one part)')}${btn('S1', 'S1', 'Play this part on the S-1 (up to 4 notes at a time; several parts can share it)')}${btn('J6', 'J6', 'J-6: coming later', true)}${btn('P6', 'P6', 'P-6: coming later', true)}</div></td>
       <td>${s.channel + 1}</td><td>${esc(s.isDrum ? 'Drums' : GM_NAMES[s.program] ?? '')}</td><td class="c-num">${s.notes.length}</td><td>${range}</td></tr>`;
   });
   $('#parts tbody').innerHTML = rows.join('');
@@ -69,10 +77,13 @@ function renderParts() {
 $('#parts').addEventListener('click', (ev) => {
   const b = ev.target.closest('.role'); if (!b) return;
   const { id, role } = b.dataset;
+  const was = b.getAttribute('aria-pressed') === 'true';   // a second click leaves the part out
   state.drums = state.drums.filter((d) => d !== id);
+  state.s1 = state.s1.filter((d) => d !== id);
   if (state.bass === id) state.bass = '';
-  if (role === 'DR') state.drums.push(id);
-  if (role === 'BS') state.bass = id;                      // one bass part: the old one goes off
+  if (!was && role === 'DR') state.drums.push(id);
+  if (!was && role === 'BS') state.bass = id;              // one bass part: the old one goes off
+  if (!was && role === 'S1') state.s1.push(id);
   renderParts();
 });
 
@@ -111,15 +122,48 @@ function update() {
   const r = state.r = arrange(state.song, opts());
   state.orig = {}; state.undo = [];                          // a rebuild drops hand edits
   const over = state.backup ? r.pats.filter((p) => slotHasNotes(state.backup, p.slot)).map((p) => slotName(p.slot)) : [];
-  const warn = [...r.warn];
+  const s1r = state.s1r = state.s1.length ? arrangeS1(state.song, r, state.s1, opts().fromBar) : null;
+  const warn = [...r.warn, ...(s1r?.warn ?? [])];
+  if (s1r) {
+    const snd = s1Sound(), mode = +headValue(snd.head, 'ASSIGN_MODE');
+    const s1over = state.s1backup ? r.pats.filter((p) => s1HasNotes(state.s1backup, p.slot)).map((p) => slotName(p.slot)) : [];
+    if (s1over.length) warn.unshift(`S-1 pattern${s1over.length === 1 ? '' : 's'} ${s1over.join(', ')} in your S-1 backup already ${s1over.length === 1 ? 'holds' : 'hold'} notes: the new ${s1over.length === 1 ? 'pattern replaces it' : 'patterns replace them'}.`);
+    if (s1r.chords && mode !== 2 && mode !== 3 && !$('#s1-poly').checked) warn.push(`The S-1 part has chords on ${s1r.chords} step${s1r.chords > 1 ? 's' : ''}, but the S-1 sound is set to ${ASSIGN[mode] ?? 'Mono'}, so it plays one note at a time. Tick "Switch to Poly" to hear the chords.`);
+  }
+  renderS1Sound();
   if (over.length) warn.unshift(`${over.length === 1 ? 'Pattern' : 'Patterns'} ${over.join(', ')} in your backup already ${over.length === 1 ? 'holds' : 'hold'} notes: the new ${over.length === 1 ? 'pattern replaces it' : 'patterns replace them'}.`);
   $('#warnings').innerHTML = warn.map((w) => `<li>${esc(w)}</li>`).join('');
   renderPats();
   $('#first-slot').textContent = r.pats.length ? `${slotName(r.pats[0].slot)} to ${slotName(r.pats.at(-1).slot)}` : '';
   $('#tempo-note').textContent = `${Math.round(r.tempo)} BPM for this song${r.grid === 8 ? ' (steps are 8ths)' : ''}`;
-  $('#play-status').textContent = `${r.pats.length} pattern${r.pats.length === 1 ? '' : 's'}, ${r.drumHits} drum hits, ${r.bassNotes} bass notes.`;
+  $('#play-status').textContent = `${r.pats.length} pattern${r.pats.length === 1 ? '' : 's'}, ${r.drumHits} drum hits, ${r.bassNotes} bass notes${s1r ? `, ${s1r.notes} S-1 notes` : ''}.`;
+  $('#s1-tempo').textContent = `${Math.round(r.tempo)} BPM`;
+  document.querySelectorAll('.s1-only').forEach((e) => { e.hidden = !s1r; });
   renderEditPicker();
 }
+
+// ---------- S-1 sound: one for the whole song ----------
+// Each S-1 pattern carries its own sound, so "patch N" is the sound of pattern N in the user's S-1
+// backup; without a backup the new patterns get the S-1's blank (INIT) sound.
+const s1Pick = startPicker($('#s1-bank'), $('#s1-num'), () => { if (state.song) update(); });
+s1Pick.fill(Array(SLOTS).fill(''));
+function s1Sound() {
+  const t = state.s1backup?.get(`S1_PTN${Math.floor(s1Pick.value / 16) + 1}-${String(s1Pick.value % 16 + 1).padStart(2, '0')}.PRM`);
+  return t ? { head: readS1(t).head, from: slotName(s1Pick.value) } : { head: INIT_SOUND, from: '' };
+}
+// ASSIGN_MODE to write: Poly when the part has chords, the sound is Mono or Unison and the box is ticked.
+function s1Assign() {
+  const mode = +headValue(s1Sound().head, 'ASSIGN_MODE');
+  return state.s1r?.chords && $('#s1-poly').checked && mode < 2 ? 2 : undefined;
+}
+function renderS1Sound() {
+  const snd = s1Sound(), mode = +headValue(snd.head, 'ASSIGN_MODE');
+  $('#s1-pick').hidden = !state.s1backup;
+  $('#s1-sound-note').textContent = snd.from
+    ? `The sound of pattern ${snd.from} in your S-1 backup (${ASSIGN[mode] ?? '?'}) plays every new S-1 pattern.`
+    : 'No S-1 backup added: the new S-1 patterns get the S-1\'s blank sound (a square wave, Poly). Add your S-1 backup in step 1 to use one of your own sounds.';
+}
+$('#s1-poly').addEventListener('change', () => { if (state.song) update(); });
 
 const ROWS = [['AC', 'AC'], ['BD', 'BD'], ['SD', 'SD'], ['LT', 'Tom'], ['HT', 'Clp'], ['CH', 'CH'], ['OH', 'OH']];
 function renderPats() {
@@ -132,6 +176,10 @@ function renderPats() {
     }
     g += '<b>Bass</b>';
     for (let s = 0; s < p.length; s++) { const b = p.bass[s]; g += `<i data-s="${s}" class="${b.state === 1 ? 'bs' : b.state === 2 ? 'tie' : ''}" title="${b.state === 1 ? noteName(b.note) : ''}"></i>`; }
+    if (p.s1 && state.s1r) {
+      g += '<b>S-1</b>';
+      for (let s = 0; s < p.length; s++) { const c = p.s1[s] ?? []; g += `<i data-s="${s}" class="${c.some((e) => !e.tie) ? 's1' : c.length ? 's1t' : ''}" title="${c.map((e) => noteName(e.note)).join(' ')}"></i>`; }
+    }
     const bar = (opts().fromBar - 1) + i * r.bars + 1;
     const ed = state.orig[p.slot] ? ' <em class="t8-edited">edited</em>' : '';
     return `<div class="t8-pat" data-i="${i}"><h4><button type="button" class="t8-mini" data-i="${i}" aria-pressed="false" title="Play this pattern">▶</button>${slotName(p.slot)}${ed} <span>bar ${bar}</span></h4><div class="t8-grid" style="--n:${p.length}">${g}</div></div>`;
@@ -168,6 +216,13 @@ function renderEditor() {
   for (let s = 0; s < p.length; s++) {
     const b = p.bass[s];
     g += `<button type="button" data-k="BS" data-s="${s}" class="${b.state === 1 ? 'bs' : b.state === 2 ? 'tie' : ''}${s === state.edStep ? ' sel' : ''}${s % 4 ? '' : ' beat'}" title="Bass step ${s + 1}">${b.state === 1 ? noteName(b.note).replace('#', '♯') : b.state === 2 ? '–' : ''}${b.accent ? '!' : ''}${b.slide ? '/' : ''}</button>`;
+  }
+  if (p.s1 && state.s1r) {                                  // the S-1 lane: shown, not edited here (yet)
+    g += '<b>S-1</b>';
+    for (let s = 0; s < p.length; s++) {
+      const c = p.s1[s] ?? [], hit = c.filter((e) => !e.tie);
+      g += `<span class="s1c${hit.length ? ' on' : c.length ? ' tie' : ''}${s % 4 ? '' : ' beat'}" data-s="${s}" title="S-1 step ${s + 1}${c.length ? ': ' + c.map((e) => noteName(e.note) + (e.tie ? ' (held)' : '')).join(', ') : ''}">${hit.length ? noteName(hit[0].note).replace('#', '♯') + (hit.length > 1 ? `+${hit.length - 1}` : '') : c.length ? '–' : ''}</span>`;
+    }
   }
   $('#ed-grid').style.setProperty('--n', p.length);
   $('#ed-grid').innerHTML = g;
@@ -220,6 +275,7 @@ $('#ed-slide').addEventListener('change', () => { const p = editPat(); if (!p) r
 $('#ed-clear').addEventListener('click', () => {
   const p = editPat(); if (!p) return; const before = clone(p);
   p.rhythm = p.rhythm.map(() => ({})); p.bass = p.bass.map(() => ({ state: 0 }));
+  if (p.s1) p.s1 = p.s1.map(() => []);
   changed(p, before);
 });
 $('#ed-copy').addEventListener('click', () => {
@@ -263,18 +319,18 @@ const player = createPlayer({
   tempo: () => state.r.tempo,
   onStep(pi, s) {
     const p = state.r.pats[pi]; if (!p) return;
-    document.querySelectorAll('.t8-grid i.play, #ed-grid button.play').forEach((e) => e.classList.remove('play'));
+    document.querySelectorAll('.t8-grid i.play, #ed-grid .play').forEach((e) => e.classList.remove('play'));
     const el = document.querySelector(`.t8-pat[data-i="${pi}"]`);
     document.querySelectorAll('.t8-pat.now').forEach((e) => e !== el && e.classList.remove('now'));
     if ($('#ed-follow').checked) follow.at(pi, p.slot, el);
     if (el) { el.classList.add('now'); el.querySelectorAll(`i[data-s="${s}"]`).forEach((e) => e.classList.add('play')); }
-    if (editPat() === p) document.querySelectorAll(`#ed-grid button[data-s="${s}"]`).forEach((e) => e.classList.add('play'));
+    if (editPat() === p) document.querySelectorAll(`#ed-grid [data-s="${s}"]`).forEach((e) => e.classList.add('play'));
   },
   onStop() {
     follow.reset();
     $('#play').textContent = 'Play preview';
     document.querySelectorAll('.t8-pat.now').forEach((e) => e.classList.remove('now'));
-    document.querySelectorAll('.t8-grid i.play, #ed-grid button.play').forEach((e) => e.classList.remove('play'));
+    document.querySelectorAll('.t8-grid i.play, #ed-grid .play').forEach((e) => e.classList.remove('play'));
     $('#ed-play').setAttribute('aria-pressed', 'false'); $('#ed-playon').setAttribute('aria-pressed', 'false');
     document.querySelectorAll('.t8-mini[aria-pressed="true"]').forEach((e) => { e.setAttribute('aria-pressed', 'false'); e.textContent = '▶'; e.title = 'Play this pattern'; });
   },
@@ -330,16 +386,36 @@ $('#backup').addEventListener('change', async (ev) => {
   startNote(); if (state.song) update();
 });
 
-// ---------- Step 5: download ----------
+// The S-1 backup (step 1): its sounds for the S-1 sound picker, and the rest of its patterns for the download.
+$('#s1backup').addEventListener('change', async (ev) => {
+  const m = await readS1Backup(ev.target.files);
+  state.s1backup = m.size ? m : null;
+  $('#s1backup-status').textContent = !m.size ? 'No S-1 pattern files (S1_PTN1-01.PRM …) found in that folder.'
+    : `S-1 backup added: ${m.size} pattern${m.size === 1 ? '' : 's'}${m.size < SLOTS ? ` (${SLOTS - m.size} missing)` : ''}.`;
+  s1Pick.fill(Array.from({ length: SLOTS }, (_, i) => (s1HasNotes(state.s1backup, i) ? '•' : '')), s1Pick.value);
+  if (state.song) update(); else renderS1Sound();
+});
+renderS1Sound();
+
+// ---------- Step 5: download, one zip per AIRA machine ----------
+const baseName = () => state.file.replace(/\.(mid|midi|rmi|kar)$/i, '');
+function saveZip(list, name) {
+  const enc = new TextEncoder();
+  const blob = writeZip(list.map((f) => ({ name: f.name, data: enc.encode(f.text) })));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+$('#build-s1').addEventListener('click', () => {
+  const r = state.r; if (!r?.pats.length || !state.s1r) return;
+  const list = s1Files(r, { head: s1Sound().head, assign: s1Assign(), backup: state.s1backup });
+  saveZip(list, `${baseName()} S-1.zip`);
+  $('#build-s1-status').textContent = `Saved ${list.length} S-1 pattern files (${r.pats.length} new).`;
+});
 
 $('#build').addEventListener('click', () => {
   const r = state.r; if (!r?.pats.length) return;
-  const enc = new TextEncoder();
   const list = files(r, { shuffle: shuffle(), backup: state.backup, blank: !useBackup() });
-  const blob = writeZip(list.map((f) => ({ name: f.name, data: enc.encode(f.text) })));
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `${state.file.replace(/\.(mid|midi|rmi|kar)$/i, '')} T-8.zip`;
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  saveZip(list, `${baseName()} T-8.zip`);
   $('#build-status').textContent = `Saved ${list.length} pattern files (${r.pats.length} new).`;
 });
