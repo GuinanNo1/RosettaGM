@@ -22,9 +22,8 @@
 <link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
-<script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-sh4dgm')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 <link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
-<link rel="stylesheet" href="../css/sh4d.css?v=20261215k">
+<link rel="stylesheet" href="../css/sh4d.css?v=20261220a">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -132,72 +131,104 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>SH4d<span class="gm">GM</span> <span>General MIDI tones for the Roland SH-4d</span> <em class="badge" title="Versions of the SH4dGM map and of this page">For testing · map <span id="version">v0.2</span> · page 0.5</em></h1>
-    <p class="lede">128 General MIDI user tones for the SH-4d (SH4dGM v0.1), and a map of the SH-4d preset tone and rhythm kit that stands in for each General MIDI instrument and drum kit. <a href="../midi2sh4d/">MIDI2SH4d</a>, <a href="../circuit2sh4d/">Circuit2SH4d</a> and <a href="../move2sh4d/">Move2SH4d</a> start each part on the SH4dGM user tone for its instrument (or on the preset if you keep your own user tones), and <a href="../sh4d2midi/">SH4d2MIDI</a> uses the map backwards.</p>
-    <p class="btnrow"><a class="btn" href="#get">Download SH4dGM v0.1</a></p>
-    <div class="modebar">
-      <label class="modeswitch big" title="Simple shows the main choices; Advanced shows every option">
-        <span class="ms-simple">Simple</span>
-        <input type="checkbox" id="advanced" role="switch" aria-label="Advanced mode">
-        <span class="ms-adv">Advanced</span>
-      </label>
-      <p class="modenote adv">You're in <b>Advanced mode</b>: the SH4dGM-only backup and the swap list are shown.</p>
-      <p class="modenote changed" id="mode-changed" hidden></p>
-    </div>
+    <h1>SH4d<span class="gm">GM</span> <span>General MIDI tones for the Roland SH-4d</span> <em class="badge" title="Versions of the SH4dGM tones and of this page">For testing · tones v0.1 · page 0.6</em></h1>
+    <p class="lede">128 General MIDI sounds for the SH-4d, as user tones. The SH-4d only takes new sounds from a full backup, so you get them in five steps below. <a href="../midi2sh4d/">MIDI2SH4d</a>, <a href="../circuit2sh4d/">Circuit2SH4d</a> and <a href="../move2sh4d/">Move2SH4d</a> use these tones.</p>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="panel" id="v01">
-    <h2>SH4dGM v0.1 user tones</h2>
-    <p class="alpha">The tones mix oscillator models (PCM, SH-4d, Cross FM and others) and will need further editing. Built by RosettaGM from Novation Circuit TracksGM patches, then edited by ear on an SH-4d.</p>
-    <p class="small-note">General MIDI instrument n is user tone n (bank select MSB 87, LSB 0, program change n). Press ▶ to hear one note of each tone, recorded on an SH-4d (C4; basses C2). All play chords except the leads 081-088.</p>
-    <h3 id="get">Download: add SH4dGM v0.1 to your SH-4d</h3>
-    <p class="small-note">Add your own backup (<code>SH4d.svd</code>) to have the SH4dGM set added to your user tones. If you'd prefer to swap out some of the standard presets to act as General MIDI sounds, use the <a href="#map">Preset map</a> to build your own custom set.</p>
-    <ol class="small-note savesteps">
-      <li>Back up the SH-4d: hold [EXIT] while you switch it on, then copy <code>SH4d.svd</code> from the BACKUP folder of the SH-4D drive. Keep that copy.</li>
-      <li>Drop the backup here. RosettaGM copies the 128 SH4dGM tones into user tones 001-128 and saves a new <code>SH4d.svd</code>. Your patterns, kits, settings and user tones 129-256 stay as they are.</li>
-      <li>Restore it: hold [START] while you switch the SH-4d on, put the new <code>SH4d.svd</code> (exactly that name, the only file) in the RESTORE folder, eject, then press [ENTER].</li>
-    </ol>
-    <label class="drop" id="drop-bk">
-      <input type="file" id="bk" accept=".svd,.SVD">
-      <span class="drop-main">Drop your <code>SH4d.svd</code> here, or <u>choose the file</u></span>
-      <span class="drop-sub">The tones go into a copy of this backup. Nothing is uploaded.</span>
-    </label>
-    <p class="status" id="bk-status"></p>
-    <p class="btnrow" id="bk-row" hidden><label id="bk-ok-wrap" hidden><input type="checkbox" id="bk-ok"> Replace my user tones 001-128</label> <button type="button" class="btn" id="bk-save">Download SH4d.svd with SH4dGM v0.1</button></p>
-    <div class="adv sh-only">
-      <ul class="warnings errors"><li><b>Warning: make sure you have a working backup of your original SH4d.svd first, and keep it safe.</b> The SH4dGM-only backup replaces ALL 256 of your user tones: 001-128 become SH4dGM v0.1 and 129-256 go back to INIT TONE. Restoring it loses every user tone of your own. Your patterns, kits and settings stay as they are.</li></ul>
-      <p class="btnrow"><label><input type="checkbox" id="only-ok"> I have a safe copy of my original backup</label> <button type="button" class="btn" id="only-save" disabled>Download an SH4dGM-only SH4d.svd</button></p>
+<main class="wrap sgm">
+  <section class="panel sgm-step" id="step1" data-step="1">
+    <h2><b>1</b> Backup <span>Back up your SH-4d</span></h2>
+    <div class="sgm-body">
+      <p>The SH-4d saves all your patterns and sounds together in one backup file. New sounds can overwrite your own work, so a full backup comes first.</p>
+      <ol class="savesteps">
+        <li>Switch the SH-4d off, then hold [EXIT] while you switch it on. It shows up on your computer as a drive.</li>
+        <li>Copy <code>SH4d.svd</code> from the BACKUP folder to your computer.</li>
+        <li>Keep that copy safe: you'll use it in step 2, and it's how you get your old SH-4d back.</li>
+      </ol>
+      <p class="small-note"><b>Tip:</b> the SH-4d only restores a file named exactly <code>SH4d.svd</code>, so keep each backup in its own folder with a name that says what it is (for example <code>SH-4d backup 2026-12-20</code>).</p>
+      <p class="btnrow"><button type="button" class="btn" id="done1">My backup is safe: next</button></p>
     </div>
-    <div class="tablewrap"><table class="tracks gmmap" id="v01-tones"><thead><tr><th class="c-play">Hear</th><th class="c-num">User tone</th><th>General MIDI instrument</th><th>OSC model</th><th>Voices</th></tr></thead><tbody></tbody></table></div>
   </section>
-  <section class="panel">
-    <h2 id="map">Preset map: General MIDI instruments</h2>
-    <p class="small-note">Audition the map: <b>▶ SH-4d</b> plays the preset as recorded on an SH-4d, <b>▶ GM</b> plays the General MIDI sound it stands for (EP_GM samples). <b>Try…</b> opens a picker on that row so you can hear other presets<span class="adv">; a different pick goes on the <a href="#swaps">swap list</a> at the bottom, kept in this browser only</span>.<span class="adv"> To compare with the map's pick, use <b>▶ SH-4d</b> in the Hear column: <b>Undo swap</b> removes your pick.</span></p>
-    <p class="small-note">Synth parts 1-4 play these on MIDI channels 1-4 of the SH-4d (bank select MSB 88 for all presets). Program numbers count from 1, as in the manual.</p>
-    <div class="tablewrap"><table class="tracks gmmap" id="gm-tones"><thead><tr><th class="c-play">Hear</th><th>General MIDI instrument</th><th>SH-4d tone</th><th>OSC model</th><th>Category</th><th class="c-num">MSB</th><th class="c-num">LSB</th><th class="c-num">PC</th><th class="c-try">Try another</th></tr></thead><tbody></tbody></table></div>
+
+  <section class="panel sgm-step" id="step2" data-step="2">
+    <h2><b>2</b> Upload <span>Add your backup to this page</span></h2>
+    <div class="sgm-body">
+      <label class="drop" id="drop-bk">
+        <input type="file" id="bk" accept=".svd,.SVD">
+        <span class="drop-main">Drop your <code>SH4d.svd</code> here, or <u>choose the file</u></span>
+        <span class="drop-sub">The tones go into a copy of this backup. Nothing leaves your computer.</span>
+      </label>
+      <p class="status" id="bk-status"></p>
+    </div>
   </section>
-  <section class="panel">
-    <h2>Parts that play chords</h2>
-    <p class="small-note">Synth Lead and Synth Bass tones often play one note at a time, so a part that plays chords swaps them for these polyphonic tones (General MIDI instruments from the one named up to the next row).</p>
+
+  <section class="panel sgm-step" id="step3" data-step="3">
+    <h2><b>3</b> Choose <span>Pick the set you want</span></h2>
+    <div class="sgm-body">
+      <div class="sgm-choices" role="radiogroup" aria-label="Which set to build">
+        <label class="sgm-choice"><input type="radio" name="kind" value="fresh" checked><b>Fresh start <em class="sgm-rec">Simple</em></b><span>Only SH4dGM sounds: they replace all 256 of your user tones (001-128 SH4dGM, 129-256 empty). Your patterns and kits stay.</span></label>
+        <label class="sgm-choice"><input type="radio" name="kind" value="add"><b>Add to my sounds</b><span>The 128 SH4dGM tones go into free user tones. Your patterns, kits and your own tones stay.</span></label>
+        <label class="sgm-choice"><input type="radio" name="kind" value="mix"><b>Custom mix</b><span>For each General MIDI instrument, pick the SH4dGM tone or one of the SH-4d's own presets.</span></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel sgm-step" id="step4" data-step="4">
+    <h2><b>4</b> Build <span>Check the sounds and build your file</span></h2>
+    <div class="sgm-body">
+      <div class="sgm-k" data-k="fresh">
+        <p>SH4dGM goes into user tones 001-128: General MIDI instrument 1 is user tone 001, and so on. User tones 129-256 are emptied (INIT TONE).</p>
+      </div>
+      <div class="sgm-k" data-k="add">
+        <p class="sh-opts"><label>Put the 128 tones in user tones <input type="number" id="start" min="1" max="129" value="1"></label> <span id="range"></span></p>
+        <p class="small-note" id="add-note"></p>
+      </div>
+      <div class="sgm-k" data-k="mix">
+        <p>Each row puts one sound in user tone 001-128. <b>SH4dGM</b> rows get the SH4dGM tone. <b>Preset</b> rows keep what is in that user tone now: the SH-4d can't copy its presets into a backup, so step 5 lists the presets to save there yourself on the SH-4d.</p>
+        <p class="btnrow"><button type="button" class="btn" id="mix-all-sh">All SH4dGM</button> <button type="button" class="btn" id="mix-all-pre">All presets</button></p>
+      </div>
+      <p class="alpha sgm-k" data-k="fresh add">The tones mix oscillator models (PCM, SH-4d, Cross FM and others) and will need more editing. Press ▶ to hear one note of each, recorded on an SH-4d. All play chords except the leads 081-088.</p>
+      <div class="tablewrap sgm-k" data-k="fresh add"><table class="tracks gmmap" id="v01-tones"><thead><tr><th class="c-play">Hear</th><th class="c-num">User tone</th><th>General MIDI instrument</th><th>OSC model</th><th>Voices</th></tr></thead><tbody></tbody></table></div>
+      <div class="tablewrap sgm-k" data-k="mix"><table class="tracks gmmap" id="gm-tones"><thead><tr><th class="c-play">Hear</th><th>General MIDI instrument</th><th>Use</th><th>SH-4d preset</th><th>OSC model</th><th class="c-try">Try another preset</th></tr></thead><tbody></tbody></table></div>
+      <ul class="warnings errors" id="lose" hidden></ul>
+      <p class="btnrow"><label id="lose-ok-wrap" hidden><input type="checkbox" id="lose-ok"> I understand, and I have kept my original backup</label> <button type="button" class="btn" id="build">Build my SH4d.svd</button></p>
+    </div>
+  </section>
+
+  <section class="panel sgm-step" id="step5" data-step="5">
+    <h2><b>5</b> Download <span>Save it and restore it on the SH-4d</span></h2>
+    <div class="sgm-body">
+      <p class="btnrow"><button type="button" class="btn" id="save">Download SH4d.svd</button></p>
+      <p class="status" id="built"></p>
+      <ol class="savesteps">
+        <li>Keep the new file in its own named folder, apart from your original backup.</li>
+        <li>Switch the SH-4d off, then hold [START] while you switch it on.</li>
+        <li>Copy the new <code>SH4d.svd</code> into the RESTORE folder (it must be the only file there), eject the drive, then press [ENTER] on the SH-4d.</li>
+      </ol>
+      <div id="presets" hidden>
+        <h3 class="sh-sub">Then save these presets into user tones</h3>
+        <p class="small-note">On the SH-4d, pick each preset and write it to the user tone shown.</p>
+        <pre class="swaplist" id="presetlist"></pre>
+        <p class="btnrow"><button type="button" class="btn" id="presetcopy">Copy list</button></p>
+      </div>
+    </div>
+  </section>
+
+  <details class="panel sgm-ref">
+    <summary>Reference: what the converters play when SH4dGM isn't on the SH-4d</summary>
+    <p class="small-note">With your own sounds in user tones 001-128, MIDI2SH4d, Circuit2SH4d and Move2SH4d start parts on these presets, and SH4d2MIDI reads them back as General MIDI.</p>
+    <h3 class="sh-sub">Parts that play chords</h3>
+    <p class="small-note">Synth lead and bass presets often play one note at a time, so a part that plays chords uses these instead (from the instrument named up to the next row).</p>
     <div class="tablewrap"><table class="tracks gmmap" id="gm-poly"><thead><tr><th class="c-play">Hear</th><th>From General MIDI instrument</th><th>SH-4d tone</th><th>OSC model</th><th class="c-num">MSB</th><th class="c-num">LSB</th><th class="c-num">PC</th></tr></thead><tbody></tbody></table></div>
-  </section>
-  <section class="panel">
-    <h2>Drum kits</h2>
-    <p class="small-note">The rhythm part (R) plays these (bank select MSB 86, LSB 64). A General MIDI file's drum kit is the program on channel 10; kits in between use the kit above them in this list.</p>
-    <div class="tablewrap"><table class="tracks gmmap" id="gm-kits"><thead><tr><th class="c-play">Hear</th><th>General MIDI drum kit</th><th>SH-4d kit</th><th class="c-num">PC</th><th class="c-try">Try another</th></tr></thead><tbody></tbody></table></div>
-  </section>
-  <section class="panel adv" id="swaps">
-    <h2>Your swap list</h2>
-    <p class="small-note">Rows where you picked a different sound with Try…, as "map pick -> your pick". Copy the list into the chat or an issue to change the map. Kept in this browser until you clear it.</p>
-    <pre class="swaplist" id="swaplist"></pre>
-    <p class="btnrow"><button type="button" class="btn" id="swapcopy">Copy list</button> <button type="button" class="btn" id="swapclear">Clear</button></p>
-  </section>
+    <h3 class="sh-sub">Drum kits</h3>
+    <p class="small-note">The rhythm part plays these (bank select MSB 86, LSB 64). Kits in between use the kit above them.</p>
+    <div class="tablewrap"><table class="tracks gmmap" id="gm-kits"><thead><tr><th class="c-play">Hear</th><th>General MIDI drum kit</th><th>SH-4d kit</th><th class="c-num">PC</th></tr></thead><tbody></tbody></table></div>
+  </details>
 </main>
 <footer class="wrap sitefoot">
   <p>Not affiliated with Roland; product names are trademarks of their owners. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/sh4dgm-pack.js?v=20261215k"></script>
+<script type="module" src="../js/sh4dgm-pack.js?v=20261220a"></script>
 </body>
 </html>

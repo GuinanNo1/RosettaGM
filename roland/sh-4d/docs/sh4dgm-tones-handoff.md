@@ -5,6 +5,11 @@ synthesis from INIT like TracksGM (Ian's model), with the preset map (`data/sh4d
 
 ## Published on the site (15 Dec 2026, late)
 
+- 20 Dec: SH4dGM page 0.6 = five steps (Backup, Upload, Choose, Build, Download), each greyed until reached.
+  Fresh start (Simple default, Ian), Add to my sounds (`writeSh4dgm(svd, bank, start)`), Custom mix
+  (`writeSh4dgm(svd, bank, 0, only)`; presets aren't in backups, so preset rows keep their user tone and step 5
+  lists presets to save by hand). Converters still only find SH4dGM in user tones 001-128.
+
 - Bank file: `roland/sh-4d/data/sh4dgm-v0.1.bin` = user tones 001-128 of backup-13 (128 x 0x800 bytes). Rebuild it
   from a new backup the same way (PATc +0x10, first 128 records) when v0.2 lands, and re-record `audio/sh4dgm/`.
 - `sh4d-core.js`: `sh4dgmState` (bank / sh4dgm / empty / own / none), `writeSh4dgm`, `sh4dgmSourceTone` (chords on

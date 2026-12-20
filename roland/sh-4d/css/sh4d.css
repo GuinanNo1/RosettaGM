@@ -122,3 +122,34 @@ ol.steps li { margin: 4px 0; }
 .sh-only { margin: 12px 0; }
 .sh-only .warnings { margin-bottom: 8px; }
 #get, #map { scroll-margin-top: 70px; }
+
+/* SH4dGM page 0.6: five steps (Backup, Upload, Choose, Build, Download). Steps not reached yet are greyed
+   and show only their heading; a step opens when the one before it is done. */
+.sgm { display: flex; flex-direction: column; gap: 14px; }
+.sgm-step h2 b { font: 700 1rem var(--mono); width: 30px; height: 30px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--accent); color: var(--panel); flex: none; }
+.sgm-step h2 span { font: 500 1rem var(--body); color: var(--muted); }
+.sgm-step h2 { text-transform: uppercase; letter-spacing: 0.04em; flex-wrap: wrap; }
+.sgm-step h2 span { text-transform: none; letter-spacing: 0; }
+.sgm-step.locked { opacity: 0.45; }
+.sgm-step.locked h2 b { background: var(--muted); }
+.sgm-step.locked .sgm-body { display: none; }
+.sgm-step.done h2 b::before { content: '✓'; }
+.sgm-step.done h2 b { font-size: 0; }
+.sgm-step.done h2 b::before { font-size: 1rem; }
+.sgm-body { display: flex; flex-direction: column; gap: 10px; }
+.sgm-body p, .sgm-body ol { margin: 0; max-width: 78ch; }
+.sgm-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.sgm-choice { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: baseline; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.sgm-choice:hover { border-color: var(--accent); }
+.sgm-choice:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.sgm-choice span { grid-column: 2; color: var(--muted); font-size: 0.88rem; }
+.sgm-k[hidden] { display: none !important; }
+.sgm-use { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.sgm-use button { font: 600 0.78rem var(--head); padding: 3px 9px; border: 0; background: var(--panel); color: var(--ink); cursor: pointer; }
+.sgm-use button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.gmmap tr.pre td:not(.c-play):not(:nth-child(3)) { background: var(--soft); }
+.sgm-ref summary { cursor: pointer; font: 600 1rem var(--head); }
+.sgm-ref[open] summary { margin-bottom: 4px; }
+#start { width: 4.5em; font: inherit; }
+.gmmap .shplay.sgmplay::after { content: 'SH4dGM'; }
+.sgm-rec { font: 600 0.7rem var(--head); font-style: normal; color: var(--accent); margin-left: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
