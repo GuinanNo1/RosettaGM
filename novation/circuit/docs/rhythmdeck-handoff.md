@@ -84,3 +84,7 @@ lock until the knob is turned (Arrhythmia, github.com/llcoolkm/arrhythmia, MIT,
   tail Arrhythmia uses for its own block (`docs/dev/design/project-extension-block.md`).
   `writeRhythm` copies unedited bytes, so that block survives a save here.
 - No code from either was copied.
+
+## Help text (0.7.6, 22 Dec 2026)
+
+Behind an i button beside Drum grid / Piano roll / Tracker: `js/pw/infotip.js`, `setHint(help, prompt)`; see "Help text" in `docs/tracksdeck-editing-handoff.md`.

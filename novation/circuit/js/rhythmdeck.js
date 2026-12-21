@@ -5,10 +5,11 @@
 // the browser's copy of the pack (js/rhythm.js writeRhythm), Download pack writes the zip.
 import { readZip, writeZipDeflate } from './vendor/zip.js';
 import { RhythmProject, packProjects } from './rd/rproject.js?v=20261219t6';
-import { buildPanel } from './rd/rpanel.js?v=20261219t6';
+import { buildPanel } from './rd/rpanel.js?v=20261222i';
 import { MACRO_KEYS, MACRO_DEFAULTS, hpHz, lpHz } from './rd/rplayer.js?v=20261219mo';
 import { rhythmTuneSemis } from './c2c/macros.js';
 import { MidiKeys } from './pw/keys.js?v=20261122a';
+import { infoTip } from './pw/infotip.js?v=20261222i';
 import { MidiOut } from './pw/midiout.js?v=20261219mo';
 import { mountMidi } from './pw/midiui.js?v=20261219mo';
 
@@ -567,6 +568,7 @@ function bindUI() {
     try { localStorage.setItem('circuitgm-rhythmdeck-keys', size); } catch { /* private mode */ }
   };
   document.querySelectorAll('#keysize button').forEach((b) => b.addEventListener('click', () => setKeySize(b.dataset.size)));
+  $('#keysize').parentElement.after(infoTip('Keys play the selected track\'s sample at that note (A-K row, Z/X octave); 1-8 choose the track; Space plays; R records.', 'Help for the keyboard').btn);
   let size = 'm';
   try { size = localStorage.getItem('circuitgm-rhythmdeck-keys') || 'm'; } catch { /* private mode */ }
   setKeySize(/^[sml]$/.test(size) ? size : 'm');

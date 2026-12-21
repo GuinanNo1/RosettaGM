@@ -68,7 +68,6 @@
 .rdlist li.on { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--ink); }
 .rdlist li.on .play, .rdlist li.playing .play { color: var(--accent); }
 #pack-default { width: 100%; text-align: left; }
-.dock .dockhint { margin: 0; max-width: 30em; font-size: .78rem; color: var(--faint); }
 
 /* Drum grid (0.3, js/rd/rgrid.js): TracksDECK's grid (css/tracksdeck.css) with eight rows, each in
    its track's colour and numbered; the chosen step has a white ring. */
