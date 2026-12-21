@@ -13,13 +13,14 @@ Each tool page shows its version next to its status badge, so you can tell which
 | Circuit2MIDI | 0.9 | alpha 0.9 |
 | Circuit2Circuit | 0.9 | For testing · v0.9 |
 | CircuitTrim | 0.6 | alpha 0.6 |
-| TracksDECK (was PatchWorker) | 0.36 | For testing · v0.36 (title line under the menu) |
-| RhythmDECK | 0.7.5 | For testing · v0.7.5 (title line under the menu) |
+| TracksDECK (was PatchWorker) | 0.37 | For testing · v0.37 (title line under the menu) |
+| RhythmDECK | 0.7.6 | For testing · v0.7.6 (title line under the menu) |
 | TracksMAKER, RhythmMAKER | – | Coming soon (placeholder pages) |
 
 Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 
 ## RhythmDECK
+- **0.7.6** (22 Dec 2026): the help text under the pads is behind an **i** button beside Drum grid, Piano roll and Tracker (Ian): point at it to read it, click to keep it open (click again, elsewhere or Esc closes it). Only short messages and what the panel waits for (choose a project, Clear, Duplicate, Save, a sample flip) still show on the page. The keyboard's help line has its own i. Shared `js/pw/infotip.js`; test `tests/ui_infotip.cjs`.
 - **0.7.5** (19 Dec 2026): Sample and Note views (Ian): the step shown in the box under the LCD has a white ring on its pad; ←→ on the computer keyboard choose the step in every step view (they worked only by chance before, and stopped after a visit to the drum grid); in a 32-step pattern the pads turn to the step's page. Test `tests/ui_rhythmdeck_padsel.cjs`.
 - **0.7.4** (19 Dec 2026): fix (Ian): after opening another pack, samples already heard in the first pack (by slot number, e.g. Red Hot Car's 121 and 124, 108-128) kept playing instead of the new pack's; decoded samples are now dropped when the pack changes (`RhythmProject.load`). Test `tests/ui_rhythmdeck_packswitch.cjs <pack> <pack>`.
 - **0.7.3** (19 Dec 2026): cursors (Ian): the ordinary arrow over hits in the drum grid, notes in the piano roll and rows in the tracker, instead of a hand that hid small steps; the closed hand shows only while dragging a note, ↔ on a note's right edge and while lengthening it.
@@ -93,6 +94,7 @@ See `circuit2circuit/help.html` (Versions).
 
 ## TracksDECK (was PatchWorker)
 Called PatchWorker up to 0.29; the entries below 0.30 use the old name and paths (`patchworker/`, `js/patchworker.js`, `css/patchworker.css`).
+- **0.37** (22 Dec 2026): the help text under the pads is behind an **i** button beside Piano roll / Drum grid and Tracker, as in RhythmDECK 0.7.6 (Ian); also the mod matrix's line on the EDITOR face. Messages and prompts (choose a project, Clear, Duplicate, Save, a sample flip, a chosen synth step) still show on the page.
 - **0.36** (19 Dec 2026): RhythmDECK's editing tools (0.6-0.7.5) ported. Undo / Redo of project edits (`ProjectPlayer` history in `js/pw/project.js`; Ctrl+Z on the TRACKS face, buttons in the roll's toolbar and under the pads; tempo, swing, mutes, macro knobs and patches are not undone). The piano roll / drum grid (`js/pw/roll.js`) gets a toolbar (Undo, Redo, Zoom −/+/Fit with scroll bars), Ian's click rule (click empty adds, click filled plays and chooses, double-click removes, Shift-click micro steps), the chosen step / note outlined, a step inspector under the lane (every value of the step or chosen note, recorded knobs; type, pick or wheel), arrow keys / Enter / Delete. New Tracker view (button beside Piano roll / Drum grid): one row per step of the chosen track, a mini grid of all eight tracks, wheel over the chosen row's values, ↑↓ step / ←→ track. Drum Note view steps follow the click rule (Shift-click opens Micro step view), with a ring on the chosen step and its values under the LCD (also in Velocity, Gate, Probability, Micro step and a synth's Note view once a step is chosen); ←→ move it. Test `tests/ui_tracksdeck_edit.cjs`; `tests/ui_edit.cjs` follows the click rule.
 - **0.35** (19 Dec 2026): Patterns view's hint now says that a double-click on a pattern opens it in the piano roll / drum grid (it already did, since 0.16; Ian hadn't found it). The automation lane's title names the pattern shown ("Pattern 2 · Automation"). `tests/ui_roll.cjs` takes SCHEME=light|dark and saves a screenshot of it.
 - **0.34** (19 Dec 2026): MIDI out (Web MIDI, `js/pw/midiout.js`, `js/pw/midiui.js`, shared with RhythmDECK; test `tests/ui_midiout.cjs`). A "MIDI out" toggle (off by default) and a "⚙ MIDI" settings button left of the keyboard status: output port, a channel per track (Circuit Tracks defaults: Synth 1 = 1, Synth 2 = 2, MIDI 1 = 3, MIDI 2 = 4, drums = 10 on notes 60/62/64/65), a delay in ms, and the MIDI keyboard on/off (it could only be turned on before). Notes of the playing project go out timed against the audio output; muted tracks stay quiet; Stop sends notes off. Hand-played notes don't go out. `js/player.js` calls `midiOut.note()` for each note it schedules.

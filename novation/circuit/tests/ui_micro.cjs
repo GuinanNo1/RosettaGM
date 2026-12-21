@@ -36,7 +36,7 @@ const fs = require('fs');
   // ---- Drum 1: Gate view is its Micro Step view
   await p.click('.trk[data-track="4"]');
   await p.click('.view[data-view=gate]');
-  check((await st()).view === 'gate' && /Micro steps/.test(await p.innerText('.panel-hint')), 'Drum 1 Gate view explains micro steps');
+  check((await st()).view === 'gate' && /Micro steps/.test(await p.textContent('.infopop')), 'Drum 1 Gate view explains micro steps');
   let tg = await target();
   const plain = await pw(({ t, p: pt, k }) => window.tracksdeck.proj.stepMicro(t, pt, k), tg);
   check(plain[0] && plain.filter(Boolean).length === 1, `step ${tg.k + 1} starts as a plain hit (micro step 0 lit)`);

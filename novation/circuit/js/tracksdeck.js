@@ -9,9 +9,10 @@ import { PatchSynth, waveTable, lfoShape, envelopePoints } from './pw/engine.js?
 import { TracksLink, VIEW_CODES } from './pw/midi.js?v=20261114s';
 import { openPack, buildPack, bankSyx, slotEdited, slotBlank, editedSlots, projectsFollowing, download,
   fileSafe, session, PATCH_SLOTS } from './pw/packio.js?v=20261127g';
-import { buildPanel } from './pw/panel.js?v=20261219ed';
+import { buildPanel } from './pw/panel.js?v=20261222i';
 import { drumRate } from './pw/mixlaws.js?v=20261203drum';
 import { MidiKeys, SYNTH_CHANNELS } from './pw/keys.js?v=20261122a';
+import { infoTip } from './pw/infotip.js?v=20261222i';
 import { MidiOut } from './pw/midiout.js?v=20261219mo';
 import { mountMidi } from './pw/midiui.js?v=20261219mo';
 import { ProjectPlayer, packProjects } from './pw/project.js?v=20261219ed';
@@ -712,7 +713,7 @@ function buildMod() {
     table.append(row);
   }
   $('#page-mod').append(macroPanel, panel('Mod matrix', 'matrix-panel',
-    h('p', { class: 'hint', text: 'Each row sends Source 1 × Source 2 to a destination. Leave a source on Direct to ignore it. A row with zero depth does nothing. Macros can also move a row\'s depth.' }), table));
+    infoTip('Each row sends Source 1 × Source 2 to a destination. Leave a source on Direct to ignore it. A row with zero depth does nothing. Macros can also move a row\'s depth.', 'Help for the mod matrix').btn, table));
 }
 
 // Macro strip (shown on every page): knob positions are stored in the patch.

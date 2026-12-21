@@ -41,6 +41,7 @@ const GRID_FX_C = ['#ff4b5c', '#ffb057', '#e8d3a0', '#34d27b', '#4f8bff', '#7a6c
 // Default sample per track on a fresh Rhythm (User Guide p. 29): page 1 slots 1, 3, 5 ... 15.
 const DEFAULT_SAMPLES = [0, 2, 4, 6, 8, 10, 12, 14];
 const pad3 = (n) => String(n).padStart(3, '0');
+import { infoTip } from '../pw/infotip.js?v=20261222i';
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 import { PLAYBACK_MODES } from './rplayer.js?v=20261219mo';
 import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261219t6';
@@ -210,7 +211,10 @@ export function buildPanel(root, api) {
   window.addEventListener('blur', () => { shift.held = false; paintShift(); });
 
   const lcd = h('p', { class: 'panel-lcd', role: 'status' });
-  const hint = h('p', { class: 'panel-hint' });
+  // The line under the buttons: short messages, and what the panel waits for (a project to be chosen,
+  // the next press of Clear, Duplicate or Save). The view's help is behind the i button.
+  const hint = h('p', { class: 'panel-hint', role: 'status' });
+  const info = infoTip();
   const projRevertBtn = h('button', { type: 'button', class: 'btn small', text: 'Revert project', title: 'Drop the edits made since the project was last saved', onclick: () => { pp?.revert(); flash('Project back to its saved version.'); } });
   // Drum grid (0.3) and piano roll (0.4): all eight tracks against the steps, or the chosen track's
   // notes, with a lane for step values and recorded knobs, shown instead of the pads (rgrid.js).
@@ -229,7 +233,7 @@ export function buildPanel(root, api) {
   const redoBtn = tbtnOf('rg-redo', '↷ Redo', 'Redo what was undone (Ctrl+Shift+Z or Ctrl+Y; ⌘⇧Z on a Mac)', () => { if (pp?.loaded) flash(pp.redo() ? 'Redone.' : 'Nothing to redo.'); });
   const undoPair = h('span', { class: 'undo-pair' }, undoBtn, redoBtn);
   const trackerBtn = h('button', { type: 'button', class: 'btn small rollbtn', 'data-mode': 'tracker', title: 'Show the chosen track\'s pattern as a tracker: one row per step with every value as text (type, wheel or pick), and a mini grid of all eight tracks, instead of the pads', onclick: () => openGrid('tracker') });
-  const tools = h('div', { class: 'pad-tools' }, gridBtn, pianoBtn, trackerBtn, undoPair, h('span', { class: 'grow' }), projRevertBtn);
+  const tools = h('div', { class: 'pad-tools' }, gridBtn, pianoBtn, trackerBtn, info.btn, undoPair, h('span', { class: 'grow' }), projRevertBtn);
   // The chosen step's values under the LCD in the step views (0.6), as under the drum grid.
   const PAD_INSP_VIEWS = ['sample', 'note', 'velocity', 'gate', 'probability', 'micro'];
   const padLen = () => { const tg = editTarget(); return tg && isLong(tg.set) ? 32 : 16; };
@@ -710,8 +714,8 @@ export function buildPanel(root, api) {
     st.msgTimer = setTimeout(() => { st.msg = ''; paintHint(); }, 7000);
     paintHint();
   }
-  function paintHint() { hint.textContent = st.msg || hint.dataset.text || ''; hint.classList.toggle('msg', !!st.msg); }
-  function setHint(text) { hint.dataset.text = text; paintHint(); }
+  function paintHint() { hint.textContent = st.msg || hint.dataset.text || '\u00a0'; hint.classList.toggle('msg', !!st.msg); }
+  function setHint(help, prompt = '') { info.set(help); hint.dataset.text = prompt.trim(); paintHint(); }
   function setMixMode(m) {
     if (st.mixMode === m) return;
     st.mixMode = m;
@@ -1326,38 +1330,40 @@ export function buildPanel(root, api) {
     paintLcd();
     paintPages();
     const none = 'Choose a project in Projects view first (an empty one starts a new project).';
-    const saveHint = st.saveArm && pp?.loaded ? ` Save is waiting: press Save again to save over project ${pp.entry.slot + 1}${st.view === 'projects' ? ', or press another project\'s pad to save there' : ', or go to Projects view and press Save, then a pad, to save to another project'}. Esc cancels.` : '';
+    const saveHint = st.saveArm && pp?.loaded ? `Save is waiting: press Save again to save over project ${pp.entry.slot + 1}${st.view === 'projects' ? ', or press another project\'s pad to save there' : ', or go to Projects view and press Save, then a pad, to save to another project'}. Esc cancels.` : '';
+    const prompt = pp?.loaded ? saveHint : none;
     const v = st.view;
-    if (v === 'projects') { setHint((st.saveArm && pp?.loaded ? '' : 'Press a project to load it, then ▶ (or Space) to play it. An empty project starts a new one. Edits stay here until you Save (a dot marks a project with unsaved edits, a ring one saved into the pack here).') + saveHint); paintProjects(); return; }
-    if (v === 'patterns') { setHint(pp?.loaded ? 'The lit pads are the patterns each track plays. Click a pattern to play it; hold it and press another (or Shift-click) to chain. Double-click a pattern to edit it in the drum grid or piano roll (even while another one plays). ▼ ▲ show patterns 1-4 or 5-8.' + saveHint : none); paintPatterns(); return; }
-    if (v === 'mixer') { setHint(pp?.loaded ? `Top row: mute each track. Pad 9: Mute Recall. Bottom rows: the 16 scenes (click to play, hold and press another or ⌘/Alt-click to chain, Shift-click to store, Clear or Duplicate first to clear or copy). The macro knobs set each track's ${st.mixMode === 'pan' ? 'pan (▲ for levels)' : 'level (▼ for pan)'}, as do the faders below. Press Mixer again for Grid FX.` + saveHint : none); paintMixer(); return; }
-    if (v === 'gridfx') { setHint(pp?.loaded ? 'Grid FX (Circuit Rhythm 2.0): the 16 effects saved with the project, in their colours. They are kept and saved as they are, but not heard or edited in the browser yet. Top row: mutes; the knobs are still levels. Press Mixer again to go back.' : none); paintMixer(); return; }
-    if (v === 'fx') { setHint(pp?.loaded ? `Rows 1-2: the 16 delay presets; row 3: the 8 reverb presets (bright: the project's). Pressing a preset makes the macro knobs that effect's send per track (now: ${st.fxMode} sends). Pad 25 turns FX on or off. Press FX again for Side Chain.` + saveHint : none); paintFx(); return; }
-    if (v === 'sidechain') { setHint(pp?.loaded ? `Side chain for tracks ${st.scPage * 2 + 1} (row 3) and ${st.scPage * 2 + 2} (row 4): Off, or presets 1-7. Top row: the track whose hits duck track ${st.scTrack + 1}. ▼ ▲ for the other tracks. A muted source doesn't duck.` + saveHint : none); paintSidechain(); return; }
+    if (v === 'projects') { setHint('Press a project to load it, then ▶ (or Space) to play it. An empty project starts a new one. Edits stay here until you Save (a dot marks a project with unsaved edits, a ring one saved into the pack here).', pp?.loaded ? saveHint : 'Press a project to load it.'); paintProjects(); return; }
+    if (v === 'patterns') { setHint('The lit pads are the patterns each track plays. Click a pattern to play it; hold it and press another (or Shift-click) to chain. Double-click a pattern to edit it in the drum grid or piano roll (even while another one plays). ▼ ▲ show patterns 1-4 or 5-8.', prompt); paintPatterns(); return; }
+    if (v === 'mixer') { setHint(`Top row: mute each track. Pad 9: Mute Recall. Bottom rows: the 16 scenes (click to play, hold and press another or ⌘/Alt-click to chain, Shift-click to store, Clear or Duplicate first to clear or copy). The macro knobs set each track's ${st.mixMode === 'pan' ? 'pan (▲ for levels)' : 'level (▼ for pan)'}, as do the faders below. Press Mixer again for Grid FX.`, prompt); paintMixer(); return; }
+    if (v === 'gridfx') { setHint('Grid FX (Circuit Rhythm 2.0): the 16 effects saved with the project, in their colours. They are kept and saved as they are, but not heard or edited in the browser yet. Top row: mutes; the knobs are still levels. Press Mixer again to go back.', prompt); paintMixer(); return; }
+    if (v === 'fx') { setHint(`Rows 1-2: the 16 delay presets; row 3: the 8 reverb presets (bright: the project's). Pressing a preset makes the macro knobs that effect's send per track (now: ${st.fxMode} sends). Pad 25 turns FX on or off. Press FX again for Side Chain.`, prompt); paintFx(); return; }
+    if (v === 'sidechain') { setHint(`Side chain for tracks ${st.scPage * 2 + 1} (row 3) and ${st.scPage * 2 + 2} (row 4): Off, or presets 1-7. Top row: the track whose hits duck track ${st.scTrack + 1}. ▼ ▲ for the other tracks. A muted source doesn't duck.`, prompt); paintSidechain(); return; }
     if (v === 'grid') {
-      if (dgrid.mode === 'tracker') setHint(pp?.loaded ? `Tracker of track ${st.track + 1}: one row per step, every value as text (↺ = a sample flip; Locks lists the recorded knobs on the step). Click an empty row to add a hit, click a hit to hear and choose it, double-click it to remove it, Shift-click it for micro steps; click a micro dot to add, hear or (double-click) remove that sixth. Scroll the wheel over a value of the chosen row to change it (Shift: tens, octaves, sixths of a step); elsewhere the wheel scrolls the list. The mini grid on the left shows all eight tracks: click a row to choose that track. ↑↓ choose the step, ←→ the track, Enter adds or removes, Delete removes; the box at the bottom types or picks every value of the chosen step. Pads goes back.` + saveHint : none);
-      else if (dgrid.mode === 'piano') setHint(pp?.loaded ? `Piano roll of track ${st.track + 1} (1-8 or the track buttons choose another): a Rhythm step plays one note, so each step has at most one. Click to add a note (drag right for a longer gate; on a step with a hit it changes that hit's note), drag a note to move it, drag its right edge for its gate (whole steps; hold Shift for sixths), click it to hear it, double-click it to remove it, scroll the wheel over it for velocity, Shift-click it for micro steps. C4 (outlined) is the sample's own pitch. The lane underneath edits velocity, gate, probability, note, micro steps or a recorded knob. Pads goes back. The toolbar has Undo / Redo (Ctrl+Z) and Zoom; the box at the bottom shows every value of the chosen step to type, pick or wheel; ←→ ↑↓, Enter and Delete edit from the keyboard.` + saveHint : none);
-      else setHint(pp?.loaded ? 'Drum grid: each row is a track and the pattern it plays. Click an empty cell to add a hit (the track\'s sample), click a hit to choose it and hear it, double-click it to remove it, scroll the wheel over it for velocity; click a row\'s number to choose the track. Marks along a hit\'s foot are its six micro steps: Shift-click a cell (or click an outlined hit) to turn them on or off. Pink hits play a sample of their own; a corner shows a note other than the sample\'s own pitch, or a chance under 100%. The lane underneath edits the chosen track: velocity, gate, probability, note and micro steps of each hit, or a recorded knob (choose it in the list; drag to draw, Shift for sixths of a step, double-click a step to clear it). Pads goes back. The toolbar has Undo / Redo (Ctrl+Z) and Zoom; the box at the bottom shows every value of the chosen step to type, pick or wheel; ←→ ↑↓, Enter and Delete edit from the keyboard.' + saveHint : none);
+      if (dgrid.mode === 'tracker') setHint(`Tracker of track ${st.track + 1}: one row per step, every value as text (↺ = a sample flip; Locks lists the recorded knobs on the step). Click an empty row to add a hit, click a hit to hear and choose it, double-click it to remove it, Shift-click it for micro steps; click a micro dot to add, hear or (double-click) remove that sixth. Scroll the wheel over a value of the chosen row to change it (Shift: tens, octaves, sixths of a step); elsewhere the wheel scrolls the list. The mini grid on the left shows all eight tracks: click a row to choose that track. ↑↓ choose the step, ←→ the track, Enter adds or removes, Delete removes; the box at the bottom types or picks every value of the chosen step. Pads goes back.`, prompt);
+      else if (dgrid.mode === 'piano') setHint(`Piano roll of track ${st.track + 1} (1-8 or the track buttons choose another): a Rhythm step plays one note, so each step has at most one. Click to add a note (drag right for a longer gate; on a step with a hit it changes that hit's note), drag a note to move it, drag its right edge for its gate (whole steps; hold Shift for sixths), click it to hear it, double-click it to remove it, scroll the wheel over it for velocity, Shift-click it for micro steps. C4 (outlined) is the sample's own pitch. The lane underneath edits velocity, gate, probability, note, micro steps or a recorded knob. Pads goes back. The toolbar has Undo / Redo (Ctrl+Z) and Zoom; the box at the bottom shows every value of the chosen step to type, pick or wheel; ←→ ↑↓, Enter and Delete edit from the keyboard.`, prompt);
+      else setHint('Drum grid: each row is a track and the pattern it plays. Click an empty cell to add a hit (the track\'s sample), click a hit to choose it and hear it, double-click it to remove it, scroll the wheel over it for velocity; click a row\'s number to choose the track. Marks along a hit\'s foot are its six micro steps: Shift-click a cell (or click an outlined hit) to turn them on or off. Pink hits play a sample of their own; a corner shows a note other than the sample\'s own pitch, or a chance under 100%. The lane underneath edits the chosen track: velocity, gate, probability, note and micro steps of each hit, or a recorded knob (choose it in the list; drag to draw, Shift for sixths of a step, double-click a step to clear it). Pads goes back. The toolbar has Undo / Redo (Ctrl+Z) and Zoom; the box at the bottom shows every value of the chosen step to type, pick or wheel; ←→ ↑↓, Enter and Delete edit from the keyboard.', prompt);
       dgrid.paint();
       dgrid.playhead(st.pos);
       return;
     }
-    if (v === 'tempo') { setHint(pp?.loaded ? 'Tempo and swing. Save keeps them in the project.' + saveHint : none); paintTempo(); return; }
+    if (v === 'tempo') { setHint('Tempo and swing. Save keeps them in the project.', prompt); paintTempo(); return; }
     if (v === 'samplemode') { setHint(`Sample Mode for track ${st.track + 1}: pads 25-27 One Shot, Gated or Loop; 28 Reverse; 29 Choke; 31 Keyboard, 32 Slice. Saved with the project. Press Sample again to go back.`); paintSampleMode(); return; }
     if (v === 'samplerec') { setHint('Sample Rec records audio on the Circuit Rhythm itself, so it has no browser version. Press Sample Rec again (or Shift + Sample Rec) for Drum Pads.'); st.pads.forEach((p) => { clearPad(p); p.className = 'pad off'; }); return; }
     if (v === 'drumpads') { setHint('Drum Pads: the bottom right pads play each track\'s sample (tracks 1-4 on the bottom row, 5-8 above). With Record on and playing, hits go into the patterns. Repeat rates are not built yet.'); paintDrumPads(); return; }
     if (v === 'expand') { setHint(`Two octaves of keyboard for track ${st.track + 1}'s sample. ▼ ▲ change octave. Press Note again to go back.`); paintPads(); return; }
-    if (!pp?.loaded) setHint(`${none} Then the top rows show the steps of the pattern the track plays.`);
-    else if (st.mode === 'clear') setHint('Clear is on: press a step to clear it. 1-16/17-32 puts the pattern back to 16 steps. Press Clear again or Esc to stop.');
-    else if (st.mode === 'dup') setHint(st.dupSrc == null ? 'Duplicate is on: press the step to copy (1-16/17-32 copies steps 1-16 to 17-32).' : `Duplicate: press the steps to copy step ${st.dupSrc + 1} to.`);
-    else if (v === 'sample') setHint(st.flip != null ? `Sample flip with ${pad3(st.flip + 1)} ${api.sampleName(st.flip) || ''}: press steps to give them this sample. Press the sample pad again or Esc to finish.` : `Bottom rows: 16 of the 128 samples (▼ ▲ for the other pages). Tap one to make it track ${st.track + 1}'s sample (bright) and hear it; hold one to arm a sample flip. Tap a step to add or remove a hit; hold a step to see its sample, long-press it then tap a sample to give it that sample. Pink steps play a sample of their own.`);
-    else if (v === 'note') setHint(`Bottom rows: a keyboard playing track ${st.track + 1}'s sample (▼ ▲ octave). Tap a step to add a hit with the last note played (${noteName(st.lastNote)}), or to remove a hit; hold a step and press a key to change its note. Steps show their notes.`);
-    else if (v === 'velocity') setHint(`Press a step (top rows), then a pad on the bottom rows to set its velocity: pad 1 is 8, pad 12 is 96, pad 16 is 127. Shift + Velocity: Fixed Velocity (${st.fixedVel ? 'on' : 'off'}).`);
-    else if (v === 'gate') setHint('Press a step, then a pad on the bottom rows: how many steps the hit lasts (heard in Gated and Loop modes). Press the highest lit pad again to shorten it by a sixth of a step. Press Gate again for Micro Step.');
-    else if (v === 'micro') setHint('Micro steps: press a step, then pads 17-22 turn its six micro steps on or off (1 is on the step, each one a sixth of a step later). Several can be on: each plays the hit. Press Gate again to go back.');
-    else if (v === 'probability') setHint('Press a step, then a pad on row 3: the chance the step plays on each pass (8 pads 100%, 1 pad 12.5%).');
-    else if (v === 'pattern') setHint('Press a step to make it the last step of the pattern (Shift: the first). Row 3: sync rate (1/16 is the default). Pads 29-32: play order. Press Pattern Settings again for Probability.');
-    if (saveHint) setHint(hint.dataset.text + saveHint);
+    // What the panel waits for: shown on the page; the view's help goes behind the i button.
+    const now = !pp?.loaded ? `${none} Then the top rows show the steps of the pattern the track plays.`
+      : st.mode === 'clear' ? 'Clear is on: press a step to clear it. 1-16/17-32 puts the pattern back to 16 steps. Press Clear again or Esc to stop.'
+      : st.mode === 'dup' ? (st.dupSrc == null ? 'Duplicate is on: press the step to copy (1-16/17-32 copies steps 1-16 to 17-32).' : `Duplicate: press the steps to copy step ${st.dupSrc + 1} to.`)
+      : v === 'sample' && st.flip != null ? `Sample flip with ${pad3(st.flip + 1)} ${api.sampleName(st.flip) || ''}: press steps to give them this sample. Press the sample pad again or Esc to finish.` : '';
+    if (v === 'sample') setHint(`Bottom rows: 16 of the 128 samples (▼ ▲ for the other pages). Tap one to make it track ${st.track + 1}'s sample (bright) and hear it; hold one to arm a sample flip. Tap a step to add or remove a hit; hold a step to see its sample, long-press it then tap a sample to give it that sample. Pink steps play a sample of their own.`, `${now} ${saveHint}`);
+    else if (v === 'note') setHint(`Bottom rows: a keyboard playing track ${st.track + 1}'s sample (▼ ▲ octave). Tap a step to add a hit with the last note played (${noteName(st.lastNote)}), or to remove a hit; hold a step and press a key to change its note. Steps show their notes.`, `${now} ${saveHint}`);
+    else if (v === 'velocity') setHint(`Press a step (top rows), then a pad on the bottom rows to set its velocity: pad 1 is 8, pad 12 is 96, pad 16 is 127. Shift + Velocity: Fixed Velocity (${st.fixedVel ? 'on' : 'off'}).`, `${now} ${saveHint}`);
+    else if (v === 'gate') setHint('Press a step, then a pad on the bottom rows: how many steps the hit lasts (heard in Gated and Loop modes). Press the highest lit pad again to shorten it by a sixth of a step. Press Gate again for Micro Step.', `${now} ${saveHint}`);
+    else if (v === 'micro') setHint('Micro steps: press a step, then pads 17-22 turn its six micro steps on or off (1 is on the step, each one a sixth of a step later). Several can be on: each plays the hit. Press Gate again to go back.', `${now} ${saveHint}`);
+    else if (v === 'probability') setHint('Press a step, then a pad on row 3: the chance the step plays on each pass (8 pads 100%, 1 pad 12.5%).', `${now} ${saveHint}`);
+    else if (v === 'pattern') setHint('Press a step to make it the last step of the pattern (Shift: the first). Row 3: sync rate (1/16 is the default). Pads 29-32: play order. Press Pattern Settings again for Probability.', `${now} ${saveHint}`);
     if (['velocity', 'gate', 'probability', 'pattern', 'micro'].includes(v)) { paintStepView(); return; }
     paintPads();
   }

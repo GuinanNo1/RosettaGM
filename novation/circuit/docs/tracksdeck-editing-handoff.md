@@ -26,3 +26,7 @@ RhythmDECK's editing tools (0.6-0.7.5, `docs/rhythmdeck-handoff.md`) ported to T
 - Copy / paste of steps, typing straight into tracker cells.
 - Known failures that are the same on main: `ui_roll.cjs` drag check, `ui_micro.cjs` and `ui_auto.cjs` need their own packs (Blue Monday, Apricots).
 - Untested on Ian's packs and machine.
+
+## Help text (0.37, 22 Dec 2026)
+
+`js/pw/infotip.js` (shared with RhythmDECK 0.7.6) makes the i button and its box. In `panel.js` / `rpanel.js`, `setHint(help, prompt)` puts a view's help behind the i button and only the prompt (choose a project, Clear, Duplicate, Save, sample flip) on the page; `flash()` messages use the same line. Test `tests/ui_infotip.cjs`.
