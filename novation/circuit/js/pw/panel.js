@@ -48,7 +48,7 @@ const FIXED_VELOCITY = 96;
 import { SCALES, CHROMATIC, ROOT_NAMES, inScale, degreeNote, snapToScale } from '../scales.js';
 import { buildRoll, buildInspector, tbtnOf } from './roll.js?v=20261219ed';
 import { infoTip } from './infotip.js?v=20261222i';
-import { soundingNow, lightPads } from './sounding.js?v=20261222n';
+import { soundingNow, lightPads, fitOctave } from './sounding.js?v=20261222o';
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 const WHITE = [0, 2, 4, 5, 7, 9, 11, 12];
 const BLACK = [null, 1, 3, null, 6, 8, 10, null];
@@ -1650,7 +1650,7 @@ export function buildPanel(root, api) {
     else if (v.id === 'pattern') setHint('Press a step to make it the last step of the pattern (hold Shift, or click Shift first, to move the first step). Row 3: sync rate (1/16 is the default). Pads 29-32: play order forward, reverse, ping-pong, random. Press Pattern Settings again for Probability.', `${now} ${saveHint}`);
     else if (t.kind === 'midi') setHint(`Press a step to choose it (it turns red), then the keys to add or remove its notes; press the step again to let go. MIDI tracks play other gear from the Circuit Tracks; here they are sketched with a simple tone. Clear, Duplicate and 1-16/17-32 work on steps.`, `${now} ${saveHint}`);
     else if (t.kind === 'drum') setHint(`Bottom rows: 16 of the 64 samples (▼ ▲ for the others; hover for the name). Tap one to make it ${t.label}'s sample (bright) and hear it; hold one to hear it and arm a sample flip. Tap a step to add a hit with ${t.label}'s sample (${pad3(activeSample(st.track) + 1)} ${api.sampleName(activeSample(st.track)) || ''}), tap it again to remove it. Pink steps play a sample of their own; hover a step to see which.`, `${now} ${saveHint}`);
-    else setHint('Press a step to choose it (it turns red, and plays its notes), then the keys to add or remove its notes. Without a chosen step the keys play the patch. ▼ ▲ change octave; velocity comes from the control at the bottom. While the project plays, the keys (or the sample pad) of the selected track\'s notes light up, and the steps follow from 1-16 to 17-32; press 1-16/17-32 to stay on the other page. ▼ or ▲ lights when a note is outside the keys shown.', `${now} ${saveHint}`);
+    else setHint('Press a step to choose it (it turns red, and plays its notes), then the keys to add or remove its notes. Without a chosen step the keys play the patch. ▼ ▲ change octave; velocity comes from the control at the bottom. While the project plays, the keys (or the sample pad) of the selected track\'s notes light up, the octave moves to where they are, and the steps follow from 1-16 to 17-32; press 1-16/17-32 to stay on the other page. A ring marks a note from another octave, and ▼ or ▲ lights to show which way it is.', `${now} ${saveHint}`);
     if (['velocity', 'gate', 'probability', 'pattern', 'micro'].includes(v.id)) { paintStepView(); return; }
     paintPads();
   }
@@ -1670,13 +1670,24 @@ export function buildPanel(root, api) {
     const cur = st.pos?.tracks?.[st.track];
     st.pageHold = cur && st.spage[st.track] !== (cur.step >= 16 ? 1 : 0) ? st.track : null;
   }
+  // The keyboard's octave follows the pattern playing (js/pw/sounding.js), not while keys are held or recorded.
+  function followOctave(cur) {
+    if (!cur || !['note', 'expand'].includes(st.view) || TRACKS[st.track].kind === 'drum' || st.armed || st.rec || st.mode || api.keysHeld?.()) return;
+    const t = st.track;
+    fitOctave(st, {
+      track: t, pattern: cur.pattern, pat: pp.song.tracks[t].patterns[cur.pattern],
+      keysAt: (o) => (st.view === 'expand' ? [0, 1, 2, 3] : [2, 3]).flatMap((r) => [0, 1, 2, 3, 4, 5, 6, 7].map((c) => keyNote(r, c, o, curScale()))).filter((n) => n != null),
+      octave: api.octave, setOctave: api.setOctave,
+    });
+  }
   // The play head moved (pos from js/pw/project.js, or null when stopped): repaint only what shows it.
   function step(pos) {
     const prev = st.pos;
     st.pos = pos;
-    if (!pos) st.pageHold = null;
+    if (!pos) { st.pageHold = null; st.fit = null; }
     if (root.hidden) return;
     const sceneMoved = prev?.scene !== pos?.scene;
+    followOctave(pos?.tracks?.[st.track]);
     if (st.view === 'roll') {
       // Repaint when a track moves to another pattern (chains, scenes), then the play head.
       if (!st.rollFocus && (!prev || !pos || prev.tracks.some((x, i) => x?.pattern !== pos.tracks[i]?.pattern))) roll.paint(true);

@@ -9,11 +9,11 @@ import { PatchSynth, waveTable, lfoShape, envelopePoints } from './pw/engine.js?
 import { TracksLink, VIEW_CODES } from './pw/midi.js?v=20261114s';
 import { openPack, buildPack, bankSyx, slotEdited, slotBlank, editedSlots, projectsFollowing, download,
   fileSafe, session, PATCH_SLOTS } from './pw/packio.js?v=20261127g';
-import { buildPanel } from './pw/panel.js?v=20261222n';
+import { buildPanel } from './pw/panel.js?v=20261222o';
 import { drumRate } from './pw/mixlaws.js?v=20261203drum';
 import { MidiKeys, SYNTH_CHANNELS } from './pw/keys.js?v=20261122a';
 import { infoTip } from './pw/infotip.js?v=20261222i';
-import { soundingNow } from './pw/sounding.js?v=20261222n';
+import { soundingNow } from './pw/sounding.js?v=20261222o';
 import { MidiOut } from './pw/midiout.js?v=20261219mo';
 import { mountMidi } from './pw/midiui.js?v=20261219mo';
 import { ProjectPlayer, packProjects } from './pw/project.js?v=20261219ed';
@@ -2251,6 +2251,7 @@ async function start() {
     projectSaved: (slot) => { (S.pack.projectsNotDownloaded ??= new Set()).add(slot); songList = null; paintSong(); clearTimeout(saveTimer); saveTimer = setTimeout(saveSession, 300); },
     noteOff: (n) => noteOff(n),
     octave: () => S.octave,
+    keysHeld: () => S.held.size > 0,
     setOctave: (o) => setOctave(o),
     volume: () => +$('#vol').value,
     setVolume: (v) => { $('#vol').value = v; $('#vol').dispatchEvent(new Event('input')); },

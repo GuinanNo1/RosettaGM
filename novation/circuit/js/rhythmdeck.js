@@ -5,12 +5,12 @@
 // the browser's copy of the pack (js/rhythm.js writeRhythm), Download pack writes the zip.
 import { readZip, writeZipDeflate } from './vendor/zip.js';
 import { RhythmProject, packProjects } from './rd/rproject.js?v=20261219t6';
-import { buildPanel } from './rd/rpanel.js?v=20261222n';
+import { buildPanel } from './rd/rpanel.js?v=20261222o';
 import { MACRO_KEYS, MACRO_DEFAULTS, hpHz, lpHz } from './rd/rplayer.js?v=20261219mo';
 import { rhythmTuneSemis } from './c2c/macros.js';
 import { MidiKeys } from './pw/keys.js?v=20261122a';
 import { infoTip } from './pw/infotip.js?v=20261222i';
-import { soundingNow } from './pw/sounding.js?v=20261222n';
+import { soundingNow } from './pw/sounding.js?v=20261222o';
 import { MidiOut } from './pw/midiout.js?v=20261219mo';
 import { mountMidi } from './pw/midiui.js?v=20261219mo';
 
@@ -608,6 +608,7 @@ async function start() {
     stopAudition: () => {},
     velocity: () => S.velocity,
     octave: () => S.octave,
+    keysHeld: () => S.held.size > 0,
     setOctave: (o) => setOctave(o),
     volume: () => +$('#vol').value,
     setVolume: (v) => { $('#vol').value = v; applyVolume(); },

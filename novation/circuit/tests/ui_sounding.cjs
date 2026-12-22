@@ -35,7 +35,7 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
       const has = (k) => (d === 'tracksdeck' ? proj.stepNotes(t, pat, k).map((n) => n.note) : proj.stepHas(t, pat, k) ? [proj.stepNote(t, pat, k)] : []);
       proj.extendPattern(t, pat);
       for (let k = 0; k < 32; k++) for (const n of has(k)) proj.toggleNote(t, pat, k, n, 100);
-      for (const [k, n] of [[0, 48], [4, 64], [20, 60]]) proj.toggleNote(t, pat, k, n, 100);
+      for (const [k, n] of [[0, 48], [4, 64], [20, 60], [24, 48]]) proj.toggleNote(t, pat, k, n, 100);
       proj.setTempo(100);
       proj.setTempo(100 * proj.placeAt(0).tracks[t].stepSec / 0.15);   // 0.15 s a step at any sync rate
     }, [deck, t]);
@@ -49,11 +49,12 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
         const pos = window[d].panel().state.pos;
         const cur = pos?.tracks[window[d].panel().state.track];
         if (cur) {
-          const o = (seen[cur.step] ??= { pads: [], keys: [], first: [], play: [], arrows: [] });
+          const o = (seen[cur.step] ??= { pads: [], keys: [], first: [], play: [], arrows: [], rings: [] });
           const add = (l, v) => { if (!l.includes(v)) l.push(v); };
           for (const e of document.querySelectorAll('.pad.sound')) add(o.pads, +(e.dataset.note ?? e.dataset.dsample));
           for (const e of document.querySelectorAll('#keys .sound')) add(o.keys, +e.dataset.note);
           for (const e of document.querySelectorAll('.arrow.sound')) add(o.arrows, e.textContent);
+          for (const e of document.querySelectorAll('.pad.soundoct')) add(o.rings, +e.dataset.note);
           add(o.first, +document.querySelector('.pad.step').dataset.step);
           for (const e of document.querySelectorAll('.pad.step.play')) add(o.play, +e.dataset.step);
         }
@@ -67,10 +68,24 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     await play();
     let s = await watch(pass);
     check(s[0]?.pads.includes(48) && s[0]?.keys.includes(48), `${deck}: step 1 lights C3 on the pads and keyboard (${JSON.stringify(s[0])})`);
-    check(s[4]?.pads.length === 0 && s[4]?.keys.includes(64) && s[4]?.arrows.includes('▲'), `${deck}: step 5's E4 is above the pads: ▲ and the keyboard light (${JSON.stringify(s[4])})`);
+    check(s[4]?.pads.length === 0 && s[4]?.rings.includes(52) && s[4]?.keys.includes(64) && s[4]?.arrows.includes('▲'), `${deck}: step 5's E4 is above the pads: ▲, the keyboard and a ring on E3 (${JSON.stringify(s[4])})`);
     check(s[10] && !s[10].pads.length && !s[10].keys.length, `${deck}: nothing lit on an empty step`);
     check(s[24]?.first.includes(16) && s[24]?.play.includes(24), `${deck}: steps 17-32 shown, play head on step 25 (${JSON.stringify(s[24])})`);
     check(s[20]?.keys.includes(60), `${deck}: step 21 lights C4 on the keyboard`);
+    // The octave: play from C6 moves the keys to the pattern; an octave chosen by hand stays; ring for the others.
+    const octave = () => p.evaluate((d) => window[d].S.octave, deck);
+    await stop();
+    for (let i = 0; i < 3; i++) await p.click('#oct-up');
+    check((await octave()) === 6, `${deck}: octave set to C6 by hand`);
+    await play();
+    s = await watch(0.3);
+    check((await octave()) === 3 && s[0]?.pads.includes(48), `${deck}: play moves the keys to C3, where most notes are (C${await octave()})`);
+    await p.click('#oct-down');
+    s = await watch(1.2);
+    check((await octave()) === 2, `${deck}: an octave chosen while playing stays`);
+    await stop(); await play();
+    await p.waitForTimeout(200);
+    check((await octave()) === 3, `${deck}: play again finds the notes again`);
     // Turned by hand (from the start again, so the first scene's pattern plays): stays; turned back: follows again.
     await stop(); await play();
     await p.click('.steppage');
