@@ -38,16 +38,47 @@ export function soundingNow(player, track) {
   return { notes, samples };
 }
 
-// Light the pads whose note or sample is sounding, and the ▼ / ▲ button when a note is below or
-// above the keys shown.
+// Light the pads whose note or sample is sounding (.sound). A note outside the keys shown puts a
+// ring on the same note in the nearest octave shown (.soundoct) and lights the ▼ / ▲ button.
 export function lightPads(pads, { notes, samples }, down, up) {
-  let lo = Infinity, hi = -Infinity;
+  const keys = pads.filter((p) => p.dataset.note != null).map((p) => +p.dataset.note);
+  const lo = Math.min(...keys), hi = Math.max(...keys);
+  const below = keys.length ? [...notes].filter((n) => n < lo) : [];
+  const above = keys.length ? [...notes].filter((n) => n > hi) : [];
+  const ring = new Set();
+  for (const n of below) { const same = keys.filter((k) => (k - n) % 12 === 0); if (same.length) ring.add(Math.min(...same)); }
+  for (const n of above) { const same = keys.filter((k) => (n - k) % 12 === 0); if (same.length) ring.add(Math.max(...same)); }
   for (const p of pads) {
     const n = p.dataset.note, s = p.dataset.dsample;
-    if (n != null) { lo = Math.min(lo, +n); hi = Math.max(hi, +n); }
-    p.classList.toggle('sound', n != null ? notes.has(+n) : s != null && samples.has(+s));
+    const on = n != null ? notes.has(+n) : s != null && samples.has(+s);
+    p.classList.toggle('sound', on);
+    p.classList.toggle('soundoct', !on && n != null && ring.has(+n));
   }
-  const keys = hi >= lo;
-  down.classList.toggle('sound', keys && [...notes].some((n) => n < lo));
-  up.classList.toggle('sound', keys && [...notes].some((n) => n > hi));
+  down.classList.toggle('sound', below.length > 0);
+  up.classList.toggle('sound', above.length > 0);
+}
+
+// While playing, the keyboard moves to the octave that shows most of the chosen track's pattern:
+// when play starts or another track is chosen, and later when a new pattern has no note on the keys
+// shown. An octave chosen by hand stays until another track is chosen or play starts again.
+// st.fit is kept by this function (set it to null when play stops). pat: the pattern playing;
+// keysAt(oct): the notes on the pads in an octave.
+export function fitOctave(st, { track, pattern, pat, keysAt, octave, setOctave }) {
+  const same = st.fit?.track === track;
+  const now = octave();
+  if (same && st.fit.oct !== now) st.fit.hand = true;
+  if (same && (st.fit.hand || st.fit.pattern === pattern)) return;
+  const notes = [];
+  for (let k = pat.start; k <= pat.end; k++) for (const h of pat.steps[k]?.hits ?? []) if (h.note != null) notes.push(h.note);
+  const shown = (o) => { const keys = new Set(keysAt(o)); return notes.filter((n) => keys.has(n)).length; };
+  let best = now, most = shown(now);
+  if (!same || most === 0) {
+    // The nearest octave wins a tie.
+    for (const o of [0, 1, 2, 3, 4, 5, 6].sort((a, b) => Math.abs(a - now) - Math.abs(b - now))) {
+      const n = shown(o);
+      if (n > most) { best = o; most = n; }
+    }
+  }
+  st.fit = { track, pattern, oct: best, hand: false };
+  if (best !== now) setOctave(best);
 }

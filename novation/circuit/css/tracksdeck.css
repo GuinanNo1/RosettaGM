@@ -972,3 +972,4 @@ body.doc { display: block; overflow: auto; }
 .ct .pads .pad.key.sound, .ct .pads .pad.dsample.sound { background: color-mix(in srgb, var(--accent) 18%, #fff); color: #12111a; opacity: 1; filter: none; box-shadow: 0 0 16px #ffffffb0; }
 .keys .key.sound { background: var(--s1); box-shadow: 0 0 14px color-mix(in srgb, var(--s1) 70%, transparent); }
 .ct .arrow.sound { box-shadow: 0 0 0 2px #fff, 0 0 12px #ffffffb0; }
+.ct .pads .pad.key.soundoct { box-shadow: inset 0 0 0 4px #fff, 0 0 10px #ffffff80; opacity: 1; }

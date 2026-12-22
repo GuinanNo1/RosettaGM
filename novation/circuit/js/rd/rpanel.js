@@ -42,7 +42,7 @@ const GRID_FX_C = ['#ff4b5c', '#ffb057', '#e8d3a0', '#34d27b', '#4f8bff', '#7a6c
 const DEFAULT_SAMPLES = [0, 2, 4, 6, 8, 10, 12, 14];
 const pad3 = (n) => String(n).padStart(3, '0');
 import { infoTip } from '../pw/infotip.js?v=20261222i';
-import { soundingNow, lightPads } from '../pw/sounding.js?v=20261222n';
+import { soundingNow, lightPads, fitOctave } from '../pw/sounding.js?v=20261222o';
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 import { PLAYBACK_MODES } from './rplayer.js?v=20261219mo';
 import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261219t6';
@@ -1361,7 +1361,7 @@ export function buildPanel(root, api) {
       : st.mode === 'dup' ? (st.dupSrc == null ? 'Duplicate is on: press the step to copy (1-16/17-32 copies steps 1-16 to 17-32).' : `Duplicate: press the steps to copy step ${st.dupSrc + 1} to.`)
       : v === 'sample' && st.flip != null ? `Sample flip with ${pad3(st.flip + 1)} ${api.sampleName(st.flip) || ''}: press steps to give them this sample. Press the sample pad again or Esc to finish.` : '';
     if (v === 'sample') setHint(`Bottom rows: 16 of the 128 samples (▼ ▲ for the other pages). Tap one to make it track ${st.track + 1}'s sample (bright) and hear it; hold one to arm a sample flip. Tap a step to add or remove a hit; hold a step to see its sample, long-press it then tap a sample to give it that sample. Pink steps play a sample of their own.`, `${now} ${saveHint}`);
-    else if (v === 'note') setHint(`Bottom rows: a keyboard playing track ${st.track + 1}'s sample (▼ ▲ octave). Tap a step to add a hit with the last note played (${noteName(st.lastNote)}), or to remove a hit; hold a step and press a key to change its note. Steps show their notes. While the project plays, the keys track ${st.track + 1} plays light up (▼ or ▲ when a note is outside them), and the steps follow from 1-16 to 17-32; press 1-16/17-32 to stay on the other page.`, `${now} ${saveHint}`);
+    else if (v === 'note') setHint(`Bottom rows: a keyboard playing track ${st.track + 1}'s sample (▼ ▲ octave). Tap a step to add a hit with the last note played (${noteName(st.lastNote)}), or to remove a hit; hold a step and press a key to change its note. Steps show their notes. While the project plays, the keys track ${st.track + 1} plays light up (a ring marks a note from another octave, and ▼ or ▲ shows which way it is), the octave moves to where they are, and the steps follow from 1-16 to 17-32; press 1-16/17-32 to stay on the other page.`, `${now} ${saveHint}`);
     else if (v === 'velocity') setHint(`Press a step (top rows), then a pad on the bottom rows to set its velocity: pad 1 is 8, pad 12 is 96, pad 16 is 127. Shift + Velocity: Fixed Velocity (${st.fixedVel ? 'on' : 'off'}).`, `${now} ${saveHint}`);
     else if (v === 'gate') setHint('Press a step, then a pad on the bottom rows: how many steps the hit lasts (heard in Gated and Loop modes). Press the highest lit pad again to shorten it by a sixth of a step. Press Gate again for Micro Step.', `${now} ${saveHint}`);
     else if (v === 'micro') setHint('Micro steps: press a step, then pads 17-22 turn its six micro steps on or off (1 is on the step, each one a sixth of a step later). Several can be on: each plays the hit. Press Gate again to go back.', `${now} ${saveHint}`);
@@ -1386,12 +1386,23 @@ export function buildPanel(root, api) {
     const cur = st.pos?.tracks?.[st.track];
     st.pageHold = cur && st.spage[st.track] !== (cur.step >= 16 ? 1 : 0) ? st.track : null;
   }
+  // The keyboard's octave follows the pattern playing (js/pw/sounding.js), not while keys are held or recorded.
+  function followOctave(cur) {
+    if (!cur || !['note', 'expand'].includes(st.view) || st.heldStep != null || st.stepFlip != null || st.rec || st.mode || api.keysHeld?.()) return;
+    const t = st.track;
+    fitOctave(st, {
+      track: t, pattern: cur.pattern, pat: pp.song.tracks[t].patterns[cur.pattern],
+      keysAt: (o) => (st.view === 'expand' ? [0, 1, 2, 3] : [2, 3]).flatMap((r) => [0, 1, 2, 3, 4, 5, 6, 7].map((c) => keyNote(r, c, o, st.view === 'expand' ? 4 : 2))).filter((n) => n != null),
+      octave: api.octave, setOctave: api.setOctave,
+    });
+  }
   function step(pos) {
     const prev = st.pos;
     st.pos = pos;
-    if (!pos) st.pageHold = null;
+    if (!pos) { st.pageHold = null; st.fit = null; }
     if (root.hidden) return;
     const sceneMoved = prev?.scene !== pos?.scene;
+    followOctave(pos?.tracks?.[st.track]);
     if (STEP_VIEWS.includes(st.view)) {
       const vp = viewPattern(st.track);
       const cur = pos?.tracks?.[st.track];
