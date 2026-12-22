@@ -9,10 +9,11 @@ import { PatchSynth, waveTable, lfoShape, envelopePoints } from './pw/engine.js?
 import { TracksLink, VIEW_CODES } from './pw/midi.js?v=20261114s';
 import { openPack, buildPack, bankSyx, slotEdited, slotBlank, editedSlots, projectsFollowing, download,
   fileSafe, session, PATCH_SLOTS } from './pw/packio.js?v=20261127g';
-import { buildPanel } from './pw/panel.js?v=20261222i';
+import { buildPanel } from './pw/panel.js?v=20261222n';
 import { drumRate } from './pw/mixlaws.js?v=20261203drum';
 import { MidiKeys, SYNTH_CHANNELS } from './pw/keys.js?v=20261122a';
 import { infoTip } from './pw/infotip.js?v=20261222i';
+import { soundingNow } from './pw/sounding.js?v=20261222n';
 import { MidiOut } from './pw/midiout.js?v=20261219mo';
 import { mountMidi } from './pw/midiui.js?v=20261219mo';
 import { ProjectPlayer, packProjects } from './pw/project.js?v=20261219ed';
@@ -74,7 +75,7 @@ const proj = new ProjectPlayer({
   patchName: (slot) => (S.pack.patches[slot] ? getName(S.pack.patches[slot]) : 'Initial Patch'),
   original: (slot) => S.pack.original[slot],
   onChange: () => { bindEditor(); tracksPanel?.paint(); paintSong(); repaintMacros(); },
-  onStep: (pos) => { tracksPanel?.step(pos); paintKnobsLive(); },
+  onStep: (pos) => { tracksPanel?.step(pos); paintKeysLive(); paintKnobsLive(); },
 });
 let ctx = null;
 let synth = null;
@@ -1952,6 +1953,13 @@ function buildKeys() {
   paintKeys();
 }
 function paintKeys() { for (const k of $('#keys').children) k.classList.toggle('down', S.held.has(+k.dataset.note)); }
+// The keys of the notes the project is playing: the selected track (synth or MIDI) on the TRACKS
+// face, the synth being edited on the EDITOR face.
+function paintKeysLive() {
+  const t = document.body.dataset.face === 'tracks' ? tracksPanel?.state.track ?? S.synth : S.synth;
+  const { notes } = soundingNow(proj.player, t);
+  for (const k of $('#keys').children) k.classList.toggle('sound', t < 4 && notes.has(+k.dataset.note));
+}
 function setOctave(o) { panic(); S.octave = clamp(o, 0, 6); buildKeys(); tracksPanel?.paint(); }
 
 function bindKeys() {
