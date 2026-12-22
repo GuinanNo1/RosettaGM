@@ -48,6 +48,7 @@ const FIXED_VELOCITY = 96;
 import { SCALES, CHROMATIC, ROOT_NAMES, inScale, degreeNote, snapToScale } from '../scales.js';
 import { buildRoll, buildInspector, tbtnOf } from './roll.js?v=20261219ed';
 import { infoTip } from './infotip.js?v=20261222i';
+import { soundingNow, lightPads } from './sounding.js?v=20261222n';
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 const WHITE = [0, 2, 4, 5, 7, 9, 11, 12];
 const BLACK = [null, 1, 3, null, 6, 8, 10, null];
@@ -80,6 +81,7 @@ const pad3 = (n) => String(n).padStart(3, '0');
 export function buildPanel(root, api) {
   const st = { track: api.synth(), view: 'note', pads: [], page: [0, 0, 0, 0, 0, 0, 0, 0], vpage: { projects: 0, patterns: 0 }, drum: DRUM_DEFAULT.slice(), copying: false, hover: null, lastSlot: null, pos: null,
     spage: [0, 0, 0, 0, 0, 0, 0, 0],   // step page per track (0: steps 1-16, 1: 17-32)
+    pageHold: null,                    // the track whose step page was turned by hand while playing
     sel: null,                         // the step chosen in a step view (0-31)
     armed: false,                      // Note view: keys add / remove notes on the chosen step
     mode: null,                        // 'clear' or 'dup' while Clear or Duplicate is on
@@ -344,7 +346,7 @@ export function buildPanel(root, api) {
   function padMove(d) {
     const n = padLen();
     st.sel = st.sel == null || st.sel >= n ? (d > 0 ? 0 : n - 1) : (st.sel + d + n) % n;
-    if (n > 16) st.spage[st.track] = st.sel >= 16 ? 1 : 0;
+    if (n > 16) { st.spage[st.track] = st.sel >= 16 ? 1 : 0; holdPage(); }
     padNote = null;
     paint();
   }
@@ -955,6 +957,7 @@ export function buildPanel(root, api) {
     if (st.mode === 'dup') { pp.doublePattern(t, p); flash('Steps 1-16 copied to 17-32: the pattern is 32 steps.'); return; }
     if (!isLong(set)) { pp.extendPattern(t, p); st.spage[t] = 0; flash('The pattern is 32 steps now. Press 1-16/17-32 again to see steps 17-32.'); return; }
     st.spage[t] ^= 1;
+    holdPage();
     st.armed = false;
     paint();
   }
@@ -1647,15 +1650,31 @@ export function buildPanel(root, api) {
     else if (v.id === 'pattern') setHint('Press a step to make it the last step of the pattern (hold Shift, or click Shift first, to move the first step). Row 3: sync rate (1/16 is the default). Pads 29-32: play order forward, reverse, ping-pong, random. Press Pattern Settings again for Probability.', `${now} ${saveHint}`);
     else if (t.kind === 'midi') setHint(`Press a step to choose it (it turns red), then the keys to add or remove its notes; press the step again to let go. MIDI tracks play other gear from the Circuit Tracks; here they are sketched with a simple tone. Clear, Duplicate and 1-16/17-32 work on steps.`, `${now} ${saveHint}`);
     else if (t.kind === 'drum') setHint(`Bottom rows: 16 of the 64 samples (▼ ▲ for the others; hover for the name). Tap one to make it ${t.label}'s sample (bright) and hear it; hold one to hear it and arm a sample flip. Tap a step to add a hit with ${t.label}'s sample (${pad3(activeSample(st.track) + 1)} ${api.sampleName(activeSample(st.track)) || ''}), tap it again to remove it. Pink steps play a sample of their own; hover a step to see which.`, `${now} ${saveHint}`);
-    else setHint('Press a step to choose it (it turns red, and plays its notes), then the keys to add or remove its notes. Without a chosen step the keys play the patch. ▼ ▲ change octave; velocity comes from the control at the bottom.', `${now} ${saveHint}`);
+    else setHint('Press a step to choose it (it turns red, and plays its notes), then the keys to add or remove its notes. Without a chosen step the keys play the patch. ▼ ▲ change octave; velocity comes from the control at the bottom. While the project plays, the keys (or the sample pad) of the selected track\'s notes light up, and the steps follow from 1-16 to 17-32; press 1-16/17-32 to stay on the other page. ▼ or ▲ lights when a note is outside the keys shown.', `${now} ${saveHint}`);
     if (['velocity', 'gate', 'probability', 'pattern', 'micro'].includes(v.id)) { paintStepView(); return; }
     paintPads();
   }
 
+  // Note view turns to the page (1-16 / 17-32) the play head is on, unless a step is being edited
+  // or the other page was chosen by hand (st.pageHold, until that track's page is turned back or play stops).
+  function followPage(cur) {
+    const t = st.track;
+    if (!cur || st.pageHold === t || st.view !== 'note' || st.armed || st.mode || st.heldStep != null || st.stepFlip != null) return false;
+    const page = cur.step >= 16 ? 1 : 0;
+    if (st.spage[t] === page) return false;
+    st.spage[t] = page;
+    return true;
+  }
+  // The step page was turned by hand while playing: stay there if it isn't the one playing.
+  function holdPage() {
+    const cur = st.pos?.tracks?.[st.track];
+    st.pageHold = cur && st.spage[st.track] !== (cur.step >= 16 ? 1 : 0) ? st.track : null;
+  }
   // The play head moved (pos from js/pw/project.js, or null when stopped): repaint only what shows it.
   function step(pos) {
     const prev = st.pos;
     st.pos = pos;
+    if (!pos) st.pageHold = null;
     if (root.hidden) return;
     const sceneMoved = prev?.scene !== pos?.scene;
     if (st.view === 'roll') {
@@ -1665,13 +1684,15 @@ export function buildPanel(root, api) {
     } else if (STEP_VIEWS.includes(st.view)) {
       const vp = viewPattern(st.track);
       const cur = pos?.tracks?.[st.track];
-      if ((prev?.tracks?.[st.track]?.pattern) !== cur?.pattern) { if (st.view === 'note') paintPads(); else paint(); }
+      if (followPage(cur)) paint();
+      else if ((prev?.tracks?.[st.track]?.pattern) !== cur?.pattern) { if (st.view === 'note') paintPads(); else paint(); }
       for (const p of st.pads) if (p.dataset.step != null) p.classList.toggle('play', !!pos && cur && +p.dataset.step === cur.step && vp?.index === cur.pattern);
     } else if (st.view === 'patterns') {
       if (!prev || !pos || prev.tracks.some((x, i) => x?.pattern !== pos.tracks[i]?.pattern)) paintPatterns();
     } else if (st.view === 'mixer') {
       if (sceneMoved) paintMixer();
     }
+    lightPads(st.pads, soundingNow(pp.player, st.track), downBtn, upBtn);
     if (st.view === 'mixer' || st.view === 'fx') paintMixLive();
     if (sceneMoved && ['patterns', 'mixer', 'tempo'].includes(st.view)) paintLcd();
   }

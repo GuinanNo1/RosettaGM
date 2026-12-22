@@ -5,11 +5,12 @@
 // the browser's copy of the pack (js/rhythm.js writeRhythm), Download pack writes the zip.
 import { readZip, writeZipDeflate } from './vendor/zip.js';
 import { RhythmProject, packProjects } from './rd/rproject.js?v=20261219t6';
-import { buildPanel } from './rd/rpanel.js?v=20261222i';
+import { buildPanel } from './rd/rpanel.js?v=20261222n';
 import { MACRO_KEYS, MACRO_DEFAULTS, hpHz, lpHz } from './rd/rplayer.js?v=20261219mo';
 import { rhythmTuneSemis } from './c2c/macros.js';
 import { MidiKeys } from './pw/keys.js?v=20261122a';
 import { infoTip } from './pw/infotip.js?v=20261222i';
+import { soundingNow } from './pw/sounding.js?v=20261222n';
 import { MidiOut } from './pw/midiout.js?v=20261219mo';
 import { mountMidi } from './pw/midiui.js?v=20261219mo';
 
@@ -55,7 +56,7 @@ const repaint = () => { for (const fn of always) fn(); };
 const proj = new RhythmProject({
   template: () => S.template,
   onChange: () => { panel?.paint(); repaint(); paintSong(); paintList(); },
-  onStep: (pos) => { panel?.step(pos); paintKnobsLive(); },
+  onStep: (pos) => { panel?.step(pos); paintKeysLive(); paintKnobsLive(); },
 });
 
 // ------------------------------------------------------------------ the pack
@@ -434,6 +435,11 @@ function buildKeys() {
   paintKeys();
 }
 function paintKeys() { for (const k of $('#keys').children) k.classList.toggle('down', S.held.has(+k.dataset.note)); }
+// The keys of the notes the project is playing on the selected track.
+function paintKeysLive() {
+  const { notes } = soundingNow(proj.player, panel?.state.track ?? 0);
+  for (const k of $('#keys').children) k.classList.toggle('sound', notes.has(+k.dataset.note));
+}
 function setOctave(o) { panic(); S.octave = clamp(o, 0, 6); buildKeys(); panel?.paint(); }
 function bindKeys() {
   const el = $('#keys');

@@ -88,3 +88,7 @@ lock until the knob is turned (Arrhythmia, github.com/llcoolkm/arrhythmia, MIT,
 ## Help text (0.7.6, 22 Dec 2026)
 
 Behind an i button beside Drum grid / Piano roll / Tracker: `js/pw/infotip.js`, `setHint(help, prompt)`; see "Help text" in `docs/tracksdeck-editing-handoff.md`.
+
+## Notes light up while playing (0.7.7, 22 Dec 2026)
+
+See the section of the same name in `docs/tracksdeck-editing-handoff.md`; Sample view lights the sample pad.

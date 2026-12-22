@@ -42,6 +42,7 @@ const GRID_FX_C = ['#ff4b5c', '#ffb057', '#e8d3a0', '#34d27b', '#4f8bff', '#7a6c
 const DEFAULT_SAMPLES = [0, 2, 4, 6, 8, 10, 12, 14];
 const pad3 = (n) => String(n).padStart(3, '0');
 import { infoTip } from '../pw/infotip.js?v=20261222i';
+import { soundingNow, lightPads } from '../pw/sounding.js?v=20261222n';
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 import { PLAYBACK_MODES } from './rplayer.js?v=20261219mo';
 import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261219t6';
@@ -66,6 +67,7 @@ export function buildPanel(root, api) {
   const st = { track: 0, view: 'sample', pads: [],
     vpage: { projects: 0, patterns: 0 },
     spage: [0, 0, 0, 0, 0, 0, 0, 0],   // step page per track (0: steps 1-16, 1: 17-32)
+    pageHold: null,                    // the track whose step page was turned by hand while playing
     dpage: [0, 0, 0, 0, 0, 0, 0, 0],   // Sample view: the page of 16 samples shown, per track
     drum: DEFAULT_SAMPLES.slice(),     // each track's sample with no project loaded
     sel: null, mode: null, dupSrc: null, mixMode: 'level', fxMode: 'reverb', scPage: 0, scTrack: 0,
@@ -268,7 +270,7 @@ export function buildPanel(root, api) {
   function padMove(d) {
     const n = padLen();
     st.sel = st.sel == null || st.sel >= n ? (d > 0 ? 0 : n - 1) : (st.sel + d + n) % n;
-    if (n > 16) st.spage[st.track] = st.sel >= 16 ? 1 : 0;
+    if (n > 16) { st.spage[st.track] = st.sel >= 16 ? 1 : 0; holdPage(); }
     paint();
   }
   document.addEventListener('keydown', (e) => {
@@ -839,6 +841,7 @@ export function buildPanel(root, api) {
     if (st.mode === 'dup') { pp.doublePattern(t, p); flash('Steps 1-16 copied to 17-32: the pattern is 32 steps.'); return; }
     if (!isLong(set)) { pp.extendPattern(t, p); st.spage[t] = 0; flash('The pattern is 32 steps now. Press 1-16/17-32 again to see steps 17-32.'); return; }
     st.spage[t] ^= 1;
+    holdPage();
     paint();
   }
   function doSave(slot) {
@@ -1358,7 +1361,7 @@ export function buildPanel(root, api) {
       : st.mode === 'dup' ? (st.dupSrc == null ? 'Duplicate is on: press the step to copy (1-16/17-32 copies steps 1-16 to 17-32).' : `Duplicate: press the steps to copy step ${st.dupSrc + 1} to.`)
       : v === 'sample' && st.flip != null ? `Sample flip with ${pad3(st.flip + 1)} ${api.sampleName(st.flip) || ''}: press steps to give them this sample. Press the sample pad again or Esc to finish.` : '';
     if (v === 'sample') setHint(`Bottom rows: 16 of the 128 samples (▼ ▲ for the other pages). Tap one to make it track ${st.track + 1}'s sample (bright) and hear it; hold one to arm a sample flip. Tap a step to add or remove a hit; hold a step to see its sample, long-press it then tap a sample to give it that sample. Pink steps play a sample of their own.`, `${now} ${saveHint}`);
-    else if (v === 'note') setHint(`Bottom rows: a keyboard playing track ${st.track + 1}'s sample (▼ ▲ octave). Tap a step to add a hit with the last note played (${noteName(st.lastNote)}), or to remove a hit; hold a step and press a key to change its note. Steps show their notes.`, `${now} ${saveHint}`);
+    else if (v === 'note') setHint(`Bottom rows: a keyboard playing track ${st.track + 1}'s sample (▼ ▲ octave). Tap a step to add a hit with the last note played (${noteName(st.lastNote)}), or to remove a hit; hold a step and press a key to change its note. Steps show their notes. While the project plays, the keys track ${st.track + 1} plays light up (▼ or ▲ when a note is outside them), and the steps follow from 1-16 to 17-32; press 1-16/17-32 to stay on the other page.`, `${now} ${saveHint}`);
     else if (v === 'velocity') setHint(`Press a step (top rows), then a pad on the bottom rows to set its velocity: pad 1 is 8, pad 12 is 96, pad 16 is 127. Shift + Velocity: Fixed Velocity (${st.fixedVel ? 'on' : 'off'}).`, `${now} ${saveHint}`);
     else if (v === 'gate') setHint('Press a step, then a pad on the bottom rows: how many steps the hit lasts (heard in Gated and Loop modes). Press the highest lit pad again to shorten it by a sixth of a step. Press Gate again for Micro Step.', `${now} ${saveHint}`);
     else if (v === 'micro') setHint('Micro steps: press a step, then pads 17-22 turn its six micro steps on or off (1 is on the step, each one a sixth of a step later). Several can be on: each plays the hit. Press Gate again to go back.', `${now} ${saveHint}`);
@@ -1368,15 +1371,31 @@ export function buildPanel(root, api) {
     paintPads();
   }
 
+  // Note and Sample views turn to the page (1-16 / 17-32) the play head is on, unless a step is being edited
+  // or the other page was chosen by hand (st.pageHold, until that track's page is turned back or play stops).
+  function followPage(cur) {
+    const t = st.track;
+    if (!cur || st.pageHold === t || !['note', 'sample'].includes(st.view) || st.mode || st.heldStep != null || st.stepFlip != null) return false;
+    const page = cur.step >= 16 ? 1 : 0;
+    if (st.spage[t] === page) return false;
+    st.spage[t] = page;
+    return true;
+  }
+  // The step page was turned by hand while playing: stay there if it isn't the one playing.
+  function holdPage() {
+    const cur = st.pos?.tracks?.[st.track];
+    st.pageHold = cur && st.spage[st.track] !== (cur.step >= 16 ? 1 : 0) ? st.track : null;
+  }
   function step(pos) {
     const prev = st.pos;
     st.pos = pos;
+    if (!pos) st.pageHold = null;
     if (root.hidden) return;
     const sceneMoved = prev?.scene !== pos?.scene;
     if (STEP_VIEWS.includes(st.view)) {
       const vp = viewPattern(st.track);
       const cur = pos?.tracks?.[st.track];
-      if ((prev?.tracks?.[st.track]?.pattern) !== cur?.pattern) paint();
+      if (followPage(cur) || (prev?.tracks?.[st.track]?.pattern) !== cur?.pattern) paint();
       for (const p of st.pads) if (p.dataset.step != null) p.classList.toggle('play', !!pos && cur && +p.dataset.step === cur.step && vp?.index === cur.pattern);
     } else if (st.view === 'grid') {
       if (!prev || !pos || prev.tracks.some((x, i) => x?.pattern !== pos.tracks[i]?.pattern)) dgrid.paint();
@@ -1386,6 +1405,7 @@ export function buildPanel(root, api) {
     } else if (st.view === 'mixer') {
       if (sceneMoved) paintMixer();
     }
+    lightPads(st.pads, soundingNow(pp.player, st.track), downBtn, upBtn);
     if (['mixer', 'gridfx', 'fx'].includes(st.view)) paintMixLive();
     if (sceneMoved && ['patterns', 'mixer', 'tempo'].includes(st.view)) paintLcd();
   }

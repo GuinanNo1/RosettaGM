@@ -30,3 +30,9 @@ RhythmDECK's editing tools (0.6-0.7.5, `docs/rhythmdeck-handoff.md`) ported to T
 ## Help text (0.37, 22 Dec 2026)
 
 `js/pw/infotip.js` (shared with RhythmDECK 0.7.6) makes the i button and its box. In `panel.js` / `rpanel.js`, `setHint(help, prompt)` puts a view's help behind the i button and only the prompt (choose a project, Clear, Duplicate, Save, sample flip) on the page; `flash()` messages use the same line. Test `tests/ui_infotip.cjs`.
+
+## Notes light up while playing (0.38, 22 Dec 2026)
+
+- `js/pw/sounding.js` (shared with RhythmDECK 0.7.7): `soundingNow(player, track)` reads the player's own event list at the play position; `lightPads` puts `.sound` on the pads and on ▼ / ▲ when a note is outside the keys shown; `paintKeysLive` in each page script does the on-screen keyboard. Muted tracks stay dark.
+- `followPage` / `holdPage` in `panel.js` and `rpanel.js`: Note view (and the Rhythm's Sample view) turns to 17-32 and back with the play head. It doesn't in the views that edit a chosen step (Velocity, Gate, ...), while a synth step is chosen for the keys, or after 1-16/17-32 was pressed to look at the other page.
+- Test `tests/ui_sounding.cjs <tracks pack with projects> [out dir]`. `ui_record.cjs` fails its "Macro 5" check with `undefined/ui.circuittrackspack`, the same before this change.

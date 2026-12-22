@@ -13,13 +13,14 @@ Each tool page shows its version next to its status badge, so you can tell which
 | Circuit2MIDI | 0.9 | alpha 0.9 |
 | Circuit2Circuit | 0.9 | For testing · v0.9 |
 | CircuitTrim | 0.6 | alpha 0.6 |
-| TracksDECK (was PatchWorker) | 0.37 | For testing · v0.37 (title line under the menu) |
-| RhythmDECK | 0.7.6 | For testing · v0.7.6 (title line under the menu) |
+| TracksDECK (was PatchWorker) | 0.38 | For testing · v0.38 (title line under the menu) |
+| RhythmDECK | 0.7.7 | For testing · v0.7.7 (title line under the menu) |
 | TracksMAKER, RhythmMAKER | – | Coming soon (placeholder pages) |
 
 Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 
 ## RhythmDECK
+- **0.7.7** (22 Dec 2026): while a project plays (Ian), Note and Expanded Note views light the keys the chosen track plays, Sample view the sample pad, and the on-screen keyboard its keys; ▼ or ▲ lights when a note is outside the keys shown. Note and Sample views turn to steps 17-32 and back with the play head; 1-16/17-32 pressed while playing stays on the other page until pressed again or stopped. Muted tracks don't light. Shared `js/pw/sounding.js`; test `tests/ui_sounding.cjs`.
 - **0.7.6** (22 Dec 2026): the help text under the pads is behind an **i** button beside Drum grid, Piano roll and Tracker (Ian): point at it to read it, click to keep it open (click again, elsewhere or Esc closes it). Only short messages and what the panel waits for (choose a project, Clear, Duplicate, Save, a sample flip) still show on the page. The keyboard's help line has its own i. Shared `js/pw/infotip.js`; test `tests/ui_infotip.cjs`.
 - **0.7.5** (19 Dec 2026): Sample and Note views (Ian): the step shown in the box under the LCD has a white ring on its pad; ←→ on the computer keyboard choose the step in every step view (they worked only by chance before, and stopped after a visit to the drum grid); in a 32-step pattern the pads turn to the step's page. Test `tests/ui_rhythmdeck_padsel.cjs`.
 - **0.7.4** (19 Dec 2026): fix (Ian): after opening another pack, samples already heard in the first pack (by slot number, e.g. Red Hot Car's 121 and 124, 108-128) kept playing instead of the new pack's; decoded samples are now dropped when the pack changes (`RhythmProject.load`). Test `tests/ui_rhythmdeck_packswitch.cjs <pack> <pack>`.
@@ -94,6 +95,7 @@ See `circuit2circuit/help.html` (Versions).
 
 ## TracksDECK (was PatchWorker)
 Called PatchWorker up to 0.29; the entries below 0.30 use the old name and paths (`patchworker/`, `js/patchworker.js`, `css/patchworker.css`).
+- **0.38** (22 Dec 2026): while a project plays (Ian), Note and Expanded Note views light the keys the chosen track plays (drum tracks: the sample pad), and the on-screen keyboard its keys; ▼ or ▲ lights when a note is outside the keys shown. Note view turns to steps 17-32 and back with the play head, except while a step is chosen for the keys; 1-16/17-32 pressed while playing stays on the other page until pressed again or stopped. As RhythmDECK 0.7.7; test `tests/ui_sounding.cjs`.
 - **0.37** (22 Dec 2026): the help text under the pads is behind an **i** button beside Piano roll / Drum grid and Tracker, as in RhythmDECK 0.7.6 (Ian); also the mod matrix's line on the EDITOR face. Messages and prompts (choose a project, Clear, Duplicate, Save, a sample flip, a chosen synth step) still show on the page.
 - **0.36** (19 Dec 2026): RhythmDECK's editing tools (0.6-0.7.5) ported. Undo / Redo of project edits (`ProjectPlayer` history in `js/pw/project.js`; Ctrl+Z on the TRACKS face, buttons in the roll's toolbar and under the pads; tempo, swing, mutes, macro knobs and patches are not undone). The piano roll / drum grid (`js/pw/roll.js`) gets a toolbar (Undo, Redo, Zoom −/+/Fit with scroll bars), Ian's click rule (click empty adds, click filled plays and chooses, double-click removes, Shift-click micro steps), the chosen step / note outlined, a step inspector under the lane (every value of the step or chosen note, recorded knobs; type, pick or wheel), arrow keys / Enter / Delete. New Tracker view (button beside Piano roll / Drum grid): one row per step of the chosen track, a mini grid of all eight tracks, wheel over the chosen row's values, ↑↓ step / ←→ track. Drum Note view steps follow the click rule (Shift-click opens Micro step view), with a ring on the chosen step and its values under the LCD (also in Velocity, Gate, Probability, Micro step and a synth's Note view once a step is chosen); ←→ move it. Test `tests/ui_tracksdeck_edit.cjs`; `tests/ui_edit.cjs` follows the click rule.
 - **0.35** (19 Dec 2026): Patterns view's hint now says that a double-click on a pattern opens it in the piano roll / drum grid (it already did, since 0.16; Ian hadn't found it). The automation lane's title names the pattern shown ("Pattern 2 · Automation"). `tests/ui_roll.cjs` takes SCHEME=light|dark and saves a screenshot of it.
