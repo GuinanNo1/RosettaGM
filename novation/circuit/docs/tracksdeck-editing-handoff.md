@@ -44,3 +44,8 @@ RhythmDECK's editing tools (0.6-0.7.5, `docs/rhythmdeck-handoff.md`) ported to T
 ## Scene chains (0.38.2, 24 Dec 2026)
 - Mixer view: double-click the first scene (it flashes, state in `js/pw/scenechain.js`, `SceneChainPick`), then click or double-click the last. Shared by both DECKs. The first click still plays the scene at once. Clicking the flashing scene again, Esc, another view or another project cancels. ⌘/Alt-click on the last scene, or holding one pad and pressing another by touch, still work.
 - The chain is one run, first to last scene (`sceneChain`, two bytes in the project), written by Save. Not an undo step. Test: `node tests/ui_scenechain.cjs`. Not yet tried on the hardware.
+
+## Help sweep (0.38.4 / RhythmDECK 0.10.2, 24 Dec 2026)
+- All i-button help, tooltips, messages and `tracksdeck/help.html` checked against the code. When a click rule or button changes, update four places: the view's `setHint`, the tooltip, the message (`flash`), and `help.html`.
+- Found, not changed (Ian to decide): (1) the i button is hidden outside the step views, the grids and synth Preset until the project has unsaved edits, because `tools.hidden` in `paintPages` hides its whole row; so Mixer, FX, Side Chain, Patterns, Projects, Tempo and Expanded Note (TracksDECK: also Scales; RhythmDECK: also Sample Mode, Grid FX, Drum Pads, Sample Rec) open without help. On TracksDECK it stays hidden in Patterns, Scales, Tempo and Expanded Note even then. (2) On RhythmDECK a track button pressed in the Drum grid, Piano roll, Tracker or Waveform leaves for Sample view; TracksDECK stays in its grid.
+- RhythmDECK has no help page yet.
