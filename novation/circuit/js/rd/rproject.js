@@ -11,7 +11,7 @@
 // macros, level, pan, sends, side chain.
 import { readProject, isEmpty } from '../pack.js?v=20261218rd';
 import { songOf, renderSong, STEP_TICKS, PPQ } from '../song.js?v=20261218rd';
-import { writeRhythm, NO_SAMPLE } from '../rhythm.js?v=20261218rd';
+import { writeRhythm, NO_SAMPLE } from '../rhythm.js?v=20261224w';
 import { RhythmPlayer, MACRO_KEYS } from './rplayer.js?v=20261219mo';
 import { DELAY_PRESETS, REVERB_PRESETS, SIDECHAIN_PRESETS } from '../fx.js';
 
@@ -189,6 +189,7 @@ export class RhythmProject {
     for (const i of slots) this.player.drumBuffers.delete(`s${i}`);
     if (!this.loaded) { this.o.onChange?.(); return; }
     this.song = this.songOf();
+    this.applyMix();   // a trim can change the tracks' Start and Length
     await this.loadSamples();
     if (this.loaded) this.changed(false);
   }

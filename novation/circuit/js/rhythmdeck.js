@@ -4,10 +4,10 @@
 // model and player are js/rd/rproject.js and js/rd/rplayer.js; Save writes the project back into
 // the browser's copy of the pack (js/rhythm.js writeRhythm), Download pack writes the zip.
 import { readZip, writeZipDeflate } from './vendor/zip.js';
-import { RhythmProject, packProjects } from './rd/rproject.js?v=20261224s';
-import { SampleSlots, toRhythmSample, SAMPLE_LIMIT, MAX_SECONDS, SLOTS } from './rd/samples.js?v=20261224s';
+import { RhythmProject, packProjects } from './rd/rproject.js?v=20261224w';
+import { SampleSlots, toRhythmSample, canonical, SAMPLE_LIMIT, MAX_SECONDS, SLOTS } from './rd/samples.js?v=20261224w';
 import { fitName } from './names.js';
-import { buildPanel } from './rd/rpanel.js?v=20261224c';
+import { buildPanel } from './rd/rpanel.js?v=20261224w';
 import { MACRO_KEYS, MACRO_DEFAULTS, hpHz, lpHz } from './rd/rplayer.js?v=20261219mo';
 import { rhythmTuneSemis } from './c2c/macros.js';
 import { MidiKeys } from './pw/keys.js?v=20261122a';
@@ -438,6 +438,7 @@ function paintSampleBar() {
   if (bar.hidden) return;
   const bank = S.pack.bank, full = S.slot != null && bank.has(S.slot), total = bank.total(), over = total > SAMPLE_LIMIT;
   $('#smp-load').disabled = S.slot == null;
+  $('#smp-edit').disabled = !full;
   for (const id of ['cut', 'copy', 'rename', 'delete']) $(`#smp-${id}`).disabled = !full;
   $('#smp-paste').disabled = !S.clip || S.slot == null;
   $('#smp-undo').disabled = !bank.canUndo;
@@ -448,11 +449,12 @@ function paintSampleBar() {
 }
 function chooseSlot(i, { scroll = false } = {}) {
   S.slot = i;
+  if (panel?.view() === 'wave') panel.openWave(i);
   paintList();
   if (scroll) $(`#sample-${i}`)?.scrollIntoView({ block: 'nearest' });
 }
 // After any change: the player and panel, the pack line, and what is kept between visits.
-async function slotsChanged(slots, msg) {
+async function slotsChanged(slots, msg, ms) {
   if (!slots) return;
   const pack = S.pack;
   if (slots.includes(S.playingSample)) { try { listSrc?.stop(); } catch { /* ended */ } S.playingSample = null; }
@@ -461,7 +463,7 @@ async function slotsChanged(slots, msg) {
   await proj.samplesChanged(slots);
   if (S.pack !== pack) return;
   paintPack();
-  toast(msg);
+  toast(msg, ms);
   if (!(await saveSession({ samples: true }))) toast('The browser could not keep these samples for your next visit. Download pack to keep your work.', 7000);
 }
 const slotText = (i) => `${pad3(i + 1)} ${sampleName(i) || '(empty)'}`;
@@ -471,6 +473,8 @@ async function moveSample(from, to) {
   if (!slots) return;
   S.clip = null;
   S.slot = to;
+  const st = panel.state;   // the waveform editor stays with its sample
+  if (panel.view() === 'wave') { const w = panel.waveSlot(); st.waveSlot = w === from ? to : w === to ? from : w; }
   await slotsChanged(slots, swap ? `Swapped ${pad3(from + 1)} and ${pad3(to + 1)}. Every project follows.` : `Moved ${name} to ${pad3(to + 1)}. Every project follows.`);
 }
 // Something new goes into slots; asks first when a project plays what is there now.
@@ -523,6 +527,44 @@ async function renameSample() {
   const name = input.value.replace(/[^\x20-\x7e]/g, '').trim().slice(0, 16);
   if (name) await slotsChanged(pack.bank.rename(i, name), `Renamed to ${name}.`);
 }
+// ---- the waveform editor (0.10, js/rd/waveed.js)
+// What a cut did to Start and Length, in words.
+function trimNotes(report) {
+  const here = proj.entry?.slot, where = (r, ts) => `track${ts.length > 1 ? 's' : ''} ${ts.map((t) => t + 1).join(', ')}${r.project === here ? '' : ` of project ${r.project + 1}`}`;
+  const say = (key, pick = (t) => t) => report.filter((r) => r[key].length).map((r) => where(r, r[key].map(pick))).join('; ');
+  const moved = say('tracks', (x) => x.t), off = Math.max(0, ...report.flatMap((r) => r.tracks.map((x) => x.off))) / 48;
+  const mixed = say('mixed'), lost = say('lost'), slices = say('slices');
+  return [moved ? `Start and Length follow on ${moved}${off >= 5 ? ` (up to ${Math.round(off)} ms off: they have 128 steps)` : ''}.` : '',
+    mixed ? `Check Start and Length on ${mixed}: other samples use them too, so they were left alone.` : '',
+    lost ? `Check ${lost}: a part it played is gone.` : '',
+    slices ? `Slices on ${slices} stay at the same fractions of the sample.` : ''].filter(Boolean).join(' ');
+}
+const waveApi = {
+  sample: (slot) => S.pack?.bank.get(slot) ?? { name: '', bytes: null },
+  canonical: async (bytes) => (canonical(bytes) ? bytes : (await toRhythmSample(bytes)).bytes),
+  audio: () => ({ ctx: audio(), out: proj.player.master }),
+  quiet: () => { if (S.playingSample != null) listSample(S.playingSample); },
+  canUndo: () => !!S.pack?.bank.canUndo,
+  canRedo: () => !!S.pack?.bank.canRedo,
+  history: (redo) => sampleHistory(redo),
+  commit: async (slot, bytes, label, region, text) => {
+    const done = S.pack.bank.edit(slot, bytes, label, region);
+    if (!done) return;
+    const notes = trimNotes(done.report);
+    panel.flash(`${text} ${notes}`.trim());
+    await slotsChanged(done.slots, notes ? `${text} ${notes}` : text, notes ? 7000 : undefined);
+  },
+  saveNew: async (slot, bytes) => {
+    const bank = S.pack.bank, to = bank.nextEmpty(slot + 1);
+    if (to == null) { toast('No empty slot: delete a sample first.'); return; }
+    const taken = new Set(Array.from({ length: SLOTS }, (_, i) => sampleName(i))), base = sampleName(slot);
+    let name = base;
+    for (let n = 2; taken.has(name); n++) name = `${base.slice(0, 15 - String(n).length).trim()} ${n}`;
+    S.slot = to;
+    const slots = bank.set([{ slot: to, name, bytes }], 'crop to new slot'), over = bank.total() - SAMPLE_LIMIT;
+    await slotsChanged(slots, `Saved as ${pad3(to + 1)} ${name}.${over > 0 ? ` The samples are now ${over.toFixed(1)} s over the Rhythm's ${SAMPLE_LIMIT} s.` : ''}`, over > 0 ? 7000 : undefined);
+  },
+};
 // Audio files into slot `at` and, for more than one, the empty slots after it.
 async function loadFiles(fileList, at) {
   const pack = S.pack, bank = pack.bank, items = [], bad = [], cut = [];
@@ -560,6 +602,7 @@ async function sampleHistory(redo) {
 function bindSamples() {
   const on = (id, fn) => $(`#smp-${id}`).addEventListener('click', (e) => { fn(); if (e.detail) $('#itemlist').focus({ preventScroll: true }); });
   on('load', () => $('#file-sample').click());
+  on('edit', () => { if (S.slot != null && S.pack.bank.has(S.slot)) panel.openWave(S.slot); });
   on('cut', () => clipSample(true));
   on('copy', () => clipSample(false));
   on('paste', pasteSample);
@@ -567,7 +610,7 @@ function bindSamples() {
   on('delete', deleteSample);
   on('undo', () => sampleHistory(false));
   on('redo', () => sampleHistory(true));
-  $('#smp-redo').after(infoTip('Click a sample to choose and hear it. Drag it to another slot to move it; if the slot is taken the two swap, and Alt-drag copies. Every project in the pack is renumbered, so it keeps playing the same sounds. Drop audio files on a slot, or press Load; more than one file fill the empty slots after it. Files become 48 kHz mono, 32 s at most. With the list chosen: ↑↓ choose, Enter plays, Delete deletes, F2 renames, Ctrl (⌘) X, C, V, Z. Undo here is for samples only; the panel has its own for steps.', 'Help for the samples').btn);
+  $('#smp-redo').after(infoTip('Click a sample to choose and hear it; double-click it, or press Edit, to open it in the waveform editor. Drag it to another slot to move it; if the slot is taken the two swap, and Alt-drag copies. Every project in the pack is renumbered, so it keeps playing the same sounds. Drop audio files on a slot, or press Load; more than one file fill the empty slots after it. Files become 48 kHz mono, 32 s at most. With the list chosen: ↑↓ choose, Enter plays, Delete deletes, F2 renames, Ctrl (⌘) X, C, V, Z. Undo here is for samples only; the panel has its own for steps.', 'Help for the samples').btn);
   $('#file-sample').addEventListener('change', (e) => { const files = [...e.target.files]; e.target.value = ''; if (S.slot != null) loadFiles(files, S.slot); });
   const ol = $('#itemlist');
   ol.addEventListener('keydown', (e) => {
@@ -787,7 +830,16 @@ function bindUI() {
   $('#search').addEventListener('input', paintList);
   $('#itemlist').addEventListener('click', async (e) => {
     const sm = e.target.closest('li[data-sample]');
-    if (sm) { S.slot = +sm.dataset.sample; listSample(S.slot); return; }
+    if (sm) {
+      S.slot = +sm.dataset.sample;
+      // The second click of a double-click opens the editor. (The list is rebuilt after the first,
+      // so the browser's own dblclick can't be used.)
+      if (e.detail === 2 && S.lastClick === S.slot && S.pack.bank.has(S.slot)) { if (S.playingSample != null) listSample(S.playingSample); panel.openWave(S.slot); return; }
+      S.lastClick = S.slot;
+      if (panel.view() === 'wave') { panel.wave.stop(); panel.openWave(S.slot); }
+      listSample(S.slot);
+      return;
+    }
     const pj = e.target.closest('li[data-project]');
     if (!pj) return;
     const slot = +pj.dataset.project;
@@ -846,6 +898,8 @@ async function start() {
     sampleCount: () => 128,
     sampleName,
     audition: (slot, t, note) => audition(slot, t, note),
+    wave: waveApi,
+    usedBy: (i) => (S.pack ? usedBy(S.pack.bank.users(), i) : ''),
     lockText: (key, v) => (MACRO_KEYS.includes(key) ? macroText(MACRO_KEYS.indexOf(key), v) : key === 'pan' ? (v === 64 ? 'C' : v < 64 ? `L${64 - v}` : `R${v - 64}`) : String(v)),
     stopAudition: () => {},
     velocity: () => S.velocity,

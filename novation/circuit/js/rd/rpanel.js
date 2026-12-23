@@ -24,6 +24,7 @@ export const VIEWS = [
   { id: 'projects', label: 'Projects' }, { id: 'patterns', label: 'Patterns' },
   { id: 'mixer', label: 'Mixer' }, { id: 'gridfx', label: 'Grid FX' },
   { id: 'fx', label: 'FX' }, { id: 'sidechain', label: 'Side Chain' }, { id: 'tempo', label: 'Tempo' },
+  { id: 'wave', label: 'Waveform' },    // nor this: the waveform editor (waveed.js)
   { id: 'grid', label: 'Drum grid' },   // not on the Rhythm: the browser's drum grid or piano roll (rgrid.js)
 ];
 const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
@@ -46,6 +47,7 @@ import { soundingNow, lightPads, fitOctave } from '../pw/sounding.js?v=20261222o
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 import { SceneChainPick } from '../pw/scenechain.js?v=20261224c';
 import { PLAYBACK_MODES } from './rplayer.js?v=20261219mo';
+import { buildWave } from './waveed.js?v=20261224w';
 import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261219t6';
 
 function h(tag, attrs = {}, ...kids) {
@@ -225,7 +227,7 @@ export function buildPanel(root, api) {
   // The button of the shown one reads Pads and goes back to the view it came from.
   function openGrid(m) {
     if (st.view === 'grid' && dgrid.mode === m) { selectView(st.gridFrom ?? 'sample'); return; }
-    if (st.view !== 'grid') { st.gridFrom = st.view; st.gridFocus = null; }
+    if (st.view !== 'grid') { if (st.view !== 'wave') st.gridFrom = st.view; st.gridFocus = null; }
     dgrid.setMode(m);
     if (st.view === 'grid') paint(); else selectView('grid');
     document.activeElement?.blur?.();   // so Enter and the arrow keys edit the grid (0.6), not press this button again
@@ -237,7 +239,18 @@ export function buildPanel(root, api) {
   const redoBtn = tbtnOf('rg-redo', '↷ Redo', 'Redo what was undone (Ctrl+Shift+Z or Ctrl+Y; ⌘⇧Z on a Mac)', () => { if (pp?.loaded) flash(pp.redo() ? 'Redone.' : 'Nothing to redo.'); });
   const undoPair = h('span', { class: 'undo-pair' }, undoBtn, redoBtn);
   const trackerBtn = h('button', { type: 'button', class: 'btn small rollbtn', 'data-mode': 'tracker', title: 'Show the chosen track\'s pattern as a tracker: one row per step with every value as text (type, wheel or pick), and a mini grid of all eight tracks, instead of the pads', onclick: () => openGrid('tracker') });
-  const tools = h('div', { class: 'pad-tools' }, gridBtn, pianoBtn, trackerBtn, info.btn, undoPair, h('span', { class: 'grow' }), projRevertBtn);
+  // Waveform editor (0.10): the chosen track's sample, or one chosen in the Samples list.
+  function openWave(slot = null) {
+    if (!pp?.loaded) return;
+    if (slot == null && st.view === 'wave') { selectView(st.gridFrom ?? 'sample'); return; }
+    st.waveSlot = slot ?? activeSample(st.track);
+    if (st.view !== 'grid' && st.view !== 'wave') st.gridFrom = st.view;
+    if (st.view === 'wave') paint(); else selectView('wave');
+    if (slot == null) document.activeElement?.blur?.();
+  }
+  const waveSlot = () => st.waveSlot ?? activeSample(st.track);
+  const waveBtn = h('button', { type: 'button', class: 'btn small rollbtn', 'data-mode': 'wave', title: 'Show the chosen track\'s sample as a waveform to hear, trim and edit it, instead of the pads', onclick: () => openWave() });
+  const tools = h('div', { class: 'pad-tools' }, gridBtn, pianoBtn, trackerBtn, waveBtn, info.btn, undoPair, h('span', { class: 'grow' }), projRevertBtn);
   // The chosen step's values under the LCD in the step views (0.6), as under the drum grid.
   const PAD_INSP_VIEWS = ['sample', 'note', 'velocity', 'gate', 'probability', 'micro'];
   const padLen = () => { const tg = editTarget(); return tg && isLong(tg.set) ? 32 : 16; };
@@ -300,6 +313,18 @@ export function buildPanel(root, api) {
     sel: () => st.sel, setSel: (k) => { if (st.sel !== k) { st.sel = k; paintLcd(); dgrid.paint(); } },
     status: (text) => { st.gridStatus = text; paintLcd(); }, flash: (text) => flash(text),
     lockText: (key, v) => api.lockText?.(key, v) ?? String(v),
+  });
+
+  const wave = buildWave({
+    ...api.wave,
+    region: (slot) => {
+      const t = st.track;
+      if (!pp?.loaded || activeSample(t) !== slot) return null;
+      const start = pp.macro(t, 1) / 127, end = Math.min(1, start + Math.max(1, pp.macro(t, 2)) / 127);
+      if (start === 0 && end === 1) return null;
+      return pp.trackSetting(t, 'reverse') ? { track: t, from: 1 - end, to: 1 - start } : { track: t, from: start, to: end };
+    },
+    say: (text) => flash(text), changed: () => paintLcd(),
   });
 
   // Undo (0.6): each new press, key or run of wheel turns starts a new undo step (RhythmProject.mark).
@@ -437,7 +462,7 @@ export function buildPanel(root, api) {
       h('div', { class: 'c-m r2 tracks-row', role: 'group', 'aria-label': 'Tracks' }, trackBtns),
       h('div', { class: 'c-r r2' }, vPatterns),
       h('div', { class: 'c-l rg stepcol' }, vNote, vVel, vGate, vPat),
-      h('div', { class: 'c-m rg padzone' }, grid, dgrid.el, tempobox),
+      h('div', { class: 'c-m rg padzone' }, grid, dgrid.el, wave.el, tempobox),
       h('div', { class: 'c-r rg rightcol' }, vMixer, vFx, recBtn, playBtn),
       h('div', { class: 'c-m rs status' }, lcd, padInspBox, tools, mixbox, sendbox, hint))));
 
@@ -687,13 +712,14 @@ export function buildPanel(root, api) {
     paint();
   }
 
-  window.addEventListener('resize', () => { if (st.view === 'grid' && !root.hidden) dgrid.paint(); });
+  window.addEventListener('resize', () => { if (st.view === 'grid' && !root.hidden) dgrid.paint(); if (st.view === 'wave' && !root.hidden) wave.paint(); });
   function selectTrack(i) {
     st.track = i;
     st.flip = null;
     st.stepFlip = null;
     st.dupSrc = null;
     st.dpage[i] = Math.floor(activeSample(i) / 16);
+    st.waveSlot = null;
     paint();
   }
   function selectView(id) {
@@ -880,13 +906,14 @@ export function buildPanel(root, api) {
     upBtn.classList.toggle('idle', !live && (paged ? getPage() >= n - 1 : !keys || api.octave() >= 6));
     const stepView = STEP_VIEWS.includes(st.view);
     const projEdit = !!pp?.loaded && pp.edited;
-    const gridable = !!pp?.loaded && (stepView || st.view === 'grid');
+    const gridable = !!pp?.loaded && (stepView || st.view === 'grid' || st.view === 'wave');
     tools.hidden = !projEdit && !gridable;
     projRevertBtn.hidden = !projEdit;
-    gridBtn.hidden = pianoBtn.hidden = trackerBtn.hidden = !gridable;
+    gridBtn.hidden = pianoBtn.hidden = trackerBtn.hidden = waveBtn.hidden = !gridable;
     gridBtn.textContent = st.view === 'grid' && dgrid.mode === 'grid' ? 'Pads' : 'Drum grid';
     pianoBtn.textContent = st.view === 'grid' && dgrid.mode === 'piano' ? 'Pads' : 'Piano roll';
     trackerBtn.textContent = st.view === 'grid' && dgrid.mode === 'tracker' ? 'Pads' : 'Tracker';
+    waveBtn.textContent = st.view === 'wave' ? 'Pads' : 'Waveform';
     copyBtn.classList.toggle('on', st.mode === 'dup');
     copyBtn.classList.toggle('idle', !((stepView || st.view === 'mixer') && pp?.loaded));
     clearBtn.classList.toggle('on', st.mode === 'clear');
@@ -935,6 +962,7 @@ export function buildPanel(root, api) {
     if ((st.view === 'note' || st.view === 'expand')) text += ` · octave C${api.octave()} · next step ${noteName(st.lastNote)}`;
     if (st.view === 'velocity' && st.fixedVel) text += ' · Fixed Velocity';
     if (st.view === 'grid') text = text.replace('Drum grid', dgrid.mode === 'piano' ? 'Piano roll' : dgrid.mode === 'tracker' ? `Tracker · track ${st.track + 1}` : 'Drum grid');
+    if (st.view === 'wave') { const i = waveSlot(), by = api.usedBy?.(i); text = `Waveform · ${pad3(i + 1)} ${api.sampleName(i) || '(empty)'}${wave.slot === i ? ` · ${(wave.length / 48000).toFixed(3)} s` : ''}${by ? ` · played by ${by}` : ''}`; }
     if (st.view === 'grid' && pp?.loaded) {
       const fp = st.gridFocus?.t === st.track ? st.gridFocus.p : viewPattern(st.track)?.index;
       text += ` · pattern ${fp != null ? fp + 1 : '-'}${st.gridFocus?.t === st.track ? ' (chosen in Patterns)' : ''}${st.sel != null ? ` · step ${st.sel + 1}` : ''}`;
@@ -1322,16 +1350,19 @@ export function buildPanel(root, api) {
     tempobox.hidden = st.view !== 'tempo';
     if (!grid.hidden && grid.offsetHeight) lastGridH = grid.offsetHeight;
     if (!padInspBox.hidden && padInspBox.offsetHeight) lastInspH = padInspBox.offsetHeight;
-    grid.hidden = st.view === 'tempo' || st.view === 'grid';
+    grid.hidden = ['tempo', 'grid', 'wave'].includes(st.view);
     dgrid.el.hidden = st.view !== 'grid';
+    if (st.view !== 'wave') wave.stop();
+    wave.el.hidden = st.view !== 'wave';
     padInspBox.hidden = !pp?.loaded || !PAD_INSP_VIEWS.includes(st.view) || !editTarget();
     if (!padInspBox.hidden) padInsp.paint();
-    undoPair.hidden = st.view === 'grid';
+    undoPair.hidden = ['grid', 'wave'].includes(st.view);
     undoBtn.disabled = !pp?.canUndo;
     redoBtn.disabled = !pp?.canRedo;
     // The tracker (0.7.2, Ian) takes only the room of the pads and the step box under them, so the
     // panel keeps the hardware's square buttons; the drum grid and piano roll add their lane.
     if (st.view === 'grid') dgrid.el.style.height = `${(lastGridH || 330) + (dgrid.mode === 'tracker' ? (lastInspH || 40) : LANE_PX)}px`;
+    if (st.view === 'wave') wave.el.style.height = `${(lastGridH || 330) + (lastInspH || 40)}px`;
     trackBtns.forEach((b, i) => { const on = i === st.track; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     viewBtns.forEach((b) => { const on = b.dataset.view === st.view || b.dataset.secondary === st.view; b.classList.toggle('on', on); b.classList.toggle('second', b.dataset.secondary === st.view); b.setAttribute('aria-pressed', String(on)); });
     vol.refresh();
@@ -1356,6 +1387,12 @@ export function buildPanel(root, api) {
       else setHint('Drum grid: each row is a track and the pattern it plays. Click an empty cell to add a hit (the track\'s sample), click a hit to choose it and hear it, double-click it to remove it, scroll the wheel over it for velocity; click a row\'s number to choose the track. Marks along a hit\'s foot are its six micro steps: Shift-click a cell (or click an outlined hit) to turn them on or off. Pink hits play a sample of their own; a corner shows a note other than the sample\'s own pitch, or a chance under 100%. The lane underneath edits the chosen track: velocity, gate, probability, note and micro steps of each hit, or a recorded knob (choose it in the list; drag to draw, Shift for sixths of a step, double-click a step to clear it). Pads goes back. The toolbar has Undo / Redo (Ctrl+Z) and Zoom; the box at the bottom shows every value of the chosen step to type, pick or wheel; ←→ ↑↓, Enter and Delete edit from the keyboard.', prompt);
       dgrid.paint();
       dgrid.playhead(st.pos);
+      return;
+    }
+    if (v === 'wave') {
+      setHint('Waveform: the sample as it is stored. Drag across the wave to select a part, or drag the white handles at its ends; click for the whole sample. The wheel zooms where the mouse is, Shift + wheel (or a swipe) moves along, and so does the strip above. Play or Enter plays the selection as recorded; with Loop on you can move the handles while it plays. ←→ move the handle used last (Shift: ten times as far), Delete takes the selection out, Ctrl (⌘) A selects all. Fades, Reverse, Normalise and the dB buttons work on the selection, or on the whole sample when nothing is selected. Each edit changes the slot at once, for every project that plays it; Undo takes it back. After a cut, the Start and Length of the tracks that play the sample are moved to match, to the nearest of their 128 steps. A line along the bottom shows the part the chosen track plays. The track buttons show each track\'s sample; with Samples chosen in the pack column, click any other.', prompt);
+      wave.show(waveSlot());
+      wave.paint();
       return;
     }
     if (v === 'tempo') { setHint('Tempo and swing. Save keeps them in the project.', prompt); paintTempo(); return; }
@@ -1432,6 +1469,7 @@ export function buildPanel(root, api) {
     if (pp?.loaded) for (let t = 0; t < 8; t++) { st.drum[t] = pp.defaultSample(t); st.dpage[t] = Math.floor(st.drum[t] / 16); }
     st.pos = null;
     st.sel = null;
+    st.waveSlot = null;
     paint();
   }
 
@@ -1441,6 +1479,7 @@ export function buildPanel(root, api) {
     setRecord: (on) => setRecord(on), recording: () => !!st.rec,
     keyPress: (n) => { if (['note', 'expand'].includes(st.view)) keyPress(n); else hitTrack(st.track, { note: n }); },
     keyRelease: (n) => keyRelease(n),
+    openWave, wave, waveSlot,
     selectTrack: (i) => { if (i >= 0 && i < 8) selectTrack(i); },
     selectView: (id) => { if (VIEWS.some((v) => v.id === id)) selectView(id); } };
 }
