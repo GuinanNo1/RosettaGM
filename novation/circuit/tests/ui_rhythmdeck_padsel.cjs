@@ -34,6 +34,14 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     await p.keyboard.press('ArrowRight');
     check((await box()) === k0 + 2, `${view}: → still works after the drum grid and tracker`);
   }
+  // Track buttons keep the grids and the waveform editor open.
+  for (const m of ['grid', 'piano', 'tracker', 'wave']) {
+    await p.click(`.rollbtn[data-mode=${m}]`);
+    for (const t of [3, 0]) {
+      await p.click(`.trk[data-track="${t}"]`);
+      check((await p.innerText(`.rollbtn[data-mode=${m}]`)) === 'Pads' && (await p.getAttribute(`.trk[data-track="${t}"]`, 'aria-pressed')) === 'true', `${m}: track ${t + 1}'s button stays in the view (${await p.innerText('.panel-lcd')})`);
+    }
+  }
   check(!errors.length, `no page errors ${errors.join(' | ')}`);
   await b.close();
   console.log(failed ? `${failed} failed` : 'all passed');

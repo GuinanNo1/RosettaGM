@@ -64,6 +64,22 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     await p.click('.view[data-view=note]');
     await p.click('.cbtn.clear');
     check(/^Clear is on/.test(await p.innerText('.panel-hint')), 'the Clear prompt is on the page');
+    // Every view has its help, also with no unsaved edits (it was missing in Mixer, FX, Patterns...).
+    await p.keyboard.press('Escape');
+    const missing = [];
+    for (const [v, second] of await p.$$eval('.view[data-view]', (x) => x.map((e) => [e.dataset.view, e.dataset.secondary]))) {
+      await p.click(`.view[data-view=${v === 'tempo' ? 'projects' : 'tempo'}]`);
+      for (const k of second ? [v, second] : [v]) {
+        await p.click(`.view[data-view=${v}]`);
+        await away();
+        if (!(await p.isVisible(btn))) { missing.push(k); continue; }
+        await p.hover(btn);
+        if (!(await pop().count()) || !(await pop().innerText()).trim()) missing.push(`${k} (no text)`);
+        if (v === 'mixer' && k === 'mixer') await p.screenshot({ path: `${out}/${deck}-mixer-i-${scheme}.png` });
+      }
+    }
+    check(!missing.length, `${deck}: the i button and its text in every view (missing: ${missing.join(', ') || 'none'})`);
+    await p.click('.view[data-view=note]');
     if (tracks) { await p.click('#face [data-face=editor]'); await p.click('[data-page=mod]'); await p.hover('.matrix-panel .infobtn'); check(/Source 1/.test(await pop().innerText()), 'mod matrix help'); await p.screenshot({ path: `${out}/${deck}-matrix-${scheme}.png` }); } else { await p.hover('.dock .infobtn'); check(/Space plays/.test(await pop().innerText()), 'keyboard help'); }
     check(!errors.length, `no page errors ${errors.join(' | ')}`);
     await p.close();

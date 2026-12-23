@@ -7,7 +7,7 @@ import { readZip, writeZipDeflate } from './vendor/zip.js';
 import { RhythmProject, packProjects } from './rd/rproject.js?v=20261224w';
 import { SampleSlots, toRhythmSample, canonical, SAMPLE_LIMIT, MAX_SECONDS, SLOTS } from './rd/samples.js?v=20261224x';
 import { fitName } from './names.js';
-import { buildPanel } from './rd/rpanel.js?v=20261224z';
+import { buildPanel } from './rd/rpanel.js?v=20261224za';
 import { MACRO_KEYS, MACRO_DEFAULTS, hpHz, lpHz } from './rd/rplayer.js?v=20261219mo';
 import { rhythmTuneSemis } from './c2c/macros.js';
 import { MidiKeys } from './pw/keys.js?v=20261122a';

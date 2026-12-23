@@ -1002,7 +1002,6 @@ export function buildPanel(root, api) {
     const projEdit = !!pp?.loaded && pp.edited && (stepView || ['projects', 'roll', 'mixer', 'fx', 'sidechain'].includes(st.view));
     const rollable = !!pp?.loaded && (st.view === 'note' || st.view === 'roll');
     const undoable = !!pp?.loaded && (stepView || st.view === 'roll');
-    tools.hidden = !synth && !projEdit && !rollable && !undoable;
     rollBtn.hidden = !rollable;
     trackerBtn.hidden = !rollable;
     const inRoll = st.view === 'roll' && roll.mode === 'roll', inTracker = st.view === 'roll' && roll.mode === 'tracker';
