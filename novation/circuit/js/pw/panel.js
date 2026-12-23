@@ -126,7 +126,7 @@ export function buildPanel(root, api) {
     return b;
   };
   const trackBtns = TRACKS.map((t, i) => {
-    const b = btn(`trk ${t.kind}`, t.label, { title: t.kind === 'synth' ? `${t.label}: edit and play its patch` : `${t.label}: its steps in Note view, its sample in Preset view`, onclick: () => selectTrack(i) });
+    const b = btn(`trk ${t.kind}`, t.label, { title: t.kind === 'synth' ? `${t.label}: edit and play its patch` : t.kind === 'drum' ? `${t.label}: its steps and samples in Note view` : `${t.label}: its steps in Note view`, onclick: () => selectTrack(i) });
     b.dataset.track = i;
     b.dataset.short = t.label.replace('Synth ', 'S').replace('MIDI ', 'M').replace('Drum ', 'D');
     b.setAttribute('aria-pressed', 'false');
@@ -152,7 +152,7 @@ export function buildPanel(root, api) {
   const vGate = viewBtn('gate', 'Gate', { below: 'Micro Step', secondary: 'micro' });
   const vPat = viewBtn('pattern', 'Pattern Settings', { below: 'Probability', secondary: 'probability' });
   const vPreset = viewBtn('preset', 'Preset');
-  const vPatterns = viewBtn('patterns', 'Patterns', { below: 'View Lock' });
+  const vPatterns = viewBtn('patterns', 'Patterns', { below: 'View Lock', title: 'Patterns (Shift: View Lock, not built yet)' });
   const vMixer = viewBtn('mixer', 'Mixer');
   const vFx = viewBtn('fx', 'FX', { below: 'Side Chain', secondary: 'sidechain' });
   const vScales = viewBtn('scales', 'Scales');
@@ -166,18 +166,18 @@ export function buildPanel(root, api) {
   const downBtn = arrow(-1), upBtn = arrow(1);
   const stepPageBtn = btn('steppage', '1-16 17-32', { title: '1-16 / 17-32: a pattern of 16 steps becomes 32 steps; then it shows steps 1-16 or 17-32. With Clear on: back to 16 steps. With Duplicate on: copy steps 1-16 to 17-32.', onclick: () => { useShift(); stepPagePress(); } });
   stepPageBtn.querySelector('.nm').replaceChildren(h('span', { class: 'p1', text: '1-16' }), ' ', h('span', { class: 'p2', text: '17-32' }));
-  const clearBtn = btn('clear', 'Clear', { above: 'Click', title: 'Clear: turn it on, then press steps to clear them (notes or hits, and probability back to 100%). Press Clear again (or Esc) to stop. With 1-16/17-32: the pattern back to 16 steps.', onclick: (e) => {
+  const clearBtn = btn('clear', 'Clear', { above: 'Click', title: 'Clear: turn it on, then press steps to clear them (probability back to 100%), a scene to clear it, or turn a knob in Mixer or FX view to delete its recorded movements. Press Clear again (or Esc) to stop. With 1-16/17-32: the pattern back to 16 steps.', onclick: (e) => {
     const sh = isShift(e); useShift();
     if (sh) { flash('Click (the click track) is not built yet.'); return; }
     setMode(st.mode === 'clear' ? null : 'clear');
   } });
-  const copyBtn = btn('dup', 'Duplicate', { above: 'Mutate', title: 'Duplicate. Step views: turn it on, press the step to copy, then the steps to copy it to; press Duplicate again to stop. With 1-16/17-32: copy steps 1-16 to 17-32. Preset view: press it, then a pad, to copy the patch being edited there.', onclick: (e) => {
+  const copyBtn = btn('dup', 'Duplicate', { above: 'Mutate', title: 'Duplicate: turn it on, press the step (or scene) to copy, then the ones to copy it to; press Duplicate again to stop. With 1-16/17-32: copy steps 1-16 to 17-32. Preset view: press it, then a pad, to copy the patch being edited there.', onclick: (e) => {
     const sh = isShift(e); useShift();
     if (sh) { flash('Mutate is not built yet.'); return; }
     if (presetKind() === 'synth') { st.copying = !st.copying; paint(); return; }
     if (STEP_VIEWS.includes(st.view) || st.view === 'mixer') setMode(st.mode === 'dup' ? null : 'dup');
   } });
-  const saveBtn = btn('save half', 'Save', { title: 'Save: press once (it flashes), then again to save the project into the browser\'s copy of the pack (nothing is written to disk). In Projects view, press Save and then a pad to save to that project. Download pack writes a new pack file. Shift: Setup.', onclick: (e) => {
+  const saveBtn = btn('save half', 'Save', { title: 'Save: press once (it flashes), then again to save the project into the browser\'s copy of the pack (nothing is written to disk). In Projects view, press Save and then a pad to save to that project. Download pack writes a new pack file. Shift: Setup, not built yet.', onclick: (e) => {
     const sh = isShift(e); useShift();
     if (sh) { flash('Setup is not built yet.'); return; }
     if (!pp?.loaded) { flash('Load a project in Projects view first.'); return; }
@@ -1443,7 +1443,7 @@ export function buildPanel(root, api) {
       p.dataset.pattern = pat;
       p.dataset.ptrack = t;
       p.textContent = String(pat + 1);
-      p.title = `${TRACKS[t].label} pattern ${pat + 1}${pp.patternHasNotes(t, pat) ? '' : ' (empty)'}. Click to play it; Shift-click to chain from the first selected pattern.`;
+      p.title = `${TRACKS[t].label} pattern ${pat + 1}${pp.patternHasNotes(t, pat) ? '' : ' (empty)'}. Click to play it; Shift-click to chain from the first selected pattern; double-click to edit it.`;
       p.setAttribute('aria-label', p.title);
       p.setAttribute('aria-pressed', String(sel));
     });

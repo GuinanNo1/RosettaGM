@@ -98,7 +98,7 @@ export function buildPanel(root, api) {
     return b;
   };
   const trackBtns = TRACKS.map((t, i) => {
-    const b = btn('trk sample', t.label, { title: `Track ${i + 1}: its Sample view (press again for Sample Mode)`, onclick: () => {
+    const b = btn('trk sample', t.label, { title: `Track ${i + 1}: opens its Sample view, or stays in Note, Velocity, Gate, Probability and Pattern Settings views`, onclick: () => {
       // As on the hardware a track button opens that track's Sample View, except from the step
       // views, which stay on the view and change track.
       const stay = ['note', 'expand', 'velocity', 'gate', 'micro', 'probability', 'pattern', 'samplemode'].includes(st.view);
@@ -128,7 +128,7 @@ export function buildPanel(root, api) {
   const vVel = viewBtn('velocity', 'Velocity', { below: 'Fixed', title: 'Velocity (Shift: Fixed Velocity on or off; hits you play then have velocity 96)', onShift: () => { st.fixedVel = !st.fixedVel; flash(`Fixed Velocity ${st.fixedVel ? 'on: hits you play have velocity 96' : 'off: hits you play take the velocity set at the bottom'}.`); } });
   const vGate = viewBtn('gate', 'Gate', { below: 'Micro Step', secondary: 'micro' });
   const vPat = viewBtn('pattern', 'Pattern Settings', { below: 'Probability', secondary: 'probability' });
-  const vPatterns = viewBtn('patterns', 'Patterns', { below: 'View Lock' });
+  const vPatterns = viewBtn('patterns', 'Patterns', { below: 'View Lock', title: 'Patterns (Shift: View Lock, not built yet)' });
   const vMixer = viewBtn('mixer', 'Mixer', { below: 'Grid FX', secondary: 'gridfx' });
   const vFx = viewBtn('fx', 'FX', { below: 'Side Chain', secondary: 'sidechain' });
   const vTempo = btn('view tempo', 'Tempo Swing', { above: 'Tap', title: 'Tempo and Swing (Shift: Tap tempo)', onclick: (e) => { const sh = isShift(e); useShift(); if (sh) tapTempo(); selectView('tempo'); } });
@@ -1173,7 +1173,7 @@ export function buildPanel(root, api) {
       p.dataset.pattern = pat;
       p.dataset.ptrack = t;
       p.textContent = String(pat + 1);
-      p.title = `Track ${t + 1} pattern ${pat + 1}${pp.patternHasNotes(t, pat) ? '' : ' (empty)'}. Click to play it; Shift-click to chain from the first selected pattern.`;
+      p.title = `Track ${t + 1} pattern ${pat + 1}${pp.patternHasNotes(t, pat) ? '' : ' (empty)'}. Click to play it; Shift-click to chain from the first selected pattern; double-click to edit it.`;
       p.setAttribute('aria-label', p.title);
       p.setAttribute('aria-pressed', String(sel));
     });
@@ -1377,7 +1377,7 @@ export function buildPanel(root, api) {
     const v = st.view;
     if (v === 'projects') { setHint('Press a project to load it, then ▶ (or Space) to play it. An empty project starts a new one. Edits stay here until you Save (a dot marks a project with unsaved edits, a ring one saved into the pack here).', pp?.loaded ? saveHint : 'Press a project to load it.'); paintProjects(); return; }
     if (v === 'patterns') { setHint('The lit pads are the patterns each track plays. Click a pattern to play it; hold it and press another (or Shift-click) to chain. Double-click a pattern to edit it in the drum grid or piano roll (even while another one plays). ▼ ▲ show patterns 1-4 or 5-8.', prompt); paintPatterns(); return; }
-    if (v === 'mixer') { setHint(`Top row: mute each track. Pad 9: Mute Recall. Bottom rows: the 16 scenes (click to play, double-click the first and then click the last to chain, Shift-click to store, Clear or Duplicate first to clear or copy). The macro knobs set each track's ${st.mixMode === 'pan' ? 'pan (▲ for levels)' : 'level (▼ for pan)'}, as do the faders below. Press Mixer again for Grid FX.`, `${prompt} ${chainPick.prompt(pp)}`); paintMixer(); return; }
+    if (v === 'mixer') { setHint(`Top row: mutes. Pad 9, Mute Recall: when lit, each scene brings back the mutes saved with it. Bottom rows: the 16 scenes (white: saved; green: in the chain; pulsing: matches the patterns chosen). Click a scene to play it; double-click the first and then click the last to chain. Shift-click stores the patterns playing and the mutes in it; Clear or Duplicate first clears or copies it. The macro knobs set each track's ${st.mixMode === 'pan' ? 'pan (▲ for levels)' : 'level (▼ for pan)'}, as do the faders below. Press Mixer again for Grid FX.`, `${prompt} ${chainPick.prompt(pp)}`); paintMixer(); return; }
     if (v === 'gridfx') { setHint('Grid FX (Circuit Rhythm 2.0): the 16 effects saved with the project, in their colours. They are kept and saved as they are, but not heard or edited in the browser yet. Top row: mutes; the knobs are still levels. Press Mixer again to go back.', prompt); paintMixer(); return; }
     if (v === 'fx') { setHint(`Rows 1-2: the 16 delay presets; row 3: the 8 reverb presets (bright: the project's). Pressing a preset makes the macro knobs that effect's send per track (now: ${st.fxMode} sends). Pad 25 turns FX on or off. Press FX again for Side Chain.`, prompt); paintFx(); return; }
     if (v === 'sidechain') { setHint(`Side chain for tracks ${st.scPage * 2 + 1} (row 3) and ${st.scPage * 2 + 2} (row 4): Off, or presets 1-7. Top row: the track whose hits duck track ${st.scTrack + 1}. ▼ ▲ for the other tracks. A muted source doesn't duck.`, prompt); paintSidechain(); return; }
@@ -1405,8 +1405,8 @@ export function buildPanel(root, api) {
       : st.mode === 'clear' ? 'Clear is on: press a step to clear it. 1-16/17-32 puts the pattern back to 16 steps. Press Clear again or Esc to stop.'
       : st.mode === 'dup' ? (st.dupSrc == null ? 'Duplicate is on: press the step to copy (1-16/17-32 copies steps 1-16 to 17-32).' : `Duplicate: press the steps to copy step ${st.dupSrc + 1} to.`)
       : v === 'sample' && st.flip != null ? `Sample flip with ${pad3(st.flip + 1)} ${api.sampleName(st.flip) || ''}: press steps to give them this sample. Press the sample pad again or Esc to finish.` : '';
-    if (v === 'sample') setHint(`Bottom rows: 16 of the 128 samples (▼ ▲ for the other pages). Tap one to make it track ${st.track + 1}'s sample (bright) and hear it; hold one to arm a sample flip. Tap a step to add or remove a hit; hold a step to see its sample, long-press it then tap a sample to give it that sample. Pink steps play a sample of their own.`, `${now} ${saveHint}`);
-    else if (v === 'note') setHint(`Bottom rows: a keyboard playing track ${st.track + 1}'s sample (▼ ▲ octave). Tap a step to add a hit with the last note played (${noteName(st.lastNote)}), or to remove a hit; hold a step and press a key to change its note. Steps show their notes. While the project plays, the keys track ${st.track + 1} plays light up (a ring marks a note from another octave, and ▼ or ▲ shows which way it is), the octave moves to where they are, and the steps follow from 1-16 to 17-32; press 1-16/17-32 to stay on the other page.`, `${now} ${saveHint}`);
+    if (v === 'sample') setHint(`Bottom rows: 16 of the 128 samples (▼ ▲ for the other pages). Tap one to make it track ${st.track + 1}'s sample (bright) and hear it; hold one, then press steps, to give them that sample. Tap an empty step to add a hit, a hit to hear it; double-click removes it, Shift-click opens its micro steps. Hold a step to see its sample, then tap another to change it. Pink steps play a sample of their own.`, `${now} ${saveHint}`);
+    else if (v === 'note') setHint(`Bottom rows: a keyboard playing track ${st.track + 1}'s sample (▼ ▲ octave). Tap an empty step to add a hit with the last note played (${noteName(st.lastNote)}), a hit to hear it; double-click removes it. Hold a step and press a computer key to change its note, or use the box below. While the project plays, the keys and steps follow it; 1-16/17-32 stays on the other page. A ring marks a note from another octave, and ▼ or ▲ lights to show which way it is.`, `${now} ${saveHint}`);
     else if (v === 'velocity') setHint(`Press a step (top rows), then a pad on the bottom rows to set its velocity: pad 1 is 8, pad 12 is 96, pad 16 is 127. Shift + Velocity: Fixed Velocity (${st.fixedVel ? 'on' : 'off'}).`, `${now} ${saveHint}`);
     else if (v === 'gate') setHint('Press a step, then a pad on the bottom rows: how many steps the hit lasts (heard in Gated and Loop modes). Press the highest lit pad again to shorten it by a sixth of a step. Press Gate again for Micro Step.', `${now} ${saveHint}`);
     else if (v === 'micro') setHint('Micro steps: press a step, then pads 17-22 turn its six micro steps on or off (1 is on the step, each one a sixth of a step later). Several can be on: each plays the hit. Press Gate again to go back.', `${now} ${saveHint}`);

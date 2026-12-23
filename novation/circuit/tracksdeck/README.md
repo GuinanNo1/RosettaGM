@@ -1,4 +1,4 @@
-# TracksDECK: Circuit Tracks player and editor (CircuitGM), for testing, v0.38.1
+# TracksDECK: Circuit Tracks player and editor (CircuitGM), for testing, v0.38.4
 
 *Called PatchWorker up to v0.29; renamed 27 Nov 2026. Live editing over USB is planned as a separate page, TracksMAKER.*
 
@@ -16,17 +16,19 @@ Since v0.9 TracksDECK is **Offline only** (see the claude.ai Project note `plan-
 - **Every parameter of the 340-byte patch** is editable, and bytes the page does not show are kept as they are.
 - **Hardware units:** cutoff in Hz, envelope times, LFO rate, EQ and levels are shown using CircuitGM's measurements of a real Circuit Tracks.
 - **Browser synth** for working without the hardware (an approximation, see below).
-- **MIDI keyboard (Offline):** any Web MIDI keyboard plays the browser synth, with velocity and sustain pedal. Channel 3 chooses Synth 1 and channel 4 Synth 2 (the Circuit Tracks' MIDI 1 / MIDI 2 tracks, which don't sound its own synths); other channels play the synth chosen on the page. Nothing is sent out, and no SysEx access is asked for.
+- **MIDI keyboard (Offline):** any Web MIDI keyboard plays the browser synth, with velocity and sustain pedal. Channel 3 chooses Synth 1 and channel 4 Synth 2 (the Circuit Tracks' MIDI 1 / MIDI 2 tracks, which don't sound its own synths); other channels play the synth chosen on the page. No SysEx access is asked for.
+- **MIDI out (v0.34):** off by default; sends the playing project's notes to a MIDI output, a channel per track.
 - **Saved / unsaved:** a status tag (Saved, Edited · not saved) with Save .syx and Download pack, and an Unsaved edits tray listing every changed patch not downloaded since (Open, .syx, Discard, Save all as .syx bank). Leaving an unsaved patch asks once whether to save it (not again until it changes; can be turned off), and replacing the pack with unsaved edits asks first.
 - **Circuit Tracks link (`?tracksmode` only):** sends the patch to Synth 1 or 2, sends each edit live (CC / NRPN for single parameters, the whole patch for mod matrix and macro assignments), plays notes on the hardware, follows the hardware's macro knobs, fetches a synth's current patch, and can write a patch to a slot on the Circuit Tracks.
 - **Files:** open and download `.circuittrackspack` packs, single patches and banks as `.syx`. Samples and projects pass through untouched; a project's own copy of an edited patch can be updated when it still matched the pack.
 - **Undo / redo per patch**, hold-to-compare with the original, revert, copy to another slot, and a session (including what is unsaved) that survives closing the tab.
 - **TRACKS / EDITOR switch:** TRACKS shows a panel laid out like the Circuit Tracks' top panel (v0.12: knobs, function row, track buttons, view columns either side of the 32 pads, Play at the bottom right, Shift and second legends), with behaviour modelled on [Web Tracks](https://webtracks.namirsab.dev/). Preset view picks patches and drum samples; Note view plays the patch from the pads.
 - **Offline player (v0.10):** A **Project** picker and ▶ in the bottom bar (v0.11), or Projects view in the TRACKS panel, load a project from the pack, and ▶ / Space plays it through the browser synth, the pack's drum samples and the measured project mixer, with Synth 1 / 2 on the pack's patches as you edit them. Patterns view (pattern chains), Mixer view (mutes, levels, scenes and scene chains), Tempo view (tempo, swing, Tap) and the play head in Note view. 
-- **Step editing and Save (v0.13):** Note view adds and removes notes (synth and MIDI: choose a step, then the keys; drums: tap steps), Velocity, Gate, Probability and Pattern Settings views, Clear, Duplicate and 1-16/17-32 as in the User Guide. Save (twice, or Save then a pad in Projects view) writes the project into the pack open in the browser with `serializeNCS` over the original file; saved projects are kept in the session and go into Download pack.
+- **Step editing and Save (v0.13):** Note view adds and removes notes (synth and MIDI: choose a step, then the keys; drums: click to add, double-click to remove), Velocity, Gate, Probability and Pattern Settings views, Clear, Duplicate and 1-16/17-32 as in the User Guide. Save (twice, or Save then a pad in Projects view) writes the project into the pack open in the browser with `serializeNCS` over the original file; saved projects are kept in the session and go into Download pack.
 - **Scales (v0.14):** Scales view sets the project's root and scale (`js/scales.js`); the Note view keyboard follows it, Expanded Note view adds two rows. Download pack asks for the pack name.
 - **Drum sample pads (v0.15):** drum Note view's bottom rows are 16 of the 64 samples as on the hardware: tap = the track's sample, hold = sample flip, holding a step lights its sample red.
-- **Piano roll and drum grid (v0.16):** `js/pw/roll.js`, shown instead of the pads from Note view (button) or Patterns view (double-click).
+- **Piano roll and drum grid (v0.16):** `js/pw/roll.js`, shown instead of the pads from Note view (button) or Patterns view (double-click), with the automation lane (v0.20).
+- **Editing tools and Tracker (v0.36):** undo and redo of project edits, zoom, the step box, arrow keys, and a Tracker view with one row per step.
 
 ## How it is built
 
