@@ -129,3 +129,7 @@ Behind an i button beside Drum grid / Piano roll / Tracker: `js/pw/infotip.js`, 
 ## Notes light up while playing (0.7.7, 22 Dec 2026)
 
 See the section of the same name in `docs/tracksdeck-editing-handoff.md`; Sample view lights the sample pad.
+
+## Scene chains (0.9.1, 24 Dec 2026)
+- Mixer view: double-click the first scene (it flashes, state in `js/pw/scenechain.js`, `SceneChainPick`), then click or double-click the last. Shared by both DECKs. The first click still plays the scene at once. Clicking the flashing scene again, Esc, another view or another project cancels. ⌘/Alt-click on the last scene, or holding one pad and pressing another by touch, still work.
+- The chain is one run, first to last scene (`sceneChain`, two bytes in the project), written by Save. Not an undo step. Test: `node tests/ui_scenechain.cjs`. Not yet tried on the hardware.

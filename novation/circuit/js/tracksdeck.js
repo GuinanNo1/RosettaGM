@@ -9,7 +9,7 @@ import { PatchSynth, waveTable, lfoShape, envelopePoints } from './pw/engine.js?
 import { TracksLink, VIEW_CODES } from './pw/midi.js?v=20261114s';
 import { openPack, buildPack, bankSyx, slotEdited, slotBlank, editedSlots, projectsFollowing, download,
   fileSafe, session, PATCH_SLOTS } from './pw/packio.js?v=20261127g';
-import { buildPanel } from './pw/panel.js?v=20261222o';
+import { buildPanel } from './pw/panel.js?v=20261224c';
 import { drumRate } from './pw/mixlaws.js?v=20261203drum';
 import { MidiKeys, SYNTH_CHANNELS } from './pw/keys.js?v=20261122a';
 import { infoTip } from './pw/infotip.js?v=20261222i';

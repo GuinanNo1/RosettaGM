@@ -37,3 +37,7 @@ RhythmDECK's editing tools (0.6-0.7.5, `docs/rhythmdeck-handoff.md`) ported to T
 - `followPage` / `holdPage` in `panel.js` and `rpanel.js`: Note view (and the Rhythm's Sample view) turns to 17-32 and back with the play head. It doesn't in the views that edit a chosen step (Velocity, Gate, ...), while a synth step is chosen for the keys, or after 1-16/17-32 was pressed to look at the other page.
 - 0.38.1 / RhythmDECK 0.7.8: `fitOctave` in `sounding.js` (called by `followOctave` in both panels, state `st.fit`) moves the keyboard to the octave of the pattern playing; `.soundoct` is the ring for a note from another octave.
 - Test `tests/ui_sounding.cjs <tracks pack with projects> [out dir]`. `ui_record.cjs` fails its "Macro 5" check with `undefined/ui.circuittrackspack`, the same before this change.
+
+## Scene chains (0.38.2, 24 Dec 2026)
+- Mixer view: double-click the first scene (it flashes, state in `js/pw/scenechain.js`, `SceneChainPick`), then click or double-click the last. Shared by both DECKs. The first click still plays the scene at once. Clicking the flashing scene again, Esc, another view or another project cancels. ⌘/Alt-click on the last scene, or holding one pad and pressing another by touch, still work.
+- The chain is one run, first to last scene (`sceneChain`, two bytes in the project), written by Save. Not an undo step. Test: `node tests/ui_scenechain.cjs`. Not yet tried on the hardware.

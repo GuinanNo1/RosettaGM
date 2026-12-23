@@ -13,13 +13,14 @@ Each tool page shows its version next to its status badge, so you can tell which
 | Circuit2MIDI | 0.9 | alpha 0.9 |
 | Circuit2Circuit | 0.9 | For testing · v0.9 |
 | CircuitTrim | 0.6 | alpha 0.6 |
-| TracksDECK (was PatchWorker) | 0.38.1 | For testing · v0.38.1 (title line under the menu) |
-| RhythmDECK | 0.9 | For testing · v0.9 (title line under the menu) |
+| TracksDECK (was PatchWorker) | 0.38.2 | For testing · v0.38.2 (title line under the menu) |
+| RhythmDECK | 0.9.1 | For testing · v0.9.1 (title line under the menu) |
 | TracksMAKER, RhythmMAKER | – | Coming soon (placeholder pages) |
 
 Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 
 ## RhythmDECK
+- **0.9.1** (24 Dec 2026): scene chains with a mouse (Ian): in Mixer view, double-click the first scene (it flashes), then click or double-click the last. Clicking the flashing scene again or Esc cancels; a click on any scene ends a chain. ⌘/Alt-click on the last scene still works. Shared `js/pw/scenechain.js`; test `tests/ui_scenechain.cjs`. Not yet tried on the hardware.
 - **0.9** (24 Dec 2026): sample slots (Ian: slots first, then a waveform editor). The Samples list has buttons and keys to load audio files (one or several; made 48 kHz mono 16-bit, cut to 32 s), cut, copy, paste, rename and delete, with undo and redo of their own, each sample's length, and a meter of the Rhythm's 228.1 s. Drag a sample to another slot to move it (a taken slot swaps, Alt copies); audio files can be dropped on a slot. Every project in the pack is renumbered with a move, unsaved edits and undo steps too. Replacing or deleting a sample in use names the projects that play it; deleting offers another sample for those steps. Sample changes are kept between visits; Download pack says to send the whole pack. `js/rd/samples.js`; tests `tests/rd_samples.mjs`, `tests/ui_rhythmdeck_samples.cjs`. Not yet tried on the hardware.
 - **0.8** (23 Dec 2026): grey panel like the Circuit Rhythm's, with dark lettering and black buttons, so it is easy to tell from TracksDECK in videos (Ian).
 - **0.7.8** (22 Dec 2026): while a project plays, the keyboard moves to the octave that shows most of the chosen track's pattern (Ian: only ▼ / ▲ lit and the notes had to be hunted for): when play starts, when another track is chosen, and when a new pattern has no note on the keys shown. An octave chosen by hand stays until another track or the next play. A note from another octave puts a white ring on the same note in the octave shown. Not while recording or holding keys.
@@ -98,6 +99,7 @@ See `circuit2circuit/help.html` (Versions).
 
 ## TracksDECK (was PatchWorker)
 Called PatchWorker up to 0.29; the entries below 0.30 use the old name and paths (`patchworker/`, `js/patchworker.js`, `css/patchworker.css`).
+- **0.38.2** (24 Dec 2026): scene chains by double-click in Mixer view, as RhythmDECK 0.9.1.
 - **0.38.1** (22 Dec 2026): while a project plays, the keyboard moves to the octave that shows most of the chosen track's pattern (Ian: only ▼ / ▲ lit and the notes had to be hunted for): when play starts, when another track is chosen, and when a new pattern has no note on the keys shown. An octave chosen by hand stays until another track or the next play. A note from another octave puts a white ring on the same note in the octave shown. Not while recording or holding keys.
 - **0.38** (22 Dec 2026): while a project plays (Ian), Note and Expanded Note views light the keys the chosen track plays (drum tracks: the sample pad), and the on-screen keyboard its keys; ▼ or ▲ lights when a note is outside the keys shown. Note view turns to steps 17-32 and back with the play head, except while a step is chosen for the keys; 1-16/17-32 pressed while playing stays on the other page until pressed again or stopped. As RhythmDECK 0.7.7; test `tests/ui_sounding.cjs`.
 - **0.37** (22 Dec 2026): the help text under the pads is behind an **i** button beside Piano roll / Drum grid and Tracker, as in RhythmDECK 0.7.6 (Ian); also the mod matrix's line on the EDITOR face. Messages and prompts (choose a project, Clear, Duplicate, Save, a sample flip, a chosen synth step) still show on the page.
