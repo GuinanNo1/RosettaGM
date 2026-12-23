@@ -919,7 +919,8 @@ export function buildPanel(root, api) {
       const i = st.hover?.startsWith?.('p') ? +st.hover.slice(1) : pp?.loaded ? pp.entry.slot : null;
       text = `Projects${i != null ? ` · ${i + 1} ${list[i]?.empty ? '(empty)' : list[i]?.name || '(no name)'}` : ''}`;
     } else if (pp?.loaded && ['patterns', 'mixer', 'gridfx', 'tempo', 'fx', 'sidechain', 'drumpads'].includes(st.view)) {
-      const sc = pp.custom ? 'patterns chosen here' : pp.sceneChain.end > pp.sceneChain.start ? `scenes ${pp.sceneChain.start + 1}–${pp.sceneChain.end + 1}` : `scene ${pp.scene + 1}`;
+      const from = st.view === 'mixer' ? chainPick.waiting(pp) : null;
+      const sc = from != null ? `chain ${from + 1}–? (click the last)` : pp.custom ? 'patterns chosen here' : pp.sceneChain.end > pp.sceneChain.start ? `scenes ${pp.sceneChain.start + 1}–${pp.sceneChain.end + 1}` : `scene ${pp.scene + 1}`;
       text = `${v.label} · ${pp.entry.slot + 1} ${pp.song.name} · ${sc}${st.pos?.scene != null && pp.playing ? ` · playing scene ${st.pos.scene + 1}` : ''}`;
     }
     if (pp?.loaded && STEP_VIEWS.includes(st.view)) text += stepText();

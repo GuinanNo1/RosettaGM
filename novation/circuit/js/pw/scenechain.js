@@ -24,7 +24,7 @@ export class SceneChainPick {
       if (!again) { pp.selectScene(i); return null; }
       this.first = i; // already playing: don't start it again
       this.entry = pp.entry;
-      return `Chain from scene ${i + 1}: click the last scene`;
+      return null; // the prompt and the panel's display say what to do next
     }
     if (i === first && again) return null; // a third quick click
     this.first = null;
