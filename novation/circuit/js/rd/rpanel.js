@@ -44,6 +44,7 @@ const pad3 = (n) => String(n).padStart(3, '0');
 import { infoTip } from '../pw/infotip.js?v=20261222i';
 import { soundingNow, lightPads, fitOctave } from '../pw/sounding.js?v=20261222o';
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
+import { SceneChainPick } from '../pw/scenechain.js?v=20261224c';
 import { PLAYBACK_MODES } from './rplayer.js?v=20261219mo';
 import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261219t6';
 
@@ -77,6 +78,7 @@ export function buildPanel(root, api) {
     hover: null, pos: null };
   const pp = api.proj;
 
+  const chainPick = new SceneChainPick(); // Mixer view: double-click a scene, then click the last
   const shift = { on: false, held: false };
   const isShift = (e) => !!e?.shiftKey || shift.on;
   const useShift = () => { if (shift.on && !shift.held) { shift.on = false; paintShift(); } };
@@ -535,6 +537,7 @@ export function buildPanel(root, api) {
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if (chainPick.waiting(pp) != null) { chainPick.cancel(); paint(); }
     if (st.mode || st.saveArm || st.flip != null || st.stepFlip != null) { st.mode = null; st.dupSrc = null; st.saveArm = false; st.flip = null; st.stepFlip = null; paint(); }
   });
 
@@ -647,6 +650,8 @@ export function buildPanel(root, api) {
     window.addEventListener('pointerup', upFn);
     window.addEventListener('pointercancel', upFn);
   }
+  // Chains: double-click the first scene and click the last (scenechain.js); ⌘/Alt-click the last;
+  // or, by touch, hold one and press another.
   function scenePress(i, e) {
     if (!pp?.loaded) return;
     if (isShift(e)) {
@@ -656,7 +661,7 @@ export function buildPanel(root, api) {
       flash(`Scene ${i + 1} stored: the patterns playing now${muted.length ? `, with track${muted.length > 1 ? 's' : ''} ${muted.join(', ')} muted` : ', no tracks muted'}. Save keeps it.`);
       return;
     }
-    if (st.mode === 'clear') { pp.clearScene(i); flash(`Scene ${i + 1} cleared: pattern 1 for every track, no mutes.`); return; }
+    if (st.mode === 'clear') { chainPick.cancel(); pp.clearScene(i); flash(`Scene ${i + 1} cleared: pattern 1 for every track, no mutes.`); return; }
     if (st.mode === 'dup') {
       if (st.dupSrc == null) { st.dupSrc = i; paint(); flash(`Copying scene ${i + 1}: press the scenes to copy it to. Duplicate again stops.`); return; }
       pp.copyScene(st.dupSrc, i);
@@ -664,8 +669,9 @@ export function buildPanel(root, api) {
       return;
     }
     const held = st.held?.kind === 'scene';
-    if (held) { pp.selectScene(st.held.index); pp.selectScene(i, { chain: true }); }
-    else pp.selectScene(i, { chain: e.metaKey || e.altKey });
+    if (held) { chainPick.cancel(); pp.selectScene(st.held.index); pp.selectScene(i, { chain: true }); }
+    else if (e.metaKey || e.altKey) { chainPick.cancel(); pp.selectScene(i, { chain: true }); }
+    else { const msg = chainPick.press(pp, i); if (msg) flash(msg); paint(); }
     if (!held) st.held = { kind: 'scene', index: i, id: e.pointerId };
   }
   // Sample Mode view (p. 32): pads 25-27 playback mode, 28 Reverse, 29 Choke, 31 Keyboard, 32 Slice.
@@ -691,6 +697,7 @@ export function buildPanel(root, api) {
     paint();
   }
   function selectView(id) {
+    chainPick.cancel();
     st.view = id;
     st.flip = null;
     st.stepFlip = null;
@@ -772,7 +779,7 @@ export function buildPanel(root, api) {
       },
     };
   }
-  function setMode(m) { st.mode = m; st.dupSrc = null; paint(); }
+  function setMode(m) { chainPick.cancel(); st.mode = m; st.dupSrc = null; paint(); }
   const velocity = () => (st.fixedVel ? FIXED_VELOCITY : api.velocity?.() ?? 100);
   const pageBase = () => st.spage[st.track] * 16;
   function editTarget() {
@@ -912,7 +919,8 @@ export function buildPanel(root, api) {
       const i = st.hover?.startsWith?.('p') ? +st.hover.slice(1) : pp?.loaded ? pp.entry.slot : null;
       text = `Projects${i != null ? ` · ${i + 1} ${list[i]?.empty ? '(empty)' : list[i]?.name || '(no name)'}` : ''}`;
     } else if (pp?.loaded && ['patterns', 'mixer', 'gridfx', 'tempo', 'fx', 'sidechain', 'drumpads'].includes(st.view)) {
-      const sc = pp.custom ? 'patterns chosen here' : pp.sceneChain.end > pp.sceneChain.start ? `scenes ${pp.sceneChain.start + 1}–${pp.sceneChain.end + 1}` : `scene ${pp.scene + 1}`;
+      const from = st.view === 'mixer' ? chainPick.waiting(pp) : null;
+      const sc = from != null ? `chain ${from + 1}–? (click the last)` : pp.custom ? 'patterns chosen here' : pp.sceneChain.end > pp.sceneChain.start ? `scenes ${pp.sceneChain.start + 1}–${pp.sceneChain.end + 1}` : `scene ${pp.scene + 1}`;
       text = `${v.label} · ${pp.entry.slot + 1} ${pp.song.name} · ${sc}${st.pos?.scene != null && pp.playing ? ` · playing scene ${st.pos.scene + 1}` : ''}`;
     }
     if (pp?.loaded && STEP_VIEWS.includes(st.view)) text += stepText();
@@ -1177,13 +1185,13 @@ export function buildPanel(root, api) {
         const now = pp.playing && st.pos?.scene === i;
         const storing = shift.on || shift.held;
         const match = i === pp.scene && pp.sceneMatches();
-        p.className = `pad scene${pp.sceneStored(i) ? ' stored' : ''}${inChain ? ' chain' : ''}${match ? ' match' : ''}${now ? ' now' : ''}${storing ? ' storing' : ''}${st.mode === 'dup' && st.dupSrc === i ? ' src' : ''}`;
+        p.className = `pad scene${pp.sceneStored(i) ? ' stored' : ''}${inChain ? ' chain' : ''}${match ? ' match' : ''}${now ? ' now' : ''}${storing ? ' storing' : ''}${st.mode === 'dup' && st.dupSrc === i ? ' src' : ''}${chainPick.waiting(pp) === i ? ' chainfrom' : ''}`;
         p.dataset.scene = i;
         p.textContent = String(i + 1);
         p.title = storing ? `Scene ${i + 1}: click to store the patterns playing now and the current mutes here.`
           : st.mode === 'clear' ? `Scene ${i + 1}: click to clear it.`
           : st.mode === 'dup' ? (st.dupSrc == null ? `Scene ${i + 1}: click to copy it.` : `Scene ${i + 1}: click to copy scene ${st.dupSrc + 1} here.`)
-          : `Scene ${i + 1}${pp.sceneStored(i) ? '' : ' (not saved in the project)'}. Click to play it; hold it and press another (or ⌘/Alt-click) to chain; Shift-click to store.`;
+          : `Scene ${i + 1}${pp.sceneStored(i) ? '' : ' (not saved in the project)'}. Click to play it; double-click it, then click the last scene, to chain; Shift-click to store.`;
         p.setAttribute('aria-pressed', String(inChain));
       } else p.className = 'pad off';
       p.setAttribute('aria-label', p.title || '');
@@ -1338,7 +1346,7 @@ export function buildPanel(root, api) {
     const v = st.view;
     if (v === 'projects') { setHint('Press a project to load it, then ▶ (or Space) to play it. An empty project starts a new one. Edits stay here until you Save (a dot marks a project with unsaved edits, a ring one saved into the pack here).', pp?.loaded ? saveHint : 'Press a project to load it.'); paintProjects(); return; }
     if (v === 'patterns') { setHint('The lit pads are the patterns each track plays. Click a pattern to play it; hold it and press another (or Shift-click) to chain. Double-click a pattern to edit it in the drum grid or piano roll (even while another one plays). ▼ ▲ show patterns 1-4 or 5-8.', prompt); paintPatterns(); return; }
-    if (v === 'mixer') { setHint(`Top row: mute each track. Pad 9: Mute Recall. Bottom rows: the 16 scenes (click to play, hold and press another or ⌘/Alt-click to chain, Shift-click to store, Clear or Duplicate first to clear or copy). The macro knobs set each track's ${st.mixMode === 'pan' ? 'pan (▲ for levels)' : 'level (▼ for pan)'}, as do the faders below. Press Mixer again for Grid FX.`, prompt); paintMixer(); return; }
+    if (v === 'mixer') { setHint(`Top row: mute each track. Pad 9: Mute Recall. Bottom rows: the 16 scenes (click to play, double-click the first and then click the last to chain, Shift-click to store, Clear or Duplicate first to clear or copy). The macro knobs set each track's ${st.mixMode === 'pan' ? 'pan (▲ for levels)' : 'level (▼ for pan)'}, as do the faders below. Press Mixer again for Grid FX.`, `${prompt} ${chainPick.prompt(pp)}`); paintMixer(); return; }
     if (v === 'gridfx') { setHint('Grid FX (Circuit Rhythm 2.0): the 16 effects saved with the project, in their colours. They are kept and saved as they are, but not heard or edited in the browser yet. Top row: mutes; the knobs are still levels. Press Mixer again to go back.', prompt); paintMixer(); return; }
     if (v === 'fx') { setHint(`Rows 1-2: the 16 delay presets; row 3: the 8 reverb presets (bright: the project's). Pressing a preset makes the macro knobs that effect's send per track (now: ${st.fxMode} sends). Pad 25 turns FX on or off. Press FX again for Side Chain.`, prompt); paintFx(); return; }
     if (v === 'sidechain') { setHint(`Side chain for tracks ${st.scPage * 2 + 1} (row 3) and ${st.scPage * 2 + 2} (row 4): Off, or presets 1-7. Top row: the track whose hits duck track ${st.scTrack + 1}. ▼ ▲ for the other tracks. A muted source doesn't duck.`, prompt); paintSidechain(); return; }

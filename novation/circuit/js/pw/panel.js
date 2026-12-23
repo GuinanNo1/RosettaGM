@@ -48,6 +48,7 @@ const FIXED_VELOCITY = 96;
 import { SCALES, CHROMATIC, ROOT_NAMES, inScale, degreeNote, snapToScale } from '../scales.js';
 import { buildRoll, buildInspector, tbtnOf } from './roll.js?v=20261219ed';
 import { infoTip } from './infotip.js?v=20261222i';
+import { SceneChainPick } from './scenechain.js?v=20261224c';
 import { soundingNow, lightPads, fitOctave } from './sounding.js?v=20261222o';
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 const WHITE = [0, 2, 4, 5, 7, 9, 11, 12];
@@ -103,6 +104,7 @@ export function buildPanel(root, api) {
   const pp = api.proj ?? null;
 
   // ---- the panel, laid out as the Circuit Tracks' top panel (User Guide v3, page 15)
+  const chainPick = new SceneChainPick(); // Mixer view: double-click a scene, then click the last
   const shift = { on: false, held: false };   // Shift: the computer's Shift key, or click to arm it for one press
   const isShift = (e) => !!e?.shiftKey || shift.on;
   const useShift = () => { if (shift.on && !shift.held) { shift.on = false; paintShift(); } };
@@ -624,17 +626,19 @@ export function buildPanel(root, api) {
         flash(`Scene ${i + 1} stored: the patterns playing now${muted.length ? `, with ${muted.join(', ')} muted` : ', no tracks muted'}. Save keeps it.`);
         return;
       }
-      if (st.mode === 'clear') { pp.clearScene(i); flash(`Scene ${i + 1} cleared: pattern 1 for every track, no mutes.`); return; }
+      if (st.mode === 'clear') { chainPick.cancel(); pp.clearScene(i); flash(`Scene ${i + 1} cleared: pattern 1 for every track, no mutes.`); return; }
       if (st.mode === 'dup') {
         if (st.dupSrc == null) { st.dupSrc = i; paint(); flash(`Copying scene ${i + 1}: press the scenes to copy it to. Duplicate again stops.`); return; }
         pp.copyScene(st.dupSrc, i);
         flash(st.dupSrc === i ? `That is scene ${i + 1} itself: press another scene to copy it to.` : `Scene ${st.dupSrc + 1} copied to scene ${i + 1}.`);
         return;
       }
-      // Chains: hold one scene pad and press another (touch), or ⌘/Alt-click with a mouse.
+      // Chains: hold one scene pad and press another (touch), or double-click the
+      // first and click the last (scenechain.js), or ⌘/Alt-click the last.
       const held = st.held?.kind === 'scene';
-      if (held) { pp.selectScene(st.held.index); pp.selectScene(i, { chain: true }); }
-      else pp.selectScene(i, { chain: e.metaKey || e.altKey });
+      if (held) { chainPick.cancel(); pp.selectScene(st.held.index); pp.selectScene(i, { chain: true }); }
+      else if (e.metaKey || e.altKey) { chainPick.cancel(); pp.selectScene(i, { chain: true }); }
+      else { const msg = chainPick.press(pp, i); if (msg) flash(msg); paint(); }
       if (!held) st.held = { kind: 'scene', index: i, id: e.pointerId };
       return;
     }
@@ -690,6 +694,7 @@ export function buildPanel(root, api) {
   grid.addEventListener('pointerleave', () => { st.hover = null; paintLcd(); });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if (chainPick.waiting(pp) != null) { chainPick.cancel(); paint(); }
     if (st.copying || st.mode || st.saveArm || st.armed || st.flip != null || st.stepFlip != null) { st.copying = false; st.mode = null; st.dupSrc = null; st.saveArm = false; st.armed = false; st.flip = null; st.stepFlip = null; paint(); }
   });
   document.addEventListener('pointerup', (e) => { if (st.held?.id === e.pointerId) st.held = null; });
@@ -708,6 +713,7 @@ export function buildPanel(root, api) {
     paint();
   }
   function selectView(id) {
+    chainPick.cancel();
     st.view = id;
     st.copying = false;
     st.armed = false;
@@ -807,6 +813,7 @@ export function buildPanel(root, api) {
     };
   }
   function setMode(m) {
+    chainPick.cancel();
     st.mode = m;
     st.dupSrc = null;
     if (m) st.armed = false;
@@ -1084,7 +1091,8 @@ export function buildPanel(root, api) {
       const i = st.hover?.startsWith?.('p') ? +st.hover.slice(1) : pp?.loaded ? pp.entry.slot : null;
       text = `Projects${i != null ? ` · ${i + 1} ${list[i]?.empty ? '(empty)' : list[i]?.name || '(no name)'}` : ''}`;
     } else if (pp?.loaded && ['patterns', 'mixer', 'tempo'].includes(st.view)) {
-      const sc = pp.custom ? 'patterns chosen here' : pp.sceneChain.end > pp.sceneChain.start ? `scenes ${pp.sceneChain.start + 1}–${pp.sceneChain.end + 1}` : `scene ${pp.scene + 1}`;
+      const from = st.view === 'mixer' ? chainPick.waiting(pp) : null;
+      const sc = from != null ? `chain ${from + 1}–? (click the last)` : pp.custom ? 'patterns chosen here' : pp.sceneChain.end > pp.sceneChain.start ? `scenes ${pp.sceneChain.start + 1}–${pp.sceneChain.end + 1}` : `scene ${pp.scene + 1}`;
       text = `${v.label} · ${pp.entry.slot + 1} ${pp.song.name} · ${sc}${st.pos?.scene != null && pp.playing ? ` · playing scene ${st.pos.scene + 1}` : ''}`;
     }
     if (pp?.loaded && STEP_VIEWS.includes(st.view)) text += stepText();
@@ -1443,7 +1451,7 @@ export function buildPanel(root, api) {
 
   // Mixer view: row 1 mutes each track; pad 9 (row 2, first pad) is Mute Recall (firmware 1.2:
   // bright white = scenes recall the mutes saved with them); rows 3-4 are the 16 scenes (click to
-  // select, hold and press another or ⌘/Alt-click to chain; Shift-click stores, Clear clears,
+  // select, double-click the first and click the last to chain; Shift-click stores, Clear clears,
   // Duplicate copies).
   function paintMixer() {
     st.pads.forEach((p, k) => {
@@ -1473,13 +1481,13 @@ export function buildPanel(root, api) {
         // Pulsing (bright/dim) with a ring: the scene chosen last, while the patterns selected match
         // it (User Guide p. 83). Choosing other patterns in Patterns view stops it.
         const match = i === pp.scene && pp.sceneMatches();
-        p.className = `pad scene${pp.sceneStored(i) ? ' stored' : ''}${inChain ? ' chain' : ''}${match ? ' match' : ''}${now ? ' now' : ''}${storing ? ' storing' : ''}${st.mode === 'dup' && st.dupSrc === i ? ' src' : ''}`;
+        p.className = `pad scene${pp.sceneStored(i) ? ' stored' : ''}${inChain ? ' chain' : ''}${match ? ' match' : ''}${now ? ' now' : ''}${storing ? ' storing' : ''}${st.mode === 'dup' && st.dupSrc === i ? ' src' : ''}${chainPick.waiting(pp) === i ? ' chainfrom' : ''}`;
         p.dataset.scene = i;
         p.textContent = String(i + 1);
         p.title = storing ? `Scene ${i + 1}: click to store the patterns playing now and the current mutes here${pp.sceneStored(i) ? ' (replaces what is stored)' : ''}.`
           : st.mode === 'clear' ? `Scene ${i + 1}: click to clear it (pattern 1 for every track, no mutes).`
           : st.mode === 'dup' ? (st.dupSrc == null ? `Scene ${i + 1}: click to copy it.` : `Scene ${i + 1}: click to copy scene ${st.dupSrc + 1} here.`)
-          : `Scene ${i + 1}${pp.sceneStored(i) ? '' : ' (not saved in the project: plays pattern 1 of each track)'}${match ? '. Pulsing: the scene chosen last, and the patterns selected match it' : i === pp.scene ? '. Chosen last, but the patterns selected have changed since (choose the same ones again to match it)' : ''}. Click to play it; hold it and press another (or ⌘/Alt-click) to chain scenes; Shift-click to store.`;
+          : `Scene ${i + 1}${pp.sceneStored(i) ? '' : ' (not saved in the project: plays pattern 1 of each track)'}${match ? '. Pulsing: the scene chosen last, and the patterns selected match it' : i === pp.scene ? '. Chosen last, but the patterns selected have changed since (choose the same ones again to match it)' : ''}. Click to play it; double-click it, then click the last scene, to chain; Shift-click to store.`;
         p.setAttribute('aria-pressed', String(inChain));
       } else p.className = 'pad off';
       p.setAttribute('aria-label', p.title || '');
@@ -1611,7 +1619,7 @@ export function buildPanel(root, api) {
     const prompt = pp?.loaded ? saveHint : none;
     if (v.id === 'projects') { setHint('Press a project to load it, then ▶ (or Space) to play it. Synth 1 and 2 play the pack\'s patches as you edit them. Edits stay here until you Save (a dot marks a project with unsaved edits, a ring one saved into the pack here).', pp?.loaded ? saveHint : 'Press a project to load it.'); paintProjects(); return; }
     if (v.id === 'patterns') { setHint('The lit pads are the patterns each track plays. Click a pattern to play it; hold it and press another (or Shift-click) to chain the patterns between them. Double-click a pattern to edit it in the piano roll or drum grid (even while another one plays). ▼ ▲ show patterns 1-4 or 5-8. Choosing a scene in Mixer view puts back its patterns.', prompt); paintPatterns(); return; }
-    if (v.id === 'mixer') { setHint(`Top row: mute each track. Pad 9 (Mute recall): when lit, each scene brings back the mutes saved with it as it starts; when dim, scenes keep the current mutes. Bottom two rows: the 16 scenes (white: saved in the project; green: in the scene chain). The scene chosen last pulses, with a ring, while the patterns selected match it; choosing other patterns in Patterns view stops it, and choosing the same ones again brings it back. Click a scene to play it; hold it and press another (or ⌘/Alt-click) to chain the scenes between them. Shift-click a scene to store the patterns playing now (as chosen in Patterns view) and the current mutes in it; with Clear on, click a scene to clear it; with Duplicate on, click a scene and then the scenes to copy it to. The macro knobs set each track\'s ${st.mixMode === 'pan' ? 'pan (▲ for levels)' : 'level (▼ for pan)'}, as do the faders (level) and sliders (pan) below; Save keeps them. With Clear on, turning a knob deletes that track\'s recorded ${st.mixMode === 'pan' ? 'pan movements (clockwise: back to the centre)' : 'level movements'} in the pattern it plays.`, prompt); paintMixer(); return; }
+    if (v.id === 'mixer') { setHint(`Top row: mute each track. Pad 9 (Mute recall): when lit, each scene brings back the mutes saved with it as it starts; when dim, scenes keep the current mutes. Bottom two rows: the 16 scenes (white: saved in the project; green: in the scene chain). The scene chosen last pulses, with a ring, while the patterns selected match it; choosing other patterns in Patterns view stops it, and choosing the same ones again brings it back. Click a scene to play it; double-click the first scene (it flashes) and then click the last to chain the scenes between them. Shift-click a scene to store the patterns playing now (as chosen in Patterns view) and the current mutes in it; with Clear on, click a scene to clear it; with Duplicate on, click a scene and then the scenes to copy it to. The macro knobs set each track\'s ${st.mixMode === 'pan' ? 'pan (▲ for levels)' : 'level (▼ for pan)'}, as do the faders (level) and sliders (pan) below; Save keeps them. With Clear on, turning a knob deletes that track\'s recorded ${st.mixMode === 'pan' ? 'pan movements (clockwise: back to the centre)' : 'level movements'} in the pattern it plays.`, `${prompt} ${chainPick.prompt(pp)}`); paintMixer(); return; }
     if (v.id === 'fx') { setHint(`Rows 1-2: the 16 delay presets; row 3: the 8 reverb presets (bright: the project's). Pressing a preset also makes the macro knobs that effect's send for each track (now: ${st.fxMode} sends; the knob brightens as the send rises). The faders below show and set the same sends; Reverb sends / Delay sends switches them and the knobs without changing the preset. Pad 25 turns FX on or off. With Clear on, turning a knob deletes that track's recorded ${st.fxMode} send movements in the pattern it plays. Save keeps all of it. Press FX again (or Shift + FX) for Side Chain.`, prompt); paintFx(); return; }
     if (v.id === 'sidechain') { setHint(`Side chain for ${st.scPage ? 'MIDI 1 (row 3) and MIDI 2 (row 4)' : 'Synth 1 (row 3) and Synth 2 (row 4)'}: Off, or presets 1-7 (how the drum ducks the track). Pads 5-8: the drum that ducks ${TRACKS[st.scTrack].label} (the track whose preset you pressed last). ${st.scPage ? '▲ for Synth 1 and 2.' : '▼ for MIDI 1 and 2.'} A muted drum doesn't duck. Save keeps it.${st.scPage ? ' The MIDI tracks\' side chains act on the Circuit Tracks\' rear inputs; the browser keeps and saves them but doesn\'t play them.' : ''}`, prompt); paintSidechain(); return; }
     if (v.id === 'roll') {
