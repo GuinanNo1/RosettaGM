@@ -4,7 +4,9 @@
 // model and player are js/rd/rproject.js and js/rd/rplayer.js; Save writes the project back into
 // the browser's copy of the pack (js/rhythm.js writeRhythm), Download pack writes the zip.
 import { readZip, writeZipDeflate } from './vendor/zip.js';
-import { RhythmProject, packProjects } from './rd/rproject.js?v=20261219t6';
+import { RhythmProject, packProjects } from './rd/rproject.js?v=20261224s';
+import { SampleSlots, toRhythmSample, SAMPLE_LIMIT, MAX_SECONDS, SLOTS } from './rd/samples.js?v=20261224s';
+import { fitName } from './names.js';
 import { buildPanel } from './rd/rpanel.js?v=20261222o';
 import { MACRO_KEYS, MACRO_DEFAULTS, hpHz, lpHz } from './rd/rplayer.js?v=20261219mo';
 import { rhythmTuneSemis } from './c2c/macros.js';
@@ -46,7 +48,8 @@ function svg(tag, attrs = {}, ...kids) {
   return el;
 }
 
-const S = { pack: null, octave: 3, velocity: 100, held: new Set(), template: null, list: 'projects', playingSample: null };
+const S = { pack: null, octave: 3, velocity: 100, held: new Set(), template: null, list: 'projects', playingSample: null,
+  slot: null, clip: null, dragging: false };   // Samples list: the chosen slot, what Copy or Cut took, a drag under way
 const keys = new MidiKeys();
 const midiOut = new MidiOut('rhythm', 'circuitgm-rhythmdeck-midiout');
 let panel = null;
@@ -79,6 +82,7 @@ const sampleName = (i) => sampleEntry(i)?.name || (sampleEntry(i) ? `Sample ${i 
 async function loadPackBuffer(buffer, fileName, { remember = true, edits = null } = {}) {
   const pack = await openPack(buffer, fileName);
   proj.unload();
+  const renumbered = [];
   if (edits) {
     if (typeof edits.name === 'string') pack.name = edits.name;
     for (const [slot, e] of Object.entries(edits.projects ?? {})) {
@@ -86,12 +90,20 @@ async function loadPackBuffer(buffer, fileName, { remember = true, edits = null 
       pack.index.projects ??= [];
       pack.index.projects[+slot] = { ...(pack.index.projects[+slot] ?? {}), name: e.name ?? '', url: e.url };
       pack.files.set(e.url, new Uint8Array(e.bytes));
+      if (e.renumbered) renumbered.push(+slot);
+      if (e.saved === false) continue;    // only renumbered after a sample moved
       pack.savedProjects.add(+slot);
       if (e.notDownloaded) pack.notDownloaded.add(+slot);
     }
   }
+  pack.bank = new SampleSlots(pack, { projects: () => packProjects(pack), history: () => (proj.loaded && proj.pack === pack ? { entry: proj.entry, snaps: proj.snapshots } : { entry: null, snaps: [] }) });
+  for (const slot of renumbered) pack.bank.renumbered.add(slot);
+  for (const [i, x] of Object.entries(edits?.samples ?? {})) pack.bank.put(+i, x);
+  pack.samplesWaiting = !!edits?.samplesWaiting;
   S.pack = pack;
-  if (remember) { await session.savePack(buffer, fileName); await session.saveEdits(null); }
+  S.slot = null;
+  S.clip = null;
+  if (remember) { await session.savePack(buffer, fileName); await session.saveEdits(null, {}); }
   paintPack();
   const list = packProjects(pack);
   const last = lastProject(pack);
@@ -148,25 +160,32 @@ async function kv(mode, fn) {
 }
 const session = {
   async savePack(buffer, fileName) { try { await kv('readwrite', (s) => s.put({ buffer, fileName }, 'pack')); } catch { /* private mode */ } },
-  async saveEdits(state) { try { await kv('readwrite', (s) => s.put(state, 'edits')); } catch { /* private mode */ } },
+  // samples: the changed slots, or null to leave the stored ones. One transaction, so the projects
+  // kept never name slots by another numbering than the samples kept. False when it failed.
+  async saveEdits(state, samples = null) {
+    try { await kv('readwrite', (s) => { if (samples) s.put(samples, 'samples'); return s.put(state, 'edits'); }); return true; } catch { return false; }
+  },
   async load() {
     try {
       const pack = await kv('readonly', (s) => s.get('pack'));
       const edits = await kv('readonly', (s) => s.get('edits'));
+      const samples = edits ? await kv('readonly', (s) => s.get('samples')) : null;
+      if (edits && samples) edits.samples = samples;
       return pack || edits ? { buffer: pack?.buffer ?? null, fileName: pack?.fileName ?? '', edits: edits ?? null } : null;
     } catch { return null; }
   },
   async clear() { try { await kv('readwrite', (s) => s.clear()); } catch { /* private mode */ } },
 };
-function saveSession() {
-  if (!S.pack) return;
-  const projects = {};
-  for (const slot of S.pack.savedProjects) {
+function saveSession({ samples = false } = {}) {
+  if (!S.pack) return Promise.resolve(true);
+  const projects = {}, bank = S.pack.bank;
+  for (const slot of new Set([...S.pack.savedProjects, ...bank.renumbered])) {
     const e = S.pack.index.projects?.[slot];
     const bytes = e?.url ? S.pack.files.get(e.url) : null;
-    if (bytes) projects[slot] = { name: e.name ?? '', url: e.url, bytes: bytes.slice(), notDownloaded: S.pack.notDownloaded.has(slot) };
+    if (bytes) projects[slot] = { name: e.name ?? '', url: e.url, bytes: bytes.slice(), notDownloaded: S.pack.notDownloaded.has(slot), saved: S.pack.savedProjects.has(slot), renumbered: bank.renumbered.has(slot) };
   }
-  session.saveEdits({ name: S.pack.name, projects, defaultPack: S.pack.defaultPack ?? null });
+  return session.saveEdits({ name: S.pack.name, projects, defaultPack: S.pack.defaultPack ?? null, samplesWaiting: S.pack.samplesWaiting },
+    samples ? Object.fromEntries([...bank.touched].map((i) => [i, bank.get(i)])) : null);
 }
 
 function nextPackName(name) {
@@ -182,7 +201,9 @@ async function downloadPack() {
   const nameIn = h('input', { type: 'text', maxlength: 16, value: suggest, spellcheck: 'false', 'aria-label': 'Pack name' });
   const saved = [...S.pack.savedProjects].sort((a, b) => a - b);
   const body = [h('label', { class: 'field' }, 'Pack name (up to 16 characters) ', nameIn),
-    `Downloads a new .circuitrhythmpack${saved.length ? ` with the project${saved.length > 1 ? 's' : ''} saved here (${saved.map((i) => i + 1).join(', ')})` : ''}. Samples and the other projects are copied unchanged. Load it onto the Circuit Rhythm with Novation Components.`];
+    `Downloads a new .circuitrhythmpack${saved.length ? ` with the project${saved.length > 1 ? 's' : ''} saved here (${saved.map((i) => i + 1).join(', ')})` : ''}. ${S.pack.bank.touched.size ? 'It has the samples as they are in the Samples list, and every project plays them from their new slots. Send the whole pack to the Circuit Rhythm with Novation Components, not only its samples: the projects on the Rhythm would play the wrong ones. That replaces the pack on the Rhythm.' : 'Samples and the other projects are copied unchanged. Load it onto the Circuit Rhythm with Novation Components.'}`];
+  const total = S.pack.bank.total();
+  if (total > SAMPLE_LIMIT) body.push(h('p', { class: 'hint warn', text: `The samples add up to ${total.toFixed(1)} s. The Circuit Rhythm holds ${SAMPLE_LIMIT} s and refuses a pack with more: delete or shorten some first.` }));
   if (proj.loaded && proj.edited) body.push(h('p', { class: 'hint warn', text: `Project ${proj.entry.slot + 1} has edits not saved yet: they are left out. Press Save on the panel first to include them.` }));
   setTimeout(() => { nameIn.focus(); nameIn.select(); }, 50);
   if (!(await ask('Download pack', body, 'Download'))) return;
@@ -197,6 +218,7 @@ async function downloadPack() {
   for (const [n, data] of S.pack.files) entries.push({ name: n, data });
   download(await writeZipDeflate(entries), `${fileSafe(S.pack.name)}.circuitrhythmpack`);
   S.pack.notDownloaded.clear();
+  S.pack.samplesWaiting = false;
   saveSession();
   paintPack();
 }
@@ -224,12 +246,14 @@ async function audition(slot, t = panel?.track() ?? 0, note = 60) {
 let listSrc = null;
 async function listSample(i) {
   try { listSrc?.stop(); } catch { /* ended */ }
-  if (S.playingSample === i) { S.playingSample = null; paintList(); return; }
-  const e = sampleEntry(i);
-  if (!e) return;
+  const again = S.playingSample === i;
+  S.playingSample = null;
+  const e = again ? null : sampleEntry(i);
+  if (!e) { paintList(); return; }
   const ctx = audio();
   if (!proj.player.drumBuffers.has(`s${i}`)) await proj.loadSamples([i]);
   const buf = proj.player.drumBuffers.get(`s${i}`);
+  if (S.playingSample != null) return;   // another one was started while this was read
   if (!buf) { toast(`Sample ${pad3(i + 1)} could not be played.`); return; }
   const src = ctx.createBufferSource();
   src.buffer = buf;
@@ -358,26 +382,35 @@ function paintPack() {
   const full = list.filter((e) => !e.empty).length;
   const samples = (S.pack.index.samples ?? []).filter((s, i) => sampleEntry(i)).length;
   const waiting = S.pack.notDownloaded.size;
-  $('#pack-info').textContent = `${full} project${full === 1 ? '' : 's'}, ${samples} sample${samples === 1 ? '' : 's'}${waiting ? ` · ${waiting} saved project${waiting > 1 ? 's' : ''} not downloaded yet` : ''}`;
+  $('#pack-info').textContent = `${full} project${full === 1 ? '' : 's'}, ${samples} sample${samples === 1 ? '' : 's'}${waiting ? ` · ${waiting} saved project${waiting > 1 ? 's' : ''} not downloaded yet` : ''}${S.pack.samplesWaiting ? ' · sample changes not downloaded yet' : ''}`;
   paintList();
   paintSong();
 }
 function paintList() {
   const ol = $('#itemlist');
-  if (!S.pack || !ol) return;
+  if (!S.pack || !ol || S.dragging) return;
+  paintSampleBar();
+  const top = ol.scrollTop;
   const q = $('#search').value.trim().toLowerCase();
   ol.textContent = '';
   if (S.list === 'samples') {
-    const n = Math.max(128, S.pack.index.samples?.length ?? 0);
-    for (let i = 0; i < n; i++) {
+    const bank = S.pack.bank, users = bank.users();
+    for (let i = 0; i < SLOTS; i++) {
       const name = sampleName(i);
       if (q && !name.toLowerCase().includes(q) && !pad3(i + 1).includes(q)) continue;
-      const li = h('li', { 'data-sample': i, class: `${name ? '' : 'empty'}${S.playingSample === i ? ' playing' : ''}`, title: name ? 'Click to hear it as recorded' : 'Empty slot' },
-        h('span', { class: 'no', text: pad3(i + 1) }), h('span', { class: 'nm', text: name || '(empty)' }), h('span', { class: 'play', text: S.playingSample === i ? '■' : name ? '▶' : '' }));
+      const on = S.slot === i, cut = S.clip?.cut && S.clip.slot === i, by = usedBy(users, i);
+      const li = h('li', { id: `sample-${i}`, 'data-sample': i, role: 'option', 'aria-selected': String(on), draggable: name ? 'true' : null,
+        class: `${name ? '' : 'empty'}${on ? ' on' : ''}${cut ? ' cut' : ''}${S.playingSample === i ? ' playing' : ''}`,
+        title: name ? `${name}, ${bank.seconds(i).toFixed(2)} s. ${by ? `Played by ${by}` : 'No project plays it'}. Click to hear it as recorded; drag it to another slot to move it (Alt: copy).` : `Empty slot${by ? `, but ${by} would play it` : ''}: drop audio files or a sample here` },
+      h('span', { class: 'no', text: pad3(i + 1) }), h('span', { class: 'nm', text: name || '(empty)' }),
+      h('span', { class: 'len', text: name ? `${bank.seconds(i).toFixed(1)}s` : '' }), h('span', { class: 'play', text: S.playingSample === i ? '■' : name ? '▶' : '' }));
       ol.append(li);
     }
+    ol.scrollTop = top;
+    if (S.slot != null) ol.setAttribute('aria-activedescendant', `sample-${S.slot}`);
     return;
   }
+  ol.removeAttribute('aria-activedescendant');
   for (const e of packProjects(S.pack)) {
     const name = e.empty ? '' : e.name || '(no name)';
     if (q && !name.toLowerCase().includes(q) && !String(e.slot + 1).includes(q)) continue;
@@ -388,6 +421,214 @@ function paintList() {
       h('span', { class: 'play', text: e.empty && !cur ? '' : cur && proj.playing ? '■' : '▶' }));
     ol.append(li);
   }
+}
+
+// ------------------------------------------------------------------ sample slots (0.9, js/rd/samples.js)
+// "projects 1, 3 and 5", or '' when no project plays the slot.
+function usedBy(users, i) {
+  const list = [...(users.get(i) ?? [])].sort((a, b) => a - b).map((n) => n + 1);
+  if (!list.length) return '';
+  if (list.length === 1) return `project ${list[0]}`;
+  return `projects ${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
+}
+function paintSampleBar() {
+  const bar = $('#samplebar');
+  bar.hidden = S.list !== 'samples';
+  $('#itemlist').setAttribute('role', bar.hidden ? 'list' : 'listbox');
+  if (bar.hidden) return;
+  const bank = S.pack.bank, full = S.slot != null && bank.has(S.slot), total = bank.total(), over = total > SAMPLE_LIMIT;
+  $('#smp-load').disabled = S.slot == null;
+  for (const id of ['cut', 'copy', 'rename', 'delete']) $(`#smp-${id}`).disabled = !full;
+  $('#smp-paste').disabled = !S.clip || S.slot == null;
+  $('#smp-undo').disabled = !bank.canUndo;
+  $('#smp-redo').disabled = !bank.canRedo;
+  $('#smp-secs').textContent = over ? `${total.toFixed(1)} s: ${(total - SAMPLE_LIMIT).toFixed(1)} s over the Rhythm's ${SAMPLE_LIMIT}` : `${total.toFixed(1)} of ${SAMPLE_LIMIT} s · ${(SAMPLE_LIMIT - total).toFixed(1)} s left`;
+  $('#smp-meter').value = Math.min(total, SAMPLE_LIMIT);
+  bar.classList.toggle('over', over);
+}
+function chooseSlot(i, { scroll = false } = {}) {
+  S.slot = i;
+  paintList();
+  if (scroll) $(`#sample-${i}`)?.scrollIntoView({ block: 'nearest' });
+}
+// After any change: the player and panel, the pack line, and what is kept between visits.
+async function slotsChanged(slots, msg) {
+  if (!slots) return;
+  const pack = S.pack;
+  if (slots.includes(S.playingSample)) { try { listSrc?.stop(); } catch { /* ended */ } S.playingSample = null; }
+  if (panel) { panel.state.flip = null; panel.state.stepFlip = null; }
+  pack.samplesWaiting = true;
+  await proj.samplesChanged(slots);
+  if (S.pack !== pack) return;
+  paintPack();
+  toast(msg);
+  if (!(await saveSession({ samples: true }))) toast('The browser could not keep these samples for your next visit. Download pack to keep your work.', 7000);
+}
+const slotText = (i) => `${pad3(i + 1)} ${sampleName(i) || '(empty)'}`;
+async function moveSample(from, to) {
+  const bank = S.pack.bank, swap = bank.has(to), name = sampleName(from);
+  const slots = bank.move(from, to);
+  if (!slots) return;
+  S.clip = null;
+  S.slot = to;
+  await slotsChanged(slots, swap ? `Swapped ${pad3(from + 1)} and ${pad3(to + 1)}. Every project follows.` : `Moved ${name} to ${pad3(to + 1)}. Every project follows.`);
+}
+// Something new goes into slots; asks first when a project plays what is there now.
+async function putSamples(items, label, msg) {
+  const pack = S.pack, users = pack.bank.users();
+  const hit = items.filter(({ slot }) => pack.bank.has(slot) && users.has(slot));
+  if (hit.length && !(await ask(hit.length > 1 ? 'Replace samples in use?' : 'Replace a sample in use?', [...hit.map(({ slot, name }) => `${slotText(slot)} is played by ${usedBy(users, slot)}, which will play ${name} instead.`), 'Undo above the list brings it back.'], 'Replace'))) return;
+  if (S.pack !== pack) return;
+  S.slot = items[items.length - 1].slot;
+  await slotsChanged(pack.bank.set(items, label), msg);
+}
+async function copyTo(from, to) {
+  if (from === to) return;
+  const s = S.pack.bank.get(from);
+  if (s.bytes) await putSamples([{ slot: to, ...s }], 'copy', `Copied ${s.name} to ${pad3(to + 1)}. Projects still play ${pad3(from + 1)}.`);
+}
+async function pasteSample() {
+  const c = S.clip, to = S.slot;
+  if (!c || to == null) return;
+  if (c.cut) { await moveSample(c.slot, to); return; }
+  await putSamples([{ slot: to, name: c.name, bytes: c.bytes }], 'paste', `Pasted ${c.name} into ${pad3(to + 1)}.`);
+}
+function clipSample(cut) {
+  if (S.slot == null || !S.pack.bank.has(S.slot)) return;
+  S.clip = { cut, slot: S.slot, ...S.pack.bank.get(S.slot) };
+  paintList();
+  toast(cut ? `Choose a slot and press Paste to move ${S.clip.name} there.` : `Copied ${S.clip.name}. Choose a slot and press Paste.`);
+}
+async function deleteSample() {
+  const i = S.slot, pack = S.pack, bank = pack.bank;
+  if (i == null || !bank.has(i)) return;
+  const by = usedBy(bank.users(), i), name = sampleName(i);
+  let instead = null;
+  if (by) {
+    const pick = h('select', { 'aria-label': 'Play instead' }, h('option', { value: '', text: 'Nothing: those steps go silent' }));
+    for (let n = 0; n < SLOTS; n++) if (n !== i && bank.has(n)) pick.append(h('option', { value: n, text: slotText(n) }));
+    if (!(await ask(`Delete ${name}?`, [`It is played by ${by}.`, h('label', { class: 'field' }, 'Those steps should play ', pick), 'Undo above the list brings it back.'], 'Delete'))) return;
+    if (S.pack !== pack) return;
+    if (pick.value !== '') instead = +pick.value;
+  }
+  if (S.clip?.cut && S.clip.slot === i) S.clip = null;
+  await slotsChanged(bank.remove(i, instead), instead == null ? `Deleted ${name}.` : `Deleted ${name}. Its steps play ${slotText(instead)}.`);
+}
+async function renameSample() {
+  const i = S.slot, pack = S.pack;
+  if (i == null || !pack.bank.has(i)) return;
+  const input = h('input', { type: 'text', maxlength: 16, value: sampleName(i), spellcheck: 'false', 'aria-label': 'Sample name' });
+  setTimeout(() => { input.focus(); input.select(); }, 50);
+  if (!(await ask('Rename sample', [h('label', { class: 'field' }, 'Name (up to 16 characters) ', input)], 'Rename')) || S.pack !== pack) return;
+  const name = input.value.replace(/[^\x20-\x7e]/g, '').trim().slice(0, 16);
+  if (name) await slotsChanged(pack.bank.rename(i, name), `Renamed to ${name}.`);
+}
+// Audio files into slot `at` and, for more than one, the empty slots after it.
+async function loadFiles(fileList, at) {
+  const pack = S.pack, bank = pack.bank, items = [], bad = [], cut = [];
+  const files = [...fileList], taken = new Set([at]);
+  if (!files.length) return;
+  toast(files.length > 1 ? `Reading ${files.length} files…` : `Reading ${files[0].name}…`, 20000);
+  let noRoom = 0;
+  for (const f of files) {
+    let slot = at;
+    if (items.length) {
+      slot = null;
+      for (let n = 1; n < SLOTS && slot == null; n++) { const i = (at + n) % SLOTS; if (!bank.has(i) && !taken.has(i)) slot = i; }
+      if (slot == null) { noRoom++; continue; }
+    }
+    try {
+      const s = await toRhythmSample(new Uint8Array(await f.arrayBuffer()));
+      const name = fitName(f.name.replace(/\.[^.]+$/, '')) || `Sample ${slot + 1}`;
+      if (s.cut) cut.push(name);
+      items.push({ slot, name, bytes: s.bytes });
+      taken.add(slot);
+    } catch { bad.push(f.name); }
+  }
+  if (S.pack !== pack) return;
+  const notes = [cut.length ? `${cut.join(', ')} cut to ${MAX_SECONDS} s, the Rhythm's longest sample.` : '', bad.length ? `This browser could not read ${bad.join(', ')}.` : '', noRoom ? `No empty slot for ${noRoom} file${noRoom > 1 ? 's' : ''}.` : ''].filter(Boolean).join(' ');
+  if (!items.length) { toast(notes, 7000); return; }
+  await putSamples(items, 'load', `${items.length === 1 ? `Loaded ${items[0].name} into ${pad3(items[0].slot + 1)}.` : `Loaded ${items.length} samples into slots ${items.map((x) => pad3(x.slot + 1)).join(', ')}.`} ${notes}`.trim());
+}
+async function sampleHistory(redo) {
+  const bank = S.pack?.bank;
+  const done = redo ? bank?.redo() : bank?.undo();
+  if (!done) { toast(redo ? 'No sample change to redo.' : 'No sample change to undo.'); return; }
+  S.clip = null;
+  await slotsChanged(done.slots, `${redo ? 'Redone' : 'Undone'}: ${done.label}.`);
+}
+function bindSamples() {
+  const on = (id, fn) => $(`#smp-${id}`).addEventListener('click', (e) => { fn(); if (e.detail) $('#itemlist').focus({ preventScroll: true }); });
+  on('load', () => $('#file-sample').click());
+  on('cut', () => clipSample(true));
+  on('copy', () => clipSample(false));
+  on('paste', pasteSample);
+  on('rename', renameSample);
+  on('delete', deleteSample);
+  on('undo', () => sampleHistory(false));
+  on('redo', () => sampleHistory(true));
+  $('#smp-redo').after(infoTip('Click a sample to choose and hear it. Drag it to another slot to move it; if the slot is taken the two swap, and Alt-drag copies. Every project in the pack is renumbered, so it keeps playing the same sounds. Drop audio files on a slot, or press Load; more than one file fill the empty slots after it. Files become 48 kHz mono, 32 s at most. With the list chosen: ↑↓ choose, Enter plays, Delete deletes, F2 renames, Ctrl (⌘) X, C, V, Z. Undo here is for samples only; the panel has its own for steps.', 'Help for the samples').btn);
+  $('#file-sample').addEventListener('change', (e) => { const files = [...e.target.files]; e.target.value = ''; if (S.slot != null) loadFiles(files, S.slot); });
+  const ol = $('#itemlist');
+  ol.addEventListener('keydown', (e) => {
+    if (S.list !== 'samples' || !S.pack) return;
+    const cmd = e.ctrlKey || e.metaKey, key = e.key.toLowerCase();
+    let fn = null;
+    if (cmd && !e.altKey) fn = { x: () => clipSample(true), c: () => clipSample(false), v: pasteSample, z: () => sampleHistory(e.shiftKey), y: () => sampleHistory(true) }[key];
+    else if (!e.altKey && !e.shiftKey) {
+      const step = (d) => {
+        const shown = [...ol.querySelectorAll('li[data-sample]')].map((li) => +li.dataset.sample);
+        const at = shown.indexOf(S.slot);
+        if (shown.length) chooseSlot(shown[at < 0 ? 0 : clamp(at + d, 0, shown.length - 1)], { scroll: true });
+      };
+      fn = { arrowdown: () => step(1), arrowup: () => step(-1), enter: () => { if (S.slot != null) listSample(S.slot); }, delete: deleteSample, backspace: deleteSample, f2: renameSample }[key];
+    }
+    if (!fn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    fn();
+  });
+  // Drag: a sample from the list, or audio files from the computer.
+  let from = null, over = null;
+  const mark = (li) => { if (li === over) return; over?.classList.remove('drop'); over = li; over?.classList.add('drop'); };
+  const target = (e) => (S.list === 'samples' ? e.target.closest?.('li[data-sample]') : null);
+  const files = (e) => [...(e.dataTransfer?.types ?? [])].includes('Files');
+  // The list isn't rebuilt while a row is held (a sample ending would take the row away before the
+  // drag starts, or before the click); a repaint missed meanwhile is made up after.
+  ol.addEventListener('pointerdown', () => { S.dragging = true; });
+  for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, () => { if (S.dragging && from == null) { S.dragging = false; setTimeout(paintList); } });
+  ol.addEventListener('dragstart', (e) => {
+    const li = target(e);
+    if (!li) return;
+    from = +li.dataset.sample;
+    S.dragging = true;
+    e.dataTransfer.effectAllowed = 'copyMove';
+    e.dataTransfer.setData('text/plain', sampleName(from));
+  });
+  ol.addEventListener('dragover', (e) => {
+    const li = target(e);
+    if (!li || (from == null && !files(e))) { mark(null); return; }
+    e.preventDefault();
+    e.dataTransfer.dropEffect = from == null || e.altKey ? 'copy' : 'move';
+    mark(li);
+  });
+  ol.addEventListener('dragleave', (e) => { if (!ol.contains(e.relatedTarget)) mark(null); });
+  ol.addEventListener('drop', (e) => {
+    const li = target(e), src = from;
+    mark(null);
+    if (!li || (src == null && !files(e))) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const to = +li.dataset.sample;
+    from = null;
+    S.dragging = false;
+    if (src == null) loadFiles(e.dataTransfer.files, to);
+    else if (e.altKey) copyTo(src, to);
+    else moveSample(src, to);
+  });
+  ol.addEventListener('dragend', () => { from = null; S.dragging = false; mark(null); paintList(); });
+  // A file dropped beside the list must not replace the page.
+  for (const t of ['dragover', 'drop']) window.addEventListener(t, (e) => { if (files(e)) e.preventDefault(); });
 }
 function paintSong() {
   const sel = $('#song-pick');
@@ -546,7 +787,7 @@ function bindUI() {
   $('#search').addEventListener('input', paintList);
   $('#itemlist').addEventListener('click', async (e) => {
     const sm = e.target.closest('li[data-sample]');
-    if (sm) { listSample(+sm.dataset.sample); return; }
+    if (sm) { S.slot = +sm.dataset.sample; listSample(S.slot); return; }
     const pj = e.target.closest('li[data-project]');
     if (!pj) return;
     const slot = +pj.dataset.project;
@@ -585,9 +826,9 @@ function bindUI() {
 }
 async function okToReplace(action) {
   const waiting = S.pack?.notDownloaded.size ?? 0;
-  const edited = proj.loaded && proj.edited;
-  if (!waiting && !edited) return true;
-  const what = [edited ? `project ${proj.entry.slot + 1} has edits not saved` : null, waiting ? `${waiting} saved project${waiting > 1 ? 's are' : ' is'} not downloaded yet` : null].filter(Boolean).join(', and ');
+  const edited = proj.loaded && proj.edited, samples = !!S.pack?.samplesWaiting;
+  if (!waiting && !edited && !samples) return true;
+  const what = [edited ? `project ${proj.entry.slot + 1} has edits not saved` : null, waiting ? `${waiting} saved project${waiting > 1 ? 's are' : ' is'} not downloaded yet` : null, samples ? 'the sample changes are not downloaded yet' : null].filter(Boolean).join(', and ');
   return ask(action, [`In this pack ${what}. ${action} replaces it in the browser. Download pack first to keep your work.`], action);
 }
 
@@ -595,6 +836,7 @@ async function start() {
   const res = await fetch(TEMPLATE_URL);
   if (res.ok) S.template = await res.arrayBuffer();
   bindUI();
+  bindSamples();
   bindKeys();
   buildKeys();
   panel = buildPanel($('#tracks'), {

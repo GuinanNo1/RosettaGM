@@ -39,6 +39,14 @@ Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI test
 - Keys: on-screen and computer keyboard play the selected track at that note; 1-8 choose the track;
   a MIDI keyboard plays the selected track, channel 10 notes 36…48 hit tracks 1-8.
 
+## Sample slots (0.9)
+- Ian (23 Dec 2026) chose slots first (0.9), then a waveform editor (0.10) in the space of the drum grid / piano roll / tracker.
+- `js/rd/samples.js` `SampleSlots` (one per pack, `pack.bank`): move / swap, set (load, paste), rename, remove, undo, redo. `eachProject` renumbers every copy of every project: the file bytes (`rhythmMapBytes` in `js/rhythm.js`), the parsed project and the open project's undo steps (`rhythmMapRefs`). References: step byte 5, tail +8, track row byte 0 (the last two can differ in hardware saves, so both are mapped). Deleting with a replacement remembers which steps it changed, so undo leaves the others alone.
+- `rproject.js` `samplesChanged(slots)` drops the decoded buffers and renders again. Page code: "sample slots" in `js/rhythmdeck.js`. Rows aren't rebuilt while the mouse holds one, or a drag would lose its row.
+- Kept between visits: changed slots under the IndexedDB key `samples`, written in one transaction with `edits`, which also has the renumbered projects (`saved: false` when only renumbered).
+- Hardware check still to do: send a pack with moved samples to the Rhythm.
+- 0.10 plan: zoomable waveform, start / end handles, looped preview, crop (or crop to a new slot), fades, normalise, reverse, gain, trim silence. Start and Length knobs, their locks and slices are fractions of the sample: adjust them after a crop where possible, warn where not. Later: slice playback and editing (slice table, `circuit-rhythm-format.md` tail +438), auto slicing, "Make permanent" (render a track's knobs into a new sample), then TracksDECK's 64 samples.
+
 ## Grey panel (0.8)
 - Ian (23 Dec): RhythmDECK looked too much like TracksDECK in a video. The panel is now the Rhythm's grey, only in `css/rhythmdeck.css` ("The Rhythm's grey panel", `--panel` #8a8e95, `--panel-ink`); TracksDECK stays black.
 - The grey comes from Ian's photo, white-balanced on the wall behind, a little lighter so the small lettering reads. Anything new placed straight on the panel needs `--panel-ink`; screens, grids and fader boxes keep their dark backgrounds.

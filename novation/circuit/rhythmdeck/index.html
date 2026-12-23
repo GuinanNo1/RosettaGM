@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../css/tracksdeck.css?v=20261222o">
-<link rel="stylesheet" href="../css/rhythmdeck.css?v=20261223a">
+<link rel="stylesheet" href="../css/rhythmdeck.css?v=20261224s">
 </head>
 <body>
 <nav class="topnav" aria-label="RosettaGM">
@@ -135,7 +135,7 @@
   </nav>
 <header class="pagetitle">
   <h1>RhythmDECK <span>Circuit Rhythm player and editor, offline</span></h1>
-  <span class="navver" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">For testing · v0.8</span>
+  <span class="navver" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">For testing · v0.9</span>
 </header>
 <div class="app" id="app">
   <aside class="side" aria-label="Pack">
@@ -146,7 +146,7 @@
       <p class="packinfo" id="pack-info">Loading…</p>
       <div class="row">
         <button type="button" class="btn" id="pack-open" title="Open a .circuitrhythmpack from your computer">Open pack…</button>
-        <button type="button" class="btn primary" id="pack-save" title="Download the pack with the projects saved here, ready for Novation Components">Download pack</button>
+        <button type="button" class="btn primary" id="pack-save" title="Download the pack with the projects saved and the samples changed here, ready for Novation Components">Download pack</button>
       </div>
       <div class="row">
         <select id="pack-default" class="btn quiet" aria-label="Load a RhythmGM pack" title="Throw away this session and load one of the RhythmGM packs (its projects are empty: start one)">
@@ -161,11 +161,27 @@
       <input id="search" type="search" placeholder="Search" aria-label="Search">
       <select id="list-kind" aria-label="Show"><option value="projects">Projects</option><option value="samples">Samples</option></select>
     </div>
-    <ol class="patchlist rdlist" id="itemlist" aria-label="Projects and samples"></ol>
+    <div class="samplebar" id="samplebar" role="group" aria-label="Sample slots" hidden>
+      <div class="smp-row">
+        <button type="button" class="btn small" id="smp-load" title="Load audio files into the chosen slot (more than one: also the empty slots after it)">Load…</button>
+        <button type="button" class="btn small" id="smp-cut" title="Take the chosen sample to move it: choose a slot, then Paste (Ctrl+X)">Cut</button>
+        <button type="button" class="btn small" id="smp-copy" title="Copy the chosen sample (Ctrl+C)">Copy</button>
+        <button type="button" class="btn small" id="smp-paste" title="Put the sample cut or copied into the chosen slot (Ctrl+V)">Paste</button>
+      </div>
+      <div class="smp-row">
+        <button type="button" class="btn small" id="smp-rename" title="Rename the chosen sample (F2)">Rename</button>
+        <button type="button" class="btn small" id="smp-delete" title="Delete the chosen sample">Delete</button>
+        <button type="button" class="btn small" id="smp-undo" title="Undo the last sample change (Ctrl+Z in the list)" aria-label="Undo sample change">↶</button>
+        <button type="button" class="btn small" id="smp-redo" title="Redo the sample change (Ctrl+Shift+Z in the list)" aria-label="Redo sample change">↷</button>
+      </div>
+      <meter id="smp-meter" min="0" max="228.1" value="0" aria-label="Sample time used"></meter>
+      <p id="smp-secs"></p>
+    </div>
+    <ol class="patchlist rdlist" id="itemlist" tabindex="0" aria-label="Projects and samples"></ol>
   </aside>
   <main class="device">
     <section class="tracks rhythm" id="tracks" aria-label="Circuit Rhythm panel"></section>
-    <p class="foot">Version 0.8, for testing: keep a copy of your packs. The browser sound is an approximation of the Circuit Rhythm (levels, pans, sends, velocity, Tune, Start, Length, Slope, the track and master filters and Resonance follow measurements of the hardware; Distortion, the reverb and delay are still the Circuit Tracks'; Grid FX are kept but not heard yet); the hardware is the reference. Not affiliated with Novation or Focusrite. Panel after Web Tracks in <a href="https://github.com/namirsab/circuit-tracks-tools">circuit-tracks-tools</a> by Namir Sayed-Ahmad Baraza; track settings checked against <a href="https://github.com/Ghillermo/CIRCUIT-REMIX">CIRCUIT-REMIX</a> by Ghillermo (MIT). <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+    <p class="foot">Version 0.9, for testing: keep a copy of your packs. The browser sound is an approximation of the Circuit Rhythm (levels, pans, sends, velocity, Tune, Start, Length, Slope, the track and master filters and Resonance follow measurements of the hardware; Distortion, the reverb and delay are still the Circuit Tracks'; Grid FX are kept but not heard yet); the hardware is the reference. Not affiliated with Novation or Focusrite. Panel after Web Tracks in <a href="https://github.com/namirsab/circuit-tracks-tools">circuit-tracks-tools</a> by Namir Sayed-Ahmad Baraza; track settings checked against <a href="https://github.com/Ghillermo/CIRCUIT-REMIX">CIRCUIT-REMIX</a> by Ghillermo (MIT). <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
   </main>
 </div>
 <footer class="dock" aria-label="Play">
@@ -205,7 +221,8 @@
     </div>
   </form>
 </dialog>
+<input type="file" id="file-sample" accept="audio/*,.wav,.aif,.aiff,.flac,.mp3,.ogg,.m4a" multiple hidden>
 <input type="file" id="file-pack" accept=".circuitrhythmpack,.zip" hidden>
-<script type="module" src="../js/rhythmdeck.js?v=20261222o"></script>
+<script type="module" src="../js/rhythmdeck.js?v=20261224s"></script>
 </body>
 </html>

@@ -135,6 +135,39 @@ export function rhythmSampleRefs(proj) {
   return used;
 }
 
+// Visit every byte of a project file that names a sample slot, in a fixed order: the 64 patterns'
+// steps, the tracks' default samples, then the copy of those in the track rows. fn(slot, index)
+// returns the slot to store. Steps on the track's default (NO_SAMPLE) are left alone. Returns the
+// new bytes, or the same ones when nothing changed. rhythmMapRefs does the same, with the same
+// indexes, to a parsed project in place.
+export function rhythmMapBytes(bytes, fn) {
+  if (bytes.length !== RHYTHM_FILE_SIZE || rhythmMagic(bytes) === 'INIT') return bytes;
+  let out = bytes, n = 0;
+  const visit = (at, i) => {
+    if (bytes[at] === NO_SAMPLE) return;
+    const v = fn(bytes[at], i);
+    if (v === bytes[at]) return;
+    if (out === bytes) out = bytes.slice();
+    out[at] = v;
+  };
+  for (let b = 0; b < 64; b++) for (let k = 0; k < STEPS; k++) visit(BLOCK_BASE + b * BLOCK_SIZE + k * STEP_SIZE + 5, n++);
+  for (let t = 0; t < 8; t++) visit(TAIL + T_DEFAULT_SAMPLES + t, n++);
+  for (let t = 0; t < 8; t++) visit(TAIL + 50 + t * 41, n++);
+  return out;
+}
+export function rhythmMapRefs(proj, fn) {
+  let n = 0, changed = false;
+  const visit = (obj, key, i) => {
+    if (obj[key] === NO_SAMPLE) return;
+    const v = fn(obj[key], i);
+    if (v !== obj[key]) { obj[key] = v; changed = true; }
+  };
+  for (const pats of proj.patterns) for (const p of pats) for (const s of p.steps) visit(s, 'sample', n++);
+  for (let t = 0; t < 8; t++) visit(proj.defaultSamples, t, n++);
+  for (let t = 0; t < 8; t++) visit(proj.mix.rows[t], 0, n++);
+  return changed;
+}
+
 // Write a parsed project (parseRhythm's shape, edited) back over the bytes it came from (or a
 // template): RhythmDECK's Save. Everything parseRhythm reads is written back; every other byte
 // stays as it was, so what isn't decoded yet (sample modes, the per-sample table) survives.
