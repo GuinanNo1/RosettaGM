@@ -45,7 +45,7 @@ Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI test
 - `rproject.js` `samplesChanged(slots)` drops the decoded buffers and renders again. Page code: "sample slots" in `js/rhythmdeck.js`. Rows aren't rebuilt while the mouse holds one, or a drag would lose its row.
 - Kept between visits: changed slots under the IndexedDB key `samples`, written in one transaction with `edits`, which also has the renumbered projects (`saved: false` when only renumbered).
 - Tests (repo root on port 8765 for the `ui_` ones): `node tests/rd_samples.mjs <packs>`, `node tests/ui_rhythmdeck_samples.cjs <pack with a project> [out dir]`. Test packs: Ian's `CircuitGM-testdata/rhythm/` and project files `circuit/`.
-- Hardware checks still to do (none done by 24 Dec 2026): a pack with moved, swapped, loaded and deleted samples, sent whole with Components, loads and its projects sound right; a loaded file plays at the right pitch; a One Shot sample across a pattern and a scene change (below).
+- Hardware checks still to do (none done by 24 Dec 2026): a pack with moved, swapped, loaded and deleted samples, sent whole with Components, loads and its projects sound right; a loaded file plays at the right pitch; a One Shot sample across a scene change (TEARDROP scenes 4 to 5, below).
 - Starting points for 0.10: the view switch is `openGrid` / `selectView('grid')` in `js/rd/rpanel.js` (buttons Drum grid, Piano roll, Tracker), the chosen slot is `S.slot` in `js/rhythmdeck.js`. Commit an edit with `pack.bank.set([{ slot, name, bytes }], 'trim')` then `slotsChanged(slots, message)`: that gives undo, saving and the player update. `wavBytes` (`js/c2c/render.js`) writes the WAV, `toRhythmSample` reads files, `bank.seconds` / `total` feed the meter, `usedBy(bank.users(), slot)` names the projects. Undo of a trim must also undo any change to Start, Length and slices in the projects: `SampleSlots` has no op for that yet.
 - Start (0-127) begins at value / 127 of the sample, Length plays value / 127 of the sample, measured; both have only 128 steps, so a crop can't always be matched exactly. Row bytes 18-19 are perhaps their fine part, not confirmed.
 - 0.10 plan: zoomable waveform, start / end handles, looped preview, crop (or crop to a new slot), fades, normalise, reverse, gain, trim silence. Start and Length knobs, their locks and slices are fractions of the sample: adjust them after a crop where possible, warn where not. Later: slice playback and editing (slice table, `circuit-rhythm-format.md` tail +438), auto slicing, then TracksDECK's 64 samples.
@@ -54,9 +54,23 @@ Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI test
 ### After the editor: resampling (Ian, 23 Dec 2026; ideas, not started)
 1. **Resample a track** (Ian: "like bouncing down a track"). Render the chosen track's pattern or scene with its knobs and recorded locks, open it in the waveform editor to trim and edit, and only then save it to a slot.
 2. **Tape track.** Long samples stitched end to end on one track, so the track plays back whole as a mono recording that follows the pattern chains and scenes: one sample per stretch, each started by a single One Shot hit.
-- Limits: 32 s a sample and 228.1 s a pack, mono, shared with every other sample. A track has eight patterns, each holding the same hits every time it plays, so at most eight stretches unless a pattern starts more than one sample (sample flips); a scene that repeats can reuse its sample.
+- Limits: 32 s a sample and 228.1 s a pack, mono, shared with every other sample. A track has eight patterns, each holding the same hits every time it plays, and each hit can start another sample (sample flips); a scene that repeats can reuse its sample.
 - The tempo is fixed once rendered. The render sounds as RhythmDECK does, not as the Rhythm: Distortion and the reverb and delay aren't measured yet, and Grid FX aren't played. Leave the sends out of the render, or they are heard twice.
-- To test on the Rhythm before stage 2: does a One Shot sample keep playing across a pattern change and a scene change? The user guide (p. 32) says One Shot plays from start to end whatever the note off, but doesn't mention pattern or scene changes. RhythmDECK's player lets it ring, which proves nothing about the hardware. Also check for a gap or click where one stretch meets the next. If it does stop, each stretch has to fit one pattern.
+- **A working model: TEARDROP** (Ian's pack, project 1, 76 BPM; read 23 Dec 2026). What the file shows: the vocal is track 4, samples 113-120 ("TD Phrase1"-"8", 6.6 to 12.7 s), one hit each at their own pitch, One Shot, no Reverse or Choke, Start 0, Length 127, gate one step. Its patterns run at 1/4 speed, so 32 steps last 25.3 s, and hold one or two phrases:
+
+| Scene | Track 4 | Phrase starts (s into the scene) | Ends |
+|---|---|---|---|
+| 3 | pattern 2 | 1 at 0; 2 at 12.6 | 12.4; 25.1 |
+| 4 | pattern 3 | 3 at 0; 4 at 25.1 (step 32, micro step 6) | 9.7; **12.5 s into scene 5** |
+| 5 | pattern 4 | 5 at 12.6; 6 at 24.6 (step 32, micro step 2) | 21.7; **6.6 s into scene 6** |
+| 6, 7, 8 | patterns 5, 1, 6 (no hits) | | |
+| 9 | pattern 7 | 7 at 9.5 | 22.2 |
+| 10 | pattern 8 | 8 at 14.5 (step 19, micro step 3) | 21.1 |
+
+- Track 3 is stitched more tightly: samples 33-46 ("TDP1"-"14") every four steps (3.16 s), each 3.35 s or longer, so the next hit always cuts the last one and there is no gap. Copy that for the tape track: make each stretch a little longer than its place.
+- What that implies, not proven: a One Shot sample keeps playing through a pattern and scene change. Phrase 4 starts 0.13 s before scene 4 ends and pattern 4 leaves its first 16 steps empty for it, so if the change cut it, almost none of it would be heard; Ian says the vocal is continuous. Inferred too: the scenes play in the order 1-10 (the file was saved with only scene 2 chained).
+- To check on the Rhythm: play TEARDROP scenes 4 to 5 and hear whether phrase 4 plays in full. Then, for the tape track, whether a gap or click shows where one stretch meets the next.
+- At 1/4 speed a 32-step pattern lasts 1920 / BPM seconds (16 s at 120, 25.3 s at 76), so eight patterns with one hit each cover 128 s at 120 BPM; more hits in a pattern don't add time.
 
 ## Grey panel (0.8)
 - Ian (23 Dec): RhythmDECK looked too much like TracksDECK in a video. The panel is now the Rhythm's grey, only in `css/rhythmdeck.css` ("The Rhythm's grey panel", `--panel` #8a8e95, `--panel-ink`); TracksDECK stays black.
