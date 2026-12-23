@@ -7,7 +7,7 @@ import { readZip } from '../js/vendor/zip.js';
 import { SampleSlots, canonical } from '../js/rd/samples.js';
 import { packProjects } from '../js/rd/rproject.js';
 import { parseRhythm, writeRhythm, RHYTHM_FILE_SIZE } from '../js/rhythm.js';
-import { cropRegion, cutRegion, flipRegion, mapRegion } from '../js/rd/regions.js';
+import { cropRegion, cutRegion, flipRegion, mapRegion, originalRegion } from '../js/rd/regions.js';
 import * as W from '../js/rd/wave.js';
 
 let failed = 0;
@@ -48,6 +48,14 @@ for (let i = 0; i < 4000; i++) {
 }
 check(worst <= 1.01, `4000 random cuts: the part played is never more than a step out (${worst.toFixed(2)})`);
 
+// Back to the original: a middle part taken out, turned round, then cropped.
+const steps = [cutRegion(N, 10000, 20000), flipRegion(N - 10000), cropRegion(N - 10000, 3000, 30000)];
+let parts = [[0, N, 1]], places = Float32Array.from({ length: N }, (_, i) => i);
+places = W.crop(W.reverse(W.cut(places, 10000, 20000), 0, N - 10000), 3000, 30000);
+for (const q of steps) parts = q.parts(parts);
+const home = originalRegion(N, parts);
+check(home.n === places.length && [0, 5000, 14999, 26000].every((i) => Math.abs(home.at(i, false) - 1 - places[i]) < 1.01), 'every position goes back to its place in the original');
+
 // ---- in packs
 for (const file of process.argv.slice(2)) {
   console.log(`\n${file.split('/').pop()}`);
@@ -73,7 +81,7 @@ for (const file of process.argv.slice(2)) {
   const state = () => JSON.stringify([[...files].map(([k, v]) => [k, createHash('sha1').update(v).digest('hex')]), list.map((q) => q.project && [q.project.patterns, q.project.mix.rows.map((w) => [...w])]), snap.patterns, snap.mix.rows.map((w) => [...w])]);
   const before = state(), audio = W.waveOf(bank.get(slot).bytes), n = audio.length;
   const region = cropRegion(n, Math.round(n * 0.1), Math.round(n * 0.9));
-  const done = bank.edit(slot, W.bytesOf(W.crop(audio, Math.round(n * 0.1), Math.round(n * 0.9))), 'crop', region);
+  const done = bank.edit(slot, W.bytesOf(W.crop(audio, Math.round(n * 0.1), Math.round(n * 0.9))), 'crop', region, n);
   const f = parseRhythm(files.get(url).slice().buffer), row = (p) => [p.mix.rows[t][11], p.mix.rows[t][12]].join();
   const want = mapRegion({ start: 20, length: 60 }, e.project.mix.rows[t][2], region);
   check(row(f) === `${want.start},${want.length}` && row(e.project) === row(f) && row(snap) === row(f), `Start and Length follow in the file, the project and its undo steps (20,60 -> ${row(f)})`);
@@ -86,6 +94,14 @@ for (const file of process.argv.slice(2)) {
   check(state() === before, 'undo gives back the same pack');
   bank.redo();
   check(state() === after, 'redo does it again');
+  // Back to the original, from a crop and a fade.
+  const mid = W.waveOf(bank.get(slot).bytes);
+  bank.edit(slot, W.bytesOf(W.fadeIn(mid, 0, 100)), 'fade in', null, mid.length);
+  bank.restore(slot);
+  const [bs, bl] = row(e.project).split(',').map(Number);
+  check(same(bank.get(slot).bytes, W.bytesOf(audio)) && !bank.get(slot).origin && Math.abs(bs - 20) <= 1 && Math.abs(bl - 60) <= 1 && row(snap) === row(e.project), `Back to original: the same audio, Start and Length ${bs},${bl}`);
+  bank.undo(); bank.undo();
+  check(state() === after, 'and undo returns to the crop');
   // A Save after the edit, and a knob turned since: undo restores only what the edit changed.
   e.project.mix.rows[t][12] = 99;
   files.set(url, writeRhythm(e.project, files.get(url)));

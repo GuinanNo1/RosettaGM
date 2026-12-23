@@ -10,19 +10,48 @@ const KNOB = 127;
 
 // What an edit did: n samples became m; at(p) is where the old position p is now; flip: the sample
 // was turned round.
-export const cropRegion = (n, a, b) => ({ n, m: b - a, at: (p) => Math.max(0, Math.min(b - a, p - a)), flip: false });
-export const cutRegion = (n, a, b) => ({ n, m: n - (b - a), at: (p) => (p <= a ? p : p < b ? a : p - (b - a)), flip: false });
-export const flipRegion = (n) => ({ n, m: n, at: (p) => n - p, flip: true });
+// parts: the same edit on a list of the original's parts (below).
+export const cropRegion = (n, a, b) => ({ n, m: b - a, parts: (l) => sliceParts(l, a, b), at: (p) => Math.max(0, Math.min(b - a, p - a)), flip: false });
+export const cutRegion = (n, a, b) => ({ n, m: n - (b - a), parts: (l) => [...sliceParts(l, 0, a), ...sliceParts(l, b, n)], at: (p) => (p <= a ? p : p < b ? a : p - (b - a)), flip: false });
+export const flipRegion = (n) => ({ n, m: n, parts: (l) => l.map(([from, len, dir]) => [from, len, -dir]).reverse(), at: (p) => n - p, flip: true });
+
+// Which parts of the original an edited sample is made of: [from, length, 1 or -1 (turned round)] in
+// playing order. Plain numbers, so it can be kept between visits.
+function sliceParts(list, a, b) {
+  const out = [];
+  let at = 0;
+  for (const [from, len, dir] of list) {
+    const p = Math.max(a - at, 0), q = Math.min(b - at, len);
+    if (q > p) out.push([dir > 0 ? from + p : from + len - q, q - p, dir]);
+    at += len;
+  }
+  return out;
+}
+// Back to the original, of n samples: every position goes back to where it came from.
+export function originalRegion(n, parts) {
+  const m = parts.reduce((k, x) => k + x[1], 0);
+  const at = (p, end) => {
+    let t = 0;
+    for (const [i, [from, len, dir]] of parts.entries()) {
+      if (p < t + len || (end && p <= t + len) || i === parts.length - 1) return dir > 0 ? from + (p - t) : from + len - (p - t);
+      t += len;
+    }
+    return p;
+  };
+  return { n: m, m: n, at, flip: parts[0]?.[2] < 0 };
+}
 
 // A track's Start and Length after the edit: { start, length, off (samples away from the exact
 // place) }, or null when the edit cut away all it plays.
 export function mapRegion({ start, length }, reverse, region) {
   const { n, m, at, flip } = region;
+  if (start === 0 && length === KNOB) return { start, length, off: 0 };   // the whole sample stays the whole sample
   let a = (start / KNOB) * n, b = Math.min(n, a + (Math.max(1, length) / KNOB) * n);
   // A reversed track counts from the sample's end.
   const turn = (size) => { [a, b] = [size - b, size - a]; };
   if (reverse) turn(n);
-  [a, b] = flip ? [at(b), at(a)] : [at(a), at(b)];
+  [a, b] = flip ? [at(b, true), at(a, false)] : [at(a, false), at(b, true)];
+  if (a > b) [a, b] = [b, a];
   if (reverse) turn(m);
   if (b - a < 1) return null;
   const s = Math.max(0, Math.min(KNOB - 1, Math.round((a / m) * KNOB)));
