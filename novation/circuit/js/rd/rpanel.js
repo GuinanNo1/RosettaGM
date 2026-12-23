@@ -47,7 +47,7 @@ import { soundingNow, lightPads, fitOctave } from '../pw/sounding.js?v=20261222o
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 import { SceneChainPick } from '../pw/scenechain.js?v=20261224c';
 import { PLAYBACK_MODES } from './rplayer.js?v=20261219mo';
-import { buildWave } from './waveed.js?v=20261224w';
+import { buildWave } from './waveed.js?v=20261224x';
 import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261219t6';
 
 function h(tag, attrs = {}, ...kids) {
@@ -1390,7 +1390,7 @@ export function buildPanel(root, api) {
       return;
     }
     if (v === 'wave') {
-      setHint('Waveform: the sample as it is stored. Drag across the wave to select a part, or drag the white handles at its ends; click for the whole sample. The wheel zooms where the mouse is, Shift + wheel (or a swipe) moves along, and so does the strip above. Play or Enter plays the selection as recorded; with Loop on you can move the handles while it plays. ←→ move the handle used last (Shift: ten times as far), Delete takes the selection out, Ctrl (⌘) A selects all. Fades, Reverse, Normalise and the dB buttons work on the selection, or on the whole sample when nothing is selected. Each edit changes the slot at once, for every project that plays it; Undo takes it back. After a cut, the Start and Length of the tracks that play the sample are moved to match, to the nearest of their 128 steps. A line along the bottom shows the part the chosen track plays. The track buttons show each track\'s sample; with Samples chosen in the pack column, click any other.', prompt);
+      setHint('Drag to select, or move the white handles; click for the whole sample. Wheel: zoom; Shift + wheel: move along. Enter plays, Delete takes the selection out, ←→ nudge the last handle. With nothing selected, fades, Reverse and levels change the whole sample. After a cut, Start and Length follow on the tracks that play it.', `${prompt} ${api.wave.kept()}`);
       wave.show(waveSlot());
       wave.paint();
       return;

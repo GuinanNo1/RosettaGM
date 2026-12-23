@@ -5,9 +5,9 @@
 // the browser's copy of the pack (js/rhythm.js writeRhythm), Download pack writes the zip.
 import { readZip, writeZipDeflate } from './vendor/zip.js';
 import { RhythmProject, packProjects } from './rd/rproject.js?v=20261224w';
-import { SampleSlots, toRhythmSample, canonical, SAMPLE_LIMIT, MAX_SECONDS, SLOTS } from './rd/samples.js?v=20261224w';
+import { SampleSlots, toRhythmSample, canonical, SAMPLE_LIMIT, MAX_SECONDS, SLOTS } from './rd/samples.js?v=20261224x';
 import { fitName } from './names.js';
-import { buildPanel } from './rd/rpanel.js?v=20261224w';
+import { buildPanel } from './rd/rpanel.js?v=20261224x';
 import { MACRO_KEYS, MACRO_DEFAULTS, hpHz, lpHz } from './rd/rplayer.js?v=20261219mo';
 import { rhythmTuneSemis } from './c2c/macros.js';
 import { MidiKeys } from './pw/keys.js?v=20261122a';
@@ -219,8 +219,10 @@ async function downloadPack() {
   download(await writeZipDeflate(entries), `${fileSafe(S.pack.name)}.circuitrhythmpack`);
   S.pack.notDownloaded.clear();
   S.pack.samplesWaiting = false;
+  S.pack.notKept = false;
   saveSession();
   paintPack();
+  panel?.paint();
 }
 function download(data, fileName) {
   const blob = data instanceof Blob ? data : new Blob([data], { type: 'application/zip' });
@@ -460,11 +462,12 @@ async function slotsChanged(slots, msg, ms) {
   if (slots.includes(S.playingSample)) { try { listSrc?.stop(); } catch { /* ended */ } S.playingSample = null; }
   if (panel) { panel.state.flip = null; panel.state.stepFlip = null; }
   pack.samplesWaiting = true;
+  pack.notKept = false;
   await proj.samplesChanged(slots);
   if (S.pack !== pack) return;
   paintPack();
   toast(msg, ms);
-  if (!(await saveSession({ samples: true }))) toast('The browser could not keep these samples for your next visit. Download pack to keep your work.', 7000);
+  if (!(await saveSession({ samples: true }))) { pack.notKept = true; panel?.paint(); toast('The browser could not keep these samples for your next visit. Download pack to keep your work.', 7000); }
 }
 const slotText = (i) => `${pad3(i + 1)} ${sampleName(i) || '(empty)'}`;
 async function moveSample(from, to) {
@@ -495,7 +498,7 @@ async function pasteSample() {
   const c = S.clip, to = S.slot;
   if (!c || to == null) return;
   if (c.cut) { await moveSample(c.slot, to); return; }
-  await putSamples([{ slot: to, name: c.name, bytes: c.bytes }], 'paste', `Pasted ${c.name} into ${pad3(to + 1)}.`);
+  await putSamples([{ slot: to, name: c.name, bytes: c.bytes, origin: c.origin }], 'paste', `Pasted ${c.name} into ${pad3(to + 1)}.`);
 }
 function clipSample(cut) {
   if (S.slot == null || !S.pack.bank.has(S.slot)) return;
@@ -539,6 +542,12 @@ function trimNotes(report) {
     lost ? `Check ${lost}: a part it played is gone.` : '',
     slices ? `Slices on ${slices} stay at the same fractions of the sample.` : ''].filter(Boolean).join(' ');
 }
+async function waveChanged(done, text) {
+  if (!done) return;
+  const notes = trimNotes(done.report);
+  panel.flash(`${text} ${notes}`.trim());
+  await slotsChanged(done.slots, notes ? `${text} ${notes}` : text, notes ? 7000 : undefined);
+}
 const waveApi = {
   sample: (slot) => S.pack?.bank.get(slot) ?? { name: '', bytes: null },
   canonical: async (bytes) => (canonical(bytes) ? bytes : (await toRhythmSample(bytes)).bytes),
@@ -547,13 +556,12 @@ const waveApi = {
   canUndo: () => !!S.pack?.bank.canUndo,
   canRedo: () => !!S.pack?.bank.canRedo,
   history: (redo) => sampleHistory(redo),
-  commit: async (slot, bytes, label, region, text) => {
-    const done = S.pack.bank.edit(slot, bytes, label, region);
-    if (!done) return;
-    const notes = trimNotes(done.report);
-    panel.flash(`${text} ${notes}`.trim());
-    await slotsChanged(done.slots, notes ? `${text} ${notes}` : text, notes ? 7000 : undefined);
-  },
+  commit: (slot, bytes, label, region, text, n) => waveChanged(S.pack.bank.edit(slot, bytes, label, region, n), text),
+  edited: (slot) => !!S.pack?.bank.get(slot).origin,
+  restore: (slot) => waveChanged(S.pack.bank.restore(slot), 'Back to the original.'),
+  // Where the sample changes are kept, for the line under the panel.
+  kept: () => (!S.pack?.bank.touched.size ? '' : S.pack.notKept ? 'Your sample edits could not be kept in this browser: use Download pack.'
+    : S.pack.samplesWaiting ? 'Edits are kept in this browser. Use Download pack to get a file.' : 'Downloaded: your sample edits are in the pack file.'),
   saveNew: async (slot, bytes) => {
     const bank = S.pack.bank, to = bank.nextEmpty(slot + 1);
     if (to == null) { toast('No empty slot: delete a sample first.'); return; }

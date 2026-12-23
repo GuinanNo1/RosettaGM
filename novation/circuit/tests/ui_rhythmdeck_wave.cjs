@@ -35,6 +35,8 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
   await p.click('.rollbtn[data-mode=wave]');
   await loaded(slot);
   const len = (await wv()).n;
+  const sum0 = () => p.evaluate((i) => { let a = 1, c = 0; for (const v of rhythmdeck.S.pack.bank.get(i).bytes) { a = (a + v) % 65521; c = (c + a) % 65521; } return `${a}:${c}`; }, slot);
+  const first = await sum0();
   check(await p.isVisible('.wv-main') && await p.isHidden('.pads'), `Waveform shows track ${t + 1}'s sample instead of the pads`);
   check(await p.isDisabled('.wv-crop'), 'Crop waits for a selection');
   const box = await p.locator('.wv-main').boundingBox();
@@ -56,6 +58,8 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
   await p.click('.wv-fit');
   await settle();
   await p.screenshot({ path: path.join(out, `wave-${scheme}.png`) });
+
+  check(await p.isDisabled('.wv-orig') && !/kept in this browser/.test(await p.textContent('.panel-hint')), 'nothing to go back to before an edit');
 
   // Preview.
   await p.click('.wv-loop');
@@ -143,6 +147,25 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
   await p.reload();
   await ready();
   check(await sec(slot) === kept && await peak() === name, 'a reload keeps the edits');
+  // Back to original, after the reload.
+  await p.click(`.trk[data-track="${t}"]`);
+  await p.click('.rollbtn[data-mode=wave]');
+  await loaded(slot);
+  await settle();
+  check(/Edits are kept in this browser/.test(await p.textContent('.panel-hint')), 'a line says where the edits are kept');
+  await dragTo(0.2, 0.5);
+  await p.click('.wv-crop');
+  await settle();
+  await p.waitForFunction(() => !document.querySelector('.panel-hint').classList.contains('msg'), null, { timeout: 9000 });
+  await p.screenshot({ path: path.join(out, `wave-kept-${scheme}.png`) });
+  const start = await sum0();
+  await p.click('.wv-orig');
+  await settle();
+  check((await wv()).n === len && start !== first && await sum0() === first && await p.isDisabled('.wv-orig'), 'Back to original gives the sample of the opened pack');
+  await p.click('#pack-save');
+  await Promise.all([p.waitForEvent('download'), p.click('#dlg-ok')]);
+  await p.waitForFunction(() => /^Downloaded/.test(document.querySelector('.panel-hint').textContent), null, { timeout: 9000 });
+  check(true, 'after Download pack the line says so');
   check(!errors.length, `no page errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
   await b.close();
   console.log(failed ? `${failed} failed` : 'all passed');

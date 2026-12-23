@@ -2,7 +2,7 @@
 // zoom, a selection with two handles, a looped preview and simple edits. Every edit goes straight to
 // the slot through o.commit, so the project plays it at once and the samples' own undo takes it back.
 import * as W from './wave.js?v=20261224w';
-import { cropRegion, cutRegion, flipRegion } from './regions.js?v=20261224w';
+import { cropRegion, cutRegion, flipRegion } from './regions.js?v=20261224x';
 
 const RATE = W.RATE;
 const MIN_VIEW = 32;                      // samples across the window at the closest zoom
@@ -20,7 +20,7 @@ function el(tag, cls, text, attrs = {}) {
 }
 
 // o: { sample(slot) -> { name, bytes }, canonical(bytes) -> promise of 48 kHz mono 16-bit bytes,
-//   audio() -> { ctx, out }, commit(slot, bytes, label, region, text), saveNew(slot, bytes), history(redo),
+//   audio() -> { ctx, out }, commit(slot, bytes, label, region, text, n), edited(slot), restore(slot), saveNew(slot, bytes), history(redo),
 //   canUndo(), canRedo(), region(slot) -> { track, from, to } (fractions the chosen track plays) or
 //   null, quiet() (stop other previews), changed() (the LCD) }
 export function buildWave(o) {
@@ -87,8 +87,9 @@ export function buildWave(o) {
   const gainBy = (db) => () => edit('gain', (r) => { const g = W.gain(doc.x, ...r, db); return g.x === doc.x ? { say: 'Louder would clip.' } : { x: g.x, say: `${dbText(g.db)}${g.db < db - 0.05 ? ': more would clip' : ''}.` }; });
   const downB = btn('wv-down', '−1 dB', 'Quieter by 1 dB: the selection, or the whole sample', gainBy(-1));
   const upB = btn('wv-up', '+1 dB', 'Louder by 1 dB, up to the point where it would clip', gainBy(1));
+  const origB = btn('wv-orig', 'Back to original', 'Bring back the sample as it was before its first edit here, also after a reload', () => o.restore(doc.slot));
   const row2 = el('div', 'ri-row');
-  row2.append(cropB, newB, cutB, silB, trimB, sep(), inFade, outFade, revB);
+  row2.append(cropB, newB, cutB, silB, trimB, sep(), inFade, outFade, revB, sep(), origB);
   const levels = el('span', 'wv-levels');
   levels.append(normB, downB, upB);
   row1.append(levels);
@@ -136,7 +137,7 @@ export function buildWave(o) {
     if (r.x.length < 2) { o.say('That would leave nothing: use Delete in the Samples list to empty the slot.'); return; }
     const bytes = W.bytesOf(r.x), slot = doc.slot;
     put(slot, bytes, W.waveOf(bytes));
-    o.commit(slot, bytes, label, r.region ?? null, r.say);
+    o.commit(slot, bytes, label, r.region ?? null, r.say, n);
   }
 
   // ---- selection and zoom
@@ -364,6 +365,7 @@ export function buildWave(o) {
     const ok = !!doc?.x.length;
     for (const x of needsDoc) x.disabled = !ok;
     for (const x of needsSel) x.disabled = !ok || !sel;
+    origB.disabled = !ok || !o.edited(doc.slot);
     undoB.disabled = !o.canUndo();
     redoB.disabled = !o.canRedo();
   }

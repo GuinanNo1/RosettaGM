@@ -3,7 +3,7 @@
 // moves, every project in the pack is renumbered with it: the files, the projects already read, the
 // one being edited and its undo history. No page code here; the list is js/rhythmdeck.js.
 import { rhythmMapBytes, rhythmMapRefs, rhythmPatchBytes, rhythmPatchProject, parseRhythm, NO_SAMPLE } from '../rhythm.js?v=20261224w';
-import { regionChanges } from './regions.js?v=20261224w';
+import { regionChanges, originalRegion } from './regions.js?v=20261224x';
 import { wavSeconds, SAMPLE_LIMIT } from '../m2r/build.js';
 
 export { SAMPLE_LIMIT };
@@ -24,6 +24,7 @@ export class SampleSlots {
     this.undoList = [];
     this.redoList = [];
     this.lengths = new WeakMap();
+    this.origins = new Array(SLOTS).fill(null);   // edited samples: { bytes, n, parts } as before the first edit
     this.normalise();
   }
 
@@ -48,10 +49,11 @@ export class SampleSlots {
   get(i) {
     const e = this.pack.index.samples[i];
     const bytes = this.pack.files.get(e.url) ?? null;
-    return { name: bytes ? e.name || '' : '', bytes };
+    return { name: bytes ? e.name || '' : '', bytes, origin: bytes ? this.origins[i] : null };
   }
   has(i) { return this.pack.files.has(this.pack.index.samples[i].url); }
-  put(i, { name, bytes }) {
+  put(i, { name, bytes, origin = null }) {
+    this.origins[i] = bytes ? origin : null;
     const e = this.pack.index.samples[i];
     e.name = bytes ? name : '';
     if (bytes) this.pack.files.set(e.url, bytes); else this.pack.files.delete(e.url);
@@ -93,11 +95,11 @@ export class SampleSlots {
   }
   // Put a sample in a slot, over what is there. items: [{ slot, name, bytes }].
   set(items, label = 'load') {
-    return items.length ? this.run({ label, after: items.map(({ slot, name, bytes }) => [slot, { name, bytes }]) }) : null;
+    return items.length ? this.run({ label, after: items.map(({ slot, name, bytes, origin }) => [slot, { name, bytes, origin }]) }) : null;
   }
   rename(i, name) {
     if (!this.has(i) || name === this.get(i).name) return null;
-    return this.run({ label: 'rename', after: [[i, { name, bytes: this.get(i).bytes }]] });
+    return this.run({ label: 'rename', after: [[i, { ...this.get(i), name }]] });
   }
   // Delete; with `instead`, everything that named the slot names that one from now on.
   remove(i, instead = null) {
@@ -106,10 +108,19 @@ export class SampleSlots {
   }
   // The waveform editor (0.10): new audio for a sample. region (js/rd/regions.js) says where its old
   // parts are now, so every project's Start and Length follow; null when nothing moved.
-  // Returns { slots, report }; report: [{ project, tracks, mixed, lost, slices }].
-  edit(i, bytes, label, region = null) {
+  // n: how many samples (48 kHz) the old audio had. Returns { slots, report }; report: [{ project, tracks, mixed, lost, slices }].
+  edit(i, bytes, label, region, n) {
     if (!this.has(i)) return null;
-    const op = { label, after: [[i, { name: this.get(i).name, bytes }]], region };
+    const was = this.get(i), o = was.origin ?? { bytes: was.bytes, n, parts: [[0, n, 1]] };
+    return this.change(i, { name: was.name, bytes, origin: region ? { ...o, parts: region.parts(o.parts) } : o }, label, region);
+  }
+  // Back to the sample as it was before its first edit; Start and Length go back with it.
+  restore(i) {
+    const { name, origin } = this.get(i);
+    return origin ? this.change(i, { name, bytes: origin.bytes }, 'back to original', originalRegion(origin.n, origin.parts)) : null;
+  }
+  change(i, now, label, region) {
+    const op = { label, after: [[i, now]], region };
     return { slots: this.run(op), report: op.report ?? [] };
   }
 
@@ -124,7 +135,7 @@ export class SampleSlots {
     return slots;
   }
   undoBytes() {
-    const kept = new Set(this.undoList.flatMap((op) => [...(op.before ?? []), ...(op.after ?? [])].map(([, s]) => s.bytes)));
+    const kept = new Set(this.undoList.flatMap((op) => [...(op.before ?? []), ...(op.after ?? [])].flatMap(([, s]) => [s.bytes, s.origin?.bytes])));
     let n = 0;
     for (const b of kept) n += b?.length ?? 0;
     return n;
