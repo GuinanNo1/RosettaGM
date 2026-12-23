@@ -119,7 +119,7 @@ lock until the knob is turned (Arrhythmia, github.com/llcoolkm/arrhythmia, MIT,
 - 0.5 (PR 130, not merged when written): double-click a pattern in Patterns view to edit it in the grid / roll (`st.gridFocus` in `js/rd/rpanel.js`); the lane title names the pattern shown and the one playing. TracksDECK 0.35 in the same PR: its Patterns hint now mentions the double-click (built in 0.16), and its automation lane names the pattern.
 - Known test failures, the same on main before PR 130 (not looked into): `tests/ui_roll.cjs` "dragging moves it to step 2, one row down" (run with a pack that has projects, e.g. one `ui_tracksdeck.cjs` saves); `tests/ui_tracksdeck.cjs <out dir>` times out waiting for the Download pack download. Run `ui_tracksdeck.cjs` with an out dir, or it writes into `novation/circuit/undefined/` (already committed there by an earlier run; safe to delete with Ian's OK).
 - Drum grid (0.3) and Piano roll (0.4) done (Ian asked for step parameter editing as in TracksDECK, and both buttons on every track). Ideas left: drag a hit to move it in the drum grid, copy and paste of steps. Double-clicks are detected in the press handler: the repaint after the first press stops the browser's dblclick.
-- Help page.
+- Help page: done (`rhythmdeck/help.html`, 24 Dec 2026).
 - Hardware check: a project saved here loaded onto the Rhythm with Components.
 
 ## Research sources

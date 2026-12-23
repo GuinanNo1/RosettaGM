@@ -48,4 +48,4 @@ RhythmDECK's editing tools (0.6-0.7.5, `docs/rhythmdeck-handoff.md`) ported to T
 ## Help sweep (0.38.4 / RhythmDECK 0.10.2, 24 Dec 2026)
 - All i-button help, tooltips, messages and `tracksdeck/help.html` checked against the code. When a click rule or button changes, update four places: the view's `setHint`, the tooltip, the message (`flash`), and `help.html`.
 - Fixed in 0.38.5 / 0.10.3 (Ian): the i button's row (`tools` in both panels) is never hidden, only the buttons in it; RhythmDECK's track buttons stay in the grids and the waveform editor. Tests: `ui_infotip.cjs`, `ui_rhythmdeck_padsel.cjs`.
-- RhythmDECK has no help page yet.
+- RhythmDECK's help page: `rhythmdeck/help.html` (24 Dec 2026), same structure as `tracksdeck/help.html`; keep both in step.
