@@ -45,7 +45,15 @@ Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI test
 - `rproject.js` `samplesChanged(slots)` drops the decoded buffers and renders again. Page code: "sample slots" in `js/rhythmdeck.js`. Rows aren't rebuilt while the mouse holds one, or a drag would lose its row.
 - Kept between visits: changed slots under the IndexedDB key `samples`, written in one transaction with `edits`, which also has the renumbered projects (`saved: false` when only renumbered).
 - Hardware check still to do: send a pack with moved samples to the Rhythm.
-- 0.10 plan: zoomable waveform, start / end handles, looped preview, crop (or crop to a new slot), fades, normalise, reverse, gain, trim silence. Start and Length knobs, their locks and slices are fractions of the sample: adjust them after a crop where possible, warn where not. Later: slice playback and editing (slice table, `circuit-rhythm-format.md` tail +438), auto slicing, "Make permanent" (render a track's knobs into a new sample), then TracksDECK's 64 samples.
+- 0.10 plan: zoomable waveform, start / end handles, looped preview, crop (or crop to a new slot), fades, normalise, reverse, gain, trim silence. Start and Length knobs, their locks and slices are fractions of the sample: adjust them after a crop where possible, warn where not. Later: slice playback and editing (slice table, `circuit-rhythm-format.md` tail +438), auto slicing, then TracksDECK's 64 samples.
+- Build the 0.10 editor on a buffer of audio with an optional slot, not on a slot, so it can open audio that isn't in the pack yet (the resampling below).
+
+### After the editor: resampling (Ian, 23 Dec 2026; ideas, not started)
+1. **Resample a track** (Ian: "like bouncing down a track"). Render the chosen track's pattern or scene with its knobs and recorded locks, open it in the waveform editor to trim and edit, and only then save it to a slot.
+2. **Tape track.** Long samples stitched end to end on one track, so the track plays back whole as a mono recording that follows the pattern chains and scenes: one sample per stretch, each started by a single One Shot hit.
+- Limits: 32 s a sample and 228.1 s a pack, mono, shared with every other sample. A track has eight patterns, each holding the same hits every time it plays, so at most eight stretches unless a pattern starts more than one sample (sample flips); a scene that repeats can reuse its sample.
+- The tempo is fixed once rendered. The render sounds as RhythmDECK does, not as the Rhythm: Distortion and the reverb and delay aren't measured yet, and Grid FX aren't played. Leave the sends out of the render, or they are heard twice.
+- To test on the Rhythm before stage 2: does a One Shot sample keep playing across a pattern change and a scene change? The user guide (p. 32) says One Shot plays from start to end whatever the note off, but doesn't mention pattern or scene changes. RhythmDECK's player lets it ring, which proves nothing about the hardware. Also check for a gap or click where one stretch meets the next. If it does stop, each stretch has to fit one pattern.
 
 ## Grey panel (0.8)
 - Ian (23 Dec): RhythmDECK looked too much like TracksDECK in a video. The panel is now the Rhythm's grey, only in `css/rhythmdeck.css` ("The Rhythm's grey panel", `--panel` #8a8e95, `--panel-ink`); TracksDECK stays black.
