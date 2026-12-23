@@ -47,5 +47,6 @@ RhythmDECK's editing tools (0.6-0.7.5, `docs/rhythmdeck-handoff.md`) ported to T
 
 ## Help sweep (0.38.4 / RhythmDECK 0.10.2, 24 Dec 2026)
 - All i-button help, tooltips, messages and `tracksdeck/help.html` checked against the code. When a click rule or button changes, update four places: the view's `setHint`, the tooltip, the message (`flash`), and `help.html`.
-- Found, not changed (Ian to decide): (1) the i button is hidden outside the step views, the grids and synth Preset until the project has unsaved edits, because `tools.hidden` in `paintPages` hides its whole row; so Mixer, FX, Side Chain, Patterns, Projects, Tempo and Expanded Note (TracksDECK: also Scales; RhythmDECK: also Sample Mode, Grid FX, Drum Pads, Sample Rec) open without help. On TracksDECK it stays hidden in Patterns, Scales, Tempo and Expanded Note even then. (2) On RhythmDECK a track button pressed in the Drum grid, Piano roll, Tracker or Waveform leaves for Sample view; TracksDECK stays in its grid.
-- RhythmDECK has no help page yet.
+- Fixed in 0.38.5 / 0.10.3 (Ian): the i button's row (`tools` in both panels) is never hidden, only the buttons in it; RhythmDECK's track buttons stay in the grids and the waveform editor. Tests: `ui_infotip.cjs`, `ui_rhythmdeck_padsel.cjs`.
+- RhythmDECK's help page: `rhythmdeck/help.html` (24 Dec 2026), same structure as `tracksdeck/help.html`; keep both in step.
+- Zoomed grids follow the play head (both DECKs, `js/pw/followhead.js`): the chosen track, or a longer one when the chosen pattern is 16 steps and another shown has 32. Scrolling by hand holds the view until the head is scrolled back into sight or play stops. Test `tests/ui_gridfollow.cjs <Tracks pack with projects>`.

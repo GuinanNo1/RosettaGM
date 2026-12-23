@@ -27,6 +27,7 @@
 // as text, with a mini grid of all eight tracks; same click rule, keys (↑↓ step, ←→ track), undo and
 // inspector.
 import { SCALES, CHROMATIC, inScale } from '../scales.js';
+import { headFollower, headTrack } from './followhead.js?v=20261224f';
 import { MACRO_DESTS, macroRows } from './params.js?v=20261114s';
 const FULL_GATE = 6;   // one step, in sixths (as in project.js)
 
@@ -125,6 +126,7 @@ export function buildRoll(o) {
     else if (fx) scroll.scrollLeft = fx * scroll.scrollWidth - scroll.clientWidth / 2;
     else if (o.sel() != null && view?.sw) scroll.scrollLeft = o.sel() * view.sw - scroll.clientWidth / 3;
     if (fy != null) scroll.scrollTop = fy * scroll.scrollHeight - scroll.clientHeight / 2;
+    follow.zoomed();
     syncLane();
   }
 
@@ -149,6 +151,7 @@ export function buildRoll(o) {
   laneRow.append(laneAxis, laneScroll);
   const syncLane = () => { laneScroll.scrollLeft = scroll.scrollLeft; };
   scroll.addEventListener('scroll', syncLane);
+  const follow = headFollower(root, scroll, KEY_W);
   const lane = el('div', 'lane');
   lane.append(laneBar, laneRow);
   root.append(lane);
@@ -954,6 +957,7 @@ export function buildRoll(o) {
   }
   // The play head: the step each track is on (pos.tracks[t].step), drawn for the track shown.
   function playhead(pos) {
+    if (!pos) follow.release();
     if (root.hidden || !view) { head.hidden = true; laneHead.hidden = true; return; }
     if (view.kind === 'tracker') {
       const tp = pos?.tracks?.[view.t], here = tp && tp.step != null && tp.pattern === view.p ? tp.step : null;
@@ -965,6 +969,10 @@ export function buildRoll(o) {
     }
     const t = view.kind === 'drum' ? o.track() : view.t;
     const tp = pos?.tracks?.[t];
+    if (pos) {
+      const at = (i, p) => { const x = pos.tracks?.[i]; return { step: x && x.step != null && x.pattern === p ? x.step : null, long: p != null && isLong(o.pp().raw(i, p).settings) }; };
+      follow.head((view.kind === 'piano' ? at(t, view.p) : headTrack([4, 5, 6, 7].map((i) => at(i, view.pats[i])), t - 4))?.step ?? null, view.sw);
+    }
     const p = view.kind === 'piano' ? view.p : view.pats[t];
     if (!tp || tp.step == null || tp.pattern !== p) { head.hidden = true; laneHead.hidden = true; return; }
     head.hidden = false;

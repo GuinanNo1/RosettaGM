@@ -46,7 +46,7 @@ const FIXED_VELOCITY = 96;
 // Note view keyboard on the bottom two rows of pads: white keys on the bottom row, the black
 // keys above them (null = no key), from C to the next C.
 import { SCALES, CHROMATIC, ROOT_NAMES, inScale, degreeNote, snapToScale } from '../scales.js';
-import { buildRoll, buildInspector, tbtnOf } from './roll.js?v=20261219ed';
+import { buildRoll, buildInspector, tbtnOf } from './roll.js?v=20261224f';
 import { infoTip } from './infotip.js?v=20261222i';
 import { SceneChainPick } from './scenechain.js?v=20261224c';
 import { soundingNow, lightPads, fitOctave } from './sounding.js?v=20261222o';
@@ -1002,7 +1002,6 @@ export function buildPanel(root, api) {
     const projEdit = !!pp?.loaded && pp.edited && (stepView || ['projects', 'roll', 'mixer', 'fx', 'sidechain'].includes(st.view));
     const rollable = !!pp?.loaded && (st.view === 'note' || st.view === 'roll');
     const undoable = !!pp?.loaded && (stepView || st.view === 'roll');
-    tools.hidden = !synth && !projEdit && !rollable && !undoable;
     rollBtn.hidden = !rollable;
     trackerBtn.hidden = !rollable;
     const inRoll = st.view === 'roll' && roll.mode === 'roll', inTracker = st.view === 'roll' && roll.mode === 'tracker';

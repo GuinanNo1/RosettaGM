@@ -13,13 +13,14 @@ Each tool page shows its version next to its status badge, so you can tell which
 | Circuit2MIDI | 0.9 | alpha 0.9 |
 | Circuit2Circuit | 0.9 | For testing · v0.9 |
 | CircuitTrim | 0.6 | alpha 0.6 |
-| TracksDECK (was PatchWorker) | 0.38.4 | For testing · v0.38.4 (title line under the menu) |
-| RhythmDECK | 0.10.2 | For testing · v0.10.2 (title line under the menu) |
+| TracksDECK (was PatchWorker) | 0.38.5 | For testing · v0.38.5 (title line under the menu) |
+| RhythmDECK | 0.10.3 | For testing · v0.10.3 (title line under the menu) |
 | TracksMAKER, RhythmMAKER | – | Coming soon (placeholder pages) |
 
 Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 
 ## RhythmDECK
+- **0.10.3** (24 Dec 2026): the i button shows in every view (it was missing in Mixer, FX, Patterns and others until there were unsaved edits), and a track button keeps you in the Drum grid, Piano roll, Tracker or Waveform, as in TracksDECK (Ian). Help page (`rhythmdeck/help.html`, Ian), in the style of the TracksDECK one. Zoomed in, the Drum grid and Piano roll follow the play head, e.g. to steps 17-32 (Ian; `js/pw/followhead.js`, test `tests/ui_gridfollow.cjs`).
 - **0.10.2** (24 Dec 2026): help and tooltips checked against the page (Ian): Sample and Note views say a click hears a hit and a double-click removes it, Mixer view explains Mute Recall and the scene colours, and buttons no longer promise what isn't built.
 - **0.10.1** (24 Dec 2026): Waveform view (Ian: not clear when an edit is saved): a line under the panel says edits are kept in this browser until Download pack writes a file. Back to original brings back a sample as it was before its first edit, also after a reload, with Start and Length. Shorter help there and in Drum grid, Piano roll and Tracker (Ian: too much text goes unread).
 - **0.10** (24 Dec 2026): waveform editor (Ian), a fourth view beside Drum grid, Piano roll and Tracker. It shows the chosen track's sample, or one from the Samples list (Edit, or double-click). Zoom, a selection with two handles that snap to zero crossings, preview with loop (handles can move while it plays); Crop, Crop to new slot, Delete, Silence, Trim silence, Fade in and out, Reverse, Normalise, ±1 dB. Edits go straight to the slot and are undone with the other sample changes. After a cut, Start and Length (and their recorded values) follow on every track that plays only that sample, in every project; the page names tracks to check by hand. `js/rd/waveed.js`, `wave.js`, `regions.js`; tests `tests/rd_wave.mjs`, `tests/ui_rhythmdeck_wave.cjs`. Not yet tried on the hardware.
@@ -102,6 +103,7 @@ See `circuit2circuit/help.html` (Versions).
 
 ## TracksDECK (was PatchWorker)
 Called PatchWorker up to 0.29; the entries below 0.30 use the old name and paths (`patchworker/`, `js/patchworker.js`, `css/patchworker.css`).
+- **0.38.5** (24 Dec 2026): the i button shows in every view, and the zoomed Drum grid and Piano roll follow the play head, as RhythmDECK 0.10.3. Closing the tab with project edits not saved asks first, as RhythmDECK does (Ian).
 - **0.38.4** (24 Dec 2026): tooltips checked against the page (Ian), and the help page (`tracksdeck/help.html`) updated and cut to about half: drum steps are removed by double-click, Save keeps the scene chain and patterns, Ctrl+Z on each face, the help for each view in one place.
 - **0.38.3** (24 Dec 2026): shorter help behind the i button (Ian: too much text goes unread), as RhythmDECK 0.10.1.
 - **0.38.2** (24 Dec 2026): scene chains by double-click in Mixer view, as RhythmDECK 0.9.1.

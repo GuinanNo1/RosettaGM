@@ -48,7 +48,7 @@ import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 import { SceneChainPick } from '../pw/scenechain.js?v=20261224c';
 import { PLAYBACK_MODES } from './rplayer.js?v=20261219mo';
 import { buildWave } from './waveed.js?v=20261224x';
-import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261219t6';
+import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261224f';
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -98,10 +98,10 @@ export function buildPanel(root, api) {
     return b;
   };
   const trackBtns = TRACKS.map((t, i) => {
-    const b = btn('trk sample', t.label, { title: `Track ${i + 1}: opens its Sample view, or stays in Note, Velocity, Gate, Probability and Pattern Settings views`, onclick: () => {
+    const b = btn('trk sample', t.label, { title: `Track ${i + 1}: opens its Sample view, or stays in the step views, the grids and Waveform`, onclick: () => {
       // As on the hardware a track button opens that track's Sample View, except from the step
-      // views, which stay on the view and change track.
-      const stay = ['note', 'expand', 'velocity', 'gate', 'micro', 'probability', 'pattern', 'samplemode'].includes(st.view);
+      // views, the grids and the waveform editor, which stay on the view and change track.
+      const stay = ['note', 'expand', 'velocity', 'gate', 'micro', 'probability', 'pattern', 'samplemode', 'grid', 'wave'].includes(st.view);
       selectTrack(i);
       if (!stay) selectView('sample');
     } });
@@ -907,7 +907,6 @@ export function buildPanel(root, api) {
     const stepView = STEP_VIEWS.includes(st.view);
     const projEdit = !!pp?.loaded && pp.edited;
     const gridable = !!pp?.loaded && (stepView || st.view === 'grid' || st.view === 'wave');
-    tools.hidden = !projEdit && !gridable;
     projRevertBtn.hidden = !projEdit;
     gridBtn.hidden = pianoBtn.hidden = trackerBtn.hidden = waveBtn.hidden = !gridable;
     gridBtn.textContent = st.view === 'grid' && dgrid.mode === 'grid' ? 'Pads' : 'Drum grid';
@@ -1356,7 +1355,7 @@ export function buildPanel(root, api) {
     wave.el.hidden = st.view !== 'wave';
     padInspBox.hidden = !pp?.loaded || !PAD_INSP_VIEWS.includes(st.view) || !editTarget();
     if (!padInspBox.hidden) padInsp.paint();
-    undoPair.hidden = ['grid', 'wave'].includes(st.view);
+    undoPair.hidden = !pp?.loaded || ['grid', 'wave'].includes(st.view) || !(pp.edited || STEP_VIEWS.includes(st.view));
     undoBtn.disabled = !pp?.canUndo;
     redoBtn.disabled = !pp?.canRedo;
     // The tracker (0.7.2, Ian) takes only the room of the pads and the step box under them, so the

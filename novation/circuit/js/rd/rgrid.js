@@ -29,6 +29,7 @@
 // Tracker (0.7, mock-up option C): one row per step of the chosen track, every value as text, with a
 // mini grid of all eight tracks; same click rule, keys (↑↓ step, ←→ track), undo and inspector.
 import { RHYTHM_LANES } from '../rhythm.js';
+import { headFollower, headTrack } from '../pw/followhead.js?v=20261224f';
 
 const ZOOMS = [1, 1.5, 2, 3, 4];
 const ZOOM_KEY = 'circuitgm-rhythmdeck-zoom';
@@ -110,6 +111,7 @@ export function buildGrid(o) {
     if (zi === 0) { scroll.scrollLeft = 0; } else if (fx) scroll.scrollLeft = fx * scroll.scrollWidth - scroll.clientWidth / 2;
     else if (o.sel() != null && view) scroll.scrollLeft = o.sel() * view.sw - scroll.clientWidth / 3;
     if (fy != null) scroll.scrollTop = fy * scroll.scrollHeight - scroll.clientHeight / 2;
+    follow.zoomed();
     syncLane();
   }
   let view = null;   // { n, sw, rh, pats } (grid) or { kind: 'piano', t, p, n, sw } (roll)
@@ -137,6 +139,7 @@ export function buildGrid(o) {
   laneRow.append(laneAxis, laneScroll);
   const syncLane = () => { laneScroll.scrollLeft = scroll.scrollLeft; };
   scroll.addEventListener('scroll', syncLane);
+  const follow = headFollower(root, scroll, KEY_W);
   const lane = el('div', 'lane');
   lane.append(laneBar, laneRow);
   root.append(lane);
@@ -856,6 +859,7 @@ export function buildGrid(o) {
   }
   // The play head: the step each track is on, drawn on its own row.
   function playhead(pos) {
+    if (!pos) follow.release();
     if (root.hidden || !view) return;
     if (view.kind === 'tracker') {
       const tp = pos?.tracks?.[view.t], at = tp && tp.step != null && tp.pattern === view.p ? tp.step : null;
@@ -864,6 +868,11 @@ export function buildGrid(o) {
       miniGrid.querySelectorAll('.rt-mc.play').forEach((c) => c.classList.remove('play'));
       view.pats.forEach((q, t) => { const x = pos?.tracks?.[t]; if (x && x.step != null && x.pattern === q) miniGrid.querySelector(`.rt-mc[data-t="${t}"][data-k="${x.step}"]`)?.classList.add('play'); });
       return;
+    }
+    if (pos) {
+      const at = (p, i) => { const x = pos.tracks?.[i]; return { step: x && x.step != null && x.pattern === p ? x.step : null, long: p != null && isLong(o.pp().raw(i, p).settings) }; };
+      const all = view.pats.map(at);
+      follow.head((view.kind === 'piano' ? all[view.t] : headTrack(all, o.track()))?.step ?? null, view.sw);
     }
     heads.forEach((d, t) => {
       if (view.kind === 'piano' && t !== view.t) { d.hidden = true; return; }

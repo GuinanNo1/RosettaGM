@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RhythmDECK help</title>
+<meta name="description" content="How to use RhythmDECK, the CircuitGM offline player and editor for Novation Circuit Rhythm packs: play and edit projects, edit samples in the browser, and save packs.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RosettaGM">
+<meta property="og:title" content="RhythmDECK help">
+<meta property="og:description" content="How to use RhythmDECK, the CircuitGM offline player and editor for Novation Circuit Rhythm packs: play and edit projects, edit samples in the browser, and save packs.">
+<meta property="og:url" content="https://guinanno1.github.io/RosettaGM/novation/circuit/rhythmdeck/help.html">
+<meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RosettaGM logo: the words rosetta GM on a dark stone tablet">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../../../site.webmanifest?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../css/tracksdeck.css?v=20261222i">
+</head>
+<body class="doc">
+<nav class="topnav" aria-label="RosettaGM">
+  <a class="brand" href="../../../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../../../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
+  <ul class="navgroups">
+    <li class="navgroup">
+      <button type="button" aria-haspopup="true">Devices</button>
+      <ul class="navconv">
+        <li class="navhead"><a href="../../../ableton/">Ableton</a></li>
+        <li><a href="../../../ableton/move/">Move</a></li>
+        <li class="navhead"><a href="../../../akai/">Akai Professional</a></li>
+        <li><a href="../../../akai/mpc/">MPC (soon)</a></li>
+        <li class="navhead"><a href="../../../m-vave/">M-Vave</a></li>
+        <li><a href="../../../m-vave/fm-1/">FM-1 (soon)</a></li>
+        <li class="navhead"><a href="../../../native-instruments/">Native Instruments</a></li>
+        <li><a href="../../../native-instruments/maschine/">Maschine and Maschine+</a></li>
+        <li class="navhead"><a href="../../">Novation</a></li>
+        <li><a href="../">Circuit Tracks and Rhythm</a></li>
+        <li class="navhead"><a href="../../../polyend/">Polyend</a></li>
+        <li><a href="../../../polyend/tracker/">Tracker (soon)</a></li>
+        <li class="navhead"><a href="../../../roland/">Roland</a></li>
+        <li><a href="../../../roland/aira/">AIRA Compact (T-8, S-1)</a></li>
+        <li><a href="../../../roland/t-8/">T-8</a></li>
+        <li><a href="../../../roland/sh-4d/">SH-4d</a></li>
+        <li class="navhead"><a href="../../../teenage-engineering/">Teenage Engineering</a></li>
+        <li><a href="../../../teenage-engineering/ep/">EP-133, EP-40 and EP-1320</a></li>
+        <li class="navhead"><a href="../../../yamaha/">Yamaha</a></li>
+        <li><a href="../../../yamaha/seqtrak/">SEQTRAK</a></li>
+      </ul>
+    </li>
+    <li class="navgroup">
+      <button type="button" aria-haspopup="true">General MIDI Packs</button>
+      <ul>
+        <li><a href="../tracksgm/">TracksGM</a></li>
+        <li><a href="../rhythmgm/">RhythmGM</a></li>
+        <li><a href="../../../ableton/move/pack/">MoveGM</a></li>
+        <li><a href="../../../teenage-engineering/ep/pack/">EP_GM</a></li>
+        <li><a href="../../../native-instruments/maschine/pack/">MaschineGM</a></li>
+        <li><a href="../../../roland/sh-4d/pack/">SH4dGM</a></li>
+      </ul>
+    </li>
+    <li class="navgroup">
+      <button type="button" aria-haspopup="true">MIDI Converters</button>
+      <ul class="navconv">
+        <li><a href="../../../converters/">Converter finder</a></li>
+        <li class="navhead">Make a MIDI file</li>
+        <li><a href="../circuit2midi/">Circuit2MIDI</a></li>
+        <li><a href="../../../teenage-engineering/ep/ep2midi/">EP2MIDI</a></li>
+        <li><a href="../../../native-instruments/maschine/maschine2midi/">Maschine2MIDI</a></li>
+        <li><a href="../../../roland/t-8/t82midi/">t82MIDI</a></li>
+        <li><a href="../../../roland/aira/s1-2midi/">s1_2MIDI (soon)</a></li>
+        <li><a href="../../../roland/sh-4d/sh4d2midi/">SH4d2MIDI</a></li>
+        <li><a href="../../../yamaha/seqtrak/seqtrak2midi/">Seqtrak2MIDI</a></li>
+        <li class="navhead">Make for Move</li>
+        <li><a href="../../../ableton/move/midi2move/">MIDI2Move</a></li>
+        <li><a href="../../../ableton/move/circuit2move/">Circuit2Move</a></li>
+        <li><a href="../../../ableton/move/ep2move/">EP2Move</a></li>
+        <li class="navhead">Make for Maschine</li>
+        <li><a href="../../../native-instruments/maschine/midi2maschine/">MIDI2Maschine</a></li>
+        <li><a href="../../../native-instruments/maschine/circuit2maschine/">Circuit2Maschine</a></li>
+        <li><a href="../../../native-instruments/maschine/ep2maschine/">EP2Maschine</a></li>
+        <li><a href="../../../native-instruments/maschine/move2maschine/">Move2Maschine</a></li>
+        <li class="navhead">Make for Circuit</li>
+        <li><a href="../midi2circuit/">MIDI2Circuit</a></li>
+        <li><a href="../midi2rhythm/">MIDI2Rhythm</a></li>
+        <li><a href="../circuit2circuit/">Circuit2Circuit</a></li>
+        <li class="navhead">Make for AIRA Compact (T-8, S-1)</li>
+        <li><a href="../../../roland/aira/midi2aira/">MIDI2Aira</a></li>
+        <li class="navhead">Make for SH-4d</li>
+        <li><a href="../../../roland/sh-4d/midi2sh4d/">MIDI2SH4d</a></li>
+        <li><a href="../../../roland/sh-4d/circuit2sh4d/">Circuit2SH4d</a></li>
+        <li><a href="../../../roland/sh-4d/move2sh4d/">Move2SH4d</a></li>
+        <li class="navhead">Make for EP</li>
+        <li><a href="../../../teenage-engineering/ep/midi2ep/">MIDI2EP</a></li>
+        <li><a href="../../../teenage-engineering/ep/tracks2ep/">Tracks2EP</a></li>
+        <li><a href="../../../teenage-engineering/ep/rhythm2ep/">Rhythm2EP</a></li>
+        <li><a href="../../../teenage-engineering/ep/ep2ep/">EP2EP</a></li>
+        <li class="navhead">Make for SEQTRAK</li>
+        <li><a href="../../../yamaha/seqtrak/midi2seqtrak/">MIDI2Seqtrak</a></li>
+        <li><a href="../../../yamaha/seqtrak/tracks2seqtrak/">Tracks2Seqtrak</a></li>
+      </ul>
+    </li>
+    <li class="navgroup current">
+      <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+      <ul>
+        <li><a href="../tracksdeck/">TracksDECK</a></li>
+        <li><a href="../tracksmaker/">TracksMAKER (soon)</a></li>
+        <li><a href="./" aria-current="page">RhythmDECK</a></li>
+        <li><a href="../rhythmmaker/">RhythmMAKER (soon)</a></li>
+        <li><a href="../../../roland/t-8/t8deck/">t8DECK</a></li>
+        <li><a href="../../../roland/aira/s1deck/">s1DECK (soon)</a></li>
+        <li><a href="../../../roland/sh-4d/sh4ddeck/">SH4dDECK</a></li>
+      </ul>
+    </li>
+    <li class="navgroup">
+      <button type="button" aria-haspopup="true">Pack Trimming</button>
+      <ul>
+        <li><a href="../circuittrim/">CircuitTrim</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+<main class="docwrap">
+  <p><a href="./">← Back to RhythmDECK</a></p>
+  <h1>RhythmDECK help</h1>
+  <p>RhythmDECK plays and edits Novation Circuit Rhythm packs in the browser, with no hardware needed. It opens with the <a href="../rhythmgm/">RhythmDrumGM</a> pack. What you make goes out as a whole <code>.circuitrhythmpack</code> to load with Novation Components. Nothing is uploaded: files stay on your computer.</p>
+  <p>It works offline only: it doesn't edit a connected Circuit Rhythm. That is planned as a separate page, <a href="../rhythmmaker/">RhythmMAKER</a> (coming soon).</p>
+  <p><a href="#quickstart">Quick start</a> · <a href="#saving">Saving</a> · <a href="#panel">The panel</a> · <a href="#editing">Editing steps</a> · <a href="#grid">Drum grid, piano roll, Tracker</a> · <a href="#record">Recording</a> · <a href="#mixer">Mixer, scenes, FX</a> · <a href="#samples">Samples</a> · <a href="#wave">Waveform editor</a> · <a href="#midikeys">MIDI</a> · <a href="#files">Files</a> · <a href="#sound">Sound</a> · <a href="#trouble">Problems</a></p>
+
+  <h2 id="quickstart">Quick start</h2>
+  <ul>
+    <li><b>Open a pack</b> with <b>Open pack…</b>, or stay with RhythmDrumGM. Its projects are empty: project 1 opens as a new one.</li>
+    <li><b>Play:</b> choose a project in the list on the left and press Space, or its ▶.</li>
+    <li><b>Make a beat:</b> choose a track (its button, or keys 1-8), then click steps on the top two rows of pads.</li>
+    <li><b>Shape it:</b> the eight knobs are the chosen track's Tune, Start, Length, Slope, Distortion, HP Filter, LP Filter and Resonance. Drag up or down, scroll, or use the arrow keys; double-click resets.</li>
+    <li><b>Play a sample as notes:</b> click the keys along the bottom, or type on the A row of your keyboard (W E T Y U are the black keys, Z / X change octave). C4 is the sample's own pitch.</li>
+    <li><b>Keep it:</b> press <b>Save</b> twice, then <b>Download pack</b>.</li>
+  </ul>
+
+  <h2 id="saving">Saving</h2>
+  <p>The pack you opened is never changed, and <b>no file is written until you press Download pack</b>.</p>
+  <table>
+    <tr><th>Projects</th><td>Press <b>Save</b> (it flashes), then again to save over the project loaded. To save to another slot, go to <b>Projects</b>, press Save, then a pad; the original stays as it was last saved. <b>Edits you haven't saved are lost</b> if you load another project or close the tab; the page asks first.</td></tr>
+    <tr><th>Samples</th><td>Sample changes don't need Save: they are in the browser's copy of the pack at once.</td></tr>
+    <tr><th>Between visits</th><td>Saved projects and changed samples are kept in this browser, even if you close the tab.</td></tr>
+    <tr><th>Download pack</th><td>Writes a new pack with all of it, ready for Novation Components. If you changed samples, send the <b>whole pack</b> to the Rhythm, not only its samples: the projects need the new slots.</td></tr>
+  </table>
+  <p>Save keeps everything in the project, including the scene chain and the patterns each track plays. The mutes set now are kept only if you store them in a scene. In Projects view a dot marks unsaved edits, a ring a project saved here.</p>
+
+  <h2 id="panel">The panel</h2>
+  <p>It is laid out like the Circuit Rhythm's own. The <b>i</b> button under the pads explains the view you are in: point at it, or click it to keep the text open.</p>
+  <ul>
+    <li><b>Second legends:</b> hold your computer's Shift key, or click <b>Shift</b> first, for the name under or over a button. Pressing Sample, Note, Gate, Pattern Settings, Mixer or FX again also opens its second view.</li>
+    <li><b>Track buttons</b> open that track's Sample view. In the step views, the grids and Waveform they keep the view and change the track.</li>
+    <li><b>▼ ▲</b> turn pages in Sample, Projects and Patterns views; in Note view they change the octave.</li>
+    <li><b>While a project plays,</b> the pads and the on-screen keyboard light as the chosen track plays.</li>
+    <li><b>Master Filter:</b> left low-pass, right high-pass, double-click for off. <b>Master Volume</b> is the page volume.</li>
+    <li><b>More room:</b> <b>‹</b> at the top of the pack column (or the <code>\</code> key) hides the column.</li>
+  </ul>
+  <table>
+    <tr><th>Sample Mode</th><td>Press Sample again. How the track plays its sample: <b>One Shot</b> (to its end), <b>Gated</b> (stops when the gate ends) or <b>Loop</b>; <b>Reverse</b>; <b>Choke</b> (only one choked track sounds at a time); Keyboard or Slice.</td></tr>
+    <tr><th>Expanded Note</th><td>Press Note again: a bigger keyboard for the track's sample.</td></tr>
+    <tr><th>Drum Pads</th><td>Press Sample Rec again: the bottom right pads play the eight tracks.</td></tr>
+    <tr><th>Patterns</th><td>One column per track, patterns 1 to 4 (▼ ▲ for 5 to 8). Lit pads play. Click a pattern to play it; Shift-click another to chain up to it. <b>Double-click</b> one to edit it in the drum grid or piano roll. Your choice replaces the scene until you choose a scene again.</td></tr>
+    <tr><th>Tempo</th><td>Tempo (40 to 240 BPM), swing (20 to 80%) and <b>Tap</b> (also Shift + Tempo/Swing).</td></tr>
+  </table>
+  <p><b>Not built yet:</b> slice playback (the setting is kept, the whole sample plays), hearing or editing Grid FX (they are kept as saved), Drum Pads' repeat rates, Packs, Setup, Click, Mutate and View Lock. Sample Rec needs the Rhythm itself.</p>
+
+  <h2 id="editing">Editing steps</h2>
+  <p>The top two rows are the steps of the pattern the track plays. Edits are heard straight away. The display says <b>edited, not saved</b> until you Save; <b>Revert project</b> drops the edits.</p>
+  <table>
+    <tr><th>Steps</th><td>In Sample and Note views, click an empty step to add a hit, a hit to hear it; <b>double-click</b> removes it; Shift-click opens its micro steps.</td></tr>
+    <tr><th>Sample</th><td>The bottom rows are 16 of the 128 samples. Tap one to make it the track's sample.<br><b>A sample for one step</b> (a sample flip, shown pink): hold a sample for half a second, then press steps; or hold a step the same way, then tap a sample. Esc finishes.</td></tr>
+    <tr><th>Note</th><td>The bottom rows are a keyboard playing the track's sample. A step you add gets the last note played. To change a step's note, hold the step and press a key on your computer keyboard, or use the step box.</td></tr>
+    <tr><th>Velocity</th><td>Press a step, then one of 16 pads: pad 1 is 8, pad 12 is 96, pad 16 is 127. Shift + Velocity turns Fixed Velocity (96) on or off for hits you play.</td></tr>
+    <tr><th>Gate</th><td>Press a step, then the pad for how many steps the hit lasts (heard in Gated and Loop modes). Press the highest lit pad again to shorten it by a sixth of a step.</td></tr>
+    <tr><th>Micro Step</th><td>Press Gate again. Each step is six micro steps, pads 17-22; each one lit plays the hit.</td></tr>
+    <tr><th>Probability</th><td>Shift + Pattern Settings: press a step, then a pad on row 3. 8 pads are 100%, 4 are 50%, 1 is 12.5%.</td></tr>
+    <tr><th>Pattern Settings</th><td>Press a step to make it the last (Shift: the first). Row 3 is the sync rate (1/16 is the default), pads 29-32 the play order.</td></tr>
+    <tr><th>1-16/17-32</th><td>Makes a 16-step pattern 32 steps; after that it shows steps 1-16 or 17-32. While playing, Sample and Note views follow the play head; press this to stay on the other page.</td></tr>
+    <tr><th>Clear</th><td>Turn it on, then press steps to clear them. With 1-16/17-32: back to 16 steps (17-32 are kept, unheard). Esc turns it off.</td></tr>
+    <tr><th>Duplicate</th><td>Turn it on, press the step to copy, then the steps to copy it to. With 1-16/17-32: copies steps 1-16 to 17-32.</td></tr>
+  </table>
+  <p><b>The step box</b> under the display (or under the grid) shows every value of the chosen step: type, pick or scroll to change it. <b>←→</b> move to the next step.</p>
+  <p><b>Undo / Redo</b> (Ctrl+Z / Ctrl+Shift+Z, or ⌘Z / ⌘⇧Z on a Mac) cover steps, knobs, sample modes, scenes, levels, pans and FX. They don't cover tempo, swing or mutes. Samples have their own undo.</p>
+
+  <h2 id="grid">Drum grid, piano roll and Tracker</h2>
+  <p>In the step views, the buttons under the pads show the pattern on a grid instead; <b>Pads</b> goes back. They edit the same pattern as the pads.</p>
+  <table>
+    <tr><th>Clicks</th><td>Click an empty cell to add a hit, a filled one to hear and choose it; double-click removes it; Shift-click opens its micro steps. Scroll over it to change its velocity.</td></tr>
+    <tr><th>Drum grid</th><td>All eight tracks; click a row's number to choose the track. Pink hits play a sample of their own; a corner mark means another note, or a chance under 100%.</td></tr>
+    <tr><th>Piano roll</th><td>The chosen track, one note per step. Drag a note to move it, or its right edge for its gate (Shift: sixths of a step).</td></tr>
+    <tr><th>Tracker</th><td>One row per step, every value as text. Scroll over a value of the chosen row to change it (Shift: bigger steps, or sixths for the gate). The mini grid shows all eight tracks.</td></tr>
+    <tr><th>Keys</th><td>←→ the step; ↑↓ the track (drum grid) or the note (piano roll; Shift: an octave); in the Tracker ↑↓ the step, ←→ the track. Enter adds or removes, Delete removes.</td></tr>
+    <tr><th>Zoom</th><td>− / + / Fit. Zoomed in, the grid follows the song; scroll away to stay where you are, and back to the play head to follow again.</td></tr>
+  </table>
+  <p><b>The lane</b> under the drum grid and piano roll draws one value for every step. Choose it in the list: velocity, gate, probability, note, micro steps, or a recorded knob (• has values). For a recorded knob, <b>drag</b> to draw (Shift: sixths of a step) and <b>double-click</b> a step to clear it.</p>
+
+  <h2 id="record">Recording</h2>
+  <p>Press <b>Record</b> (or <b>R</b>) to turn it on and again to stop; hold it to punch in and out. While the project plays, these go into the patterns playing:</p>
+  <ul>
+    <li><b>Hits and notes</b> you play on the sample pads, Drum Pads, the keys or a MIDI keyboard.</li>
+    <li><b>Knobs:</b> the track's eight knobs, levels, pans and sends. From the moment you turn a knob its value is written until Record is off, so stop before the pattern comes round again.</li>
+  </ul>
+  <p><b>Rec Quantise</b> (Shift + Record): on, hits land on the nearest step; off, on the nearest sixth of a step. Stopped, with Record on and a step chosen, turning a knob writes its value on that step.</p>
+
+  <h2 id="mixer">Mixer, scenes and FX</h2>
+  <table>
+    <tr><th>Levels and pans</th><td>In Mixer view the knobs and the faders set each track's level; <b>▼</b> makes the knobs pan, <b>▲</b> goes back.</td></tr>
+    <tr><th>Mutes</th><td>Top row. <b>Pad 9, Mute recall:</b> when lit, each scene brings back the mutes stored with it.</td></tr>
+    <tr><th>Scenes</th><td>Bottom rows. White: stored; green: in the chain; pulsing: matches the patterns chosen.<br><b>Play:</b> click it. <b>Store</b> the patterns playing and the mutes: Shift-click it. <b>Chain:</b> double-click the first (it flashes), then click the last; click any scene to end the chain. <b>Clear</b> or <b>Duplicate</b> first clears or copies scenes.</td></tr>
+    <tr><th>FX</th><td>Rows 1-2: 16 delay presets; row 3: 8 reverb presets (bright: the project's). The knobs and faders set each track's send; pressing a preset, or <b>Reverb sends / Delay sends</b>, chooses which. Pad 25 turns FX on or off.</td></tr>
+    <tr><th>Side Chain</th><td>Press FX again. Rows 3 and 4 are two tracks (▼ ▲ for the others): Off, or presets 1-7. The top row chooses the track whose hits duck them. A muted track doesn't duck.</td></tr>
+    <tr><th>Recorded movements</th><td>With <b>Clear</b> on, turning a knob in Mixer or FX view deletes that track's recorded movements in the pattern playing.</td></tr>
+  </table>
+
+  <h2 id="samples">Samples</h2>
+  <p>Choose <b>Samples</b> in the menu beside the search box for the pack's 128 slots. The bar shows how much of the Rhythm's 228 seconds is used.</p>
+  <table>
+    <tr><th>Hear</th><td>Click a sample.</td></tr>
+    <tr><th>Load</th><td>Choose a slot and press <b>Load…</b>, or drop audio files on it. More than one file fills the empty slots after it. Files become 48 kHz mono, 32 seconds at most.</td></tr>
+    <tr><th>Move</th><td>Drag it to another slot, or <b>Cut</b> and <b>Paste</b>. If the slot is taken the two swap. <b>Every project in the pack follows</b>, so it keeps playing the same sounds.</td></tr>
+    <tr><th>Copy</th><td>Alt-drag, or <b>Copy</b> and <b>Paste</b>. Projects still play the first one.</td></tr>
+    <tr><th>Delete</th><td>If a project plays it, you choose what those steps play instead.</td></tr>
+    <tr><th>Edit</th><td>Double-click, or <b>Edit</b>, opens the waveform editor.</td></tr>
+    <tr><th>Undo</th><td>↶ ↷ above the list, for samples only.</td></tr>
+  </table>
+
+  <h2 id="wave">Waveform editor</h2>
+  <p><b>Waveform</b> under the pads shows the chosen track's sample; Edit in the Samples list shows any other. Each edit is heard in the project at once.</p>
+  <table>
+    <tr><th>Select</th><td>Drag across the wave, or move the white handles; click for the whole sample. <b>Snap to zero</b> puts the handles where cuts don't click.</td></tr>
+    <tr><th>Zoom</th><td>Wheel, or − / +. Shift + wheel moves along. <b>All</b> and <b>Selection</b> fit the view.</td></tr>
+    <tr><th>Listen</th><td><b>▶ Play</b> (or Enter) plays the selection as recorded, without the track's knobs. With <b>⟳ Loop</b> on, move the handles while it plays to find a loop.</td></tr>
+    <tr><th>Cut</th><td><b>Crop</b> keeps the selection, <b>Delete</b> takes it out, <b>Trim silence</b> tidies both ends. <b>Crop to new slot</b> copies the selection and leaves this sample alone.</td></tr>
+    <tr><th>Change</th><td>Fades, <b>Silence</b>, <b>Reverse</b>, <b>Normalise</b> and ±1 dB. With nothing selected, fades, Reverse and levels change the whole sample.</td></tr>
+    <tr><th>Go back</th><td><b>Undo</b> takes back one edit. <b>Back to original</b> brings back the sample as it was before its first edit, even at a later visit.</td></tr>
+  </table>
+  <p>After a cut, Start and Length are moved on the tracks that play the sample, so they play the same part as closely as 128 steps allow. A message names any track to check yourself.</p>
+
+  <h2 id="midikeys">Playing from a MIDI keyboard</h2>
+  <ul>
+    <li>Click <b>Use MIDI keyboard</b> at the top right and allow MIDI when the browser asks. It turns itself on at later visits; turn it off in <b>⚙ MIDI</b>.</li>
+    <li>Notes play the chosen track's sample. On channel 10, notes 36, 38, 40, 41, 43, 45, 47 and 48 play tracks 1 to 8.</li>
+  </ul>
+
+  <h2 id="midiout">MIDI out</h2>
+  <ul>
+    <li>Click <b>MIDI out: Off</b> at the top right to turn it on. If more than one output is connected, choose it in <b>⚙ MIDI</b>.</li>
+    <li>While a project plays, tracks 1 to 8 go out on channels 1 to 8. Change or turn off any track in ⚙ MIDI. Muted tracks don't send. Notes you play by hand, clock and knob movements aren't sent.</li>
+    <li><b>Delay (ms)</b> lines outside gear up with the browser: + is later, − earlier.</li>
+  </ul>
+  <p>Web MIDI works in Chrome, Edge and Opera; Firefox asks once; Safari, iPhone and iPad have none.</p>
+
+  <h2 id="files">Files</h2>
+  <table>
+    <tr><th>Open pack…</th><td>Opens a <code>.circuitrhythmpack</code>.</td></tr>
+    <tr><th>Download pack</th><td>A new pack file, under a name you choose (up to 16 characters). The Rhythm refuses a pack with more than 228 seconds of samples; the page warns you.</td></tr>
+    <tr><th>Load a RhythmGM pack…</th><td>Clears the session and starts from RhythmDrumGM, RhythmInstGM or RhythmLatinGM.</td></tr>
+  </table>
+
+  <h2 id="sound">How close is the browser sound?</h2>
+  <p>It is an approximation; the hardware has the last word. Levels, pans, sends, velocity, Tune, Start, Length, Slope, the filters and Resonance follow measurements of a real Circuit Rhythm. Known differences:</p>
+  <ul>
+    <li>Distortion, the reverb and the delay are still the Circuit Tracks'. Side chain shapes are estimates.</li>
+    <li>Grid FX aren't heard, and Slice mode plays the whole sample.</li>
+    <li>A step without a recorded knob value plays at the knob's position. The Rhythm keeps the last recorded value until you turn the knob.</li>
+  </ul>
+
+  <h2 id="trouble">If something is not working</h2>
+  <ul>
+    <li><b>No sound:</b> click a pad or key once (browsers only start audio after a click), and check Volume.</li>
+    <li><b>The songs on the Rhythm play the wrong samples:</b> send the whole downloaded pack, not only its samples.</li>
+    <li><b>A MIDI keyboard plays nothing:</b> check that the top right says <b>Keyboard:</b> and its name. Safari has no Web MIDI.</li>
+    <li><b>The page looks older than this help:</b> refresh with Shift-reload.</li>
+  </ul>
+  <p>RhythmDECK is for testing: keep copies of your packs, and please report problems on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>. Not affiliated with Novation or Focusrite.</p>
+</main>
+</body>
+</html>

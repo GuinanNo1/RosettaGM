@@ -142,10 +142,10 @@
   </ul>
 
   <h2 id="saving">Saving</h2>
-  <p>Your edits are kept in this browser, even if you close the tab, but <b>no file is written until you download one</b>. The pack you opened is never changed.</p>
+  <p>Patch edits and saved projects are kept in this browser, even if you close the tab, but <b>no file is written until you download one</b>. The pack you opened is never changed.</p>
   <table>
     <tr><th>Patches</th><td>Edits go straight into the pack in the browser. The tag under the patch name says <b>Saved</b> or <b>Edited · not saved</b>, meaning not downloaded since you changed it.</td></tr>
-    <tr><th>Projects</th><td>Steps, mixer and FX edits need <b>Save</b> on the TRACKS panel first, then <b>Download pack</b>. See <a href="#projects">Projects</a>.</td></tr>
+    <tr><th>Projects</th><td>Steps, mixer and FX edits need <b>Save</b> on the TRACKS panel first, then <b>Download pack</b>. <b>Edits you haven't saved are lost</b> when you close the tab; the page asks first. See <a href="#projects">Projects</a>.</td></tr>
   </table>
   <p><b>Unsaved edits</b> on the left lists every patch not downloaded since you changed it: <b>Open</b> it, download it as <b>.syx</b>, or <b>Discard</b> the edit. <b>Save all as .syx bank</b> puts them in one file.</p>
   <p>When you leave a changed patch, TracksDECK asks once whether to save it; <b>Not now</b> keeps it in Unsaved edits. Turn the question off or on with <b>Ask to save when I leave a changed patch</b>. It also asks before another pack replaces unsaved edits.</p>
@@ -161,7 +161,7 @@
   <p>The eight <b>Macros</b> sit above every page and their positions are saved in the patch. Click one to select it; the line under it names what it controls. Values shown with <code>~</code> (Hz, ms, dB) are measured from a real Circuit Tracks. A <code>Sync</code> box swaps a rate knob to tempo-locked note lengths.</p>
 
   <h2 id="tracks">The TRACKS panel</h2>
-  <p><b>TRACKS / EDITOR</b> at the left of the patch bar swaps the editor for a panel laid out like the Circuit Tracks' own. Where an <b>i</b> button shows under the pads, it explains the view you are in: point at it, or click it to keep the text open.</p>
+  <p><b>TRACKS / EDITOR</b> at the left of the patch bar swaps the editor for a panel laid out like the Circuit Tracks' own. The <b>i</b> button under the pads explains the view you are in: point at it, or click it to keep the text open.</p>
   <ul>
     <li><b>Play:</b> press <b>Projects</b>, a project, then ▶ or Space. It loops until you stop it (▶, Space or Esc) and plays on when you switch faces. The pads and the on-screen keyboard light as the chosen track's notes play.</li>
     <li><b>Second legends:</b> hold your computer's Shift key, or click <b>Shift</b> first, for the name under or over a button. Pressing Note, Gate, Pattern Settings or FX again also opens its second view. Expanded Note is a four-row keyboard.</li>
@@ -203,7 +203,7 @@
     <tr><th>Drum grid</th><td>All four drums; click D1 to D4 to choose one. Pink hits play a sample of their own.</td></tr>
     <tr><th>Tracker</th><td>One row per step, every value as text. Scroll over a value of the chosen row to change it (Shift: by ten, an octave or a sixth). The mini grid on the left shows all eight tracks.</td></tr>
     <tr><th>Keys</th><td>←→ the step; ↑↓ the drum or the chosen note (Shift: an octave); in the Tracker ↑↓ the step, ←→ the track. Enter adds or removes, Delete removes.</td></tr>
-    <tr><th>Zoom</th><td>− / + / Fit.</td></tr>
+    <tr><th>Zoom</th><td>− / + / Fit. Zoomed in, the grid follows the song; scroll away to stay where you are, and back to the play head to follow again.</td></tr>
   </table>
   <p><b>The automation lane</b> under the piano roll and drum grid shows the knob movements recorded in the pattern. Choose the knob in its list (• has values): macros 1 to 8 for a synth; pitch, decay, distortion and EQ for a drum; level, pan and sends. <b>Drag</b> to draw a value on each step (Shift: sixths of a step), <b>double-click</b> a step to clear it. A dashed line shows a value holding until the next one.</p>
 
