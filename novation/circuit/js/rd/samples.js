@@ -2,13 +2,15 @@
 // pack open in the browser, with undo. Projects name samples by slot number, so when a sample
 // moves, every project in the pack is renumbered with it: the files, the projects already read, the
 // one being edited and its undo history. No page code here; the list is js/rhythmdeck.js.
-import { rhythmMapBytes, rhythmMapRefs, NO_SAMPLE } from '../rhythm.js?v=20261224s';
+import { rhythmMapBytes, rhythmMapRefs, rhythmPatchBytes, rhythmPatchProject, parseRhythm, NO_SAMPLE } from '../rhythm.js?v=20261224w';
+import { regionChanges } from './regions.js?v=20261224w';
 import { wavSeconds, SAMPLE_LIMIT } from '../m2r/build.js';
 
 export { SAMPLE_LIMIT };
 export const SLOTS = 128;
 export const MAX_SECONDS = 32;            // the Rhythm's longest sample (Components guide)
 const MAX_UNDO = 100;
+const MAX_UNDO_BYTES = 256e6;             // sample audio kept for undo
 
 export class SampleSlots {
   // projects() -> the pack's project entries (rproject.js packProjects);
@@ -102,6 +104,14 @@ export class SampleSlots {
     if (!this.has(i)) return null;
     return this.run({ label: 'delete', after: [[i, { name: '', bytes: null }]], redirect: instead == null || instead === i ? null : [i, instead] });
   }
+  // The waveform editor (0.10): new audio for a sample. region (js/rd/regions.js) says where its old
+  // parts are now, so every project's Start and Length follow; null when nothing moved.
+  // Returns { slots, report }; report: [{ project, tracks, mixed, lost, slices }].
+  edit(i, bytes, label, region = null) {
+    if (!this.has(i)) return null;
+    const op = { label, after: [[i, { name: this.get(i).name, bytes }]], region };
+    return { slots: this.run(op), report: op.report ?? [] };
+  }
 
   get canUndo() { return this.undoList.length > 0; }
   get canRedo() { return this.redoList.length > 0; }
@@ -109,7 +119,15 @@ export class SampleSlots {
     this.redoList.length = 0;
     this.undoList.push(op);
     if (this.undoList.length > MAX_UNDO) this.undoList.shift();
-    return this.apply(op);
+    const slots = this.apply(op);
+    while (this.undoList.length > 1 && this.undoBytes() > MAX_UNDO_BYTES) this.undoList.shift();
+    return slots;
+  }
+  undoBytes() {
+    const kept = new Set(this.undoList.flatMap((op) => [...(op.before ?? []), ...(op.after ?? [])].map(([, s]) => s.bytes)));
+    let n = 0;
+    for (const b of kept) n += b?.length ?? 0;
+    return n;
   }
   redo() { const op = this.redoList.pop(); if (!op) return null; this.undoList.push(op); return { label: op.label, slots: this.apply(op) }; }
   undo() {
@@ -124,6 +142,7 @@ export class SampleSlots {
       const back = (where) => (v, n) => (v === to && where?.has(n) ? from : v);
       this.eachProject((entry, obj) => back(op.where.get(obj) ?? op.where.get(entry.slot)));
     }
+    if (op.region) this.patchRegions(op, true);
     return { label: op.label, slots: op.before.map(([i]) => i) };
   }
   apply(op) {
@@ -146,29 +165,54 @@ export class SampleSlots {
         return (v, n) => { if (v !== from) return v; where.add(n); return to; };
       }, (old, now) => op.where.set(now, op.where.get(old)));
     }
+    if (op.region) this.patchRegions(op, false);
     return op.after.map(([i]) => i);
+  }
+  // Start and Length of the tracks that play an edited sample, in every copy of every project. Undo
+  // puts back only what this changed (copies made since, by a Save or a step edit, as their project).
+  patchRegions(op, back) {
+    const slot = op.after[0][0];
+    if (!back) { op.changes = new Map(); op.report = []; }
+    const changesFor = (entry, obj, read) => {
+      if (back) return op.changes.get(obj) ?? op.changes.get(entry.slot) ?? [];
+      const r = regionChanges(read(), slot, op.region);
+      op.changes.set(obj, r.changes);
+      if (obj === entry.project) {
+        op.changes.set(entry.slot, r.changes);
+        if (r.tracks.length || r.mixed.length || r.lost.length || r.slices.length) op.report.push({ project: entry.slot, ...r });
+      }
+      return r.changes;
+    };
+    this.eachCopy(
+      (e, bytes) => { const out = rhythmPatchBytes(bytes, changesFor(e, bytes, () => parseRhythm(bytes.slice().buffer)), back); if (!back) op.changes.set(out, op.changes.get(bytes)); return out; },
+      (e, obj) => rhythmPatchProject(obj, changesFor(e, obj, () => obj), back));
   }
 
   // Run fnFor(entry, project) over the references of every copy of every project: its file, the
   // parsed one, and the open project's undo steps. replaced(old, now): a file got new bytes.
   eachProject(fnFor, replaced = null) {
+    this.eachCopy((e, bytes) => { const out = rhythmMapBytes(bytes, fnFor(e, bytes)); if (out !== bytes) replaced?.(bytes, out); return out; },
+      (e, obj) => rhythmMapRefs(obj, fnFor(e, obj)));
+  }
+  // onFile(entry, bytes) returns the file's bytes from now on; onProject(entry, project) changes it in place.
+  eachCopy(onFile, onProject) {
     const { entry: open, snaps } = this.history();
     for (const e of this.projects()) {
       const url = this.pack.index.projects?.[e.slot]?.url;
       const bytes = url ? this.pack.files.get(url) : null;
       if (bytes) {
-        const out = rhythmMapBytes(bytes, fnFor(e, bytes));
-        if (out !== bytes) { this.pack.files.set(url, out); this.renumbered.add(e.slot); replaced?.(bytes, out); }
+        const out = onFile(e, bytes);
+        if (out !== bytes) { this.pack.files.set(url, out); this.renumbered.add(e.slot); }
       }
-      if (e === open) for (const s of snaps) rhythmMapRefs(s, fnFor(e, s));
-      if (e.project && !e.project.empty) rhythmMapRefs(e.project, fnFor(e, e.project));
+      if (e === open) for (const s of snaps) onProject(e, s);
+      if (e.project && !e.project.empty) onProject(e, e.project);
     }
   }
 }
 
 // ---- audio files
 
-const canonical = (b) => {
+export const canonical = (b) => {
   if (b.length < 44) return false;
   const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
   return v.getUint32(0) === 0x52494646 && v.getUint32(8) === 0x57415645 && v.getUint32(12) === 0x666d7420

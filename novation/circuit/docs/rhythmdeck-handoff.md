@@ -16,6 +16,7 @@ and FX sends; as close to a Circuit Rhythm in the browser as we can, with extra 
 | `js/rd/rplayer.js` | the player (`js/player.js` + per-hit macros, playback modes, reverse, choke) |
 | `js/rhythm.js` `writeRhythm` | writes a parsed project back over its own bytes; unedited projects come back byte-identical (TEARDROP, Voodoo People DL, MACRO_TESTedit2) |
 | `css/rhythmdeck.css` | track colours `--t1`…`--t8` on top of `css/tracksdeck.css` |
+| `js/rd/waveed.js`, `wave.js`, `regions.js` | the waveform editor (0.10): view, sums, Start and Length after a cut |
 | `js/rd/rgrid.js` | the Drum grid (0.3), Piano roll (0.4, chosen track, one note per step) and Tracker (0.7), and a lane for step values and recorded knobs |
 | `tests/ui_rhythmdeck_grid.cjs` | browser test of the grid and lane, light and dark screenshots |
 | `tests/ui_rhythmdeck.cjs` | browser test: hits, velocity, micro steps, macro, play, Save, Download pack, read back, reload |
@@ -46,12 +47,18 @@ Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI test
 - Kept between visits: changed slots under the IndexedDB key `samples`, written in one transaction with `edits`, which also has the renumbered projects (`saved: false` when only renumbered).
 - Tests (repo root on port 8765 for the `ui_` ones): `node tests/rd_samples.mjs <packs>`, `node tests/ui_rhythmdeck_samples.cjs <pack with a project> [out dir]`. Test packs: Ian's `CircuitGM-testdata/rhythm/` and project files `circuit/`.
 - Hardware checks still to do (none done by 24 Dec 2026): a pack with moved, swapped, loaded and deleted samples, sent whole with Components, loads and its projects sound right; a loaded file plays at the right pitch; a One Shot sample across a scene change (TEARDROP scenes 4 to 5, below).
-- Starting points for 0.10: the view switch is `openGrid` / `selectView('grid')` in `js/rd/rpanel.js` (buttons Drum grid, Piano roll, Tracker), the chosen slot is `S.slot` in `js/rhythmdeck.js`. Commit an edit with `pack.bank.set([{ slot, name, bytes }], 'trim')` then `slotsChanged(slots, message)`: that gives undo, saving and the player update. `wavBytes` (`js/c2c/render.js`) writes the WAV, `toRhythmSample` reads files, `bank.seconds` / `total` feed the meter, `usedBy(bank.users(), slot)` names the projects. Undo of a trim must also undo any change to Start, Length and slices in the projects: `SampleSlots` has no op for that yet.
-- Start (0-127) begins at value / 127 of the sample, Length plays value / 127 of the sample, measured; both have only 128 steps, so a crop can't always be matched exactly. Row bytes 18-19 are perhaps their fine part, not confirmed.
-- 0.10 plan: zoomable waveform, start / end handles, looped preview, crop (or crop to a new slot), fades, normalise, reverse, gain, trim silence. Start and Length knobs, their locks and slices are fractions of the sample: adjust them after a crop where possible, warn where not. Later: slice playback and editing (slice table, `circuit-rhythm-format.md` tail +438), auto slicing, then TracksDECK's 64 samples.
-- Build the 0.10 editor on a buffer of audio with an optional slot, not on a slot, so it can open audio that isn't in the pack yet (the resampling below).
+- Start (0-127) begins at value / 127 of the sample, Length plays value / 127 of the sample, measured; both have only 128 steps, so a crop can't always be matched exactly. Row bytes 18-19 are perhaps their fine part, not confirmed (left alone).
 
-### After the editor: resampling (Ian, 23 Dec 2026; ideas, not started)
+## Waveform editor (0.10, 24 Dec 2026)
+- View `wave` in `js/rd/rpanel.js` (`openWave(slot)`; `st.waveSlot`, null = the chosen track's sample). Opened by the Waveform button, or Edit / double-click in the Samples list. The editor is `js/rd/waveed.js` (canvas, selection, zoom, preview, keys), the sums `js/rd/wave.js`, the page's side `waveApi` in `js/rhythmdeck.js`.
+- Every edit is written to the slot at once (`SampleSlots.edit`): the project plays it straight away, it is kept between visits, and the samples' undo takes it back. No Apply button, so nothing to lose by looking at another sample. Undo keeps at most 256 MB of audio.
+- Start and Length after a cut (`js/rd/regions.js`): the track's own values and recorded ones are moved to play the same sound, to the nearest of 128 steps, in the files, the parsed projects and the undo steps. Tracks that also play other samples share one Start and Length, so they are left alone and named; so are tracks whose part was cut away. Slice points aren't moved: the message says so for tracks in Slice mode. Reverse (the sample) turns Start and Length round too. A track's own Reverse setting is taken to count from the sample's end, as `rplayer.js` plays it; not confirmed on the hardware.
+- For the resampling below: `put(slot, bytes, x)` in `waveed.js` takes any audio, but edits still go to a slot; opening audio with no slot needs its own undo and a Save to slot button.
+- Tests: `node tests/rd_wave.mjs <packs>`; `node tests/ui_rhythmdeck_wave.cjs <pack with a project> [out dir] [light|dark]` (repo root on port 8765).
+- Hardware checks still to do: a pack with a cropped sample whose track has Start and Length set plays the same part on the Rhythm.
+- Ideas left: slice playback and editing (slice table, `circuit-rhythm-format.md` tail +438), auto slicing, a cross-fade at the loop point, then TracksDECK's 64 samples.
+
+## After the editor: resampling (Ian, 23 Dec 2026; ideas, not started)
 1. **Resample a track** (Ian: "like bouncing down a track"). Render the chosen track's pattern or scene with its knobs and recorded locks, open it in the waveform editor to trim and edit, and only then save it to a slot.
 2. **Tape track.** Long samples stitched end to end on one track, so the track plays back whole as a mono recording that follows the pattern chains and scenes: one sample per stretch, each started by a single One Shot hit.
 - Limits: 32 s a sample and 228.1 s a pack, mono, shared with every other sample. A track has eight patterns, each holding the same hits every time it plays, and each hit can start another sample (sample flips); a scene that repeats can reuse its sample.

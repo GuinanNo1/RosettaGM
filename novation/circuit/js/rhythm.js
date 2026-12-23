@@ -168,6 +168,32 @@ export function rhythmMapRefs(proj, fn) {
   return changed;
 }
 
+// Change recorded or track Start and Length values, in a file or a parsed project (js/rd/regions.js).
+// changes: [{ t, p, key: 'start' | 'length', x, from, to }]; p null = the track's own setting, else
+// the lock at position x (step * 6 + micro-step) of that pattern. A value that is no longer `from`
+// is left alone; back = true puts `from` back where `to` stands. Files: returns new bytes, or the
+// same ones when nothing changed.
+export function rhythmPatchBytes(bytes, changes, back = false) {
+  if (bytes.length !== RHYTHM_FILE_SIZE || rhythmMagic(bytes) === 'INIT') return bytes;
+  let out = bytes;
+  for (const c of changes) {
+    const l = RHYTHM_LANES.indexOf(c.key), [from, to] = back ? [c.to, c.from] : [c.from, c.to];
+    const at = c.p == null ? TAIL + 50 + c.t * 41 + 10 + l : BLOCK_BASE + (c.t * 8 + c.p) * BLOCK_SIZE + AUTOMATION + l * LANE + c.x;
+    if (out[at] !== from) continue;
+    if (out === bytes) out = bytes.slice();
+    out[at] = to;
+  }
+  return out;
+}
+export function rhythmPatchProject(proj, changes, back = false) {
+  for (const c of changes) {
+    const [from, to] = back ? [c.to, c.from] : [c.from, c.to];
+    if (c.p == null) { const row = proj.mix.rows[c.t], i = 10 + RHYTHM_LANES.indexOf(c.key); if (row[i] === from) row[i] = to; continue; }
+    const locks = proj.patterns[c.t][c.p].paramLocks?.[c.key] ?? {};
+    for (const pos of Object.keys(locks)) if (Math.round(Number(pos) * 6) === c.x && locks[pos] === from) locks[pos] = to;
+  }
+}
+
 // Write a parsed project (parseRhythm's shape, edited) back over the bytes it came from (or a
 // template): RhythmDECK's Save. Everything parseRhythm reads is written back; every other byte
 // stays as it was, so what isn't decoded yet (sample modes, the per-sample table) survives.
