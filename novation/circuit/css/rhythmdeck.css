@@ -209,3 +209,19 @@
 .ct .rgrid .roll-area.drag-size, .ct .rgrid .roll-area.drag-size .rnote { cursor: ew-resize; }
 /* Sample and Note views (0.7.5, Ian): a ring on the step shown in the box under the LCD. */
 .ct .pad.step.cursel { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #ffffff80; }
+
+/* The Rhythm's grey panel (0.8, Ian: easier to tell from TracksDECK's black one). As on the hardware:
+   dark lettering on the grey, black buttons with light lettering. The grey is the panel in Ian's photo
+   with the wall behind it taken as white. Screens, grids and fader boxes stay dark. */
+.rhythm .ct { --panel: #8a8e95; --panel-ink: #0f1013; background: var(--panel); border-color: #26282c; }
+.rhythm .ct .pads { background: transparent; box-shadow: none; }
+.rhythm .ct .ct-dial .cap, .rhythm .ct .macro .m-cap, .rhythm .ct .macro.mixk .m-cap, .rhythm .ct .macro .k-label,
+.rhythm .ct .macro .k-out, .rhythm .ct .cbtn .leg-top, .rhythm .ct .panel-hint, .rhythm .ct .panel-hint.msg { color: var(--panel-ink); }
+/* :where keeps these as weak as the originals, so lit buttons stay lit under the mouse */
+:where(.rhythm) .ct .cbtn { background: #1b1b20; border-color: #0c0c0f; }
+:where(.rhythm) .ct .cbtn:hover, :where(.rhythm) .ct .cbtn.idle:hover { background: #26262d; }
+.rhythm .ct .k-track { stroke: #1b1b20; stroke-width: 5.5; }
+.rhythm .ct .faderbox, .rhythm .ct .mixbox { margin-top: 6px; padding-bottom: 6px; background: #15151d; border-radius: 10px; }
+.rhythm .ct .sendbox .sendkind { background: #15151d; }
+.rhythm .ct .cbtn.view.on { background: #3a3a46; box-shadow: inset 0 0 0 2px #fff; }
+.rhythm .ct.shifted .cbtn .leg-top, .shifted .rhythm .ct .cbtn .leg-top { font-weight: 700; }
