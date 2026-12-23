@@ -38,6 +38,9 @@ RhythmDECK's editing tools (0.6-0.7.5, `docs/rhythmdeck-handoff.md`) ported to T
 - 0.38.1 / RhythmDECK 0.7.8: `fitOctave` in `sounding.js` (called by `followOctave` in both panels, state `st.fit`) moves the keyboard to the octave of the pattern playing; `.soundoct` is the ring for a note from another octave.
 - Test `tests/ui_sounding.cjs <tracks pack with projects> [out dir]`. `ui_record.cjs` fails its "Macro 5" check with `undefined/ui.circuittrackspack`, the same before this change.
 
+## Shorter help (0.38.3, 24 Dec 2026)
+- Ian: help that is too long goes unread. Keep a view's text behind the i button to about 400 characters: the actions and what the marks mean, not buttons and boxes already labelled on screen.
+
 ## Scene chains (0.38.2, 24 Dec 2026)
 - Mixer view: double-click the first scene (it flashes, state in `js/pw/scenechain.js`, `SceneChainPick`), then click or double-click the last. Shared by both DECKs. The first click still plays the scene at once. Clicking the flashing scene again, Esc, another view or another project cancels. ⌘/Alt-click on the last scene, or holding one pad and pressing another by touch, still work.
 - The chain is one run, first to last scene (`sceneChain`, two bytes in the project), written by Save. Not an undo step. Test: `node tests/ui_scenechain.cjs`. Not yet tried on the hardware.

@@ -13,7 +13,7 @@ Each tool page shows its version next to its status badge, so you can tell which
 | Circuit2MIDI | 0.9 | alpha 0.9 |
 | Circuit2Circuit | 0.9 | For testing · v0.9 |
 | CircuitTrim | 0.6 | alpha 0.6 |
-| TracksDECK (was PatchWorker) | 0.38.2 | For testing · v0.38.2 (title line under the menu) |
+| TracksDECK (was PatchWorker) | 0.38.3 | For testing · v0.38.3 (title line under the menu) |
 | RhythmDECK | 0.10.1 | For testing · v0.10.1 (title line under the menu) |
 | TracksMAKER, RhythmMAKER | – | Coming soon (placeholder pages) |
 
@@ -101,6 +101,7 @@ See `circuit2circuit/help.html` (Versions).
 
 ## TracksDECK (was PatchWorker)
 Called PatchWorker up to 0.29; the entries below 0.30 use the old name and paths (`patchworker/`, `js/patchworker.js`, `css/patchworker.css`).
+- **0.38.3** (24 Dec 2026): shorter help behind the i button (Ian: too much text goes unread), as RhythmDECK 0.10.1.
 - **0.38.2** (24 Dec 2026): scene chains by double-click in Mixer view, as RhythmDECK 0.9.1.
 - **0.38.1** (22 Dec 2026): while a project plays, the keyboard moves to the octave that shows most of the chosen track's pattern (Ian: only ▼ / ▲ lit and the notes had to be hunted for): when play starts, when another track is chosen, and when a new pattern has no note on the keys shown. An octave chosen by hand stays until another track or the next play. A note from another octave puts a white ring on the same note in the octave shown. Not while recording or holding keys.
 - **0.38** (22 Dec 2026): while a project plays (Ian), Note and Expanded Note views light the keys the chosen track plays (drum tracks: the sample pad), and the on-screen keyboard its keys; ▼ or ▲ lights when a note is outside the keys shown. Note view turns to steps 17-32 and back with the play head, except while a step is chosen for the keys; 1-16/17-32 pressed while playing stays on the other page until pressed again or stopped. As RhythmDECK 0.7.7; test `tests/ui_sounding.cjs`.
