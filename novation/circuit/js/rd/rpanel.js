@@ -48,7 +48,7 @@ import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 import { SceneChainPick } from '../pw/scenechain.js?v=20261224c';
 import { PLAYBACK_MODES } from './rplayer.js?v=20261219mo';
 import { buildWave } from './waveed.js?v=20261224x';
-import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261219t6';
+import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261224f';
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);

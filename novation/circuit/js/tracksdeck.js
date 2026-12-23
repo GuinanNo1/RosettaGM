@@ -9,7 +9,7 @@ import { PatchSynth, waveTable, lfoShape, envelopePoints } from './pw/engine.js?
 import { TracksLink, VIEW_CODES } from './pw/midi.js?v=20261114s';
 import { openPack, buildPack, bankSyx, slotEdited, slotBlank, editedSlots, projectsFollowing, download,
   fileSafe, session, PATCH_SLOTS } from './pw/packio.js?v=20261127g';
-import { buildPanel } from './pw/panel.js?v=20261224za';
+import { buildPanel } from './pw/panel.js?v=20261224f';
 import { drumRate } from './pw/mixlaws.js?v=20261203drum';
 import { MidiKeys, SYNTH_CHANNELS } from './pw/keys.js?v=20261122a';
 import { infoTip } from './pw/infotip.js?v=20261222i';
@@ -2219,7 +2219,11 @@ function bindUI() {
   let keySize = 'm';
   try { keySize = localStorage.getItem('circuitgm-tracksdeck-keys') || 'm'; } catch { /* private mode */ }
   setKeySize(/^[sml]$/.test(keySize) ? keySize : 'm');
-  window.addEventListener('beforeunload', saveSession);
+  window.addEventListener('beforeunload', (e) => {
+    saveSession();
+    // Project edits not saved on the TRACKS panel aren't kept between visits: the browser asks first (0.38.5).
+    if (S.pack && packProjects(S.pack).some((x) => x.edited)) { e.preventDefault(); e.returnValue = ''; }
+  });
 }
 
 async function start() {

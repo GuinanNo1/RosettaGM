@@ -46,7 +46,7 @@ const FIXED_VELOCITY = 96;
 // Note view keyboard on the bottom two rows of pads: white keys on the bottom row, the black
 // keys above them (null = no key), from C to the next C.
 import { SCALES, CHROMATIC, ROOT_NAMES, inScale, degreeNote, snapToScale } from '../scales.js';
-import { buildRoll, buildInspector, tbtnOf } from './roll.js?v=20261219ed';
+import { buildRoll, buildInspector, tbtnOf } from './roll.js?v=20261224f';
 import { infoTip } from './infotip.js?v=20261222i';
 import { SceneChainPick } from './scenechain.js?v=20261224c';
 import { soundingNow, lightPads, fitOctave } from './sounding.js?v=20261222o';
