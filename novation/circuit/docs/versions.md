@@ -13,7 +13,7 @@ Each tool page shows its version next to its status badge, so you can tell which
 | Circuit2MIDI | 0.9 | alpha 0.9 |
 | Circuit2Circuit | 0.9 | For testing · v0.9 |
 | CircuitTrim | 0.6 | alpha 0.6 |
-| TracksDECK (was PatchWorker) | 0.38.5 | For testing · v0.38.5 (title line under the menu) |
+| TracksDECK (was PatchWorker) | 0.39 | For testing · v0.39 (title line under the menu) |
 | RhythmDECK | 0.10.3 | For testing · v0.10.3 (title line under the menu) |
 | TracksMAKER, RhythmMAKER | – | Coming soon (placeholder pages) |
 
@@ -103,6 +103,7 @@ See `circuit2circuit/help.html` (Versions).
 
 ## TracksDECK (was PatchWorker)
 Called PatchWorker up to 0.29; the entries below 0.30 use the old name and paths (`patchworker/`, `js/patchworker.js`, `css/patchworker.css`).
+- **0.39** (24 Dec 2026): with a project loaded, the preview loop, the on-screen and MIDI keyboards and the drum sample pads play through the chosen track's level, pan, reverb and delay sends, side chain and mute, and the master filter (drums also pitch, decay, distortion and EQ), as in RhythmDECK and on the hardware (Ian). FX On/Off in FX view gives the dry sound. The Samples list still plays samples as recorded.
 - **0.38.5** (24 Dec 2026): the i button shows in every view, and the zoomed Drum grid and Piano roll follow the play head, as RhythmDECK 0.10.3. Closing the tab with project edits not saved asks first, as RhythmDECK does (Ian).
 - **0.38.4** (24 Dec 2026): tooltips checked against the page (Ian), and the help page (`tracksdeck/help.html`) updated and cut to about half: drum steps are removed by double-click, Save keeps the scene chain and patterns, Ctrl+Z on each face, the help for each view in one place.
 - **0.38.3** (24 Dec 2026): shorter help behind the i button (Ian: too much text goes unread), as RhythmDECK 0.10.1.

@@ -10,7 +10,6 @@ import { TracksLink, VIEW_CODES } from './pw/midi.js?v=20261114s';
 import { openPack, buildPack, bankSyx, slotEdited, slotBlank, editedSlots, projectsFollowing, download,
   fileSafe, session, PATCH_SLOTS } from './pw/packio.js?v=20261127g';
 import { buildPanel } from './pw/panel.js?v=20261224f';
-import { drumRate } from './pw/mixlaws.js?v=20261203drum';
 import { MidiKeys, SYNTH_CHANNELS } from './pw/keys.js?v=20261122a';
 import { infoTip } from './pw/infotip.js?v=20261222i';
 import { soundingNow } from './pw/sounding.js?v=20261222o';
@@ -74,7 +73,7 @@ const proj = new ProjectPlayer({
   patchBytes: (slot) => (S.pack.patches[slot] ??= initPatch()),
   patchName: (slot) => (S.pack.patches[slot] ? getName(S.pack.patches[slot]) : 'Initial Patch'),
   original: (slot) => S.pack.original[slot],
-  onChange: () => { bindEditor(); tracksPanel?.paint(); paintSong(); repaintMacros(); },
+  onChange: () => { routeSynth(); bindEditor(); tracksPanel?.paint(); paintSong(); repaintMacros(); },
   onStep: (pos) => { tracksPanel?.step(pos); paintKeysLive(); paintKnobsLive(); },
 });
 let ctx = null;
@@ -92,15 +91,49 @@ function repaint(addr = null) {
 // ------------------------------------------------------------------ audio
 function audio() {
   if (!ctx) {
-    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
-    synth = new PatchSynth(ctx);
+    // The project player's audio context, so what is played by hand can go through its mixer.
+    ctx = proj.player.ensure();
+    if (proj.loaded) { proj.applyLevels(); proj.applyFilter(); proj.player.applyGains(); }
+    synthOut = ctx.createGain();
+    synth = new PatchSynth(ctx, synthOut);
     synth.bpm = +$('#bpm').value;
-    synth.setVolume($('#vol').value / 100);
     synth.setPatch(S.bytes);
+    syncEditorMacros();
     drawScope();
   }
   if (ctx.state === 'suspended') ctx.resume();
+  routeSynth();
   return synth;
+}
+// Where the editor's synth (keyboards, loop) plays: with a project of this pack loaded, the chosen
+// synth's mixer strip (level, pan, sends, side chain, mute, then the master filter), as a pad press
+// on the Circuit Tracks; otherwise straight to the output.
+let synthOut = null;
+let synthTo = null;
+const throughProject = () => proj.loaded && proj.pack === S.pack && !!proj.player.mix;
+function routeSynth() {
+  if (!synth) return;
+  const to = throughProject() ? proj.player.trackGains[S.synth] : ctx.destination;
+  if (to === synthTo) return;
+  synthOut.disconnect();
+  synthOut.connect(to);
+  synthTo = to;
+  applyVolume();
+}
+// Through the project the synth keeps the level the project's own synths play at, and Volume is
+// the player's; on its own, Volume is the synth's.
+function applyVolume() {
+  const v = +$('#vol').value;
+  synth?.setVolume(throughProject() ? 0.8 : v / 100);
+  if (proj.player.master) proj.player.master.gain.value = 0.55 * (v / 80);
+}
+// A muted track is silent by hand too: say so, once each time it is muted.
+const muteTold = new Set();
+function tellMuted(t) {
+  if (!throughProject() || !proj.mutes[t]) { muteTold.delete(t); return; }
+  if (muteTold.has(t)) return;
+  muteTold.add(t);
+  toast(`${t < 2 ? `Synth ${t + 1}` : `Drum ${t - 3}`} is muted in the project, so you won't hear it. Unmute it in Mixer view.`);
 }
 const hearBrowser = () => S.hear !== 'tracks' || !link.connected;
 const hearTracks = () => S.hear !== 'browser' && link.connected;
@@ -109,7 +142,7 @@ function noteOn(note, velocity = S.velocity) {
   if (note < 0 || note > 127) return;
   if (S.held.has(note)) noteOff(note, true);
   S.held.set(note, true);
-  if (hearBrowser()) audio().noteOn(note, velocity);
+  if (hearBrowser()) { audio().noteOn(note, velocity); tellMuted(S.synth); }
   if (hearTracks()) link.noteOn(S.synth, note, velocity);
   if (proj.recording) tracksPanel?.recNote?.(note, velocity, true);   // Record mode (0.28)
   paintKeys();
@@ -1434,7 +1467,7 @@ async function copyToPad(target) {
 }
 
 // ------------------------------------------------------------------ drum samples (Tracks panel)
-// The pack's samples, decoded on first use and played straight to the output.
+// The pack's samples, decoded on first use.
 const sampleBufs = new WeakMap();   // pack -> Map(slot -> AudioBuffer)
 let sampleSrc = null;
 let sampleGain = null;
@@ -1444,8 +1477,9 @@ const sampleEntry = (i) => {
 };
 let playingSample = null;   // the sample the list is playing (its row shows ■)
 function stopAudition() { try { sampleSrc?.stop(); } catch { /* already ended */ } sampleSrc = null; }
-// track: a drum track (4-7) of the loaded project plays the sample at that drum's pitch, as the
-// Circuit Tracks does when a pad is pressed; otherwise it plays as recorded.
+// track: a drum track (4-7) of the loaded project plays the sample through that track (pitch, decay,
+// distortion, EQ, level, pan, sends, side chain), as the Circuit Tracks does when a pad is pressed;
+// otherwise it plays as recorded, straight to the output.
 async function auditionSample(i, track = null) {
   const e = sampleEntry(i);
   if (!e) return;
@@ -1458,12 +1492,17 @@ async function auditionSample(i, track = null) {
     bufs.set(i, buf);
   }
   stopAudition();
+  if (track >= 4 && track < 8 && throughProject()) {
+    const part = `s${i}`;
+    if (!proj.player.drumBuffers.has(part)) proj.player.drumBuffers.set(part, buf);
+    proj.player.drum({ track, vel: S.velocity, part, choke: true }, ctx.currentTime + 0.005);
+    tellMuted(track);
+    return;
+  }
   if (!sampleGain) { sampleGain = ctx.createGain(); sampleGain.connect(ctx.destination); }
   sampleGain.gain.value = 0.8 * ($('#vol').value / 100);
   sampleSrc = ctx.createBufferSource();
   sampleSrc.buffer = buf;
-  const drum = track >= 4 && track < 8 && proj.loaded && proj.pack === S.pack ? proj.player.mix?.drums?.[track - 4] : null;
-  if (drum) sampleSrc.playbackRate.value = drumRate(drum.pitch ?? 64);
   sampleSrc.connect(sampleGain);
   sampleSrc.start();
   return sampleSrc;
@@ -2185,6 +2224,7 @@ function bindUI() {
   document.querySelectorAll('#synth-seg [data-synth]').forEach((b) => b.addEventListener('click', () => {
     panic();
     S.synth = +b.dataset.synth;
+    routeSynth();
     document.body.dataset.synth = S.synth;
     document.querySelectorAll('#synth-seg [data-synth]').forEach((x) => x.classList.toggle('on', x === b));
     paintStatus();
@@ -2203,7 +2243,7 @@ function bindUI() {
   $('#oct-down').addEventListener('click', () => setOctave(S.octave - 1));
   $('#oct-up').addEventListener('click', () => setOctave(S.octave + 1));
   $('#vel').addEventListener('input', (e) => { S.velocity = +e.target.value; $('#vel-out').textContent = S.velocity; });
-  $('#vol').addEventListener('input', (e) => { synth?.setVolume(e.target.value / 100); if (proj.player.master) proj.player.master.gain.value = 0.55 * (e.target.value / 80); });
+  $('#vol').addEventListener('input', applyVolume);
   $('#bpm').addEventListener('change', (e) => { if (synth) { synth.bpm = clamp(+e.target.value || 120, 40, 240); synth.refresh(); } if (loopTimer) { stopLoop(); toggleLoop(); } if (proj.loaded) { proj.setTempo(+e.target.value || 120); tracksPanel?.paint(); } });
   $('#hold').addEventListener('change', (e) => { S.hold = e.target.checked; if (!S.hold) panic(); });
   $('#loop').addEventListener('click', toggleLoop);
