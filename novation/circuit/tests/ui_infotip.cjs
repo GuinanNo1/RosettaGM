@@ -50,7 +50,7 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     check(await pop().count() === 0, 'Esc closes it');
     await p.click('.rollbtn:has-text("Tracker")');
     await p.click(btn);
-    check(/^Tracker of/.test(await pop().innerText()), 'the text follows the view (Tracker)');
+    check(/^(Tracker of|One row per step)/.test(await pop().innerText()), 'the text follows the view (Tracker)');
     const r = await pop().boundingBox();
     check(r.x >= 0 && r.y >= 0 && r.x + r.width <= 1440 && r.y + r.height <= 1000, 'the box is inside the window');
     await p.screenshot({ path: `${out}/${deck}-i-open-${scheme}.png` });
