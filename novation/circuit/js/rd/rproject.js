@@ -174,10 +174,26 @@ export class RhythmProject {
     }
     if (!map.size) return;
     this.player.ensure();
+    const pack = this.pack;
+    const file = (slot) => pack.files.get(pack.index.samples?.[slot]?.url);
     for (const [part, bytes] of map) {
-      try { have.set(part, await this.player.ctx.decodeAudioData(bytes.slice(0))); } catch { /* skipped */ }
+      const slot = +part.slice(1), was = file(slot);
+      try {
+        const buf = await this.player.ctx.decodeAudioData(bytes.slice(0));
+        if (pack === this.pack && file(slot) === was) have.set(part, buf);   // not if another sample took the slot meanwhile
+      } catch { /* skipped */ }
     }
   }
+  // Samples were moved, loaded or deleted (js/rd/samples.js): the projects are renumbered already.
+  async samplesChanged(slots) {
+    for (const i of slots) this.player.drumBuffers.delete(`s${i}`);
+    if (!this.loaded) { this.o.onChange?.(); return; }
+    this.song = this.songOf();
+    await this.loadSamples();
+    if (this.loaded) this.changed(false);
+  }
+  // The project's undo steps, for the same renumbering.
+  get snapshots() { const h = this.hist; return h ? [...h.undo, ...h.redo, h.last].filter(Boolean) : []; }
   sampleBytes(slot) {
     const url = this.pack?.index.samples?.[slot]?.url;
     const data = url ? this.pack.files.get(url) : null;
