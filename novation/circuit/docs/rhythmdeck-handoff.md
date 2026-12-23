@@ -39,6 +39,10 @@ Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI test
 - Keys: on-screen and computer keyboard play the selected track at that note; 1-8 choose the track;
   a MIDI keyboard plays the selected track, channel 10 notes 36…48 hit tracks 1-8.
 
+## Grey panel (0.8)
+- Ian (23 Dec): RhythmDECK looked too much like TracksDECK in a video. The panel is now the Rhythm's grey, only in `css/rhythmdeck.css` ("The Rhythm's grey panel", `--panel` #8a8e95, `--panel-ink`); TracksDECK stays black.
+- The grey comes from Ian's photo, white-balanced on the wall behind, a little lighter so the small lettering reads. Anything new placed straight on the panel needs `--panel-ink`; screens, grids and fader boxes keep their dark backgrounds.
+
 ## MIDI out (0.2)
 - Shared with TracksDECK: `js/pw/midiout.js` (channels, timing, notes off), `js/pw/midiui.js` (toggle and ⚙ MIDI dialog), hook in `js/player.js` `schedule()`. Tracks 1-8 go out on channels 1-8 at the step's note; muted tracks don't send. Test `node tests/ui_midiout.cjs [out] [pack with songs]` (fake Web MIDI output). Not yet tried with real gear.
 
