@@ -16,7 +16,7 @@ import { writeSMF } from '../../../novation/circuit/js/midiwrite.js';
 import { GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { TICKS_PER_BEAT } from './mxprj.js';
 
-export const VERSION = '0.3.2';
+export const VERSION = '0.3.3';
 const DRUM_CH = 10;
 const PAD_NOTE = 60;               // a pad in Maschine's pad mode plays its sound at C3 (note 60)
 

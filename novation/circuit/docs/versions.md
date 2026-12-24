@@ -8,18 +8,19 @@ Each tool page shows its version next to its status badge, so you can tell which
 
 | Tool | Current | Shown as |
 |---|---|---|
-| MIDI2Circuit | 0.21 | alpha 0.21 |
-| MIDI2Rhythm | 0.31 | For testing · v0.31 |
-| Circuit2MIDI | 0.9 | alpha 0.9 |
-| Circuit2Circuit | 0.9 | For testing · v0.9 |
-| CircuitTrim | 0.6 | alpha 0.6 |
-| TracksDECK (was PatchWorker) | 0.39 | For testing · v0.39 (title line under the menu) |
-| RhythmDECK | 0.10.3 | For testing · v0.10.3 (title line under the menu) |
+| MIDI2Circuit | 0.21.1 | alpha 0.21.1 |
+| MIDI2Rhythm | 0.31.1 | For testing · v0.31.1 |
+| Circuit2MIDI | 0.9.1 | alpha 0.9.1 |
+| Circuit2Circuit | 0.9.1 | For testing · v0.9.1 |
+| CircuitTrim | 0.6.1 | alpha 0.6.1 |
+| TracksDECK (was PatchWorker) | 0.39.1 | For testing · v0.39.1 (title line under the menu) |
+| RhythmDECK | 0.10.4 | For testing · v0.10.4 (title line under the menu) |
 | TracksMAKER, RhythmMAKER | – | Coming soon (placeholder pages) |
 
 Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 
 ## RhythmDECK
+- **0.10.4** (24 Dec 2026): a `.circuitrhythmpack` can be dropped anywhere on the page (audio files still go on a slot of the Samples list); a Circuit Tracks pack gets a message naming TracksDECK. `js/pw/infotip.js` now hands on the shared `js/infotip.js` at the root.
 - **0.10.3** (24 Dec 2026): the i button shows in every view (it was missing in Mixer, FX, Patterns and others until there were unsaved edits), and a track button keeps you in the Drum grid, Piano roll, Tracker or Waveform, as in TracksDECK (Ian). Help page (`rhythmdeck/help.html`, Ian), in the style of the TracksDECK one. Zoomed in, the Drum grid and Piano roll follow the play head, e.g. to steps 17-32 (Ian; `js/pw/followhead.js`, test `tests/ui_gridfollow.cjs`).
 - **0.10.2** (24 Dec 2026): help and tooltips checked against the page (Ian): Sample and Note views say a click hears a hit and a double-click removes it, Mixer view explains Mute Recall and the scene colours, and buttons no longer promise what isn't built.
 - **0.10.1** (24 Dec 2026): Waveform view (Ian: not clear when an edit is saved): a line under the panel says edits are kept in this browser until Download pack writes a file. Back to original brings back a sample as it was before its first edit, also after a reload, with Start and Length. Shorter help there and in Drum grid, Piano roll and Tracker (Ian: too much text goes unread).
@@ -45,6 +46,7 @@ Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 - **0.1** (18 Dec 2026): first version (`rhythmdeck/`, `js/rhythmdeck.js`, `js/rd/`, `css/rhythmdeck.css`; test `tests/ui_rhythmdeck.cjs`; handoff `docs/rhythmdeck-handoff.md`). Opens a .circuitrhythmpack (RhythmDrumGM by default), plays its projects through the eight macros, playback modes, Reverse, Choke, mixer, FX and side chains, on a panel labelled like the Circuit Rhythm; Sample, Sample Mode, Note, Expanded Note, Velocity, Gate, Micro Step, Probability, Pattern Settings, Patterns, Mixer (Grid FX shown), FX, Side Chain, Tempo, Projects and Drum Pads views; Record; Save into the pack and Download pack (`writeRhythm` in `js/rhythm.js`, byte-identical on unedited projects). Shared changes: `js/song.js` `songOf(..., { sampleLocks })`, `js/pw/mixer.js` `rhythmShape` and 8-track mixes (TracksDECK and Circuit2MIDI unchanged).
 
 ## MIDI2Circuit
+- **0.21.1** (24 Dec 2026): load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged.
 - **0.21** (16 Dec 2026): TracksGM v2 (`tracksgm/TracksGM_v2.circuittrackspack`: v1 with every mono patch set to poly) is the default pack; v1 stays downloadable on the TracksGM page.
 - **0.20** (10 Dec 2026): Track column right after Part with smaller buttons, like MIDI2Rhythm 0.28 (`.picker` in `css/app.css`, shared with MIDI2Move). Ride-as-hats and the timing-less-region warning now live in `js/midifile.js` (`rideAsHats`, `collapsedNote`) for MIDI2Rhythm, MIDI2EP and MIDI2Maschine too. The timing-less check now works per instant, not per part: at one tick of one part, 4 or more notes with no length and a repeated pitch are left out, which also catches the 135 notes piled at the start of Bass Seq's bar-50 region.
 - **0.19** (10 Dec 2026): MIDI reading (`js/midifile.js`, shared): tracks that continue one channel one after another (a DAW exporting each region as a track) join into one part with the first track's name; parts whose notes all sit on one instant (regions exported with zero deltas) are left out and named in the errors. With no hi-hat notes (42/44/46) in the drums and at least an eighth of the hits on Ride Cymbal 1 (51), note 51 plays as a closed hi-hat on the Hi-hats track (`rideAsHats` in `js/app.js`). Found with Ian's SMF.mid (Beeps ch 4, Bass Seq ch 5, 909 hats on 51).
@@ -68,9 +70,12 @@ Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 - 0.1 (6 Nov 2026): first public alpha.
 
 ## MIDI2Rhythm
+
+- **0.31.1** (24 Dec 2026): load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged.
 See `midi2rhythm/help.html` (Versions). 0.1–0.6 on 14 Nov 2026; 0.7 (15 Nov): Circuit packs as the song; 0.8: pack projects keep their layout; 0.9: drum Pitch to Tune, project colours; 0.10: scale-root fix for Tracks notes, scene mute recall copied; 0.11: pack colour names (wrong guess); 0.12: Components' real colour names; 0.13: Pack colour setting removed; 0.14: effects (presets and sends); 0.15: preset names; 0.16: preset tables shared with MIDI2Circuit (`js/fx.js`), packs unchanged; 0.17: Effects as step 5 with send sliders; 0.18: sidechain for all 8 tracks; 0.19: a kept layout keeps the source project's mix (FX, levels, pans, sends, sidechain); 0.20 (21 Nov): moved into RosettaGM, menu changes only; 0.21: Move tools in the menu; 0.22 (27 Nov): Decks & Makers in the menu; 0.23 (2 Dec): packs fit the 228.1 s sample limit, leaving out unused samples; 0.24 (2 Dec): a kept layout keeps a note repeated on several micro-steps of one step; 0.25 (3 Dec): a Tracks drum's Pitch reaches the Rhythm's Tune by semitones (`js/c2c/macros.js` `pitchToTune`), preview drum Pitch/Decay as measured (see help.html). 0.26 (10 Dec): every MIDI part shows its channel; Track column with 1-8 buttons pins a part to a Rhythm track (`cfg.track` in `js/m2r/engine.js` planTracks). 0.27 (10 Dec): re-arranged projects mute each track that has no notes in a scene (scene header byte 1) and switch Mute Recall on (tail +950). 0.28 (10 Dec): Track column moved next to Part, smaller buttons (shared `.trackbtns` in `css/app.css`), narrower activity and menus so the table fits in Advanced mode. 0.29 (10 Dec): shared MIDI reader fixes from MIDI2Circuit 0.19 (region tracks join; timing-less regions left out, named in the red box); with no hi-hat notes and at least an eighth of the drum hits on note 51, note 51 plays as a closed hi-hat (Ian chose Circuit Tracks and Rhythm only). 0.30 (18 Dec): Advanced base packs: another Rhythm pack in place of RhythmInstGM (slot N = GM program N, its slots 113-128 offered as a kit) and an added drum pack whose 16-slot blocks become kits, GM notes guessed from names (`js/m2r/basepack.js`). 0.31 (18 Dec): notes keep their timing by default (`arrangeRhythm` moveLimit 0); Advanced box "Let a few notes (up to 2%) move" restores the old 2% allowance; Auto rate keeps it (Ian heard Wii Shop notes off the beat, 1% moved).
 
 ## Circuit2Circuit
+- **0.9.1** (24 Dec 2026): load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged.
 - **0.9** (19 Dec 2026): Tracks → Rhythm render coverage `pitchvel` (Advanced, 'One render per pitch, velocity and note length'; `coverage.js` VEL_BAND 16, a render per gate length (ms) held for exactly it, synth tracks One Shot via `prep.gatedTracks`; widens to `pitch`, also when renders run out of sample slots). All coverages: step velocity = 127 × ampVel(step) / ampVel(render) / scale (`coverage.js` ampVel = engine.js envVel for Env 1 Velocity; the Rhythm's velocity is linear), `scale` lifts a render whose loudest step is above its render velocity (`render.js` renderJobs). Prompted by Ian's Red Hot Car organ sounding different from TracksDECK. Untested on hardware.
 - **0.8** (18 Dec 2026): the project grid's cells are buttons in both directions: a click flips that track's mute bit in that scene (scene header byte 1; `cellMutes` "scene|track" in `plan.js` planTracksToRhythm and `r2t.js` planRhythmToTracks), in the preview and the pack, and any click switches Mute Recall on. Before, Tracks → Rhythm could only mute whole tracks and Rhythm → Tracks only in the preview; MIDI2Maschine and Circuit2Maschine already had cell mutes. A scene that plays twice is muted both times (the mute belongs to the scene). Tested on the hardware 18 Dec 2026 (Ian): a pattern muted in a Tracks → Rhythm conversion stayed muted when the scene played on the Rhythm.
 - **0.7** (16 Dec 2026): Rhythm → Tracks: TracksGM v2 (`tracksgm/TracksGM_v2.circuittrackspack`: v1 with every mono patch set to poly) is the default pack; v1 stays downloadable on the TracksGM page.
@@ -83,6 +88,7 @@ See `circuit2circuit/help.html` (Versions).
 - **0.1** (2 Dec 2026): first test version: Circuit Tracks → Circuit Rhythm (layout and mix kept, drums with the pack's own samples, synth patches rendered in the browser with TracksDECK's engine and played Gated, coverage per octave / patch / pitch, mono line with Tune locks, sample-limit fitting).
 
 ## Circuit2MIDI
+- **0.9.1** (24 Dec 2026): load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged.
 - **0.9** (3 Dec 2026): the preview: Circuit Tracks drums play with their Pitch and Decay as measured in calibration set 9 (3 Dec 2026): Pitch is a playback speed of 0.25 + 0.75 × value / 64 (−24 to +9.55 semitones; the old curve put −12 at 32, the real figure is −8.1), Decay the measured fade times on a sine (the old figures came from a kick that fades by itself). `js/pw/mixlaws.js` `drumRate`, `drumDecaySeconds`. Automation recorded in patterns shorter than 32 steps now plays on the right steps: a position is a sixth of a step in every pattern (confirmed on the Tracks, 3 Dec 2026; `js/vendor/ncs.js` assumed 192 / length positions per step). The MIDI file is unchanged.
 - **0.8** (27 Nov 2026): menu's Patch Editors group renamed Decks & Makers (TracksDECK, was PatchWorker; TracksMAKER, RhythmDECK, RhythmMAKER coming soon). Tool unchanged.
 - **0.7** (21 Nov 2026): menu lists the Ableton Move tools (Devices › Ableton Move, MoveGM, MIDI2Move). Tool unchanged.
@@ -94,6 +100,7 @@ See `circuit2circuit/help.html` (Versions).
 - 0.1 (8 Nov 2026): first alpha.
 
 ## CircuitTrim (was PackTrim)
+- **0.6.1** (24 Dec 2026): load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged.
 - **0.6** (27 Nov 2026): menu's Patch Editors group renamed Decks & Makers (TracksDECK, was PatchWorker; TracksMAKER, RhythmDECK, RhythmMAKER coming soon). Tool unchanged.
 - **0.5** (21 Nov 2026): menu lists the Ableton Move tools (Devices › Ableton Move, MoveGM, MIDI2Move). Tool unchanged.
 - **0.4** (21 Nov 2026): CircuitGM moved into RosettaGM (now guinanno1.github.io/RosettaGM/novation/circuit/); menu brand RosettaGM, new Devices group, "Circuit MIDI Converters" renamed "MIDI Converters". Tool unchanged.
@@ -102,6 +109,7 @@ See `circuit2circuit/help.html` (Versions).
 - 0.1 (10 Nov 2026): first alpha.
 
 ## TracksDECK (was PatchWorker)
+- **0.39.1** (24 Dec 2026): a Circuit Rhythm pack dropped on the page gets a message naming RhythmDECK.
 Called PatchWorker up to 0.29; the entries below 0.30 use the old name and paths (`patchworker/`, `js/patchworker.js`, `css/patchworker.css`).
 - **0.39** (24 Dec 2026): with a project loaded, the preview loop, the on-screen and MIDI keyboards and the drum sample pads play through the chosen track's level, pan, reverb and delay sends, side chain and mute, and the master filter (drums also pitch, decay, distortion and EQ), as in RhythmDECK and on the hardware (Ian). FX On/Off in FX view gives the dry sound. The Samples list still plays samples as recorded.
 - **0.38.5** (24 Dec 2026): the i button shows in every view, and the zoomed Drum grid and Piano roll follow the play head, as RhythmDECK 0.10.3. Closing the tab with project edits not saved asks first, as RhythmDECK does (Ian).

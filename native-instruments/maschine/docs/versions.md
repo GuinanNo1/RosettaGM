@@ -7,13 +7,17 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 
 | Tool | Current | Shown as |
 |---|---|---|
-| Maschine2MIDI | 0.3.2 | For testing · v0.3.2 |
-| MIDI2Maschine | 0.8.1 | For testing · v0.8.1 |
-| Circuit2Maschine | 0.6.2 | For testing · v0.6.2 |
-| EP2Maschine | 0.2.1 | For testing · v0.2.1 |
-| Move2Maschine | 0.2.1 | For testing · v0.2.1 |
+| Maschine2MIDI | 0.3.3 | For testing · v0.3.3 |
+| MIDI2Maschine | 0.8.2 | For testing · v0.8.2 |
+| Circuit2Maschine | 0.6.3 | For testing · v0.6.3 |
+| EP2Maschine | 0.2.2 | For testing · v0.2.2 |
+| Move2Maschine | 0.2.2 | For testing · v0.2.2 |
 | mxprj.js reader | 0.2.2 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
+
+## Maschine2MIDI 0.3.3, MIDI2Maschine 0.8.2, Circuit2Maschine 0.6.3, EP2Maschine 0.2.2, Move2Maschine 0.2.2 (24 Dec 2026)
+
+- Load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged. The clipped-audio note stays (Ian).
 
 ## Circuit2Maschine 0.6.1 (18 Dec 2026)
 

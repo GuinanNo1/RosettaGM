@@ -2205,7 +2205,8 @@ function bindUI() {
     const files = [...(e.dataTransfer?.files ?? [])];
     const pack = files.find((f) => /\.(circuittrackspack|zip)$/i.test(f.name));
     const syx = files.filter((f) => /\.syx$/i.test(f.name));
-    if (pack) openPackFile(pack); else if (syx.length) openSyxFiles(syx); else if (files.length) toast('Drop a .circuittrackspack or .syx file.');
+    if (pack) openPackFile(pack); else if (syx.length) openSyxFiles(syx); else if (files.some((f) => /\.circuitrhythmpack$/i.test(f.name))) toast('That is a Circuit Rhythm pack. Open it in RhythmDECK (Decks & Makers menu).', 6000);
+    else if (files.length) toast('Drop a .circuittrackspack or .syx file.');
   });
 
   $('#link-btn').addEventListener('click', async () => {

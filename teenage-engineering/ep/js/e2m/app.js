@@ -1,6 +1,6 @@
 // EP2MIDI page: an EP project backup (.ppak) -> a Standard MIDI File (and optionally its samples),
 // in the browser. The conversion is teenage-engineering/ep/js/ep2midi.js (also used by teenage-engineering/ep/tools/ep2midi.mjs).
-import { readProject, projectToMidi, samplesZip, soundIndex, planPads, padPhrase, GM_FAMILIES, GM_DRUMS, VERSION } from '../ep2midi.js?v=20261205c';
+import { readProject, projectToMidi, samplesZip, soundIndex, planPads, padPhrase, GM_FAMILIES, GM_DRUMS, VERSION } from '../ep2midi.js?v=20261224ls';
 import { decodeSample, preview as playPreview, stopPreview } from './player.js?v=20261205c';
 import { GM_NAMES } from '../../../../novation/circuit/js/midifile.js';
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
@@ -44,10 +44,11 @@ async function loadFile(file) {
       ['Samples', `${proj.sounds.size} (${(bytes / 1e6).toFixed(1)} MB)`],
     ];
     $('#source').innerHTML = `<dl class="r2e-summary">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
-    $('#load-status').textContent = `${file.name} read.`;
+    $('#load-status').textContent = '';
     $('#step-build').hidden = false;
     showPlan();
     preview();
+    $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
   } catch (e) {
     $('#load-status').textContent = e.message;
     $('#step-build').hidden = true;

@@ -6,9 +6,9 @@
 import { loadPack } from '../../../../novation/circuit/js/pack.js';
 import { writeZipDeflate } from '../../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
-import { PPQ } from '../m2ms-core.js?v=20261218lv';
+import { PPQ } from '../m2ms-core.js?v=20261224ls';
 import { PPQ as CPPQ } from '../../../../novation/circuit/js/song.js';
-import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION, planRenders, useRenders, rendersUsed, scaleWav } from '../c2ms-core.js?v=20261219nr';
+import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION, planRenders, useRenders, rendersUsed, scaleWav } from '../c2ms-core.js?v=20261224ls';
 import { renderJobs } from '../../../../novation/circuit/js/c2c/render.js?v=20261202c2c2';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
@@ -52,8 +52,9 @@ async function load(file) {
     const { zones } = await data();
     Object.assign(state, { pack, file: file.name, wavs, decoded: new Map(), zones });
     const projects = pack.projects.filter((p) => !p.empty && !p.error);
-    $('#load-status').textContent = `${file.name}: ${pack.info.label} pack${pack.name ? ` "${pack.name}"` : ''}, ${projects.length} project${projects.length === 1 ? '' : 's'} with notes, ${wavs.size} samples.`;
+    $('#load-status').textContent = `${pack.info.label} pack${pack.name ? ` "${pack.name}"` : ''}, ${projects.length} project${projects.length === 1 ? '' : 's'} with notes, ${wavs.size} samples.`;
     showProjects(projects);
+    $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
   } catch (e) {
     $('#load-status').textContent = `Couldn't read ${file.name}: ${e.message}`;
   }

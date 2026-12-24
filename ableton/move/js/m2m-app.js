@@ -106,6 +106,7 @@ async function loadFile(file) {
   $('#setname').value = state.fileName.slice(0, 40);
   for (const id of ['#step-tracks', '#step-sounds', '#step-arrange', '#step-build']) $(id).hidden = false;
   renderTracks(); rolesChanged();
+  $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
 }
 const barBeats = () => state.song.sig.num * 4 / state.song.sig.den;
 

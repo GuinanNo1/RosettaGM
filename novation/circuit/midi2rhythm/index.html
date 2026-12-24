@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
+<link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
 <link rel="stylesheet" href="../css/m2r.css?v=20261210pick">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-m2r')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 </head>
@@ -131,9 +131,10 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2Rhythm <span>MIDI to Circuit Rhythm converter</span> <em class="badge" title="Version of the MIDI2Rhythm code running in this page">For testing · <span id="version">v0.31</span></em></h1>
+    <h1>MIDI2Rhythm <span>MIDI to Circuit Rhythm converter</span> <em class="badge" title="Version of the MIDI2Rhythm code running in this page">For testing · <span id="version">v0.31.1</span></em></h1>
     <p class="helplinks"><a href="help.html">How it works</a></p>
-    <p class="lede">Turn a General MIDI file, or a project from a Circuit Tracks or Circuit Rhythm pack, into a Novation Circuit Rhythm pack. Every Rhythm track plays one note at a time, so MIDI2Rhythm picks the parts that matter most (drums, bass, melody, then the busiest), turns chords into a single line, and builds a <code>.circuitrhythmpack</code> on <a href="../rhythmgm/">RhythmInstGM</a> with a RhythmDrumGM kit in slots 113–128.</p>
+    <p class="lede">Turn a General MIDI file, or a project from a Circuit Tracks or Circuit Rhythm pack, into a Novation Circuit Rhythm pack.</p>
+    <p class="lede tip">Every Rhythm track plays one note at a time, so MIDI2Rhythm picks the parts that matter most (drums, bass, melody, then the busiest) and turns chords into a single line. The <code>.circuitrhythmpack</code> is built on <a href="../rhythmgm/">RhythmInstGM</a> with a RhythmDrumGM kit in slots 113–128.</p>
     <p class="alpha">For testing: not yet tried on a Circuit Rhythm. The project format is reverse-engineered, so keep a backup of your packs, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
   </div>
 </header>
@@ -170,7 +171,7 @@
         <label class="btn small filebtn">Add a drum pack…<input type="file" id="extra-file" accept=".circuitrhythmpack,.zip"></label>
         <button class="btn small" id="extra-reset" type="button" hidden>Remove it</button>
       </div>
-      <p class="hint small adv">Another Circuit Rhythm pack can stand in for RhythmInstGM: an improved RhythmGM, or your own pack laid out the same way (slot N plays GM program N, with its note at the end of the name, like "001 Grand Piano C4"). A drum pack adds its kits (each 16 slots) to the drum kit box in step 3. <a href="help.html#base-pack">How other packs are used</a></p>
+      <p class="hint small adv tip">Another Circuit Rhythm pack can stand in for RhythmInstGM: an improved RhythmGM, or your own pack laid out the same way (slot N plays GM program N, with its note at the end of the name, like "001 Grand Piano C4"). A drum pack adds its kits (each 16 slots) to the drum kit box in step 3. <a href="help.html#base-pack">How other packs are used</a></p>
     </div>
     <label class="drop" id="drop">
       <input type="file" id="file" accept=".mid,.midi,.rmi,.kar,audio/midi,.circuittrackspack,.circuitrhythmpack">
@@ -187,9 +188,10 @@
 
   <section class="panel" id="step-parts" hidden>
     <h2><span class="num">2</span> Choose the parts</h2>
-    <p class="hint lay-only">The project's scenes, chains and patterns are copied as they are. Drum 1–4 go to tracks 5–8 with their samples; the synths (then MIDI 1 and 2, if there's room) take the other tracks from track 1, one track per voice. <b>Voices</b> sets how many notes per step a synth keeps: Auto gives it as many as it plays at once, while the tracks last.</p>
-    <p class="hint arr-only">Each part is labelled by how many notes it plays at once. <b>Mono</b> and <b>mostly mono</b> parts (only overlapping note tails) go across as they are. <b>Chords</b> are split into separate voices on free tracks, or turned into one line when there's no room. Untick a part to leave it out and free its track for another.</p>
-    <p class="hint adv arr-only">"Chords become" sets how each chord part is handled. <b>Auto</b> splits it into its separate voices, one track each with the same sound, when there are free tracks, and otherwise turns it into one line with Smart line.</p>
+    <p class="hint lay-only tip">The project's scenes, chains and patterns are copied as they are. Drum 1–4 go to tracks 5–8 with their samples; the synths (then MIDI 1 and 2, if there's room) take the other tracks from track 1, one track per voice. <b>Voices</b> sets how many notes per step a synth keeps: Auto gives it as many as it plays at once, while the tracks last.</p>
+    <p class="hint arr-only">Untick a part to leave it out and free its track for another.</p>
+    <p class="hint arr-only tip">Each part is labelled by how many notes it plays at once. <b>Mono</b> and <b>mostly mono</b> parts (only overlapping note tails) go across as they are. <b>Chords</b> are split into separate voices on free tracks, or turned into one line when there's no room.</p>
+    <p class="hint adv arr-only tip">"Chords become" sets how each chord part is handled. <b>Auto</b> splits it into its separate voices, one track each with the same sound, when there are free tracks, and otherwise turns it into one line with Smart line.</p>
     <div class="tablewrap">
       <table class="tracks m2r-parts" id="parts">
         <thead><tr><th class="c-play"></th><th class="c-on">Use</th><th>Part</th><th class="c-track">Track</th><th class="c-num">Notes</th><th class="c-roll">Activity</th><th>Type</th><th><span class="arr-only">Chords become</span><span class="lay-only">Voices</span></th><th>Sound</th><th class="adv">Range</th></tr></thead>
@@ -220,7 +222,8 @@
       <div class="field adv arr-only"><label for="arp-rate">Arpeggio speed</label>
         <select id="arp-rate"><option value="0.125">1/32</option><option value="0.25" selected>1/16</option><option value="0.5">1/8</option></select></div>
     </div>
-    <p class="hint small">Each RhythmInstGM sample is one recording at one pitch (its note is in its name, e.g. "001 Grand Piano C4"). Played far from that note it speeds up or slows down and can stop sounding like the instrument. Notes play at their written pitch by default; in Advanced, <b>Keep lines near the sample's note</b> moves each part by whole octaves towards it and folds stray notes an octave towards it, for songs that need it. RhythmInstGM's GM programs 113–128 make way for the drum kit: Tinkle Bell, Agogo, Steel Drums, Woodblock, Taiko, Melodic Tom and Synth Drum play on a similar instrument; the sound effects are left out.</p>
+    <p class="hint small tip">Each RhythmInstGM sample is one recording at one pitch (named, as in "001 Grand Piano C4"). Far from that note it speeds up or slows down and can stop sounding like the instrument. Notes play as written by default; in Advanced, <b>Keep lines near the sample's note</b> moves parts by whole octaves towards it.</p>
+    <p class="hint small tip">GM programs 113–128 make way for the drum kit: Tinkle Bell, Agogo, Steel Drums, Woodblock, Taiko, Melodic Tom and Synth Drum play on a similar instrument; the sound effects are left out.</p>
   </section>
 
   <section class="panel" id="step-arrange" hidden>
@@ -243,8 +246,10 @@
       <span class="time" id="time">0:00</span>
       <span class="hint inline">The preview plays the RhythmGM samples as the Rhythm will: one note per step per track, each new note cutting off the last.</span>
     </div>
-    <p class="hint lay-only">Each column is a scene, in the order the project plays them; the numbers are the patterns each Rhythm track chains in it, as in the project. Click a coloured dot to mute or unmute a track (preview and pack). S solos a track in the preview only.</p>
-    <p class="hint arr-only">Click a coloured dot to mute or unmute a whole track, or a box to mute or unmute those bars; mutes change the preview and the pack. The numbers are the pattern each Rhythm track plays; the rows under it are the MIDI parts feeding it (their dot leaves the part out, so its track goes to another part). S solos a track in the preview only.</p>
+    <p class="hint lay-only">Click a coloured dot to mute a track, in the preview and the pack.</p>
+    <p class="hint lay-only tip">Each column is a scene, in the order the project plays them; the numbers are the patterns each Rhythm track chains in it, as in the project. S solos a track in the preview only.</p>
+    <p class="hint arr-only">Click a box to mute those bars, or a coloured dot to mute the whole track, in the preview and the pack.</p>
+    <p class="hint arr-only tip">The numbers are the pattern each Rhythm track plays; the rows under it are the MIDI parts feeding it. A part's dot leaves the part out, so its track goes to another part. S solos a track in the preview only.</p>
     <div class="gridwrap" id="gridwrap"><div class="grid" id="grid"></div></div>
     <ul class="warnings errors" id="errors"></ul>
     <ul class="warnings adv" id="warnings"></ul>
@@ -261,7 +266,7 @@
         <div class="field"><label for="fx-reverb">Reverb preset</label><select id="fx-reverb"><option value="" selected>None</option><option value="0">1. Small Chamber</option><option value="1">2. Small Room 1</option><option value="2">3. Small Room 2</option><option value="3">4. Large Room</option><option value="4">5. Hall</option><option value="5">6. Large Hall</option><option value="6">7. Hall – long reflection</option><option value="7">8. Large Hall – long reflection</option></select></div>
         <div class="field"><label for="fx-delay">Delay preset</label><select id="fx-delay"><option value="" selected>None</option><option value="0">1. Slapback Fast</option><option value="1">2. Slapback Slow</option><option value="2">3. 32nd Triplets</option><option value="3">4. 32nd</option><option value="4">5. 16th Triplets</option><option value="5">6. 16th</option><option value="6">7. 16th Ping Pong</option><option value="7">8. 16th Ping Pong Swung</option><option value="8">9. 8th Triplets</option><option value="9">10. 8th dotted Ping Pong</option><option value="10">11. 8th</option><option value="11">12. 8th Ping Pong</option><option value="12">13. 8th Ping Pong Swung</option><option value="13">14. 4th Triplets</option><option value="14">15. 4th dotted Ping Pong Swung</option><option value="15">16. 4th Triplets Ping Pong Wide</option></select></div>
       </div>
-      <p class="hint small">Numbered and named as on the Rhythm's FX grid and in its user guide (reverb pads 17–24 are listed as 1–8). None leaves the project's own<span class="lay-only"> (here, the source project's)</span>.</p>
+      <p class="hint small tip">Numbered and named as on the Rhythm's FX grid and in its user guide (reverb pads 17–24 are listed as 1–8). None leaves the project's own<span class="lay-only"> (here, the source project's)</span>.</p>
       <h3>Sends</h3>
       <div class="sendgrid" id="sendgrid">
         <div class="sendrow"><span class="trk">Track 1</span>
@@ -333,7 +338,7 @@
           <label><span>Triggered by</span><select data-scsource="7" aria-label="Track 8 sidechain triggered by"><option value="0" selected>Track 1</option><option value="1">Track 2</option><option value="2">Track 3</option><option value="3">Track 4</option><option value="4">Track 5</option><option value="5">Track 6</option><option value="6">Track 7</option><option value="7">Track 8</option></select></label>
         </div>
       </div>
-      <p class="hint small">Each hit of the triggering track ducks this track, even with the trigger turned down: a kick ducking a bass or chords gives the classic pumping sound. The presets are the seven on the Rhythm's Side Chain view, from gentle (1) to deep (7).</p>
+      <p class="hint small tip">Each hit of the triggering track ducks this track, even with the trigger turned down: a kick ducking a bass or chords gives the classic pumping sound. The presets are the seven on the Rhythm's Side Chain view, from gentle (1) to deep (7).</p>
     </div>
   </section>
 
@@ -350,7 +355,8 @@
       <button class="btn primary big" id="build" type="button">Download pack</button>
       <span class="status" id="build-status"></span>
     </div>
-    <p class="hint">Open the pack in Novation Components and send it to your Circuit Rhythm. It holds RhythmInstGM's instruments in slots 1–112, the chosen drum kit in 113–128, and the song in project slots 1 onwards, so it replaces whatever pack you send it over. In each project, scenes 1 onwards hold the song's sections in order and are saved as one scene chain. Components doesn't take a pack's colour from the file, so set it there after importing.</p>
+    <p class="hint">Open the pack in Novation Components and send it to your Circuit Rhythm. It replaces whatever pack you send it over.</p>
+    <p class="hint tip">It holds RhythmInstGM's instruments in slots 1–112, the chosen drum kit in 113–128, and the song from project slot 1. In each project, the song's sections are in scenes 1 onwards, saved as one scene chain. Components doesn't take a pack's colour from the file, so set it there after importing.</p>
   </section>
 </main>
 
@@ -358,6 +364,7 @@
   <p>Samples: <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins (<a href="../rhythmgm/LICENSE-GeneralUser-GS.txt">licence</a>). Not affiliated with Novation or Focusrite; "Circuit Rhythm" and "Components" are their trademarks.</p>
 </footer>
 
-<script type="module" src="../js/m2r/app.js?v=20261218move"></script>
+<script type="module" src="../js/m2r/app.js?v=20261224ls"></script>
+<script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 // Reading is native-instruments/maschine/js/mxprj.js; the conversion is native-instruments/maschine/js/maschine2midi.js (both also
 // used by the Node tests in native-instruments/maschine/tests/).
 import { readMxprj } from '../mxprj.js?v=20261207s';
-import { projectToMidi, planSounds, patternsOutsideScenes, GM_DRUMS, VERSION } from '../maschine2midi.js?v=20261207s';
+import { projectToMidi, planSounds, patternsOutsideScenes, GM_DRUMS, VERSION } from '../maschine2midi.js?v=20261224ls';
 import { GM_NAMES } from '../../../../novation/circuit/js/midifile.js';
 import { SongPreview, gmFileForChoice, sample as gmSample } from './preview.js?v=20261207s';
 import { readZip } from '../../../../novation/circuit/js/vendor/zip.js';
@@ -118,7 +118,8 @@ async function loadFile(file) {
     $('#layout-hint').textContent = scenes.length
       ? `This project has ${scenes.length} scene${scenes.length > 1 ? 's' : ''} that play${scenes.length > 1 ? '' : 's'} something${left ? `, and ${left} pattern${left > 1 ? 's' : ''} with notes in no scene` : ''}.`
       : 'This project has no scenes that play anything, so every pattern plays, pattern row by pattern row.';
-    $('#load-status').textContent = `${file.name} read.`;
+    $('#load-status').textContent = '';
+    $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
     showSteps(true);
     showPlan();
     preview();

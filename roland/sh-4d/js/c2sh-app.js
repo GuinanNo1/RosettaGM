@@ -4,12 +4,12 @@
 import { GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { loadPack } from '../../../novation/circuit/js/pack.js?v=20261206c2mv3';
 import { GM_DRUMS } from '../../../novation/circuit/js/song.js';
-import { circuitSong, circuitSamples, defaultAssign, orderLabel } from './c2sh-core.js?v=20261213';
+import { circuitSong, circuitSamples, defaultAssign, orderLabel } from './c2sh-core.js?v=20261224ls';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
-import { readSvd, readPattern, isEmpty, arrange, writePatterns, sourceTone, sh4dgmSourceTone, gmKit, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261215g';
-const VERSION = '0.4.1';    // Circuit2SH4d
-import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName, loadToneAudio, toneAudioBtn, stopToneAudio, sh4dgmSetup, sh4dgmIndex, sh4dgmBase, sh4dgmNote, sh4dgmWrites } from './sh4d-ui.js?v=20261215h';
+import { readSvd, readPattern, isEmpty, arrange, writePatterns, sourceTone, sh4dgmSourceTone, gmKit, toneLabel, slotName, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261224ls';
+const VERSION = '0.4.2';    // Circuit2SH4d
+import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName, loadToneAudio, toneAudioBtn, stopToneAudio, sh4dgmSetup, sh4dgmIndex, sh4dgmBase, sh4dgmNote, sh4dgmWrites } from './sh4d-ui.js?v=20261224ls';
 loadToneAudio(new URL('../audio/tones/index.json', import.meta.url));   // ▶ = the tone or kit recorded on an SH-4d
 loadToneAudio(new URL('../audio/sh4dgm/index.json', import.meta.url));  // ▶ for SH4dGM user tones 001-128
 
@@ -43,6 +43,7 @@ dropZone($('#drop-svd'), $('#svd'), async (file) => {
     $('#svd-status').textContent = `SH-4d backup read: ${used} of 128 patterns hold notes (marked • in the pattern list).${/^sh4d\.svd$/i.test(file.name) ? '' : ' Note: the file you save will be named SH4d.svd.'}`;
     state.picked = [null, null, null, null];
     if (state.song) renderParts();
+    $('#drop-svd').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
   } catch (e) { state.svd = null; $('#svd-status').textContent = `Couldn't read ${file.name}: ${e.message}`; }
   showSteps();
 });
@@ -69,6 +70,7 @@ dropZone($('#drop'), $('#file'), async (file) => {
     if (!projects.length) throw new Error('This pack has no projects with notes.');
     state.song = null;
     box.firstChild.click();
+    $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
   } catch (e) { state.song = null; $('#load-status').textContent = `Couldn't read ${file.name}: ${e.message}`; showSteps(); }
 });
 

@@ -193,6 +193,9 @@ hardware recordings stay local; the repo only describes the method.
 
 ## Conventions
 
+- Load step and help on tool pages (24 Dec 2026): `js/loadstep.js` (drop anywhere, wrong-kind message, small box after a
+  load) and `js/infotip.js` at the root. Long help is `<p class="hint tip">` (goes behind the step's i button); keep one short
+  line on the page. Handoff `docs/load-step-handoff.md`; test `node tests/loadstep_check.cjs [files dir]` (port 8765).
 - Every tool page shows its version next to its status badge. Bump it, and
   the `?v=` cache tags on the page's CSS/JS, with each change.
 - Ian is red/green colour blind: refer to Components' pack/project colours by

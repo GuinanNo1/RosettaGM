@@ -7,7 +7,7 @@ import { startPicker } from '../../../js/patview.js?v=20261212dk';
 import { blankPat, patFromPrm, writePat, readBackup, slotName, slotPath, STEPS, SLOTS } from './m2t8-core.js?v=20261212dk';
 import { createPlayer } from './t8-play.js?v=20261212dk';
 
-const VERSION = '0.1';
+const VERSION = '0.1.1';
 const $ = (s) => document.querySelector(s);
 const NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const noteName = (n) => `${NOTE[n % 12]}${Math.floor(n / 12) - 1}`;

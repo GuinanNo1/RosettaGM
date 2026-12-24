@@ -17,10 +17,10 @@
 //   template's Plate Reverb (group A pad 15) and Beat Delay (pad 16).
 import { readZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { guessProgram, guessDrumNotes } from '../../../novation/circuit/js/song.js';
-import { fillProject, FOLD, PPQ } from './m2ms-core.js?v=20261218lv';
-import { wavInfo, safeName } from './c2ms-core.js?v=20261218lv';
+import { fillProject, FOLD, PPQ } from './m2ms-core.js?v=20261224ls';
+import { wavInfo, safeName } from './c2ms-core.js?v=20261224ls';
 
-export const VERSION = '0.2.1';
+export const VERSION = '0.2.2';
 export const GROUPS = 'ABCDEFGH';
 const ZONES = 16;
 const STEP = PPQ / 4;                            // pattern lengths round up to a 1/16 step
