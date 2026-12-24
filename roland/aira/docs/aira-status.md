@@ -14,6 +14,24 @@ patterns run side by side: same slot numbers, same lengths, so a future Deck can
 - Ian's S-1 files: `~/Documents/Claude/Roland/S-1/` (BACKUP, manual). The "S-1 ULTIMATE PATCHES" folder is a
   commercial pack: format examples only, never in the repo.
 
+## s1DECK 0.1 and s1_2MIDI 0.1 (24 Dec 2026, start here)
+
+Built while Ian was away; the choices marked (default) are Claude's and his to change.
+
+- `js/s1-pattern.js`: a whole .PRM pattern as an object, byte for byte, plus every note edit (ties, length, move). `js/s1-files.js`:
+  folder and file picker. `js/s1-play.js`: preview synth. `js/s2m-core.js` / `s2m-app.js`: s1_2MIDI. `js/s1deck-app.js`, `js/s1-midi.js`: s1DECK.
+  `novation/circuit/js/midiwrite.js` gained optional `tempos` and `moves` (controllers, pitch bend).
+- Tests: `node roland/aira/tests/s1_check.mjs [BACKUP dir [out.mid]]`; with the repo root on port 8765,
+  `node roland/aira/tests/s1_page_check.cjs <BACKUP dir> [screenshot dir]` (fake MIDI port). Both pass on Ian's bank 1.
+- s1_2MIDI writes pitch as heard (default); knob motions are off (default), pitch bend always on.
+- s1DECK downloads only the changed patterns (default), so a restore leaves the rest of the S-1 alone.
+- The preview's curves (hertz, seconds) are SH-101 estimates in `APPROX`, labelled as a stand-in on the page. To measure them, Ian runs
+  `tools/calibrate_s1.py` (about 10 minutes) with the probe patterns from `tools/make_s1_probe.mjs`; the recordings also decode
+  `SUBSTEP` and shuffle. Copies: project files and Ian's Mac, `~/Documents/Claude/Roland/S-1/s1DECK tests 0.1/`.
+- Nothing here has been tried on an S-1 yet: restoring an s1DECK file, "Play on my S-1", and `SCALE` other than 1/16 and 8th triplets.
+- Next: put measured curves in `APPROX`; sub steps in the editor, preview and MIDI once decoded; arpeggio types; motion lanes; delay and
+  reverb in the preview; touch scrolling in the roll on phones (drags there edit).
+
 ## Since 0.7
 
 - 0.10 TESTED on Ian's T-8 + S-1 (20 Dec 2026): runs in time, patterns in sync, S-1 range/pitch right (8' = preview pitch confirmed).
@@ -39,9 +57,8 @@ patterns run side by side: same slot numbers, same lengths, so a future Deck can
 
 - J-6 (chord synth) and P-6 (sampler): need a backup from each to read the pattern files; add a writer
   beside s1-core.js, enable the J6/P6 buttons, one zip each. E-4 has no sequencer.
-- s1DECK (`roland/aira/s1deck/`) and s1_2MIDI (`roland/aira/s1-2midi/`): "Planned" pages and menu entries (Ian, 20 Dec 2026); build them next.
 - S-1 effects (Ian, 20 Dec 2026): look at adding some reverb and/or delay to the S-1 patterns in a future build. The pattern
   header already holds them (`DELAY_SW`, `DELAY_LEVEL`, `DELAY_TIME`/`DELAY_TEMPO`, `DELAY_FEEDBACK`, `REVERB_TYPE`, `REVERB_LEVEL`,
   `REVERB_TIME`, … see s1-file-format.md); today they come unchanged from the chosen sound. Idea: an "S-1 effects" choice (keep the
   sound's / none / a little reverb / a little delay), checked by ear on Ian's S-1.
-- S-1 step editing in the editor; per-pattern sound choice; an AIRA Deck that chains the machines.
+- S-1 step editing in MIDI2Aira's editor (or a hand-over to s1DECK); per-pattern sound choice; an AIRA Deck that chains the machines.
