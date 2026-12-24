@@ -122,6 +122,8 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
 - Family folder `roland/aira/` (20 Dec 2026): MIDI2Aira = MIDI2t8 + S-1 (J-6, P-6 later), patterns in the same
   slots and lengths on every machine, one zip per machine. Handoff `roland/aira/docs/aira-status.md`; S-1 format
   `roland/aira/docs/s1-file-format.md`; core `roland/aira/js/s1-core.js`; test `node roland/aira/tests/m2a_check.mjs`.
+- s1DECK (`roland/aira/s1deck/`) and s1_2MIDI (`roland/aira/s1-2midi/`), 0.1, 24 Dec 2026: pattern code `roland/aira/js/s1-pattern.js`;
+  tests `node roland/aira/tests/s1_check.mjs [BACKUP dir]`, `s1_page_check.cjs` (port 8765).
 - Ian's S-1 backup and manual: `~/Documents/Claude/Roland/S-1/`. The commercial patch packs there are format
   examples only: never commit them or anything derived from them.
 

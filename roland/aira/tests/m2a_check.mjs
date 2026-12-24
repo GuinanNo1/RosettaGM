@@ -68,8 +68,10 @@ if (bdir && bdir !== '-') {
   for (const [name, t] of backup) {
     const x = readS1(t);
     const w = writeS1({ head: x.head, length: +headValue(x.head, 'LENG'), tempo: headValue(x.head, 'TEMPO') / 100, steps: x.steps });
+    // Not kept by this simpler writer (s1-pattern.js does, see s1_check.mjs): motions, probability, sub steps, empty voices between notes.
+    const plain = !/PROB=[1-9] *$|SUBSTEP=[1-9]|NOTE([123])=-1 .*NOTE[234]=\d/m.test(t);
     const hasMotion = /MOTION_CC\d\t= (?!-1)/.test(t) || /M\d=(?!-1)\d/.test(t);
-    if (w === t) same++; else if (!hasMotion) { fail++; console.log('FAIL rewrite', name); }
+    if (w === t) same++; else if (!hasMotion && plain) { fail++; console.log('FAIL rewrite', name); }
   }
   console.log(`${backup.size} backup files, ${same} rewrite byte for byte`);
 }

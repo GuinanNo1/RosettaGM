@@ -17,3 +17,67 @@
 .pgrid .s1c.on { background: var(--s1); }
 .pgrid .s1c.tie { background: color-mix(in srgb, var(--s1) 45%, transparent); color: var(--ink); }
 .pgrid .s1c.play { outline: 1px solid var(--accent); }
+
+/* s1_2MIDI and s1DECK */
+.btn.infobtn { min-width: 30px; font-weight: 700; }
+.btn.infobtn.on { box-shadow: inset 0 0 0 1px currentColor; }
+.infopop { position: fixed; z-index: 60; width: min(420px, calc(100vw - 16px)); overflow: auto; white-space: pre-line; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 0.92rem; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25); }
+.t8-pat:has(.s1-thumb) { max-width: 100%; }
+.s1-thumb { max-width: 100%; position: relative; height: 54px; background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px var(--beat)), var(--cell-empty); border-radius: 3px; overflow: hidden; }
+.s1-thumbn { position: absolute; inset: 3px 0; }
+.s1-thumb i { position: absolute; background: var(--s1); border-radius: 1px; }
+.s1-thumb u { position: absolute; top: 0; bottom: 0; width: 6px; background: var(--accent); opacity: 0.35; }
+
+/* s1DECK */
+.s1-tools { display: inline-flex; gap: 6px; margin-left: auto; }
+.s1-say { min-height: 1.5em; margin: 0 0 6px; }
+.s1-rollbox { height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; overscroll-behavior: contain; }
+.s1-roll { --gw: calc(var(--n) * var(--cw)); display: grid; grid-template-columns: 46px var(--gw); width: calc(46px + var(--gw)); font: 0.62rem/13px var(--mono); user-select: none; -webkit-user-select: none; }
+.s1-roll > b, #keys { position: sticky; left: 0; z-index: 4; background: var(--panel); color: var(--muted); border-right: 1px solid var(--line); }
+.s1-roll > .tl { top: 0; z-index: 6; }
+#ruler { position: sticky; top: 0; z-index: 3; height: 20px; display: flex; background: var(--panel); border-bottom: 1px solid var(--line); }
+#ruler u { flex: 0 0 var(--cw); text-decoration: none; text-align: center; line-height: 20px; color: var(--muted); overflow: visible; white-space: nowrap; }
+#ruler u.beat { color: var(--ink); font-weight: 500; }
+#keys b { display: block; height: var(--rh); padding: 0 5px; font-weight: 500; color: var(--ink); border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+#keys b.blk { background: color-mix(in srgb, var(--panel) 72%, var(--ink)); }
+/* Rows: an octave (12 rows from G down, since the roll starts at G9) with the black keys shaded. */
+#grid { position: relative; height: calc(128 * var(--rh)); touch-action: none; cursor: cell;
+  --blk: color-mix(in srgb, var(--ink) 7%, transparent);
+  background:
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc(var(--cw) * var(--beat))),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--line) 45%, transparent) 0 1px, transparent 1px var(--cw)),
+    linear-gradient(180deg, transparent calc(var(--rh) * 1), var(--blk) 0 calc(var(--rh) * 2), transparent 0 calc(var(--rh) * 4), var(--blk) 0 calc(var(--rh) * 5), transparent 0 calc(var(--rh) * 6), var(--blk) 0 calc(var(--rh) * 7), transparent 0 calc(var(--rh) * 8 - 1px), var(--line) 0 calc(var(--rh) * 8), transparent 0 calc(var(--rh) * 9), var(--blk) 0 calc(var(--rh) * 10), transparent 0 calc(var(--rh) * 11), var(--blk) 0) 0 0 / 100% calc(var(--rh) * 12),
+    var(--soft); }
+#notes i { position: absolute; height: calc(var(--rh) - 1px); border-radius: 3px; background: color-mix(in srgb, var(--s1) calc(var(--v) * 100%), var(--soft)); border: 1px solid var(--s1); color: #fff; font: 700 0.6rem/11px var(--mono); padding-left: 2px; cursor: grab; overflow: hidden; }
+#notes i s { position: absolute; right: 0; top: 0; bottom: 0; width: min(9px, 33%); cursor: ew-resize; }
+#notes i.maybe { border-style: dashed; }
+#notes i.sel { outline: 2px solid var(--ink); outline-offset: 0; z-index: 2; }
+#head { position: absolute; top: 0; bottom: 0; width: var(--cw); background: var(--accent); opacity: 0.22; pointer-events: none; }
+.s1-roll > .ln { z-index: 5; padding: 2px 5px; font-weight: 500; border-top: 1px solid var(--line); }
+.s1-lane { position: sticky; z-index: 3; display: flex; background: var(--panel); border-top: 1px solid var(--line); touch-action: none; cursor: ns-resize; }
+.s1-roll > .v, #vel { bottom: 36px; height: 54px; position: sticky; }
+.s1-roll > .p, #prob { bottom: 0; height: 36px; position: sticky; }
+.s1-lane i { flex: 0 0 var(--cw); position: relative; }
+.s1-lane i s { position: absolute; left: 1px; right: 1px; bottom: 0; background: var(--s1); border-radius: 2px 2px 0 0; opacity: 0.75; }
+#prob i s { background: var(--muted); }
+.s1-lane i.sel { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.s1-lane i.off { cursor: default; }
+.s1-insp { min-height: 44px; margin: 8px 0; display: flex; align-items: center; color: var(--muted); }
+#insp { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; color: var(--ink); }
+#insp label { display: inline-flex; gap: 5px; align-items: center; }
+#insp input { width: 4.6em; font: inherit; }
+#in-notes { display: inline-flex; gap: 4px; }
+#in-notes .btn[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent); }
+.s1-sound { margin: 14px 0; border-top: 1px solid var(--line); padding-top: 10px; }
+.s1-sound > summary { font: 600 1rem var(--head); cursor: pointer; margin-bottom: 8px; }
+#sound { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; align-items: start; }
+#sound fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0; padding: 4px 12px 10px; min-width: 0; }
+#sound legend { font: 600 0.92rem var(--head); padding: 0 4px; }
+#sound label { display: grid; grid-template-columns: 7.2em 1fr 2.4em; gap: 8px; align-items: center; min-height: 28px; font-size: 0.9rem; }
+#sound select { font: inherit; grid-column: 2 / -1; justify-self: start; }
+#sound input { width: 100%; min-width: 0; }
+#sound output { font: 0.78rem var(--mono); color: var(--muted); text-align: right; }
+.s1-midi { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; }
+.s1-midi label { display: inline-flex; gap: 5px; align-items: center; }
+.s1-midi #mo-set { display: inline-flex; flex-wrap: wrap; gap: 6px 14px; }
+.s1-midi select { font: inherit; }

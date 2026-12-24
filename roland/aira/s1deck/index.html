@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>s1DECK: Roland S-1 pattern editor (planned)</title>
-<meta name="description" content="s1DECK (planned): make and edit Roland S-1 patterns in your browser, from scratch or from your S-1 backup, and save them for the S-1's RESTORE drive.">
+<title>s1DECK: Roland S-1 pattern editor</title>
+<meta name="description" content="s1DECK makes and edits Roland S-1 patterns in your browser: notes and chords on a piano roll, and each pattern's own sound. Start from blank patterns or your S-1 backup and save them for the S-1's RESTORE folder.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RosettaGM">
-<meta property="og:title" content="s1DECK: Roland S-1 pattern editor (planned)">
-<meta property="og:description" content="s1DECK (planned): make and edit Roland S-1 patterns in your browser, from scratch or from your S-1 backup, and save them for the S-1's RESTORE drive.">
+<meta property="og:title" content="s1DECK: Roland S-1 pattern editor">
+<meta property="og:description" content="s1DECK makes and edits Roland S-1 patterns in your browser: notes and chords on a piano roll, and each pattern's own sound. Start from blank patterns or your S-1 backup and save them for the S-1's RESTORE folder.">
 <meta property="og:url" content="https://guinanno1.github.io/RosettaGM/roland/aira/s1deck/">
 <meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
 <meta property="og:image:width" content="1200">
@@ -23,6 +23,8 @@
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
+<link rel="stylesheet" href="../../t-8/css/t8.css?v=20261212t8g">
+<link rel="stylesheet" href="../css/aira.css?v=20261224s1">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -74,7 +76,7 @@
           <li><a href="../../../teenage-engineering/ep/ep2midi/">EP2MIDI</a></li>
           <li><a href="../../../native-instruments/maschine/maschine2midi/">Maschine2MIDI</a></li>
           <li><a href="../../t-8/t82midi/">t82MIDI</a></li>
-          <li><a href="../s1-2midi/">s1_2MIDI (soon)</a></li>
+          <li><a href="../s1-2midi/">s1_2MIDI</a></li>
           <li><a href="../../sh-4d/sh4d2midi/">SH4d2MIDI</a></li>
           <li><a href="../../../yamaha/seqtrak/seqtrak2midi/">Seqtrak2MIDI</a></li>
           <li class="navhead">Make for Move</li>
@@ -114,7 +116,7 @@
           <li><a href="../../../novation/circuit/rhythmdeck/">RhythmDECK</a></li>
           <li><a href="../../../novation/circuit/rhythmmaker/">RhythmMAKER (soon)</a></li>
           <li><a href="../../t-8/t8deck/">t8DECK</a></li>
-          <li><a href="./" aria-current="page">s1DECK (soon)</a></li>
+          <li><a href="./" aria-current="page">s1DECK</a></li>
           <li><a href="../../sh-4d/sh4ddeck/">SH4dDECK</a></li>
         </ul>
       </li>
@@ -130,19 +132,107 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>s1DECK <span>Roland S-1 patterns, offline</span> <span class="status-tag soon">Planned</span></h1>
+    <h1>s1DECK <span>Make and edit Roland S-1 patterns</span> <em class="badge" title="Version of the s1DECK code running in this page">For testing · <span id="version">v0.1</span></em></h1>
+    <p class="lede">Edit your S-1's patterns in your browser: notes and chords on a piano roll, and the sound that belongs to each pattern. Then load them back into the S-1.</p>
+    <p class="alpha"><b>For testing.</b> Not yet tried on an S-1. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
 <main class="wrap">
-  <section class="panel card">
-    <h2>What it will do</h2>
-    <p>Load your S-1 backup or start from blank patterns, then edit them in your browser: notes and chords (up to four a step) on a piano roll, velocity, gate, ties, sub steps and probability, the pattern's length and tempo, and which sound each pattern uses. Play them back with a stand-in sound and save the patterns for the S-1's <code>RESTORE</code> folder, like <a href="../../t-8/t8deck/">t8DECK</a> does for the T-8.</p>
-    <p>Until then, <a href="../midi2aira/">MIDI2Aira</a> turns MIDI files into S-1 patterns.</p>
+  <section class="panel">
+    <h2><span class="num">1</span> Start from</h2>
+    <p class="t8-start"><label class="btn" for="backup">Load my S-1 BACKUP folder…</label> <input type="file" id="backup" webkitdirectory hidden>
+      <label class="btn" for="files">Load .PRM files…</label> <input type="file" id="files" accept=".prm,.PRM" multiple hidden>
+      <button class="btn" id="blank" type="button">Start with blank patterns</button>
+      <span class="status" id="start-status" role="status">64 blank patterns.</span></p>
+    <p class="hint">For the backup, hold <b>PLAY</b> while you switch the S-1 on, wait a minute or two for the <code>S-1</code> drive, and copy its <code>BACKUP</code> folder to your computer. Nothing is uploaded.</p>
+  </section>
+
+  <section class="panel">
+    <h2><span class="num">2</span> Edit</h2>
+    <div class="patpick">
+      <label>Bank <select id="bank" aria-label="Bank"></select></label>
+      <label>Pattern <select id="num" aria-label="Pattern"></select></label>
+      <span class="pp-transport" id="i-play">
+        <button class="btn primary pp-play" id="play" type="button" aria-pressed="false" title="Loop this pattern (Space)">▶ Play</button>
+        <button class="btn pp-play" id="play-on" type="button" aria-pressed="false" title="Play this pattern and the ones after it, in order">▶▶ Play on</button>
+        <button class="btn" id="stop" type="button">■ Stop</button>
+      </span>
+      <label title="While playing on, show each pattern as it plays"><input type="checkbox" id="follow" checked> Follow</label>
+    </div>
+    <div class="t8-opts">
+      <label>Length <select id="len"></select> steps</label>
+      <label>Step <select id="scale"></select></label>
+      <label>Tempo <input id="tempo" type="number" min="40" max="300" step="0.01"> BPM</label>
+      <label title="The preview plays without shuffle">Shuffle <input id="shuffle" type="number" min="-90" max="90"></label>
+    </div>
+    <p class="t8-patbar"><button class="btn small" id="undo" type="button" title="Ctrl/Cmd + Z">Undo</button> <button class="btn small" id="redo" type="button" title="Shift + Ctrl/Cmd + Z">Redo</button>
+      <button class="btn small" id="copy" type="button">Copy</button> <button class="btn small" id="paste" type="button" disabled>Paste</button> <button class="btn small" id="paste-sound" type="button" disabled>Paste sound only</button>
+      <button class="btn small" id="double" type="button" title="Repeat the pattern after itself, doubling its length">Double</button> <button class="btn small" id="clear" type="button">Clear notes</button>
+      <span class="s1-tools" id="i-roll"><button class="btn small" id="zoom-out" type="button" aria-label="Zoom out">−</button> <button class="btn small" id="zoom-in" type="button" aria-label="Zoom in">+</button></span></p>
+    <p class="status s1-say" id="ed-status" role="status"></p>
+
+    <div class="s1-rollbox" id="rollbox" tabindex="0" aria-label="Piano roll">
+      <div class="s1-roll" id="roll">
+        <b class="tl"></b><div id="ruler"></div>
+        <div id="keys"></div><div id="grid"><div id="notes"></div><div id="head" hidden></div></div>
+        <b class="ln v">Vel</b><div id="vel" class="s1-lane"></div>
+        <b class="ln p">Prob</b><div id="prob" class="s1-lane"></div>
+      </div>
+    </div>
+    <div class="s1-insp">
+      <span id="insp-none">Click the roll to add a note, or a note to select it.</span>
+      <div id="insp" hidden>
+        <b id="in-step"></b> <span id="in-notes"></span>
+        <label>Velocity <input type="number" id="in-vel" min="1" max="127"></label>
+        <label>Length <input type="number" id="in-len" min="0.05" max="64" step="0.05"> steps</label>
+        <label title="For the whole step">Probability <input type="number" id="in-prob" min="10" max="100" step="10">%</label>
+        <span id="in-sub" hidden>Sub steps: type <span id="in-subn"></span> <button class="btn small" id="in-subx" type="button">Remove</button></span>
+        <button class="btn small" id="in-del" type="button">Remove note</button>
+      </div>
+    </div>
+    <p class="hint s1-note" id="motions" hidden>This pattern has recorded knob motions. They stay in the pattern as they are. <button class="btn small" id="clear-motions" type="button">Remove motions</button></p>
+    <p class="hint s1-note" id="arp" hidden>The S-1's arpeggio is set on this pattern, so it will play these notes as an arpeggio. The preview plays them as written.</p>
+
+    <details class="s1-sound" open>
+      <summary>Sound of this pattern</summary>
+      <p class="t8-patbar"><button class="btn small" id="hear" type="button">▶ Hear a note</button> <button class="btn small" id="own-sound" type="button">Back to the original sound</button></p>
+      <div id="sound"></div>
+    </details>
+
+    <div class="s1-midi">
+      <label><input type="checkbox" id="mo-on"> <b>Play on my S-1</b> over USB</label>
+      <span id="mo-set" hidden>
+        <label>to <select id="mo-port" aria-label="MIDI output"></select></label>
+        <label>channel <select id="mo-ch"></select></label>
+        <label><input type="checkbox" id="mo-mute" checked> Mute the preview</label>
+      </span>
+      <span class="status" id="mo-status" role="status"></span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><span class="num">3</span> Save</h2>
+    <p><span id="dirty"></span></p>
+    <p id="all-row" hidden><label><input type="checkbox" id="save-all"> Save all 64 patterns, with the unchanged ones as they were in your backup</label></p>
+    <div class="buildrow">
+      <button class="btn primary big" id="build" type="button">Download (zip)</button>
+      <button class="btn" id="midi" type="button">Save this pattern as a MIDI file</button>
+      <span class="status" id="build-status" role="status"></span>
+    </div>
+    <div class="t8-backup-note" role="note"><b>Back up the S-1 first.</b> Restoring replaces the patterns with the same numbers, notes and sound, and can't be undone.</div>
+    <h3 class="r2e-sub">On the S-1</h3>
+    <ol class="hint steps">
+      <li>Hold <b>PLAY</b> while you switch the S-1 on, and wait for the <code>S-1</code> drive. Copy its <code>BACKUP</code> folder somewhere safe.</li>
+      <li>Unzip the download and copy the <code>.PRM</code> files into the drive's <code>RESTORE</code> folder.</li>
+      <li>Eject the drive, press <b>HOLD</b>, wait for <code>dOnE</code>, then switch the S-1 off and on.</li>
+    </ol>
   </section>
 </main>
+
 <footer class="wrap sitefoot">
-  <p>The T-8 pattern format was first decoded by <a href="https://github.com/wcmCloud/Roland-Aira-Compact-T8">Roland-Aira-Compact-T8</a> and checked against backups from a T-8. Not affiliated with Roland; "T-8", "S-1", "J-6", "P-6" and "AIRA Compact" are Roland's trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+  <p>Not affiliated with Roland; "S-1" and "AIRA Compact" are Roland's trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
+<script type="module" src="../js/s1deck-app.js?v=20261224s1"></script>
 </body>
 </html>

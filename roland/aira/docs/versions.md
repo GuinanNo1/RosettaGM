@@ -2,6 +2,8 @@
 
 | Tool | Version | Date | Notes |
 |---|---|---|---|
+| s1DECK | 0.1 | 24 Dec 2026 | First version, untested on hardware. S-1 patterns from blank or a backup (or single .PRM files): piano roll (notes, ties, gate as note length), velocity and probability rows, length, step size, tempo, shuffle, the main sound settings, copy / paste / paste sound only, undo/redo, stand-in preview, MIDI out to a real S-1 (off by default), download of the changed patterns or all 64, one pattern as MIDI. Motions and sub steps are kept, not edited. |
+| s1_2MIDI | 0.1 | 24 Dec 2026 | First version. One pattern or a run as a MIDI file; ties joined (also across patterns), pitch as heard (range, transpose, chord mode) or as in the steps, tempo changes, pitch bend, knob motions as controllers if wanted. |
 | MIDI2Aira | 0.10.1 | 24 Dec 2026 | Load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged. |
 | MIDI2Aira | 0.10 | 20 Dec 2026 | S-1 octave switch (Ian): the download sets the sound's VCO RANGE to 8' (the preview's pitch, `PREVIEW_RANGE` in s1-core.js) moved by the switch (−3..+2 = 64'..2'), pattern TRANSPOSE 0; "The sound's own range" keeps it. Preview and part ▶ follow the switch. 8' = written MIDI pitch is untested by ear. |
 | MIDI2Aira | 0.9.1 | 20 Dec 2026 | Bars follow the meter most of the song is in (shared `mainMeter`/`alignToMeter` in midifile.js), not the first one: Ian's Wii Shop (3/4 + 2/4 lead-in, then 4/4) now cuts on 4/4 bars. |

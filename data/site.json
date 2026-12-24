@@ -116,7 +116,7 @@
      "status": "alpha",
      "statusText": "For testing",
      "kind": "Roland AIRA Compact: T-8, S-1 (J-6, P-6 planned)",
-     "blurb": "MIDI2Aira turns a MIDI file into patterns for several AIRA Compact machines at once: drums and bass on the T-8, up to four-note parts on the S-1, with the same pattern numbers and lengths on each so they play side by side. One zip per machine for its RESTORE drive. The T-8 tools have their own page."
+     "blurb": "MIDI2Aira turns a MIDI file into patterns for several AIRA Compact machines at once: drums and bass on the T-8, up to four-note parts on the S-1, with the same pattern numbers and lengths on each so they play side by side. One zip per machine for its RESTORE drive. s1DECK makes and edits S-1 patterns, notes and sound; s1_2MIDI saves the patterns in an S-1 backup as a MIDI file. The T-8 tools have their own page."
     },
     {
      "id": "t-8",
@@ -495,8 +495,7 @@
    ],
    "to": [
     "midi"
-   ],
-   "soon": true
+   ]
   },
   {
    "name": "MIDI2SH4d",
@@ -606,8 +605,7 @@
   {
    "name": "s1DECK",
    "path": "roland/aira/s1deck/",
-   "kind": "deck",
-   "soon": true
+   "kind": "deck"
   },
   {
    "name": "SH4dDECK",

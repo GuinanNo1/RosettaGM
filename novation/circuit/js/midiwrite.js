@@ -1,7 +1,9 @@
 // Standard MIDI File (type 1) writer for Circuit2MIDI.
 // song: { ppq, tempo (BPM), name, markers: [{ tick, text }], timeSig (optional [num, den], default [4, 4]),
 //         tracks: [{ name, ch (1-16), program (0-127 or null), controls (optional: [[cc, value]] at the start),
-//                    events: [{ tick, dur, note, vel }] }] }
+//                    events: [{ tick, dur, note, vel }],
+//                    moves (optional: [{ tick, cc, value } | { tick, bend }], bend -8192 to 8191) }],
+//         tempos (optional: [{ tick, tempo }] changes after the start) }
 
 export function writeSMF(song) {
   const chunks = [conductor(song), ...song.tracks.map((t) => noteTrack(t))];
@@ -20,6 +22,7 @@ function conductor(song) {
   ev.push({ tick: 0, order: 0, bytes: meta(0x03, ascii(song.name || 'Circuit2MIDI')) });
   const usPerQ = Math.round(60000000 / song.tempo);
   ev.push({ tick: 0, order: 1, bytes: meta(0x51, [(usPerQ >> 16) & 255, (usPerQ >> 8) & 255, usPerQ & 255]) });
+  for (const t of song.tempos ?? []) { const us = Math.round(60000000 / t.tempo); ev.push({ tick: t.tick, order: 1, bytes: meta(0x51, [(us >> 16) & 255, (us >> 8) & 255, us & 255]) }); }
   const [num, den] = song.timeSig ?? [4, 4];
   ev.push({ tick: 0, order: 2, bytes: meta(0x58, [num, Math.log2(den), den === 8 && num % 3 === 0 ? 36 : 24, 8]) });
   for (const m of song.markers ?? []) ev.push({ tick: m.tick, order: 3, bytes: meta(0x06, ascii(m.text)) });
@@ -31,6 +34,11 @@ function noteTrack(t) {
   const ev = [{ tick: 0, order: 0, bytes: meta(0x03, ascii(t.name)) }];
   if (t.program != null) ev.push({ tick: 0, order: 1, bytes: [0xc0 | ch, t.program & 127] });
   for (const [cc, v] of t.controls ?? []) ev.push({ tick: 0, order: 1, bytes: [0xb0 | ch, cc & 127, v & 127] });
+  // Before the notes of the same tick (order 2.5), so a note starts with its new setting.
+  for (const m of t.moves ?? []) {
+    const b = Math.max(0, Math.min(16383, (m.bend ?? 0) + 8192));
+    ev.push({ tick: m.tick, order: 2.5, bytes: m.cc === undefined ? [0xe0 | ch, b & 127, b >> 7] : [0xb0 | ch, m.cc & 127, m.value & 127] });
+  }
   // One note at a time per pitch: a new note-on ends the one before it.
   const sorted = [...t.events].sort((a, b) => a.tick - b.tick || a.note - b.note);
   const lastOff = new Map();
