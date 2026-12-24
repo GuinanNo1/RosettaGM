@@ -350,6 +350,24 @@ export function transposePart(svd, i, k, by) {
   for (let s = 0; s < 64; s++) for (let j = 0; j < MAX_NOTES; j++) { const o = at + s * STEP + j; if (u8[o] !== 0xff) u8[o] += by; }
   return true;
 }
+// Set one hit of the rhythm part (note = pad 36-62) at `step`, or remove it (vel null). A hit takes the first free
+// of the step's 8 slots; the other slots stay where they are, because bytes 32-39 look like one value per slot
+// (100; probably probability). Factory patterns have gaps between slots too. False (no change) when the step is full.
+export function setHit(svd, i, step, note, vel) {
+  const { u8 } = svd, o = svd.base + i * REC + STEPS_AT + RHYTHM * PART_STEPS + step * STEP;
+  const slots = [...u8.subarray(o, o + MAX_NOTES)], at = slots.indexOf(note);
+  if (vel == null) {
+    if (at >= 0) { u8[o + at] = 0xff; u8[o + 8 + at] = u8[o + 16 + at] = 0x50; }
+    return at >= 0;
+  }
+  const v = Math.max(1, Math.min(127, Math.round(vel)));
+  if (at >= 0) { u8[o + 8 + at] = v; return true; }
+  const j = slots.indexOf(0xff);
+  if (j < 0) return false;
+  if (slots.every((n) => n === 0xff)) u8.set(DEFAULT_TAIL.slice(0, 16), o + 24);   // values left behind by old notes
+  u8[o + j] = note; u8[o + 8 + j] = v; u8[o + 16 + j] = 0x50; u8[o + 32 + j] = 100;
+  return true;
+}
 // Groups of patterns that play together: each pattern chain (from the pattern no other chained
 // pattern leads to) in play order, then every other pattern with notes on its own.
 // Returns [{ slots: [slot...], loop: slot|null, chain: bool }].
@@ -366,6 +384,53 @@ export function patternGroups(svd) {
   for (const p of pats) if (p.chain.len && !used.has(p.slot)) add(p.slot);     // closed loops
   for (const p of pats) if (!used.has(p.slot) && !isEmpty(p)) groups.push({ slots: [p.slot], loop: null, chain: false });
   return groups.sort((a, b) => b.chain - a.chain || a.slots[0] - b.slots[0]);
+}
+
+// ---------- Song -> pattern chain ----------
+// Write a song (seq = [{ slot, times }], end 'loop' | 'stop') as a pattern chain of copies from slot `to` on: the
+// SH-4d keeps one Next Pattern per pattern, so a pattern used twice needs a copy. Entries of one pattern in a row
+// become one copy with a longer Chain Length. A song that stops gets a closing empty pattern with Chain Length
+// OFF (as writePatterns does), unless its last pattern is already empty.
+const MAX_CHAIN = 128;
+export function planSongChain(svd, seq, end) {
+  const out = [];
+  for (const { slot, times } of seq) {
+    let left = times;
+    const last = out[out.length - 1];
+    if (last?.slot === slot) { const n = Math.min(left, MAX_CHAIN - last.times); last.times += n; left -= n; }
+    if (left) out.push({ slot, times: left });
+  }
+  if (end !== 'stop' || !out.length) return out;
+  const last = out[out.length - 1];
+  if (isEmpty(readPattern(svd, last.slot))) { last.blank = true; if (last.times > 1) { last.times--; out[out.length - 1] = { slot: last.slot, times: last.times }; out.push({ slot: last.slot, times: 1, blank: true }); } }
+  else out.push({ slot: last.slot, times: 1, blank: true });
+  return out;
+}
+// First run of n patterns with no notes that no chain uses (null if there is none).
+export function freeRun(svd, n) {
+  const used = new Set(patternGroups(svd).flatMap((g) => g.slots));
+  for (let i = 0, run = 0; i < PATTERNS; i++) { run = used.has(i) ? 0 : run + 1; if (n && run === n) return i - n + 1; }
+  return null;
+}
+// In place; the caller keeps the old records for undo. Returns the slots written.
+export function writeSongChain(svd, plan, end, to) {
+  if (!plan.length || to < 0 || to + plan.length > PATTERNS) throw new Error("The song doesn't fit from that pattern on.");
+  const { u8 } = svd, at = (i) => svd.base + i * REC;
+  const recs = plan.map((e) => u8.slice(at(e.slot), at(e.slot) + REC));   // read all first: the runs may overlap
+  plan.forEach((e, n) => {
+    const r = at(to + n), last = n === plan.length - 1;
+    u8.set(recs[n], r);
+    if (e.blank) for (let k = 0; k < PARTS; k++) {
+      u8[r + LEN_AT + k * LEN_BLOCK + 2] = 31;
+      for (let s = 0; s < 64; s++) { const o = r + STEPS_AT + k * PART_STEPS + s * STEP; u8.fill(0xff, o, o + 8); u8.fill(0x50, o + 8, o + 24); u8.set(DEFAULT_TAIL, o + 24); }
+    }
+    if (e.blank) for (let j = 0; j < 16; j++) u8[r + j] = 'SONG END'.padEnd(16).charCodeAt(j);
+    // One pattern that loops needs no chain.
+    u8[r + CHAIN_AT] = e.blank || plan.length === 1 ? 0 : e.times;
+    u8[r + CHAIN_AT + 1] = last && !e.blank && plan.length > 1 ? to + 1 : 0;
+  });
+  if (plan.length > 1 && svd.sysChain != null) { u8[svd.sysChain] = 1; svd.chainOn = true; }
+  return plan.map((_, n) => to + n);
 }
 
 // ---------- User tones (PATc) ----------

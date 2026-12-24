@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
-<link rel="stylesheet" href="../css/sh4d.css?v=20261213fd">
+<link rel="stylesheet" href="../css/sh4d.css?v=20261224b">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -130,8 +130,8 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>SH4dDECK <span>Roland SH-4d pattern chains</span> <em class="badge" title="Version of the SH4dDECK code running in this page">For testing · <span id="version">v0.3.1</span></em></h1>
-    <p class="lede">Load your SH-4d backup and pick a pattern chain: change each part's tone, octave, level, pan, mute and effect sends for every pattern in the chain at once, or for one pattern, then save the backup and restore it.</p>
+    <h1>SH4dDECK <span>Roland SH-4d pattern chains</span> <em class="badge" title="Version of the SH4dDECK code running in this page">For testing · <span id="version">v0.5</span></em></h1>
+    <p class="lede">Load your SH-4d backup and pick a pattern chain: change each part's tone, octave, level, pan, mute and effect sends for every pattern in the chain at once, or for one pattern, edit the drums, then save the backup and restore it. You can also build a song from its patterns.</p>
     <p class="alpha"><b>For testing.</b> Tones and octaves use parts of the backup that have restored on an SH-4d. Levels, pan, mute and the effect sends were confirmed against a backup saved on an SH-4d, and a file edited here has restored fine on the unit. Pattern level is still a guess. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
@@ -168,22 +168,77 @@
       <span class="sh-scope-pat" id="scope-pat"><label>Bank <select id="scope-bank" aria-label="Pattern bank"></select></label>
       <label>Number <select id="scope-num" aria-label="Pattern number"></select></label></span>
       <button class="btn" id="undo" type="button">Undo</button>
+      <span id="mix-help"></span>
     </div>
     <div class="sh-mixwrap">
       <table class="sh-mixer" id="mix"></table>
     </div>
     <p class="status" id="mix-status"></p>
-    <p class="hint">Laid out like the SH-4d's MIXER screen: one column per part. <b>Level</b> is the MIXER volume (the OSC sliders on the unit); <b>Part level</b> is a second volume stored with the part (the AMP LEVEL knob, or Level in PATTERN SETTINGS). The two multiply, so either one turns a part down. <b>Pattern</b> is the whole pattern's volume. Reverb, Chorus and Delay are the part's sends to the pattern effects; on the rhythm part each instrument's own send is multiplied by these. A dimmed fader with an empty box means the patterns differ: moving it sets them all. Octave moves every note of the part. The tone picker lists the SH-4d's preset tones by OSC model, then your own user tones.</p>
     <div class="transport">
       <button class="btn primary" id="play" type="button">Play</button>
       <span class="status" id="play-status"></span>
     </div>
     <p class="hint">Play is a rough sketch of the notes with simple browser sounds (muted parts left out), not the SH-4d's tones. Click a pattern to change just that one.</p>
     <div class="sh-pats" id="rolls"></div>
+    <h3 class="sh-sub">Drum grid <span id="dg-help"></span></h3>
+    <div class="sh-opts">
+      <span class="dg-nav"><button class="btn small" id="dg-prev" type="button" aria-label="Previous pattern">‹</button> <b id="dg-name"></b> <button class="btn small" id="dg-next" type="button" aria-label="Next pattern">›</button></span>
+      <button class="btn small" id="dg-loop" type="button">Loop drums</button>
+      <button class="btn small" id="dg-undo" type="button">Undo</button>
+      <label><input type="checkbox" id="dg-all"> Show all 27 pads</label>
+    </div>
+    <div class="dg-wrap"><div class="dg-grid" id="dg-grid" role="group" aria-label="Drum grid"></div></div>
+    <div class="sh-opts dg-tools">
+      <b id="dg-sel">New hits</b>
+      <label>Velocity <input type="range" id="dg-vel" min="1" max="127" value="100"> <input type="number" id="dg-velout" min="1" max="127" value="100" aria-label="Velocity value"></label>
+      <button class="btn small" id="dg-del" type="button">Remove hit</button>
+      <span class="status" id="dg-status" role="status"></span>
+    </div>
+  </section>
+
+  <section class="panel after-load" id="step-song" hidden>
+    <h2><span class="num">4</span> Build a song</h2>
+    <p class="hint">Put patterns in any order and repeat them, then play the song live or write it into the backup.</p>
+    <div class="sh-opts">
+      <label>Song <select id="song-pick"></select></label>
+      <label>Name <input type="text" id="song-name" maxlength="40"></label>
+      <label>At the end <select id="song-end"><option value="loop">start again</option><option value="stop">stop</option></select></label>
+      <button class="btn small" id="song-new" type="button">New song</button>
+    </div>
+    <ol class="song-list" id="song-list"></ol>
+    <p class="status" id="song-total"></p>
+    <div class="sh-opts">
+      <label>Bank <select id="song-bank" aria-label="Bank of the pattern to add"></select></label>
+      <label>Pattern <select id="song-num" aria-label="Pattern to add"></select></label>
+      <button class="btn" id="song-add" type="button">Add pattern</button>
+      <button class="btn" id="song-add-chain" type="button">Add all from step 2</button>
+      <button class="btn" id="song-clear" type="button">Clear</button>
+    </div>
+    <h3 class="sh-sub">Write it into the backup <span id="song-write-help"></span></h3>
+    <div class="sh-opts">
+      <label>From bank <select id="song-to-bank" aria-label="Bank to write to"></select></label>
+      <label>Pattern <select id="song-to-num" aria-label="First pattern to write"></select></label>
+      <button class="btn" id="song-write" type="button">Write as a chain</button>
+    </div>
+    <p class="status" id="song-write-status" role="status"></p>
+    <h3 class="sh-sub">Play it live over USB <span id="song-help"></span></h3>
+    <p class="hint">The SH-4d plays, this page tells it which pattern comes next. Not tried on an SH-4d yet. You hear what is on the SH-4d now, not changes made here.</p>
+    <ul class="warnings" id="song-warn" hidden><li>Some of these patterns also have a chain stored in them. Turn Pattern Chain off in the SH-4d's SYSTEM SETTINGS, or it will follow that chain too.</li></ul>
+    <p class="hint"><b>Before you connect:</b> write any pattern you're editing on the SH-4d. Changing pattern drops edits that aren't written.</p>
+    <div class="transport">
+      <button class="btn primary" id="song-connect" type="button">Connect to the SH-4d</button>
+      <span class="status" id="song-status" role="status"></span>
+    </div>
+    <div class="sh-opts" id="song-ports" hidden>
+      <label>MIDI in <select id="song-in"></select></label>
+      <label>MIDI out <select id="song-out"></select></label>
+      <label>Ctrl Ch <select id="song-ch"></select></label>
+      <label title="If patterns change late or not at all, try the other setting">Ask for the next pattern <select id="song-early"><option value="beat">a beat before the end</option><option value="start">as soon as possible</option></select></label>
+    </div>
   </section>
 
   <section class="panel after-load" hidden>
-    <h2><span class="num">4</span> Save</h2>
+    <h2><span class="num">5</span> Save</h2>
     <div class="transport">
       <button class="btn primary" id="save" type="button">Download SH4d.svd</button>
       <span class="status" id="save-status"></span>
@@ -193,8 +248,8 @@
 </main>
 
 <footer class="wrap sitefoot">
-  <p>The SH-4d backup format was decoded by RosettaGM from backups of an SH-4d; tone names are from Roland's SH-4d Reference Manual. Not affiliated with Roland; "SH-4d" is Roland's trademark. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+  <p>The SH-4d backup format was decoded by RosettaGM from backups of an SH-4d; tone names are from Roland's SH-4d Reference Manual. Playing a song follows the idea of <a href="https://github.com/h1romas4/sh4d-chain">sh4d-chain</a> by h1romas4. Not affiliated with Roland; "SH-4d" is Roland's trademark. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/sh4ddeck-app.js?v=20261215h"></script>
+<script type="module" src="../js/sh4ddeck-app.js?v=20261224b"></script>
 </body>
 </html>

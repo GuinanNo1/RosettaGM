@@ -164,6 +164,8 @@ export function toneAudioBtn(getTone) {
 export function hitAudioBtn(getHit) {
   return audioBtn(() => { const h = getHit(); return h ? toneHits[`86.64.${h.pc}.${h.note}`] ?? null : null; }, 'Hear this pad of the kit (recorded on an SH-4d)');
 }
+// Recording of one pad of a preset kit (kit 0-based), or null.
+export const hitUrl = (pc, note) => toneHits[`86.64.${pc}.${note}`] ?? null;
 function audioBtn(getUrl, title) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'playbtn'; b.innerHTML = PLAY_ICON; b.title = title;
