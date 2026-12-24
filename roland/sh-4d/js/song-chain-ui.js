@@ -2,7 +2,7 @@
 // into the backup as a pattern chain (writeSongChain in sh4d-core.js).
 import { readPattern, chainFrom, slotName, isEmpty, PATTERNS, planSongChain, freeRun } from './sh4d-core.js?v=20261224b';
 import { ChainPlayer, patternClocks, cleanSong, MAX_TIMES, PPQN } from './song-chain.js?v=20261224b';
-import { infoTip } from '../../../novation/circuit/js/pw/infotip.js?v=20261224sh';
+import { infoTip } from '../../../js/infotip.js?v=20261224a';
 import { esc } from './sh4d-ui.js?v=20261224b';
 
 const $ = (s) => document.querySelector(s);

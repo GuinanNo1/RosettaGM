@@ -2,6 +2,7 @@
 
 | Tool | Version | Date | Notes |
 |---|---|---|---|
+| s1DECK, s1_2MIDI | 0.1.1 | 24 Dec 2026 | The BACKUP folder or .PRM files can be dropped anywhere on the page; a wrong kind of file gets a message with links; how to get the backup is behind an i button (`docs/load-step-handoff.md`). Patterns and MIDI are unchanged. |
 | s1DECK | 0.1 | 24 Dec 2026 | First version, untested on hardware. S-1 patterns from blank or a backup (or single .PRM files): piano roll (notes, ties, gate as note length), velocity and probability rows, length, step size, tempo, shuffle, the main sound settings, copy / paste / paste sound only, undo/redo, stand-in preview, MIDI out to a real S-1 (off by default), download of the changed patterns or all 64, one pattern as MIDI. Motions and sub steps are kept, not edited. |
 | s1_2MIDI | 0.1 | 24 Dec 2026 | First version. One pattern or a run as a MIDI file; ties joined (also across patterns), pitch as heard (range, transpose, chord mode) or as in the steps, tempo changes, pitch bend, knob motions as controllers if wanted. |
 | MIDI2Aira | 0.10.1 | 24 Dec 2026 | Load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged. |

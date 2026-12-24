@@ -4,7 +4,7 @@
 import { readPattern, setHit, slotName, gmDrumName, DRUM_LO, DRUM_HI, RHYTHM, MAX_NOTES } from './sh4d-core.js?v=20261224b';
 import { patternClocks, PPQN } from './song-chain.js?v=20261224b';
 import { esc, hitUrl } from './sh4d-ui.js?v=20261224b';
-import { infoTip } from '../../../novation/circuit/js/pw/infotip.js?v=20261224sh';
+import { infoTip } from '../../../js/infotip.js?v=20261224a';
 
 const $ = (s) => document.querySelector(s);
 const HELP = `Click an empty step to add a hit, a hit to hear and select it, and double-click a hit to remove it. Velocity sets new hits and the selected one.

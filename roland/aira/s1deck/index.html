@@ -22,9 +22,9 @@
 <link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
-<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
+<link rel="stylesheet" href="../../../css/app.css?v=20261224lt">
 <link rel="stylesheet" href="../../t-8/css/t8.css?v=20261212t8g">
-<link rel="stylesheet" href="../css/aira.css?v=20261224s1">
+<link rel="stylesheet" href="../css/aira.css?v=20261224lt">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -133,7 +133,7 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>s1DECK <span>Make and edit Roland S-1 patterns</span> <em class="badge" title="Version of the s1DECK code running in this page">For testing · <span id="version">v0.1</span></em></h1>
+    <h1>s1DECK <span>Make and edit Roland S-1 patterns</span> <em class="badge" title="Version of the s1DECK code running in this page">For testing · <span id="version">v0.1.1</span></em></h1>
     <p class="lede">Edit your S-1's patterns in your browser: notes and chords on a piano roll, and the sound that belongs to each pattern. Then load them back into the S-1.</p>
     <p class="alpha"><b>For testing.</b> Not yet tried on an S-1. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
@@ -142,11 +142,12 @@
 <main class="wrap">
   <section class="panel">
     <h2><span class="num">1</span> Start from</h2>
-    <p class="t8-start"><label class="btn" for="backup">Load my S-1 BACKUP folder…</label> <input type="file" id="backup" webkitdirectory hidden>
+    <p class="t8-start" data-drop><label class="btn" for="backup">Load my S-1 BACKUP folder…</label> <input type="file" id="backup" webkitdirectory hidden>
       <label class="btn" for="files">Load .PRM files…</label> <input type="file" id="files" accept=".prm,.PRM" multiple hidden>
       <button class="btn" id="blank" type="button">Start with blank patterns</button>
       <span class="status" id="start-status" role="status">64 blank patterns.</span></p>
-    <p class="hint">For the backup, hold <b>PLAY</b> while you switch the S-1 on, wait a minute or two for the <code>S-1</code> drive, and copy its <code>BACKUP</code> folder to your computer. Nothing is uploaded.</p>
+    <p class="hint">Or drop the <code>BACKUP</code> folder or <code>.PRM</code> files anywhere on the page. Nothing is uploaded.</p>
+    <p class="hint tip"><b>Getting the backup:</b> hold <b>PLAY</b> while you switch the S-1 on and wait a minute or two for the <code>S-1</code> drive. Copy its <code>BACKUP</code> folder to your computer and use that copy.</p>
   </section>
 
   <section class="panel">
@@ -234,6 +235,7 @@
 <footer class="wrap sitefoot">
   <p>Not affiliated with Roland; "S-1" and "AIRA Compact" are Roland's trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/s1deck-app.js?v=20261224s1"></script>
+<script type="module" src="../js/s1deck-app.js?v=20261224lt"></script>
+<script type="module" src="../../../js/loadstep.js?v=20261224lt"></script>
 </body>
 </html>
