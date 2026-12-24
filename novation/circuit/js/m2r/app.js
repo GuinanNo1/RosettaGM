@@ -15,10 +15,10 @@ import { sourceMix, mixControls } from './mix.js?v=20261116m2r20';
 import { sceneOrder, defaultOrderKind, PPQ } from '../song.js';
 import { packKits, checkRhythmPack, describeBase } from './basepack.js?v=20261218base';
 
-// Shown next to "For testing" (from the code actually running, so a stale cached page shows
+// Shown beside the title (from the code actually running, so a stale cached page shows
 // its own version). Bump it, with a line in help.html's version list, on every change.
-export const VERSION = '0.32';
-export const VERSION_DATE = '18 Dec 2026';
+export const VERSION = '0.32.2';
+export const VERSION_DATE = '24 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
 const DRUM_KITS = ['Std', 'Room', 'Power', 'Elec', '808', 'Jazz', 'Brush', 'Orch'];

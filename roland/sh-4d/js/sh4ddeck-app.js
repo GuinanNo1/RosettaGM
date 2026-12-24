@@ -3,14 +3,14 @@
 // then save SH4d.svd. Reader and field offsets: sh4d-core.js (readMix / setMix / patternGroups).
 import { readSvd, readPattern, partNotes, patternGroups, chainFrom, readMix, setMix, transposePart, toneIndex, slotName, writeSongChain, REC, PARTS } from './sh4d-core.js?v=20261224b';
 import { esc, loadTones, tonePicker, drawRoll, makePlayer, download, noteName, partName, PART_VARS, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261224b';
-import { drumGrid } from './drum-grid.js?v=20261224b';
-import { songPanel } from './song-chain-ui.js?v=20261224b';
-import { infoTip } from '../../../novation/circuit/js/pw/infotip.js?v=20261224sh';
+import { drumGrid } from './drum-grid.js?v=20261224lt';
+import { songPanel } from './song-chain-ui.js?v=20261224lt';
+import { infoTip } from '../../../js/infotip.js?v=20261224a';
 
-const VERSION = '0.5';
+const VERSION = '0.5.1';
 const $ = (s) => document.querySelector(s);
 $('#version').textContent = `v${VERSION}`;
-const state = { svd: null, idx: null, groups: [], g: -1, scope: 'all', dirty: new Set(), undo: [] };
+const state = { svd: null, idx: null, groups: [], g: -1, scope: 'all', dirty: new Set(), undo: [], unsaved: false, file: '' };
 const tonesReady = loadTones(new URL('../data/sh4d-tones.json?v=20261212e', import.meta.url)).then((t) => (state.tones = t));
 const audioReady = loadToneAudio(new URL('../audio/tones/index.json', import.meta.url));
 
@@ -36,14 +36,16 @@ const zone = $('#drop-svd');
 ['dragleave', 'drop'].forEach((e) => zone.addEventListener(e, () => zone.classList.remove('over')));
 zone.addEventListener('drop', (ev) => { ev.preventDefault(); if (ev.dataTransfer.files[0]) load(ev.dataTransfer.files[0]); });
 $('#svd').addEventListener('change', (ev) => { if (ev.target.files[0]) load(ev.target.files[0]); });
+const loaded = () => zone.dispatchEvent(new CustomEvent('loaded', { detail: state.file }));   // the box shrinks (js/loadstep.js)
 
 async function load(file) {
+  if (state.unsaved && !confirm('Load another backup? Your changes to this one will be lost.')) { loaded(); return; }
   player.stop(); grid.stop(); stopToneAudio();
   $('#svd-status').textContent = `Reading ${file.name}…`;
   try {
     await tonesReady; await audioReady;
     const svd = readSvd(await file.arrayBuffer());
-    Object.assign(state, { svd, idx: toneIndex(state.tones, svd.userNames), groups: patternGroups(svd), g: -1, scope: 'all', undo: [] });
+    Object.assign(state, { svd, idx: toneIndex(state.tones, svd.userNames), groups: patternGroups(svd), g: -1, scope: 'all', undo: [], unsaved: false, file: file.name });
     state.dirty.clear();
     const chains = state.groups.filter((g) => g.chain).length;
     $('#svd-status').textContent = `SH-4d backup read: ${chains} pattern chain${chains === 1 ? '' : 's'} and ${state.groups.length - chains} other pattern${state.groups.length - chains === 1 ? '' : 's'} with notes.`;
@@ -51,8 +53,9 @@ async function load(file) {
     if (state.groups.length) pickGroup(state.groups.findIndex((g) => g.chain) >= 0 ? state.groups.findIndex((g) => g.chain) : 0);
     songUi.load();
     document.querySelectorAll('.after-load').forEach((e) => { e.hidden = false; });
+    loaded();
   } catch (e) {
-    state.svd = null; $('#svd-status').textContent = `Couldn't read ${file.name}: ${e.message}`;
+    state.svd = null; state.unsaved = false; $('#svd-status').textContent = `Couldn't read ${file.name}: ${e.message}`;
     document.querySelectorAll('.after-load').forEach((e) => { e.hidden = true; });
   }
 }
@@ -100,12 +103,13 @@ function edit(slots, fn) {
   state.undo.push(slots.map((s) => [s, state.svd.u8.slice(state.svd.base + s * REC, state.svd.base + (s + 1) * REC)]));
   if (state.undo.length > 200) state.undo.shift();
   const ok = fn();
-  slots.forEach((s) => state.dirty.add(s));
+  slots.forEach((s) => state.dirty.add(s)); state.unsaved = true;
   renderAll(); renderGroups();
   return ok;
 }
 $('#undo').addEventListener('click', () => {
   const u = state.undo.pop(); if (!u) return;
+  state.unsaved = true;
   for (const [s, bytes] of u) state.svd.u8.set(bytes, state.svd.base + s * REC);
   if (u.song) {   // a song written as a chain: the groups change back too
     for (const s of u.song.clean) state.dirty.delete(s);
@@ -129,7 +133,7 @@ function writeChain(plan, end, to) {
   u.song = { chainOn: state.svd.chainOn, clean: slots.filter((s) => !state.dirty.has(s)), from: state.groups[state.g]?.slots[0] };
   state.undo.push(u);
   writeSongChain(state.svd, plan, end, to);
-  slots.forEach((s) => state.dirty.add(s));
+  slots.forEach((s) => state.dirty.add(s)); state.unsaved = true;
   regroup(to);
   songUi.refresh();
 }
@@ -279,6 +283,6 @@ $('#play').addEventListener('click', () => {
 // ---------- save ----------
 $('#save').addEventListener('click', () => {
   player.stop();
-  download(state.svd.u8, 'SH4d.svd');
+  download(state.svd.u8, 'SH4d.svd'); state.unsaved = false;
   $('#save-status').textContent = `Saved SH4d.svd with ${state.dirty.size} changed pattern${state.dirty.size === 1 ? '' : 's'}. Keep it in its own folder; restore exactly this one file.`;
 });

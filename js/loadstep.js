@@ -32,6 +32,9 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 
 // ---------- load boxes ----------
 const zones = [...document.querySelectorAll('label.drop')].map((box) => ({ box, input: box.querySelector('input[type=file]') })).filter((z) => z.input);
+// The S-1 pages load a folder or many small files with buttons: <p data-drop> round the pickers. The page takes a drop with
+//   $('[data-drop]').addEventListener('files', (e) => load(e.detail));   // Files, with webkitRelativePath set
+for (const box of document.querySelectorAll('[data-drop]')) zones.push({ box, input: box.querySelector('input[type=file][accept]'), many: true });
 const shown = (z) => z.box.getClientRects().length > 0;
 const takes = (z) => (z.input.accept.toLowerCase().match(/\.[a-z0-9]+/g) ?? []).map((e) => e.slice(1));
 const hasFiles = (e) => [...(e.dataTransfer?.types ?? [])].includes('Files');
@@ -83,6 +86,23 @@ function boxFor(name) {
   const ext = extOf(name);
   return list.find((z) => takes(z).includes(ext)) ?? list[0];
 }
+// Every file of a drop, folders opened. The entries have to be taken before the first await.
+async function allFiles(dt) {
+  const list = [...dt.items].map((i) => i.webkitGetAsEntry?.()).filter(Boolean), out = [];
+  if (!list.length) return [...dt.files];
+  while (list.length) {
+    const e = list.shift();
+    if (e.isFile) {
+      const f = await new Promise((ok, no) => e.file(ok, no));
+      Object.defineProperty(f, 'webkitRelativePath', { value: e.fullPath.replace(/^\//, '') });
+      out.push(f);
+    } else {
+      const dir = e.createReader();
+      for (let part; (part = await new Promise((ok, no) => dir.readEntries(ok, no))).length;) list.push(...part);   // 100 at a time
+    }
+  }
+  return out;
+}
 const droppedFolder = (dt) => [...(dt.items ?? [])].some((i) => i.webkitGetAsEntry?.()?.isDirectory);
 
 let passing = false;
@@ -111,6 +131,14 @@ if (zones.length) {
     e.preventDefault(); unlight();
     const z = e.dataTransfer.files[0] && boxFor(e.dataTransfer.files[0].name);
     if (!z || passing) return;
+    if (z.many) {
+      const one = e.dataTransfer.files.length === 1 && !droppedFolder(e.dataTransfer) && wrongKind(z, e.dataTransfer.files[0].name);
+      clearNote(z);
+      if (one) tell(z, one);
+      else allFiles(e.dataTransfer).catch(() => []).then((files) => z.box.dispatchEvent(new CustomEvent('files', { detail: files })));
+      z.box.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     passing = true;
     z.box.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: e.dataTransfer }));
     passing = false;
@@ -126,6 +154,7 @@ if (zones.length) {
       const bad = f && z.input.files.length === 1 && wrongKind(z, f.name);
       if (bad) { e.stopImmediatePropagation(); tell(z, bad); z.input.value = ''; }
     }, true);
+    if (z.many) { z.box.addEventListener('change', () => clearNote(z), true); continue; }
     z.box.addEventListener('loaded', (e) => {
       clearNote(z);
       z.done ??= z.box.appendChild(el('span', 'drop-done'));
