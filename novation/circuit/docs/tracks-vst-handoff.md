@@ -1,5 +1,7 @@
 # TracksVST: handoff (feasibility study, 17 Dec 2026)
 
+**Built on 24 Dec 2026 as CircuitVST: read `circuitvst-handoff.md` instead.** This page is the study before it.
+
 Study only, nothing built. Ian asked whether the TracksDECK / TracksMAKER synth could become a VST3 for the
 Maschine+ (system 2.4.0 loads custom Linux x86-64 VST2/VST3 plugins from the SD card) and other hosts, as a
 portable Circuit Tracks patch player. Ian (17 Dec): parked until he says go. His view: TracksGM itself matters
