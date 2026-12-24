@@ -4,15 +4,15 @@
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { writeSMF } from '../../../novation/circuit/js/midiwrite.js?v=20261224s1';
 import { startPicker } from '../../../js/patview.js?v=20261212bk';
-import { infoTip } from '../../../novation/circuit/js/pw/infotip.js?v=20261224s1';
+import { infoTip } from '../../../js/infotip.js?v=20261224a';
 import { readFiles } from './s1-files.js?v=20261224s1';
 import * as P from './s1-pattern.js?v=20261224s1';
 import { s1Name, S1_STEPS, RANGE_FEET, ASSIGN } from './s1-core.js?v=20261224s1';
-import { toSong } from './s2m-core.js?v=20261224s1';
+import { toSong } from './s2m-core.js?v=20261224lt';
 import { createS1Player } from './s1-play.js?v=20261224s1';
 import { S1Midi } from './s1-midi.js?v=20261224s1';
 
-const VERSION = '0.1';
+const VERSION = '0.1.1';
 const $ = (s) => document.querySelector(s);
 const NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const noteName = (n) => `${NOTE[n % 12]}${Math.floor(n / 12) - 1}`;
@@ -40,14 +40,16 @@ function begin(files) {
   renderAll();
 }
 const okToLose = () => !changedSlots().length || confirm('Start again? Your changes to the patterns will be lost.');
-for (const id of ['#backup', '#files']) $(id).addEventListener('change', async (ev) => {
-  const m = await readFiles([...ev.target.files]); ev.target.value = '';
+async function load(files) {
+  const m = await readFiles(files);
   if (!m.size) { $('#start-status').textContent = 'No S-1 pattern files found there. Pick the BACKUP folder from the S-1 drive, or S1_PTN….PRM files.'; return; }
   if (!okToLose()) return;
   begin(m);
   const n = state.pats.filter(P.hasNotes).length;
   $('#start-status').textContent = `Loaded ${m.size} pattern file${m.size === 1 ? '' : 's'}, ${n} with notes${m.size < P.SLOTS ? '. The other patterns are blank here' : ''}.`;
-});
+}
+for (const id of ['#backup', '#files']) $(id).addEventListener('change', (ev) => { load([...ev.target.files]); ev.target.value = ''; });
+$('[data-drop]').addEventListener('files', (ev) => load(ev.detail));   // dropped anywhere on the page (js/loadstep.js)
 $('#blank').addEventListener('click', () => { if (!okToLose()) return; begin(null); $('#start-status').textContent = '64 blank patterns.'; });
 addEventListener('beforeunload', (ev) => { if (state.unsaved) ev.preventDefault(); });
 

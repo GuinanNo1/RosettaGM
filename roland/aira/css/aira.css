@@ -19,9 +19,6 @@
 .pgrid .s1c.play { outline: 1px solid var(--accent); }
 
 /* s1_2MIDI and s1DECK */
-.btn.infobtn { min-width: 30px; font-weight: 700; }
-.btn.infobtn.on { box-shadow: inset 0 0 0 1px currentColor; }
-.infopop { position: fixed; z-index: 60; width: min(420px, calc(100vw - 16px)); overflow: auto; white-space: pre-line; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 0.92rem; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25); }
 .t8-pat:has(.s1-thumb) { max-width: 100%; }
 .s1-thumb { max-width: 100%; position: relative; height: 54px; background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px var(--beat)), var(--cell-empty); border-radius: 3px; overflow: hidden; }
 .s1-thumbn { position: absolute; inset: 3px 0; }
