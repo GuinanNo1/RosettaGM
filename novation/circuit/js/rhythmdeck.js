@@ -4,11 +4,11 @@
 // model and player are js/rd/rproject.js and js/rd/rplayer.js; Save writes the project back into
 // the browser's copy of the pack (js/rhythm.js writeRhythm), Download pack writes the zip.
 import { readZip, writeZipDeflate } from './vendor/zip.js';
-import { RhythmProject, packProjects } from './rd/rproject.js?v=20261224w';
+import { RhythmProject, packProjects } from './rd/rproject.js?v=20261224g';
 import { SampleSlots, toRhythmSample, canonical, SAMPLE_LIMIT, MAX_SECONDS, SLOTS } from './rd/samples.js?v=20261224x';
 import { fitName } from './names.js';
-import { buildPanel } from './rd/rpanel.js?v=20261224f';
-import { MACRO_KEYS, MACRO_DEFAULTS, hpHz, lpHz } from './rd/rplayer.js?v=20261219mo';
+import { buildPanel } from './rd/rpanel.js?v=20261224g';
+import { MACRO_KEYS, MACRO_DEFAULTS, hpHz, lpHz } from './rd/rplayer.js?v=20261224g';
 import { rhythmTuneSemis } from './c2c/macros.js';
 import { MidiKeys } from './pw/keys.js?v=20261122a';
 import { infoTip } from './pw/infotip.js?v=20261222i';

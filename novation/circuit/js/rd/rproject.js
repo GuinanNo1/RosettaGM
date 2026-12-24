@@ -12,7 +12,8 @@
 import { readProject, isEmpty } from '../pack.js?v=20261218rd';
 import { songOf, renderSong, STEP_TICKS, PPQ } from '../song.js?v=20261218rd';
 import { writeRhythm, NO_SAMPLE } from '../rhythm.js?v=20261224w';
-import { RhythmPlayer, MACRO_KEYS } from './rplayer.js?v=20261219mo';
+import { RhythmPlayer, MACRO_KEYS } from './rplayer.js?v=20261224g';
+import { GridFx } from './gridfx.js?v=20261224g';
 import { DELAY_PRESETS, REVERB_PRESETS, SIDECHAIN_PRESETS } from '../fx.js';
 
 export const ROW = { sample: 0, mode: 1, reverse: 2, choke: 3, slice: 4, slices: 5, macros: 10, level: 26, pan: 27, reverb: 28, delay: 29, sc: 32 };
@@ -84,6 +85,7 @@ export class RhythmProject {
   constructor(opts) {
     this.o = opts;
     this.player = new RhythmPlayer();
+    this.gridFx = new GridFx(this.player, { slots: () => this.proj?.gridFx, tempo: () => this.tempo || 120, onChange: () => this.o.onChange?.() });
     this.pack = null;
     this.entry = null;
     this.song = null;
@@ -123,6 +125,7 @@ export class RhythmProject {
     if (pack !== this.lastPack) { this.player.drumBuffers.clear(); this.lastPack = pack; }
     this.pack = pack;
     this.entry = entry;
+    this.gridFx.clear();
     const proj = entry.project;
     this.song = this.songOf();
     this.tempo = proj.tempo || 120;
@@ -156,7 +159,7 @@ export class RhythmProject {
     return true;
   }
   songOf() { return songOf(songPack(this.pack), this.entry, { sampleLocks: true }); }
-  unload() { this.stop(); this.song = null; this.entry = null; this.render = null; this.pack = null; this.o.onChange?.(); }
+  unload() { this.stop(); this.gridFx.clear(); this.song = null; this.entry = null; this.render = null; this.pack = null; this.o.onChange?.(); }
 
   // Every sample the project plays (default samples, flipped steps), decoded for the player.
   async loadSamples(extra = []) {
@@ -250,6 +253,7 @@ export class RhythmProject {
   async play(from = 0) {
     if (!this.loaded) return;
     this.wantPlay = true;
+    this.gridFx.playing(true);
     await this.start(from);
     this.o.onChange?.();
   }
@@ -268,6 +272,7 @@ export class RhythmProject {
     this.wantPlay = false;
     this.recEnd();
     this.player.stop();
+    this.gridFx.playing(false);
     this.o.onStep?.(null);
     this.o.onChange?.();
   }
@@ -642,7 +647,7 @@ export class RhythmProject {
   sec(tick) { return (tick / PPQ) * (60 / this.tempo); }
 
   // ---- tempo and swing
-  setTempo(bpm) { this.tempo = clamp(bpm, 40, 240); this.entry.edited = true; this.applyMix(); this.changed(false); }
+  setTempo(bpm) { this.tempo = clamp(bpm, 40, 240); this.entry.edited = true; this.applyMix(); this.gridFx.apply(); this.changed(false); }
   setSwing(v) { this.swing = clamp(v, 20, 80); this.entry.edited = true; this.changed(false); }
 
   // ---- saving into the pack (the browser's copy; Download pack writes it out)

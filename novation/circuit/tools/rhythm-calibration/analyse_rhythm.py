@@ -104,7 +104,9 @@ def lvl(a, r0=None):
 def thd(a, r0=None):
     d = lvl(a, r0)
     f, p = spec(mono(seg(a, 0.05, 1.5)))
-    h = [p[(f > F0 * k * 0.97) & (f < F0 * k * 1.03)].sum() for k in range(1, 11)]
+    # +-40 Hz holds the whole Hann lobe. (Until 24 Dec 2026 this was +-3%, which cut the
+    # fundamental's lobe and read every THD 1.31 times too high.)
+    h = [p[np.abs(f - F0 * k) < 40].sum() for k in range(1, 11)]
     d['thd_pct'] = round(100 * np.sqrt(sum(h[1:]) / max(h[0], 1e-20)), 1)
     return d
 
