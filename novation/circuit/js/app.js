@@ -1,4 +1,4 @@
-import { parseMidi, GM_NAMES, rideAsHats, collapsedNote } from './midifile.js';
+import { parseMidi, inMainMeter, meterWarnings, GM_NAMES, rideAsHats, collapsedNote } from './midifile.js?v=20261224mt';
 import { arrange, playOrder, laneOf, partOf, patternBars, projectColours, PROJECT_COLOURS, RATES, TRACKS, KITS, KIT_PARTS, MELODIC_ROLES } from './convert.js';
 import { loadBase, loadBaseFromBuffers, buildProjects, buildPack, composePack, SAMPLE_CAP_S, mixControls } from './build.js?v=20261216v2';
 import { sourceMix } from './m2r/mix.js?v=20261116mix1';
@@ -266,7 +266,7 @@ async function loadFile(file) {
   player.stop();
   setPlanButton(false);
   try {
-    const midi = parseMidi(await file.arrayBuffer());
+    const midi = inMainMeter(parseMidi(await file.arrayBuffer()));
     if (!midi.sources.length) throw new Error('The file has no notes.');
     rideAsHats(midi);
     await leavePackSong();
@@ -868,7 +868,7 @@ function renderWarnings(plan) {
   if (m.rideAsHats) out.push(`The file has no hi-hat notes, so its ${m.rideAsHats} Ride Cymbal 1 hits (note 51) play as closed hi-hats on the Hi-hats track.`);
   if (m.tempoChanges) out.push(`The file has ${m.tempoChanges} tempo changes; the project uses the first tempo throughout.`);
   if (plan.tempoClamped) out.push(`The tempo was limited to the Circuit Tracks range of 40–240 BPM.`);
-  if (m.timeSigChanges) out.push(`The file changes time signature; it is arranged as ${m.timeSig.num}/${m.timeSig.den} throughout.`);
+  out.push(...meterWarnings(m));
   if (fromPack()) {
     const pitched = sourcesFor('DR').filter((s) => s.pitched);
     if (pitched.length) out.push(`${pitched.map((s) => s.name).join(', ')} ${pitched.length > 1 ? 'play' : 'plays'} samples at different pitches. The Circuit Tracks drum tracks play each sample at one pitch, so those steps lose their pitch. Sending ${pitched.length > 1 ? 'them' : 'it'} to Synth 1, Synth 2 or MIDI plays the pitches with a patch instead.`);

@@ -130,7 +130,7 @@
 <header class="masthead">
   <div class="wrap">
     <p class="crumbs"><a href="./">← Back to MIDI2Circuit</a></p>
-    <h1>MIDI2Circuit help <span>Circuit<span class="gm">GM</span> MIDI to Circuit Converter</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.21.1</em></h1>
+    <h1>MIDI2Circuit help <span>Circuit<span class="gm">GM</span> MIDI to Circuit Converter</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.22</em></h1>
     <p class="lede">A Quickstart to get a song onto your Circuit Tracks in a few minutes, then a guide to every control.</p>
   </div>
 </header>
@@ -302,7 +302,7 @@
         <tr><td>Notes merged with a note of the same pitch in the same step</td><td>A step holds each pitch once, so two quick repeats of one note that fall in one step become one (the longer is kept).</td><td>Use Pattern length <i>Per track</i> (the default), or 1/16 steps.</td></tr>
         <tr><td>Drum hits left out on the same step</td><td>Each drum track plays one sound per step; the louder one is kept.</td><td>Expected with dense percussion; mute Perc if it clutters.</td></tr>
         <tr><td>Long notes struck again at the next pattern</td><td>Each pattern is separate, so a note crossing a pattern boundary restarts there.</td><td>Mostly heard on long pads; longer patterns reduce it.</td></tr>
-        <tr><td>Tempo changes / time signature changes</td><td>The project uses the file's first tempo and time signature.</td><td>Songs with big tempo changes may drift.</td></tr>
+        <tr><td>Tempo changes / time signature changes</td><td>The project uses the file's first tempo, and the time signature most of the song is in: a few 3/4 bars before a 4/4 song don't shift its bars.</td><td>Songs with big tempo changes may drift.</td></tr>
       </tbody>
     </table>
   </section>

@@ -98,6 +98,21 @@ const deep = x => x instanceof F ? new F(x.v) : Array.isArray(x) ? x.map(deep) :
 M2M.deep = deep;
 
 /* ------------------------------------------------------------------ MIDI */
+// The meter most of the song is in and where it first starts, with the ticks of silence to add at the
+// start so its bar lines fall on whole bars. The same rule as mainMeter()/alignToMeter() in
+// novation/circuit/js/midifile.js (docs/meter-handoff.md): keep the two the same.
+M2M.mainMeter = function (sigs, ppq, lastTick) {
+  if (!sigs.length) return { num: 4, den: 4, tick: 0, pad: 0 };
+  const total = {}, key = s => s.num + '/' + s.den;
+  sigs.forEach((s, i) => {
+    const end = i + 1 < sigs.length ? sigs[i + 1].tick : Math.max(lastTick, s.tick);
+    total[key(s)] = (total[key(s)] || 0) + end - s.tick;
+  });
+  const best = Object.entries(total).sort((a, b) => b[1] - a[1])[0][0];
+  const { num, den, tick } = sigs.find(s => key(s) === best);
+  const bar = ppq * 4 * num / den, near = ppq / 8, lead = tick % bar;
+  return { num, den, tick, pad: lead > near && bar - lead > near ? bar - lead : 0 };
+};
 M2M.parseMidi = function (u8) {
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
   const str = (o, l) => String.fromCharCode(...u8.subarray(o, o + l));
@@ -159,7 +174,7 @@ M2M.parseMidi = function (u8) {
     collapsed.sort((a, b) => a.track - b.track || a.tick - b.tick); }
   events.sort((x, y) => x.tick - y.tick || (x.type === 'off' ? -1 : 0) - (y.type === 'off' ? -1 : 0));
   const tempos = events.filter(e => e.type === 'tempo');
-  const sig = events.find(e => e.type === 'timesig') || { num: 4, den: 4 };
+  const sigs = events.filter(e => e.type === 'timesig');
   // notes per channel; program at note-on time
   const prog = new Array(16).fill(0), open = new Map(), notes = [], chTrack = new Array(16).fill(-1);
   const range = new Array(16).fill(2), rpnSel = Array.from({ length: 16 }, () => [127, 127]), bends = Array.from({ length: 16 }, () => []);
@@ -181,6 +196,7 @@ M2M.parseMidi = function (u8) {
   }
   for (const q of open.values()) for (const o of q) { o.t1 = o.t0 + ppq / 4; notes.push(o); }
   const lastTick = notes.reduce((m, x) => Math.max(m, x.t1), 0);
+  const sig = M2M.mainMeter(sigs, ppq, lastTick), first = sigs[0] || sig, later = sigs.filter(s => s.tick >= sig.tick);
   // pitch bend per note: value at the start, changes during the note, and the time-weighted average
   const bendAt = (bl, t) => { let lo = 0, hi = bl.length - 1, v = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (bl[m].t <= t + 1e-9) { v = bl[m].semis; lo = m + 1; } else hi = m - 1; } return v; };
   for (const o of notes) {
@@ -195,12 +211,14 @@ M2M.parseMidi = function (u8) {
   return {
     format: 'midi', ppq, smf: fmt,
     tempo: tempos.length ? tempos[0].bpm : 120, tempoChanges: new Set(tempos.map(t => Math.round(t.bpm * 10))).size,
-    sig: { num: sig.num, den: sig.den },
-    lengthBeats: lastTick / ppq,
-    notes: notes.map(x => { const o = { ch: x.ch, n: x.n, v: x.v, t: x.t0 / ppq, d: Math.max(1 / 64, (x.t1 - x.t0) / ppq), prog: x.prog };
+    sig: { num: sig.num, den: sig.den },                                   // the main meter
+    firstSig: { num: first.num, den: first.den }, padBeats: sig.pad / ppq,  // the file's first one; silence added at the start
+    sigChanges: later.filter((s, i) => i > 0 && (s.num !== later[i - 1].num || s.den !== later[i - 1].den)).length,   // after the main meter starts
+    lengthBeats: (lastTick + sig.pad) / ppq,
+    notes: notes.map(x => { const o = { ch: x.ch, n: x.n, v: x.v, t: (x.t0 + sig.pad) / ppq, d: Math.max(1 / 64, (x.t1 - x.t0) / ppq), prog: x.prog };
       if (x.bend) { o.bend = x.bend; o.bendAvg = x.bendAvg; } return o; }),
     bendRange: range,
-    trackNames, chTrack, collapsed,
+    trackNames, chTrack, collapsed: collapsed.map(c => ({ ...c, tick: c.tick + sig.pad })),
   };
 };
 

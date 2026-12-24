@@ -8,9 +8,13 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 |---|---|---|
 | Rhythm2EP | 0.23.1 | For testing · v0.23.1 |
 | Tracks2EP | 0.12.1 | Experimental · v0.12.1 |
-| MIDI2EP | 0.5.1 | Experimental · v0.5.1 |
+| MIDI2EP | 0.6 | Experimental · v0.6 |
 | EP2EP | 0.2.1 | Experimental · v0.2.1 |
 | EP_GM pack page | 0.4 | v0.4 in the footer; the badge shows the sound set's version (0.5) |
+
+## MIDI2EP 0.6 (24 Dec 2026)
+
+- Scene bars follow the time signature most of the song is in, not the first one in the file (Ian's Wii Shop: 3/4 + 3/4 + 2/4, then 4/4); a note says so, and another says when the meter changes later in the song. See `docs/meter-handoff.md`. MIDI files in the EP_GM backup builder follow the same rule.
 
 ## Rhythm2EP 0.23.1, Tracks2EP 0.12.1, MIDI2EP 0.5.1, EP2EP 0.2.1, EP2MIDI 0.3.1 (24 Dec 2026)
 
