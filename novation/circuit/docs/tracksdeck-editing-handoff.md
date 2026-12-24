@@ -50,3 +50,9 @@ RhythmDECK's editing tools (0.6-0.7.5, `docs/rhythmdeck-handoff.md`) ported to T
 - Fixed in 0.38.5 / 0.10.3 (Ian): the i button's row (`tools` in both panels) is never hidden, only the buttons in it; RhythmDECK's track buttons stay in the grids and the waveform editor. Tests: `ui_infotip.cjs`, `ui_rhythmdeck_padsel.cjs`.
 - RhythmDECK's help page: `rhythmdeck/help.html` (24 Dec 2026), same structure as `tracksdeck/help.html`; keep both in step.
 - Zoomed grids follow the play head (both DECKs, `js/pw/followhead.js`): the chosen track, or a longer one when the chosen pattern is 16 steps and another shown has 32. Scrolling by hand holds the view until the head is scrolled back into sight or play stops. Test `tests/ui_gridfollow.cjs <Tracks pack with projects>`.
+
+## Hand-played sound goes through the project (0.39, 24 Dec 2026)
+- Ian: work like RhythmDECK, with no extra switch; FX On/Off (pad 25 in FX view) is the way to hear a sound dry, as on the hardware.
+- `js/tracksdeck.js`: the editor's synth now shares the project player's audio context. `routeSynth()` connects it to the chosen synth's mixer strip when a project of the open pack is loaded, otherwise to the output. Drum pads use `player.drum()` (which also fires the side chain). `applyVolume()` keeps the editor's synth at the level of the project's own synths. A muted track is silent by hand too, with a message once.
+- Still dry on purpose: the Samples list (as recorded). A patch played on its own, with no project loaded, is as before.
+- Test `tests/ui_handfx.cjs <Tracks pack with projects>`. Not yet heard by Ian.
