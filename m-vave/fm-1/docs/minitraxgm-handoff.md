@@ -1,0 +1,53 @@
+# MiniTraxGM and the MiniTraxFM converters: handoff (24 Dec 2026)
+
+Ian's order: A) GM sound set, B) MIDI2MiniTrax, C) Circuit Tracks packs on a web page. **A is built as 0.1, for testing.**
+Target: [MiniTraxFM](https://github.com/GuinanNo1/fm1-minitrax), Ian's Circuit Tracks-like firmware for the M-Vave FM-1. Firmware changes
+belong in his separate firmware project, not here.
+
+## What's here
+
+| File | What it is |
+|---|---|
+| `data/minitraxgm.json` | The 128 sounds. `order` = the 39 sound parameters in the firmware's order (TP 0 to 38); `par` = values by name |
+| `data/minitraxgm-kit.json` | 24 samples with level (`gain`, dB); GM drums 35 to 81 with sample, pitch, drum track (1 to 3) and choke group (0 = rings on) |
+| `pack/` | The page, the samples (`drums/`) and the demo `.mtx` |
+| `audio/` | Previews 001 to 128 and the three demo songs |
+| `tools/gm_recipes.py` | Each sound as a recipe in real units: edit a sound here |
+| `tests/mtx_restore_check.py` | Reads an `.mtx` with fm1-base's restore tool, loads it in a fresh simulator, compares levels |
+
+## Rebuild
+
+Needs a `fm1-minitrax` checkout with submodules, built with `./build.sh --host`; `MINITRAX` = its path (default: beside this repo).
+
+    cd m-vave/fm-1/tools
+    python3 make_minitraxgm.py [--only 1,5]        # recipes, tuned towards EP_GM's samples, levelled (about 70 s)
+    python3 make_minitraxgm_kit.py
+    python3 make_minitraxgm_test.py OUT            # demo .mtx and songs; copy the .mtx to pack/
+    python3 make_minitraxgm_previews.py --demos OUT
+    python3 ../tests/mtx_restore_check.py "OUT/MiniTraxGM test.mtx" OUT
+
+Bump the version in the data, the page and `js/minitraxgm-pack.js` (`V` is the cache tag of clips and data).
+
+## Found out
+
+- **Only three drum tracks sound at once.** `NDL` is 3 in `app/engine.c`: a fourth kit track is silent, with no message. A ct2mtx
+  conversion of a pack that uses Drum 4 loses it. So the GM kit uses three tracks; track 8 stays empty.
+- A drum step holds several of its 11 keys at one velocity, and a track rings 8 voices. ct2mtx's one hit at a time is a choice
+  (one choke group), not a limit.
+- Limits: 16 voices in all, Cane 4, 4 notes a step, 64 steps, 8 patterns a track, 32 scenes, 64 song parts, 3 projects,
+  214 KB and 32 samples, 16 user presets.
+- The simulator's screen check fails when an octave label touches the track name in the piano roll: harmless, `mtx_host.py` ignores it.
+- Levels: each sound's loudest 200 ms is matched (K-weighted). At full volume and still quiet: 054 (3.9 dB), 039 (2.7), 025 (2.3), 047 (1.1).
+
+## Not done
+
+- Nothing has been tried on an FM-1, or judged by ear by Ian. The restore was checked in the simulator only.
+- Whistles, guiros, cuicas and vibraslap borrow other samples.
+
+## Next: MIDI2MiniTrax
+
+- Write the `.mtx` in the browser: fm1-base backup (`MTXB`) + `LSMP` section (sample bank, CRC-32). Projects are LZ packed
+  (`app/lz.c`, `app/project.c`). Keep the layout in one file: Ian's planned firmware strip will change it.
+- Use the kit's three tracks; pick the 11 percussion keys a song plays. Main meter from `midifile.js`.
+- The host's import commands (`app/host.c`, `mt…`) and `tools/mtx_host.py` are the reference to test the JS writer against.
+- Then C: port `tools/ct2mtx` the same way, with the Drum 4 limit in mind.

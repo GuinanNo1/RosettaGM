@@ -44,12 +44,11 @@
      "id": "fm-1",
      "path": "m-vave/fm-1/",
      "name": "FM-1",
-     "menu": "FM-1 (soon)",
-     "status": "soon",
-     "statusText": "On hold",
-     "kind": "M-Vave FM-1",
-     "blurb": "General MIDI tools for the M-Vave FM-1. On hold until a target firmware is chosen.",
-     "placeholder": true
+     "menu": "FM-1",
+     "status": "alpha",
+     "statusText": "For testing",
+     "kind": "M-Vave FM-1 with MiniTraxFM",
+     "blurb": "MiniTraxGM: 128 General MIDI sounds and a drum kit for the FM-1 running the MiniTraxFM firmware, with a preview of each."
     }
    ]
   },
@@ -268,6 +267,11 @@
   {
    "name": "SH4dGM",
    "path": "roland/sh-4d/pack/",
+   "kind": "pack"
+  },
+  {
+   "name": "MiniTraxGM",
+   "path": "m-vave/fm-1/pack/",
    "kind": "pack"
   },
   {

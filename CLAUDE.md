@@ -10,7 +10,7 @@ Layout (12 Dec 2026, Ian: grouped by manufacturer before the site goes public):
 one folder per manufacturer, one per device family inside it, so URLs read
 `/<maker>/<device>/<tool>/` (`novation/circuit/`, `ableton/move/`,
 `teenage-engineering/ep/`, `native-instruments/maschine/`, `polyend/tracker/`,
-`roland/t-8/`, `yamaha/seqtrak/`). Each family folder holds its tool pages
+`roland/t-8/`, `yamaha/seqtrak/`, `m-vave/fm-1/`). Each family folder holds its tool pages
 (`midi2circuit/`, `pack/`, …) and its own `js/`, `css/`, `data/`, `docs/`,
 `tools/` and `tests/`. Tool pages are three levels deep: `../../../css/app.css`
 (shared, at the root), `../js/…` and `../css/…` (the family's own). Only code
@@ -158,6 +158,13 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
   `yamaha/seqtrak/docs/seqtrak-writer-handoff.md`; tests `stk_write_check.mjs [song.mid | pack@n]`, `stk_write_page_check.mjs` (port 8765).
 - Tests: `node yamaha/seqtrak/tests/stk_sysex_check.mjs`; `node yamaha/seqtrak/tests/probe_page_check.mjs`
   (repo root on port 8765) runs the page against `tests/fake-seqtrak.js`.
+
+## M-Vave FM-1 with MiniTraxFM: where things are
+
+- Family folder `m-vave/fm-1/` (24 Dec 2026) for Ian's MiniTraxFM firmware (GuinanNo1/fm1-minitrax; firmware changes don't
+  belong in this repo). MiniTraxGM 0.1 = `pack/` (page), `data/minitraxgm*.json`, made with the firmware's simulator by `tools/`.
+  Handoff `m-vave/fm-1/docs/minitraxgm-handoff.md`; test `python3 m-vave/fm-1/tests/mtx_restore_check.py <file.mtx>`.
+  Next: MIDI2MiniTrax, then Circuit Tracks packs. Only three drum tracks sound at once.
 
 ## Circuit: check the official guides before reverse-engineering
 
