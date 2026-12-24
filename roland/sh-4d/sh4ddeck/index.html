@@ -22,8 +22,8 @@
 <link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
-<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
-<link rel="stylesheet" href="../css/sh4d.css?v=20261224b">
+<link rel="stylesheet" href="../../../css/app.css?v=20261224lt">
+<link rel="stylesheet" href="../css/sh4d.css?v=20261224lt">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -130,9 +130,9 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>SH4dDECK <span>Roland SH-4d pattern chains</span> <em class="badge" title="Version of the SH4dDECK code running in this page">For testing · <span id="version">v0.5</span></em></h1>
-    <p class="lede">Load your SH-4d backup and pick a pattern chain: change each part's tone, octave, level, pan, mute and effect sends for every pattern in the chain at once, or for one pattern, edit the drums, then save the backup and restore it. You can also build a song from its patterns.</p>
-    <p class="alpha"><b>For testing.</b> Tones and octaves use parts of the backup that have restored on an SH-4d. Levels, pan, mute and the effect sends were confirmed against a backup saved on an SH-4d, and a file edited here has restored fine on the unit. Pattern level is still a guess. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <h1>SH4dDECK <span>Roland SH-4d pattern chains</span> <em class="badge" title="Version of the SH4dDECK code running in this page">For testing · <span id="version">v0.5.1</span></em></h1>
+    <p class="lede">Change a pattern chain in your SH-4d backup: tones, levels, effect sends and drums, for every pattern in it at once or one at a time. You can also build a song from your patterns.</p>
+    <p class="alpha"><b>For testing.</b> Files with changed tones, octaves and levels have restored fine on an SH-4d. The song builder and the drum grid haven't been tried on one yet, and Pattern level is a guess. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
@@ -157,7 +157,8 @@
 
   <section class="panel after-load" hidden>
     <h2><span class="num">2</span> Pick a chain or pattern</h2>
-    <p class="hint">Pattern chains (SH-4d firmware 2.00) come first, named after the pattern that starts them, then every other pattern with notes.</p>
+    <p class="hint">Pattern chains come first, then every other pattern with notes.</p>
+    <p class="hint tip">Pattern chains came with SH-4d firmware 2.00. Each one is named after the pattern that starts it.</p>
     <div class="projlist" id="groups"></div>
   </section>
 
@@ -178,7 +179,7 @@
       <button class="btn primary" id="play" type="button">Play</button>
       <span class="status" id="play-status"></span>
     </div>
-    <p class="hint">Play is a rough sketch of the notes with simple browser sounds (muted parts left out), not the SH-4d's tones. Click a pattern to change just that one.</p>
+    <p class="hint">Click a pattern to change just that one. Play is a rough sketch, not the SH-4d's tones.</p>
     <div class="sh-pats" id="rolls"></div>
     <h3 class="sh-sub">Drum grid <span id="dg-help"></span></h3>
     <div class="sh-opts">
@@ -250,6 +251,7 @@
 <footer class="wrap sitefoot">
   <p>The SH-4d backup format was decoded by RosettaGM from backups of an SH-4d; tone names are from Roland's SH-4d Reference Manual. Playing a song follows the idea of <a href="https://github.com/h1romas4/sh4d-chain">sh4d-chain</a> by h1romas4. Not affiliated with Roland; "SH-4d" is Roland's trademark. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/sh4ddeck-app.js?v=20261224b"></script>
+<script type="module" src="../js/sh4ddeck-app.js?v=20261224lt"></script>
+<script type="module" src="../../../js/loadstep.js?v=20261224lt"></script>
 </body>
 </html>

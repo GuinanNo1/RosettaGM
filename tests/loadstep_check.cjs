@@ -33,6 +33,22 @@ const dropBeside = (p, name, bytes) => p.evaluate(({ name, b64 }) => {
   return true;
 }, { name, b64: Buffer.from(bytes).toString('base64') });
 
+// A real drag of files or folders from the computer (DevTools), on the page's title.
+async function dragIn(p, paths) {
+  const cdp = await p.context().newCDPSession(p);
+  await p.evaluate(() => scrollTo(0, 0));
+  const r = await p.locator('h1').boundingBox();
+  for (const type of ['dragEnter', 'dragOver', 'drop']) await cdp.send('Input.dispatchDragEvent', { type, x: r.x + 20, y: r.y + r.height / 2, data: { items: [], files: paths, dragOperationsMask: 1 } });
+}
+// Blank S-1 patterns, as a BACKUP folder.
+async function s1Backup(p) {
+  const texts = await p.evaluate(async () => { const m = await import('/roland/aira/js/s1-pattern.js'); return [0, 1, 2].map((i) => m.writePattern(m.blankPattern(i))); });
+  const dir = path.join(fs.mkdtempSync(path.join(require('os').tmpdir(), 's1-')), 'BACKUP');
+  fs.mkdirSync(dir);
+  texts.forEach((t, i) => fs.writeFileSync(path.join(dir, `S1_PTN1-0${i + 1}.PRM`), t));
+  return dir;
+}
+
 async function run(ctx, page) {
   const p = await ctx.newPage(), errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
@@ -68,6 +84,19 @@ async function run(ctx, page) {
     }
     await p.waitForTimeout(500);
     await shot('loaded');
+  }
+  // pages that take a folder or many small files
+  if (await p.locator('[data-drop]').count()) {
+    const said = () => p.locator('[data-drop] .status').innerText(), dir = await s1Backup(p);
+    await dragIn(p, [path.join(ROOT, 'favicon.svg')]); await p.waitForTimeout(400);
+    check(/No S-1 pattern files/.test(await said()), `${name}: a file that isn't a pattern (${await said()})`);
+    await dropBeside(p, 'my.mid', 'x'); await p.waitForTimeout(400);
+    check(/is a MIDI file, which this step doesn't take\. It opens in /.test(await p.locator('.droperr:visible').innerText()), `${name}: wrong kind`);
+    await dragIn(p, [dir]); await p.waitForTimeout(600);
+    check(/^Loaded 3 pattern files/.test(await said()), `${name}: a dropped folder (${await said()})`);
+    check(await p.locator('.droperr:visible').count() === 0, `${name}: the message is gone`);
+    await dragIn(p, fs.readdirSync(dir).slice(0, 2).map((f) => path.join(dir, f))); await p.waitForTimeout(600);
+    check(/^Loaded 2 pattern files/.test(await said()), `${name}: dropped files (${await said()})`);
   }
   // every i button shows its text, and nothing meant for one is left on the page
   for (const mode of ['simple', 'advanced']) {

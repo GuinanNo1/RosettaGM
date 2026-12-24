@@ -4,8 +4,8 @@ Ian asked for the converter and song loading pages to be refined. Layout and wor
 
 ## What it does
 
-`js/loadstep.js` is a script tag at the end of 28 pages (the converters that load a file or a backup folder, CircuitTrim, the SH4dGM
-page, t8DECK).
+`js/loadstep.js` is a script tag at the end of 31 pages (the converters that load a file or a backup folder, CircuitTrim, the SH4dGM
+page, t8DECK, and since the second PR of 24 Dec SH4dDECK, s1DECK and s1_2MIDI).
 
 - **Drop anywhere.** A file dropped beside the load box goes to the box that takes its type. Before, the browser left the page.
   On pages with two boxes (MIDI2SH4d: backup and song) the file type decides.
@@ -18,6 +18,10 @@ page, t8DECK).
   several share a button. `<p class="lede tip">` in the masthead goes beside the title, tips in a `.basepack` row on that row, and
   the Simple / Advanced notes beside the switch. The button hides when all its text is hidden (Advanced only, for example).
   Keep one short line on the page: the action, or a warning. About 400 characters per tip.
+
+- **Folders and many small files** (s1DECK, s1_2MIDI). `data-drop` on the element round the pickers; the page listens there for a
+  `files` event, whose detail is the dropped files with `webkitRelativePath` set, folders opened.
+- SH4dDECK asks before another backup replaces unsaved changes, as s1DECK does: a drop anywhere is easy to do by accident.
 
 `js/infotip.js` is the DECKs' i button, moved to the root; `novation/circuit/js/pw/infotip.js` hands it on. TracksDECK and
 RhythmDECK don't use `loadstep.js`; both take a pack dropped anywhere and name the other DECK for the other kind of pack.
@@ -34,8 +38,6 @@ list the tool in `data/site.json`. A new file type also needs a line in `KINDS` 
 
 ## Left as it was
 
-- SH4dDECK: PR 165 was changing the page at the same time. Once it is merged, add the script tag, the `loaded` line and the
-  `app.css` tag, and put its two long hints behind the i button.
-- The T-8 and S-1 BACKUP folder buttons still need a click; a dropped folder isn't read.
+- t8DECK, t82MIDI and MIDI2Aira's backup buttons still need a click. The first two could use `data-drop` as the S-1 pages do.
 - MIDI2Rhythm still says "not yet tried on a Circuit Rhythm": ask Ian if that is out of date.
 - The clipped-audio note on the Maschine pages stays until Ian has tried each converter.
