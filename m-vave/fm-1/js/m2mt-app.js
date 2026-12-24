@@ -3,8 +3,8 @@
 import { parseMidi, inMainMeter, meterWarnings, collapsedNote, meterName, barQuarters, noteName, GM_NAMES } from '../../../novation/circuit/js/midifile.js?v=20261224mt';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { SongPreview } from '../../../native-instruments/maschine/js/m2mid/preview.js?v=20261207s';
-import { VERSION, SYNTHS, DRUMS, defaultAssign, defaultProgram, defaultMix, partsOn, drumTarget, arrange, arrangedEvents, buildMtx, emptyBase, cloneMtx } from './m2mt-core.js?v=20261224a';
-import { readMtx, writeMtx, hasProject, bankOf } from './mtx-format.js?v=20261224a';
+import { VERSION, SYNTHS, DRUMS, defaultAssign, defaultProgram, defaultMix, partsOn, drumTarget, arrange, arrangedEvents, buildMtx, emptyBase, cloneMtx } from './m2mt-core.js?v=20261224b';
+import { readMtx, writeMtx, hasProject, bankOf } from './mtx-format.js?v=20261224b';
 
 const V = '20261224a';
 const PLAY_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
