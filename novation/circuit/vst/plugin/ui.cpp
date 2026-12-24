@@ -4,6 +4,7 @@
 // automate everything.
 #include "DistrhoUI.hpp"
 #include "plugin.hpp"
+#include "../core/names.hpp"
 #include <cmath>
 #include <cstdio>
 #include <functional>
@@ -63,30 +64,13 @@ class CircuitUI : public UI {
   void knobHot(const Rect& r, int param, float lo, float hi, float def, float px) { Hot h; h.r = r; h.param = param; h.lo = lo; h.hi = hi; h.def = def; h.perPixel = (hi - lo) / px; hots_.push_back(h); }
 
   // ---- what the song says
-  static std::string strip(const std::string& s) { size_t a = 0, b = s.size(); while (a < b && (uint8_t)s[a] <= 32) a++; while (b > a && (uint8_t)s[b - 1] <= 32) b--; return s.substr(a, b - a); }
   static std::string fileName(const std::string& p) { const size_t c = p.find_last_of("/\\"); std::string n = c == std::string::npos ? p : p.substr(c + 1); const size_t d = n.rfind('.'); return d == std::string::npos ? n : n.substr(0, d); }
-  std::string soundName(int t) const {
-    const Song& s = *view_.song; const int want = (int)std::lround(v_[PR_SOUND + t]); const TrackKind k = s.p.kind[t];
-    if (k == T_MIDI) return "MIDI only";
-    if (k == T_SYNTH) {
-      if (want > 0 && want <= (int)s.pack->patches.size()) return strip(s.pack->patches[want - 1].name);
-      std::string n; for (int i = 0; i < 16; i++) { const char c = (char)s.p.patch[t][i]; n += c >= 32 && c < 127 ? c : ' '; } n = strip(n); return n.empty() ? "Init" : n;
-    }
-    const int slot = want > 0 ? want - 1 : s.mainSound[t]; return slot >= 0 && slot < (int)s.pack->samples.size() ? strip(s.pack->samples[slot].name) : "";
-  }
-  std::string trackName(int t) const { static const char* const N[8] = {"Synth 1", "Synth 2", "MIDI 1", "MIDI 2", "Drum 1", "Drum 2", "Drum 3", "Drum 4"}; return rhythm() ? "Track " + std::to_string(t + 1) : N[t]; }
-  int knobs(int t) const { const TrackKind k = view_.song->p.kind[t]; return k == T_MIDI ? 0 : k == T_DRUM ? 4 : 8; }
-  const uint8_t* patch(int t) const { const Song& s = *view_.song; const int w = (int)std::lround(v_[PR_SOUND + t]); return w > 0 && w <= (int)s.pack->patches.size() && s.pack->patches[w - 1].present ? s.pack->patches[w - 1].b.data() : s.p.patch[t].data(); }
-  int saved(int t, int k) const { const Song& s = *view_.song; return s.p.kind[t] == T_SYNTH ? patch(t)[MACRO_BASE + 17 * k] : s.p.mix[t].knob[k]; }
-  std::string knobName(int t, int k) const {
-    static const char* const D[4] = {"Pitch", "Decay", "Distortion", "EQ"}; static const char* const R[8] = {"Tune", "Start", "Length", "Slope", "Distortion", "HP Filter", "LP Filter", "Resonance"};
-    const TrackKind kind = view_.song->p.kind[t]; if (kind == T_DRUM) return D[k]; if (kind == T_SAMPLE) return R[k];
-    const uint8_t* o = patch(t) + MACRO_BASE + 17 * k + 1; int first = 0, n = 0; for (int r = 0; r < 4; r++) { const int d = o[4 * r]; if (d > 0 && d < 71 && o[4 * r + 3] != 64) { if (!n) first = d; n++; } }
-    if (!n) return "Macro " + std::to_string(k + 1); std::string s = MACRO_LABEL[first];
-    static const char* const SHORT[][2] = {{"Env 1 (Amp)", "Amp"}, {"Env 2 (Filter)", "Filter Env"}, {"Env 3 (Mod)", "Mod Env"}, {"Env 2 > Filter Frequency", "Env > Filter"}, {"Mod Matrix", "Mod"}, {"Pulse Width / Index", "Width"}, {"Density Detune", "Detune"}, {"Interpolate", "Interp"}, {"Filter Frequency", "Filter Freq"}, {"Filter Resonance", "Filter Reso"}};
-    for (auto& q : SHORT) { const size_t at = s.find(q[0]); if (at != std::string::npos) { s.replace(at, std::strlen(q[0]), q[1]); break; } }
-    return n > 1 ? s + " +" + std::to_string(n - 1) : s;
-  }
+  int want(int t) const { return (int)std::lround(v_[PR_SOUND + t]); }
+  std::string soundName(int t) const { return cvst::soundName(*view_.song, t, want(t)); }
+  std::string trackName(int t) const { return cvst::trackName(view_.song->p, t); }
+  int knobs(int t) const { return knobCount(view_.song->p, t); }
+  int saved(int t, int k) const { return savedKnob(*view_.song, t, k, want(t)); }
+  std::string knobName(int t, int k) const { return cvst::knobName(*view_.song, t, k, want(t)); }
 
   // ---- changing things
   void set(int p, float v) { v_[p] = v; editParameter((uint32_t)p, true); setParameterValue((uint32_t)p, v); editParameter((uint32_t)p, false); moving_ = true; }
@@ -100,7 +84,7 @@ class CircuitUI : public UI {
 
   // ---- the parts of the window
   void header() {
-    box({0, 0, W, 54}, k_.well, 0); say(16, 21, "CircuitVST", 19, rgb(0xf4f5f7)); say(16, 40, "0.1 for testing", 11, rgb(0xa3a8b1));
+    box({0, 0, W, 54}, k_.well, 0); say(16, 21, "CircuitVST", 19, rgb(0xf4f5f7)); say(16, 40, "0.2 for testing", 11, rgb(0xa3a8b1));
     button({128, 12, 92, 30}, "Open pack…", false, [this] { browse(); });
     arrow({226, 12, 28, 30}, false, [this] { choosePack(-1); }); arrow({258, 12, 28, 30}, true, [this] { choosePack(1); });
     const Pack& p = *view_.song->pack; const std::string name = view_.file.empty() ? "Built-in sounds" : p.name.empty() ? fileName(view_.file) : strip(p.name);
@@ -111,7 +95,7 @@ class CircuitUI : public UI {
     say(545, 27, "Play", 12, rgb(0xa3a8b1)); for (int i = 0; i < 3; i++) button({576.f + i * 46, 12, 44, 30}, M[i], mode == i, [this, i] { set(PR_PLAY, (float)i); });
     char b[32]; const bool run = plug_->engine.running; std::snprintf(b, sizeof b, "%.0f", mode == 2 || !run ? (double)view_.song->p.tempo : (double)plug_->engine.bpmNow.load()); say(745, 20, b, 15, rgb(0xf4f5f7), ALIGN_CENTER | ALIGN_MIDDLE); say(745, 39, "BPM", 11, rgb(0xa3a8b1), ALIGN_CENTER | ALIGN_MIDDLE);
     small(800, PR_FILTER, "Filter", 0, 127, 64, 0.5f, [](float v) { return std::string(std::fabs(v - 64) < 0.5f ? "Filter" : v < 64 ? "Low-pass" : "High-pass"); });
-    button({834, 12, 40, 30}, "FX", v_[PR_FX] > 0.5f, [this] { set(PR_FX, v_[PR_FX] > 0.5f ? 0 : 1); });
+    button({834, 12, 40, 30}, "FX", v_[PR_REVERB] > 0.5f || v_[PR_DELAY] > 0.5f, [this] { const float on = v_[PR_REVERB] > 0.5f || v_[PR_DELAY] > 0.5f ? 0 : 1; set(PR_REVERB, on); set(PR_DELAY, on); });
     small(908, PR_VOLUME, "Volume", -40, 12, 0, -1, [](float v) { char q[24]; std::snprintf(q, sizeof q, v <= -39.9f ? "Off" : "%+.1f dB", (double)v); return std::string(std::fabs(v) < 0.05f ? "Volume" : q); });
     box({948, 12, 8, 30}, k_.raised, 2); const float m = clampv(1 + std::log10(std::max(1e-4f, master_)) / 2.f, 0.f, 1.f) * 30; box({948, 42 - m, 8, m}, master_ > 0.98f ? rgb(0xffffff) : k_.accent, 2);
   }
@@ -238,7 +222,7 @@ protected:
   bool onMotion(const MotionEvent& ev) override {
     const float s = getWidth() / W, x = ev.pos.getX() / s, y = ev.pos.getY() / s; mx_ = x; my_ = y; moving_ = true;
     if (keyDrag_) { const int k = keyAt(x, y); if (k >= 0) playKey(k); return true; }
-    if (drag_ >= 0) { const float fine = ev.mod & kModifierShift ? 0.2f : 1; dragV_ = clampv(dragV_ + (dragY_ - y) * dragHot_.perPixel * fine, dragHot_.lo, dragHot_.hi); dragY_ = y; const float v = drag_ >= PR_KNOB && drag_ < PR_RESO ? std::round(dragV_) : dragV_; if (v != v_[drag_]) { v_[drag_] = v; setParameterValue((uint32_t)drag_, v); } return true; }
+    if (drag_ >= 0) { const float fine = ev.mod & kModifierShift ? 0.2f : 1; dragV_ = clampv(dragV_ + (dragY_ - y) * dragHot_.perPixel * fine, dragHot_.lo, dragHot_.hi); dragY_ = y; const float v = drag_ >= PR_KNOB && drag_ < PR_SOUND ? std::round(dragV_) : dragV_; if (v != v_[drag_]) { v_[drag_] = v; setParameterValue((uint32_t)drag_, v); } return true; }
     return false;
   }
   bool onScroll(const ScrollEvent& ev) override {

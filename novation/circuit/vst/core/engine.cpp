@@ -77,7 +77,7 @@ void Engine::readParams() {
   }
   applyMutes();
   mix_.setFilter((int)std::lround(param(PR_FILTER)), clampv(s->p.filterRes + (int)std::lround(param(PR_RESO)) - 64, 0, 127));
-  mix_.setFx(param(PR_FX) > 0.5f); vol_.target = dbGain(param(PR_VOLUME));
+  mix_.setFx(param(PR_REVERB) > 0.5f, param(PR_DELAY) > 0.5f); vol_.target = dbGain(param(PR_VOLUME));
   nextScene_ = clampv((int)std::lround(param(PR_SCENE)), 0, 16);
 }
 

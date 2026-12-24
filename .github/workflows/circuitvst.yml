@@ -50,7 +50,7 @@ jobs:
           curl -sL -o pv.zip $PLUGINVAL/pluginval_Linux.zip && unzip -q pv.zip -d /tmp/pv
           xvfb-run -a /tmp/pv/pluginval --strictness-level 8 --skip-gui-tests --validate-in-process --validate "$PWD/plus/bin/CircuitVST.vst3"
           xvfb-run -a -s '-screen 0 1600x1000x24' /tmp/pv/pluginval --strictness-level 8 --validate-in-process --validate "$PWD/build/bin/CircuitVST.vst3"
-      - run: cp INSTALL.txt THIRD-PARTY-LICENSES.txt plus/bin && cp INSTALL.txt THIRD-PARTY-LICENSES.txt build/bin && cd plus/bin && zip -qry ../../CircuitVST-MaschinePlus.zip INSTALL.txt THIRD-PARTY-LICENSES.txt CircuitVST.vst3 && cd ../../build/bin && zip -qry ../../CircuitVST-linux.zip INSTALL.txt THIRD-PARTY-LICENSES.txt CircuitVST.vst3 CircuitVST.clap
+      - run: cp INSTALL.txt THIRD-PARTY-LICENSES.txt plus/bin && cp INSTALL.txt THIRD-PARTY-LICENSES.txt build/bin && python3 maschine/build_setup.py "plus/bin/CircuitVST setup.html" plus/bin/CircuitVST.vst3 && cd plus/bin && zip -qry ../../CircuitVST-MaschinePlus.zip INSTALL.txt THIRD-PARTY-LICENSES.txt "CircuitVST setup.html" CircuitVST.vst3 && cd ../../build/bin && zip -qry ../../CircuitVST-linux.zip INSTALL.txt THIRD-PARTY-LICENSES.txt CircuitVST.vst3 CircuitVST.clap
       - uses: actions/upload-artifact@v4
         with: { name: CircuitVST-MaschinePlus, path: novation/circuit/vst/CircuitVST-MaschinePlus.zip }
       - uses: actions/upload-artifact@v4
@@ -87,5 +87,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release upload circuitvst-v0.1 *.zip --clobber ||
-          gh release create circuitvst-v0.1 *.zip --draft --title "CircuitVST 0.1 (for testing)" --notes "Install notes are in each zip."
+          gh release upload circuitvst-v0.2 *.zip --clobber ||
+          gh release create circuitvst-v0.2 *.zip --draft --title "CircuitVST 0.2 (for testing)" --notes "Install notes are in each zip."
