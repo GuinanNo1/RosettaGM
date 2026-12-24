@@ -35,6 +35,7 @@ public:
   float param(int i) const { return par_[i].load(std::memory_order_relaxed); }
   void process(float* l, float* r, uint32_t n, const Transport& tp, const MidiEvent* midi, uint32_t midiCount);
   void panic() { panic_.store(true); }
+  Synth& synth(int i) { return synth_[i]; }
   // What a window shows. Levels are peaks since the last look.
   std::atomic<float> peak[8], master{0}; std::atomic<uint32_t> hits[8]; std::atomic<int> sceneNow{-1}, lit[8]; std::atomic<float> sceneAt{0}, bpmNow{120}; std::atomic<bool> running{false}; std::atomic<uint8_t> mutedNow{0};
   bool everyHit = false;                               // tests: steps with a chance always play
