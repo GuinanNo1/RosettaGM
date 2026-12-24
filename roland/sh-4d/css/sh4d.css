@@ -177,3 +177,25 @@ ol.steps li { margin: 4px 0; }
 .song-acts { display: inline-flex; gap: 4px; }
 .song-acts .btn { padding: 2px 8px; }
 #song-warn[hidden], #song-ports[hidden] { display: none; }
+
+/* SH4dDECK 0.5: drum grid */
+.dg-nav { display: inline-flex; align-items: center; gap: 8px; }
+.dg-nav b { font: 600 0.9rem var(--mono); min-width: 13em; text-align: center; }
+.dg-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px 8px 0; margin-bottom: 10px; }
+.dg-grid { display: grid; grid-template-columns: 11.5em repeat(var(--steps), minmax(15px, 1fr)); gap: 2px; min-width: calc(11.5em + var(--steps) * 17px); }
+.dg-corner, .dg-pad { position: sticky; left: 0; z-index: 1; background: var(--panel); }
+.dg-pad { display: flex; align-items: center; gap: 6px; padding-left: 8px; font-size: 0.8rem; white-space: nowrap; overflow: hidden; }
+.dg-pad .playbtn { width: 20px; height: 20px; font-size: 0.5rem; flex: none; }
+.dg-pad .playbtn:disabled { opacity: 0.3; }
+.dg-head { font: 500 0.68rem var(--mono); color: var(--muted); height: 14px; white-space: nowrap; }
+.dg-cell { height: 24px; min-width: 0; padding: 0; border: 0; border-radius: 3px; background: var(--cell-empty); cursor: pointer; }
+.dg-cell.beat, .dg-head.beat { margin-left: 2px; }
+.dg-cell:hover { box-shadow: inset 0 0 0 1px var(--dr); }
+.dg-cell.on { background: color-mix(in srgb, var(--dr) var(--v), var(--cell-empty)); }
+.dg-cell.now { box-shadow: inset 0 0 0 1px var(--muted); }
+.dg-cell.sel { box-shadow: 0 0 0 2px var(--ink); }
+.dg-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.dg-tools input[type=range] { accent-color: var(--dr); width: 160px; }
+.dg-tools b { min-width: 12em; }
+.dg-tools input[type=number] { width: 4.2em; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; }
+@media (min-width: 900px) { .dg-grid { grid-template-columns: 10.5em repeat(var(--steps), minmax(9px, 1fr)); min-width: calc(10.5em + var(--steps) * 11px); } }

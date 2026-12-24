@@ -3,7 +3,7 @@
 // the next pattern's bank select + program change shortly before the pattern ends (the SH-4d changes pattern
 // at the end of the rhythm part, Owner's Manual p.52). Idea and the message format from h1romas4/sh4d-chain
 // (MIT); this is our own code. No DOM and no Web MIDI here, so node can test it (tests/song_chain_check.mjs).
-import { REC, PATTERNS } from './sh4d-core.js?v=20261224a';
+import { REC, PATTERNS } from './sh4d-core.js?v=20261224b';
 
 export const PPQN = 24;
 // Rhythm part's block in a pattern record: +2 last step, +7 Scale. Scale codes follow the manual's order

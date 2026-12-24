@@ -1,9 +1,9 @@
 // SH4dDECK step 4: build a song from the backup's patterns, play it on a connected SH-4d (song-chain.js) or write it
 // into the backup as a pattern chain (writeSongChain in sh4d-core.js).
-import { readPattern, chainFrom, slotName, isEmpty, PATTERNS, planSongChain, freeRun } from './sh4d-core.js?v=20261224a';
-import { ChainPlayer, patternClocks, cleanSong, MAX_TIMES, PPQN } from './song-chain.js?v=20261224a';
+import { readPattern, chainFrom, slotName, isEmpty, PATTERNS, planSongChain, freeRun } from './sh4d-core.js?v=20261224b';
+import { ChainPlayer, patternClocks, cleanSong, MAX_TIMES, PPQN } from './song-chain.js?v=20261224b';
 import { infoTip } from '../../../novation/circuit/js/pw/infotip.js?v=20261224sh';
-import { esc } from './sh4d-ui.js?v=20261220d';
+import { esc } from './sh4d-ui.js?v=20261224b';
 
 const $ = (s) => document.querySelector(s);
 const SONGS = 'rosettagm-sh4ddeck-songs', MIDI = 'rosettagm-sh4ddeck-midi';

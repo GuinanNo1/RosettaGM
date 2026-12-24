@@ -350,6 +350,24 @@ export function transposePart(svd, i, k, by) {
   for (let s = 0; s < 64; s++) for (let j = 0; j < MAX_NOTES; j++) { const o = at + s * STEP + j; if (u8[o] !== 0xff) u8[o] += by; }
   return true;
 }
+// Set one hit of the rhythm part (note = pad 36-62) at `step`, or remove it (vel null). A hit takes the first free
+// of the step's 8 slots; the other slots stay where they are, because bytes 32-39 look like one value per slot
+// (100; probably probability). Factory patterns have gaps between slots too. False (no change) when the step is full.
+export function setHit(svd, i, step, note, vel) {
+  const { u8 } = svd, o = svd.base + i * REC + STEPS_AT + RHYTHM * PART_STEPS + step * STEP;
+  const slots = [...u8.subarray(o, o + MAX_NOTES)], at = slots.indexOf(note);
+  if (vel == null) {
+    if (at >= 0) { u8[o + at] = 0xff; u8[o + 8 + at] = u8[o + 16 + at] = 0x50; }
+    return at >= 0;
+  }
+  const v = Math.max(1, Math.min(127, Math.round(vel)));
+  if (at >= 0) { u8[o + 8 + at] = v; return true; }
+  const j = slots.indexOf(0xff);
+  if (j < 0) return false;
+  if (slots.every((n) => n === 0xff)) u8.set(DEFAULT_TAIL.slice(0, 16), o + 24);   // values left behind by old notes
+  u8[o + j] = note; u8[o + 8 + j] = v; u8[o + 16 + j] = 0x50; u8[o + 32 + j] = 100;
+  return true;
+}
 // Groups of patterns that play together: each pattern chain (from the pattern no other chained
 // pattern leads to) in play order, then every other pattern with notes on its own.
 // Returns [{ slots: [slot...], loop: slot|null, chain: bool }].

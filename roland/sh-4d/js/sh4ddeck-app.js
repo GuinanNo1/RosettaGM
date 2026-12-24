@@ -1,12 +1,13 @@
 // SH4dDECK: load an SH-4d backup (SH4d.svd), pick a pattern chain (or a single pattern), and change
 // each part's tone, octave, level, pan, mute and effect sends for the whole chain or one pattern,
 // then save SH4d.svd. Reader and field offsets: sh4d-core.js (readMix / setMix / patternGroups).
-import { readSvd, readPattern, partNotes, patternGroups, chainFrom, readMix, setMix, transposePart, toneIndex, slotName, writeSongChain, REC, PARTS } from './sh4d-core.js?v=20261224a';
-import { esc, loadTones, tonePicker, drawRoll, makePlayer, download, noteName, partName, PART_VARS, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261220d';
-import { songPanel } from './song-chain-ui.js?v=20261224a';
+import { readSvd, readPattern, partNotes, patternGroups, chainFrom, readMix, setMix, transposePart, toneIndex, slotName, writeSongChain, REC, PARTS } from './sh4d-core.js?v=20261224b';
+import { esc, loadTones, tonePicker, drawRoll, makePlayer, download, noteName, partName, PART_VARS, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261224b';
+import { drumGrid } from './drum-grid.js?v=20261224b';
+import { songPanel } from './song-chain-ui.js?v=20261224b';
 import { infoTip } from '../../../novation/circuit/js/pw/infotip.js?v=20261224sh';
 
-const VERSION = '0.4';
+const VERSION = '0.5';
 const $ = (s) => document.querySelector(s);
 $('#version').textContent = `v${VERSION}`;
 const state = { svd: null, idx: null, groups: [], g: -1, scope: 'all', dirty: new Set(), undo: [] };
@@ -14,6 +15,13 @@ const tonesReady = loadTones(new URL('../data/sh4d-tones.json?v=20261212e', impo
 const audioReady = loadToneAudio(new URL('../audio/tones/index.json', import.meta.url));
 
 const songUi = songPanel({ getSvd: () => state.svd, getGroup: () => state.groups[state.g], writeChain });
+const grid = drumGrid({
+  getSvd: () => state.svd, getSlots: () => state.groups[state.g]?.slots ?? [],
+  edit: (slot, fn) => edit([slot], fn),
+  onPattern: (slot) => { if (state.scope !== 'all') { setScope(slot); renderAll(); } },
+  onPlay: () => { player.stop(); stopToneAudio(); },
+});
+$('#dg-undo').addEventListener('click', () => $('#undo').click());
 $('#mix-help').append(infoTip(`One column per part, like the SH-4d's MIXER screen.
 
 Level: the MIXER volume (the OSC sliders). Part level: a second volume stored with the part (AMP LEVEL knob, or Level in PATTERN SETTINGS). They multiply, so either one turns a part down. Pattern: the whole pattern's volume.
@@ -30,7 +38,7 @@ zone.addEventListener('drop', (ev) => { ev.preventDefault(); if (ev.dataTransfer
 $('#svd').addEventListener('change', (ev) => { if (ev.target.files[0]) load(ev.target.files[0]); });
 
 async function load(file) {
-  player.stop(); stopToneAudio();
+  player.stop(); grid.stop(); stopToneAudio();
   $('#svd-status').textContent = `Reading ${file.name}…`;
   try {
     await tonesReady; await audioReady;
@@ -64,6 +72,7 @@ $('#groups').addEventListener('click', (ev) => { const b = ev.target.closest('[d
 function pickGroup(i) {
   player.stop(); stopToneAudio();
   state.g = i;
+  grid.group();
   const g = state.groups[i];
   $('#scope-mode').innerHTML = g.slots.length > 1 ? `<option value="all">All ${g.slots.length} patterns in the chain</option><option value="one">One pattern</option>` : '<option value="one">This pattern</option>';
   setScope(g.slots.length > 1 ? 'all' : g.slots[0]);
@@ -188,7 +197,9 @@ function renderAll() {
   renderRolls(slots);
   const n = state.dirty.size;
   $('#save-status').textContent = n ? `${n} pattern${n > 1 ? 's' : ''} changed: ${[...state.dirty].sort((a, b) => a - b).map(slotName).join(', ')}.` : 'Nothing changed yet.';
-  $('#undo').disabled = !state.undo.length;
+  $('#undo').disabled = $('#dg-undo').disabled = !state.undo.length;
+  if (state.scope !== 'all') grid.show(+state.scope);
+  grid.draw();
 }
 function currentTone(cell) {
   const [g, t] = cell.querySelectorAll('select');
@@ -245,6 +256,7 @@ const player = makePlayer((pi, step) => {
 }, () => { $('#play').textContent = 'Play'; $('#play-status').textContent = ''; document.querySelectorAll('#rolls .playing').forEach((d) => d.classList.remove('playing')); });
 $('#play').addEventListener('click', () => {
   if (player.playing) return player.stop();
+  grid.stop();
   const g = state.groups[state.g];
   // The chain in play order with Chain Length repeats (rhythm-part cycles), or the one pattern looped.
   const seq = g.chain ? chainFrom(state.svd, g.slots[0]).seq : [{ slot: g.slots[0], times: 1 }];

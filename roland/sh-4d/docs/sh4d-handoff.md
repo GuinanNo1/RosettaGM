@@ -218,4 +218,13 @@ message format only, no code copied). Core `js/song-chain.js` (no DOM), page `js
   <convert-test-0.2/SH4d.svd> [--shots DIR]` (port 8765, pretend SH-4d).
 - **Untested on hardware.** To check: patterns change on time, repeats, a pattern whose drum part is shorter than its synth
   parts, click a pattern while playing, "stop" at the end, Pattern Chain ON at the same time; and a written chain after a restore.
-- Next: drum grid with the `hits` recordings.
+
+## Drum grid in SH4dDECK (24 Dec 2026, 0.5)
+Step 3, under the pattern rolls: `js/drum-grid.js`, core `setHit` (add / velocity / remove one rhythm hit). Ian's click rule,
+without Shift-click: sub steps aren't decoded. Loop drums and clicks play `audio/tones/index.json` "hits" (preset kits only).
+- `setHit` keeps the step's other slots in place (factory patterns have gaps) and sets step byte 32 + slot to 100: those 8
+  bytes look like probability per note (default 100; 50 and 60 seen in factory patterns). Unconfirmed: a backup with one
+  hit set to 50% and one with a sub step would decode both, and the grid could then show and edit them.
+- Pads carry General MIDI names (kit instrument names aren't decoded).
+- Test: `node roland/sh-4d/tests/drum_grid_check.mjs <convert-test-0.2/SH4d.svd> [--shots DIR]` (port 8765).
+- **Untested on hardware**: restore a file with added, removed and re-velocitied hits.
