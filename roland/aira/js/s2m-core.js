@@ -2,7 +2,7 @@
 // No DOM here: roland/aira/tests/s1_check.mjs runs it.
 import { length, tempoOf, perQuarter, stepSeconds, notesOf, isTie, soundShift, chordShifts, motionCount, slotName } from './s1-pattern.js';
 
-export const VERSION = '0.1';
+export const VERSION = '0.1.1';
 export const PPQ = 480;
 const LOWEST = 0, HIGHEST = 127;
 

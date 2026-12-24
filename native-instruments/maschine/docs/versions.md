@@ -8,12 +8,17 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 | Tool | Current | Shown as |
 |---|---|---|
 | Maschine2MIDI | 0.3.4 | For testing · v0.3.4 |
-| MIDI2Maschine | 0.9 | For testing · v0.9 |
-| Circuit2Maschine | 0.6.3 | For testing · v0.6.3 |
-| EP2Maschine | 0.2.2 | For testing · v0.2.2 |
-| Move2Maschine | 0.2.2 | For testing · v0.2.2 |
+| MIDI2Maschine | 0.9.1 | For testing · v0.9.1 |
+| Circuit2Maschine | 0.6.4 | For testing · v0.6.4 |
+| EP2Maschine | 0.2.3 | For testing · v0.2.3 |
+| Move2Maschine | 0.2.3 | For testing · v0.2.3 |
 | mxprj.js reader | 0.2.3 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
+
+## MIDI2Maschine 0.9.1, Circuit2Maschine 0.6.4, EP2Maschine 0.2.3, Move2Maschine 0.2.3 (24 Dec 2026)
+
+- Page text and the read-me in the download only (docs sweep): Song view already plays the scenes in number order
+  (true since Template 5, 17 Dec); Circuit2Maschine links the v0.2 sound pack. The projects are unchanged.
 
 ## Maschine2MIDI 0.3.4, reader 0.2.3 (24 Dec 2026)
 

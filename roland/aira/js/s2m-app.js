@@ -2,10 +2,10 @@
 // or a run of patterns. Reader s1-pattern.js, MIDI builder s2m-core.js, preview s1-play.js.
 import { writeSMF } from '../../../novation/circuit/js/midiwrite.js?v=20261224s1';
 import { startPicker } from '../../../js/patview.js?v=20261212bk';
-import { infoTip } from '../../../novation/circuit/js/pw/infotip.js?v=20261224s1';
+import { infoTip } from '../../../js/infotip.js?v=20261224a';
 import { readFiles } from './s1-files.js?v=20261224s1';
 import { SLOTS, slotName, hasNotes, length, tempoOf, notesOf, blankPattern, motionCount, SCALES } from './s1-pattern.js?v=20261224s1';
-import { toSong, VERSION } from './s2m-core.js?v=20261224s1';
+import { toSong, VERSION } from './s2m-core.js?v=20261224lt';
 import { createS1Player } from './s1-play.js?v=20261224s1';
 
 const $ = (s) => document.querySelector(s);
@@ -31,6 +31,7 @@ async function load(files) {
   update();
 }
 for (const id of ['#backup', '#files']) $(id).addEventListener('change', (ev) => { load([...ev.target.files]); ev.target.value = ''; });
+$('[data-drop]').addEventListener('files', (ev) => load(ev.detail));   // dropped anywhere on the page (js/loadstep.js)
 
 // ---------- Step 2: which patterns ----------
 const fromPick = startPicker($('#from-bank'), $('#from-num'), () => update());

@@ -82,6 +82,8 @@
           <li><a href="../../../ableton/move/midi2move/">MIDI2Move</a></li>
           <li><a href="../../../ableton/move/circuit2move/">Circuit2Move</a></li>
           <li><a href="../../../ableton/move/ep2move/">EP2Move</a></li>
+          <li class="navhead">Make for FM-1 (MiniTraxFM)</li>
+          <li><a href="../../../m-vave/fm-1/midi2minitrax/">MIDI2MiniTrax</a></li>
           <li class="navhead">Make for Maschine</li>
           <li><a href="../../../native-instruments/maschine/midi2maschine/">MIDI2Maschine</a></li>
           <li><a href="../../../native-instruments/maschine/circuit2maschine/">Circuit2Maschine</a></li>
@@ -199,7 +201,7 @@
     <ul>
       <li><b>Stereo width:</b> Rhythm samples are mono, so a chorused pad loses its width. Its chorus is kept: the Tracks' chorus puts one delayed voice on each side, and the render keeps the dry sound with both voices at full strength.</li>
       <li><b>Macro automation and LFO sweeps:</b> a render freezes the patch as the project leaves it. Recorded macro moves and slow LFO sweeps across bars don't come across.</li>
-      <li><b>Per-note dynamics:</b> each render is recorded at the average velocity of the notes it serves; the Rhythm then scales the level with each step's velocity. Filter and envelope changes with velocity are those of the recorded note.</li>
+      <li><b>Per-note dynamics:</b> each render is recorded at the velocity most of its notes play; step velocities then follow the Tracks' loudness. (<i>One render per pitch, velocity and note length</i>, in Advanced, keeps more.) Filter and envelope changes with velocity are those of the recorded note.</li>
       <li><b>Chords beyond the tracks:</b> when a synth has fewer tracks than notes, the outer notes of bigger chords are kept and the inner ones dropped.</li>
       <li><b>MIDI 1 and 2</b> (external gear).</li>
     </ul>
@@ -256,6 +258,7 @@
     <h2>Versions</h2>
     <p>The version is shown next to "For testing" at the top of the page. If it's older than the newest one here, refresh the page (Shift-reload); GitHub Pages can take about 10 minutes to serve a new version.</p>
     <ul>
+      <li><b>v0.9.1</b> (24 Dec 2026): drop a file anywhere on the page, a clear message for a wrong kind of file, and long help behind i buttons. The conversion is unchanged.</li>
       <li><b>v0.9</b> (19 Dec 2026): Tracks → Rhythm: a new render coverage in Advanced, <i>One render per pitch, velocity and note length</i>, renders each pitch again for each band of velocities (16 wide) and each note length it is played at, held for exactly that length with the patch's whole release, and plays the synth tracks One Shot. A patch whose filter or envelope follows velocity keeps that, and short notes keep their release (Red Hot Car's organ). If the renders need more than the free sample slots, it widens as it does for the sample limit. In every coverage, step velocities now follow the Tracks' velocity response: the Tracks' level follows velocity squared through the patch's Env 1 Velocity (and not at all at its centre, 64), while the Rhythm's follows velocity in a straight line, so a patch that ignores velocity on the Tracks no longer gets louder and quieter on the Rhythm. Each render is now made at the velocity most of its notes play, not their average (Red Hot Car's organ: 80 on most notes, 127 on a few, had been rendered at 92-101, brighter and harsher than most of its notes).</li>
       <li><b>v0.8</b> (18 Dec 2026): click a pattern in the project grid (both directions) to mute that track in that scene, in the preview and in the pack. It is the scene's own mute, so it applies every time the scene plays, and Mute Recall is switched on so the Circuit uses it.</li>
       <li><b>v0.7</b> (16 Dec 2026): Rhythm → Tracks uses TracksGM v2 (the same patches, every one poly) by default.</li>
@@ -271,9 +274,7 @@
   <section class="panel">
     <h2>Still to check on the hardware</h2>
     <ul>
-      <li>Packs from this page load in Components and play (the prototype's test packs did, for Voodoo DL and Golden).</li>
-      <li>Whether a Tune lock carries on to the following steps. Circuit2Circuit writes Tune 64 on the next step with a note after each locked step, to be safe.</li>
-      <li>Velocity is counted twice (in the render and by the step); whether rendering at a fixed velocity sounds closer.</li>
+      <li>Tracks → Rhythm: how <i>One render per pitch, velocity and note length</i> and the step velocities of v0.9 sound on a Rhythm. Packs from earlier versions load and play.</li>
       <li>Rhythm → Tracks: more Rhythm projects on the Circuit Tracks (TEARDROP and a Voodoo DL round trip sounded close, 3 Dec 2026).</li>
       <li>The Rhythm seemed to play test sines about 9 cents sharp; whether that holds in general (it would matter with a Rhythm and a Tracks playing together).</li>
     </ul>

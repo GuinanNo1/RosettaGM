@@ -1,0 +1,59 @@
+# MIDI2MiniTrax handoff (24 Dec 2026)
+
+Stage B of Ian's order (GM sound set, **MIDI2MiniTrax**, Circuit Tracks packs). **Built as 0.1, for testing.** Checked with the
+firmware's own code in its simulator; not yet tried on an FM-1 and not judged by ear.
+
+## What it does
+
+`m-vave/fm-1/midi2minitrax/`: a MIDI file becomes a `.mtx` for the
+[MiniTraxFM backup page](https://guinanno1.github.io/fm1-minitrax/backup/): up to four instrument parts on tracks 1 to 4 with
+MiniTraxGM sounds, drums on tracks 5 to 7, patterns, scenes and song mode. A restore replaces everything on the FM-1, so the
+page takes the user's own backup and puts the song in a copy; other projects, user presets and samples stay.
+
+## Files
+
+| File | What |
+|---|---|
+| `js/mtx-format.js` | **The whole `.mtx` layout** (project format 21): container, CRCs, packing, tracks, patterns, song, sample bank. If a firmware change (the feature strip, for example) moves a field, change it here only. |
+| `js/m2mt-core.js` | Part picking, drum plan, cutting the song into patterns and projects, writing the file. No page code. |
+| `js/m2mt-app.js` | The page. |
+| `data/minitrax-base.mtx` | Empty start file: default project, 16 GM user presets, the full GM kit. Remake: `tools/make_minitrax_base.py`. |
+
+## How a song is cut
+
+- Every song part restarts all tracks at step 1 and is counted in bars of 16 sixteenths, so parts are 64, 48, 32 or 16
+  sixteenths. 3/4 and 12/8 use 48. 5/4 and 7/8 use 64, which is right in time but not on the song's bar lines.
+- Limits per project: 8 patterns a track, 32 scenes, 64 parts, 4 notes a step, 96 lanes. When 8 patterns aren't enough the
+  tool first treats near-equal bars as the same (same notes, then a little freer on velocity and length), then carries on in
+  the next **empty** project. MiniTraxFM doesn't chain projects: the player loads the next one.
+- Notes on one step share velocity and length; drum keys get their own velocity through lanes.
+- Timing is kept to 1/24 of a step (nudge). Not carried: pitch bend, tempo changes, later program and controller changes.
+- Drum track 8 stays empty: the firmware sounds only three drum tracks.
+
+## Tests
+
+- `node m-vave/fm-1/tests/m2mt_check.mjs [song.mid ...] [--half] [--exact] [--out DIR]`: format round trips, then (with a
+  `fm1-minitrax` checkout built with `./build.sh --host`) a restore in the simulator and the played notes against the song.
+  24 Dec: 6 songs, every note there, no extra ones, at most 6.6 ms off; same with 32nd steps.
+- `node m-vave/fm-1/tests/m2mt_page_check.cjs <song.mid> [second.mid] [screenshot dir]` (repo root on port 8765).
+- `PAGE=m-vave node tests/loadstep_check.cjs`.
+
+## To check on an FM-1
+
+1. Back up on the backup page and keep that file.
+2. Convert a song **with that backup added** and an empty project picked, restore it, press SEL when asked, load the project
+   and press PLAY. Is the order right, is it in time, do the sounds and drums fit, are the drums too loud or too quiet?
+3. Are the other projects and user presets still there?
+4. A long song: does project 2 carry on where project 1 stops?
+
+## Ideas, not started
+
+- Put a part with more than four notes at once, or more than 8 patterns, over a spare synth track.
+- Edit patterns on the page; bring pitch bend or volume rides across as lanes.
+- Drum levels: rendered songs peak at about -8 to -14 dB; set them by ear on the hardware first.
+
+## Next: C, Circuit Tracks packs on a web page
+
+`ct2mtx` in fm1-minitrax already converts packs. A web version can use `js/mtx-format.js` for the file, the backup box and
+bank planning (`planBank`, `buildMtx`) from this tool, and `novation/circuit/js/pack.js` + `song.js` to read packs.
+Packs that use Drum 4 need a warning or a merge onto Drums 1 to 3.
