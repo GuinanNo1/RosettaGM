@@ -9,6 +9,7 @@ namespace cvst {
 float drumRate(float v);
 float drumDecaySeconds(float v);                     // to -30 dB; 0 = no fade
 float drumDrive(float v);
+void rhythmDistortion(float v, float& drive, float& gain);
 
 // The reverb: a feedback delay network with TracksDECK's decay times, brightness, width and level
 // (the browser uses a convolver). Its settings are worked out away from the audio thread.

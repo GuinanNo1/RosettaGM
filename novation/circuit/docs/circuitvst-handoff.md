@@ -38,6 +38,9 @@ chain laws change in JavaScript, change `core/mixer.cpp` / `core/engine.cpp` too
 - Synth: 128 TracksGM patches within about 0.01 dB (median) of TracksDECK, bands about 1.2 dB (median).
 - Whole songs against the DECKs: Red Hot Car, Apricots, Blue Monday, TEARDROP and Voodoo People within 0.13 dB.
   I Feel Love is 1.1 dB quieter, probably its slow phaser starting elsewhere in its sweep (not proven).
+- Rhythm Distortion follows RhythmDECK 0.11 (PR 166, `js/rd/fxlaws.js`): the three Rhythm songs match it within 0.13 dB, and
+  also with Distortion at 127 on every track. RhythmDECK 0.10 and earlier are up to 5 dB louder where Distortion is used.
+- A host that starts a few milliseconds past the beat still gets the first notes (up to 45 ticks, `Engine::LATE`).
 - Low notes are a little brighter than in the browser: up to 400 harmonics against 96.
 - Sample rates 44.1, 96 and 192 kHz, block sizes, stop, jump, mutes, scene change, missing pack: `tests/engine_check.cpp`.
 - 1 to 6 % of one cloud CPU core. Not measured on the Maschine+'s slower Atom.
@@ -51,7 +54,8 @@ it shows 98 parameters, whether it sends its transport to plugins, and the CPU l
 
 ## Not done
 
-- MIDI out for the Tracks' MIDI 1 and 2 tracks; one output per track; Grid FX; recording knob moves; editing.
+- MIDI out for the Tracks' MIDI 1 and 2 tracks; one output per track; Grid FX (RhythmDECK 0.11 has three, not yet
+  checked on a Rhythm); recording knob moves; editing.
 - A page on the site and a menu entry (after Ian's test). Signed and notarised Mac build (needs an Apple developer account).
 - Circuit2Maschine could put the plugin on groups through the Maschine's MCP server.
 

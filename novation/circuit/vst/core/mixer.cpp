@@ -9,6 +9,18 @@ float drumDecaySeconds(float v) {
   return v >= 127 ? 0 : interpLog(D, v);
 }
 float drumDrive(float v) { return v <= 0 ? 0 : 1 + 24 * std::pow(clampv(v, 0.f, 127.f) / 127, 5.f); }
+// The Rhythm's Distortion, measured on the hardware (js/rd/fxlaws.js): out = gain * tanh(drive * in). drive 0 = off.
+void rhythmDistortion(float v, float& drive, float& gain) {
+  constexpr float REF = 0.5f;
+  static const float DIST[10][3] = {{0, 0.18f, 1}, {8, 0.363f, 1.045f}, {16, 0.552f, 1.112f}, {32, 0.936f, 1.319f}, {48, 1.426f, 1.664f},   // value, drive, gain for quiet sounds
+    {64, 2.162f, 2.371f}, {80, 3.452f, 3.748f}, {96, 6.261f, 6.912f}, {112, 14.04f, 15.74f}, {127, 42.18f, 47.63f}};
+  if (!(v > 0)) { drive = 0; gain = 1; return; }
+  v = std::min(v, 127.f);
+  int i = 1; while (v > DIST[i][0]) i++;
+  const float *a = DIST[i - 1], *b = DIST[i], f = (v - a[0]) / (b[0] - a[0]);
+  const float d = a[1] * std::pow(b[1] / a[1], f), quiet = a[2] * std::pow(b[2] / a[2], f);
+  drive = d / REF; gain = REF * quiet / d;
+}
 
 // ------------------------------------------------------------------ reverb
 static const float LINE_MS[8] = {13.7f, 17.9f, 21.1f, 25.3f, 29.9f, 34.7f, 39.1f, 43.3f}, AP_MS[4] = {1.7f, 3.1f, 4.9f, 7.3f};

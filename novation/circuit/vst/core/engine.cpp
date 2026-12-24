@@ -120,7 +120,7 @@ void Engine::updateVoice(Voice& v, int t, bool fresh) {
   static const Pt RES[] = {{0,-3},{32,2.5f},{64,6},{96,12},{127,24}};
   v.hpOn = v.eff[5] >= 32; if (v.hpOn) v.hpG = svfG(clampv(707 * std::exp2((v.eff[5] - 64) / 10.7f), 20.f, 20000.f), sr_);
   v.lpOn = v.eff[6] < 127 || v.eff[7] > 0; if (v.lpOn) { v.lpG = svfG(v.eff[6] >= 127 ? 20000.f : clampv(420 * std::exp2((v.eff[6] - 64) / 11.f), 20.f, 20000.f), sr_); v.lpK = db2lin(-interp(RES, (float)v.eff[7])); }
-  v.drive = drumDrive((float)v.eff[4]); v.norm = v.drive > 0 ? 1 / std::tanh(v.drive) : 1;
+  rhythmDistortion((float)v.eff[4], v.drive, v.norm);
 }
 bool Engine::renderVoice(Voice& v, float* out, int n) {
   const int16_t* d = v.s->d.data(); const long N = (long)v.s->d.size(); constexpr float G = 1 / 32768.f; constexpr float HPK = 0.92183f;   // 0.707 dB, as in the browser
@@ -158,12 +158,13 @@ void Engine::fire(const Event& e, const Timeline& tl) {
   if (want > 0 && slot == s->mainSound[t]) slot = want - 1;
   hit(t, s->p.kind[t] == T_DRUM ? 60 : e.note, e.vel, slot, e.locks >= 0 ? tl.locks[e.locks].data() : nullptr, sec, -1);
 }
-// Start from here: saved settings, then what the recorded knobs had reached.
-void Engine::locate(double pos) {
+// Start from here: saved settings, then what the recorded knobs had reached. A host can start a few
+// milliseconds past the beat: notes up to `late` ticks back still play.
+void Engine::locate(double pos, double late) {
   const Timeline& tl = timeline(scene_); pos_ = pos; for (int& c : chanceStep_) c = -1;
   restore(); lap_ = 0; cursor_ = 0; if (tl.length <= 0) return;
   const double at = pos - origin_; lap_ = at > 0 ? (int)(at / tl.length) : 0; const double in = at - (double)lap_ * tl.length;
-  while (cursor_ < tl.ev.size() && tl.ev[cursor_].tick < in - 1) cursor_++;
+  while (cursor_ < tl.ev.size() && tl.ev[cursor_].tick < in - late) cursor_++;
   auto catchUp = [&](size_t a, size_t b) { for (size_t i = a; i < b; i++) if (tl.ev[i].type != Event::NOTE) fire(tl.ev[i], tl); };
   if (lap_ > 0) catchUp(cursor_, tl.ev.size());
   catchUp(0, cursor_);
@@ -224,9 +225,9 @@ void Engine::process(float* l, float* r, uint32_t frames, const Transport& tp, c
   for (Synth& y : synth_) y.setBpm((float)bpm_);
   mix_.setBpm((float)bpm_); bpmNow.store((float)bpm_, std::memory_order_relaxed);
   const double hostPos = tp.ppq * PPQ;
-  if (run && !run_) { origin_ = 0; scene_ = nextScene_; locate(follow ? hostPos : 0); run_ = true; }
+  if (run && !run_) { origin_ = 0; scene_ = nextScene_; locate(follow ? hostPos : 0, LATE); run_ = true; }
   else if (!run && run_) { run_ = false; for (auto& t : v_) for (Voice& v : t) if (v.s && v.held < 0) stopVoice(v, 0.02f); for (int i = 0; i < 2; i++) synth_[i].allNotesOff(); mix_.releaseDucks(); restore(); }
-  else if (run && follow) { if (std::fabs(hostPos - pos_) > 45) { origin_ = 0; for (int i = 0; i < 2; i++) synth_[i].allNotesOff(); locate(hostPos); } else pos_ = hostPos; }
+  else if (run && follow) { if (std::fabs(hostPos - pos_) > LATE) { origin_ = 0; for (int i = 0; i < 2; i++) synth_[i].allNotesOff(); locate(hostPos, LATE); } else pos_ = hostPos; }
   running.store(run_, std::memory_order_relaxed);
   const double per = bpm_ * PPQ / 60 / sr_; uint32_t mi = 0;
   for (uint32_t i = 0; i < frames;) {
