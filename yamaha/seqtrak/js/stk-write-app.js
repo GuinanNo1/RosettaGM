@@ -1,7 +1,7 @@
 // MIDI2Seqtrak and Tracks2Seqtrak page (draft): load a song, route its parts to SEQTRAK tracks, pick a factory
 // preset per track, then write it into a project slot with the shared writer (stk-write.js).
 // <body data-tool="midi"> or "tracks" picks the loader.
-import { WRITE_VERSION, WriteLink, writePlan, buildPlan, defaultRouting, partUse, defaultSounds, presetList, engineOf, withMutes, previewSong } from './stk-write.js?v=20261216b';
+import { WRITE_VERSION, WriteLink, writePlan, buildPlan, defaultRouting, partUse, defaultSounds, presetList, engineOf, withMutes, previewSong } from './stk-write.js?v=20261224ls';
 import { SongPreview } from '../../../native-instruments/maschine/js/m2mid/preview.js?v=20261207s';
 import { tracksSong, orderLabel } from './c2st-core.js?v=20261216a';
 import { TRACKS, dumpRequest, parseProjectList } from './stk-sysex.js?v=20261216a';
@@ -43,6 +43,7 @@ async function load(file) {
       status($('#file-status'), `${file.name}: ${projects.length} project${projects.length > 1 ? 's' : ''}.`);
       fromPack();
     }
+    $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
   } catch (e) {
     status($('#file-status'), `Couldn't read this file: ${e.message}`, true);
     console.error(e);

@@ -8,7 +8,7 @@
 import { parseMidi, GM_NAMES, collapsedNote } from '../../../../novation/circuit/js/midifile.js';
 import { readZip, writeZipDeflate } from '../../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
-import { arrange, buildProject, previewSong, soundsUsed, withKits, isKit, SECTION_BARS, VERSION } from '../m2ms-core.js?v=20261219nr';
+import { arrange, buildProject, previewSong, soundsUsed, withKits, isKit, SECTION_BARS, VERSION } from '../m2ms-core.js?v=20261224ls';
 import { SongPreview } from '../m2mid/preview.js?v=20261219pk';
 import { audio } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
 
@@ -75,6 +75,7 @@ async function load(file) {
     $('#load-status').textContent = '';
     await render();
     showSteps(true);
+    $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
   } catch (e) {
     $('#load-status').textContent = `Couldn't read ${file.name}: ${e.message}`;
     showSteps(false);
@@ -100,7 +101,6 @@ async function render() {
   const progs = {};
   for (const src of s.sources) if (!(src.channel in progs)) progs[src.channel] = src.program;
   $('#source').innerHTML = `<dl class="r2e-summary">
-    <dt>File</dt><dd>${esc(state.file)}</dd>
     <dt>Tempo</dt><dd>${r.tempo.toFixed(1)} BPM${s.tempoChanges ? ` (${s.tempoChanges} tempo change${s.tempoChanges > 1 ? 's' : ''} not carried)` : ''}</dd>
     <dt>Length</dt><dd>${r.bars} bar${r.bars > 1 ? 's' : ''} of ${r.meter}</dd>
     <dt>Patterns</dt><dd>${r.split ? `${r.sections.length} per group, ${r.per} bar${r.per > 1 ? 's' : ''} each, in Scenes 1 to ${r.sections.length}` : 'one per group, the whole song, in Scene 1'}</dd>

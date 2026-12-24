@@ -255,6 +255,13 @@ function loadError(msg) {
   for (const id of STEPS_AFTER) $(id).hidden = true;
 }
 
+// A big pack takes a moment to read.
+function reading(name) {
+  const info = $('#fileinfo');
+  info.hidden = false;
+  info.innerHTML = `<span class="status">Reading ${esc(name)}…</span>`;
+}
+
 async function loadFile(file) {
   player.stop();
   setPlanButton(false);
@@ -270,7 +277,8 @@ async function loadFile(file) {
     return;
   }
   $('#projpick').hidden = true;
-  songLoaded([['File', esc(file.name)]]);
+  songLoaded([]);
+  $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
 }
 
 // A Circuit Tracks or Circuit Rhythm pack as the song: pick one of its projects. Its drum
@@ -279,6 +287,7 @@ async function loadFile(file) {
 async function loadSongPack(file, slot = null) {
   player.stop();
   setPlanButton(false);
+  reading(file.name);
   let pack;
   try {
     const buf = await file.arrayBuffer();
@@ -309,6 +318,7 @@ async function loadSongPack(file, slot = null) {
     ? `${choices.length} projects in this ${label} pack have notes. Changing the project starts the parts and mutes again.`
     : `This ${label} pack has one project with notes.`;
   selectProject(choices.some((p) => p.slot === slot) ? slot : choices[0].slot);
+  $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
 }
 
 // Back to a MIDI song (or a new pack): a base pack taken from the old song pack goes back to TracksGM.
@@ -387,8 +397,8 @@ function renderSongPackParts() {
     : 'Drum 1 kick · Drum 2 snare/toms · Drum 3 hi-hats · Drum 4 percussion';
   $('label[for="kit"]').textContent = pk ? 'Drums' : 'Drum kit';
   $('#parts-hint').textContent = pk
-    ? 'Give each part a Circuit Tracks track. Synth 1 and Synth 2 play on the Tracks itself; MIDI 1 and MIDI 2 play external gear; Drums plays the part\'s own samples on the drum track chosen beside it (one sound per step on each drum track).'
-    : 'Give each part a Circuit Tracks track. You can send several MIDI parts to the same track to combine them. Synth 1 and Synth 2 play on the Tracks itself; MIDI 1 and MIDI 2 play external gear; Drums uses the GM drum part (channel 10).';
+    ? 'Synth 1 and Synth 2 play on the Tracks itself. MIDI 1 and MIDI 2 play external gear. Drums plays the part\'s own samples on the drum track chosen beside it (one sound per step on each drum track).'
+    : 'Synth 1 and Synth 2 play on the Tracks itself. MIDI 1 and MIDI 2 play external gear. Drums uses the GM drum part (channel 10).';
   updateBaseSummary();
 }
 

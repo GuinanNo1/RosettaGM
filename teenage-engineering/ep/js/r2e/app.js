@@ -5,9 +5,9 @@
 // renders the Tracks' synth patches in the page with Circuit2Circuit's renderer.
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
 import { loadPack } from '../../../../novation/circuit/js/pack.js';
-import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261204u';
-import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261204u';
-import { VERSION as M2E_VERSION } from '../midi2ep.js?v=20261212meter';
+import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261224ls';
+import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261224ls';
+import { VERSION as M2E_VERSION } from '../midi2ep.js?v=20261224ls';
 import { midiSong, midiGroups } from '../sources/midi.js?v=20261212meter';
 import { parseMidi, collapsedNote } from '../../../../novation/circuit/js/midifile.js?v=20261212meter';
 import { rhythmSong } from '../sources/rhythm.js?v=20261204s';
@@ -38,7 +38,7 @@ const SOURCES = {
     groups: (song) => tracksGroups(song),
   },
   midi: {
-    page: 'm2e', version: M2E_VERSION, product: 'midi', label: 'MIDI', ext: /\.(mid|midi|rmi)$/i,
+    page: 'm2e', version: M2E_VERSION, product: 'midi', label: 'MIDI', ext: /\.(mid|midi|rmi|kar)$/i,
     // A MIDI file is one "project".
     open: (buf, name) => ({ product: 'midi', midi: parseMidi(buf), projects: [{ slot: 0, name: name.replace(/\.(mid|midi|rmi)$/i, ''), empty: false }] }),
     song: midiPageSong,
@@ -128,12 +128,13 @@ async function loadFile(file) {
     state.srcName = file.name.replace(SRC.ext, '');
     $('#project').innerHTML = choices.map((p) => `<option value="${p.slot}">${p.slot + 1}. ${esc(p.name || `Project ${p.slot + 1}`)}</option>`).join('');
     $('#projpick').hidden = false;
-    const found = `${file.name}: ${choices.length} project${choices.length > 1 ? 's' : ''} with notes.`;
+    const found = pack.midi ? '' : `${choices.length} project${choices.length > 1 ? 's' : ''} with notes.`;
     // A MIDI file's regions with no timing (all notes at one instant) are left out: say so here.
     const lost = pack.midi ? collapsedNote(pack.midi) : '';
     $('#load-status').textContent = found;
     await chooseProject();
     $('#load-status').textContent = lost ? `${found} ${lost}` : found;
+    $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
   } catch (e) {
     $('#load-status').textContent = e.message;
     $('#projpick').hidden = true; $('#step-layout').hidden = true; $('#step-song').hidden = true; $('#step-build').hidden = true;

@@ -5,8 +5,8 @@
 // sounds on the EP_GM samples (the same GeneralUser GS sounds).
 import { writeZipDeflate } from '../../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
-import { PPQ, withKits, isKit } from '../m2ms-core.js?v=20261218lv';
-import { readSet, analyse, arrange, buildProject, samplesUsed, soundsUsed, audioInfo, sampleBytes, pcmSample, safeNameOf, GROUPS, VERSION } from '../mv2ms-core.js?v=20261219nr';
+import { PPQ, withKits, isKit } from '../m2ms-core.js?v=20261224ls';
+import { readSet, analyse, arrange, buildProject, samplesUsed, soundsUsed, audioInfo, sampleBytes, pcmSample, safeNameOf, GROUPS, VERSION } from '../mv2ms-core.js?v=20261224ls';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
 
@@ -53,11 +53,12 @@ async function load(file) {
     // tracks muted on the Move start muted here
     state.muted = new Set(an.tracks.filter((t) => t.muted).map((t) => t.index));
     const clips = an.tracks.reduce((n, t) => n + t.clips.filter(Boolean).length, 0);
-    $('#load-status').textContent = `${file.name}: ${an.tracks.length} tracks, ${clips} clip${clips === 1 ? '' : 's'}, ${new Set([...set.samples.values()]).size} samples.`;
+    $('#load-status').textContent = `${an.tracks.length} tracks, ${clips} clip${clips === 1 ? '' : 's'}, ${new Set([...set.samples.values()]).size} samples.`;
     if (!clips) throw new Error('This Set has no clips.');
     $('#name').value = an.name.slice(0, 60);
     render();
     showSteps(true);
+    $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
   } catch (e) {
     $('#load-status').textContent = `Couldn't read ${file.name}: ${e.message}`;
   }

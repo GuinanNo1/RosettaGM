@@ -22,7 +22,7 @@
 <link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
-<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
+<link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
 <link rel="stylesheet" href="../css/m2m.css?v=20261210m2m11">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('movegm-advanced-m2m')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 </head>
@@ -131,10 +131,10 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2Move <span>MIDI to Ableton Move converter</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.11</em></h1>
+    <h1>MIDI2Move <span>MIDI to Ableton Move converter</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.11.1</em></h1>
     <p class="helplinks"><a href="help.html#quickstart">Quickstart</a> · <a href="help.html#guide">User guide</a></p>
     <p class="lede">Turn a General MIDI file into an Ableton Move Set. Pick the parts you want, hear how they'll play, and download an <code>.ablbundle</code> for Move Manager, using the MoveGM sounds.</p>
-    <p class="alpha">Alpha 0.10, for testing. Sets open and play in Ableton Live 12; Move hardware testing has started (6 Dec 2026). Keep backups of your Move Sets.</p>
+    <p class="alpha">For testing. Sets open and play in Ableton Live 12 and on a Move. Keep backups of your Move Sets.</p>
   </div>
 </header>
 
@@ -161,7 +161,7 @@
         <button class="btn small" id="gmsite" type="button" hidden>Use MoveGM from this site</button>
         <label class="btn small filebtn">Use another pack folder…<input type="file" id="gmdir" webkitdirectory directory multiple></label>
       </div>
-      <p class="hint small">MIDI2Move plays and builds with the <a href="../pack/">MoveGM</a> sounds from this site, so there's nothing to set up. To use another copy instead (your own edited MoveGM, or a newer or older build), choose its folder: it needs MoveGM's layout, "01 Piano" … "18 Drift Synths". Nothing is uploaded. Whichever pack you use, put the same presets on your Move.</p>
+      <p class="hint small tip">MIDI2Move plays and builds with the <a href="../pack/">MoveGM</a> sounds from this site, so there's nothing to set up. To use another copy (your own edited MoveGM, or another build), choose its folder: it needs MoveGM's layout, "01 Piano" … "18 Drift Synths". Whichever you use, put the same presets on your Move.</p>
     </div>
     <label class="drop" id="drop">
       <input type="file" id="file" accept=".mid,.midi,.rmi,.kar,audio/midi">
@@ -173,7 +173,8 @@
 
   <section class="panel" id="step-tracks" hidden>
     <h2><span class="num">2</span> Choose the parts</h2>
-    <p class="hint">Give each part a Move track. <b>Drums</b> is a 16-pad drum kit for the GM drum part (channel 10); <b>T1–T4</b> are the Move's four tracks (with drums, the drum kit is Track 1). <b>Pads</b> plays a part on spare drum pads, played chromatically: each pad plays one note at a time, so pads suit bass lines and leads, and extend the four tracks. Send several parts to one track to combine them. ▶ plays a single part.</p>
+    <p class="hint">Give each part a Move track. Parts on the same track are combined.</p>
+    <p class="hint tip"><b>Drums</b> is a 16-pad kit for the GM drum part (channel 10) and takes Track 1. <b>T1–T4</b> are the Move's four tracks. <b>Pads</b> plays a part on spare drum pads, one note at a time per pad, so it suits bass lines and leads and extends the four tracks. ▶ plays a single part.</p>
     <div class="tablewrap">
       <table class="tracks picker" id="tracks">
         <thead><tr><th class="c-play"></th><th>Part</th><th class="c-roles">Move track</th><th class="c-num">Notes</th><th class="c-roll">Activity</th></tr></thead>
@@ -211,7 +212,7 @@
       <span class="time" id="time">0:00</span>
       <span class="hint inline" id="pvnote">The preview plays the converted parts with the MoveGM samples (Drift tracks use their MoveGM sample).</span>
     </div>
-    <p class="hint">Click a dot to mute or unmute a whole row, or a box to mute or unmute those bars. Mutes change the preview and the Set. The letters are the scene each section plays (a Move Set holds 8 scenes, so long songs need more than one Set); the rows under each track are the MIDI parts feeding it. Click a scene · bar heading to play from there. <span class="adv">S solos a track in the preview only.</span></p>
+    <p class="hint tip">Click a dot to mute a whole row, or a box to mute those bars, in the preview and the Set. Click a scene · bar heading to play from there. The letters are the scene each section plays (a Set holds 8 scenes, so long songs need more than one Set); the rows under each track are the MIDI parts feeding it. <span class="adv">S solos a track in the preview only.</span></p>
     <div class="gridwrap" id="gridwrap"><div class="grid" id="grid"></div></div>
     <ul class="warnings adv" id="warnings"></ul>
   </section>
@@ -225,7 +226,8 @@
       <button class="btn primary big" id="build" type="button" disabled>Download Move Set</button>
       <span class="status" id="build-status"></span>
     </div>
-    <p class="hint">Upload the <code>.ablbundle</code> in Move Manager (move.local › Sets). On the Move you launch the scenes by hand, in the play order shown above. You can also open it in Ableton Live 12.4 or later.</p>
+    <p class="hint">Upload the <code>.ablbundle</code> in Move Manager (move.local › Sets), then launch the scenes by hand on the Move, in the play order shown above.</p>
+    <p class="hint tip">You can also open the Set in Ableton Live 12.4 or later.</p>
     <div class="livebox">
       <h3>Play it as a song in Ableton Live (optional)</h3>
       <p class="hint">To hear the whole song play through in Live: <b>1.</b> open the downloaded Set in Live, <b>2.</b> choose <i>File › Save Live Set As…</i>, <b>3.</b> drop that <code>.als</code> file here. You get back a copy where every scene moves on to the next by itself; launch the first scene.</p>
@@ -241,6 +243,7 @@
 
 <script src="../js/m2m-core.js?v=20261210m2m11"></script>
 <script src="../js/m2m-manifest.js?v=20261210m2m11"></script>
-<script src="../js/m2m-app.js?v=20261210m2m11"></script>
+<script src="../js/m2m-app.js?v=20261224ls"></script>
+<script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>

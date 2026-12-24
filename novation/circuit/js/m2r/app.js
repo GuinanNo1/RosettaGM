@@ -17,7 +17,7 @@ import { packKits, checkRhythmPack, describeBase } from './basepack.js?v=2026121
 
 // Shown next to "For testing" (from the code actually running, so a stale cached page shows
 // its own version). Bump it, with a line in help.html's version list, on every change.
-export const VERSION = '0.31';
+export const VERSION = '0.31.1';
 export const VERSION_DATE = '18 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
@@ -358,12 +358,12 @@ async function loadFile(file) {
     state.fileName = file.name;
     const bars = midi.lengthTicks / (midi.ppq * 4 * midi.timeSig.num / midi.timeSig.den);
     songLoaded(file.name.replace(/\.[^.]+$/, ''), [
-      ['File', esc(file.name)],
       ['Tempo', `${Math.round(midi.tempo)} BPM`],
       ['Time', `${midi.timeSig.num}/${midi.timeSig.den}`],
       ['Length', `${Math.ceil(bars)} bars`],
       ['Parts', midi.sources.length],
     ]);
+    $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
   } catch (e) {
     loadError(e.message);
   }
@@ -388,6 +388,8 @@ function songLoaded(title, info) {
 async function loadSongPack(file) {
   player.stop();
   setPlayButton(false);
+  $('#fileinfo').hidden = false;
+  $('#fileinfo').innerHTML = `<span class="status">Reading ${esc(file.name)}…</span>`;
   let pack;
   try {
     pack = await loadPack(await file.arrayBuffer(), file.name);
@@ -408,6 +410,7 @@ async function loadSongPack(file) {
     : `This ${label} pack has one project with notes.`;
   setOwnOption(true);
   selectProject(choices[0].slot);
+  $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
 }
 
 function leavePackSong() {

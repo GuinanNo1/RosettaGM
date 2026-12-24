@@ -6,8 +6,8 @@
 //   mix:   per General MIDI instrument, the SH4dGM tone or a preset (Try… picks another). Presets aren't in
 //          backups, so preset rows keep their user tone and step 5 lists the presets to save there on the SH-4d.
 // ▶ SH4dGM plays audio/sh4dgm/, ▶ SH-4d the preset recordings (audio/tones/), ▶ GM the EP_GM samples.
-import { loadTones, esc, tonePicker, loadToneAudio, toneAudioBtn, stopToneAudio, playGm, stopGm, PLAY_ICON, loadSh4dgmBank, download } from './sh4d-ui.js?v=20261215h';
-import { toneIndex, readSvd, readPattern, isEmpty, emptyPatterns, sh4dgmNames, writeSh4dgm, TONE_MODELS, TONE_REC, USER_TONES, SH4DGM_TONES, PATTERNS } from './sh4d-core.js?v=20261220b';
+import { loadTones, esc, tonePicker, loadToneAudio, toneAudioBtn, stopToneAudio, playGm, stopGm, PLAY_ICON, loadSh4dgmBank, download } from './sh4d-ui.js?v=20261224ls';
+import { toneIndex, readSvd, readPattern, isEmpty, emptyPatterns, sh4dgmNames, writeSh4dgm, TONE_MODELS, TONE_REC, USER_TONES, SH4DGM_TONES, PATTERNS } from './sh4d-core.js?v=20261224ls';
 
 const FAMILIES = ['Piano', 'Chromatic Percussion', 'Organ', 'Guitar', 'Bass', 'Strings', 'Ensemble', 'Brass', 'Reed', 'Pipe', 'Synth Lead', 'Synth Pad', 'Synth Effects', 'Ethnic', 'Percussive', 'Sound Effects'];
 const $ = (s) => document.querySelector(s);
@@ -85,6 +85,7 @@ async function readBackup(file) {
       + (/^sh4d\.svd$/i.test(file.name) ? '' : ' The file you download is named SH4d.svd.');
     $('#start').value = bestStart() + 1;
     reach(kind() ? 4 : 3, true); update();
+    $('#drop-bk').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
   } catch (e) { $('#bk-status').textContent = `Couldn't read ${file.name}: ${e.message}.`; }
 }
 const drop = $('#drop-bk');
