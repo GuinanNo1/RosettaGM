@@ -166,7 +166,9 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
   Handoff `m-vave/fm-1/docs/minitraxgm-handoff.md`; test `python3 m-vave/fm-1/tests/mtx_restore_check.py <file.mtx>`.
   MIDI2MiniTrax 0.1 (`midi2minitrax/`): the `.mtx` layout is all in `js/mtx-format.js`, arranger `js/m2mt-core.js`; handoff
   `m-vave/fm-1/docs/midi2minitrax-handoff.md`; tests `node m-vave/fm-1/tests/m2mt_check.mjs [song.mid]` (simulator from a built
-  fm1-minitrax checkout), `m2mt_page_check.cjs` (port 8765). Next: Circuit Tracks packs. Only three drum tracks sound at once.
+  fm1-minitrax checkout), `m2mt_page_check.cjs` (port 8765). Only three drum tracks sound at once.
+  Circuit2MiniTrax 0.1 (`circuit2minitrax/`, 24 Dec 2026): core `js/c2mt-core.js` (ct2mtx ported); Drum 4 shares another drum's track; handoff
+  `m-vave/fm-1/docs/circuit2minitrax-handoff.md`; tests `c2mt_check.mjs [pack[@n]]`, `c2mt_page_check.cjs` (port 8765).
 
 ## Circuit: check the official guides before reverse-engineering
 

@@ -52,4 +52,4 @@ The plan it was built from:
   (`app/lz.c`, `app/project.c`). Keep the layout in one file: Ian's planned firmware strip will change it.
 - Use the kit's three tracks; pick the 11 percussion keys a song plays. Main meter from `midifile.js`.
 - The host's import commands (`app/host.c`, `mt…`) and `tools/mtx_host.py` are the reference to test the JS writer against.
-- Then C: port `tools/ct2mtx` the same way, with the Drum 4 limit in mind.
+- C is built too: `circuit2minitrax-handoff.md`.
