@@ -3,9 +3,9 @@
 import { parseMidi, alignToMeter, GM_NAMES } from '../../../novation/circuit/js/midifile.js?v=20261220mt';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
-import { readSvd, readPattern, isEmpty, arrange, writePatterns, sourceTone, sh4dgmSourceTone, gmKit, toneLabel, slotName, readMix, drumPad, gmDrumName, DRUM_LO, DRUM_HI, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261220d';
-const VERSION = '0.13';      // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
-import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName, loadToneAudio, toneAudioBtn, stopToneAudio, sh4dgmSetup, sh4dgmIndex, sh4dgmBase, sh4dgmNote, sh4dgmWrites, loadToneOctaves, toneOctave, hitAudioBtn } from './sh4d-ui.js?v=20261220d';
+import { readSvd, readPattern, isEmpty, arrange, writePatterns, sourceTone, sh4dgmSourceTone, gmKit, toneLabel, slotName, readMix, drumPad, gmDrumName, DRUM_LO, DRUM_HI, PATTERNS, MAX_NOTES, TIE, RHYTHM } from './sh4d-core.js?v=20261224ls';
+const VERSION = '0.13.1';      // MIDI2SH4d (SH4d2MIDI shows the core's VERSION)
+import { esc, noteName, loadTones, tonePicker, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName, loadToneAudio, toneAudioBtn, stopToneAudio, sh4dgmSetup, sh4dgmIndex, sh4dgmBase, sh4dgmNote, sh4dgmWrites, loadToneOctaves, toneOctave, hitAudioBtn } from './sh4d-ui.js?v=20261224ls';
 loadToneAudio(new URL('../audio/tones/index.json', import.meta.url));   // ▶ = the tone or kit recorded on an SH-4d
 loadToneAudio(new URL('../audio/sh4dgm/index.json', import.meta.url));  // ▶ for SH4dGM user tones 001-128
 const octsReady = loadToneOctaves(new URL('../data/sh4d-tone-octaves.json?v=20261220', import.meta.url));
@@ -40,6 +40,7 @@ dropZone($('#drop-svd'), $('#svd'), async (file) => {
     $('#svd-status').textContent = `SH-4d backup read: ${used} of 128 patterns hold notes (marked • in the pattern list).${/^sh4d\.svd$/i.test(file.name) ? '' : ' Note: the file you save will be named SH4d.svd.'}`;
     state.picked = [null, null, null, null];
     if (state.song) renderParts();
+    $('#drop-svd').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
   } catch (e) { state.svd = null; $('#svd-status').textContent = `Couldn't read ${file.name}: ${e.message}`; }
   showSteps();
 });
@@ -63,10 +64,10 @@ dropZone($('#drop'), $('#file'), async (file) => {
     $('#pname').value = file.name.replace(/\.(mid|midi|rmi|kar)$/i, '').replace(/[^\x20-\x7e]/g, '').slice(0, 16);
     $('#load-status').textContent = '';
     const sig = song.timeSig, bars = Math.ceil(song.lengthTicks / (song.ppq * 4 * sig.num / sig.den));
-    $('#source').innerHTML = `<dl class="sh-summary"><dt>File</dt><dd>${esc(file.name)}</dd>
-      <dt>Tempo</dt><dd>${song.tempo.toFixed(1)} BPM</dd><dt>Length</dt><dd>${bars} bars of ${sig.num}/${sig.den}</dd>
+    $('#source').innerHTML = `<dl class="sh-summary"><dt>Tempo</dt><dd>${song.tempo.toFixed(1)} BPM</dd><dt>Length</dt><dd>${bars} bars of ${sig.num}/${sig.den}</dd>
       <dt>Parts</dt><dd>${song.sources.filter((s) => s.notes.length).length}</dd></dl>`;
     if (state.svd) renderParts();
+    $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
   } catch (e) { state.song = null; $('#load-status').textContent = `Couldn't read ${file.name}: ${e.message}`; }
   showSteps();
 });

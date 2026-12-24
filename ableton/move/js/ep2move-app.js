@@ -1,5 +1,5 @@
 // EP2Move page: load a .ppak, show the Move tracks and Sets, download the .ablbundles.
-import { readProject, planMove, buildSets, songMap, soundIndex, setGmNames, VERSION } from './ep2move.js?v=20261206e2mv09';
+import { readProject, planMove, buildSets, songMap, soundIndex, setGmNames, VERSION } from './ep2move.js?v=20261224ls';
 import { MODELS } from '../../../teenage-engineering/ep/js/epmodels.js?v=20261204c';
 
 const $ = (s) => document.querySelector(s);
@@ -59,6 +59,7 @@ async function loadFile(file) {
       <dt>Song mode</dt><dd>${proj.song.length ? `${proj.song.length} steps: ${proj.song.join(' ')}` : 'not used'}</dd>
       <dt>Samples</dt><dd>${proj.sounds.size} in the backup</dd></dl>`;
     replan();
+    $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
   } catch (e) {
     st.textContent = `Couldn't read that file: ${e.message}`; st.classList.add('error');
     $('#step-tracks').hidden = $('#step-build').hidden = true;

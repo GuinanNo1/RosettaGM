@@ -21,7 +21,7 @@ import { MODELS, modelBySku, getModel, fitPad, fitFx, fitSettings, guessModel, m
 // bytes, OS 1.2-2.0) lack a byte we haven't placed, so they are refused rather than guessed.
 const KNOWN_PAD_BYTES = [27, 29];
 
-export const VERSION = '0.2';
+export const VERSION = '0.2.1';
 // The directions tried on hardware: EP-133 (OS 2.0.5) -> EP-40 (OS 2.5.1), 4 Dec 2026.
 export const TESTED = new Set(['ep133>ep40']);
 

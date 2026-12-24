@@ -17,13 +17,13 @@
 //   Notes are cut at the track's next step (a Circuit track plays one sample at a time), One Shot notes
 //   last the sample's length at their pitch, Gated notes their gate.
 import { songOf, renderSong, sceneOrder, defaultOrderKind, usedScenes, guessProgram, patternTicks, PPQ as CPPQ } from '../../../novation/circuit/js/song.js';
-import { fillProject, PPQ } from './m2ms-core.js?v=20261218lv';
+import { fillProject, PPQ } from './m2ms-core.js?v=20261224ls';
 import { ampEnvelope } from '../../../novation/circuit/js/song.js';
 import { noteName } from '../../../novation/circuit/js/c2c/coverage.js';
 import { wavBytes, RATE as RRATE } from '../../../novation/circuit/js/c2c/render.js';
 import { synthPatches, windowRoots, sustainLoop, heldRms, LOUD_RMS, LOOP_HOLD, LOOP_SUSTAIN, MAX_HOLD } from '../../../teenage-engineering/ep/js/sources/tracks.js';
 
-export const VERSION = '0.6.2';
+export const VERSION = '0.6.3';
 const UNPITCHED = 60;
 const ZONES = 16;
 const STEP = PPQ / 4;                            // lengths round up to a 1/16 step

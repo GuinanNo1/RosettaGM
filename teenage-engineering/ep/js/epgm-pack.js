@@ -5,10 +5,10 @@
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { readWav } from './epproject.js?v=20261204t';
 import { songToEP } from './epwriter.js?v=20261204t';
-import { templateFromData } from './rhythm2ep.js?v=20261204t';
+import { templateFromData } from './rhythm2ep.js?v=20261224ls';
 import { getModel } from './epmodels.js?v=20261204t';
 import { STARTERS, KIT_PADS, starterSong } from './epgm-starters.js?v=20261204u';
-import { buildBackup } from './epgm-backup.js?v=20261205p';
+import { buildBackup } from './epgm-backup.js?v=20261224mt';
 import { padMapPdf, mapFromReport, KEYPAD } from './padmap-pdf.js?v=20261204u';
 
 export const VERSION = '0.3';

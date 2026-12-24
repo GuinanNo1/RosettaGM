@@ -1,4 +1,4 @@
-import { parseMidi, GM_NAMES, rideAsHats, collapsedNote } from './midifile.js';
+import { parseMidi, inMainMeter, meterWarnings, GM_NAMES, rideAsHats, collapsedNote } from './midifile.js?v=20261224mt';
 import { arrange, playOrder, laneOf, partOf, patternBars, projectColours, PROJECT_COLOURS, RATES, TRACKS, KITS, KIT_PARTS, MELODIC_ROLES } from './convert.js';
 import { loadBase, loadBaseFromBuffers, buildProjects, buildPack, composePack, SAMPLE_CAP_S, mixControls } from './build.js?v=20261216v2';
 import { sourceMix } from './m2r/mix.js?v=20261116mix1';
@@ -255,11 +255,18 @@ function loadError(msg) {
   for (const id of STEPS_AFTER) $(id).hidden = true;
 }
 
+// A big pack takes a moment to read.
+function reading(name) {
+  const info = $('#fileinfo');
+  info.hidden = false;
+  info.innerHTML = `<span class="status">Reading ${esc(name)}…</span>`;
+}
+
 async function loadFile(file) {
   player.stop();
   setPlanButton(false);
   try {
-    const midi = parseMidi(await file.arrayBuffer());
+    const midi = inMainMeter(parseMidi(await file.arrayBuffer()));
     if (!midi.sources.length) throw new Error('The file has no notes.');
     rideAsHats(midi);
     await leavePackSong();
@@ -270,7 +277,8 @@ async function loadFile(file) {
     return;
   }
   $('#projpick').hidden = true;
-  songLoaded([['File', esc(file.name)]]);
+  songLoaded([]);
+  $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
 }
 
 // A Circuit Tracks or Circuit Rhythm pack as the song: pick one of its projects. Its drum
@@ -279,6 +287,7 @@ async function loadFile(file) {
 async function loadSongPack(file, slot = null) {
   player.stop();
   setPlanButton(false);
+  reading(file.name);
   let pack;
   try {
     const buf = await file.arrayBuffer();
@@ -309,6 +318,7 @@ async function loadSongPack(file, slot = null) {
     ? `${choices.length} projects in this ${label} pack have notes. Changing the project starts the parts and mutes again.`
     : `This ${label} pack has one project with notes.`;
   selectProject(choices.some((p) => p.slot === slot) ? slot : choices[0].slot);
+  $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
 }
 
 // Back to a MIDI song (or a new pack): a base pack taken from the old song pack goes back to TracksGM.
@@ -387,8 +397,8 @@ function renderSongPackParts() {
     : 'Drum 1 kick · Drum 2 snare/toms · Drum 3 hi-hats · Drum 4 percussion';
   $('label[for="kit"]').textContent = pk ? 'Drums' : 'Drum kit';
   $('#parts-hint').textContent = pk
-    ? 'Give each part a Circuit Tracks track. Synth 1 and Synth 2 play on the Tracks itself; MIDI 1 and MIDI 2 play external gear; Drums plays the part\'s own samples on the drum track chosen beside it (one sound per step on each drum track).'
-    : 'Give each part a Circuit Tracks track. You can send several MIDI parts to the same track to combine them. Synth 1 and Synth 2 play on the Tracks itself; MIDI 1 and MIDI 2 play external gear; Drums uses the GM drum part (channel 10).';
+    ? 'Synth 1 and Synth 2 play on the Tracks itself. MIDI 1 and MIDI 2 play external gear. Drums plays the part\'s own samples on the drum track chosen beside it (one sound per step on each drum track).'
+    : 'Synth 1 and Synth 2 play on the Tracks itself. MIDI 1 and MIDI 2 play external gear. Drums uses the GM drum part (channel 10).';
   updateBaseSummary();
 }
 
@@ -858,7 +868,7 @@ function renderWarnings(plan) {
   if (m.rideAsHats) out.push(`The file has no hi-hat notes, so its ${m.rideAsHats} Ride Cymbal 1 hits (note 51) play as closed hi-hats on the Hi-hats track.`);
   if (m.tempoChanges) out.push(`The file has ${m.tempoChanges} tempo changes; the project uses the first tempo throughout.`);
   if (plan.tempoClamped) out.push(`The tempo was limited to the Circuit Tracks range of 40–240 BPM.`);
-  if (m.timeSigChanges) out.push(`The file changes time signature; it is arranged as ${m.timeSig.num}/${m.timeSig.den} throughout.`);
+  out.push(...meterWarnings(m));
   if (fromPack()) {
     const pitched = sourcesFor('DR').filter((s) => s.pitched);
     if (pitched.length) out.push(`${pitched.map((s) => s.name).join(', ')} ${pitched.length > 1 ? 'play' : 'plays'} samples at different pitches. The Circuit Tracks drum tracks play each sample at one pitch, so those steps lose their pitch. Sending ${pitched.length > 1 ? 'them' : 'it'} to Synth 1, Synth 2 or MIDI plays the pitches with a patch instead.`);

@@ -16,7 +16,7 @@ import * as r2t from './r2tapp.js?v=20261218cell';
 
 // Shown next to "For testing" (from the code actually running). Bump it, with a line in
 // help.html's version list, on every change.
-export const VERSION = '0.9';
+export const VERSION = '0.9.1';
 export const VERSION_DATE = '19 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
@@ -125,11 +125,14 @@ function setDirection(dir) {
   mode.renumber?.();
   $('#projpick').hidden = !loaded;
   $('#fileinfo').hidden = !loaded;
+  $('#drop').classList.toggle('done', !!loaded && !!$('#drop .drop-done'));
   document.querySelector('h1 span').textContent = r2tOn ? 'Circuit Rhythm to Circuit Tracks converter' : 'Circuit Tracks to Circuit Rhythm converter';
 }
 
 async function loadSrc(file) {
   stopAll();
+  $('#fileinfo').hidden = false;
+  $('#fileinfo').innerHTML = `<span class="status">Reading ${esc(file.name)}…</span>`;
   let pack;
   try {
     pack = await loadPack(await file.arrayBuffer(), file.name);
@@ -152,6 +155,7 @@ async function loadSrc(file) {
     ? `${choices.length} projects in this pack have notes. Each conversion makes one ${rhythm ? 'Circuit Tracks' : 'Rhythm'} pack from one project; changing the project starts the parts again.`
     : 'This pack has one project with notes.';
   if (rhythm) { $('#project').value = String(choices[0].slot); r2t.selectProject(choices[0].slot); } else selectProject(choices[0].slot);
+  $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
 }
 
 function selectProject(slot) {

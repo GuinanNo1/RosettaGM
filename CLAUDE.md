@@ -188,12 +188,15 @@ hardware recordings stay local; the repo only describes the method.
   MIDI2Rhythm (already bar-aligned), project switching on the Tracks, the parked "one pattern
   per project" option.
 - `<maker>/<device>/docs/versions.md`: the version shown on each tool page of that family.
-- `docs/meter-handoff.md`: MIDI files whose first meter isn't the main one (Wii Shop); MIDI2Aira uses `mainMeter`/`alignToMeter`, the other MIDI2 tools still need it; future "follow meter changes".
+- `docs/meter-handoff.md`: MIDI files whose first meter isn't the main one (Wii Shop); every MIDI2 tool uses the main meter (`inMainMeter(parseMidi(...))` in midifile.js; MIDI2Move has its own copy), test `node tests/meter_check.mjs`; future "follow meter changes".
 - `README.md`: RosettaGM layout; `novation/circuit/README.md`: Circuit files and test
   commands (run from `novation/circuit/`, with the repo root served on port 8765).
 
 ## Conventions
 
+- Load step and help on tool pages (24 Dec 2026): `js/loadstep.js` (drop anywhere, wrong-kind message, small box after a
+  load) and `js/infotip.js` at the root. Long help is `<p class="hint tip">` (goes behind the step's i button); keep one short
+  line on the page. Handoff `docs/load-step-handoff.md`; test `node tests/loadstep_check.cjs [files dir]` (port 8765).
 - Every tool page shows its version next to its status badge. Bump it, and
   the `?v=` cache tags on the page's CSS/JS, with each change.
 - Ian is red/green colour blind: refer to Components' pack/project colours by

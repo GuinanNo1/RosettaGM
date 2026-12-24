@@ -6,11 +6,19 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 
 | Tool | Current | Shown as |
 |---|---|---|
-| Rhythm2EP | 0.23 | For testing · v0.23 |
-| Tracks2EP | 0.12 | Experimental · v0.12 |
-| MIDI2EP | 0.5 | Experimental · v0.5 |
-| EP2EP | 0.2 | Experimental · v0.2 |
+| Rhythm2EP | 0.23.1 | For testing · v0.23.1 |
+| Tracks2EP | 0.12.1 | Experimental · v0.12.1 |
+| MIDI2EP | 0.6 | Experimental · v0.6 |
+| EP2EP | 0.2.1 | Experimental · v0.2.1 |
 | EP_GM pack page | 0.4 | v0.4 in the footer; the badge shows the sound set's version (0.5) |
+
+## MIDI2EP 0.6 (24 Dec 2026)
+
+- Scene bars follow the time signature most of the song is in, not the first one in the file (Ian's Wii Shop: 3/4 + 3/4 + 2/4, then 4/4); a note says so, and another says when the meter changes later in the song. See `docs/meter-handoff.md`. MIDI files in the EP_GM backup builder follow the same rule.
+
+## Rhythm2EP 0.23.1, Tracks2EP 0.12.1, MIDI2EP 0.5.1, EP2EP 0.2.1, EP2MIDI 0.3.1 (24 Dec 2026)
+
+- Load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged. MIDI2EP also takes `.kar` files.
 
 ## Pad map PDF (4 Dec 2026)
 Rhythm2EP 0.23, Tracks2EP 0.12, MIDI2EP 0.3: a Save as PDF button next to Print pad map (`js/padmap-pdf.js`, one A4 landscape page, no print dialog). No change to what they write.

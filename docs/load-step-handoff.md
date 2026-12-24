@@ -1,0 +1,41 @@
+# Load step and help on the tool pages (24 Dec 2026)
+
+Ian asked for the converter and song loading pages to be refined. Layout and wording only: no conversion code changed.
+
+## What it does
+
+`js/loadstep.js` is a script tag at the end of 28 pages (the converters that load a file or a backup folder, CircuitTrim, the SH4dGM
+page, t8DECK).
+
+- **Drop anywhere.** A file dropped beside the load box goes to the box that takes its type. Before, the browser left the page.
+  On pages with two boxes (MIDI2SH4d: backup and song) the file type decides.
+- **Wrong kind of file.** The message says what the file is and links to the pages that take it. The list comes from
+  `data/site.json` (`from` / `to`); pages that make the same thing as this one come first. Unknown types and zips go to the page as before.
+- **After a load** the box is one line: the file's name and "choose another". The page's script says so with
+  `$('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }))`. Without that line the box stays big.
+- **Choosing the same file again** loads it again (it did nothing on several pages).
+- **Help behind an i button.** Any `<p class="hint tip">` goes behind an i button on the nearest heading above it in its step;
+  several share a button. `<p class="lede tip">` in the masthead goes beside the title, tips in a `.basepack` row on that row, and
+  the Simple / Advanced notes beside the switch. The button hides when all its text is hidden (Advanced only, for example).
+  Keep one short line on the page: the action, or a warning. About 400 characters per tip.
+
+`js/infotip.js` is the DECKs' i button, moved to the root; `novation/circuit/js/pw/infotip.js` hands it on. TracksDECK and
+RhythmDECK don't use `loadstep.js`; both take a pack dropped anywhere and name the other DECK for the other kind of pack.
+
+## A new tool page
+
+Use `<label class="drop" id="drop"><input type="file" accept="..."> ...`, add the script tag, send `loaded` after a good load, and
+list the tool in `data/site.json`. A new file type also needs a line in `KINDS` and `NAMES` in `js/loadstep.js`.
+
+## Tests
+
+`node tests/loadstep_check.cjs <folder with test files> [screenshot folder]` with the repo root on port 8765
+(`PAGE=roland` runs only matching pages). The file names it looks for are at the top of the script.
+
+## Left as it was
+
+- SH4dDECK: PR 165 was changing the page at the same time. Once it is merged, add the script tag, the `loaded` line and the
+  `app.css` tag, and put its two long hints behind the i button.
+- The T-8 and S-1 BACKUP folder buttons still need a click; a dropped folder isn't read.
+- MIDI2Rhythm still says "not yet tried on a Circuit Rhythm": ask Ian if that is out of date.
+- The clipped-audio note on the Maschine pages stays until Ian has tried each converter.

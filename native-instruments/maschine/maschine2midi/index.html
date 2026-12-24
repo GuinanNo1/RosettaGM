@@ -22,7 +22,7 @@
 <link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
-<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
+<link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
 <link rel="stylesheet" href="../../../teenage-engineering/ep/css/r2e.css?v=20261204b">
 <style>
 .summary dl.r2e-summary { grid-column: 1 / -1; display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 4px 0 0; }
@@ -151,9 +151,10 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>Maschine2MIDI <span>Maschine project → MIDI file</span> <em class="badge" title="Version of the Maschine2MIDI code running in this page">For testing · <span id="version">v0.3.2</span></em></h1>
-    <p class="lede">Load a Maschine project (<code>.mxprj</code>) saved by the Maschine 2 or 3 software or a Maschine+, and get a Standard MIDI File to open in any DAW. Scenes play in order with a marker at each one. Drum sounds share one track per group on channel 10, with a General MIDI drum note guessed from each sound's name; every other sound gets its own track and a guessed General MIDI instrument, which you can change below.</p>
-    <p class="alpha"><b>For testing.</b> Tested on 21 projects saved by Maschine 2.1 to 2.17 and one saved by a Maschine+ running Maschine 3.7.1: every note in every pattern is read, and the MIDI file plays them back note for note. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>. Maschine 1 projects (<code>.mprj</code>) aren't read.</p>
+    <h1>Maschine2MIDI <span>Maschine project → MIDI file</span> <em class="badge" title="Version of the Maschine2MIDI code running in this page">For testing · <span id="version">v0.3.3</span></em></h1>
+    <p class="lede">Turn a Maschine project (<code>.mxprj</code>) from the Maschine 2 or 3 software or a Maschine+ into a Standard MIDI File for any DAW.</p>
+    <p class="lede tip">Scenes play in order with a marker at each one. Drum sounds share one track per group on channel 10, with a General MIDI drum note guessed from each sound's name. Every other sound gets its own track and a guessed General MIDI instrument, which you can change below.</p>
+    <p class="alpha"><b>For testing.</b> Checked note for note on projects saved by Maschine 2.1 to 2.17 and by a Maschine+ on 3.7.1. Maschine 1 projects (<code>.mprj</code>) aren't read. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
@@ -163,7 +164,7 @@
     <label class="drop" id="drop">
       <input type="file" id="file" accept=".mxprj,.zip">
       <span class="drop-main">Drop a Maschine project, its folder or a zip of it here, or <u>choose a file</u></span>
-      <span class="drop-sub">A <code>.mxprj</code> file is enough for the MIDI file: the notes are all in it. To hear the Maschine sounds too, drop the folder made by <i>File › Save Project with Samples…</i> (the project and its samples) or a zip of it; the samples are matched by name. Nothing is uploaded; everything runs in your browser.</span>
+      <span class="drop-sub">A <code>.mxprj</code> file is enough. To hear the Maschine sounds too, drop the folder made by <i>File › Save Project with Samples…</i> (the project and its samples) or a zip of it; the samples are matched by name. Nothing is uploaded; everything runs in your browser.</span>
     </label>
     <p class="hint"><label class="btn" for="folder">Choose a project folder…</label> <input type="file" id="folder" webkitdirectory hidden></p>
     <p class="status" id="load-status"></p>
@@ -181,13 +182,13 @@
     </div>
     <p class="hint" id="layout-hint"></p>
     <h3 class="r2e-sub">General MIDI sound for each Maschine sound <button class="btn" id="reset-map" type="button">Back to automatic</button></h3>
-    <p class="hint">Maschine2MIDI guesses these from each sound's name, its plug-in and its group's name. Drums share their group's drum track on channel 10, each on its own GM note; instruments get a track each. A Battery kit keeps the notes it was played with, on the drum track. Pick another sound for any of them; your picks apply to the preview and the download.</p>
+    <p class="hint tip">Maschine2MIDI guesses these from each sound's name, its plug-in and its group's name; pick another for any of them. Drums share their group's drum track on channel 10, each on its own GM note. Instruments get a track each. A Battery kit keeps the notes it was played with.</p>
     <div class="m2mid-samples">
       <label class="btn" for="samples">Add the project's samples…</label>
       <input type="file" id="samples" multiple webkitdirectory hidden>
       <span class="hint inline" id="samples-status">A Maschine project names its samples but doesn't hold them. To hear the Maschine sounds, load the project with its samples (step 1), or choose its samples folder here (or the library folder they come from, such as an expansion's folder); files are matched by name. Nothing is uploaded.</span>
     </div>
-    <p class="hint">The first ▶ plays the sound's Maschine sample; the second plays one note of the General MIDI sound picked for it (from the <a href="../../../teenage-engineering/ep/pack/">EP_GM</a> samples), to compare.</p>
+    <p class="hint tip">The first ▶ plays the Maschine sample; the second plays the General MIDI sound picked for it (from the <a href="../../../teenage-engineering/ep/pack/">EP_GM</a> samples), to compare.</p>
     <p class="hint" id="play-status" role="status"></p>
     <div class="tablewrap">
       <table class="tracks r2e-pads m2mid-map" id="soundmap">
@@ -205,7 +206,8 @@
       <span class="time" id="time">0:00</span>
       <span class="hint inline">The preview plays the General MIDI sounds the MIDI file asks for, with the <a href="../../../teenage-engineering/ep/pack/">EP_GM</a> samples (GeneralUser GS), not the Maschine project's own samples or effects.</span>
     </div>
-    <p class="hint">Each column is a section of the song (a scene, or a row of patterns), in playing order; each row is a track of the MIDI file. A coloured cell is a track that plays in that section, numbered with the Maschine pattern it comes from (hover for its name). Click a cell to mute that track in that section, or a track's dot to mute it everywhere. Mutes change the preview and the MIDI file. Click a column's number to play from there; S plays a track on its own.</p>
+    <p class="hint">Click a cell to mute that track in that section, or a track's dot to mute it everywhere, in the preview and the MIDI file.</p>
+    <p class="hint tip">Each column is a section of the song (a scene, or a row of patterns), in playing order; click its number to play from there. Each row is a track of the MIDI file. A coloured cell plays, and is numbered with its Maschine pattern (point at it for the name). S plays a track on its own.</p>
     <div class="gridwrap"><div class="grid" id="grid"></div></div>
   </section>
 
@@ -235,6 +237,7 @@
 <footer class="wrap sitefoot">
   <p>The Maschine project format was worked out from projects saved by the Maschine software. Not affiliated with Native Instruments; "Maschine", "Maschine+", "Battery", "Massive", "Kontakt" and "Reaktor" are their trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2mid/app.js?v=20261207s"></script>
+<script type="module" src="../js/m2mid/app.js?v=20261224ls"></script>
+<script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>

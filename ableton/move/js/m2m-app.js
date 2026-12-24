@@ -84,6 +84,16 @@ $('#file').addEventListener('change', e => { if (e.target.files[0]) loadFile(e.t
 
 const ppqBar = song => song.ppq * 4 * song.sig.num / song.sig.den;   // ticks per bar
 
+// About the meter: when the song's main one isn't simply the file's first (M2M.mainMeter), and when it
+// changes later (a Set has one). The same wording as meterWarnings() in novation/circuit/js/midifile.js.
+function meterNotes(song) {
+  const name = s => `${s.num}/${s.den}`, m = name(song.sig), from = name(song.firstSig), n = Math.round(song.padBeats * 4), out = [];
+  if (from !== m || n) out.push((from === m ? `The song's ${m} bars don't start at the beginning of the file` : `The file starts in ${from}, but most of it is in ${m}, so the song is cut into ${m} bars`)
+    + (n ? `${from === m ? ', so it' : '; it'} starts after ${n} sixteenth${n === 1 ? '' : 's'} of silence to put the bar lines in the right place` : '') + '.');
+  if (song.sigChanges) out.push(`The time signature changes ${song.sigChanges} time${song.sigChanges > 1 ? 's' : ''} during the song; the Set uses ${m} throughout, so some later bar lines may fall inside a clip.`);
+  return out;
+}
+
 async function loadFile(file) {
   stopAll();
   let song;
@@ -106,6 +116,7 @@ async function loadFile(file) {
   $('#setname').value = state.fileName.slice(0, 40);
   for (const id of ['#step-tracks', '#step-sounds', '#step-arrange', '#step-build']) $(id).hidden = false;
   renderTracks(); rolesChanged();
+  $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
 }
 const barBeats = () => state.song.sig.num * 4 / state.song.sig.den;
 
@@ -388,6 +399,7 @@ $('#grid').addEventListener('click', e => {
 function renderWarnings(plan, dv) {
   const w = [], bb = barBeats();
   if (state.song.tempoChanges > 1) w.push('The song changes tempo; the Set uses the first tempo.');
+  w.push(...meterNotes(state.song));
   const used = M2M.padsUsedByDrums({ notes: dv.parts.filter(p => dv.assign[p.id].dest === 'drums').flatMap(p => p.notes) }, $('#fold').checked, MANIFEST.fold_to_core);
   const want = t => state.parts.filter(p => state.roleOf.get(p.id) === 'PD' && padTarget(p) === t).reduce((s, p) => s + state.pad.get(p.id).voices, 0);
   if (want('DR') > 16 - used.size) w.push(`Drum track: ${want('DR')} pads wanted but only ${16 - used.size} are free; later parts get fewer pads.`);

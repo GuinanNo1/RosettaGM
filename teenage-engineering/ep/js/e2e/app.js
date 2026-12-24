@@ -1,10 +1,10 @@
 // EP2EP page: an EP project backup (.ppak) from any EP model -> the same project saved for
 // another model, in the browser. The conversion is teenage-engineering/ep/js/ep2ep.js (the same code as the
 // command line tool teenage-engineering/ep/tools/ep2ep.mjs).
-import { readPpak, convertPpak, VERSION, TESTED } from '../ep2ep.js?v=20261204c';
+import { readPpak, convertPpak, VERSION, TESTED } from '../ep2ep.js?v=20261224ls';
 import { MODELS } from '../epmodels.js?v=20261204c';
 import { readScenes, readTempo } from '../epproject.js?v=20261204c';
-import { deviceSounds } from '../rhythm2ep.js?v=20261204c';
+import { deviceSounds } from '../rhythm2ep.js?v=20261224ls';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -41,12 +41,13 @@ async function loadFile(file) {
       ['Song mode', sc?.song.length ? sc.song.join(' ') : 'not set'],
     ];
     $('#source').innerHTML = `<dl class="r2e-summary">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
-    $('#load-status').textContent = `${file.name} read.`;
+    $('#load-status').textContent = '';
     // Default target: the EP-40 for a project from another model, otherwise the EP-133.
     if (MODELS[$('#model').value] === MODELS[from]) $('#model').value = from === 'ep40' ? 'ep133' : 'ep40';
     showModel();
     $('#step-build').hidden = false;
     clearResult();
+    $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
   } catch (e) {
     $('#load-status').textContent = e.message;
     $('#step-build').hidden = true;

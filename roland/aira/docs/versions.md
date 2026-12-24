@@ -2,6 +2,7 @@
 
 | Tool | Version | Date | Notes |
 |---|---|---|---|
+| MIDI2Aira | 0.10.1 | 24 Dec 2026 | Load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged. |
 | MIDI2Aira | 0.10 | 20 Dec 2026 | S-1 octave switch (Ian): the download sets the sound's VCO RANGE to 8' (the preview's pitch, `PREVIEW_RANGE` in s1-core.js) moved by the switch (−3..+2 = 64'..2'), pattern TRANSPOSE 0; "The sound's own range" keeps it. Preview and part ▶ follow the switch. 8' = written MIDI pitch is untested by ear. |
 | MIDI2Aira | 0.9.1 | 20 Dec 2026 | Bars follow the meter most of the song is in (shared `mainMeter`/`alignToMeter` in midifile.js), not the first one: Ian's Wii Shop (3/4 + 2/4 lead-in, then 4/4) now cuts on 4/4 bars. |
 | MIDI2Aira | 0.9 | 20 Dec 2026 | Polyphony shown: Max notes column per part (most notes at once in the MIDI file), and an S-1 line with the most notes on a step, steps over 4 and notes left out (4 loudest stay, Ian). |

@@ -4,7 +4,7 @@
 // instruments, GM-style: 36 kick, 38 snare, 42 closed hat ...).
 import { stepsPerBar } from '../../../novation/circuit/js/midifile.js';
 
-export const VERSION = '0.7';
+export const VERSION = '0.7.1';
 export const PATTERNS = 128;
 export const REC = 18988;           // PRFd record size
 const STEPS_AT = 0x92c, STEP = 52, PART_STEPS = 64 * STEP;

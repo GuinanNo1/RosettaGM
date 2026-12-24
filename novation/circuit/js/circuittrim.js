@@ -68,6 +68,7 @@ async function openFile(file) {
   showPackInfo();
   fillKeep();
   showAll();
+  $('drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
 }
 
 function showAll() {

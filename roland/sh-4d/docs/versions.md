@@ -2,6 +2,10 @@
 
 | Tool | Version | Date | Notes |
 |---|---|---|---|
+| MIDI2SH4d | 0.13.1 | 24 Dec 2026 | Load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged. |
+| Circuit2SH4d | 0.4.2 | 24 Dec 2026 | Load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged. |
+| Move2SH4d | 0.4.2 | 24 Dec 2026 | Load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged. |
+| SH4d2MIDI | 0.7.1 | 24 Dec 2026 | Load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged. |
 | MIDI2SH4d | 0.1 | 12 Dec 2026 | First version, for testing: MIDI parts on synth parts 1-4, tone picker (group, then name), patterns patched into the user's SH4d.svd. |
 | SH4d2MIDI | 0.1 | 12 Dec 2026 | First version, for testing: synth parts of chosen patterns to MIDI, track per part and tone. |
 | MIDI2SH4d | 0.2 | 12 Dec 2026 | ▶ General MIDI preview per MIDI part (EP_GM samples); rhythm part length set to the pattern's (chains count rhythm cycles). |
