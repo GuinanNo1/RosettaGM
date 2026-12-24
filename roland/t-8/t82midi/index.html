@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-m2t8')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
-<link rel="stylesheet" href="../../../css/app.css?v=20261212pv">
+<link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
 <link rel="stylesheet" href="../css/t8.css?v=20261212t8g">
 </head>
 <body>
@@ -131,7 +131,7 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>t82MIDI <span>Roland T-8 patterns → MIDI file</span> <em class="badge" title="Version of the t82MIDI code running in this page">For testing · <span id="version">v0.1</span></em></h1>
+    <h1>t82MIDI <span>Roland T-8 patterns → MIDI file</span> <em class="badge" title="Version of the t82MIDI code running in this page">For testing · <span id="version">v0.1.1</span></em></h1>
     <p class="lede">Load your T-8 backup, pick one pattern or a run of patterns, and save them as a Standard MIDI File: the bass on channel 2 and the drums on channel 10 with General MIDI drum notes, so any General MIDI synth or DAW plays them.</p>
     <p class="alpha"><b>For testing.</b> Read from the T-8's own backup files; checked against backups from a T-8. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
@@ -141,7 +141,8 @@
   <section class="panel" id="step-load">
     <h2><span class="num">1</span> Load your T-8 backup</h2>
     <p><label class="btn primary" for="backup">Choose my T-8 BACKUP folder…</label> <input type="file" id="backup" webkitdirectory hidden> <span class="status" id="backup-status">No backup loaded.</span></p>
-    <p class="hint">To get the backup: hold <b>PLAY</b> while you switch the T-8 on. It shows up on your computer as a drive called <code>T-8</code>; copy its <code>BACKUP</code> folder to your computer and pick that copy here. Save a pattern on the T-8 before you back up, or your latest changes won't be in the files. Nothing is uploaded; everything runs in your browser.</p>
+    <p class="hint">Hold <b>PLAY</b> while you switch the T-8 on, copy the <code>BACKUP</code> folder from its <code>T-8</code> drive to your computer, then pick that copy here.</p>
+    <p class="hint tip">Save a pattern on the T-8 before you back up, or your latest changes won't be in the files. Nothing is uploaded; everything runs in your browser.</p>
   </section>
 
   <section class="panel after-load" id="step-pick" hidden>
@@ -168,7 +169,8 @@
       <label>T-8 tempo <input id="tempo" type="number" min="40" max="300" step="0.1" value="120"> BPM</label>
       <label>Each step is <select id="grid"><option value="16">a 16th note</option><option value="8">an 8th note (6/8, 12/8)</option></select></label>
     </div>
-    <p class="hint">T-8 patterns don't store the tempo: type the one you play them at. Pick <b>8th note</b> for patterns made in 6/8 or 12/8 (12 or 24 steps, as MIDI2t8 writes them for those songs); the MIDI file's tempo is then twice the T-8's.</p>
+    <p class="hint">T-8 patterns don't store the tempo: type the one you play them at.</p>
+    <p class="hint tip">Pick <b>8th note</b> for patterns made in 6/8 or 12/8 (12 or 24 steps, as MIDI2Aira writes them for those songs); the MIDI file's tempo is then twice the T-8's.</p>
     <div class="tablewrap">
       <table class="tracks" id="drummap">
         <thead><tr><th>T-8 sound</th><th class="c-num">Hits</th><th>General MIDI drum note</th></tr></thead>
@@ -184,7 +186,7 @@
       <span class="status" id="play-status"></span>
     </div>
     <ul class="warnings" id="warnings"></ul>
-    <p class="hint">The preview plays the patterns as the T-8 would, once each, with simple stand-in sounds and without shuffle. Press ▶ on a pattern to loop just that one, or click anywhere else on a pattern to play from there.</p>
+    <p class="hint tip">The preview plays the patterns once each, with simple stand-in sounds and without shuffle. ▶ on a pattern loops just that one; click anywhere else on a pattern to play from there.</p>
     <div class="t8-pats" id="pats"></div>
   </section>
 
@@ -207,6 +209,7 @@
 <footer class="wrap sitefoot">
   <p>The T-8 pattern format was first decoded by <a href="https://github.com/wcmCloud/Roland-Aira-Compact-T8">Roland-Aira-Compact-T8</a> and checked against backups from a T-8. Not affiliated with Roland; "T-8" and "AIRA Compact" are Roland's trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/t2m-app.js?v=20261212t2m"></script>
+<script type="module" src="../js/t2m-app.js?v=20261224ls"></script>
+<script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>

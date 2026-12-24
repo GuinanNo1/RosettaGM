@@ -19,7 +19,7 @@
 import { readProject, planPads, soundIndex, identify } from '../../../teenage-engineering/ep/js/ep2midi.js';
 import { readWav, GROUPS, TICKS_PER_BEAT, TICKS_PER_BAR, PAD_LABEL, PAD_ORDER } from '../../../teenage-engineering/ep/js/epproject.js';
 
-export const VERSION = '0.9';
+export const VERSION = '0.9.1';
 const M2M = () => globalThis.M2M;
 const MAX_CLIP_BARS = 16;          // 64 beats in 4/4
 const HIT_LENGTH = TICKS_PER_BEAT / 4;

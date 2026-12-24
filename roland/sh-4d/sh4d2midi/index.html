@@ -22,7 +22,7 @@
 <link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
-<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
+<link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
 <link rel="stylesheet" href="../css/sh4d.css?v=20261213t">
 </head>
 <body>
@@ -130,7 +130,7 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>SH4d2MIDI <span>Roland SH-4d patterns → MIDI file</span> <em class="badge" title="Version of the SH4d2MIDI code running in this page">For testing · <span id="version">v0.6</span></em></h1>
+    <h1>SH4d2MIDI <span>Roland SH-4d patterns → MIDI file</span> <em class="badge" title="Version of the SH4d2MIDI code running in this page">For testing · <span id="version">v0.7.1</span></em></h1>
     <p class="lede">Load your SH-4d backup, pick patterns, and save them as a Standard MIDI File: one track per synth part and tone, named after the SH-4d tone, with a General MIDI instrument close to it.</p>
     <p class="alpha"><b>For testing.</b> The four synth parts and the rhythm part are read; the rhythm part is new. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
@@ -162,7 +162,7 @@
     <p class="hint">Patterns with notes are listed by bank. Ticked patterns go into the MIDI file one after another, in slot order. <button type="button" class="linkbtn" id="all">Tick all</button> · <button type="button" class="linkbtn" id="none">Untick all</button></p>
     <div class="sh-banks" id="banks"></div>
     </div>
-    <p class="hint">Patterns with a Pattern Chain set (SH-4d firmware 2.00) can be saved in the order the chain plays them: pick the chain above. Each pattern then lasts its Chain Length in cycles of its rhythm part, as on the SH-4d.</p>
+    <p class="hint tip">Patterns with a Pattern Chain set (SH-4d firmware 2.00) can be saved in the order the chain plays them: pick the chain above. Each pattern then lasts its Chain Length in cycles of its rhythm part, as on the SH-4d.</p>
   </section>
 
   <section class="panel after-load" id="step-preview" hidden>
@@ -178,7 +178,7 @@
     </div>
     <ul class="warnings" id="warnings"></ul>
     <h3 class="sh-sub">Tracks in the MIDI file</h3>
-    <p class="hint">One track for each part and tone. Each gets the General MIDI instrument that the <a href="../pack/">SH4dGM</a> map gives the tone, or the closest one to its category for tones not in the map; the rhythm part's kit becomes the matching General MIDI drum kit when the map has one: press ▶ to hear the track with it (General MIDI samples from the EP_GM set), or pick another. The ▶ before a track's name plays the SH-4d tone or kit itself, recorded on an SH-4d.</p>
+    <p class="hint tip">One track for each part and tone. Each gets the General MIDI instrument that the <a href="../pack/">SH4dGM</a> map gives the tone, or the closest one to its category; pick another if you like. ▶ beside the instrument plays the track with it. The ▶ before a track's name plays the SH-4d tone or kit itself, recorded on an SH-4d.</p>
     <div class="tablewrap">
       <table class="tracks" id="tracks">
         <thead><tr><th>Track</th><th class="c-num">Notes</th><th>General MIDI instrument</th></tr></thead>
@@ -200,6 +200,7 @@
 <footer class="wrap sitefoot">
   <p>The SH-4d backup format was decoded by RosettaGM from backups of an SH-4d; tone names are from Roland's SH-4d Reference Manual. Not affiliated with Roland; "SH-4d" is Roland's trademark. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/s2m-app.js?v=20261215h"></script>
+<script type="module" src="../js/s2m-app.js?v=20261224ls"></script>
+<script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>

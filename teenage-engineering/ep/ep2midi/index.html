@@ -22,7 +22,7 @@
 <link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
-<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
+<link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
 <link rel="stylesheet" href="../css/r2e.css?v=20261204b">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-e2m')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 <style>
@@ -146,8 +146,9 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>EP2MIDI <span>EP project → MIDI file</span> <em class="badge" title="Version of the EP2MIDI code running in this page">Experimental · <span id="version">v0.3</span></em></h1>
-    <p class="lede">Load a project backup (<code>.ppak</code>) saved from an EP-40 Riddim, EP-133 K.O. II or EP-1320 Medieval, and get a Standard MIDI File to open in any DAW. Song mode plays out as one song with a marker at each scene. Each pitched pad becomes its own track, and each group's drum pads share a drum track on channel 10. EP_GM sounds get their General MIDI instrument and drum notes back, so a MIDI2EP project comes back as the MIDI file it started from.</p>
+    <h1>EP2MIDI <span>EP project → MIDI file</span> <em class="badge" title="Version of the EP2MIDI code running in this page">Experimental · <span id="version">v0.3.1</span></em></h1>
+    <p class="lede">Turn a project backup (<code>.ppak</code>) from an EP-40 Riddim, EP-133 K.O. II or EP-1320 Medieval into a Standard MIDI File for any DAW.</p>
+    <p class="lede tip">Song mode plays out as one song with a marker at each scene. Each pitched pad becomes its own track, and each group's drum pads share a drum track on channel 10. EP_GM sounds get their General MIDI instrument and drum notes back, so a MIDI2EP project comes back as the MIDI file it started from.</p>
     <p class="alpha"><b>Experimental.</b> Checked against MIDI2EP: a test song converted to an EP project and back gives every note at the same time, pitch, velocity and length. Projects made on the EP itself haven't been tried yet; please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
@@ -184,10 +185,10 @@
         </select></div>
       <div class="field check"><label><input type="checkbox" id="fullbackup"> My EP has the EP_GM full backup loaded</label></div>
     </div>
-    <p class="hint">With the EP_GM full backup on your EP, sound slots 1–128 are the General MIDI instruments and 129–256 the eight drum kits, so pads that use them get the right instrument or drum note even when the project backup doesn't carry their samples.</p>
+    <p class="hint tip">With the EP_GM full backup on your EP, sound slots 1–128 are the General MIDI instruments and 129–256 the eight drum kits, so pads that use them get the right instrument or drum note even when the project backup doesn't carry their samples.</p>
     <div class="adv">
     <h3 class="r2e-sub">Pick a General MIDI sound for each pad <button class="btn" id="reset-map" type="button">Back to automatic</button></h3>
-    <p class="hint">EP2MIDI fills these in: EP_GM sounds get their own instrument or drum note, and other samples a guess from their name. The first ▶ plays the pad's part (its first four bars in the song) with its EP sample; pick a family (or Drums) and the closest sound in it, then the second ▶ plays the same part with that General MIDI sound (from the EP_GM set) to compare. Pads set to Drums share their group's drum track on channel 10; the others get a track each.</p>
+    <p class="hint tip">EP_GM sounds get their own instrument or drum note, and other samples a guess from their name. The first ▶ plays the pad's part with its EP sample; the second plays it with the General MIDI sound you pick, to compare. Pads set to Drums share their group's drum track on channel 10; the others get a track each.</p>
     <div class="tablewrap">
       <table class="tracks r2e-pads e2m-map" id="padmap">
         <thead><tr><th>Pad</th><th>EP sample</th><th>Family</th><th>Sound</th><th>Chosen by</th></tr></thead>
@@ -202,7 +203,7 @@
     </div>
     <div class="summary" id="summary"></div>
     <h3 class="r2e-sub">Tracks in the MIDI file</h3>
-    <p class="hint">This table is also your guide to the zipped samples. To hear the song with the EP's own sounds, load each sample from the zip's <code>samples</code> folder into a sampler on the track it belongs to: a pitched track plays its sample across the keyboard, at its own pitch on note 60 (C3 or C4, depending on your DAW); on a drum track, put each sample on the note shown next to its pad. The zip's <code>tracks and samples.txt</code> holds the same list.</p>
+    <p class="hint tip">To hear the song with the EP's own sounds, load each sample from the zip's <code>samples</code> folder into a sampler on its track. A pitched track plays its sample across the keyboard, at its own pitch on note 60 (C3 or C4, depending on your DAW); on a drum track, put each sample on the note shown next to its pad. The zip's <code>tracks and samples.txt</code> holds the same list.</p>
     <div class="tablewrap">
       <table class="tracks r2e-pads" id="tracks" hidden>
         <thead><tr><th>Track</th><th class="c-num">Channel</th><th>Instrument</th><th>Pads and notes</th><th class="c-num">Notes</th></tr></thead>
@@ -223,6 +224,7 @@
 <footer class="wrap sitefoot">
   <p>The EP file format was worked out from device backups and hardware tests. Not affiliated with Teenage Engineering; "EP-40", "EP-133", "EP-1320", "Riddim", "K.O. II" and "Medieval" are their trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/e2m/app.js?v=20261205c"></script>
+<script type="module" src="../js/e2m/app.js?v=20261224ls"></script>
+<script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>

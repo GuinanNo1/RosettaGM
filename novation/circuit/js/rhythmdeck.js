@@ -815,6 +815,10 @@ function ask(title, body, ok = 'OK') {
   });
 }
 
+async function openPackFile(f) {
+  if (!(await okToReplace('Open another pack'))) return;
+  try { await loadPackBuffer(await f.arrayBuffer(), f.name); toast(`Opened "${S.pack.name || f.name}".`); } catch (err) { toast(err.message, 6000); }
+}
 function bindUI() {
   $('#side-toggle').addEventListener('click', () => setSide(!$('#app').classList.contains('side-hidden')));
   $('#dlg-cancel').addEventListener('click', () => $('#dlg').close('cancel'));
@@ -822,9 +826,16 @@ function bindUI() {
   $('#file-pack').addEventListener('change', async (e) => {
     const f = e.target.files[0];
     e.target.value = '';
-    if (!f) return;
-    if (!(await okToReplace('Open another pack'))) return;
-    try { await loadPackBuffer(await f.arrayBuffer(), f.name); toast(`Opened "${S.pack.name || f.name}".`); } catch (err) { toast(err.message, 6000); }
+    if (f) openPackFile(f);
+  });
+  // A pack can be dropped anywhere on the page, as in TracksDECK (audio files go on a slot of the Samples list).
+  window.addEventListener('drop', (e) => {
+    const f = [...(e.dataTransfer?.files ?? [])];
+    if (!f.length || e.target.closest?.('#itemlist')) return;
+    const pack = f.find((x) => /\.(circuitrhythmpack|zip)$/i.test(x.name));
+    if (pack) openPackFile(pack);
+    else if (f.some((x) => /\.circuittrackspack$/i.test(x.name))) toast('That is a Circuit Tracks pack. Open it in TracksDECK (Decks & Makers menu).', 6000);
+    else toast('Drop a .circuitrhythmpack here, or audio files on a slot in the Samples list.', 6000);
   });
   $('#pack-save').addEventListener('click', downloadPack);
   $('#pack-default').addEventListener('change', async (e) => {

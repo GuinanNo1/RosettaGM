@@ -15,7 +15,7 @@ setupMode('m2a');
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const state = { song: null, file: '', drums: [], bass: '', s1: [], s1r: null, s1backup: null, map: {}, r: null, backup: null, orig: {}, edStep: 0, undo: [], clip: null };
-const VERSION_AIRA = '0.10';                                    // MIDI2t8 0.6 + S-1
+const VERSION_AIRA = '0.10.1';                                    // MIDI2t8 0.6 + S-1
 $('#version').textContent = `v${VERSION_AIRA}`;
 const startPick = startPicker($('#start-bank'), $('#start-num'), () => { if (state.song) update(); });
 startPick.fill(Array(SLOTS).fill(''));
@@ -47,12 +47,12 @@ async function load(file) {
     const s1 = song.sources.filter((x) => !x.isDrum && x.notes.length && x.id !== picks.bass).sort((a, b) => b.notes.length - a.notes.length)[0];
     Object.assign(state, { song, file: file.name, map: {}, ...picks, s1: s1 ? [s1.id] : [] });
     $('#load-status').textContent = '';
+    $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
     const sig = `${song.timeSig.num}/${song.timeSig.den}`;
     const bars = Math.ceil(song.lengthTicks / (song.ppq * 4 * song.timeSig.num / song.timeSig.den));
     $('#grid').value = String(autoGrid(song));
     lengthLabels();
-    $('#source').innerHTML = `<dl class="r2e-summary"><dt>File</dt><dd>${esc(file.name)}</dd>
-      <dt>Tempo</dt><dd>${song.tempo.toFixed(1)} BPM</dd><dt>Length</dt><dd>${bars} bars of ${sig}</dd>
+    $('#source').innerHTML = `<dl class="r2e-summary"><dt>Tempo</dt><dd>${song.tempo.toFixed(1)} BPM</dd><dt>Length</dt><dd>${bars} bars of ${sig}</dd>
       <dt>Parts</dt><dd>${song.sources.filter((s) => s.notes.length).length}</dd></dl>`;
     renderParts();
     showSteps(true);

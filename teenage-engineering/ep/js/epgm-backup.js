@@ -12,11 +12,11 @@
 // "Backups"): /meta.json (pak_type "user"), /projects/P01.tar ... P09.tar, /sounds/NNN name.wav.
 // Restoring it replaces every user sound and project on the device.
 import { writeZipDeflate, readZip } from '../../../novation/circuit/js/vendor/zip.js';
-import { parseMidi } from '../../../novation/circuit/js/midifile.js';
+import { parseMidi, inMainMeter } from '../../../novation/circuit/js/midifile.js?v=20261224mt';
 import { songToEP, fingerprint } from './epwriter.js';
 import { readWav, epWav, readTempo, readPad, PAD_LABEL } from './epproject.js';
 import { getModel, metaFor } from './epmodels.js';
-import { midiSong, midiGroups } from './sources/midi.js';
+import { midiSong, midiGroups } from './sources/midi.js?v=20261224mt';
 import { starterSong, STARTERS } from './epgm-starters.js';
 import { readTar, writeTar } from './eptar.js';
 
@@ -58,7 +58,7 @@ export function backupSounds(gm, drums) {
 }
 
 function midiProject(file, bytes, gm, drums, loadFile) {
-  const midi = parseMidi(bytes);
+  const midi = inMainMeter(parseMidi(bytes));
   const name = file.replace(/\.midi?$/i, '').replace(/^\d+[-_ ]*/, '');
   const gio = GIO_SOUNDS[name];
   const programs = {};

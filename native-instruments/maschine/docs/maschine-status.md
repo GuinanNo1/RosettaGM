@@ -19,6 +19,7 @@ Handoff for the Native Instruments Maschine workstream (Maschine Mk3, Maschine+ 
 - `../js/maschine2midi.js`: `planSounds` (drum or instrument, GM note or program guessed from names), `songOrder`, `projectToMidi` (writes with `novation/circuit/js/midiwrite.js`).
 - `../maschine2midi/` and `../js/m2mid/app.js`: the page. `../index.html`: MaschineGM overview.
 - Tests: `node native-instruments/maschine/tests/read_mxprj.mjs [-v] files…` (summary per project), `node native-instruments/maschine/tests/maschine2midi.mjs <out-dir> files…` (writes .mid, reads it back and compares note counts; `LAYOUT=patterns` for every pattern).
+- `../tests/mxprj_notes.mjs`: writes random notes into both templates and wants every one back from the reader; run it after any change to `mxprj.js` or the writer (24 Dec 2026, reader 0.2.3: three lost-note bugs fixed, still to check on a Maschine 2 save whose first note isn't at the start of its pattern).
 - `../tools/mxprj_dump.py`: the first Python dumper; superseded by `mxprj.js` (its `--json` output is unreliable).
 
 ## What works

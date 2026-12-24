@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-m2ms')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
-<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
+<link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
 <link rel="stylesheet" href="../../../teenage-engineering/ep/css/r2e.css?v=20261204b">
 <style>
 .summary dl.r2e-summary { grid-column: 1 / -1; display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 4px 0 0; }
@@ -162,9 +162,10 @@ ol.steps li { margin: 4px 0; }
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2Maschine <span>MIDI file → Maschine+ project</span> <em class="badge" title="Version of the MIDI2Maschine code running in this page">For testing · <span id="version">v0.8.1</span></em></h1>
-    <p class="lede">Load a Standard MIDI File and get a project for the Maschine+ (Maschine 3). Each MIDI channel becomes a group playing a <b>MaschineGM</b> sound: General MIDI instruments as looped stereo multisamples from GeneralUser GS, and a GM drum kit for channel 10 (Standard, or another of the 8 kits in Advanced mode). The project points at the MaschineGM sounds in your Maschine user folder; the download can carry the samples each song needs, beside the project.</p>
-    <p class="alpha"><b>For testing.</b> Tested on a Maschine+ running Maschine 3.7.1 with Ode to Joy (five parts, 8 and 40 bars) on an earlier template. Limits for now: 8 parts, about 6,000 notes per part (1,024 per pattern when the song is cut into patterns), one tempo. Cutting the song into patterns (Advanced) is new in 0.5 and not tested on the hardware yet. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <h1>MIDI2Maschine <span>MIDI file → Maschine+ project</span> <em class="badge" title="Version of the MIDI2Maschine code running in this page">For testing · <span id="version">v0.9</span></em></h1>
+    <p class="lede">Turn a Standard MIDI File into a project for the Maschine+ (Maschine 3). Each MIDI channel becomes a group playing a <b>MaschineGM</b> sound.</p>
+    <p class="lede tip">MaschineGM's General MIDI instruments are looped stereo multisamples from GeneralUser GS. Channel 10 plays a GM drum kit (Standard, or another of the 8 kits in Advanced mode). The project points at the MaschineGM sounds in your Maschine user folder; the download can carry the samples each song needs.</p>
+    <p class="alpha"><b>For testing.</b> Songs have played through on a Maschine+. Limits for now: 8 parts, about 6,000 notes per part (1,024 per pattern when the song is cut into patterns), one tempo. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
     <ul class="warnings" style="margin-top:10px"><li>Note: downloaded Maschine Projects currently have some clipped audio. This should be fixed on the next release (if I can find the cause!) I will be testing on Maschine v3 too.</li></ul>
   </div>
 </header>
@@ -193,7 +194,7 @@ ol.steps li { margin: 4px 0; }
 
   <section class="panel after-load" id="step-sounds" hidden>
     <h2><span class="num">2</span> Check the parts</h2>
-    <p class="hint">Each MIDI channel with notes gets a group. Channel 10 (drums) goes to group A on GM Kit 001 Standard<span class="adv">, or the drum kit you pick (Room, Power, Electronic, TR-808, Jazz, Brush or Orchestra)</span>; drum notes outside the kit's kick-to-ride range (36 to 51) move to the closest kit sound. The other channels follow in groups B to H, busiest first, each on the MaschineGM sound for its General MIDI program<span class="adv"> unless you pick another</span>. ▶ plays a part's pattern on its own.</p>
+    <p class="hint tip">Channel 10 (drums) goes to group A on GM Kit 001 Standard<span class="adv">, or the kit you pick</span>; drum notes outside the kit's kick-to-ride range (36 to 51) move to the closest sound. The other channels follow in groups B to H, busiest first, each on the MaschineGM sound for its General MIDI program<span class="adv"> unless you pick another</span>. ▶ plays a part on its own.</p>
     <p class="hint" id="play-status" role="status"></p>
     <div class="tablewrap">
       <table class="tracks r2e-pads m2ms-map" id="map">
@@ -213,9 +214,10 @@ ol.steps li { margin: 4px 0; }
       <span class="time" id="time">0:00</span>
     </div>
     <div class="m2ms-bar" id="bar" title="Click to play from here"><span></span></div>
-    <p class="hint">Each row is a group, each column a stretch of the song (<span class="simple-only">a few bars of the one long pattern</span><span class="adv">a scene when the song is cut into patterns, otherwise a few bars of the one long pattern</span>). A coloured cell has notes. Click a cell to mute that group there, or a group's dot to mute it everywhere: muted notes are silent in the preview and left out of the project (the group keeps its sound). Click a column's number to play from there; S plays a group on its own.</p>
+    <p class="hint">Click a cell to mute it, or a group's dot to mute the whole group: muted parts are silent in the preview and get no notes in the project.</p>
+    <p class="hint tip">Each row is a group; each column is <span class="simple-only">a few bars of the one long pattern</span><span class="adv">a scene when the song is cut into patterns, otherwise a few bars of the one long pattern</span>. A coloured cell has notes. Click a column's number to play from there; S plays a group on its own. A muted group keeps its sound in the project.</p>
     <div class="gridwrap"><div class="grid" id="grid"></div></div>
-    <p class="hint">The preview plays the same General MIDI sounds rendered from GeneralUser GS as the MaschineGM pack, through the lighter <a href="../../../teenage-engineering/ep/pack/">EP_GM</a> samples (one sample per instrument), without the Maschine's own effects.</p>
+    <p class="hint tip">The preview plays the same GeneralUser GS sounds as MaschineGM, through the lighter <a href="../../../teenage-engineering/ep/pack/">EP_GM</a> samples (one per instrument), without the Maschine's effects.</p>
   </section>
 
   <section class="panel after-load" id="step-save" hidden>
@@ -242,7 +244,7 @@ ol.steps li { margin: 4px 0; }
     <ul class="hint">
       <li><b>Notes:</b> position, length, pitch and velocity, at Maschine's 960 ticks a beat. The project lasts the song's length in whole bars of its time signature, and opens in that time signature (numerator 1-16 over 2, 4, 8 or 16; others open in 4/4).</li>
       <li><b>Tempo:</b> the song's first tempo.</li>
-      <li><b>Not carried yet:</b> tempo and time signature changes (the first of each is used), controllers (volume, pan, sustain pedal, pitch bend), more than 8 channels.</li>
+      <li><b>Not carried yet:</b> tempo changes (the first tempo is used), time signature changes (the project uses the one most of the song is in), controllers (volume, pan, sustain pedal, pitch bend), more than 8 channels.</li>
     </ul>
   </section>
 </main>
@@ -250,6 +252,7 @@ ol.steps li { margin: 4px 0; }
 <footer class="wrap sitefoot">
   <p>The Maschine project format was worked out from projects saved by the Maschine software. Samples rendered from GeneralUser GS by S. Christian Collins. Not affiliated with Native Instruments; "Maschine" and "Maschine+" are their trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2ms/app.js?v=20261219nr"></script>
+<script type="module" src="../js/m2ms/app.js?v=20261224mt"></script>
+<script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>

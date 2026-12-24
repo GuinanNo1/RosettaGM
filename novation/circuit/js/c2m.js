@@ -76,6 +76,7 @@ async function openFile(file) {
   for (const id of ['step-scenes', 'step-map', 'step-save']) $(id).hidden = true;
   const withContent = pack.projects.filter((p) => !p.empty);
   if (withContent.length === 1) selectProject(withContent[0]);
+  $('drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
 }
 
 function showPackInfo(pack) {

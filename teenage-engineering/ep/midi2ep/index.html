@@ -22,7 +22,7 @@
 <link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
-<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
+<link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
 <link rel="stylesheet" href="../css/r2e.css?v=20261204u">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-t2e')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 </head>
@@ -132,9 +132,10 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2EP <span>MIDI file → EP converter</span> <em class="badge" title="Version of the MIDI2EP code running in this page">Experimental · <span id="version">v0.5</span></em></h1>
-    <p class="lede">Turn a General MIDI file into an EP-40 project (or, experimentally, an EP-133 or EP-1320 project). Each part plays one instrument from the EP_GM sound set on one pad, in key mode at its real notes; the drum channel plays an EP_GM drum kit, one pad per drum sound. The song is cut into scenes of 8 bars (identical ones are shared) and played in song mode. Each part's volume, pan and reverb send come across.</p>
-    <p class="alpha">New and not yet tried on an EP-40: built on the writer Rhythm2EP and Tracks2EP share, which is tested on an EP-40 with OS 2.5.1. Back up your EP projects with the EP sample tool first, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
+    <h1>MIDI2EP <span>MIDI file → EP converter</span> <em class="badge" title="Version of the MIDI2EP code running in this page">Experimental · <span id="version">v0.6</span></em></h1>
+    <p class="lede">Turn a General MIDI file into an EP-40 project (or, experimentally, an EP-133 or EP-1320 project), played by the <a href="../pack/">EP_GM</a> sound set.</p>
+    <p class="lede tip">Each part plays one EP_GM instrument on one pad, in key mode; the drum channel plays an EP_GM kit, one pad per drum sound. The song is cut into scenes of 8 bars (identical ones are shared) and played in song mode. Each part's volume, pan and reverb send come across.</p>
+    <p class="alpha">For testing. Songs have played well on an EP-40 with OS 2.5.1. Back up your EP projects with the EP sample tool first, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
   </div>
 </header>
 
@@ -152,7 +153,7 @@
       <p class="modenote changed" id="mode-changed" hidden></p>
     </div>
     <label class="drop" id="drop">
-      <input type="file" id="file" accept=".mid,.midi,.rmi">
+      <input type="file" id="file" accept=".mid,.midi,.rmi,.kar">
       <span class="drop-main">Drop a MIDI file here, or <u>choose one</u></span>
       <span class="drop-sub">A Standard MIDI File (<code>.mid</code>), ideally General MIDI. It becomes one EP project. Nothing is uploaded; everything runs in your browser.</span>
     </label>
@@ -169,7 +170,7 @@
 
   <section class="panel" id="step-layout" hidden>
     <h2><span class="num">2</span> Check the layout</h2>
-    <p class="hint">Each part goes to one of the EP's four groups, A to D (in Advanced mode, click a letter to move it). The ▶ next to a part plays it on its own. Each part plays one EP_GM instrument on one pad, chosen from its MIDI program; pick another, or leave the part out. The drums play one EP_GM kit (chosen from the drum channel's program), one pad per drum sound, filling the pads in the order printed on them: 1–9, 0, the dot, then ENTER. The EP has one master effect and an FX amount per group, set from the parts' reverb sends.</p>
+    <p class="hint tip">Each part goes to one of the EP's four groups, A to D<span class="adv">; click a letter to move it</span>. It plays one EP_GM instrument on one pad, chosen from its MIDI program: pick another, or leave the part out. The drums play one kit, one pad per sound, in the order printed on the pads: 1–9, 0, the dot, then ENTER. The EP has one master effect and an FX amount per group, set from the reverb sends. ▶ plays a part on its own.</p>
     <div class="tablewrap">
       <table class="tracks r2e-tracks" id="tracks">
         <thead><tr><th>Part</th><th class="c-play" aria-label="Play the part"></th><th>EP group</th><th>Instrument (click to hear)</th><th class="c-num">Level</th><th class="c-num">Pan</th><th class="c-num">Reverb</th><th class="c-num">Delay</th></tr></thead>
@@ -183,7 +184,7 @@
         <tbody></tbody>
       </table>
     </div>
-    <p class="hint">FX amount and level are the group fader's values, 0–100, as the EP shows them. The FX amount comes from the parts' reverb sends (controller 91); the level is left as the EP has it.<span class="adv"> Type a number to set your own (clear the box to go back to the automatic value).</span></p>
+    <p class="hint tip">FX amount and level are the group fader's values, 0–100, as the EP shows them. The FX amount comes from the parts' reverb sends (controller 91); the level is left as the EP has it.<span class="adv"> Type a number to set your own (clear the box to go back to the automatic value).</span></p>
     <div class="options adv">
       <div class="field"><label for="fx">Master effect</label>
         <select id="fx"><option value="auto" selected>As the song sends most (reverb or delay)</option><option value="reverb">Reverb</option><option value="delay">Delay</option><option value="none">None</option></select></div>
@@ -210,7 +211,8 @@
       <span class="time" id="time">0:00</span>
       <span class="hint inline">The preview plays the samples as the EP will: each note as long as in the MIDI file, with each part's level and pan. Effects aren't previewed.</span>
     </div>
-    <p class="hint">Each column is a scene, in the order song mode plays them; a coloured cell is a part that plays in that scene, lettered with its EP group. Click a cell to mute that track in that scene (in every repeat of the scene), or a track's dot to mute it everywhere. Muted parts are left out of the EP project too.</p>
+    <p class="hint">Click a cell to mute that track in that scene, or a track's dot to mute it everywhere. Muted parts are left out of the EP project too.</p>
+    <p class="hint tip">Each column is a scene, in the order song mode plays them. A coloured cell plays in that scene and is lettered with its EP group. A scene that repeats is muted in every repeat.</p>
     <div class="gridwrap"><div class="grid" id="grid"></div></div>
   </section>
 
@@ -258,6 +260,7 @@
   <p>The EP file format was worked out from device backups and hardware tests. The instruments and drum kits are EP_GM, made from <a href="https://schristiancollins.com/generaluser.php">GeneralUser GS</a> by S. Christian Collins. Not affiliated with Teenage Engineering; "EP-40", "EP-133", "EP-1320" and "Riddim" are Teenage Engineering's trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
 
-<script type="module" src="../js/r2e/app.js?v=20261212meter"></script>
+<script type="module" src="../js/r2e/app.js?v=20261224mt"></script>
+<script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>

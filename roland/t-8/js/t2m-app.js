@@ -6,7 +6,7 @@ import { GM_DRUMS } from '../../../novation/circuit/js/song.js';
 import { startPicker } from '../../../js/patview.js?v=20261212bk';
 import { createPlayer } from './t8-play.js?v=20261212t2m';
 import { slotName, SLOTS } from './m2t8-core.js?v=20261212t8g';
-import { readBackupFiles, decode, unrolled, toSong, VOICES, VOICE_NAMES, GM_NOTE, VERSION } from './t2m-core.js?v=20261212t2m';
+import { readBackupFiles, decode, unrolled, toSong, VOICES, VOICE_NAMES, GM_NOTE, VERSION } from './t2m-core.js?v=20261224ls';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

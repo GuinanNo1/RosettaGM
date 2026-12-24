@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
+<link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
 <link rel="stylesheet" href="../css/circuittrim.css?v=20261117ct">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-circuittrim')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 </head>
@@ -132,7 +132,7 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>CircuitTrim <span>Trim Circuit Tracks and Circuit Rhythm packs</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.6</em></h1>
+    <h1>CircuitTrim <span>Trim Circuit Tracks and Circuit Rhythm packs</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.6.1</em></h1>
     <p class="lede">Load a pack saved from Novation Components. CircuitTrim looks through every project in it and saves a smaller copy that keeps all of those projects, plus every sample and patch they use, and leaves out the rest. In Advanced mode you can keep just one project and its sounds instead.</p>
     <p class="alpha">Alpha 0.6, for testing. Keep your original pack, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
   </div>
@@ -196,7 +196,8 @@
       <button class="btn" id="save" type="button">Download trimmed pack</button>
       <span class="status" id="save-status" role="status"></span>
     </div>
-    <p class="hint">Every slot keeps its number, so the projects are copied byte for byte and still find their sounds. A left-out slot is saved the way Components saves an empty one: a blank name and no file. With <b>Keep: only project N</b>, the other project slots are emptied the same way and the project stays in its own slot. Open the trimmed pack in Components and send it to your Circuit as usual.</p>
+    <p class="hint">Open the trimmed pack in Components and send it to your Circuit as usual.</p>
+    <p class="hint tip">Every slot keeps its number, so the projects are copied byte for byte and still find their sounds. A left-out slot is saved the way Components saves an empty one: a blank name and no file. With <b>Keep: only project N</b>, the other project slots are emptied the same way and the project stays in its own slot.</p>
   </section>
 </main>
 
@@ -204,6 +205,7 @@
   <p>Project-format code and research: <a href="https://github.com/namirsab/circuit-tracks-tools">circuit-tracks-tools</a> by Namir Sayed-Ahmad Baraza, and <a href="https://github.com/Ondrysak/ncstool">ncstool</a>.</p>
   <p>Not affiliated with Novation or Focusrite; "Circuit Tracks", "Circuit Rhythm" and "Components" are their trademarks. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/circuittrim.js?v=20261117ct"></script>
+<script type="module" src="../js/circuittrim.js?v=20261224ls"></script>
+<script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>

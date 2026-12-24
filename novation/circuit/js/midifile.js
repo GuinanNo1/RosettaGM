@@ -301,8 +301,8 @@ export function noteName(n) {
 
 // The meter most of the song is in (longest total time), and where it first starts: { num, den, tick }.
 // A file like Ian's Wii Shop opens with 3/4 + 3/4 + 2/4 bars and is 4/4 from bar 3; timeSig (the first
-// meter) then cuts every bar in the wrong place. Used by MIDI2Aira (20 Dec 2026); the other MIDI2 tools
-// still use timeSig: docs/meter-handoff.md.
+// meter) then cuts every bar in the wrong place. Every MIDI2 tool uses this: docs/meter-handoff.md.
+// MIDI2Move's reader has its own copy (M2M.mainMeter): keep the two the same.
 export function mainMeter(song) {
   const sigs = song.timeSigs?.length ? song.timeSigs : [{ tick: 0, ...song.timeSig }];
   const total = {};
@@ -317,16 +317,43 @@ export function mainMeter(song) {
 
 // A copy of the song in its main meter, with bar lines where that meter puts them: when the bars
 // before it don't add up to whole bars of it, the notes move later by the difference (silence at the
-// start) so every later bar line lands on a whole bar. Returns { song, meter, pad (ticks added), changed }.
+// start) so every later bar line lands on a whole bar. A meter event within a 32nd note of a bar line
+// counts as on it. timeSigChanges then counts only the changes after the main meter starts.
+// Returns { song, meter, pad (ticks added), changed }.
 export function alignToMeter(song) {
   const meter = mainMeter(song);
-  const bar = song.ppq * 4 * meter.num / meter.den;
+  const bar = song.ppq * 4 * meter.num / meter.den, near = song.ppq / 8;
   const lead = ((meter.tick % bar) + bar) % bar;
-  const pad = lead ? bar - lead : 0;
+  const pad = lead > near && bar - lead > near ? bar - lead : 0;
   const changed = meter.num !== song.timeSig.num || meter.den !== song.timeSig.den || pad > 0;
   if (!changed) return { song, meter, pad: 0, changed: false };
   const moved = (n) => ({ ...n, tick: n.tick + pad });
+  const later = song.timeSigs.slice(song.timeSigs.findIndex((s) => s.tick === meter.tick && s.num === meter.num && s.den === meter.den));
   const out = { ...song, timeSig: { num: meter.num, den: meter.den }, lengthTicks: song.lengthTicks + pad,
+    timeSigs: song.timeSigs.map(moved),
+    timeSigChanges: later.filter((s, i) => i > 0 && (s.num !== later[i - 1].num || s.den !== later[i - 1].den)).length,
     sources: song.sources.map((s) => ({ ...s, notes: s.notes.map(moved) })) };
+  if (song.collapsed) out.collapsed = song.collapsed.map(moved);
   return { song: out, meter, pad, changed };
+}
+
+// parseMidi's song in its main meter, for the converters: alignToMeter's song, with meterNote set when
+// that isn't simply the file's first meter.
+export function inMainMeter(song) {
+  const { song: out, meter, pad, changed } = alignToMeter(song);
+  if (!changed) return song;
+  const m = meterName(meter), from = meterName(song.timeSig), n = Math.round((pad / song.ppq) * 4);
+  const start = from === m ? `The song's ${m} bars don't start at the beginning of the file` : `The file starts in ${from}, but most of it is in ${m}, so the song is cut into ${m} bars`;
+  const wait = pad ? `${from === m ? ', so it' : '; it'} starts after ${n} sixteenth${n === 1 ? '' : 's'} of silence to put the bar lines in the right place` : '';
+  return { ...out, meterNote: `${start}${wait}.` };
+}
+
+// The warnings about meter for a song from inMainMeter: the note above, and one when the meter changes
+// later on (every converter keeps one meter throughout). what: "patterns", "scenes".
+export function meterWarnings(song, what = 'patterns') {
+  const n = song.timeSigChanges;
+  return [
+    ...(song.meterNote ? [song.meterNote] : []),
+    ...(n ? [`The time signature changes ${n} time${n > 1 ? 's' : ''} during the song; ${what} use ${meterName(song.timeSig)} throughout, so some later bar lines may fall inside ${what === 'scenes' ? 'a scene' : 'a pattern'}.`] : []),
+  ];
 }

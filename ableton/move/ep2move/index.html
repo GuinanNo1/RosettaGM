@@ -22,7 +22,7 @@
 <link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
-<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
+<link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
 <link rel="stylesheet" href="../css/m2m.css?v=20261206m2m10">
 <style>
 .e2mv-summary { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 4px 0 0; }
@@ -143,9 +143,10 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>EP2Move <span>EP project → Move Set</span> <em class="badge" title="Version of the EP2Move code running in this page">alpha · <span id="version">0.9</span></em></h1>
-    <p class="lede">Load a project backup (<code>.ppak</code>) saved from an EP-40 Riddim, EP-133 K.O. II or EP-1320 Medieval and get an Ableton Move Set to upload to your Move. The whole song fits in one Set. Parts that play chords get whole Move tracks, single-note lines and drums play from pads with each EP pad's own sample, and EP_GM instruments play their matching <a href="../pack/">MoveGM</a> preset.</p>
-    <p class="alpha"><b>Alpha.</b> EP2Move 0.2 Sets played in tune on Ian's Move (6 Dec 2026); this version fits songs into one Set and gives chords their own tracks. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <h1>EP2Move <span>EP project → Move Set</span> <em class="badge" title="Version of the EP2Move code running in this page">alpha · <span id="version">0.9.1</span></em></h1>
+    <p class="lede">Turn a project backup (<code>.ppak</code>) from an EP-40 Riddim, EP-133 K.O. II or EP-1320 Medieval into an Ableton Move Set, with the whole song in one Set.</p>
+    <p class="lede tip">Parts that play chords get whole Move tracks. Single-note lines and drums play from pads, with each EP pad's own sample. EP_GM instruments play their matching <a href="../pack/">MoveGM</a> preset.</p>
+    <p class="alpha">For testing. Early versions played in tune on a Move; fitting a song into one Set and giving chords their own tracks came later. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
@@ -167,7 +168,7 @@
       <div class="field check"><label><input type="checkbox" id="gmsounds" checked> EP_GM instruments play their MoveGM preset</label></div>
       <div class="field check"><label><input type="checkbox" id="fullbackup"> My EP has the EP_GM full backup loaded</label></div>
     </div>
-    <p class="hint">With the first box ticked, a pad playing an EP_GM instrument (for example "EP_GM 049 Strings") gets the matching MoveGM preset, which the Move can play and edit like any other. Untick it to use the EP's own sample instead: one zone of the multisample, its loop repeated out to four seconds. With the EP_GM full backup on your EP, sound slots 1–128 count as the General MIDI instruments even when the project backup doesn't carry their samples.</p>
+    <p class="hint tip">First box ticked: a pad playing an EP_GM instrument (such as "EP_GM 049 Strings") gets the matching MoveGM preset, which the Move can play and edit like any other. Unticked: it plays the EP's own sample, its loop repeated out to four seconds. With the EP_GM full backup on your EP, sound slots 1–128 count as the General MIDI instruments even when the project backup doesn't carry their samples.</p>
     <div class="tablewrap">
       <table class="tracks" id="tracks">
         <thead><tr><th>Move track</th><th>From</th><th>What it is</th><th>Pads</th></tr></thead>
@@ -227,7 +228,8 @@
     <p class="e2mv-order" id="order"></p>
     <p class="status" id="build-status"></p>
     <ul class="warnings" id="warnings"></ul>
-    <p class="hint">Upload each <code>.ablbundle</code> in Move Manager (move.local › Sets). The Set brings the EP samples and the MoveGM presets it uses with it, so you don't need to install anything first. You can also open it in Ableton Live 12.4 or later.</p>
+    <p class="hint">Upload each <code>.ablbundle</code> in Move Manager (move.local › Sets).</p>
+    <p class="hint tip">The Set brings the EP samples and the MoveGM presets it uses, so you don't need to install anything first. You can also open it in Ableton Live 12.4 or later.</p>
     <h3 class="r2e-sub">What comes across</h3>
     <ul class="hint">
       <li><b>Notes:</b> every note of every pattern with its velocity and length. Each clip is its group's pattern at the pattern's own length, so a shorter pattern loops inside its scene as on the EP. Scenes longer than 16 bars are split, because a Move clip holds at most 64 beats.</li>
@@ -245,6 +247,7 @@
 
 <script src="../js/m2m-core.js?v=20261206e2mv09"></script>
 <script src="../js/m2m-manifest.js?v=20261206m2m10"></script>
-<script type="module" src="../js/ep2move-app.js?v=20261206e2mv09"></script>
+<script type="module" src="../js/ep2move-app.js?v=20261224ls"></script>
+<script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>
