@@ -111,6 +111,13 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
 - Ian doesn't own a Tracker; a friend tests on hardware. Test 2 (`docs/tracker-hw-test-2.md`) is waiting for them; everything is
   labelled experimental until then.
 
+## Akai MPC: where things are
+
+- Family folder `akai/mpc/` (MPC_GM), started 25 Dec 2026: MPC_GM pack, MIDI2MPC and Circuit2MPC 0.1, for MPC 3 and the MPC Sample. Ian has no
+  MPC; nothing has been loaded on one or in MPC 3 Beats yet. Handoff `akai/mpc/docs/mpc-status.md`; format `akai/mpc/docs/mpc-file-format.md`.
+- Writer `js/mpc-format.js` (templates in `data/`), targets `js/mpc-song.js`; tests `node akai/mpc/tests/mpc_check.mjs [song.mid | pack@n]`,
+  `mpc_page_check.cjs <song.mid> <pack>` (port 8765). Melodee (AGPL) and ConvertWithMoss (LGPL): never copy code.
+
 ## Roland T-8: where things are
 
 - Family folder `roland/t-8/` (T8GM), started 11 Dec 2026. Ian owns a T-8; backups in `~/Documents/Claude/T-8/`.

@@ -28,7 +28,7 @@ Handoff for the reorganisation Ian asked for before sharing the site publicly.
   the redirects. Generated pages say so in a comment at the top.
 - Manufacturers are in alphabetical order (Ableton, Akai Professional, M-Vave,
   Native Instruments, Novation, Polyend, Roland, Teenage Engineering, Yamaha).
-  Placeholder: Akai MPC (Planned).
+  No placeholder device at the moment (Akai MPC got its pages on 25 Dec 2026).
 - Paths inside scripts, tests, Python tools and docs were rewritten for the new
   depth. Node tests checked after the move: m2t8_check, tracker_format,
   stk_sysex_check, m2r_layout, c2c_macros, ep2midi_check. Every page was loaded

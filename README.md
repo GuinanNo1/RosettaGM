@@ -14,6 +14,7 @@ General MIDI as a common language for grooveboxes. Like the Rosetta Stone, every
 | **SeqtrakGM**: Yamaha SEQTRAK | SEQTRAK Probe, Seqtrak2MIDI; MIDI2Seqtrak, Tracks2Seqtrak (drafts): see [`yamaha/seqtrak/README.md`](yamaha/seqtrak/README.md) | Early research |
 | **M-Vave FM-1** with the MiniTraxFM firmware | MiniTraxGM sounds, MIDI2MiniTrax, Circuit2MiniTrax: see the handoffs in [`m-vave/fm-1/docs/`](m-vave/fm-1/docs/) | For testing |
 | **TrackerGM**: Polyend Tracker, Tracker+ and Tracker Mini (Community Edition firmware) | TrackerGM pack; MIDI2Tracker: see [`polyend/tracker/README.md`](polyend/tracker/README.md) | Experimental, not yet tried on a Tracker |
+| **MPC_GM**: Akai MPC (MPC 3) and MPC Sample | MPC_GM pack; MIDI2MPC, Circuit2MPC: see [`akai/mpc/README.md`](akai/mpc/README.md) | Experimental, not yet tried on an MPC |
 
 RosettaGM grew out of the CircuitGM repository (21 Nov 2026) and keeps its full history. The old CircuitGM addresses redirect to their new places under `novation/circuit/`.
 
@@ -48,6 +49,7 @@ Each device family has its own folder with its pages, code, data, docs and tests
 | `teenage-engineering/ep/` | EP_GM: Teenage Engineering EP series sound set, converters and format notes ([README](teenage-engineering/ep/README.md)). |
 | `native-instruments/maschine/` | MaschineGM: Maschine sound pack, converters and project format notes ([README](native-instruments/maschine/README.md)). |
 | `polyend/tracker/` | TrackerGM: Polyend Tracker file formats, reader and writer ([README](polyend/tracker/README.md)). |
+| `akai/mpc/` | MPC_GM: Akai MPC programs, project writer and converters ([README](akai/mpc/README.md)). |
 | `roland/t-8/` | T8GM: Roland T-8 pattern files, t8DECK and t82MIDI ([README](roland/t-8/README.md)). |
 | `roland/aira/` | Roland AIRA Compact: MIDI2Aira (T-8 and S-1), s1DECK, s1_2MIDI. |
 | `roland/sh-4d/` | SH4dGM: Roland SH-4d tones, converters and SH4dDECK. |
