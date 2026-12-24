@@ -1,0 +1,91 @@
+# Builds CircuitVST (novation/circuit/vst/) for macOS, Windows, Linux and Maschine+, and checks it with pluginval.
+name: CircuitVST
+on:
+  push:
+    paths: ['novation/circuit/vst/**', '.github/workflows/circuitvst.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: novation/circuit/vst
+env:
+  PLUGINVAL: https://github.com/Tracktion/pluginval/releases/download/v1.0.4
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build && cmake --build build -j 4
+      - name: Sign for this machine only (no Apple account)
+        run: for b in build/bin/CircuitVST.*; do codesign --force --deep -s - "$b"; codesign --verify --deep "$b"; done; lipo -info build/bin/CircuitVST.vst3/Contents/MacOS/CircuitVST
+      - name: Check
+        run: |
+          curl -sL -o pv.zip $PLUGINVAL/pluginval_macOS.zip && unzip -q pv.zip -d /tmp/pv
+          /tmp/pv/pluginval.app/Contents/MacOS/pluginval --strictness-level 8 --validate-in-process --validate "$PWD/build/bin/CircuitVST.vst3"
+      - name: Check the Audio Unit
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components && cp -R build/bin/CircuitVST.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          auval -v aumu CcVs RoGM
+      - run: cp INSTALL.txt THIRD-PARTY-LICENSES.txt build/bin && cd build/bin && zip -qry ../../CircuitVST-mac.zip INSTALL.txt THIRD-PARTY-LICENSES.txt CircuitVST.vst3 CircuitVST.clap CircuitVST.component
+      - uses: actions/upload-artifact@v4
+        with: { name: CircuitVST-mac, path: novation/circuit/vst/CircuitVST-mac.zip }
+  linux:
+    runs-on: ubuntu-22.04        # glibc 2.35: no newer than Maschine+ has
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq libgl1-mesa-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libdbus-1-dev xvfb
+      - run: cmake -S . -B plus -DCVST_HEADLESS=ON && cmake --build plus -j 4
+      - run: cmake -S . -B build && cmake --build build -j 4
+      - name: The Maschine+ build needs nothing but the C library
+        run: |
+          f=plus/bin/CircuitVST.vst3/Contents/x86_64-linux/CircuitVST.so; ldd $f
+          if ldd $f | grep -E 'libGL|libX|libstdc'; then exit 1; fi
+          objdump -T $f | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
+      - name: Check
+        run: |
+          curl -sL -o pv.zip $PLUGINVAL/pluginval_Linux.zip && unzip -q pv.zip -d /tmp/pv
+          xvfb-run -a /tmp/pv/pluginval --strictness-level 8 --skip-gui-tests --validate-in-process --validate "$PWD/plus/bin/CircuitVST.vst3"
+          xvfb-run -a -s '-screen 0 1600x1000x24' /tmp/pv/pluginval --strictness-level 8 --validate-in-process --validate "$PWD/build/bin/CircuitVST.vst3"
+      - run: cp INSTALL.txt THIRD-PARTY-LICENSES.txt plus/bin && cp INSTALL.txt THIRD-PARTY-LICENSES.txt build/bin && cd plus/bin && zip -qry ../../CircuitVST-MaschinePlus.zip INSTALL.txt THIRD-PARTY-LICENSES.txt CircuitVST.vst3 && cd ../../build/bin && zip -qry ../../CircuitVST-linux.zip INSTALL.txt THIRD-PARTY-LICENSES.txt CircuitVST.vst3 CircuitVST.clap
+      - uses: actions/upload-artifact@v4
+        with: { name: CircuitVST-MaschinePlus, path: novation/circuit/vst/CircuitVST-MaschinePlus.zip }
+      - uses: actions/upload-artifact@v4
+        with: { name: CircuitVST-linux, path: novation/circuit/vst/CircuitVST-linux.zip }
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 4
+      - name: Check
+        shell: bash
+        run: |
+          curl -sL -o pv.zip $PLUGINVAL/pluginval_Windows.zip && 7z x -opv pv.zip > /dev/null
+          pv/pluginval.exe --strictness-level 8 --validate-in-process --validate "$(cygpath -w "$PWD/build/bin/CircuitVST.vst3")"
+      - shell: bash
+        run: cp INSTALL.txt THIRD-PARTY-LICENSES.txt build/bin && cd build/bin && 7z a ../../CircuitVST-windows.zip INSTALL.txt THIRD-PARTY-LICENSES.txt CircuitVST.vst3 CircuitVST.clap > /dev/null
+      - uses: actions/upload-artifact@v4
+        with: { name: CircuitVST-windows, path: novation/circuit/vst/CircuitVST-windows.zip }
+  draft:                          # a draft release, seen only by the repository's owners, when a commit message asks for one
+    if: contains(github.event.head_commit.message, '[circuitvst draft]')
+    needs: [mac, linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release upload circuitvst-v0.1 *.zip --clobber ||
+          gh release create circuitvst-v0.1 *.zip --draft --title "CircuitVST 0.1 (for testing)" --notes "Install notes are in each zip."

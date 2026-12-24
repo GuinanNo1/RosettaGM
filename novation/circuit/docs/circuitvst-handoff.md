@@ -1,0 +1,66 @@
+# CircuitVST: handoff (0.1 for testing, 24 Dec 2026)
+
+One plugin for Circuit Tracks and Circuit Rhythm packs (Ian, 24 Dec: "Go for the VST too … I'd like it to load Tracks and
+Rhythm packs too if it can"). VST3 and CLAP, an Audio Unit on the Mac, and a windowless VST3 for Maschine+.
+Code, build and use: `novation/circuit/vst/README.md`. **Nobody has run it in a real host or on a Maschine+ yet.**
+
+## How it is made
+
+| Part | What it does |
+|---|---|
+| `core/synth.*` | TracksDECK's synth in C++ (6 voices, hardware-measured curves from `js/pw/`) |
+| `core/pack.*` | reads packs, `.ncs`, `.syx`; lays a song out as events, like the site's `pack.js` / `song.js` |
+| `core/mixer.*` | the project mixer: levels, pans, filter, side chain, compressor, reverb, delay |
+| `core/engine.*` | the player (host's or own clock), sample tracks, MIDI keys, knobs |
+| `core/library.*` | loads packs on its own thread, scans the pack folder, saved state |
+| `plugin/` | DPF wrapper and window |
+| `core/*.gen.*` | made by `tools/gen_data.mjs` from the site's data (curves, wavetables, TracksGM v2, small kit) |
+
+**The laws are shared with the DECKs by hand.** When TracksDECK's or RhythmDECK's drum, distortion, reverb, delay or side
+chain laws change in JavaScript, change `core/mixer.cpp` / `core/engine.cpp` too. For curves in `js/pw/`, run `gen_data.mjs`.
+
+## Choices made without Ian (easy to change)
+
+- Play follows the host by default. Song = the saved scene chain, or every used scene when there is none.
+- Scene changes wait for the next bar. Steps with a chance play as `(p + 1) / 8`.
+- The two MIDI tracks are silent: they only play other gear.
+- Knobs are offsets added to the saved and recorded values, so 0 is always "as saved".
+- A track's Sound knob replaces its most-played sample; other samples the track flips to stay.
+- Keys play the selected track. "By MIDI channel": Tracks synths 1 and 2, drums 10; Rhythm tracks 1 to 8.
+- One Shot samples ignore key release; Gated and Loop follow it.
+- The host project keeps the pack's path and a copy of the current song up to 12 MB. A bigger song needs its pack file.
+- Pack folder: `CircuitVST Packs` beside the plugin or in Documents, alphabetical, up to 128.
+- The window is black for Tracks and grey for Rhythm, like the DECKs.
+
+## Checked
+
+- Notes and timing: same as the site's reader on Ian's 9 packs. Damaged packs: no crash under the address checker.
+- Synth: 128 TracksGM patches within about 0.01 dB (median) of TracksDECK, bands about 1.2 dB (median).
+- Whole songs against the DECKs: Red Hot Car, Apricots, Blue Monday, TEARDROP and Voodoo People within 0.13 dB.
+  I Feel Love is 1.1 dB quieter, probably its slow phaser starting elsewhere in its sweep (not proven).
+- Rhythm Distortion follows RhythmDECK 0.11 (PR 166, `js/rd/fxlaws.js`): the three Rhythm songs match it within 0.13 dB, and
+  also with Distortion at 127 on every track. RhythmDECK 0.10 and earlier are up to 5 dB louder where Distortion is used.
+- A host that starts a few milliseconds past the beat still gets the first notes (up to 45 ticks, `Engine::LATE`).
+- Low notes are a little brighter than in the browser: up to 400 harmonics against 96.
+- Sample rates 44.1, 96 and 192 kHz, block sizes, stop, jump, mutes, scene change, missing pack: `tests/engine_check.cpp`.
+- 1 to 6 % of one cloud CPU core. Not measured on the Maschine+'s slower Atom.
+- GitHub builds every version and runs pluginval (strictness 8) on Mac, Windows, Linux and the Maschine+ build, and `auval` on the Audio Unit.
+
+## Maschine+
+
+System 2.4.0 loads Linux x86-64 VST3 from `Native Instruments/VST` on the SD card, built for glibc 2.35 or older (the Ubuntu
+22.04 job makes it, and checks that). Custom VSTs on, then RESCAN; LIST says why a plugin failed. Unknown until tried: how
+it shows 98 parameters, whether it sends its transport to plugins, and the CPU load.
+
+## Not done
+
+- MIDI out for the Tracks' MIDI 1 and 2 tracks; one output per track; Grid FX (RhythmDECK 0.11 has three, not yet
+  checked on a Rhythm); recording knob moves; editing.
+- A page on the site and a menu entry (after Ian's test). Signed and notarised Mac build (needs an Apple developer account).
+- Circuit2Maschine could put the plugin on groups through the Maschine's MCP server.
+
+## Downloads
+
+A commit message containing `[circuitvst draft]` makes the workflow put the four zips on a draft GitHub release
+(`circuitvst-v0.1`), which only the repository's owners see. Publish it when Ian has tested. The same zips and Ian's
+test steps (`how-to-test.md`) are in the project files under `circuit/circuitvst-0.1/`.

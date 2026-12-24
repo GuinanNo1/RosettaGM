@@ -1,0 +1,22 @@
+CircuitVST 0.1, for testing (RosettaGM). Not affiliated with Novation.
+
+MAC (Apple or Intel)
+1. CircuitVST.vst3 goes in  ~/Library/Audio/Plug-Ins/VST3
+   CircuitVST.component (Logic, GarageBand) goes in  ~/Library/Audio/Plug-Ins/Components
+   CircuitVST.clap goes in  ~/Library/Audio/Plug-Ins/CLAP
+2. It isn't signed with an Apple account, so macOS blocks it until you run this in Terminal:
+   cd ~/Library/Audio/Plug-Ins && xattr -dr com.apple.quarantine VST3/CircuitVST.vst3 Components/CircuitVST.component CLAP/CircuitVST.clap
+
+WINDOWS
+   CircuitVST.vst3 goes in  C:\Program Files\Common Files\VST3
+
+LINUX
+   CircuitVST.vst3 goes in  ~/.vst3
+
+MASCHINE+ (system 2.4.0 or later; use the MaschinePlus download, it has no window)
+1. Copy CircuitVST.vst3 to  Native Instruments/VST  on the SD card.
+2. On the Maschine+: Settings > SYSTEM > ADVANCED, turn Custom VSTs on, press RESCAN.
+
+YOUR PACKS
+   Make a folder called  CircuitVST Packs  in Documents, or beside the plugin, and put
+   .circuittrackspack and .circuitrhythmpack files in it. On the Maschine+ it must be beside the plugin.
