@@ -164,7 +164,9 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
 - Family folder `m-vave/fm-1/` (24 Dec 2026) for Ian's MiniTraxFM firmware (GuinanNo1/fm1-minitrax; firmware changes don't
   belong in this repo). MiniTraxGM 0.1 = `pack/` (page), `data/minitraxgm*.json`, made with the firmware's simulator by `tools/`.
   Handoff `m-vave/fm-1/docs/minitraxgm-handoff.md`; test `python3 m-vave/fm-1/tests/mtx_restore_check.py <file.mtx>`.
-  Next: MIDI2MiniTrax, then Circuit Tracks packs. Only three drum tracks sound at once.
+  MIDI2MiniTrax 0.1 (`midi2minitrax/`): the `.mtx` layout is all in `js/mtx-format.js`, arranger `js/m2mt-core.js`; handoff
+  `m-vave/fm-1/docs/midi2minitrax-handoff.md`; tests `node m-vave/fm-1/tests/m2mt_check.mjs [song.mid]` (simulator from a built
+  fm1-minitrax checkout), `m2mt_page_check.cjs` (port 8765). Next: Circuit Tracks packs. Only three drum tracks sound at once.
 
 ## Circuit: check the official guides before reverse-engineering
 

@@ -48,7 +48,7 @@
      "status": "alpha",
      "statusText": "For testing",
      "kind": "M-Vave FM-1 with MiniTraxFM",
-     "blurb": "MiniTraxGM: 128 General MIDI sounds and a drum kit for the FM-1 running the MiniTraxFM firmware, with a preview of each."
+     "blurb": "MiniTraxGM: 128 General MIDI sounds and a drum kit for the FM-1 running the MiniTraxFM firmware, with a preview of each. MIDI2MiniTrax turns MIDI files into songs on them."
     }
    ]
   },
@@ -226,6 +226,11 @@
    "id": "seqtrak",
    "label": "SEQTRAK",
    "device": "seqtrak"
+  },
+  {
+   "id": "minitrax",
+   "label": "FM-1 (MiniTraxFM)",
+   "device": "fm-1"
   }
  ],
  "deviceMenu": {
@@ -236,6 +241,7 @@
   "t-8": "T-8",
   "sh-4d": "SH-4d",
   "seqtrak": "SEQTRAK",
+  "fm-1": "FM-1 (MiniTraxFM)",
   "aira": "AIRA Compact (T-8, S-1)"
  },
  "tools": [
@@ -544,6 +550,17 @@
    ],
    "to": [
     "midi"
+   ]
+  },
+  {
+   "name": "MIDI2MiniTrax",
+   "path": "m-vave/fm-1/midi2minitrax/",
+   "kind": "converter",
+   "from": [
+    "midi"
+   ],
+   "to": [
+    "minitrax"
    ]
   },
   {

@@ -44,7 +44,9 @@ Bump the version in the data, the page and `js/minitraxgm-pack.js` (`V` is the c
 - Nothing has been tried on an FM-1, or judged by ear by Ian. The restore was checked in the simulator only.
 - Whistles, guiros, cuicas and vibraslap borrow other samples.
 
-## Next: MIDI2MiniTrax
+## MIDI2MiniTrax: built, see midi2minitrax-handoff.md
+
+The plan it was built from:
 
 - Write the `.mtx` in the browser: fm1-base backup (`MTXB`) + `LSMP` section (sample bank, CRC-32). Projects are LZ packed
   (`app/lz.c`, `app/project.c`). Keep the layout in one file: Ian's planned firmware strip will change it.

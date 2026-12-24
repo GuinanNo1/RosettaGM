@@ -14,10 +14,11 @@ const ROOT = new URL('../', import.meta.url);
 const NAMES = {
   midi: 'a MIDI file', 'circuit-tracks': 'a Circuit Tracks pack', 'circuit-rhythm': 'a Circuit Rhythm pack', move: 'an Ableton Move Set',
   ep: 'an EP project backup', maschine: 'a Maschine project', 'sh-4d': 'an SH-4d backup',
+  minitrax: 'a MiniTraxFM backup',
 };
 const KINDS = {
   mid: 'midi', midi: 'midi', rmi: 'midi', kar: 'midi', circuittrackspack: 'circuit-tracks', circuitrhythmpack: 'circuit-rhythm',
-  ablbundle: 'move', ppak: 'ep', mxprj: 'maschine', svd: 'sh-4d',
+  ablbundle: 'move', ppak: 'ep', mxprj: 'maschine', svd: 'sh-4d', mtx: 'minitrax',
 };
 // Files people try that no page converts.
 const OTHER = {
