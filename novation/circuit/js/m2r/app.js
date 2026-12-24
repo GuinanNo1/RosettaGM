@@ -17,7 +17,7 @@ import { packKits, checkRhythmPack, describeBase } from './basepack.js?v=2026121
 
 // Shown next to "For testing" (from the code actually running, so a stale cached page shows
 // its own version). Bump it, with a line in help.html's version list, on every change.
-export const VERSION = '0.32';
+export const VERSION = '0.32.1';
 export const VERSION_DATE = '18 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
