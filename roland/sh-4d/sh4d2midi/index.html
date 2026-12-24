@@ -133,9 +133,9 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>SH4d2MIDI <span>Roland SH-4d patterns → MIDI file</span> <em class="badge" title="Version of the SH4d2MIDI code running in this page">For testing · <span id="version">v0.7.1</span></em></h1>
+    <h1>SH4d2MIDI <span>Roland SH-4d patterns → MIDI file</span> <em class="badge" title="Version of the SH4d2MIDI code running in this page">For testing · <span id="version">v0.7.2</span></em></h1>
     <p class="lede">Load your SH-4d backup, pick patterns, and save them as a Standard MIDI File: one track per synth part and tone, named after the SH-4d tone, with a General MIDI instrument close to it.</p>
-    <p class="alpha"><b>For testing.</b> The four synth parts and the rhythm part are read; the rhythm part is new. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <p class="alpha"><b>For testing.</b> Reads the four synth parts and the rhythm part. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
@@ -192,10 +192,10 @@
     <div class="sh-pats" id="pats"></div>
     <h3 class="sh-sub">What comes across</h3>
     <ul class="hint">
-      <li>The notes of the four synth parts with velocity, length and ties, on channels 1 to 9 and 11 to 16: one track for each part and tone, named like <i>Part 1: Brilliant (SH-4d)</i>, with a General MIDI program close to the tone's category. Each pattern starts with a marker (<i>3-01 PATTERN NAME</i>).</li>
+      <li>The notes of the four synth parts with velocity, length and ties, on channels 1 to 9 and 11 to 16: one track for each part and tone, named like <i>Part 1: Brilliant (SH-4d)</i>, with the General MIDI program of an SH4dGM tone, or one close to the tone's category. Each pattern starts with a marker (<i>3-01 PATTERN NAME</i>).</li>
       <li>A part shorter than its pattern repeats to fill it, as on the SH-4d. Pattern chains play in chain order, each pattern for its Chain Length.</li>
       <li>The rhythm part on channel 10, its instruments as General MIDI drum notes 36 to 62 (the kit decides the actual sounds).</li>
-      <li><b>Not carried:</b> tone settings and motion, and tempo changes between patterns (the file uses the first pattern's tempo).</li>
+      <li><b>Not carried:</b> tone settings and motion, a tone's own octave (the notes are written as stored), and tempo changes between patterns (the file uses the first pattern's tempo).</li>
     </ul>
   </section>
 </main>
@@ -203,7 +203,7 @@
 <footer class="wrap sitefoot">
   <p>The SH-4d backup format was decoded by RosettaGM from backups of an SH-4d; tone names are from Roland's SH-4d Reference Manual. Not affiliated with Roland; "SH-4d" is Roland's trademark. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/s2m-app.js?v=20261224ls"></script>
+<script type="module" src="../js/s2m-app.js?v=20261224dc"></script>
 <script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>

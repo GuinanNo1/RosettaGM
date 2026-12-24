@@ -47,7 +47,7 @@ Handoff written 5 Dec 2026, updated for version **0.3** (PR 23 merged 0.1, PR 24
 
 The project files' `.ppak`s: Le Freak and Genius of Love (MIDI2EP), VOODOO PEOPLE (Rhythm2EP), I Feel
 Love (Tracks2EP), the EP_GM demo and starter. All convert; MIDI2EP projects come back with their
-GM programs and kits. Not yet tried on a project made on the EP itself.
+GM programs and kits. Big Fun (Ian's EP-40 project) converts to "a good MIDI approximation".
 
 ## Open
 

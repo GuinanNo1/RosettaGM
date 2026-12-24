@@ -10,6 +10,7 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 | Tracks2EP | 0.12.1 | Experimental · v0.12.1 |
 | MIDI2EP | 0.6 | Experimental · v0.6 |
 | EP2EP | 0.2.1 | Experimental · v0.2.1 |
+| EP2MIDI | 0.3.1 | Experimental · v0.3.1 |
 | EP_GM pack page | 0.4 | v0.4 in the footer; the badge shows the sound set's version (0.5) |
 
 ## MIDI2EP 0.6 (24 Dec 2026)

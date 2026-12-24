@@ -1,15 +1,17 @@
-# EP_GM (in progress)
+# EP_GM
 
 Teenage Engineering EP series support for RosettaGM, starting with the EP-40 Riddim. Part of [RosettaGM](../../README.md).
 
 | | What it is | Status |
 |---|---|---|
-| **Rhythm2EP** | A Circuit Rhythm project to an EP-40 project backup (`.ppak`) with its samples, to upload with the EP sample tool (Save for EP-133 / EP-1320: experimental) | For testing, v0.18: web page [`rhythm2ep/`](rhythm2ep/) and command line |
-| **Tracks2EP** | A Circuit Tracks project to an EP-40 project backup, with Synth 1 and 2 rendered to samples in the browser | Experimental, v0.7: web page [`tracks2ep/`](tracks2ep/); handoff [`docs/tracks2ep-status.md`](docs/tracks2ep-status.md) |
-| **EP2MIDI** | An EP project backup to a General MIDI file (song mode as one song, EP_GM sounds back to their GM programs and drum notes), optionally zipped with its samples | Experimental, v0.1: web page [`ep2midi/`](ep2midi/) and `tools/ep2midi.mjs`; handoff [`docs/ep2midi-status.md`](docs/ep2midi-status.md) |
-| **EP2EP** | An EP-133, EP-1320 or EP-40 project backup saved for another EP model (EP-133 to EP-40 confirmed on hardware; the rest experimental) | Experimental, v0.1: web page [`ep2ep/`](ep2ep/) and `tools/ep2ep.mjs` |
+| **Rhythm2EP** | A Circuit Rhythm project to an EP-40 project backup (`.ppak`) with its samples, to upload with the EP sample tool (Save for EP-133 / EP-1320: experimental) | For testing, v0.23.1: web page [`rhythm2ep/`](rhythm2ep/) and command line |
+| **Tracks2EP** | A Circuit Tracks project to an EP-40 project backup, with Synth 1 and 2 rendered to samples in the browser | Experimental, v0.12.1: web page [`tracks2ep/`](tracks2ep/); handoff [`docs/tracks2ep-status.md`](docs/tracks2ep-status.md) |
+| **MIDI2EP** | A MIDI file to an EP project backup, played by the EP_GM sounds | Experimental, v0.6: web page [`midi2ep/`](midi2ep/); handoff [`docs/midi2ep-status.md`](docs/midi2ep-status.md) |
+| **EP_GM pack** | 128 GM instruments as EP-40 multisamples with loops, 8 drum kits, a full backup and a custom project builder | For testing, sound set v0.5: web page [`pack/`](pack/); handoff [`docs/epgm-status.md`](docs/epgm-status.md) |
+| **EP2MIDI** | An EP project backup to a General MIDI file (song mode as one song, EP_GM sounds back to their GM programs and drum notes), optionally zipped with its samples | Experimental, v0.3.1: web page [`ep2midi/`](ep2midi/) and `tools/ep2midi.mjs`; handoff [`docs/ep2midi-status.md`](docs/ep2midi-status.md) |
+| **EP2EP** | An EP-133, EP-1320 or EP-40 project backup saved for another EP model (EP-133 to EP-40 confirmed on hardware; the rest experimental) | Experimental, v0.2.1: web page [`ep2ep/`](ep2ep/) and `tools/ep2ep.mjs` |
 
-Format notes: [`docs/ep-file-formats.md`](docs/ep-file-formats.md). Status and handoff: [`docs/rhythm2ep-status.md`](docs/rhythm2ep-status.md). Versions: [`docs/versions.md`](docs/versions.md).
+Format notes: [`docs/ep-file-formats.md`](docs/ep-file-formats.md). Latest handoff for the family: [`docs/ep-handoff-2026-12-05.md`](docs/ep-handoff-2026-12-05.md); Rhythm2EP: [`docs/rhythm2ep-status.md`](docs/rhythm2ep-status.md). Versions: [`docs/versions.md`](docs/versions.md).
 
 ## Rhythm2EP
 

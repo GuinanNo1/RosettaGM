@@ -1,6 +1,6 @@
 # RhythmGM (beta)
 
-General MIDI sample packs for the Novation Circuit Rhythm, in two packs that each fill all 128 sample slots from GeneralUser GS:
+General MIDI sample packs for the Novation Circuit Rhythm, in three packs that each fill all 128 sample slots from GeneralUser GS:
 
 - **RhythmInstGM:** all 128 General MIDI instruments, **slot = GM program** (slot 1 Grand Piano … slot 128 Gunshot). Each is one note, up to 2 s. The name is the zero-padded program number, the instrument and its root note (`001 Grand Piano C4`, `034 Finger Bass C2`): play that note and the sample sounds at its own pitch.
 - **RhythmDrumGM:** the eight GS kits (Std, Room, Power, Elec, 808, Jazz, Brush, Orch), 16 hits each in two rows of eight:
@@ -14,13 +14,13 @@ General MIDI sample packs for the Novation Circuit Rhythm, in two packs that eac
 
 - **RhythmLatinGM:** Want something more exotic for your percussion? Why not try drum sets with a more latin flavour! Eight Latin kits (LatinStd, LatinRoom, LatinPower, LatinElec, Latin808, LatinDance, LatinJazz, LatinBrush). Each has its root kit's kick and snare and GM Latin percussion in the other slots, placed in the same two-row role layout as RhythmDrumGM; conga and bongo sets alternate. 40.2 s. Built by `tools/make_rhythmlatingm.py`.
 
-**Instruments plus drums.** Slots 113–128 of RhythmInstGM are GM's Percussive and Sound Effects families. When MIDI2Circuit builds Circuit Rhythm packs (planned), it puts one RhythmDrumGM or RhythmLatinGM kit in those 16 slots, so slots 1–112 keep their GM numbers. Slots 1–112 plus the longest kit (Orch) is 211.8 s, inside the 228.1 s limit.
+**Instruments plus drums.** Slots 113–128 of RhythmInstGM are GM's Percussive and Sound Effects families. MIDI2Rhythm puts one RhythmDrumGM or RhythmLatinGM kit in those 16 slots, so slots 1–112 keep their GM numbers. Slots 1–112 plus the longest kit (Orch) is 211.8 s, inside the 228.1 s limit.
 
-Sample time: RhythmInstGM 211.0 s, RhythmDrumGM 135.1 s, of the Circuit Rhythm's 228.1 s; every sample is 48 kHz, 16-bit, mono.
+Sample time: RhythmInstGM 211.0 s, RhythmDrumGM 135.1 s, RhythmLatinGM 40.2 s, of the Circuit Rhythm's 228.1 s; every sample is 48 kHz, 16-bit, mono.
 
 **Page and sample lists:** https://guinanno1.github.io/RosettaGM/novation/circuit/rhythmgm/
 
-Beta: built and checked in software (`tests/rhythm_packs.mjs`; pitch checked per instrument), not yet loaded in Components or on a Circuit Rhythm.
+Beta: built and checked in software (`tests/rhythm_packs.mjs`; pitch checked per instrument). MIDI2Rhythm packs built on these sounds play well on a Circuit Rhythm (Ian, 24 Dec 2026); the three packs themselves haven't been loaded there one by one.
 
 ## Pack layout
 
@@ -30,9 +30,9 @@ Copied from Components-saved Rhythm packs (see `tools/rhythm_pack.py`): 64 proje
 
 | Path | What it is |
 |---|---|
-| `RhythmInstGM.circuitrhythmpack`, `RhythmDrumGM.circuitrhythmpack` | The packs for Novation Components. |
-| `RhythmInstGM_SD.zip`, `RhythmDrumGM_SD.zip` | The same samples in Novation's manual SD-card layout: `Rhythm/0/PCM/NN__Name.wav`, empty `meta/` and `Sessions/`. Rename `0` to a free pack number. |
-| `rhythminstgm_samples.json`, `rhythmdrumgm_samples.json` | Every slot: name, source, GM program and root note or kit, role and note, length. |
+| `RhythmInstGM.circuitrhythmpack`, `RhythmDrumGM.circuitrhythmpack`, `RhythmLatinGM.circuitrhythmpack` | The packs for Novation Components. |
+| `RhythmInstGM_SD.zip`, `RhythmDrumGM_SD.zip`, `RhythmLatinGM_SD.zip` | The same samples in Novation's manual SD-card layout: `Rhythm/0/PCM/NN__Name.wav`, empty `meta/` and `Sessions/`. Rename `0` to a free pack number. |
+| `rhythminstgm_samples.json`, `rhythmdrumgm_samples.json`, `rhythmlatingm_samples.json` | Every slot: name, source, GM program and root note or kit, role and note, length. |
 | `index.html` | The web page. |
 | `tools/make_rhythminstgm.py` | Builds RhythmInstGM (and `inst_samples/`, not committed). Names and root notes are the `GM` list at its top. Run after `make_rhythmdrumgm.py`, which it reads to check the kit sizes. |
 | `tools/make_rhythmdrumgm.py` | Builds RhythmDrumGM (and `drum_samples/`, not committed). Row 1 comes from TracksGM's `make_drums.py`; row 2 is `ROW2`. |

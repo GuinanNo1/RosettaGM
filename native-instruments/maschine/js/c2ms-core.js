@@ -23,7 +23,7 @@ import { noteName } from '../../../novation/circuit/js/c2c/coverage.js';
 import { wavBytes, RATE as RRATE } from '../../../novation/circuit/js/c2c/render.js';
 import { synthPatches, windowRoots, sustainLoop, heldRms, LOUD_RMS, LOOP_HOLD, LOOP_SUSTAIN, MAX_HOLD } from '../../../teenage-engineering/ep/js/sources/tracks.js';
 
-export const VERSION = '0.6.3';
+export const VERSION = '0.6.4';
 const UNPITCHED = 60;
 const ZONES = 16;
 const STEP = PPQ / 4;                            // lengths round up to a 1/16 step

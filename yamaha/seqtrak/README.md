@@ -1,6 +1,6 @@
 # SeqtrakGM: Yamaha SEQTRAK
 
-RosettaGM tools for Yamaha's SEQTRAK groovebox. Started 8 Dec 2026; early research.
+RosettaGM tools for Yamaha's SEQTRAK groovebox. Started 8 Dec 2026; early research (only the Probe has run on a SEQTRAK).
 
 The SEQTRAK has no project file a user can make: projects and sounds go on and off through Yamaha's
 SEQTRAK app. But a connected SEQTRAK can be read and written over USB MIDI SysEx, so SeqtrakGM's tools
@@ -12,6 +12,8 @@ are pages that talk to the unit from Chrome or Edge (Web MIDI with SysEx). Proto
 | `index.html` | SeqtrakGM overview page |
 | `probe/` | SEQTRAK Probe 0.1: read-only report and log from a connected SEQTRAK |
 | `seqtrak2midi/` | Seqtrak2MIDI 0.1: the project on a connected SEQTRAK to a MIDI file |
+| `midi2seqtrak/`, `tracks2seqtrak/` | MIDI2Seqtrak and Tracks2Seqtrak 0.2 (drafts): a MIDI file or Circuit Tracks project written into an empty project slot; handoff `docs/seqtrak-writer-handoff.md` |
+| `js/stk-write.js`, `js/stk-write-app.js`, `js/c2st-core.js` | Their writer, page script and Circuit loader |
 | `js/s2m-core.js`, `js/s2m-app.js` | Seqtrak2MIDI reader + song builder (no DOM), and its page script |
 | `js/stk-sysex.js` | Read requests, the read-only guard (`isReadOnly`), reply parsers |
 | `js/probe.js` | The Probe page |
