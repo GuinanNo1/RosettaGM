@@ -330,7 +330,7 @@ function planKeys(e, host, place) {
 }
 // drum4: 'auto', 0-2 (that drum track plays it), or null (left out)
 function planProject(e, place, opts) {
-  const pick = opts.drum4 ?? 'auto', needs = usesDrum4(e);
+  const pick = opts.drum4 === undefined ? 'auto' : opts.drum4, needs = usesDrum4(e);
   const hosts = !needs || pick === null ? [null] : pick === 'auto' ? [2, 1, 0] : [pick];
   let best = null;
   for (const h of hosts) for (const blocks of [false, true]) {

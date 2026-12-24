@@ -26,7 +26,7 @@ const check = (ok, what) => { console.log(`${ok ? 'ok    ' : 'FAILED'} ${what}`)
     const has = (m) => [0, 1, 2].map((s) => (F.hasProject(m, s) ? 1 : 0)).join('');
     const plays = async (sel, what) => {
       const b = p.locator(sel).first();
-      await b.click(); await p.waitForTimeout(500);
+      await b.click(); await p.waitForFunction(() => document.querySelector('.playbtn.on')); await p.waitForTimeout(sel === '[data-smp]' ? 0 : 500);
       check(await p.locator('.playbtn.on').count() === 1, `${what} plays`);
       await p.locator(sel).first().click();
       check(await p.locator('.playbtn.on').count() === 0, `${what} stops`);

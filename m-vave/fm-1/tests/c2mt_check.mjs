@@ -70,6 +70,7 @@ async function madeUp() {
   const { loadPack: load } = await import('../../../novation/circuit/js/pack.js'), { writeZipDeflate } = await import('../../../novation/circuit/js/vendor/zip.js');
   const index = structuredClone(pack.index), entries = [];
   index.name = 'Made up';
+  index.projects?.forEach?.((x, i) => { if (x && typeof x === "object" && i < 2) x.name = `Made up ${i + 1}`; });
   for (const n of pack.zip.keys()) { const e = pack.projects.find((x) => x.url === n && x.bytes); if (n !== 'index.json') entries.push({ name: n, data: e ? e.bytes : new Uint8Array(await pack.zip.get(n)()) }); }
   entries.unshift({ name: 'index.json', data: new TextEncoder().encode(JSON.stringify(index)) });
   const z = await writeZipDeflate(entries), u = z instanceof Uint8Array ? z : new Uint8Array(await (z.arrayBuffer?.() ?? z));
