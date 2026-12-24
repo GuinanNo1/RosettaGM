@@ -73,6 +73,7 @@ code { font-family: var(--mono); font-size: 0.88em; }
   color: var(--warn); background: var(--warn-bg); border-radius: 6px; padding: 3px 8px;
   vertical-align: 0.45em; white-space: nowrap;
 }
+.badge.ready { color: var(--s2); background: color-mix(in srgb, var(--s2) 14%, transparent); }
 .helplinks { margin: 0 0 10px; font-weight: 600; }
 .crumbs { margin: 0 0 8px; font-size: 0.92rem; }
 .doc { line-height: 1.6; }

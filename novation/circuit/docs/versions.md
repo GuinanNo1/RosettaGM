@@ -9,7 +9,7 @@ Each tool page shows its version next to its status badge, so you can tell which
 | Tool | Current | Shown as |
 |---|---|---|
 | MIDI2Circuit | 0.22 | alpha 0.22 |
-| MIDI2Rhythm | 0.32.1 | For testing · v0.32.1 |
+| MIDI2Rhythm | 0.32.2 | v0.32.2 (Ready on the overview card) |
 | Circuit2MIDI | 0.9.1 | alpha 0.9.1 |
 | Circuit2Circuit | 0.9.1 | For testing · v0.9.1 |
 | CircuitTrim | 0.6.1 | alpha 0.6.1 |
@@ -73,6 +73,7 @@ Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 
 ## MIDI2Rhythm
 
+- **0.32.2** (24 Dec 2026): "For testing" removed (Ian, after trying it on his Rhythm). Wording only.
 - **0.32.1** (24 Dec 2026): Ian: "MIDI2Rhythm works very well" on his Rhythm; the "not yet tried on a Circuit Rhythm" note is removed. Wording only.
 - **0.32** (24 Dec 2026): bars follow the time signature most of the song is in, not the first one in the file (Ian's Wii Shop: 3/4 + 3/4 + 2/4, then 4/4); a note says so, and another says when the meter changes later in the song. See `docs/meter-handoff.md`.
 - **0.31.1** (24 Dec 2026): load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged.
