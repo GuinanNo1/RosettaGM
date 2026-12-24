@@ -39,5 +39,4 @@ list the tool in `data/site.json`. A new file type also needs a line in `KINDS` 
 ## Left as it was
 
 - t8DECK, t82MIDI and MIDI2Aira's backup buttons still need a click. The first two could use `data-drop` as the S-1 pages do.
-- MIDI2Rhythm still says "not yet tried on a Circuit Rhythm": ask Ian if that is out of date.
 - The clipped-audio note on the Maschine pages stays until Ian has tried each converter.
