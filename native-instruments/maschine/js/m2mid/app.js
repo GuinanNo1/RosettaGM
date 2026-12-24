@@ -1,8 +1,8 @@
 // Maschine2MIDI page: a Maschine 2 project (.mxprj) -> a Standard MIDI File, in the browser.
 // Reading is native-instruments/maschine/js/mxprj.js; the conversion is native-instruments/maschine/js/maschine2midi.js (both also
 // used by the Node tests in native-instruments/maschine/tests/).
-import { readMxprj } from '../mxprj.js?v=20261207s';
-import { projectToMidi, planSounds, patternsOutsideScenes, GM_DRUMS, VERSION } from '../maschine2midi.js?v=20261224ls';
+import { readMxprj } from '../mxprj.js?v=20261224n';
+import { projectToMidi, planSounds, patternsOutsideScenes, GM_DRUMS, VERSION } from '../maschine2midi.js?v=20261224n';
 import { GM_NAMES } from '../../../../novation/circuit/js/midifile.js';
 import { SongPreview, gmFileForChoice, sample as gmSample } from './preview.js?v=20261207s';
 import { readZip } from '../../../../novation/circuit/js/vendor/zip.js';

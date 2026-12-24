@@ -7,13 +7,22 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 
 | Tool | Current | Shown as |
 |---|---|---|
-| Maschine2MIDI | 0.3.3 | For testing · v0.3.3 |
+| Maschine2MIDI | 0.3.4 | For testing · v0.3.4 |
 | MIDI2Maschine | 0.9 | For testing · v0.9 |
 | Circuit2Maschine | 0.6.3 | For testing · v0.6.3 |
 | EP2Maschine | 0.2.2 | For testing · v0.2.2 |
 | Move2Maschine | 0.2.2 | For testing · v0.2.2 |
-| mxprj.js reader | 0.2.2 | (not shown) |
+| mxprj.js reader | 0.2.3 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
+
+## Maschine2MIDI 0.3.4, reader 0.2.3 (24 Dec 2026)
+
+- Fixed lost notes, all in the reader (`js/mxprj.js`); the projects our converters write were right. The first
+  note in a Maschine 3 project was dropped, in Maschine 2 projects that note was always put at the start of its
+  pattern (from the layout, not checked on a save), and a note was dropped when its position or length in ticks
+  happened to equal the next object id. See "Reading traps" in `maschine-file-format.md`.
+- Test: `node native-instruments/maschine/tests/mxprj_notes.mjs` writes random notes into both templates and
+  wants every one back.
 
 ## MIDI2Maschine 0.9 (24 Dec 2026)
 
