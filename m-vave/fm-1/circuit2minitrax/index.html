@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circuit2MiniTrax: Circuit Tracks packs on the M-Vave FM-1 (MiniTraxFM)</title>
+<meta name="description" content="Circuit2MiniTrax turns projects of a Novation Circuit Tracks pack into projects for an M-Vave FM-1 with the MiniTraxFM firmware: notes, scenes, samples, mixer and the nearest synth sounds. Runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RosettaGM">
+<meta property="og:title" content="Circuit2MiniTrax: Circuit Tracks packs on the M-Vave FM-1 (MiniTraxFM)">
+<meta property="og:description" content="Circuit2MiniTrax turns projects of a Novation Circuit Tracks pack into projects for an M-Vave FM-1 with the MiniTraxFM firmware: notes, scenes, samples, mixer and the nearest synth sounds. Runs in your browser.">
+<meta property="og:url" content="https://guinanno1.github.io/RosettaGM/m-vave/fm-1/circuit2minitrax/">
+<meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RosettaGM logo: the words rosetta GM on a dark stone tablet">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" href="../../../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../../../site.webmanifest?v=2">
+<script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-c2mt')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
+<link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
+<link rel="stylesheet" href="../css/fm1.css?v=20261224c">
+</head>
+<body>
+<nav class="sitenav" aria-label="RosettaGM">
+  <div class="wrap">
+    <a class="brand" href="../../../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../../../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
+    <ul class="navgroups">
+      <li class="navgroup current">
+        <button type="button" aria-haspopup="true">Devices</button>
+        <ul class="navconv">
+          <li class="navhead"><a href="../../../ableton/">Ableton</a></li>
+          <li><a href="../../../ableton/move/">Move</a></li>
+          <li class="navhead"><a href="../../../akai/">Akai Professional</a></li>
+          <li><a href="../../../akai/mpc/">MPC (soon)</a></li>
+          <li class="navhead"><a href="../../">M-Vave</a></li>
+          <li><a href="../">FM-1</a></li>
+          <li class="navhead"><a href="../../../native-instruments/">Native Instruments</a></li>
+          <li><a href="../../../native-instruments/maschine/">Maschine and Maschine+</a></li>
+          <li class="navhead"><a href="../../../novation/">Novation</a></li>
+          <li><a href="../../../novation/circuit/">Circuit Tracks and Rhythm</a></li>
+          <li class="navhead"><a href="../../../polyend/">Polyend</a></li>
+          <li><a href="../../../polyend/tracker/">Tracker (soon)</a></li>
+          <li class="navhead"><a href="../../../roland/">Roland</a></li>
+          <li><a href="../../../roland/aira/">AIRA Compact (T-8, S-1)</a></li>
+          <li><a href="../../../roland/t-8/">T-8</a></li>
+          <li><a href="../../../roland/sh-4d/">SH-4d</a></li>
+          <li class="navhead"><a href="../../../teenage-engineering/">Teenage Engineering</a></li>
+          <li><a href="../../../teenage-engineering/ep/">EP-133, EP-40 and EP-1320</a></li>
+          <li class="navhead"><a href="../../../yamaha/">Yamaha</a></li>
+          <li><a href="../../../yamaha/seqtrak/">SEQTRAK</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">General MIDI Packs</button>
+        <ul>
+          <li><a href="../../../novation/circuit/tracksgm/">TracksGM</a></li>
+          <li><a href="../../../novation/circuit/rhythmgm/">RhythmGM</a></li>
+          <li><a href="../../../ableton/move/pack/">MoveGM</a></li>
+          <li><a href="../../../teenage-engineering/ep/pack/">EP_GM</a></li>
+          <li><a href="../../../native-instruments/maschine/pack/">MaschineGM</a></li>
+          <li><a href="../../../roland/sh-4d/pack/">SH4dGM</a></li>
+          <li><a href="../pack/">MiniTraxGM</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">MIDI Converters</button>
+        <ul class="navconv">
+          <li><a href="../../../converters/">Converter finder</a></li>
+          <li class="navhead">Make a MIDI file</li>
+          <li><a href="../../../novation/circuit/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../../../teenage-engineering/ep/ep2midi/">EP2MIDI</a></li>
+          <li><a href="../../../native-instruments/maschine/maschine2midi/">Maschine2MIDI</a></li>
+          <li><a href="../../../roland/t-8/t82midi/">t82MIDI</a></li>
+          <li><a href="../../../roland/aira/s1-2midi/">s1_2MIDI</a></li>
+          <li><a href="../../../roland/sh-4d/sh4d2midi/">SH4d2MIDI</a></li>
+          <li><a href="../../../yamaha/seqtrak/seqtrak2midi/">Seqtrak2MIDI</a></li>
+          <li class="navhead">Make for Move</li>
+          <li><a href="../../../ableton/move/midi2move/">MIDI2Move</a></li>
+          <li><a href="../../../ableton/move/circuit2move/">Circuit2Move</a></li>
+          <li><a href="../../../ableton/move/ep2move/">EP2Move</a></li>
+          <li class="navhead">Make for FM-1 (MiniTraxFM)</li>
+          <li><a href="../midi2minitrax/">MIDI2MiniTrax</a></li>
+          <li><a href="./" aria-current="page">Circuit2MiniTrax</a></li>
+          <li class="navhead">Make for Maschine</li>
+          <li><a href="../../../native-instruments/maschine/midi2maschine/">MIDI2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/circuit2maschine/">Circuit2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/ep2maschine/">EP2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/move2maschine/">Move2Maschine</a></li>
+          <li class="navhead">Make for Circuit</li>
+          <li><a href="../../../novation/circuit/midi2circuit/">MIDI2Circuit</a></li>
+          <li><a href="../../../novation/circuit/midi2rhythm/">MIDI2Rhythm</a></li>
+          <li><a href="../../../novation/circuit/circuit2circuit/">Circuit2Circuit</a></li>
+          <li class="navhead">Make for AIRA Compact (T-8, S-1)</li>
+          <li><a href="../../../roland/aira/midi2aira/">MIDI2Aira</a></li>
+          <li class="navhead">Make for SH-4d</li>
+          <li><a href="../../../roland/sh-4d/midi2sh4d/">MIDI2SH4d</a></li>
+          <li><a href="../../../roland/sh-4d/circuit2sh4d/">Circuit2SH4d</a></li>
+          <li><a href="../../../roland/sh-4d/move2sh4d/">Move2SH4d</a></li>
+          <li class="navhead">Make for EP</li>
+          <li><a href="../../../teenage-engineering/ep/midi2ep/">MIDI2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/ep2ep/">EP2EP</a></li>
+          <li class="navhead">Make for SEQTRAK</li>
+          <li><a href="../../../yamaha/seqtrak/midi2seqtrak/">MIDI2Seqtrak</a></li>
+          <li><a href="../../../yamaha/seqtrak/tracks2seqtrak/">Tracks2Seqtrak</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+        <ul>
+          <li><a href="../../../novation/circuit/tracksdeck/">TracksDECK</a></li>
+          <li><a href="../../../novation/circuit/tracksmaker/">TracksMAKER (soon)</a></li>
+          <li><a href="../../../novation/circuit/rhythmdeck/">RhythmDECK</a></li>
+          <li><a href="../../../novation/circuit/rhythmmaker/">RhythmMAKER (soon)</a></li>
+          <li><a href="../../../roland/t-8/t8deck/">t8DECK</a></li>
+          <li><a href="../../../roland/aira/s1deck/">s1DECK</a></li>
+          <li><a href="../../../roland/sh-4d/sh4ddeck/">SH4dDECK</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Pack Trimming</button>
+        <ul>
+          <li><a href="../../../novation/circuit/circuittrim/">CircuitTrim</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>Circuit2MiniTrax <span>Circuit Tracks pack → M-Vave FM&#8209;1 with MiniTraxFM</span> <em class="badge" title="Version of the Circuit2MiniTrax code running in this page">For testing · <span id="version"></span></em></h1>
+    <p class="lede">Put up to three projects of a Circuit Tracks pack on an FM-1 running the <a href="https://guinanno1.github.io/fm1-minitrax/">MiniTraxFM</a> firmware, with their samples, scenes and mixer settings.</p>
+    <p class="lede tip">Synth 1 and 2 get the nearest sound MiniTraxFM can make from each patch, not the same sound. The FM-1's own firmware can't read these files.</p>
+    <p class="alpha"><b>For testing.</b> Checked in the firmware's simulator, not yet on an FM-1. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+  </div>
+</header>
+
+<main class="wrap mtg m2mt">
+  <section class="panel" id="step-load">
+    <h2><span class="num">1</span> Load a Circuit Tracks pack</h2>
+    <div class="modebar">
+      <label class="modeswitch big" title="Simple shows the main choices; Advanced shows every setting">
+        <span class="ms-simple">Simple</span>
+        <input type="checkbox" id="advanced" role="switch" aria-label="Advanced mode">
+        <span class="ms-adv">Advanced</span>
+      </label>
+      <p class="modenote simple-only">You're in <b>simple mode</b>. <b>Advanced</b> adds sample quality and length, and what changes in each patch.</p>
+      <p class="modenote adv">You're in <b>Advanced mode</b>: every setting is shown. Switch back to Simple at any time; your picks are kept.</p>
+      <p class="modenote changed" id="mode-changed" hidden></p>
+    </div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".circuittrackspack">
+      <span class="drop-main">Drop a <code>.circuittrackspack</code> here, or <u>choose a file</u></span>
+      <span class="drop-sub">Save one from Novation Components. Nothing is uploaded; everything runs in your browser.</span>
+    </label>
+    <p class="status" id="load-status"></p>
+    <div class="summary" id="source"></div>
+    <h3 class="m2mt-sub">Keep what's on your FM-1 (optional)</h3>
+    <p class="hint">Restoring replaces everything on the FM-1. Add your backup here and the projects go into a copy of it.</p>
+    <p class="hint tip">Make the backup on MiniTraxFM's <a href="https://guinanno1.github.io/fm1-minitrax/backup/">backup page</a>. Your other projects, user presets and kits stay as they are, with the samples they play. The pack's samples get the room that is left. A file saved by this page or by <a href="../midi2minitrax/">MIDI2MiniTrax</a> works too.</p>
+    <label class="drop m2mt-base" id="drop-base">
+      <input type="file" id="basefile" accept=".mtx">
+      <span class="drop-main">Drop your backup (<code>.mtx</code>) here, or <u>choose the file</u></span>
+      <span class="drop-sub">Without one, you get a file with these projects, their samples and 16 GM user presets.</span>
+    </label>
+    <p class="status" id="base-status"></p>
+  </section>
+
+  <section class="panel after-load" id="step-projects" hidden>
+    <h2><span class="num">2</span> Pick the projects</h2>
+    <p class="hint">MiniTraxFM holds three projects. ▶ plays one as the Circuit does.</p>
+    <p class="hint tip">MiniTraxFM plays three drum tracks at once, so a fourth would be silent. Drum 4 therefore plays on the track of Drum 1, 2 or 3, with its own samples and settings. Automatic picks the track where the least is lost. Try another one if two drums get in each other's way.</p>
+    <div class="tablewrap">
+      <table class="tracks" id="projects">
+        <thead><tr><th>FM-1</th><th>Project in the pack</th><th>BPM</th><th>Plays</th><th>Drum 4</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel after-load" id="step-sounds" hidden>
+    <h2><span class="num">3</span> Pick the sounds</h2>
+    <p class="hint">Synth 1 and 2 start on their own patch, approximated. You can pick a <a href="../pack/">MiniTraxGM</a> sound instead.</p>
+    <p class="hint tip">MiniTraxFM's synth voice has one main wave, a second oscillator, one filter and one LFO, so wavetables, ring modulation, chorus and most of the modulation have no place in it. MIDI 1 and 2 played other instruments on the Circuit, so they start on a bass or a polysynth, whichever suits their notes.</p>
+    <div class="tablewrap">
+      <table class="tracks" id="sounds">
+        <thead><tr><th>Project</th><th>Track</th><th>Sound</th><th class="adv">What changes</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel after-load" id="step-check" hidden>
+    <h2><span class="num">4</span> Check the samples and songs</h2>
+    <div class="m2mt-opts adv">
+      <label>Sample quality <select id="rate"><option value="auto">automatic</option><option value="22050">22 kHz, brightest</option><option value="16000">16 kHz</option><option value="11025">11 kHz, most room</option></select></label>
+      <label>Samples over <input type="number" id="maxlen" min="0.1" max="16" step="0.1" value="1.5"> seconds go in last</label>
+      <label><input type="checkbox" id="standins" checked> Use General MIDI drums for samples that don't fit</label>
+    </div>
+    <p class="status" id="sample-status" role="status"></p>
+    <p class="hint tip">The FM-1 has 214 KB for samples, about 19 seconds at 22 kHz, shared by its three projects. A sample is cut where its drum track always plays the next hit, so nothing you would hear is lost. The most played samples go in first. One that doesn't fit is replaced by a General MIDI drum of the same kind when its name says what it is.</p>
+    <div class="tablewrap">
+      <table class="tracks" id="samples">
+        <thead><tr><th>Sample</th><th class="c-num">Steps</th><th class="c-num">Length</th><th>On the FM-1</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="report"></div>
+  </section>
+
+  <section class="panel after-load" id="step-save" hidden>
+    <h2><span class="num">5</span> Save and load on the FM-1</h2>
+    <div class="m2mt-opts"><label><input type="checkbox" id="loop" checked> Loop the song</label></div>
+    <p class="status" id="save-note"></p>
+    <div class="buildrow"><button class="btn primary big" id="build" type="button">Download .mtx</button></div>
+    <p class="status" id="build-status" role="status"></p>
+    <ul class="warnings errors big-warn"><li><b>Restoring replaces all three projects, the user presets and the samples on the FM-1.</b> Make a backup first on the <a href="https://guinanno1.github.io/fm1-minitrax/backup/">MiniTraxFM backup page</a>.</li></ul>
+    <ol class="hint steps">
+      <li>Connect the FM-1 by USB, press stop, and open the <a href="https://guinanno1.github.io/fm1-minitrax/backup/">backup page</a> in Chrome or Edge.</li>
+      <li>Choose the <code>.mtx</code> file and press <b>Restore</b>. When the FM-1 asks, press <b>SEL</b>. The samples follow; that takes about 20 seconds.</li>
+      <li>Press <b>PLAY</b>: the song plays from its first scene. Load another project to hear the next one.</li>
+    </ol>
+    <p class="hint">No FM-1? Open the <a href="https://guinanno1.github.io/fm1-minitrax/emu/">emulator</a>, switch it on, and press <b>Load converted pack</b>.</p>
+    <h3 class="m2mt-sub">What comes across</h3>
+    <ul class="hint">
+      <li>Notes, velocities, lengths, micro-steps, ties, chance, drum rolls, sample flips, pattern lengths and rates, scenes with their mutes, swing.</li>
+      <li>Tempo, levels, pans, reverb and delay sends, and each drum's pitch and decay.</li>
+      <li><b>Not carried:</b> recorded knob movements, sidechain, drum distortion and EQ, the reverb and delay settings, and macros.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap sitefoot">
+  <p>Not affiliated with M-Vave or Novation; product names are trademarks of their owners. The stand-in drums and General MIDI sounds are from GeneralUser GS by S. Christian Collins. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+</footer>
+<script type="module" src="../js/c2mt-app.js?v=20261224a"></script>
+<script type="module" src="../../../js/loadstep.js?v=20261224mt"></script>
+</body>
+</html>

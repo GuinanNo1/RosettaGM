@@ -5,7 +5,7 @@
 // the file's layout mtx-format.js. No DOM here: tests/m2mt_check.mjs runs it.
 import { stepsPerBar, barQuarters } from '../../../novation/circuit/js/midifile.js?v=20261224mt';
 import { LAYOUT as L, BANK, readProject, cloneProject, writeProject, clearProject, openFirst, hasProject, sectorsOf, setTempo, setName, setPar, drumPar,
-  setPattern, setVelocityLanes, setSong, lenCode, bankOf, writeBank, setBank, projectSamples, presetSamples } from './mtx-format.js?v=20261224a';
+  setPattern, setVelocityLanes, setSong, lenCode, bankOf, writeBank, setBank, projectSamples, presetSamples } from './mtx-format.js?v=20261224b';
 
 export const VERSION = '0.1';
 export const SYNTHS = 4, DRUMS = 'D', DRUM_TRACK = 4;           // tracks 1-4; the kit's three from track 5 (4 from 0)
