@@ -7,9 +7,9 @@ import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t
 import { loadPack } from '../../../../novation/circuit/js/pack.js';
 import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261224ls';
 import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261224ls';
-import { VERSION as M2E_VERSION } from '../midi2ep.js?v=20261224ls';
-import { midiSong, midiGroups } from '../sources/midi.js?v=20261212meter';
-import { parseMidi, collapsedNote } from '../../../../novation/circuit/js/midifile.js?v=20261212meter';
+import { VERSION as M2E_VERSION } from '../midi2ep.js?v=20261224mt';
+import { midiSong, midiGroups } from '../sources/midi.js?v=20261224mt';
+import { parseMidi, inMainMeter, collapsedNote } from '../../../../novation/circuit/js/midifile.js?v=20261224mt';
 import { rhythmSong } from '../sources/rhythm.js?v=20261204s';
 import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204s';
 import { renderJobs } from '../../../../novation/circuit/js/c2c/render.js?v=20261202c2c2';
@@ -40,7 +40,7 @@ const SOURCES = {
   midi: {
     page: 'm2e', version: M2E_VERSION, product: 'midi', label: 'MIDI', ext: /\.(mid|midi|rmi|kar)$/i,
     // A MIDI file is one "project".
-    open: (buf, name) => ({ product: 'midi', midi: parseMidi(buf), projects: [{ slot: 0, name: name.replace(/\.(mid|midi|rmi)$/i, ''), empty: false }] }),
+    open: (buf, name) => ({ product: 'midi', midi: inMainMeter(parseMidi(buf)), projects: [{ slot: 0, name: name.replace(/\.(mid|midi|rmi)$/i, ''), empty: false }] }),
     song: midiPageSong,
     groups: (song) => midiGroups(song),
   },

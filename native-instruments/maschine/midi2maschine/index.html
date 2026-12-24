@@ -162,7 +162,7 @@ ol.steps li { margin: 4px 0; }
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2Maschine <span>MIDI file → Maschine+ project</span> <em class="badge" title="Version of the MIDI2Maschine code running in this page">For testing · <span id="version">v0.8.2</span></em></h1>
+    <h1>MIDI2Maschine <span>MIDI file → Maschine+ project</span> <em class="badge" title="Version of the MIDI2Maschine code running in this page">For testing · <span id="version">v0.9</span></em></h1>
     <p class="lede">Turn a Standard MIDI File into a project for the Maschine+ (Maschine 3). Each MIDI channel becomes a group playing a <b>MaschineGM</b> sound.</p>
     <p class="lede tip">MaschineGM's General MIDI instruments are looped stereo multisamples from GeneralUser GS. Channel 10 plays a GM drum kit (Standard, or another of the 8 kits in Advanced mode). The project points at the MaschineGM sounds in your Maschine user folder; the download can carry the samples each song needs.</p>
     <p class="alpha"><b>For testing.</b> Songs have played through on a Maschine+. Limits for now: 8 parts, about 6,000 notes per part (1,024 per pattern when the song is cut into patterns), one tempo. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
@@ -244,7 +244,7 @@ ol.steps li { margin: 4px 0; }
     <ul class="hint">
       <li><b>Notes:</b> position, length, pitch and velocity, at Maschine's 960 ticks a beat. The project lasts the song's length in whole bars of its time signature, and opens in that time signature (numerator 1-16 over 2, 4, 8 or 16; others open in 4/4).</li>
       <li><b>Tempo:</b> the song's first tempo.</li>
-      <li><b>Not carried yet:</b> tempo and time signature changes (the first of each is used), controllers (volume, pan, sustain pedal, pitch bend), more than 8 channels.</li>
+      <li><b>Not carried yet:</b> tempo changes (the first tempo is used), time signature changes (the project uses the one most of the song is in), controllers (volume, pan, sustain pedal, pitch bend), more than 8 channels.</li>
     </ul>
   </section>
 </main>
@@ -252,7 +252,7 @@ ol.steps li { margin: 4px 0; }
 <footer class="wrap sitefoot">
   <p>The Maschine project format was worked out from projects saved by the Maschine software. Samples rendered from GeneralUser GS by S. Christian Collins. Not affiliated with Native Instruments; "Maschine" and "Maschine+" are their trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2ms/app.js?v=20261224ls"></script>
+<script type="module" src="../js/m2ms/app.js?v=20261224mt"></script>
 <script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>

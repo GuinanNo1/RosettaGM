@@ -4,12 +4,13 @@ Each MoveGM page shows its version next to its title. Bump it, and the `?v=` cac
 
 | Tool / pack | Version | Shown as |
 |---|---|---|
-| MIDI2Move | 0.11.1 | alpha 0.11.1 (`midi2move/index.html`, `midi2move/help.html`, overview card) |
+| MIDI2Move | 0.12 | alpha 0.12 (`midi2move/index.html`, `midi2move/help.html`, overview card) |
 | EP2Move | 0.9.1 | alpha 0.9.1 (`ep2move/index.html`, overview card) |
 | Circuit2Move | 0.3.1 | alpha 0.3.1 (`circuit2move/index.html`, `circuit2move/help.html`, overview card) |
 | MoveGM pack | 0.4 | v0.4 (`pack/index.html`, `pack/README.txt`, release `movegm-v0.4`) |
 
 ## MIDI2Move
+- **alpha 0.12** (24 Dec 2026): bars follow the time signature most of the song is in, not the first one in the file (Ian's Wii Shop: 3/4 + 3/4 + 2/4, then 4/4); a note says so, and another says when the meter changes later in the song. See `docs/meter-handoff.md`. The Set's `timeSignature` is the main one too, so Wii Shop is a 4/4 Set. Own copy of the rule: `M2M.mainMeter`.
 - **0.11.1** (24 Dec 2026): load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged.
 - **alpha 0.11** (10 Dec 2026): with Ian's SMF.mid: regions whose notes all sit on one instant (a DAW exporting them with zero deltas) are left out of the parts and named in a red box under the file line (`collapsed` from `M2M.parseMidi`, same rule as `novation/circuit/js/midifile.js`); before, their notes piled up on one beat. The Move track column sits right after Part with smaller buttons, as in MIDI2Circuit and MIDI2Rhythm (`.picker` in `css/app.css`).
 - **alpha 0.10** (6 Dec 2026): first Move hardware upload of a MIDI2Move Set (Wii Shop, 3/4) failed with "Failed to upload invalid Set". Sets now say schema 1.8.3 (was 1.8.2) and write `timeSignature` (after `globalGrooveAmount`) only when it isn't 4/4; core option `timeSignature: false` drops it. Confirmed on the Move: 1.8.3 uploads (3/4 included); 1.8.2 is rejected even without a time signature (`docs/midi2move-hw-test.md`).

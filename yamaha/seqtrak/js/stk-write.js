@@ -16,7 +16,7 @@ import {
 } from './stk-sysex.js?v=20261216a';
 import { drumNote, gmProgram } from './s2m-core.js?v=20261216a';
 
-export const WRITE_VERSION = '0.1.1';
+export const WRITE_VERSION = '0.2';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const STEP = 120;                         // SEQTRAK ticks a 16th step
 export const SYNTH_PARTS = [7, 8, 9];     // SYNTH 1, SYNTH 2, DX

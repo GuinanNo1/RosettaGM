@@ -1,7 +1,7 @@
 // MIDI2Rhythm page: load a MIDI file, choose and reduce the parts, check the arrangement,
 // hear it, build a Circuit Rhythm pack. The work is done in js/m2r/engine.js (parts and
 // tracks), js/m2r/arrange.js (patterns, scenes, projects) and js/m2r/build.js (pack).
-import { parseMidi, collapsedNote, rideAsHats } from '../midifile.js';
+import { parseMidi, inMainMeter, meterWarnings, collapsedNote, rideAsHats } from '../midifile.js?v=20261224mt';
 import { setupMode } from '../mode.js';
 import { projectColours, PROJECT_COLOURS } from '../convert.js';
 import { Player } from '../player.js?v=20261203drum';
@@ -17,7 +17,7 @@ import { packKits, checkRhythmPack, describeBase } from './basepack.js?v=2026121
 
 // Shown next to "For testing" (from the code actually running, so a stale cached page shows
 // its own version). Bump it, with a line in help.html's version list, on every change.
-export const VERSION = '0.31.1';
+export const VERSION = '0.32';
 export const VERSION_DATE = '18 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
@@ -350,7 +350,7 @@ async function loadFile(file) {
   player.stop();
   setPlayButton(false);
   try {
-    const midi = parseMidi(await file.arrayBuffer());
+    const midi = inMainMeter(parseMidi(await file.arrayBuffer()));
     if (!midi.sources.length) throw new Error('This MIDI file has no notes.');
     rideAsHats(midi);
     leavePackSong();
@@ -974,7 +974,7 @@ function renderWarnings(a) {
   if (a.tempoClamped) out.push(`The tempo is outside the Rhythm's 40–240 BPM, so it is set to ${a.tempo}.`);
   if (state.midi.rideAsHats) out.push(`The file has no hi-hat notes, so its ${state.midi.rideAsHats} Ride Cymbal 1 hits (note 51) play as closed hi-hats.`);
   if (state.midi.tempoChanges) out.push(`The file changes tempo ${state.midi.tempoChanges} time${state.midi.tempoChanges > 1 ? 's' : ''}; the pack uses the first tempo throughout.`);
-  if (state.midi.timeSigChanges) out.push('The file changes time signature; the pack uses the first one throughout.');
+  out.push(...meterWarnings(state.midi));
   const folded = state.res.parts.reduce((n, r) => n + (r.on ? r.folded : 0), 0);
   if (folded) out.push(`${folded} note${folded > 1 ? 's were' : ' was'} folded an octave towards the sample's own pitch.`);
   const clash = state.res.tracks.reduce((n, t) => n + (t.drum?.dropped ?? 0), 0);

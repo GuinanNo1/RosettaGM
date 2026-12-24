@@ -17,7 +17,7 @@
 //   (12/8: an even number of bars, 2 bars = 3 EP bars), and scenes start on the song's bar lines.
 // - Groups: melodic parts alternate A and B, drums go to C (D takes what doesn't fit).
 import { drumMap } from '../../../../novation/circuit/js/m2r/engine.js';
-import { collapsedNote, barQuarters, barsPerWhole, isFourFour, meterName } from '../../../../novation/circuit/js/midifile.js?v=20261212meter';
+import { collapsedNote, barQuarters, barsPerWhole, isFourFour, meterName, meterWarnings } from '../../../../novation/circuit/js/midifile.js?v=20261224mt';
 
 export const DEFAULT_REVERB = 40;
 // GM files often send 127 to the reverb, which a GS synth plays as a moderate wash, not the
@@ -28,6 +28,7 @@ export const REVERB_SCALE = 0.36;
 const SECTION_CHOICES = [8, 16, 32];        // 8 bars by default: fewer, longer scenes are easier to edit on the EP
 const MAX_POSITIONS = 98;            // song positions, leaving one for the writer's silent tail
 
+// midi: parseMidi()'s song, through inMainMeter() so its bars are those of the meter most of it is in.
 // opts: { gm: { instruments, load(inst) }, drums: { kits, load(sound) }, programs: { [part id]:
 // program | null }, kit: kit index, sectionBars: 'auto' | n, name }
 export function midiSong(midi, opts = {}) {
@@ -96,7 +97,7 @@ export function midiSong(midi, opts = {}) {
     const eg = Math.max(8, unit);
     warnings.push(`The song is in ${meterName(sig)}. Scenes start on its bar lines and last a whole number of its bars; the EP counts 4/4 bars, so ${eg} bars of ${meterName(sig)} show as a ${eg * barQuarters(sig) / 4}-bar EP pattern.`);
   }
-  if (midi.timeSigChanges) warnings.push(`The time signature changes ${midi.timeSigChanges} time${midi.timeSigChanges > 1 ? 's' : ''}; scenes follow the first one (${meterName(sig)}), so later bar lines may fall inside a scene.`);
+  warnings.push(...meterWarnings(midi, 'scenes'));
   if (midi.tempoChanges) warnings.push(`The song changes tempo ${midi.tempoChanges} times; the EP project plays at the first tempo (${Math.round(midi.tempo)} BPM).`);
 
   // Start at the bar of the first note.
