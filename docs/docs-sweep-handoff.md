@@ -18,4 +18,3 @@ download read-me (patch versions). Wording-only page edits didn't bump a version
 - FM-1 pages (being built in another thread) and CircuitVST (PR 175, no page yet on purpose) were not touched.
 - SH4d2MIDI writes notes as stored, so a tone that sounds an octave down (SH4dGM basses) comes out an octave from
   MIDI2SH4d's source. The page says so; undoing it with `toneOctave` is a possible next step.
-- Two stray `.whl` files at the repo root (numpy, pyfluidsynth, from PR 122) aren't used by anything: ask Ian, then delete.
