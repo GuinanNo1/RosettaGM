@@ -1,4 +1,4 @@
-CircuitVST 0.1, for testing (RosettaGM). Not affiliated with Novation.
+CircuitVST 0.2, for testing (RosettaGM). Not affiliated with Novation.
 
 MAC (Apple or Intel)
 1. CircuitVST.vst3 goes in  ~/Library/Audio/Plug-Ins/VST3
@@ -14,8 +14,10 @@ LINUX
    CircuitVST.vst3 goes in  ~/.vst3
 
 MASCHINE+ (system 2.4.0 or later; use the MaschinePlus download, it has no window)
-1. Copy CircuitVST.vst3 to  Native Instruments/VST  on the SD card.
-2. On the Maschine+: Settings > SYSTEM > ADVANCED, turn Custom VSTs on, press RESCAN.
+   With the Circuit screens: open "CircuitVST setup.html" in Chrome or Edge. It copies the plugin too.
+   Without them: copy CircuitVST.vst3 to  Native Instruments/VST  on the SD card, then on the Maschine+
+   Settings > SYSTEM > ADVANCED: turn Custom VSTs on, press RESCAN.
+   Switch the Maschine+ off before you take the card out: it crashes if a plugin's card goes away.
 
 YOUR PACKS
    Make a folder called  CircuitVST Packs  in Documents, or beside the plugin, and put

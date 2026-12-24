@@ -386,8 +386,8 @@ bool parseProject(const Pack& pack, int slot, Project& out) {
 }
 
 // ------------------------------------------------------------------ scenes in time (js/song.js renderSong)
-static const int STEP_TICKS[8] = {120, 180, 240, 360, 480, 720, 960, 1440};
-static int stepOrder(const Pattern& p, int* o) {
+const int STEP_TICKS[8] = {120, 180, 240, 360, 480, 720, 960, 1440};
+int stepOrder(const Pattern& p, int* o) {
   int n = 0;
   if (p.dir == 1) for (int i = p.end; i >= p.start; i--) o[n++] = i;
   else { for (int i = p.start; i <= p.end; i++) o[n++] = i; if (p.dir == 2 && n > 2) for (int i = p.end - 1; i > p.start; i--) o[n++] = i; }

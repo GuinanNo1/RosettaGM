@@ -1,7 +1,7 @@
 # CircuitVST
 
 Plays Novation Circuit Tracks and Circuit Rhythm packs in a music program: a VST3 and CLAP plugin (and
-an Audio Unit on a Mac), with a windowless build for Maschine+. Version 0.1, for testing.
+an Audio Unit on a Mac), with a windowless build for Maschine+. Version 0.2, for testing.
 
 It is one plugin for both machines. Open a pack and its projects play in time with the host through the
 same measured synth, samples, mixer and effects as TracksDECK and RhythmDECK.
@@ -13,6 +13,8 @@ same measured synth, samples, mixer and effects as TracksDECK and RhythmDECK.
   or the **Pack** parameter (alphabetical).
 - **Maschine+** (system 2.4.0 or later): copy `CircuitVST.vst3` and a `CircuitVST Packs` folder into `Native Instruments/VST` on
   the SD card. Settings > SYSTEM > ADVANCED: Custom VSTs on, then RESCAN. Choose packs with the **Pack** knob.
+- **Circuit screens on the Maschine+**: `CircuitVST setup.html` in the Maschine+ zip adds a page that looks like the Circuit. The 8
+  buttons are the tracks, the page arrows change between Macros and steps, Mixer, Project and Sounds. See `maschine/`.
 - **Play**: Off, Host (follows the host's transport and tempo) or Free (starts at once, at the project's tempo).
 - **Song** plays the saved scene chain, or every used scene. A scene number plays that scene, from the next bar.
 - **Keys** play the selected track, or each track on its own MIDI channel (Tracks: synths on 1 and 2, drums on 10 at
@@ -34,12 +36,16 @@ Configure with `-DCVST_TESTS=ON`, then:
 
     node vst/tests/song_check.mjs <build>/dump_song <pack>...        # from novation/circuit/: same notes as the site
     <build>/engine_check <Tracks pack> <Rhythm pack>
+    <build>/screen_host and lua5.4 tests/maschine_page.lua: the Maschine+ page against made-up Maschine calls (see its first lines)
+    node tests/maschine_shot.cjs: pictures of it; node tests/setup_check.cjs <setup page>: the setup page on a made-up card
     <build>/render <pack> <project from 0> <seconds> out.wav
 
 Handoff: `../docs/circuitvst-handoff.md`.
 
 ## Credits
 
+The Maschine+ page follows Native Instruments' [panel example](https://github.com/NativeInstruments/claude) (Apache-2.0); the
+idea of a Circuit-like panel came from [Creative Cave's plugins](https://photogeen.github.io/creativecave-plugins/) (nothing copied).
 The synth's voice design comes from [circuit-tracks-tools](https://github.com/namirsab/circuit-tracks-tools) by Namir
 Sayed-Ahmad Baraza (MIT, `../js/vendor/LICENSE-circuit-tracks-tools.txt`). Plugin framework: DPF by Filipe Coelho (ISC),
 with NanoVG (zlib) and pugl (ISC). Built-in sounds: TracksGM. VST is a trademark of Steinberg Media Technologies GmbH.

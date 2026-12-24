@@ -1,4 +1,4 @@
-# CircuitVST: handoff (0.1 for testing, 24 Dec 2026)
+# CircuitVST: handoff (0.2 for testing, 24 Dec 2026)
 
 One plugin for Circuit Tracks and Circuit Rhythm packs (Ian, 24 Dec: "Go for the VST too … I'd like it to load Tracks and
 Rhythm packs too if it can"). VST3 and CLAP, an Audio Unit on the Mac, and a windowless VST3 for Maschine+.
@@ -13,7 +13,9 @@ Code, build and use: `novation/circuit/vst/README.md`. **Nobody has run it in a 
 | `core/mixer.*` | the project mixer: levels, pans, filter, side chain, compressor, reverb, delay |
 | `core/engine.*` | the player (host's or own clock), sample tracks, MIDI keys, knobs |
 | `core/library.*` | loads packs on its own thread, scans the pack folder, saved state |
+| `core/names.*`, `core/screen.*` | track, sound and knob names; the text file the Maschine+ screens read |
 | `plugin/` | DPF wrapper and window |
+| `maschine/` | the Maschine+ screen page, its pictures and the setup page |
 | `core/*.gen.*` | made by `tools/gen_data.mjs` from the site's data (curves, wavetables, TracksGM v2, small kit) |
 
 **The laws are shared with the DECKs by hand.** When TracksDECK's or RhythmDECK's drum, distortion, reverb, delay or side
@@ -52,6 +54,27 @@ System 2.4.0 loads Linux x86-64 VST3 from `Native Instruments/VST` on the SD car
 22.04 job makes it, and checks that). Custom VSTs on, then RESCAN; LIST says why a plugin failed. Unknown until tried: how
 it shows 98 parameters, whether it sends its transport to plugins, and the CPU load.
 
+### Circuit screens (0.2)
+
+Ian chose layout A (24 Dec): the 8 buttons are the 8 tracks; the page arrows change the view (Macros and steps, Mixer, Project,
+and Sounds, which I added). Black for Tracks, grey for Rhythm. **Not run on a Maschine+ yet**, only against made-up Maschine
+calls with the real plugin core behind them.
+
+- A plugin can't draw there. `maschine/CircuitVSTPage.lua` is a page of Maschine's own scripts (Custom Resources), opened with
+  button 4 (PANEL) of the plug-in page. SHIFT + button 1 goes back.
+- Lua sees only parameters, so it sets "Screen link" (the last parameter) to a number and the plugin writes
+  `/dev/shm/circuitvst-<number>.txt` (else `/tmp`) every 30 ms when something changed. 0 stops it. Maschine+ build only.
+- The page relies on the parameter order in `core/params.hpp`: Project, Mixer, T1 to T8 knobs, Sounds, Mutes, the rest. 0.2
+  changed that order (and split Reverb and Delay), so songs saved with 0.1 don't keep their settings.
+- Tracks, mutes and the link are set with `setFloatParameterNoUndo`. If Maschine ignores that, the page turns them there with
+  `addParameterWheelDelta`, the call Creative Cave's panels use.
+- `maschine/draw.py` draws the pictures and writes the stylesheet. `build_setup.py` packs it all with the plugin into one setup page.
+- The setup page adds marked blocks to three of Native Instruments' files from the user's own EXPORT. Those files must never go
+  in the repo or a download. It keeps other panels (Creative Cave), and Remove takes everything out again. Creative Cave's
+  installer starts from the export, so our setup has to run again after it.
+- If the screens misbehave: ADVANCED, Custom Resources off. A script that crashes at start-up is skipped by Maschine itself.
+- The pads play the selected sound. Starting scenes from the pads isn't done; the Scene knob in Project does it.
+
 ## Not done
 
 - MIDI out for the Tracks' MIDI 1 and 2 tracks; one output per track; Grid FX (RhythmDECK 0.11 has three, not yet
@@ -62,5 +85,5 @@ it shows 98 parameters, whether it sends its transport to plugins, and the CPU l
 ## Downloads
 
 A commit message containing `[circuitvst draft]` makes the workflow put the four zips on a draft GitHub release
-(`circuitvst-v0.1`), which only the repository's owners see. Publish it when Ian has tested. The same zips and Ian's
-test steps (`how-to-test.md`) are in the project files under `circuit/circuitvst-0.1/`.
+(`circuitvst-v0.2`), which only the repository's owners see. Publish it when Ian has tested. The same zips and Ian's
+test steps (`how-to-test.md`) are in the project files under `circuit/circuitvst-0.2/`.

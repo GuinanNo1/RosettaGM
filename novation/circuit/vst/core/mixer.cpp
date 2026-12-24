@@ -163,18 +163,18 @@ void Mixer::run(const float (*in)[2][CHUNK], const bool* live, float* l, float* 
     }
     s.peak = pk;
   }
-  fx_.target = fxOff_ || !fxUser_ ? 0.f : 1.f; const float fx0 = fx_.v; fx_.step(k);
+  float fx0[2]; for (int c = 0; c < 2; c++) { fx_[c].target = fxOff_ || !fxUser_[c] ? 0.f : 1.f; fx0[c] = fx_[c].v; fx_[c].step(k); }   // reverb, delay
   const float t0[2] = {dTime_[0].v, dTime_[1].v};
   for (int c = 0; c < 2; c++) { dTime_[c].step(kt); dGain_[c].step(k); }
   dFb_.step(k); fHz_.step(k); fQ_.step(k); const float w0 = fWet_.v; fWet_.step(k);
   const bool filt = fWet_.v > 1e-5f; const float g = filt ? svfG(std::exp(fHz_.v), sr_) : 0, kq = std::exp(-fQ_.v * 0.11512925f);   // the browser's Q here is a peak in dB
   for (int i = 0; i < n; i++) {
-    const float f = (i + 1) * g1, fx = fx0 + (fx_.v - fx0) * f;
+    const float f = (i + 1) * g1, wet = fx0[0] + (fx_[0].v - fx0[0]) * f, echo = fx0[1] + (fx_[1].v - fx0[1]) * f;
     float a, b; rv_.run(rv[0][i], rv[1][i], a, b);
-    float out[2] = {bus[0][i] + a * fx, bus[1][i] + b * fx};
+    float out[2] = {bus[0][i] + a * wet, bus[1][i] + b * wet};
     for (int c = 0; c < 2; c++) {
       const float e = line_[c].read(std::max(1.f, (t0[c] + (dTime_[c].v - t0[c]) * f) * sr_) - 1);
-      line_[c].push(dl[i] + e * dFb_.v + 1e-20f); out[c] += e * dGain_[c].v * fx;
+      line_[c].push(dl[i] + e * dFb_.v + 1e-20f); out[c] += e * dGain_[c].v * echo;
       if (filt) { const float w = w0 + (fWet_.v - w0) * f, y = fl_[c][1].run(fl_[c][0].run(out[c], g, kq, fMode_), g, kq, fMode_); out[c] += (y - out[c]) * w; }
     }
     l[i] = out[0]; r[i] = out[1];
