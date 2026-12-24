@@ -29,7 +29,7 @@ jobs:
           mkdir -p ~/Library/Audio/Plug-Ins/Components && cp -R build/bin/CircuitVST.component ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
           auval -v aumu CcVs RoGM
-      - run: cp THIRD-PARTY-LICENSES.txt build/bin && cd build/bin && zip -qry ../../CircuitVST-mac.zip THIRD-PARTY-LICENSES.txt CircuitVST.vst3 CircuitVST.clap CircuitVST.component
+      - run: cp INSTALL.txt THIRD-PARTY-LICENSES.txt build/bin && cd build/bin && zip -qry ../../CircuitVST-mac.zip INSTALL.txt THIRD-PARTY-LICENSES.txt CircuitVST.vst3 CircuitVST.clap CircuitVST.component
       - uses: actions/upload-artifact@v4
         with: { name: CircuitVST-mac, path: novation/circuit/vst/CircuitVST-mac.zip }
   linux:
@@ -50,7 +50,7 @@ jobs:
           curl -sL -o pv.zip $PLUGINVAL/pluginval_Linux.zip && unzip -q pv.zip -d /tmp/pv
           xvfb-run -a /tmp/pv/pluginval --strictness-level 8 --skip-gui-tests --validate-in-process --validate "$PWD/plus/bin/CircuitVST.vst3"
           xvfb-run -a -s '-screen 0 1600x1000x24' /tmp/pv/pluginval --strictness-level 8 --validate-in-process --validate "$PWD/build/bin/CircuitVST.vst3"
-      - run: cp THIRD-PARTY-LICENSES.txt plus/bin && cp THIRD-PARTY-LICENSES.txt build/bin && cd plus/bin && zip -qry ../../CircuitVST-MaschinePlus.zip THIRD-PARTY-LICENSES.txt CircuitVST.vst3 && cd ../../build/bin && zip -qry ../../CircuitVST-linux.zip THIRD-PARTY-LICENSES.txt CircuitVST.vst3 CircuitVST.clap
+      - run: cp INSTALL.txt THIRD-PARTY-LICENSES.txt plus/bin && cp INSTALL.txt THIRD-PARTY-LICENSES.txt build/bin && cd plus/bin && zip -qry ../../CircuitVST-MaschinePlus.zip INSTALL.txt THIRD-PARTY-LICENSES.txt CircuitVST.vst3 && cd ../../build/bin && zip -qry ../../CircuitVST-linux.zip INSTALL.txt THIRD-PARTY-LICENSES.txt CircuitVST.vst3 CircuitVST.clap
       - uses: actions/upload-artifact@v4
         with: { name: CircuitVST-MaschinePlus, path: novation/circuit/vst/CircuitVST-MaschinePlus.zip }
       - uses: actions/upload-artifact@v4
@@ -68,6 +68,24 @@ jobs:
           curl -sL -o pv.zip $PLUGINVAL/pluginval_Windows.zip && 7z x -opv pv.zip > /dev/null
           pv/pluginval.exe --strictness-level 8 --validate-in-process --validate "$(cygpath -w "$PWD/build/bin/CircuitVST.vst3")"
       - shell: bash
-        run: cp THIRD-PARTY-LICENSES.txt build/bin && cd build/bin && 7z a ../../CircuitVST-windows.zip THIRD-PARTY-LICENSES.txt CircuitVST.vst3 CircuitVST.clap > /dev/null
+        run: cp INSTALL.txt THIRD-PARTY-LICENSES.txt build/bin && cd build/bin && 7z a ../../CircuitVST-windows.zip INSTALL.txt THIRD-PARTY-LICENSES.txt CircuitVST.vst3 CircuitVST.clap > /dev/null
       - uses: actions/upload-artifact@v4
         with: { name: CircuitVST-windows, path: novation/circuit/vst/CircuitVST-windows.zip }
+  draft:                          # a draft release, seen only by the repository's owners, when a commit message asks for one
+    if: contains(github.event.head_commit.message, '[circuitvst draft]')
+    needs: [mac, linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release upload circuitvst-v0.1 *.zip --clobber ||
+          gh release create circuitvst-v0.1 *.zip --draft --title "CircuitVST 0.1 (for testing)" --notes "Install notes are in each zip."
