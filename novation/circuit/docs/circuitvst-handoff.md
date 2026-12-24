@@ -54,3 +54,9 @@ it shows 98 parameters, whether it sends its transport to plugins, and the CPU l
 - MIDI out for the Tracks' MIDI 1 and 2 tracks; one output per track; Grid FX; recording knob moves; editing.
 - A page on the site and a menu entry (after Ian's test). Signed and notarised Mac build (needs an Apple developer account).
 - Circuit2Maschine could put the plugin on groups through the Maschine's MCP server.
+
+## Downloads
+
+A commit message containing `[circuitvst draft]` makes the workflow put the four zips on a draft GitHub release
+(`circuitvst-v0.1`), which only the repository's owners see. Publish it when Ian has tested. The same zips and Ian's
+test steps (`how-to-test.md`) are in the project files under `circuit/circuitvst-0.1/`.
