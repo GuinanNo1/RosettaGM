@@ -1,15 +1,26 @@
 // SH4dDECK: load an SH-4d backup (SH4d.svd), pick a pattern chain (or a single pattern), and change
 // each part's tone, octave, level, pan, mute and effect sends for the whole chain or one pattern,
 // then save SH4d.svd. Reader and field offsets: sh4d-core.js (readMix / setMix / patternGroups).
-import { readSvd, readPattern, partNotes, patternGroups, chainFrom, readMix, setMix, transposePart, toneIndex, slotName, REC, PARTS } from './sh4d-core.js?v=20261215g';
-import { esc, loadTones, tonePicker, drawRoll, makePlayer, download, noteName, partName, PART_VARS, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261215h';
+import { readSvd, readPattern, partNotes, patternGroups, chainFrom, readMix, setMix, transposePart, toneIndex, slotName, REC, PARTS } from './sh4d-core.js?v=20261220d';
+import { esc, loadTones, tonePicker, drawRoll, makePlayer, download, noteName, partName, PART_VARS, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261220d';
+import { songPanel } from './song-chain-ui.js?v=20261224a';
+import { infoTip } from '../../../novation/circuit/js/pw/infotip.js?v=20261224sh';
 
-const VERSION = '0.3.1';
+const VERSION = '0.4';
 const $ = (s) => document.querySelector(s);
 $('#version').textContent = `v${VERSION}`;
 const state = { svd: null, idx: null, groups: [], g: -1, scope: 'all', dirty: new Set(), undo: [] };
 const tonesReady = loadTones(new URL('../data/sh4d-tones.json?v=20261212e', import.meta.url)).then((t) => (state.tones = t));
 const audioReady = loadToneAudio(new URL('../audio/tones/index.json', import.meta.url));
+
+const songUi = songPanel({ getSvd: () => state.svd, getGroup: () => state.groups[state.g] });
+$('#mix-help').append(infoTip(`One column per part, like the SH-4d's MIXER screen.
+
+Level: the MIXER volume (the OSC sliders). Part level: a second volume stored with the part (AMP LEVEL knob, or Level in PATTERN SETTINGS). They multiply, so either one turns a part down. Pattern: the whole pattern's volume.
+
+Reverb, Chorus, Delay: sends to the pattern effects. On the rhythm part they multiply each instrument's own send.
+
+A dimmed fader with an empty box means the patterns differ: moving it sets them all. Octave moves every note of the part.`, 'Help for the mixer').btn);
 
 // ---------- load ----------
 const zone = $('#drop-svd');
@@ -30,6 +41,7 @@ async function load(file) {
     $('#svd-status').textContent = `SH-4d backup read: ${chains} pattern chain${chains === 1 ? '' : 's'} and ${state.groups.length - chains} other pattern${state.groups.length - chains === 1 ? '' : 's'} with notes.`;
     renderGroups();
     if (state.groups.length) pickGroup(state.groups.findIndex((g) => g.chain) >= 0 ? state.groups.findIndex((g) => g.chain) : 0);
+    songUi.load();
     document.querySelectorAll('.after-load').forEach((e) => { e.hidden = false; });
   } catch (e) {
     state.svd = null; $('#svd-status').textContent = `Couldn't read ${file.name}: ${e.message}`;

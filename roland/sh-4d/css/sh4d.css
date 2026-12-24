@@ -156,3 +156,24 @@ ol.steps li { margin: 4px 0; }
 .sgm-rec { font: 600 0.7rem var(--head); font-style: normal; color: var(--accent); margin-left: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
 #drummap .playbtn { display: inline-flex; margin-right: 6px; vertical-align: middle; }
 #drummap td:nth-child(3) { white-space: nowrap; }
+
+/* SH4dDECK 0.4: help boxes (circuit's js/pw/infotip.js) and the song list */
+.btn.infobtn { min-width: 30px; font-weight: 700; }
+.infopop { position: fixed; z-index: 60; box-sizing: border-box; width: max-content; max-width: min(62ch, calc(100vw - 16px)); overflow-y: auto; white-space: pre-line;
+  padding: 10px 13px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 10px 30px #0006; font: .9rem/1.5 var(--body); }
+.infopop[hidden] { display: none; }
+.song-list { list-style: none; margin: 0 0 8px; padding: 0; max-height: 420px; overflow-y: auto; }
+.song-list:not(:empty) { border: 1px solid var(--line); border-radius: 8px; }
+.song-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 10px; border-left: 4px solid transparent; }
+.song-list li + li { border-top: 1px solid var(--line); }
+.song-list li.next { border-left: 4px dashed var(--accent); }
+.song-list li.playing { border-left: 4px solid var(--accent); background: var(--soft); }
+.song-list li.playing .song-no::after { content: ' ▶'; }
+.song-no { width: 3em; font: 500 0.85rem var(--mono); color: var(--muted); }
+.song-go { flex: 1 1 11em; text-align: left; background: none; border: 0; padding: 4px 0; color: var(--ink); font: inherit; cursor: pointer; }
+.song-go:hover { text-decoration: underline; }
+.song-go b { font: 600 0.9rem var(--mono); margin-right: 6px; }
+.song-list input { width: 3.6em; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; }
+.song-acts { display: inline-flex; gap: 4px; }
+.song-acts .btn { padding: 2px 8px; }
+#song-warn[hidden], #song-ports[hidden] { display: none; }

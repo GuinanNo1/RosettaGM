@@ -197,3 +197,22 @@ Passed: the saved SH4d.svd restores and plays through; drum picking works (marac
 fix puts Wii Shop in 4/4 bars. Octave box: no complaint reported. Next: Ian tries other MIDI files; then, if wanted,
 the Octave box and Drum sounds table in Circuit2SH4d / Move2SH4d (they already get `DRUM_DEFAULT` through `arrange`),
 and kit pad names (not in backups: would need the manual's Rhythm Set List per kit or by-ear labels).
+
+## Song chain in SH4dDECK (24 Dec 2026, 0.4)
+Step 5 plays a list of patterns with repeats on a connected SH-4d, like github.com/h1romas4/sh4d-chain (MIT; idea and
+message format only, no code copied). Core `js/song-chain.js` (no DOM), page `js/song-chain-ui.js`.
+- The SH-4d is the clock (Sync Out = USB) and is started with its own START button. The page counts clocks of the
+  **rhythm part's** length (manual p.52: the pattern changes "at end of the drum part") and sends CC0 85, CC32 0,
+  PC = slot on Ctrl Ch (default 16) a beat before the end, or 2 clocks in with "as soon as possible".
+- PC = (bank - 1) x 16 + number - 1, as in sh4d-chain. The manual's MIDI chart says "x 8" (p.209), taken as a misprint
+  because it also gives 0-127 for 8 banks of 16.
+- Rhythm Scale is read from the part block's +7 with the manual's order (0 = 1/8, 1 = 1/16, 2 = 1/32, 3 = 1/4T, 4 = 1/8T,
+  5 = 1/16T): a guess except 1/16. Play Mode is ignored (FWD+REV might double a cycle).
+- "At the end: stop" sends MIDI Stop one clock before the end; whether the SH-4d obeys it with Sync Mode INT is unknown.
+- Songs are in localStorage (`rosettagm-sh4ddeck-songs`), MIDI settings in `rosettagm-sh4ddeck-midi`. Entries are slots,
+  so a song reads whichever backup is loaded.
+- Tests: `node roland/sh-4d/tests/song_chain_check.mjs [SH4d.svd]`; `node roland/sh-4d/tests/song_page_check.mjs
+  <convert-test-0.2/SH4d.svd> [--shots DIR]` (port 8765, pretend SH-4d).
+- **Untested on hardware.** To check: patterns change on time, repeats, a pattern whose drum part is shorter than its synth
+  parts, click a pattern while playing, "stop" at the end, Pattern Chain ON at the same time.
+- Next: copy/paste patterns in the backup (repeats without a computer), drum grid with the `hits` recordings.
