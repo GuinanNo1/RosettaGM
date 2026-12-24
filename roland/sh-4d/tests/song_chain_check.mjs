@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { ChainPlayer, patternChange, patternClocks, cleanSong, PPQN } from '../js/song-chain.js';
-import { readSvd, readPattern } from '../js/sh4d-core.js';
+import { readSvd, readPattern, readMix, chainFrom, isEmpty, planSongChain, writeSongChain, freeRun, REC } from '../js/sh4d-core.js';
 
 const LEN = { 0: 96, 1: 48, 2: 96, 3: 12, 32: 384 };   // clocks per slot
 const clocks = (s) => LEN[s];
@@ -63,6 +63,34 @@ if (process.argv[2]) {
   for (let i = 0; i < 128; i++) { const c = patternClocks(svd, i); assert.ok(c > 0 && c <= 64 * 16, `pattern ${i}`); }
   const p = [...Array(128).keys()].filter((i) => readPattern(svd, i).chain.len);
   for (const i of p) assert.equal(patternClocks(svd, i), readPattern(svd, i).rhythmLen * 6);
+  // The song as a chain: A A B A(x2), then B B: copies in order, repeats as Chain Length, sources untouched.
+  const [a, b] = p, seq = [[a, 1], [a, 1], [b, 1], [a, 2], [b, 2]].map(([slot, times]) => ({ slot, times }));
+  const loop = planSongChain(svd, seq, 'loop'), stop = planSongChain(svd, seq, 'stop');
+  assert.deepEqual(loop, [{ slot: a, times: 2 }, { slot: b, times: 1 }, { slot: a, times: 2 }, { slot: b, times: 2 }]);
+  assert.equal(stop.length, 5); assert.ok(stop[4].blank);
+  assert.deepEqual(planSongChain(svd, [{ slot: a, times: 99 }, { slot: a, times: 99 }], 'loop').map((e) => e.times), [128, 70], 'Chain Length limit');
+  const to = freeRun(svd, 5), orig = svd.u8.slice();
+  const rec = (u8, i) => Buffer.from(u8.slice(svd.base + i * REC, svd.base + (i + 1) * REC));
+  for (const [plan, end] of [[loop, 'loop'], [stop, 'stop']]) {
+    svd.u8.set(orig);
+    writeSongChain(svd, plan, end, to);
+    const c = chainFrom(svd, to);
+    assert.deepEqual(c.seq, plan.map((e, i) => ({ slot: to + i, times: e.times })), end);
+    assert.equal(c.loop, end === 'loop' ? to : null);
+    plan.forEach((e, i) => {
+      if (e.blank) return assert.ok(isEmpty(readPattern(svd, to + i)));
+      assert.deepEqual(readPattern(svd, to + i).parts, readPattern(svd, e.slot).parts);
+      assert.deepEqual(readMix(svd, to + i), readMix(svd, e.slot));
+    });
+    for (let i = 0; i < 128; i++) if (i < to || i >= to + plan.length) assert.ok(rec(svd.u8, i).equals(rec(orig, i)), `pattern ${i} untouched`);
+    const tail = svd.base + 128 * REC;
+    assert.ok([...svd.u8.keys()].slice(tail).every((i) => i === svd.sysChain || svd.u8[i] === orig[i]), 'only Pattern Chain changes outside the patterns');
+  }
+  // Written over its own sources: the copies come from the old records.
+  svd.u8.set(orig);
+  writeSongChain(svd, planSongChain(svd, [{ slot: b, times: 1 }, { slot: a, times: 1 }], 'loop'), 'loop', a);
+  assert.equal(readPattern(svd, a).name, String.fromCharCode(...orig.slice(svd.base + b * REC, svd.base + b * REC + 16)).trimEnd());
+  assert.throws(() => writeSongChain(svd, loop, 'loop', 126));
   console.log(`lengths read; ${p.length} chained patterns are all 1/16`);
 }
 console.log('song chain checks passed');

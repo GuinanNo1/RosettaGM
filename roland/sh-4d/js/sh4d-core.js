@@ -368,6 +368,53 @@ export function patternGroups(svd) {
   return groups.sort((a, b) => b.chain - a.chain || a.slots[0] - b.slots[0]);
 }
 
+// ---------- Song -> pattern chain ----------
+// Write a song (seq = [{ slot, times }], end 'loop' | 'stop') as a pattern chain of copies from slot `to` on: the
+// SH-4d keeps one Next Pattern per pattern, so a pattern used twice needs a copy. Entries of one pattern in a row
+// become one copy with a longer Chain Length. A song that stops gets a closing empty pattern with Chain Length
+// OFF (as writePatterns does), unless its last pattern is already empty.
+const MAX_CHAIN = 128;
+export function planSongChain(svd, seq, end) {
+  const out = [];
+  for (const { slot, times } of seq) {
+    let left = times;
+    const last = out[out.length - 1];
+    if (last?.slot === slot) { const n = Math.min(left, MAX_CHAIN - last.times); last.times += n; left -= n; }
+    if (left) out.push({ slot, times: left });
+  }
+  if (end !== 'stop' || !out.length) return out;
+  const last = out[out.length - 1];
+  if (isEmpty(readPattern(svd, last.slot))) { last.blank = true; if (last.times > 1) { last.times--; out[out.length - 1] = { slot: last.slot, times: last.times }; out.push({ slot: last.slot, times: 1, blank: true }); } }
+  else out.push({ slot: last.slot, times: 1, blank: true });
+  return out;
+}
+// First run of n patterns with no notes that no chain uses (null if there is none).
+export function freeRun(svd, n) {
+  const used = new Set(patternGroups(svd).flatMap((g) => g.slots));
+  for (let i = 0, run = 0; i < PATTERNS; i++) { run = used.has(i) ? 0 : run + 1; if (n && run === n) return i - n + 1; }
+  return null;
+}
+// In place; the caller keeps the old records for undo. Returns the slots written.
+export function writeSongChain(svd, plan, end, to) {
+  if (!plan.length || to < 0 || to + plan.length > PATTERNS) throw new Error("The song doesn't fit from that pattern on.");
+  const { u8 } = svd, at = (i) => svd.base + i * REC;
+  const recs = plan.map((e) => u8.slice(at(e.slot), at(e.slot) + REC));   // read all first: the runs may overlap
+  plan.forEach((e, n) => {
+    const r = at(to + n), last = n === plan.length - 1;
+    u8.set(recs[n], r);
+    if (e.blank) for (let k = 0; k < PARTS; k++) {
+      u8[r + LEN_AT + k * LEN_BLOCK + 2] = 31;
+      for (let s = 0; s < 64; s++) { const o = r + STEPS_AT + k * PART_STEPS + s * STEP; u8.fill(0xff, o, o + 8); u8.fill(0x50, o + 8, o + 24); u8.set(DEFAULT_TAIL, o + 24); }
+    }
+    if (e.blank) for (let j = 0; j < 16; j++) u8[r + j] = 'SONG END'.padEnd(16).charCodeAt(j);
+    // One pattern that loops needs no chain.
+    u8[r + CHAIN_AT] = e.blank || plan.length === 1 ? 0 : e.times;
+    u8[r + CHAIN_AT + 1] = last && !e.blank && plan.length > 1 ? to + 1 : 0;
+  });
+  if (plan.length > 1 && svd.sysChain != null) { u8[svd.sysChain] = 1; svd.chainOn = true; }
+  return plan.map((_, n) => to + n);
+}
+
 // ---------- User tones (PATc) ----------
 // 256 records of 0x800 bytes from PATc +0x10 (MSB 87). Decoded 14 Dec 2026 from Ian's backup-6-tones
 // (INIT TONE + one change per slot; see docs/sh4d-file-format.md "User tones"). Each sound setting is

@@ -199,7 +199,10 @@ the Octave box and Drum sounds table in Circuit2SH4d / Move2SH4d (they already g
 and kit pad names (not in backups: would need the manual's Rhythm Set List per kit or by-ear labels).
 
 ## Song chain in SH4dDECK (24 Dec 2026, 0.4)
-Step 5 plays a list of patterns with repeats on a connected SH-4d, like github.com/h1romas4/sh4d-chain (MIT; idea and
+Step 4 builds a song: a list of patterns with repeats. **Write as a chain** (`planSongChain` / `writeSongChain` / `freeRun`
+in the core) copies each entry to a run of patterns (default: the first free run), repeats as Chain Length, last one back
+to the first or on to an empty SONG END pattern (Chain Length OFF), Pattern Chain on; Undo restores all of it. This is
+Ian's "repeat sections" ask (13 Dec). **Play it live** plays the list on a connected SH-4d, like github.com/h1romas4/sh4d-chain (MIT; idea and
 message format only, no code copied). Core `js/song-chain.js` (no DOM), page `js/song-chain-ui.js`.
 - The SH-4d is the clock (Sync Out = USB) and is started with its own START button. The page counts clocks of the
   **rhythm part's** length (manual p.52: the pattern changes "at end of the drum part") and sends CC0 85, CC32 0,
@@ -214,5 +217,5 @@ message format only, no code copied). Core `js/song-chain.js` (no DOM), page `js
 - Tests: `node roland/sh-4d/tests/song_chain_check.mjs [SH4d.svd]`; `node roland/sh-4d/tests/song_page_check.mjs
   <convert-test-0.2/SH4d.svd> [--shots DIR]` (port 8765, pretend SH-4d).
 - **Untested on hardware.** To check: patterns change on time, repeats, a pattern whose drum part is shorter than its synth
-  parts, click a pattern while playing, "stop" at the end, Pattern Chain ON at the same time.
-- Next: copy/paste patterns in the backup (repeats without a computer), drum grid with the `hits` recordings.
+  parts, click a pattern while playing, "stop" at the end, Pattern Chain ON at the same time; and a written chain after a restore.
+- Next: drum grid with the `hits` recordings.

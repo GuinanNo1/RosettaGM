@@ -139,7 +139,7 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
   test `node roland/sh-4d/tests/mv2sh_build.mjs <SH4d.svd> <set.ablbundle> [out.svd] [first slot]`.
   SH4dDECK (`roland/sh-4d/sh4ddeck/`, 0.2, 13 Dec 2026): chain-wide tone/octave/mix level/level/pan/mute/sends; app
   `roland/sh-4d/js/sh4ddeck-app.js`; test `node roland/sh-4d/tests/sh4ddeck_check.mjs <SH4d.svd>`; mixer offsets confirmed with a backup (format doc).
-  Step 5 plays a song live over Web MIDI (0.4, 24 Dec 2026): `js/song-chain.js` + `js/song-chain-ui.js`; tests `song_chain_check.mjs`, `song_page_check.mjs` (port 8765).
+  Step 4 builds a song (0.4, 24 Dec 2026): written as a chain (`writeSongChain`) or played live over Web MIDI: `js/song-chain.js` + `js/song-chain-ui.js`; tests `song_chain_check.mjs`, `song_page_check.mjs` (port 8765).
 
 ## SEQTRAK (Yamaha): where things are
 

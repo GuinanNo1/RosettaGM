@@ -1,4 +1,4 @@
-// SH4dDECK step 5 in headless Chromium against a pretend SH-4d (MIDI clock, Start/Stop, pattern changes at the
+// SH4dDECK step 4 in headless Chromium against a pretend SH-4d (MIDI clock, Start/Stop, pattern changes at the
 // end of the rhythm part). Repo root served on port 8765:  python3 -m http.server 8765
 // Run: node roland/sh-4d/tests/song_page_check.mjs <SH4d.svd with a chain at 3-04> [--shots DIR]
 import { createRequire } from 'node:module';
@@ -52,6 +52,18 @@ for (const scheme of shots ? ['light', 'dark'] : ['light']) {
   assert.deepEqual(await rows(), ['3-04', '3-05', '3-05', '3-07', '3-06', '4-01']);
   assert.ok(await page.isVisible('#song-warn'), 'Pattern Chain warning');
   assert.equal(await page.evaluate(() => __sh4d.sent.length), 0, 'nothing sent before Connect');
+
+  // Write it as a chain: six entries, 3-05 twice in a row = five patterns; then Undo.
+  assert.match(await page.textContent('#song-write-status'), /Uses 5 patterns, .*They are empty now/);
+  const before = await page.textContent('#groups');
+  await page.click('#song-write');
+  assert.match(await page.textContent('#song-write-status'), /^Written: 5 patterns/);
+  assert.match(await page.textContent('#groups .proj[aria-pressed=true]'), /5 patterns, loops/);
+  assert.match(await page.textContent('#save-status'), /^5 patterns changed/);
+  if (shots) await page.locator('#step-song').screenshot({ path: `${shots}/sh4ddeck-0.4-written-${scheme}.png` });
+  await page.click('#undo');
+  assert.equal(await page.textContent('#groups'), before, 'Undo takes the chain out');
+  assert.equal(await page.textContent('#save-status'), 'Nothing changed yet.');
 
   await page.click('#song-connect');
   await page.waitForFunction(() => __sh4d.now === 35);

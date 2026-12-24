@@ -1,5 +1,6 @@
-// SH4dDECK step 5: build a song from the backup's patterns and play it on a connected SH-4d (song-chain.js).
-import { readPattern, chainFrom, slotName, isEmpty, PATTERNS } from './sh4d-core.js?v=20261220d';
+// SH4dDECK step 4: build a song from the backup's patterns, play it on a connected SH-4d (song-chain.js) or write it
+// into the backup as a pattern chain (writeSongChain in sh4d-core.js).
+import { readPattern, chainFrom, slotName, isEmpty, PATTERNS, planSongChain, freeRun } from './sh4d-core.js?v=20261224a';
 import { ChainPlayer, patternClocks, cleanSong, MAX_TIMES, PPQN } from './song-chain.js?v=20261224a';
 import { infoTip } from '../../../novation/circuit/js/pw/infotip.js?v=20261224sh';
 import { esc } from './sh4d-ui.js?v=20261220d';
@@ -21,8 +22,13 @@ Click a pattern in the list to go to it: straight away while stopped, after the 
 
 Lengths come from the backup you loaded, so it should match what is on the SH-4d. Needs Chrome, Edge or Firefox on a computer.`;
 
-// getSvd() = the loaded backup, getGroup() = the chain or pattern picked in step 2.
-export function songPanel({ getSvd, getGroup }) {
+const WRITE_HELP = `The SH-4d keeps one "next pattern" per pattern, so a song that comes back to a pattern needs a copy of it. This writes a copy of every pattern in the list, in order, starting at the pattern you pick, with the repeats as Chain Length. The originals stay as they are.
+
+A song that stops ends on an empty pattern. Pattern Chain is switched on in the backup. The new chain shows up in step 2, where you can change its tones and levels; Undo in step 3 takes it out again.`;
+
+// getSvd() = the loaded backup, getGroup() = the chain or pattern picked in step 2,
+// writeChain(plan, end, to) = write the song into the backup.
+export function songPanel({ getSvd, getGroup, writeChain }) {
   const saved = stored(SONGS);
   const songs = (Array.isArray(saved?.songs) ? saved.songs : []).map(cleanSong);
   if (!songs.length) songs.push(cleanSong({ name: 'Song 1' }));
@@ -110,6 +116,7 @@ export function songPanel({ getSvd, getGroup }) {
     $('#song-total').textContent = seq.length ? `${seq.length} entr${seq.length === 1 ? 'y' : 'ies'}, about ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} at the patterns' own tempos.` : 'No patterns in this song yet: add the ones you want below, or the whole chain picked in step 2.';
     const s = getSvd();
     $('#song-warn').hidden = !(s.chainOn && seq.some((e) => pat(e.slot).chain.len));
+    renderWrite();
     renderPlaying();
   }
   function renderPlaying() {
@@ -198,11 +205,38 @@ export function songPanel({ getSvd, getGroup }) {
   $('#song-ch').addEventListener('change', () => { player.channel = +$('#song-ch').value; saveMidi(); });
   $('#song-early').value = player.lead === Infinity ? 'start' : 'beat';
   $('#song-early').addEventListener('change', () => { player.lead = $('#song-early').value === 'start' ? Infinity : PPQN; saveMidi(); });
+  $('#song-write-help').append(infoTip(WRITE_HELP, 'Help for writing the song into the backup').btn);
+
+  // ---------- write into the backup ----------
+  // The first pattern: the first free run unless the user picks one.
+  let to = null;
+  const plan = () => planSongChain(getSvd(), song().seq, song().end);
+  function renderWrite() {
+    const p = plan(), n = p.length, start = to ?? freeRun(getSvd(), n) ?? 0;
+    $('#song-to-bank').value = Math.floor(start / 16); $('#song-to-num').value = start % 16;
+    const fits = start + n <= PATTERNS;
+    const lost = fits ? p.map((_, i) => start + i).filter((s) => !isEmpty(pat(s))) : [];
+    $('#song-write').disabled = !n || !fits;
+    const range = n === 1 ? slotName(start) : `${slotName(start)} to ${slotName(Math.min(PATTERNS, start + n) - 1)}`;
+    $('#song-write-status').textContent = !n ? '' : !fits ? `The song needs ${n} patterns: too many from ${slotName(start)} on. Pick an earlier one.`
+      : `Uses ${n} pattern${n > 1 ? 's' : ''}, ${range}. ${lost.length ? `⚠ Replaces ${lost.length} that hold${lost.length === 1 ? 's' : ''} notes: ${lost.slice(0, 6).map(slotName).join(', ')}${lost.length > 6 ? '…' : ''}.` : 'They are empty now.'}`;
+  }
+  $('#song-to-bank').innerHTML = $('#song-bank').innerHTML;
+  $('#song-to-num').innerHTML = Array.from({ length: 16 }, (_, n) => `<option value="${n}">${String(n + 1).padStart(2, '0')}</option>`).join('');
+  for (const id of ['#song-to-bank', '#song-to-num']) $(id).addEventListener('change', () => { to = +$('#song-to-bank').value * 16 + +$('#song-to-num').value; renderWrite(); });
+  $('#song-write').addEventListener('click', () => {
+    const start = +$('#song-to-bank').value * 16 + +$('#song-to-num').value, p = plan();
+    to = start;   // stay there, so writing again after a change updates the same chain
+    writeChain(p, song().end, start);
+    $('#song-write-status').textContent = `Written: ${p.length} pattern${p.length > 1 ? 's' : ''} from ${slotName(start)}. Save the backup in step 5, restore it, then play ${slotName(start)} on the SH-4d.`;
+  });
   $('#song-help').append(infoTip(HELP, 'Help for playing a song on the SH-4d').btn);
 
   renderSongs();
   return {
     // A new backup was loaded.
-    load() { player.stop(); player.cued = null; fillNums(); renderList(); },
+    load() { player.stop(); player.cued = null; to = null; fillNums(); renderList(); },
+    // Patterns were written or put back.
+    refresh() { fillNums(); renderList(); },
   };
 }

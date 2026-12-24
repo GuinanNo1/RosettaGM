@@ -131,7 +131,7 @@
 <header class="masthead">
   <div class="wrap">
     <h1>SH4dDECK <span>Roland SH-4d pattern chains</span> <em class="badge" title="Version of the SH4dDECK code running in this page">For testing · <span id="version">v0.4</span></em></h1>
-    <p class="lede">Load your SH-4d backup and pick a pattern chain: change each part's tone, octave, level, pan, mute and effect sends for every pattern in the chain at once, or for one pattern, then save the backup and restore it. You can also play its patterns as a song on a connected SH-4d.</p>
+    <p class="lede">Load your SH-4d backup and pick a pattern chain: change each part's tone, octave, level, pan, mute and effect sends for every pattern in the chain at once, or for one pattern, then save the backup and restore it. You can also build a song from its patterns.</p>
     <p class="alpha"><b>For testing.</b> Tones and octaves use parts of the backup that have restored on an SH-4d. Levels, pan, mute and the effect sends were confirmed against a backup saved on an SH-4d, and a file edited here has restored fine on the unit. Pattern level is still a guess. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
@@ -182,17 +182,9 @@
     <div class="sh-pats" id="rolls"></div>
   </section>
 
-  <section class="panel after-load" hidden>
-    <h2><span class="num">4</span> Save</h2>
-    <div class="transport">
-      <button class="btn primary" id="save" type="button">Download SH4d.svd</button>
-      <span class="status" id="save-status"></span>
-    </div>
-    <p class="hint">The file is your whole backup with the changes in it. Restore it as above; keep the backup you loaded too.</p>
-  </section>
   <section class="panel after-load" id="step-song" hidden>
-    <h2><span class="num">5</span> Play a song on the SH-4d <span id="song-help"></span></h2>
-    <p class="hint">Put patterns in any order, repeat them, and play them live over USB: the SH-4d plays, this page tells it which pattern comes next. Not tried on an SH-4d yet. It plays the patterns on the SH-4d, not the changes made here, until you restore the saved file.</p>
+    <h2><span class="num">4</span> Build a song</h2>
+    <p class="hint">Put patterns in any order and repeat them, then play the song live or write it into the backup.</p>
     <div class="sh-opts">
       <label>Song <select id="song-pick"></select></label>
       <label>Name <input type="text" id="song-name" maxlength="40"></label>
@@ -208,6 +200,15 @@
       <button class="btn" id="song-add-chain" type="button">Add all from step 2</button>
       <button class="btn" id="song-clear" type="button">Clear</button>
     </div>
+    <h3 class="sh-sub">Write it into the backup <span id="song-write-help"></span></h3>
+    <div class="sh-opts">
+      <label>From bank <select id="song-to-bank" aria-label="Bank to write to"></select></label>
+      <label>Pattern <select id="song-to-num" aria-label="First pattern to write"></select></label>
+      <button class="btn" id="song-write" type="button">Write as a chain</button>
+    </div>
+    <p class="status" id="song-write-status" role="status"></p>
+    <h3 class="sh-sub">Play it live over USB <span id="song-help"></span></h3>
+    <p class="hint">The SH-4d plays, this page tells it which pattern comes next. Not tried on an SH-4d yet. You hear what is on the SH-4d now, not changes made here.</p>
     <ul class="warnings" id="song-warn" hidden><li>Some of these patterns also have a chain stored in them. Turn Pattern Chain off in the SH-4d's SYSTEM SETTINGS, or it will follow that chain too.</li></ul>
     <p class="hint"><b>Before you connect:</b> write any pattern you're editing on the SH-4d. Changing pattern drops edits that aren't written.</p>
     <div class="transport">
@@ -220,6 +221,15 @@
       <label>Ctrl Ch <select id="song-ch"></select></label>
       <label title="If patterns change late or not at all, try the other setting">Ask for the next pattern <select id="song-early"><option value="beat">a beat before the end</option><option value="start">as soon as possible</option></select></label>
     </div>
+  </section>
+
+  <section class="panel after-load" hidden>
+    <h2><span class="num">5</span> Save</h2>
+    <div class="transport">
+      <button class="btn primary" id="save" type="button">Download SH4d.svd</button>
+      <span class="status" id="save-status"></span>
+    </div>
+    <p class="hint">The file is your whole backup with the changes in it. Restore it as above; keep the backup you loaded too.</p>
   </section>
 </main>
 
