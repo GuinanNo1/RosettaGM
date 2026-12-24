@@ -10,6 +10,13 @@
   "component_type": "sound_generator",
   "min_host_version": "1.12.0",
   "dsp": "dsp.so",
+  "assets": {
+    "path": "packs",
+    "label": "Circuit packs",
+    "description": "Drop .circuittrackspack and .circuitrhythmpack files here. They show up on the Move in a few seconds.",
+    "extensions": [".circuittrackspack", ".circuitrhythmpack"],
+    "optional": true
+  },
   "capabilities": {
     "chainable": true,
     "component_type": "sound_generator",
