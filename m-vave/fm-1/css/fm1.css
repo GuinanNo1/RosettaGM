@@ -1,0 +1,25 @@
+/* MiniTraxGM page (M-Vave FM-1 with MiniTraxFM) */
+.mtg { --e0: #0f6fc0; --e1: #a3530a; --e2: #6b4fc4; --e3: #0b7a6d; --e4: #8a6a00; --e5: #b03a78; }
+@media (prefers-color-scheme: dark) { .mtg { --e0: #7dbbf2; --e1: #f0a35e; --e2: #b9a5f5; --e3: #63cdbf; --e4: #dcc05a; --e5: #f29ac4; } }
+.mtg-demos { display: flex; flex-wrap: wrap; gap: 10px; }
+.mtg-demo { display: flex; gap: 12px; align-items: center; flex: 1 1 260px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.mtg-demo b { display: block; font: 600 1.05rem var(--head); }
+.mtg-demo span { font-size: 0.84rem; color: var(--muted); }
+.mtg-demo .playbtn { flex: none; width: 38px; height: 38px; }
+.mtg-engines { font-size: 0.84rem; color: var(--muted); margin: 0 0 12px; }
+.mtg-fams { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px 28px; }
+.mtg-fams h3 { margin: 0 0 4px; font: 600 0.95rem var(--head); }
+.mtg-fams ul { list-style: none; margin: 0; padding: 0; }
+.mtg-fams li { display: grid; grid-template-columns: 30px 2.4em 1fr auto; gap: 8px; align-items: center; padding: 3px 0; border-top: 1px solid var(--line); font-size: 0.92rem; }
+.mtg-fams .n { font: 400 0.8rem var(--mono); color: var(--muted); }
+.mtg-fams .playbtn { width: 28px; height: 28px; }
+.mtg .eng { font-size: 0.76rem; font-weight: 600; color: var(--c); }
+.mtg-kit .smp { font-size: 0.76rem; color: var(--muted); }
+.mtg-presets { columns: 2 220px; margin: 8px 0 0; }
+@media (min-width: 900px) {
+  .mtg-kit { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mtg-kit section:last-child { grid-column: span 2; }
+  .mtg-kit section:last-child ul { columns: 2; column-gap: 28px; }
+  .mtg-kit li { break-inside: avoid; }
+}
+.masthead h1 .gm { color: #D97757; }
