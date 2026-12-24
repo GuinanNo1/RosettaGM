@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TrackerGM: Polyend Tracker tools (RosettaGM)</title>
-<meta name="description" content="RosettaGM for the Polyend Tracker, Tracker+ and Tracker Mini: a General MIDI sound pack and MIDI converters, coming soon. Experimental, built from the Tracker Community Edition source, not yet tested on hardware.">
+<meta name="description" content="General MIDI sounds and a MIDI file converter for Polyend Tracker, Tracker+ and Tracker Mini. Experimental: not yet tried on a real Tracker.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RosettaGM">
 <meta property="og:title" content="TrackerGM: Polyend Tracker tools (RosettaGM)">
-<meta property="og:description" content="RosettaGM for the Polyend Tracker, Tracker+ and Tracker Mini: a General MIDI sound pack and MIDI converters, coming soon. Experimental, built from the Tracker Community Edition source, not yet tested on hardware.">
+<meta property="og:description" content="General MIDI sounds and a MIDI file converter for Polyend Tracker, Tracker+ and Tracker Mini. Experimental: not yet tried on a real Tracker.">
 <meta property="og:url" content="https://guinanno1.github.io/RosettaGM/polyend/tracker/">
 <meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
 <meta property="og:image:width" content="1200">
@@ -23,6 +23,7 @@
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../site.webmanifest?v=2">
 <link rel="stylesheet" href="../../css/app.css?v=20261212maker2">
+<link rel="stylesheet" href="css/tracker.css?v=20261224a">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -43,7 +44,7 @@
           <li class="navhead"><a href="../../novation/">Novation</a></li>
           <li><a href="../../novation/circuit/">Circuit Tracks and Rhythm</a></li>
           <li class="navhead"><a href="../">Polyend</a></li>
-          <li><a href="./" aria-current="page">Tracker (soon)</a></li>
+          <li><a href="./" aria-current="page">Tracker</a></li>
           <li class="navhead"><a href="../../roland/">Roland</a></li>
           <li><a href="../../roland/aira/">AIRA Compact (T-8, S-1)</a></li>
           <li><a href="../../roland/t-8/">T-8</a></li>
@@ -64,6 +65,7 @@
           <li><a href="../../native-instruments/maschine/pack/">MaschineGM</a></li>
           <li><a href="../../roland/sh-4d/pack/">SH4dGM</a></li>
           <li><a href="../../m-vave/fm-1/pack/">MiniTraxGM</a></li>
+          <li><a href="pack/">TrackerGM</a></li>
         </ul>
       </li>
       <li class="navgroup">
@@ -94,6 +96,8 @@
           <li><a href="../../novation/circuit/midi2circuit/">MIDI2Circuit</a></li>
           <li><a href="../../novation/circuit/midi2rhythm/">MIDI2Rhythm</a></li>
           <li><a href="../../novation/circuit/circuit2circuit/">Circuit2Circuit</a></li>
+          <li class="navhead">Make for Tracker</li>
+          <li><a href="midi2tracker/">MIDI2Tracker</a></li>
           <li class="navhead">Make for AIRA Compact (T-8, S-1)</li>
           <li><a href="../../roland/aira/midi2aira/">MIDI2Aira</a></li>
           <li class="navhead">Make for SH-4d</li>
@@ -135,33 +139,34 @@
 <header class="masthead">
   <div class="wrap">
     <h1>Tracker<span class="gm">GM</span> <span>Polyend Tracker</span></h1>
-    <p class="lede">RosettaGM for Polyend's Tracker, Tracker+ and Tracker Mini. Polyend published the Tracker's firmware as the Tracker Community Edition, so the project, pattern and instrument files can be read and written from its source code. The plan is a General MIDI sound pack of Tracker instruments and converters between Tracker projects and MIDI files. Part of RosettaGM, which uses General MIDI as a common language between grooveboxes.</p>
-    <p class="alpha"><strong>Coming soon.</strong> Nothing here has been tested on a real Tracker yet. Everything is experimental and built from the Community Edition's public source code and documentation. Plan and findings: <a href="https://github.com/GuinanNo1/RosettaGM/blob/main/polyend/tracker/docs/trackergm-status.md">TrackerGM status notes</a>.</p>
+    <p class="lede">General MIDI sounds and a MIDI file converter for Polyend's Tracker, Tracker+ and Tracker Mini with the Community Edition firmware. Part of RosettaGM, which uses General MIDI as a common language between grooveboxes.</p>
+    <p class="alpha"><strong>Experimental.</strong> Built from the Community Edition's public source code and not yet tried on a real Tracker. If you have one, <a href="https://github.com/GuinanNo1/RosettaGM/issues">tell us how it goes</a>.</p>
   </div>
 </header>
 
 <main class="wrap">
-  <p class="section-title">Planned</p>
   <div class="cards">
     <section class="panel card">
-      <h2>TrackerGM pack <span class="status-tag soon">Coming soon</span></h2>
+      <h2><a href="pack/">Tracker<span class="gm">GM</span></a> <span class="status-tag alpha">Experimental</span></h2>
       <p class="kind">General MIDI sounds as Tracker instruments</p>
-      <p>The 128 General MIDI instruments as stereo .pti instruments, looped where the sound sustains, plus the whole GM drum kit as one Beat Slice instrument. Rendered from GeneralUser GS.</p>
+      <p>128 instruments, looped where the sound sustains, and 8 drum kits with every General MIDI drum. Hear them all and download one, or the whole pack.</p>
+      <p class="links"><a href="pack/">Open TrackerGM</a></p>
     </section>
     <section class="panel card">
-      <h2>MIDI2Tracker <span class="status-tag soon">Coming soon</span></h2>
+      <h2><a href="midi2tracker/">MIDI2Tracker</a> <span class="status-tag alpha">Experimental</span></h2>
       <p class="kind">MIDI file → Tracker project</p>
-      <p>Turns a MIDI file into a complete project folder for the SD card: patterns and song order, notes spread over the eight sample tracks, velocity and timing in the Volume and Micro-move columns, and TrackerGM instruments for each part.</p>
+      <p>Turns a MIDI file into a complete project for the SD card: patterns, song order and a TrackerGM sound for every part, with a preview in the browser.</p>
+      <p class="links"><a href="midi2tracker/">Open MIDI2Tracker</a></p>
     </section>
     <section class="panel card">
       <h2>Tracker2MIDI <span class="status-tag soon">Coming soon</span></h2>
       <p class="kind">Tracker project → MIDI file</p>
-      <p>Reads a Tracker project folder and writes a General MIDI file with one track per Tracker track, following the song order, tempo, volume and Micro-move, with a General MIDI instrument guessed from each instrument's name.</p>
+      <p>Will read a Tracker project folder and write a General MIDI file with one track per Tracker track.</p>
     </section>
   </div>
 </main>
 <footer class="wrap sitefoot">
-  <p>Not affiliated with Polyend; "Tracker", "Tracker+" and "Tracker Mini" are products of Polyend. File-format facts come from the <a href="https://github.com/polyend/tracker-ce">Polyend Tracker Community Edition</a> source (MIT licence). Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+  <p>Not affiliated with Polyend; "Tracker", "Tracker+" and "Tracker Mini" are products of Polyend. The sounds are from GeneralUser GS by S. Christian Collins. File-format facts come from the <a href="https://github.com/polyend/tracker-ce">Polyend Tracker Community Edition</a> source (MIT licence). Part of <a href="../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
 </body>
 </html>

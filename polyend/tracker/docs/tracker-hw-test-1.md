@@ -1,5 +1,8 @@
 # Polyend Tracker hardware test 1
 
+**Replaced by [test 2](tracker-hw-test-2.md) on 24 Dec 2026; don't use this one.** It was made before we knew the volume scale:
+its step volumes of 60 to 100 play 5 to 24 dB above the sample's own level, so parts of it will distort.
+
 The first RosettaGM project on a real Tracker. It checks that our files open, that loops don't
 click, that a whole GM drum kit works as one Beat Slice instrument, and that timing and volume
 columns do what the format notes say. The project is about 6.5 MB, which fits the original Tracker's

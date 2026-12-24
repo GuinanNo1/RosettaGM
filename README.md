@@ -13,7 +13,7 @@ General MIDI as a common language for grooveboxes. Like the Rosetta Stone, every
 | **Roland AIRA Compact**: T-8 and S-1 | MIDI2Aira (both machines); s1DECK, s1_2MIDI; t8DECK, t82MIDI: see [`roland/aira/docs/aira-status.md`](roland/aira/docs/aira-status.md) and [`roland/t-8/README.md`](roland/t-8/README.md) | For testing |
 | **SeqtrakGM**: Yamaha SEQTRAK | SEQTRAK Probe, Seqtrak2MIDI; MIDI2Seqtrak, Tracks2Seqtrak (drafts): see [`yamaha/seqtrak/README.md`](yamaha/seqtrak/README.md) | Early research |
 | **M-Vave FM-1** with the MiniTraxFM firmware | MiniTraxGM sounds, MIDI2MiniTrax, Circuit2MiniTrax: see the handoffs in [`m-vave/fm-1/docs/`](m-vave/fm-1/docs/) | For testing |
-| **TrackerGM**: Polyend Tracker, Tracker+ and Tracker Mini (Community Edition firmware) | File-format reader and writer; GM pack and converters planned: see [`polyend/tracker/README.md`](polyend/tracker/README.md) | Coming soon |
+| **TrackerGM**: Polyend Tracker, Tracker+ and Tracker Mini (Community Edition firmware) | TrackerGM pack; MIDI2Tracker: see [`polyend/tracker/README.md`](polyend/tracker/README.md) | Experimental, not yet tried on a Tracker |
 
 RosettaGM grew out of the CircuitGM repository (21 Nov 2026) and keeps its full history. The old CircuitGM addresses redirect to their new places under `novation/circuit/`.
 

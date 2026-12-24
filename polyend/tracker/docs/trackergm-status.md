@@ -5,6 +5,41 @@ Started 8 Dec 2026 after a feasibility study (Claude Doc "Polyend Tracker CE: Ro
 feasibility"). Ian doesn't own a Tracker; a friend does, so every hardware test goes through the
 friend.
 
+## Start here (24 Dec 2026)
+
+**TrackerGM 0.1 and MIDI2Tracker 0.1 are built.** Everything is checked against the CE 1.1.1 source and in a browser;
+**nothing has been on a Tracker yet**. Next is [hardware test 2](tracker-hw-test-2.md), for Ian's friend.
+
+| Piece | Where |
+|---|---|
+| Sounds: list of key ranges, roots, loops, levels | `data/trackergm.json`, made by `tools/make_trackergm.py <GeneralUser-GS.sf2>` (needs FluidSynth) |
+| Instrument audio | the site's own EP_GM recordings (`teenage-engineering/ep/pack/EP_GM/inst/`), cut in the browser |
+| Drum kits | `pack/kits/*.wav`, 8 kits of 47 drums from the same script (21 MB) |
+| Cutting, tuning, loops, `.pti` | `js/tgm.js` |
+| MIDI to patterns and instruments | `js/m2tr-core.js` |
+| Preview (same samples, one voice a track) | `js/tgm-play.js` |
+| Pages | `pack/` + `js/trackergm-pack.js`, `midi2tracker/` + `js/m2tr-app.js`, `css/tracker.css` |
+
+Tests, from the repo root:
+
+- `node polyend/tracker/tests/m2tr_check.mjs [song.mid ...] [--out DIR]`: every range and kit with the firmware's
+  Snap to zero, then songs converted, read back from the files and compared with the MIDI notes and tempo.
+- `node polyend/tracker/tests/tracker_page_check.cjs <song.mid> [screenshot folder]` (repo on port 8765).
+- `node polyend/tracker/tests/tracker_format.mjs`: file layouts.
+
+How MIDI2Tracker decides:
+
+- **One instrument per key range used** (a Tracker instrument has one sample). Advanced can use one per part.
+  Over 48 instruments or over the memory, it gives up, in this order: unused drums, separate pans, rarely used key ranges.
+- **Tracks:** drums get 1 to 3 tracks, whichever loses the fewest notes; then the bass; then the rest. Parts that only
+  double another part start left out when there are more than four. Notes that don't fit borrow a resting track.
+- **Volume:** the step's volume carries velocity, CC 7, CC 11 and the sound's measured level, because it replaces the instrument's.
+  A computer mix of nine demo songs peaked between 2.5 and 6.5 dB over full scale before the Tracker's 6 dB of extra headroom.
+- **Dense songs lose notes:** 9 to 23% on the GeneralUser demo songs, mostly inside chords. The page counts them per part.
+- MIDI files have no pattern repeats when played by hand, so most songs use one pattern per 4 bars.
+
+Next: the friend's test; pitch bend (glide and slide effects); Tracker2MIDI (plan below); Circuit packs as a source.
+
 ## Done (8 Dec 2026)
 
 - `js/ptfile.js` 0.1.0: reads and writes `.pti` (mono and stereo), `.mtp` (writes version 6 for
@@ -27,17 +62,17 @@ friend.
 
 ## Plan
 
-1. **Hardware test 1** (built 8 Dec, waiting on the friend): `docs/tracker-hw-test-1.md`. Piano
+1. **Hardware test 1** (built 8 Dec, replaced by test 2): `docs/tracker-hw-test-1.md`. Piano
    (one-shot), Drawbar Organ and String Ensemble (forward loops on left-channel zero crossings), the
    GM kit as one Beat Slice instrument, four synthetic patterns. Made by `tools/make_test_audio.py`
    (FluidSynth via `teenage-engineering/ep/tools/fsrender.py`, stereo) and `tests/make_hw_test.mjs`. The zip is in
    the project files (`polyend/tracker/RGM-Tracker-Test-1.zip`). Finding while building it: GeneralUser's
    layered strings never repeat exactly (best loop match 0.26 against 1.0 for the organ), so pads
    rely on the 0.1 s crossfade.
-2. **TrackerGM pack**: 128 `.pti` (`001 Grand Piano.pti` … `128 Gunshot.pti`) plus `GM Kit.pti`
+2. **TrackerGM pack** (done, 24 Dec): 128 `.pti` (`001 Grand Piano.pti` … `128 Gunshot.pti`) plus `GM Kit.pti`
    (Beat Slice, GM notes 35..81 = slices 0..46, so tracker note = GM note − 11). Pack page and
    release zip like EP_GM and MaschineGM.
-3. **MIDI2Tracker** page: MIDI reader shared with the other families. Quantise to 4 steps per
+3. **MIDI2Tracker** page (done, 24 Dec): MIDI reader shared with the other families. Quantise to 4 steps per
    beat, put the late part of each note in micromove (0..100 = 1..48 ticks, only later), velocity
    in the volume column. Each channel gets as many sample tracks as its peak polyphony (8 tracks
    in all), with drums spread over tracks that share the kit. Cut the song into 128-step patterns

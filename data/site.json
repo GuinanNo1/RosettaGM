@@ -94,12 +94,12 @@
      "id": "tracker",
      "path": "polyend/tracker/",
      "name": "Tracker",
-     "menu": "Tracker (soon)",
+     "menu": "Tracker",
      "family": "Tracker<span class=\"gm\">GM</span>",
-     "status": "soon",
-     "statusText": "Coming soon",
+     "status": "alpha",
+     "statusText": "Experimental",
      "kind": "Polyend Tracker, Tracker+ and Tracker Mini",
-     "blurb": "A General MIDI sound pack of Tracker instruments, with MIDI2Tracker and Tracker2MIDI. Nothing has been tested on a real Tracker yet: every build is experimental and based on the public source of Polyend's Tracker Community Edition firmware."
+     "blurb": "TrackerGM: 128 General MIDI instruments and 8 drum kits for the Tracker. MIDI2Tracker turns MIDI files into projects on them. Made from the public source of Polyend's Tracker Community Edition firmware and not yet tried on a real Tracker."
     }
    ]
   },
@@ -231,6 +231,11 @@
    "id": "minitrax",
    "label": "FM-1 (MiniTraxFM)",
    "device": "fm-1"
+  },
+  {
+   "id": "tracker",
+   "label": "Tracker",
+   "device": "tracker"
   }
  ],
  "deviceMenu": {
@@ -242,7 +247,8 @@
   "sh-4d": "SH-4d",
   "seqtrak": "SEQTRAK",
   "fm-1": "FM-1 (MiniTraxFM)",
-  "aira": "AIRA Compact (T-8, S-1)"
+  "aira": "AIRA Compact (T-8, S-1)",
+  "tracker": "Tracker"
  },
  "tools": [
   {
@@ -278,6 +284,11 @@
   {
    "name": "MiniTraxGM",
    "path": "m-vave/fm-1/pack/",
+   "kind": "pack"
+  },
+  {
+   "name": "TrackerGM",
+   "path": "polyend/tracker/pack/",
    "kind": "pack"
   },
   {
@@ -561,6 +572,17 @@
    ],
    "to": [
     "minitrax"
+   ]
+  },
+  {
+   "name": "MIDI2Tracker",
+   "path": "polyend/tracker/midi2tracker/",
+   "kind": "converter",
+   "from": [
+    "midi"
+   ],
+   "to": [
+    "tracker"
    ]
   },
   {

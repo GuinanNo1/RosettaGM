@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MIDI2Tracker: MIDI file to Polyend Tracker project</title>
+<meta name="description" content="MIDI2Tracker turns a Standard MIDI File into a complete project for Polyend Tracker, Tracker+ and Tracker Mini, with General MIDI sounds for every part, drum kits, song order, velocity and timing. Runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RosettaGM">
+<meta property="og:title" content="MIDI2Tracker: MIDI file to Polyend Tracker project">
+<meta property="og:description" content="MIDI2Tracker turns a Standard MIDI File into a complete project for Polyend Tracker, Tracker+ and Tracker Mini, with General MIDI sounds for every part, drum kits, song order, velocity and timing. Runs in your browser.">
+<meta property="og:url" content="https://guinanno1.github.io/RosettaGM/polyend/tracker/midi2tracker/">
+<meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RosettaGM logo: the words rosetta GM on a dark stone tablet">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" href="../../../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../../../site.webmanifest?v=2">
+<script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-m2tr')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
+<link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
+<link rel="stylesheet" href="../css/tracker.css?v=20261224a">
+</head>
+<body>
+<nav class="sitenav" aria-label="RosettaGM">
+  <div class="wrap">
+    <a class="brand" href="../../../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../../../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
+    <ul class="navgroups">
+      <li class="navgroup current">
+        <button type="button" aria-haspopup="true">Devices</button>
+        <ul class="navconv">
+          <li class="navhead"><a href="../../../ableton/">Ableton</a></li>
+          <li><a href="../../../ableton/move/">Move</a></li>
+          <li class="navhead"><a href="../../../akai/">Akai Professional</a></li>
+          <li><a href="../../../akai/mpc/">MPC (soon)</a></li>
+          <li class="navhead"><a href="../../../m-vave/">M-Vave</a></li>
+          <li><a href="../../../m-vave/fm-1/">FM-1</a></li>
+          <li class="navhead"><a href="../../../native-instruments/">Native Instruments</a></li>
+          <li><a href="../../../native-instruments/maschine/">Maschine and Maschine+</a></li>
+          <li class="navhead"><a href="../../../novation/">Novation</a></li>
+          <li><a href="../../../novation/circuit/">Circuit Tracks and Rhythm</a></li>
+          <li class="navhead"><a href="../../">Polyend</a></li>
+          <li><a href="../">Tracker</a></li>
+          <li class="navhead"><a href="../../../roland/">Roland</a></li>
+          <li><a href="../../../roland/aira/">AIRA Compact (T-8, S-1)</a></li>
+          <li><a href="../../../roland/t-8/">T-8</a></li>
+          <li><a href="../../../roland/sh-4d/">SH-4d</a></li>
+          <li class="navhead"><a href="../../../teenage-engineering/">Teenage Engineering</a></li>
+          <li><a href="../../../teenage-engineering/ep/">EP-133, EP-40 and EP-1320</a></li>
+          <li class="navhead"><a href="../../../yamaha/">Yamaha</a></li>
+          <li><a href="../../../yamaha/seqtrak/">SEQTRAK</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">General MIDI Packs</button>
+        <ul>
+          <li><a href="../../../novation/circuit/tracksgm/">TracksGM</a></li>
+          <li><a href="../../../novation/circuit/rhythmgm/">RhythmGM</a></li>
+          <li><a href="../../../ableton/move/pack/">MoveGM</a></li>
+          <li><a href="../../../teenage-engineering/ep/pack/">EP_GM</a></li>
+          <li><a href="../../../native-instruments/maschine/pack/">MaschineGM</a></li>
+          <li><a href="../../../roland/sh-4d/pack/">SH4dGM</a></li>
+          <li><a href="../../../m-vave/fm-1/pack/">MiniTraxGM</a></li>
+          <li><a href="../pack/">TrackerGM</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">MIDI Converters</button>
+        <ul class="navconv">
+          <li><a href="../../../converters/">Converter finder</a></li>
+          <li class="navhead">Make a MIDI file</li>
+          <li><a href="../../../novation/circuit/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../../../teenage-engineering/ep/ep2midi/">EP2MIDI</a></li>
+          <li><a href="../../../native-instruments/maschine/maschine2midi/">Maschine2MIDI</a></li>
+          <li><a href="../../../roland/t-8/t82midi/">t82MIDI</a></li>
+          <li><a href="../../../roland/aira/s1-2midi/">s1_2MIDI</a></li>
+          <li><a href="../../../roland/sh-4d/sh4d2midi/">SH4d2MIDI</a></li>
+          <li><a href="../../../yamaha/seqtrak/seqtrak2midi/">Seqtrak2MIDI</a></li>
+          <li class="navhead">Make for Move</li>
+          <li><a href="../../../ableton/move/midi2move/">MIDI2Move</a></li>
+          <li><a href="../../../ableton/move/circuit2move/">Circuit2Move</a></li>
+          <li><a href="../../../ableton/move/ep2move/">EP2Move</a></li>
+          <li class="navhead">Make for FM-1 (MiniTraxFM)</li>
+          <li><a href="../../../m-vave/fm-1/midi2minitrax/">MIDI2MiniTrax</a></li>
+          <li><a href="../../../m-vave/fm-1/circuit2minitrax/">Circuit2MiniTrax</a></li>
+          <li class="navhead">Make for Maschine</li>
+          <li><a href="../../../native-instruments/maschine/midi2maschine/">MIDI2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/circuit2maschine/">Circuit2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/ep2maschine/">EP2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/move2maschine/">Move2Maschine</a></li>
+          <li class="navhead">Make for Circuit</li>
+          <li><a href="../../../novation/circuit/midi2circuit/">MIDI2Circuit</a></li>
+          <li><a href="../../../novation/circuit/midi2rhythm/">MIDI2Rhythm</a></li>
+          <li><a href="../../../novation/circuit/circuit2circuit/">Circuit2Circuit</a></li>
+          <li class="navhead">Make for Tracker</li>
+          <li><a href="./" aria-current="page">MIDI2Tracker</a></li>
+          <li class="navhead">Make for AIRA Compact (T-8, S-1)</li>
+          <li><a href="../../../roland/aira/midi2aira/">MIDI2Aira</a></li>
+          <li class="navhead">Make for SH-4d</li>
+          <li><a href="../../../roland/sh-4d/midi2sh4d/">MIDI2SH4d</a></li>
+          <li><a href="../../../roland/sh-4d/circuit2sh4d/">Circuit2SH4d</a></li>
+          <li><a href="../../../roland/sh-4d/move2sh4d/">Move2SH4d</a></li>
+          <li class="navhead">Make for EP</li>
+          <li><a href="../../../teenage-engineering/ep/midi2ep/">MIDI2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/ep2ep/">EP2EP</a></li>
+          <li class="navhead">Make for SEQTRAK</li>
+          <li><a href="../../../yamaha/seqtrak/midi2seqtrak/">MIDI2Seqtrak</a></li>
+          <li><a href="../../../yamaha/seqtrak/tracks2seqtrak/">Tracks2Seqtrak</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+        <ul>
+          <li><a href="../../../novation/circuit/tracksdeck/">TracksDECK</a></li>
+          <li><a href="../../../novation/circuit/tracksmaker/">TracksMAKER (soon)</a></li>
+          <li><a href="../../../novation/circuit/rhythmdeck/">RhythmDECK</a></li>
+          <li><a href="../../../novation/circuit/rhythmmaker/">RhythmMAKER (soon)</a></li>
+          <li><a href="../../../roland/t-8/t8deck/">t8DECK</a></li>
+          <li><a href="../../../roland/aira/s1deck/">s1DECK</a></li>
+          <li><a href="../../../roland/sh-4d/sh4ddeck/">SH4dDECK</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Pack Trimming</button>
+        <ul>
+          <li><a href="../../../novation/circuit/circuittrim/">CircuitTrim</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>MIDI2Tracker <span>MIDI file → Polyend Tracker project</span> <em class="badge" title="Version of the MIDI2Tracker code running in this page">Experimental · <span id="version"></span></em></h1>
+    <p class="lede">Turn a Standard MIDI File into a project for Polyend's Tracker, Tracker+ or Tracker Mini that already sounds like the song: every part comes with its <a href="../pack/">TrackerGM</a> instrument.</p>
+    <p class="lede tip">The notes are spread over the eight sample tracks, with their velocity in the Volume column and their timing in the Micro-move column. The song is cut into patterns and put in order. The samples each part needs are cut to its key range and added to the project.</p>
+    <p class="alpha"><b>Not yet tried on a Tracker.</b> Made from the public source of Polyend's Tracker Community Edition firmware, which you need on your Tracker (1.1 or later). Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+  </div>
+</header>
+
+<main class="wrap m2tr">
+  <section class="panel" id="step-load">
+    <h2><span class="num">1</span> Load a MIDI file</h2>
+    <div class="modebar">
+      <label class="modeswitch big" title="Simple shows the main choices; Advanced shows every setting">
+        <span class="ms-simple">Simple</span>
+        <input type="checkbox" id="advanced" role="switch" aria-label="Advanced mode">
+        <span class="ms-adv">Advanced</span>
+      </label>
+      <p class="modenote simple-only">You're in <b>simple mode</b>. <b>Advanced</b> adds levels, finer steps, timing and how the samples are chosen.</p>
+      <p class="modenote adv">You're in <b>Advanced mode</b>: every setting is shown. Switch back to Simple at any time; your picks are kept.</p>
+      <p class="modenote changed" id="mode-changed" hidden></p>
+    </div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".mid,.midi,.rmi,.kar">
+      <span class="drop-main">Drop a MIDI file here, or <u>choose a file</u></span>
+      <span class="drop-sub">Type 0 or type 1 Standard MIDI Files. Nothing is uploaded; everything runs in your browser.</span>
+    </label>
+    <p class="status" id="load-status"></p>
+    <div class="summary" id="source"></div>
+  </section>
+
+  <section class="panel after-load" id="step-parts" hidden>
+    <h2><span class="num">2</span> Pick the tracks and sounds</h2>
+    <p class="hint">Press <b>1</b> to <b>8</b> to add a part to a track or take it off. A part on no track is left out.</p>
+    <p class="hint tip">A Tracker track plays one note at a time, so a part with chords uses several tracks, and parts can share one. The drums come first, then the bass, and the rest is shared out to lose as few notes as possible. Notes that don't fit borrow a track that is resting. ▶ plays a part alone.</p>
+    <div class="tablewrap">
+      <table class="tracks" id="parts">
+        <thead><tr><th>MIDI part</th><th class="c-track">Tracks</th><th>Channel</th><th>Sound</th><th class="c-num">Notes</th><th class="c-num">Left out</th><th>Range</th><th class="adv">Level</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p><button class="btn" id="reset" type="button">Put the tracks back</button></p>
+  </section>
+
+  <section class="panel after-load" id="step-preview" hidden>
+    <h2><span class="num">3</span> Check the song</h2>
+    <p class="hint tip">The preview plays the project's own samples and notes, one note at a time on each track, without the reverb. Patterns that repeat exactly are used again in the song list.</p>
+    <div class="m2tr-opts">
+      <label>For the <select id="model"><option value="og">original Tracker</option><option value="plus">Tracker+ or Tracker Mini</option></select></label>
+      <label>Tempo <input id="tempo" type="number" min="40" max="400" step="0.1"></label>
+      <label>Start at bar <input id="frombar" type="number" min="1" value="1"></label>
+      <label>Bars <input id="count" type="number" min="1" placeholder="all"></label>
+    </div>
+    <h3 class="m2tr-sub adv">Patterns and timing</h3>
+    <div class="m2tr-opts adv">
+      <label>Pattern length <select id="patbars"></select></label>
+      <label>Each step is <select id="grid"><option value="16">a 16th note</option><option value="32">a 32nd note (double tempo)</option></select></label>
+      <label>Timing <select id="timing"><option value="tidy">tidy: small offsets snap to the step</option><option value="exact">exactly as played</option><option value="grid">all on the grid</option></select></label>
+      <label><input type="checkbox" id="fill" checked> Borrow resting tracks for notes that don't fit</label>
+    </div>
+    <h3 class="m2tr-sub adv">Sounds</h3>
+    <div class="m2tr-opts adv">
+      <label>Instruments <select id="zones"><option value="ranges">one per key range (best sound)</option><option value="one">one per part (easier to edit)</option></select></label>
+      <label>Drum kit <select id="kit"><option value="all">all 47 drums</option><option value="used">only the drums used</option></select></label>
+      <label><input type="checkbox" id="reverb" checked> Reverb from the file</label>
+    </div>
+    <div class="transport">
+      <button class="btn primary" id="play" type="button">Play preview</button>
+      <span class="status" id="play-status"></span>
+    </div>
+    <ul class="warnings" id="warnings"></ul>
+    <p class="hint">Each column is one pattern. Click it to play from there.</p>
+    <div class="m2tr-map" id="map" tabindex="0" aria-label="Song map"></div>
+  </section>
+
+  <section class="panel after-load" id="step-save" hidden>
+    <h2><span class="num">4</span> Save and load on the Tracker</h2>
+    <div class="buildrow"><button class="btn primary big" id="build" type="button">Download the project (.zip)</button></div>
+    <p class="status" id="build-status" role="status"></p>
+    <ol class="hint steps">
+      <li>Unzip the download. Copy the folder inside <code>Projects</code> into the <code>Projects</code> folder on the Tracker's SD card.</li>
+      <li>On the Tracker, open it from <b>File</b> with <b>Open Project</b>.</li>
+      <li>Go to <b>Song</b> and play from the start.</li>
+    </ol>
+    <h3 class="m2tr-sub">What comes across</h3>
+    <ul class="hint">
+      <li>Notes with their velocity, length and timing, tempo changes, the order of the song, and each part's sound, volume, pan and reverb as they are at its first note.</li>
+      <li><b>Not carried:</b> pitch bend, later program and controller changes, and notes beyond eight at once.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap sitefoot">
+  <p>Not affiliated with Polyend; "Tracker", "Tracker+" and "Tracker Mini" are products of Polyend. The sounds are from GeneralUser GS by S. Christian Collins. File-format facts come from the <a href="https://github.com/polyend/tracker-ce">Polyend Tracker Community Edition</a> source (MIT licence). Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+</footer>
+<script type="module" src="../js/m2tr-app.js?v=20261224a"></script>
+<script type="module" src="../../../js/loadstep.js?v=20261224mt"></script>
+</body>
+</html>
