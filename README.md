@@ -9,7 +9,7 @@ General MIDI as a common language for grooveboxes. Like the Rosetta Stone, every
 | **MoveGM**: Ableton Move | MoveGM sound pack, MIDI2Move and Circuit2Move converters: see [`ableton/move/README.md`](ableton/move/README.md) | For testing |
 | **EP_GM**: Teenage Engineering EP-40 Riddim (EP-133 later) | Rhythm2EP (Circuit Rhythm to EP-40, web page and command line): see [`teenage-engineering/ep/README.md`](teenage-engineering/ep/README.md) | For testing |
 | **MaschineGM**: Native Instruments Maschine (Maschine 2, Maschine+, Mk3) | Maschine2MIDI (Maschine 2 project to General MIDI file): see [`native-instruments/maschine/README.md`](native-instruments/maschine/README.md) | For testing |
-| **TrackerGM**: Polyend Tracker, Tracker+ and Tracker Mini (Community Edition firmware) | File-format reader and writer; GM pack and converters planned: see [`polyend/tracker/README.md`](polyend/tracker/README.md) | In development |
+| **TrackerGM**: Polyend Tracker, Tracker+ and Tracker Mini (Community Edition firmware) | TrackerGM pack and MIDI2Tracker: see [`polyend/tracker/README.md`](polyend/tracker/README.md) | Experimental, not yet tried on a Tracker |
 | **T8GM**: Roland T-8 (AIRA Compact) | MIDI2t8 (MIDI file -> T-8 patterns): see [`roland/t-8/README.md`](roland/t-8/README.md) | For testing |
 | **SeqtrakGM**: Yamaha SEQTRAK | SEQTRAK Probe (read-only report and log from a connected SEQTRAK): see [`yamaha/seqtrak/README.md`](yamaha/seqtrak/README.md) | Early research |
 

@@ -25,7 +25,7 @@ same ARM struct layout, and CE saves 16-track patterns everywhere.
 
 | | Original Tracker | Tracker+ / Mini |
 |---|---|---|
-| Sample RAM (`SAMPLE_MEMORY_SIZE`) | 11.25 MB | about 48 MB (60 MB minus buffers and a 6 MB synth pool) |
+| Sample RAM (`SAMPLE_MEMORY_SIZE`) | 11.25 MB | about 53.8 MB (CE 1.1.1) |
 | Stereo samples | yes | yes |
 | SD streaming of samples ≥ 256 KB (CE) | one-shot and loops | also slice and beat slice |
 | Synth tracks (`.psyn` engines) | no | 3 parts |
@@ -177,3 +177,22 @@ The 48 instruments are not in `project.mt`: each is its own `.pti`.
 
 `.mod` and `.it` modules (one sample per instrument; multisample IT instruments collapse to one
 sample) and WAV files at any bit depth and rate (resampled to 44.1 kHz). It exports `.mod`.
+
+## What the firmware does with the values (CE 1.1.1, read 24 Dec 2026)
+
+Worked out from the source for MIDI2Tracker; none of it has been measured on a Tracker.
+
+- **Struct layouts are unchanged** from CE 1.0's project 18, instrument 9 and pattern 6 (`tools/dump_layout.py` gives the
+  same JSON). 1.1.1 checks instrument files more strictly (header, type, version, size); ours pass those checks.
+- **Volume:** 50 is 0 dB and each step is about 0.48 dB, so 1 is -24 dB and 100 is +24 dB. A step's volume **replaces** the
+  instrument's; it isn't multiplied with it. Extra headroom (on in new projects) halves every sample. Pan is linear, 50 is the middle.
+- **Pitch:** a sample plays at its own pitch on note 60, which the Tracker shows as C5. Tune reaches 24 semitones either way,
+  and Tune resample is added to it. Notes stop at 119.
+- **Micro-move** m delays a note, or a note off, by `trunc((m + 1) * 47 / 100) + 1` of the step's 48 ticks. The original
+  Tracker's version differs by up to a tick.
+- **Gate length** v ends a note after `v * 47 / 100` ticks.
+- **Tempo effect** v sets 2v BPM, for v from 5 to 200, and lasts until playback stops. **A value of 4 or less stops playback.**
+- **Snap to zero** moves each loop point to the nearest zero crossing within 64 frames, each on its own, so it can change a
+  loop's length. `cutZone()` in `tgm.js` moves both loop ends to the same crossing of the wave first, and the test runs the
+  same search over every loop to show that none moves.
+- **Beat Slice:** note 24 + n plays slice n, so General MIDI drum g is on Tracker note g - 11 in a TrackerGM kit.

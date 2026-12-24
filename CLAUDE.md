@@ -105,8 +105,11 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
   handoff and plan `polyend/tracker/docs/trackergm-status.md`. Test: `node polyend/tracker/tests/tracker_format.mjs`.
 - After a CE update, re-run `python3 polyend/tracker/tools/dump_layout.py <tracker-ce>` (arm-none-eabi-g++)
   and the test. Copy no CE code into the repo.
-- Ian doesn't own a Tracker; a friend tests on hardware. Site: overview `polyend/tracker/index.html` ("Coming soon",
-  untested and experimental, based on the CE source), home page panel and Devices menu entry (8 Dec 2026).
+- TrackerGM 0.1 (`pack/`) and MIDI2Tracker 0.1 (`midi2tracker/`), 24 Dec 2026: sounds `js/tgm.js` + `data/trackergm.json` (cut from the
+  EP_GM WAVs; kits in `pack/kits/`; made by `tools/make_trackergm.py`), converter `js/m2tr-core.js`, preview `js/tgm-play.js`. Tests
+  `node polyend/tracker/tests/m2tr_check.mjs [song.mid]`, `tracker_page_check.cjs <song.mid>` (port 8765).
+- Ian doesn't own a Tracker; a friend tests on hardware. Test 2 (`docs/tracker-hw-test-2.md`) is waiting for them; everything is
+  labelled experimental until then.
 
 ## Roland T-8: where things are
 
