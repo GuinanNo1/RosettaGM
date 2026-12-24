@@ -228,6 +228,7 @@ export function parseMidi(buffer) {
     format,
     ppq,
     tempo: tempos.length ? tempos[0].bpm : 120,
+    tempos: tempos.map((t) => ({ tick: t.tick, bpm: t.bpm })),   // every tempo event (MIDI2Tracker follows them)
     tempoChanges: tempos.filter((t, i) => i > 0 && Math.abs(t.bpm - tempos[i - 1].bpm) > 0.5).length,
     timeSig: timeSigs.length ? { num: timeSigs[0].num, den: timeSigs[0].den } : { num: 4, den: 4 },
     timeSigChanges: timeSigs.filter((s, i) => i > 0 && (s.num !== timeSigs[i - 1].num || s.den !== timeSigs[i - 1].den)).length,
@@ -330,7 +331,7 @@ export function alignToMeter(song) {
   const moved = (n) => ({ ...n, tick: n.tick + pad });
   const later = song.timeSigs.slice(song.timeSigs.findIndex((s) => s.tick === meter.tick && s.num === meter.num && s.den === meter.den));
   const out = { ...song, timeSig: { num: meter.num, den: meter.den }, lengthTicks: song.lengthTicks + pad,
-    timeSigs: song.timeSigs.map(moved),
+    timeSigs: song.timeSigs.map(moved), tempos: (song.tempos ?? []).map((t, i) => (i || t.tick ? moved(t) : t)),
     timeSigChanges: later.filter((s, i) => i > 0 && (s.num !== later[i - 1].num || s.den !== later[i - 1].den)).length,
     sources: song.sources.map((s) => ({ ...s, notes: s.notes.map(moved) })) };
   if (song.collapsed) out.collapsed = song.collapsed.map(moved);

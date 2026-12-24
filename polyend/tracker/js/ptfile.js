@@ -9,12 +9,12 @@
 //
 // Part of RosettaGM (MPL-2.0). No Tracker code is copied; offsets and defaults are facts read from it.
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 
 export const PROJECT_FILE_VERSION = 18;
 export const INSTRUMENT_FILE_VERSION = 9;
 export const PATTERN_FILE_VERSION = 6;
-export const FW_VERSION = [1, 1, 0, 255]; // fwVersion bytes we stamp (CE 1.1.0, release)
+export const FW_VERSION = [1, 1, 1, 255]; // fwVersion bytes we stamp (CE 1.1.1, release)
 
 export const SAMPLE_INSTRUMENTS = 48; // instrument slots per project (sample instruments)
 export const MIDI_INSTRUMENT_BASE = 48; // step.instrument 48..63 = MIDI channels 1..16
