@@ -5,13 +5,15 @@ General MIDI as a common language for grooveboxes. Like the Rosetta Stone, every
 
 | Device family | Packs and tools | Status |
 |---|---|---|
-| **CircuitGM**: Novation Circuit Tracks and Circuit Rhythm | TracksGM, RhythmGM, MIDI2Circuit, MIDI2Rhythm, Circuit2MIDI, TracksDECK, CircuitTrim: see [`novation/circuit/README.md`](novation/circuit/README.md) | Ready / alpha |
-| **MoveGM**: Ableton Move | MoveGM sound pack, MIDI2Move and Circuit2Move converters: see [`ableton/move/README.md`](ableton/move/README.md) | For testing |
-| **EP_GM**: Teenage Engineering EP-40 Riddim (EP-133 later) | Rhythm2EP (Circuit Rhythm to EP-40, web page and command line): see [`teenage-engineering/ep/README.md`](teenage-engineering/ep/README.md) | For testing |
-| **MaschineGM**: Native Instruments Maschine (Maschine 2, Maschine+, Mk3) | Maschine2MIDI (Maschine 2 project to General MIDI file): see [`native-instruments/maschine/README.md`](native-instruments/maschine/README.md) | For testing |
-| **TrackerGM**: Polyend Tracker, Tracker+ and Tracker Mini (Community Edition firmware) | File-format reader and writer; GM pack and converters planned: see [`polyend/tracker/README.md`](polyend/tracker/README.md) | In development |
-| **T8GM**: Roland T-8 (AIRA Compact) | MIDI2t8 (MIDI file -> T-8 patterns): see [`roland/t-8/README.md`](roland/t-8/README.md) | For testing |
-| **SeqtrakGM**: Yamaha SEQTRAK | SEQTRAK Probe (read-only report and log from a connected SEQTRAK): see [`yamaha/seqtrak/README.md`](yamaha/seqtrak/README.md) | Early research |
+| **CircuitGM**: Novation Circuit Tracks and Circuit Rhythm | TracksGM and RhythmGM packs; MIDI2Circuit, MIDI2Rhythm, Circuit2MIDI, Circuit2Circuit; TracksDECK, RhythmDECK; CircuitTrim: see [`novation/circuit/README.md`](novation/circuit/README.md) | Ready / for testing |
+| **MoveGM**: Ableton Move | MoveGM pack; MIDI2Move, Circuit2Move, EP2Move: see [`ableton/move/README.md`](ableton/move/README.md) | For testing |
+| **EP_GM**: Teenage Engineering EP-40, EP-133 and EP-1320 (tested on an EP-40) | EP_GM pack; MIDI2EP, Rhythm2EP, Tracks2EP, EP2EP, EP2MIDI: see [`teenage-engineering/ep/README.md`](teenage-engineering/ep/README.md) | For testing |
+| **MaschineGM**: Native Instruments Maschine and Maschine+ | MaschineGM pack; Maschine2MIDI, MIDI2Maschine, Circuit2Maschine, EP2Maschine, Move2Maschine: see [`native-instruments/maschine/README.md`](native-instruments/maschine/README.md) | For testing |
+| **SH4dGM**: Roland SH-4d | SH4dGM tones; MIDI2SH4d, Circuit2SH4d, Move2SH4d, SH4d2MIDI; SH4dDECK: see [`roland/sh-4d/docs/sh4d-handoff.md`](roland/sh-4d/docs/sh4d-handoff.md) | For testing |
+| **Roland AIRA Compact**: T-8 and S-1 | MIDI2Aira (both machines); s1DECK, s1_2MIDI; t8DECK, t82MIDI: see [`roland/aira/docs/aira-status.md`](roland/aira/docs/aira-status.md) and [`roland/t-8/README.md`](roland/t-8/README.md) | For testing |
+| **SeqtrakGM**: Yamaha SEQTRAK | SEQTRAK Probe, Seqtrak2MIDI; MIDI2Seqtrak, Tracks2Seqtrak (drafts): see [`yamaha/seqtrak/README.md`](yamaha/seqtrak/README.md) | Early research |
+| **M-Vave FM-1** with the MiniTraxFM firmware | MiniTraxGM sounds, MIDI2MiniTrax: see the handoffs in [`m-vave/fm-1/docs/`](m-vave/fm-1/docs/) | For testing |
+| **TrackerGM**: Polyend Tracker, Tracker+ and Tracker Mini (Community Edition firmware) | File-format reader and writer; GM pack and converters planned: see [`polyend/tracker/README.md`](polyend/tracker/README.md) | Coming soon |
 
 RosettaGM grew out of the CircuitGM repository (21 Nov 2026) and keeps its full history. The old CircuitGM addresses redirect to their new places under `novation/circuit/`.
 
@@ -42,12 +44,15 @@ Each device family has its own folder with its pages, code, data, docs and tests
 | `css/app.css`, `favicon.svg` (with `favicon.ico`, the PNG icons and `site.webmanifest`) | Styles shared by every page, including the site menu, and the site icons. |
 | `img/brand/` | RosettaGM logos, each with a dark-mode version: mark (the stone), horizontal (stone beside the text), stacked (text on the stone), vertical (stone above the text); SVG, text set in Montserrat Bold (OFL) as outlines. `rosetta-gm-stone.svg` is the crack-free mark used in the menu and favicons. |
 | `novation/circuit/` | CircuitGM: Novation Circuit Tracks and Circuit Rhythm packs and tools ([README](novation/circuit/README.md)). |
-| `ableton/move/` | MoveGM: Ableton Move sound pack, MIDI2Move and Circuit2Move ([README](ableton/move/README.md)). |
-| `teenage-engineering/ep/` | EP_GM: Teenage Engineering EP series format notes and Rhythm2EP ([README](teenage-engineering/ep/README.md)). |
-| `native-instruments/maschine/` | MaschineGM: Maschine project format notes and Maschine2MIDI ([README](native-instruments/maschine/README.md)). |
+| `ableton/move/` | MoveGM: Ableton Move sound pack and converters ([README](ableton/move/README.md)). |
+| `teenage-engineering/ep/` | EP_GM: Teenage Engineering EP series sound set, converters and format notes ([README](teenage-engineering/ep/README.md)). |
+| `native-instruments/maschine/` | MaschineGM: Maschine sound pack, converters and project format notes ([README](native-instruments/maschine/README.md)). |
 | `polyend/tracker/` | TrackerGM: Polyend Tracker file formats, reader and writer ([README](polyend/tracker/README.md)). |
-| `roland/t-8/` | T8GM: Roland T-8 pattern files and MIDI2t8 ([README](roland/t-8/README.md)). |
-| `yamaha/seqtrak/` | SeqtrakGM: Yamaha SEQTRAK research and the read-only SEQTRAK Probe ([README](yamaha/seqtrak/README.md)). |
+| `roland/t-8/` | T8GM: Roland T-8 pattern files, t8DECK and t82MIDI ([README](roland/t-8/README.md)). |
+| `roland/aira/` | Roland AIRA Compact: MIDI2Aira (T-8 and S-1), s1DECK, s1_2MIDI. |
+| `roland/sh-4d/` | SH4dGM: Roland SH-4d tones, converters and SH4dDECK. |
+| `m-vave/fm-1/` | M-Vave FM-1 with MiniTraxFM: sounds and converters. |
+| `yamaha/seqtrak/` | SeqtrakGM: Yamaha SEQTRAK Probe and live USB tools ([README](yamaha/seqtrak/README.md)). |
 
 Device folders sit under their manufacturer (`<maker>/<device>/`). The menus, home page cards, Converter finder grid, manufacturer pages and redirects from the old addresses are all generated from one list, [`data/site.json`](data/site.json): edit it and run `python3 tools/build_site.py` from the repo root. A new groovebox is one entry there plus its own folder. See [`docs/site-structure.md`](docs/site-structure.md).
 
@@ -56,4 +61,4 @@ Device folders sit under their manufacturer (`<maker>/<device>/`). The menus, ho
 - **Samples:** [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) by S. Christian Collins; each family's README says where they are used and where the licence is kept.
 - **Circuit project-format code and research:** [circuit-tracks-tools](https://github.com/namirsab/circuit-tracks-tools) by Namir Sayed-Ahmad Baraza (MIT) and [ncstool](https://github.com/Ondrysak/ncstool).
 - **Other code:** this repository's licence (MPL-2.0, see `LICENSE`).
-- Not affiliated with Novation, Focusrite or Ableton. "Circuit Tracks", "Circuit Rhythm" and "Components" are trademarks of Focusrite; "Move" and "Live" of Ableton; "EP-40" and "EP-133" of Teenage Engineering.
+- Not affiliated with any of the manufacturers named here. "Circuit Tracks", "Circuit Rhythm" and "Components" are trademarks of Focusrite; "Move" and "Live" of Ableton; "EP-40" and "EP-133" of Teenage Engineering; other product names are trademarks of their owners.

@@ -1,4 +1,4 @@
-# CircuitGM Circuit to MIDI Converter (Circuit2MIDI), alpha 0.9
+# CircuitGM Circuit to MIDI Converter (Circuit2MIDI), alpha 0.9.1
 
 **Try it:** https://guinanno1.github.io/RosettaGM/novation/circuit/circuit2midi/
 
@@ -16,6 +16,6 @@ The reverse of MIDI2Circuit. A web page that opens a Novation Components pack fo
 
 It runs entirely in the browser. The Circuit Rhythm project format was worked out for this page from a hardware-saved project; see [`docs/circuit-rhythm-format.md`](../docs/circuit-rhythm-format.md).
 
-**Still to confirm on hardware:** the triplet step lengths, what the per-track bit mask in each Circuit Rhythm scene does (offered as an unconfirmed option), and that scene length follows the longest chain.
+**Still to confirm on hardware:** the triplet step lengths, and which octave the Circuit Tracks sends MIDI 1 and 2 at. (The per-track bit mask in each scene is its track mutes, confirmed 18 Dec 2026.)
 
 Part of [CircuitGM](../README.md). The page is `index.html` and `help.html` in this folder; its code is shared with MIDI2Circuit in [`../js/`](../js/) (see the file list in the main README).

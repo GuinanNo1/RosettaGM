@@ -1,13 +1,13 @@
 # EP_GM sound set: status and next steps
 
-Handoff written 4 Dec 2026 (pack version **0.2**); **0.3** on 5 Dec 2026 (decays baked in, Clavinet fixed: see below). Format notes: [ep-file-formats.md](ep-file-formats.md),
+Handoff written 4 Dec 2026 (pack version **0.2**); current sound set **0.5** (5 Dec 2026: see below). Format notes: [ep-file-formats.md](ep-file-formats.md),
 "Multisamples and loops".
 
 ## What it is
 
 One EP sound per General MIDI program (bank 0, 128 instruments), made from GeneralUser GS by
 S. Christian Collins (licence in `pack/EP_GM/LICENSE-GeneralUser-GS.txt`). Tracks2EP uses them for
-MIDI 1 and 2 (0.8); MIDI2EP will use them for every MIDI channel.
+MIDI 1 and 2 (0.8); MIDI2EP uses them for every MIDI channel.
 
 - Files: `teenage-engineering/ep/pack/EP_GM/inst/NNN Name.wav` (about 89 MB in all since 0.3), listed in
   `teenage-engineering/ep/data/epgm-manifest.json` (`program`, `name`, `root` 60, `multi`, `file`, `regions`,

@@ -8,7 +8,7 @@ import { writeZipDeflate } from '../../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
 import { PPQ } from '../m2ms-core.js?v=20261224ls';
 import { PPQ as CPPQ } from '../../../../novation/circuit/js/song.js';
-import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION, planRenders, useRenders, rendersUsed, scaleWav } from '../c2ms-core.js?v=20261224ls';
+import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION, planRenders, useRenders, rendersUsed, scaleWav } from '../c2ms-core.js?v=20261224dc';
 import { renderJobs } from '../../../../novation/circuit/js/c2c/render.js?v=20261202c2c2';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
@@ -321,12 +321,12 @@ $('#build').addEventListener('click', async () => {
       'Copy the Projects folder into your Maschine user folder (on the Maschine+ SD card:',
       'Native Instruments/Maschine 3/). The project and its samples folder go side by side.',
       ...(soundsUsed(r).length ? ['', 'It also plays these MaschineGM sounds, which must be in that folder\'s Sounds folder:', ...soundsUsed(r).map((n) => `  ${n}`),
-        'The MaschineGM pack: https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.1/MaschineGM-v0.1.zip'] : []),
+        'The MaschineGM pack: https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.2/MaschineGM-v0.2.zip'] : []),
       '',
       'Groups (Circuit track -> group, sound on pad 1):',
       ...r.groups.map((g, i) => `  ${GROUPS[i]}: ${g.track.label} -> ${g.rendered ? `${g.sound} (rendered from the patch, ${g.renders.length} samples)` : g.sound ?? '(no sample)'} (${state.muted.has(i) ? 'muted, no notes' : `${g.notes.length} notes`})`),
       '',
-      `Circuit scene order: ${an.order.map((s) => s + 1).join(', ')}. Scene n on the Maschine is the Circuit's scene n: in Ideas view, press a scene, then play.`,
+      `Circuit scene order: ${an.order.map((s) => s + 1).join(', ')}. Scene n on the Maschine is the Circuit's scene n. Song view plays Scenes 1, 2, 3... in number order; in Ideas view, press a scene, then play.`,
       'Patterns use the Circuit\'s numbers: pattern 3 is the Circuit\'s pattern 3; chains such as "1-3" are in patterns 9-16. Unused slots are named Empty.',
       ...(r.scenes ? ['', 'Scenes (group: pattern):', ...r.scenes.map((sc, s) => sc && `  Scene ${s + 1}: ${sc.map((k, g) => (k == null ? null : `${GROUPS[g]} ${r.groups[g].patterns[k].name}`)).filter(Boolean).join(', ') || '(empty)'}`).filter(Boolean)] : []),
       '',

@@ -4,7 +4,7 @@
 // instruments, GM-style: 36 kick, 38 snare, 42 closed hat ...).
 import { stepsPerBar } from '../../../novation/circuit/js/midifile.js';
 
-export const VERSION = '0.7.1';
+export const VERSION = '0.7.2';
 export const PATTERNS = 128;
 export const REC = 18988;           // PRFd record size
 const STEPS_AT = 0x92c, STEP = 52, PART_STEPS = 64 * STEP;
@@ -80,6 +80,7 @@ export const kitProgram = (idx, t) => (t ? idx.gmKits.find((k) => k.kit === t)?.
 const CAT_GM = { Bell: 14, 'Synth Bass': 38, 'Synth Lead': 81, 'Synth Brass': 62, 'Synth Pad/Str': 89, 'Synth PolyKey': 4, 'Synth FX': 99, 'Synth Seq/Pop': 81, Pulsating: 90, Hit: 55, User: 81 };
 export function gmProgram(t, idx) {
   if (!t) return 81;
+  if (t.sh4dgm) return t.pc;                   // SH4dGM user tone n = GM program n
   const back = idx ? idx.gm.indexOf(t) : -1;   // the first GM program SH4dGM maps to this tone
   if (back >= 0) return back;
   const n = t.name.toLowerCase();

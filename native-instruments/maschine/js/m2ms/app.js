@@ -8,7 +8,7 @@
 import { parseMidi, inMainMeter, meterWarnings, GM_NAMES, collapsedNote } from '../../../../novation/circuit/js/midifile.js?v=20261224mt';
 import { readZip, writeZipDeflate } from '../../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
-import { arrange, buildProject, previewSong, soundsUsed, withKits, isKit, SECTION_BARS, VERSION } from '../m2ms-core.js?v=20261224mt';
+import { arrange, buildProject, previewSong, soundsUsed, withKits, isKit, SECTION_BARS, VERSION } from '../m2ms-core.js?v=20261224dc';
 import { SongPreview } from '../m2mid/preview.js?v=20261219pk';
 import { audio } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
 
@@ -345,7 +345,7 @@ $('#build').addEventListener('click', async () => {
       'The MaschineGM pack: https://github.com/GuinanNo1/RosettaGM/releases/download/maschinegm-v0.2/MaschineGM-v0.2.zip',
       '',
       r.split
-        ? `The song is cut into ${r.sections.length} patterns of ${r.per} bars: Pattern n of each group plays in Scene n. Play the scenes in order in Ideas view (or arrange them in Song view).`
+        ? `The song is cut into ${r.sections.length} patterns of ${r.per} bars: Pattern n of each group plays in Scene n. Press play in Song view: the scenes are already in order there.`
         : 'Each group plays the whole song as its Pattern 1, in Scene 1.',
       '',
       'Groups:',
