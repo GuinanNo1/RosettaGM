@@ -14,12 +14,13 @@ Each tool page shows its version next to its status badge, so you can tell which
 | Circuit2Circuit | 0.9.1 | For testing · v0.9.1 |
 | CircuitTrim | 0.6.1 | alpha 0.6.1 |
 | TracksDECK (was PatchWorker) | 0.39.1 | For testing · v0.39.1 (title line under the menu) |
-| RhythmDECK | 0.10.4 | For testing · v0.10.4 (title line under the menu) |
+| RhythmDECK | 0.11 | For testing · v0.11 (title line under the menu) |
 | TracksMAKER, RhythmMAKER | – | Coming soon (placeholder pages) |
 
 Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 
 ## RhythmDECK
+- **0.11** (24 Dec 2026): Distortion follows the Circuit Rhythm recordings, in level (within 0.15 dB) and harmonics (`js/rd/fxlaws.js`); it was the Circuit Tracks drums' and up to 5 dB too loud. Grid FX view plays Beat Repeat, Reverser and Gater on the whole mix: hold a pad, or light Latch (pad 16) to keep them on; pads show their rate. They follow the User Guide's description and aren't compared with the hardware yet; the other four types need the recording first (`tools/rhythm-calibration/calibrate_fx.py`). Tests `tests/rd_fx.mjs`, `tests/ui_rhythmdeck_gridfx.cjs`.
 - **0.10.4** (24 Dec 2026): a `.circuitrhythmpack` can be dropped anywhere on the page (audio files still go on a slot of the Samples list); a Circuit Tracks pack gets a message naming TracksDECK. `js/pw/infotip.js` now hands on the shared `js/infotip.js` at the root.
 - **0.10.3** (24 Dec 2026): the i button shows in every view (it was missing in Mixer, FX, Patterns and others until there were unsaved edits), and a track button keeps you in the Drum grid, Piano roll, Tracker or Waveform, as in TracksDECK (Ian). Help page (`rhythmdeck/help.html`, Ian), in the style of the TracksDECK one. Zoomed in, the Drum grid and Piano roll follow the play head, e.g. to steps 17-32 (Ian; `js/pw/followhead.js`, test `tests/ui_gridfollow.cjs`).
 - **0.10.2** (24 Dec 2026): help and tooltips checked against the page (Ian): Sample and Note views say a click hears a hit and a double-click removes it, Mixer view explains Mute Recall and the scene colours, and buttons no longer promise what isn't built.

@@ -169,7 +169,7 @@
     <tr><th>Patterns</th><td>One column per track, patterns 1 to 4 (▼ ▲ for 5 to 8). Lit pads play. Click a pattern to play it; Shift-click another to chain up to it. <b>Double-click</b> one to edit it in the drum grid or piano roll. Your choice replaces the scene until you choose a scene again.</td></tr>
     <tr><th>Tempo</th><td>Tempo (40 to 240 BPM), swing (20 to 80%) and <b>Tap</b> (also Shift + Tempo/Swing).</td></tr>
   </table>
-  <p><b>Not built yet:</b> slice playback (the setting is kept, the whole sample plays), hearing or editing Grid FX (they are kept as saved), Drum Pads' repeat rates, Packs, Setup, Click, Mutate and View Lock. Sample Rec needs the Rhythm itself.</p>
+  <p><b>Not built yet:</b> slice playback (the setting is kept, the whole sample plays), editing Grid FX (they are kept as saved), Drum Pads' repeat rates, Packs, Setup, Click, Mutate and View Lock. Sample Rec needs the Rhythm itself.</p>
 
   <h2 id="editing">Editing steps</h2>
   <p>The top two rows are the steps of the pattern the track plays. Edits are heard straight away. The display says <b>edited, not saved</b> until you Save; <b>Revert project</b> drops the edits.</p>
@@ -214,6 +214,7 @@
     <tr><th>Levels and pans</th><td>In Mixer view the knobs and the faders set each track's level; <b>▼</b> makes the knobs pan, <b>▲</b> goes back.</td></tr>
     <tr><th>Mutes</th><td>Top row. <b>Pad 9, Mute recall:</b> when lit, each scene brings back the mutes stored with it.</td></tr>
     <tr><th>Scenes</th><td>Bottom rows. White: stored; green: in the chain; pulsing: matches the patterns chosen.<br><b>Play:</b> click it. <b>Store</b> the patterns playing and the mutes: Shift-click it. <b>Chain:</b> double-click the first (it flashes), then click the last; click any scene to end the chain. <b>Clear</b> or <b>Duplicate</b> first clears or copies scenes.</td></tr>
+    <tr><th>Grid FX</th><td>Press Mixer again. Hold a pad for Beat Repeat, Reverser or Gater on the whole mix; with <b>Latch</b> lit it stays on until you press it again. One effect of each type at a time. The dimmed types aren't heard yet.</td></tr>
     <tr><th>FX</th><td>Rows 1-2: 16 delay presets; row 3: 8 reverb presets (bright: the project's). The knobs and faders set each track's send; pressing a preset, or <b>Reverb sends / Delay sends</b>, chooses which. Pad 25 turns FX on or off.</td></tr>
     <tr><th>Side Chain</th><td>Press FX again. Rows 3 and 4 are two tracks (▼ ▲ for the others): Off, or presets 1-7. The top row chooses the track whose hits duck them. A muted track doesn't duck.</td></tr>
     <tr><th>Recorded movements</th><td>With <b>Clear</b> on, turning a knob in Mixer or FX view deletes that track's recorded movements in the pattern playing.</td></tr>
@@ -265,10 +266,10 @@
   </table>
 
   <h2 id="sound">How close is the browser sound?</h2>
-  <p>It is an approximation; the hardware has the last word. Levels, pans, sends, velocity, Tune, Start, Length, Slope, the filters and Resonance follow measurements of a real Circuit Rhythm. Known differences:</p>
+  <p>It is an approximation; the hardware has the last word. Levels, pans, sends, velocity, Tune, Start, Length, Slope, Distortion, the filters and Resonance follow measurements of a real Circuit Rhythm. Known differences:</p>
   <ul>
-    <li>Distortion, the reverb and the delay are still the Circuit Tracks'. Side chain shapes are estimates.</li>
-    <li>Grid FX aren't heard, and Slice mode plays the whole sample.</li>
+    <li>The reverb and the delay are still the Circuit Tracks'. Side chain shapes are estimates.</li>
+    <li>Of the Grid FX, only Beat Repeat, Reverser and Gater are heard, built from the User Guide's description. Slice mode plays the whole sample.</li>
     <li>A step without a recorded knob value plays at the knob's position. The Rhythm keeps the last recorded value until you turn the knob.</li>
   </ul>
 

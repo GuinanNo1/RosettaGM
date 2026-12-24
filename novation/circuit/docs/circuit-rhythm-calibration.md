@@ -50,7 +50,13 @@ Both are linear across the sample: start = `v/127` of the sample and length = `v
 | v | 16 | 32 | 48 | 64 | 80 | 96 | 112 | 127 |
 |---|---|---|---|---|---|---|---|---|
 | level dB | +0.3 | +0.8 | +1.3 | +2.1 | +2.8 | +3.4 | +3.8 | +4.0 |
-| THD % | 3 | 8 | 15 | 25 | 36 | 47 | 54 | 56 |
+| THD % | 2.4 | 6 | 11 | 19 | 28 | 36 | 41 | 43 |
+
+The THD row was corrected on 24 Dec 2026: the analysis had read it 1.31 times too high (3, 8, 15, 25, 36, 47, 54, 56). Corrected,
+it agrees with calibration set 9 (`circuit-rhythm-format.md`), recorded separately, to 0.3 dB. At 127 the sine is
+almost a square wave (harmonics 2-10 of a square are 43%), 4 dB louder than the clean sine: a clipper whose
+ceiling stays near the sine's peak. RhythmDECK 0.11 follows both rows (`js/rd/fxlaws.js`); the
+exact shape of the curve, and whether velocity comes before it, are in the next recording.
 
 ## FX sends (CC 31 reverb, CC 32 delay)
 Both are **linear amplitude** (+6 dB per doubling), at the SWEEPS project's reverb and delay settings and 60 BPM.
@@ -66,6 +72,20 @@ Below 64 it is a low-pass and above 64 a high-pass. At the default resonance the
 - LP: `Hz ~ 749 * 2^((v - 32) / 6.8)`. HP: `Hz ~ 944 * 2^((v - 96) / 7.1)`. That is twice as steep per step as the track filters.
 - The extremes: 0 is about -70 dB (closed) and 127 about -9 dB on noise.
 
-## Not measured yet
-Reverb type/decay/damping and delay time/feedback (NRPN), the Dipper (side-chain), the Grid FX
-(CC 39-65), playback modes and reverse, and the master compressor.
+## Next recording: the effects
+`tools/rhythm-calibration/calibrate_fx.py` (24 Dec 2026, run against a simulated Rhythm, not yet on the hardware):
+268 takes, about 23 minutes, after a set-up check. Reverb type, decay, damping and presets; delay time, sync,
+feedback, width, ratio, slew and presets; Distortion against velocity, level and the filter; all seven Grid FX.
+`analyse_fx.py` then writes `fx_rec/rhythm-fx.json.gz`, enough to fit the laws from.
+
+Controls, from the Programmer's Reference Guide v5.2, all on channel 16:
+- NRPN 1:n: delay time 6, sync 7, feedback 8, width 9, L/R ratio 10, slew 11; reverb type 18, decay 19, damping 20; FX bypass 21; master compressor on/off 22, attack 23, release 24.
+- Grid FX (CC, range, default). On/off: Beat Repeat 39, Reverser 42, Gater 44, Auto Filter 46, Digitise 53, Phaser 56, Vinyl 60.
+  Beat Repeat rate 40 (0-10, 5), dry/wet 41 (0). Reverser rate 43 (0-3, 2). Gater rate 45 (0-11, 5).
+  Auto Filter type 47 (0-3, 0), frequency 48 (80), LFO amount 49 (40), LFO shape 50 (0-2, 0), LFO rate 51 (0-13, 8), resonance 52 (63).
+  Digitise bits 54 (30), sample rate 55 (30). Phaser rate 57 (0-13, 7), depth 58 (64), feedback 59 (0), centre 64 (0).
+  Vinyl filter 61, wobble 62, crackle 63, hiss 65 (all 64).
+- In a project (tail +952) the values after the type are, in order: Beat Repeat rate, wet/dry; Reverser rate; Gater rate; Auto Filter rate, type, frequency, shape, amount, resonance; Digitise bits, sample rate; Phaser rate, depth, feedback; Vinyl filter, wobble, crackle, hiss.
+
+## Not measured, and not in that script
+The Dipper (side-chain), playback modes and reverse, and the master compressor.

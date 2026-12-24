@@ -7,10 +7,9 @@
 // Measured on the hardware (docs/circuit-rhythm-calibration.md, 19 Dec 2026, and calibration set
 // 9): Tune (0.2 semitone a step), Start and Length (linear across the sample), Slope, the HP and
 // LP cutoffs, Resonance (LP only), velocity and level (linear amplitude), pan (linear balance),
-// sends (linear). Distortion still uses the Tracks drums' drive (its level and THD are measured
-// but not fitted yet).
+// sends (linear), Distortion (level and harmonics, js/rd/fxlaws.js).
 import { Player } from '../player.js?v=20261219mo';
-import { drumDrive } from '../pw/mixlaws.js?v=20261203drum';
+import { distortionCurve } from './fxlaws.js?v=20261224g';
 import { rhythmTuneSemis } from '../c2c/macros.js';
 
 export const MACRO_KEYS = ['tune', 'start', 'length', 'slope', 'distortion', 'hp', 'lp', 'resonance'];
@@ -129,8 +128,8 @@ export class RhythmPlayer extends Player {
     if (hp) { const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = Math.min(hp, ctx.sampleRate / 2.1); f.Q.value = 0.707; node.connect(f); node = f; }
     const lp = lpHz(m.lp);
     if (lp || m.resonance > 0) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.min(lp ?? 20000, ctx.sampleRate / 2.1); f.Q.value = resonanceQ(m.resonance); node.connect(f); node = f; }
-    const drive = drumDrive(m.distortion);
-    if (drive > 0) { const sh = ctx.createWaveShaper(); sh.curve = tanh(drive); sh.oversample = '2x'; node.connect(sh); node = sh; }
+    const curve = distortionCurve(m.distortion);
+    if (curve) { const sh = ctx.createWaveShaper(); sh.curve = curve; sh.oversample = '2x'; node.connect(sh); node = sh; }
     const g = ctx.createGain();
     const peak = (e.vel / 127) * 0.9;
     const atk = slopeAttack(m.slope);
@@ -159,14 +158,4 @@ export class RhythmPlayer extends Player {
     this.voices.push(v);
     this.lastVoice[e.track] = v;
   }
-}
-
-const curves = new Map();
-function tanh(drive) {
-  const key = drive.toFixed(2);
-  if (curves.has(key)) return curves.get(key);
-  const n = 2048, c = new Float32Array(n);
-  for (let i = 0; i < n; i++) c[i] = Math.tanh(drive * ((i / (n - 1)) * 2 - 1)) / Math.tanh(drive);
-  curves.set(key, c);
-  return c;
 }

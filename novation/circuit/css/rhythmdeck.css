@@ -51,6 +51,9 @@
 
 /* Grid FX pads: the effect's colour and its name (shown, not yet played). */
 .ct .pad.gfx { font: 600 .52rem var(--head); line-height: 1.05; text-align: center; padding: 2px; color: #12111a; background: color-mix(in srgb, var(--c, #555) 70%, #2a2a36); }
+.ct .pad.gfx { cursor: pointer; touch-action: none; }
+.ct .pad.gfx.silent { opacity: .45; }
+.ct .pad.gfx.on { background: var(--c); box-shadow: 0 0 14px var(--c), inset 0 0 0 2px #fff; }
 .ct .pad.gfx.off { background: #22222c; color: #5d5d72; }
 
 /* Macro knobs above the pads, as TracksDECK's TRACKS face. */

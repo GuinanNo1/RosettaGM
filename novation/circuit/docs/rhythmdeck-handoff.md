@@ -63,7 +63,7 @@ Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI test
 1. **Resample a track** (Ian: "like bouncing down a track"). Render the chosen track's pattern or scene with its knobs and recorded locks, open it in the waveform editor to trim and edit, and only then save it to a slot.
 2. **Tape track.** Long samples stitched end to end on one track, so the track plays back whole as a mono recording that follows the pattern chains and scenes: one sample per stretch, each started by a single One Shot hit.
 - Limits: 32 s a sample and 228.1 s a pack, mono, shared with every other sample. A track has eight patterns, each holding the same hits every time it plays, and each hit can start another sample (sample flips); a scene that repeats can reuse its sample.
-- The tempo is fixed once rendered. The render sounds as RhythmDECK does, not as the Rhythm: Distortion and the reverb and delay aren't measured yet, and Grid FX aren't played. Leave the sends out of the render, or they are heard twice.
+- The tempo is fixed once rendered. The render sounds as RhythmDECK does, not as the Rhythm: the reverb and delay aren't measured yet, and only three Grid FX are played. Leave the sends out of the render, or they are heard twice.
 - **A working model: TEARDROP** (Ian's pack, project 1, 76 BPM; read 23 Dec 2026). What the file shows: the vocal is track 4, samples 113-120 ("TD Phrase1"-"8", 6.6 to 12.7 s), one hit each at their own pitch, One Shot, no Reverse or Choke, Start 0, Length 127, gate one step. Its patterns run at 1/4 speed, so 32 steps last 25.3 s, and hold one or two phrases:
 
 | Scene | Track 4 | Phrase starts (s into the scene) | Ends |
@@ -96,15 +96,20 @@ Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI test
 - Step views (0.7.5): `padMove` in `rpanel.js` (←→ keys and the box's ◀ ▶, turns the 1-16 / 17-32 page); `.cursel` ring on the chosen step pad in Sample and Note views. Test `tests/ui_rhythmdeck_padsel.cjs`.
 - Zoom (localStorage `circuitgm-rhythmdeck-zoom`), inspector, keys, micro-step presses: `js/rd/rgrid.js`; styles at the end of `css/rhythmdeck.css`. Test `tests/ui_rhythmdeck_edit.cjs`.
 
+## Effects (0.11, 24 Dec 2026)
+- **Distortion** is fitted to the two sets of recordings (`js/rd/fxlaws.js` `DIST`): level within 0.15 dB, harmonics within 0.4 dB. Assumed: a tanh curve, and velocity after it.
+- **Grid FX**: `js/rd/gridfx.js` (pads: hold, Latch on pad 16, last pressed of a type counts) and `js/rd/gridfx-worklet.js` (AudioWorklet, put between `mixer.out` and `player.master` the first time a pad is pressed). Beat Repeat, Reverser and Gater only. From the guides: what they do, the rates of the Rhythm's own pads. Assumed: the other rates, Beat Repeat's piece starts at the press, Reverser starts with the piece before it, Gater open for half of each cycle, Wet/Dry 0 = effect alone, their order. Latch is not saved in the project (tail +1064 may be it).
+- **Next:** Ian runs `tools/rhythm-calibration/calibrate_fx.py` once (set-up and steps at the top of the script). Then fit from `fx_rec/rhythm-fx.json.gz`: 1) reverb wet level (`REVERB_WET` was set by ear), RT60, damping; 2) delay times, caps, feedback, width, ratio; 3) the assumptions above; 4) Auto Filter, Digitise, Phaser, Vinyl Sim in the worklet; 5) editing Grid FX on the macros. The mixer is shared with TracksDECK: give the Rhythm its own laws, as `rhythmSendGain` does. Keep the recordings and summary out of the repo (Ian's choice for the first calibration).
+- Tests: `node tests/rd_fx.mjs`; `node tests/ui_rhythmdeck_gridfx.cjs <VoodooFX pack> [out dir]` (repo root on port 8765).
+
 ## Sound: measured and guessed
 
 0.1.1 follows the Circuit Rhythm calibration of 19 Dec 2026 (`docs/circuit-rhythm-calibration.md`,
 scripts `tools/rhythm-calibration/`): level and velocity linear
 amplitude, pan linear balance, sends linear (`rhythmSendGain`), Tune 0.2 semitone a step, Start and
 Length linear across the sample, Slope, track LP / HP corners, Resonance (LP only, peak in dB), master
-filter (`rhythmMasterFilter`). Still the Circuit Tracks' or guessed: Distortion (level and THD are
-measured, not fitted yet), reverb and delay types / times / feedback, side-chain (Dipper) shapes,
-playback modes, the master compressor, Grid FX.
+filter (`rhythmMasterFilter`), and since 0.11 Distortion. Still the Circuit Tracks' or guessed: reverb and delay types / times / feedback, side-chain (Dipper) shapes,
+playback modes, the master compressor, Grid FX (see Effects above).
 
 Locks: RhythmDECK plays an unlocked step at the knob's value. Stock firmware 5706 keeps the last
 lock until the knob is turned (Arrhythmia, github.com/llcoolkm/arrhythmia, MIT,
@@ -115,7 +120,7 @@ lock until the knob is turned (Arrhythmia, github.com/llcoolkm/arrhythmia, MIT,
 - Fixed in 0.7.4: decoded samples (`player.drumBuffers`, keyed `s<slot>`) survived a pack change, so a second pack played the first pack's samples in the same slots. `load()` now clears them when the pack object changes. Test `tests/ui_rhythmdeck_packswitch.cjs <pack> <pack>` (Ian's Red Hot Car then Wii Shop showed it).
 
 - Track row bytes 2-5 (reverse, choke, slice, slices) are inferred, not confirmed by a save.
-- Slice playback, drum pad repeat rates, Grid FX sound and editing, the master filter law.
+- Slice playback, drum pad repeat rates, four Grid FX types and Grid FX editing.
 - 0.5 (PR 130, not merged when written): double-click a pattern in Patterns view to edit it in the grid / roll (`st.gridFocus` in `js/rd/rpanel.js`); the lane title names the pattern shown and the one playing. TracksDECK 0.35 in the same PR: its Patterns hint now mentions the double-click (built in 0.16), and its automation lane names the pattern.
 - Known test failures, the same on main before PR 130 (not looked into): `tests/ui_roll.cjs` "dragging moves it to step 2, one row down" (run with a pack that has projects, e.g. one `ui_tracksdeck.cjs` saves); `tests/ui_tracksdeck.cjs <out dir>` times out waiting for the Download pack download. Run `ui_tracksdeck.cjs` with an out dir, or it writes into `novation/circuit/undefined/` (already committed there by an earlier run; safe to delete with Ian's OK).
 - Drum grid (0.3) and Piano roll (0.4) done (Ian asked for step parameter editing as in TracksDECK, and both buttons on every track). Ideas left: drag a hit to move it in the drum grid, copy and paste of steps. Double-clicks are detected in the press handler: the repaint after the first press stops the browser's dblclick.
