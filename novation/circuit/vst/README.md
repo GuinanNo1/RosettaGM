@@ -11,6 +11,8 @@ same measured synth, samples, mixer and effects as TracksDECK and RhythmDECK.
 - **Open pack…** opens a `.circuittrackspack` or `.circuitrhythmpack` (a `.ncs` project or a `.syx` patch bank also opens).
   Or put packs in a folder called `CircuitVST Packs` in Documents, or beside the plugin, and step through them with the arrows
   or the **Pack** parameter (alphabetical).
+- **Maschine+** (system 2.4.0 or later): copy `CircuitVST.vst3` and a `CircuitVST Packs` folder into `Native Instruments/VST` on
+  the SD card. Settings > SYSTEM > ADVANCED: Custom VSTs on, then RESCAN. Choose packs with the **Pack** knob.
 - **Play**: Off, Host (follows the host's transport and tempo) or Free (starts at once, at the project's tempo).
 - **Song** plays the saved scene chain, or every used scene. A scene number plays that scene, from the next bar.
 - **Keys** play the selected track, or each track on its own MIDI channel (Tracks: synths on 1 and 2, drums on 10 at

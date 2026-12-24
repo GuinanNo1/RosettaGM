@@ -43,7 +43,8 @@ jobs:
       - name: The Maschine+ build needs nothing but the C library
         run: |
           f=plus/bin/CircuitVST.vst3/Contents/x86_64-linux/CircuitVST.so; ldd $f
-          ! ldd $f | grep -E 'libGL|libX|libstdc' ; objdump -T $f | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
+          if ldd $f | grep -E 'libGL|libX|libstdc'; then exit 1; fi
+          objdump -T $f | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
       - name: Check
         run: |
           curl -sL -o pv.zip $PLUGINVAL/pluginval_Linux.zip && unzip -q pv.zip -d /tmp/pv
@@ -64,7 +65,7 @@ jobs:
       - name: Check
         shell: bash
         run: |
-          curl -sL -o pv.zip $PLUGINVAL/pluginval_Windows.zip && unzip -q pv.zip -d pv
+          curl -sL -o pv.zip $PLUGINVAL/pluginval_Windows.zip && 7z x -opv pv.zip > /dev/null
           pv/pluginval.exe --strictness-level 8 --validate-in-process --validate "$(cygpath -w "$PWD/build/bin/CircuitVST.vst3")"
       - shell: bash
         run: cp THIRD-PARTY-LICENSES.txt build/bin && cd build/bin && 7z a ../../CircuitVST-windows.zip THIRD-PARTY-LICENSES.txt CircuitVST.vst3 CircuitVST.clap > /dev/null
