@@ -71,10 +71,9 @@ r.sections.forEach((sec, si) => {
 const r3 = buildProject(load('m2m-template.mxprj'), json('m2m-plan.json'), zones, song, { name: 'M2M long' });
 const p3 = readMxprj(r3.bytes.slice().buffer);
 check(`${p3.timeSig?.num}/${p3.timeSig?.den}` === r3.meter, `T3 time signature ${p3.timeSig?.num}/${p3.timeSig?.den}`);
-// (mxprj.js doesn't see group A's note at tick 0 in Template 3; 0.4 wrote the same bytes, and the hardware plays it)
 for (const part of r3.parts) {
   const got = p3.groups[part.group].patterns[0].notes.filter((n) => n.pos < r3.length).length;
-  const want = part.notes.length - (part.group === 0 && part.notes[0]?.[0] === 0 ? 1 : 0);
+  const want = part.notes.length;
   check(got === want, `T3 group ${'ABCDEFGH'[part.group]}: ${got} notes, want ${want}`);
 }
 console.log(`T3: one pattern of ${r3.bars} bars, grid columns of ${r3.per} bars`);
