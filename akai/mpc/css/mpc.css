@@ -1,0 +1,50 @@
+/* MPC_GM pack page, MIDI2MPC and Circuit2MPC (Akai MPC) */
+.masthead h1 .gm { color: #D97757; }
+.mpc-fams { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px 28px; }
+.mpc-fams h3 { margin: 0 0 4px; font: 600 0.95rem var(--head); }
+.mpc-fams ul { list-style: none; margin: 0; padding: 0; }
+.mpc-fams li { display: grid; grid-template-columns: 30px 2.4em 1fr auto; gap: 8px; align-items: center; padding: 3px 0; border-top: 1px solid var(--line); font-size: 0.92rem; }
+.mpc-fams .n { font: 400 0.8rem var(--mono); color: var(--muted); }
+.mpc-fams .playbtn { width: 28px; height: 28px; }
+.linkbtn { all: unset; cursor: pointer; font: 500 0.8rem var(--mono); color: var(--accent); padding: 4px 2px; }
+.linkbtn:hover { text-decoration: underline; }
+.linkbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.mpc { --t: #2b6fd6; --d: #b8640a; }
+@media (prefers-color-scheme: dark) { .mpc { --t: #5b8fe0; --d: #c9791f; } }
+h3.mpc-sub { margin: 16px 0 6px; font: 600 1rem var(--head); }
+.mpc .playbtn { display: inline-grid; vertical-align: middle; margin-right: 6px; }
+.mpc #parts td:nth-child(4), .mpc #tracks td:nth-child(3) { white-space: nowrap; }
+.mpc td select { font: inherit; max-width: 17em; }
+.mpc .steps li { margin: 4px 0; }
+.mpc input[type=number] { font: inherit; width: 5.2em; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); }
+.mpc-opts { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.mpc-opts select { font: inherit; }
+.mpc-note { display: block; font-size: 0.8rem; color: var(--muted); }
+.mpc tr.off td { color: var(--muted); }
+.summary dl.mpc-sum { grid-column: 1 / -1; display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 4px 0 0; }
+.summary dl.mpc-sum dt { color: var(--muted); }
+.summary dl.mpc-sum dd { margin: 0; }
+.mpc-map { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; position: relative; }
+.mpc-map:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mpc-grid { display: grid; grid-template-columns: 8.4em repeat(var(--n), minmax(62px, 1fr)); min-width: max-content; }
+.mpc-grid > * { border-bottom: 1px solid var(--line); }
+.mpc-map .lab { position: sticky; left: 0; z-index: 1; background: var(--panel); padding: 6px 8px; font: 600 0.8rem var(--head); border-right: 1px solid var(--line); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mpc-map .top { font: 400 0.72rem var(--mono); color: var(--muted); padding: 4px 6px; background: var(--soft); white-space: nowrap; }
+.mpc-map button { all: unset; box-sizing: border-box; position: relative; display: block; height: 30px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); cursor: pointer; }
+.mpc-map button:hover { background: var(--soft); }
+.mpc-map svg { position: absolute; inset: 4px 3px; width: calc(100% - 6px); height: calc(100% - 8px); }
+.mpc-map path { fill: none; vector-effect: non-scaling-stroke; stroke-width: 1.6px; }
+.mpc-map path.t { stroke: var(--t); }
+.mpc-map path.d { stroke: var(--d); }
+.mpc-map .now { box-shadow: inset 0 0 0 9999px color-mix(in srgb, var(--accent) 16%, transparent); }
+@media (max-width: 600px) { .mpc-grid { grid-template-columns: 6em repeat(var(--n), minmax(56px, 1fr)); } }
+.mpc input[type=text] { font: inherit; width: 16em; max-width: 100%; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); }
+.mpc-opts select { max-width: 100%; }
+.mpc-targets { border: 0; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.mpc-targets legend { font: 600 1rem var(--head); padding: 0; margin-bottom: 6px; }
+.mpc-targets label { display: flex; gap: 8px; align-items: baseline; flex: 1 1 260px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.mpc-targets label:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.mpc-targets label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mpc-targets small { display: block; color: var(--muted); font-size: 0.85rem; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

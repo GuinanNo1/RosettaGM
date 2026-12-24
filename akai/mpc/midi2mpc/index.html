@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MIDI2MPC: MIDI file to Akai MPC project</title>
+<meta name="description" content="MIDI2MPC turns a Standard MIDI File into a complete Akai MPC project for MPC 3 or the MPC Sample, with a General MIDI sound for every part, sequences and song order. Runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RosettaGM">
+<meta property="og:title" content="MIDI2MPC: MIDI file to Akai MPC project">
+<meta property="og:description" content="MIDI2MPC turns a Standard MIDI File into a complete Akai MPC project for MPC 3 or the MPC Sample, with a General MIDI sound for every part, sequences and song order. Runs in your browser.">
+<meta property="og:url" content="https://guinanno1.github.io/RosettaGM/akai/mpc/midi2mpc/">
+<meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RosettaGM logo: the words rosetta GM on a dark stone tablet">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" href="../../../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../../../site.webmanifest?v=2">
+<script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-m2mpc')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
+<link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
+<link rel="stylesheet" href="../css/mpc.css?v=20261225a">
+</head>
+<body>
+<nav class="sitenav" aria-label="RosettaGM">
+  <div class="wrap">
+    <a class="brand" href="../../../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../../../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
+    <ul class="navgroups">
+      <li class="navgroup current">
+        <button type="button" aria-haspopup="true">Devices</button>
+        <ul class="navconv">
+          <li class="navhead"><a href="../../../ableton/">Ableton</a></li>
+          <li><a href="../../../ableton/move/">Move</a></li>
+          <li class="navhead"><a href="../../">Akai Professional</a></li>
+          <li><a href="../">MPC</a></li>
+          <li class="navhead"><a href="../../../m-vave/">M-Vave</a></li>
+          <li><a href="../../../m-vave/fm-1/">FM-1</a></li>
+          <li class="navhead"><a href="../../../native-instruments/">Native Instruments</a></li>
+          <li><a href="../../../native-instruments/maschine/">Maschine and Maschine+</a></li>
+          <li class="navhead"><a href="../../../novation/">Novation</a></li>
+          <li><a href="../../../novation/circuit/">Circuit Tracks and Rhythm</a></li>
+          <li class="navhead"><a href="../../../polyend/">Polyend</a></li>
+          <li><a href="../../../polyend/tracker/">Tracker</a></li>
+          <li class="navhead"><a href="../../../roland/">Roland</a></li>
+          <li><a href="../../../roland/aira/">AIRA Compact (T-8, S-1)</a></li>
+          <li><a href="../../../roland/t-8/">T-8</a></li>
+          <li><a href="../../../roland/sh-4d/">SH-4d</a></li>
+          <li class="navhead"><a href="../../../teenage-engineering/">Teenage Engineering</a></li>
+          <li><a href="../../../teenage-engineering/ep/">EP-133, EP-40 and EP-1320</a></li>
+          <li class="navhead"><a href="../../../yamaha/">Yamaha</a></li>
+          <li><a href="../../../yamaha/seqtrak/">SEQTRAK</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">General MIDI Packs</button>
+        <ul>
+          <li><a href="../../../novation/circuit/tracksgm/">TracksGM</a></li>
+          <li><a href="../../../novation/circuit/rhythmgm/">RhythmGM</a></li>
+          <li><a href="../../../ableton/move/pack/">MoveGM</a></li>
+          <li><a href="../../../teenage-engineering/ep/pack/">EP_GM</a></li>
+          <li><a href="../../../native-instruments/maschine/pack/">MaschineGM</a></li>
+          <li><a href="../../../roland/sh-4d/pack/">SH4dGM</a></li>
+          <li><a href="../../../m-vave/fm-1/pack/">MiniTraxGM</a></li>
+          <li><a href="../../../polyend/tracker/pack/">TrackerGM</a></li>
+          <li><a href="../pack/">MPC_GM</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">MIDI Converters</button>
+        <ul class="navconv">
+          <li><a href="../../../converters/">Converter finder</a></li>
+          <li class="navhead">Make a MIDI file</li>
+          <li><a href="../../../novation/circuit/circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../../../teenage-engineering/ep/ep2midi/">EP2MIDI</a></li>
+          <li><a href="../../../native-instruments/maschine/maschine2midi/">Maschine2MIDI</a></li>
+          <li><a href="../../../roland/t-8/t82midi/">t82MIDI</a></li>
+          <li><a href="../../../roland/aira/s1-2midi/">s1_2MIDI</a></li>
+          <li><a href="../../../roland/sh-4d/sh4d2midi/">SH4d2MIDI</a></li>
+          <li><a href="../../../yamaha/seqtrak/seqtrak2midi/">Seqtrak2MIDI</a></li>
+          <li class="navhead">Make for Move</li>
+          <li><a href="../../../ableton/move/midi2move/">MIDI2Move</a></li>
+          <li><a href="../../../ableton/move/circuit2move/">Circuit2Move</a></li>
+          <li><a href="../../../ableton/move/ep2move/">EP2Move</a></li>
+          <li class="navhead">Make for MPC</li>
+          <li><a href="./" aria-current="page">MIDI2MPC</a></li>
+          <li><a href="../circuit2mpc/">Circuit2MPC</a></li>
+          <li class="navhead">Make for FM-1 (MiniTraxFM)</li>
+          <li><a href="../../../m-vave/fm-1/midi2minitrax/">MIDI2MiniTrax</a></li>
+          <li><a href="../../../m-vave/fm-1/circuit2minitrax/">Circuit2MiniTrax</a></li>
+          <li class="navhead">Make for Maschine</li>
+          <li><a href="../../../native-instruments/maschine/midi2maschine/">MIDI2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/circuit2maschine/">Circuit2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/ep2maschine/">EP2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/move2maschine/">Move2Maschine</a></li>
+          <li class="navhead">Make for Circuit</li>
+          <li><a href="../../../novation/circuit/midi2circuit/">MIDI2Circuit</a></li>
+          <li><a href="../../../novation/circuit/midi2rhythm/">MIDI2Rhythm</a></li>
+          <li><a href="../../../novation/circuit/circuit2circuit/">Circuit2Circuit</a></li>
+          <li class="navhead">Make for Tracker</li>
+          <li><a href="../../../polyend/tracker/midi2tracker/">MIDI2Tracker</a></li>
+          <li class="navhead">Make for AIRA Compact (T-8, S-1)</li>
+          <li><a href="../../../roland/aira/midi2aira/">MIDI2Aira</a></li>
+          <li class="navhead">Make for SH-4d</li>
+          <li><a href="../../../roland/sh-4d/midi2sh4d/">MIDI2SH4d</a></li>
+          <li><a href="../../../roland/sh-4d/circuit2sh4d/">Circuit2SH4d</a></li>
+          <li><a href="../../../roland/sh-4d/move2sh4d/">Move2SH4d</a></li>
+          <li class="navhead">Make for EP</li>
+          <li><a href="../../../teenage-engineering/ep/midi2ep/">MIDI2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/ep2ep/">EP2EP</a></li>
+          <li class="navhead">Make for SEQTRAK</li>
+          <li><a href="../../../yamaha/seqtrak/midi2seqtrak/">MIDI2Seqtrak</a></li>
+          <li><a href="../../../yamaha/seqtrak/tracks2seqtrak/">Tracks2Seqtrak</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+        <ul>
+          <li><a href="../../../novation/circuit/tracksdeck/">TracksDECK</a></li>
+          <li><a href="../../../novation/circuit/tracksmaker/">TracksMAKER (soon)</a></li>
+          <li><a href="../../../novation/circuit/rhythmdeck/">RhythmDECK</a></li>
+          <li><a href="../../../novation/circuit/rhythmmaker/">RhythmMAKER (soon)</a></li>
+          <li><a href="../../../roland/t-8/t8deck/">t8DECK</a></li>
+          <li><a href="../../../roland/aira/s1deck/">s1DECK</a></li>
+          <li><a href="../../../roland/sh-4d/sh4ddeck/">SH4dDECK</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Pack Trimming</button>
+        <ul>
+          <li><a href="../../../novation/circuit/circuittrim/">CircuitTrim</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>MIDI2MPC <span>MIDI file → Akai MPC project</span> <em class="badge" title="Version of the MIDI2MPC code running in this page">Experimental · <span id="version"></span></em></h1>
+    <p class="lede">Turn a Standard MIDI File into an MPC project that already sounds like the song: every part comes with its <a href="../pack/">MPC_GM</a> sound.</p>
+    <p class="lede tip">The song is cut into sequences, and Song 1 plays them in order. Sequences that repeat exactly are used again. The samples are part of the project, so nothing else has to be installed.</p>
+    <p class="alpha"><b>Not yet tried on an MPC.</b> The files are laid out like projects saved by real MPCs, but nobody has loaded one yet. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+  </div>
+</header>
+
+<main class="wrap mpc">
+  <section class="panel" id="step-load">
+    <h2><span class="num">1</span> Load a MIDI file</h2>
+    <div class="modebar">
+      <label class="modeswitch big" title="Simple shows the main choices; Advanced shows every setting">
+        <span class="ms-simple">Simple</span>
+        <input type="checkbox" id="advanced" role="switch" aria-label="Advanced mode">
+        <span class="ms-adv">Advanced</span>
+      </label>
+      <p class="modenote simple-only">You're in <b>simple mode</b>. <b>Advanced</b> adds levels and which bars to convert.</p>
+      <p class="modenote adv">You're in <b>Advanced mode</b>: every setting is shown. Switch back to Simple at any time; your picks are kept.</p>
+      <p class="modenote changed" id="mode-changed" hidden></p>
+    </div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".mid,.midi,.rmi,.kar">
+      <span class="drop-main">Drop a MIDI file here, or <u>choose a file</u></span>
+      <span class="drop-sub">Type 0 or type 1 Standard MIDI Files. Nothing is uploaded; everything runs in your browser.</span>
+    </label>
+    <p class="status" id="load-status"></p>
+    <div class="summary" id="source"></div>
+  </section>
+
+  <section class="panel after-load" id="step-parts" hidden>
+    <h2><span class="num">2</span> Pick the parts and sounds</h2>
+    <p class="hint">▶ plays a part alone. Untick a part to leave it out.</p>
+    <div class="tablewrap">
+      <table class="tracks" id="parts">
+        <thead><tr><th><span class="vh">Convert</span></th><th>MIDI part</th><th>Channel</th><th>Sound</th><th class="c-num">Notes</th><th>Range</th><th class="adv">Level</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel after-load" id="step-preview" hidden>
+    <h2><span class="num">3</span> Check the song</h2>
+    <p class="hint tip">The preview plays the project's own samples and notes. A note that is held over the end of a sequence stops there, so longer sequences keep more of them whole; shorter ones are easier to rearrange on the MPC.</p>
+    <div class="mpc-opts">
+      <label>Sequence length <select id="seqbars"><option value="4">4 bars</option><option value="8" selected>8 bars</option><option value="16">16 bars</option><option value="0">the whole song</option></select></label>
+      <label>Tempo <input id="tempo" type="number" min="30" max="300" step="0.1"></label>
+      <label class="adv">Start at bar <input id="frombar" type="number" min="1" value="1"></label>
+      <label class="adv">Bars <input id="count" type="number" min="1" placeholder="all"></label>
+    </div>
+    <div class="transport">
+      <button class="btn primary" id="play" type="button">Play preview</button>
+      <span class="status" id="play-status"></span>
+    </div>
+    <ul class="warnings" id="warnings"></ul>
+    <p class="hint">Each column is one sequence. Click it to play from there.</p>
+    <div class="mpc-map" id="map" tabindex="0" aria-label="Song map"></div>
+  </section>
+
+  <section class="panel after-load" id="step-save" hidden>
+    <h2><span class="num">4</span> Save and load on the MPC</h2>
+    <fieldset class="mpc-targets">
+      <legend>Make the project for</legend>
+      <label><input type="radio" name="target" value="mpc3" checked> <span><b>MPC 3</b> <small>One, Live, X, Key, XL, and the MPC 3 software on a computer</small></span></label>
+      <label><input type="radio" name="target" value="sample"> <span><b>MPC Sample</b> <small>one drum program of up to 128 pads</small></span></label>
+    </fieldset>
+    <p class="hint tip" data-for="mpc3">Every part gets a track of its own, with a keygroup program for an instrument and a drum program for the drums. The project needs MPC 3.10 or later. The free <a href="https://www.akaipro.com/mpc-beats/">MPC 3 Beats</a> for Mac and Windows has 16 tracks and should open it too.</p>
+    <p class="hint tip" data-for="sample" hidden>The MPC Sample has no keygroups, so every drum and every pitch a part plays gets its own pad: drums first, then each part on a new bank while there is room. It needs firmware 1.3 or later.</p>
+    <p class="status" id="target-note"></p>
+    <ul class="warnings" id="target-warn"></ul>
+    <div class="buildrow"><button class="btn primary big" id="build" type="button">Download for MPC 3 (.zip)</button></div>
+    <p class="status" id="build-status" role="status"></p>
+    <ol class="hint steps">
+      <li>Unzip the download. Keep the <code>.xpj</code> file and the <code>_[ProjectData]</code> folder side by side.</li>
+      <li data-for="mpc3">Copy both to the MPC's drive or SD card, or anywhere on your computer for the MPC 3 software.</li>
+      <li data-for="mpc3">Load the <code>.xpj</code>, then open <b>Song</b> mode and play song 1.</li>
+      <li data-for="sample" hidden>Copy both to the MPC Sample's microSD card.</li>
+      <li data-for="sample" hidden>Load the project (<b>SHIFT + PAD 16</b>), then open song mode (<b>SHIFT + PAD 12</b>) and play.</li>
+    </ol>
+    <h3 class="mpc-sub">What comes across</h3>
+    <ul class="hint">
+      <li>Notes with their velocity, length and exact timing, the tempo at the start of each sequence, the order of the song, and each part's sound, volume and pan.</li>
+      <li><b>Not carried:</b> pitch bend, later program and controller changes, effects, and tempo changes inside a sequence.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap sitefoot">
+  <p>Not affiliated with Akai Professional or inMusic; "MPC" is their trademark. The General MIDI sounds are from GeneralUser GS by S. Christian Collins. File-format facts come from inMusic's <a href="https://github.com/inmusic-software/mpc-sdk">MPC SDK</a> and the <a href="https://github.com/brcina/mpc-mate">mpc-mate</a>, <a href="https://github.com/smarbos/forceKitMaker">forceKitMaker</a> and <a href="https://github.com/jorgb/ugc-tools">ugc-tools</a> projects (all MIT licence). Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+</footer>
+<script type="module" src="../js/m2mpc-app.js?v=20261225a"></script>
+<script type="module" src="../../../js/loadstep.js?v=20261224mt"></script>
+</body>
+</html>

@@ -27,12 +27,12 @@
      "id": "mpc",
      "path": "akai/mpc/",
      "name": "MPC",
-     "menu": "MPC (soon)",
-     "status": "soon",
-     "statusText": "Planned",
-     "kind": "Akai MPC Sample, MPC One and other MPCs",
-     "blurb": "Converters between MPC projects and MIDI files, and General MIDI sounds as MPC programs. Research has started: the first step is reading projects saved by the free MPC software.",
-     "placeholder": true
+     "menu": "MPC",
+     "family": "MPC_<span class=\"gm\">GM</span>",
+     "status": "alpha",
+     "statusText": "Experimental",
+     "kind": "Akai MPC One, Live, X, Key and XL, the MPC software, and MPC Sample",
+     "blurb": "MPC_GM: 128 General MIDI instruments and 8 drum kits as MPC programs. MIDI2MPC and Circuit2MPC turn MIDI files and Circuit Tracks and Rhythm packs into MPC projects, for MPC 3 or the MPC Sample. First test versions, not yet tried on an MPC."
     }
    ]
   },
@@ -236,6 +236,11 @@
    "id": "tracker",
    "label": "Tracker",
    "device": "tracker"
+  },
+  {
+   "id": "mpc",
+   "label": "MPC",
+   "device": "mpc"
   }
  ],
  "deviceMenu": {
@@ -289,6 +294,11 @@
   {
    "name": "TrackerGM",
    "path": "polyend/tracker/pack/",
+   "kind": "pack"
+  },
+  {
+   "name": "MPC_GM",
+   "path": "akai/mpc/pack/",
    "kind": "pack"
   },
   {
@@ -627,6 +637,29 @@
    ],
    "to": [
     "midi"
+   ]
+  },
+  {
+   "name": "MIDI2MPC",
+   "path": "akai/mpc/midi2mpc/",
+   "kind": "converter",
+   "from": [
+    "midi"
+   ],
+   "to": [
+    "mpc"
+   ]
+  },
+  {
+   "name": "Circuit2MPC",
+   "path": "akai/mpc/circuit2mpc/",
+   "kind": "converter",
+   "from": [
+    "circuit-tracks",
+    "circuit-rhythm"
+   ],
+   "to": [
+    "mpc"
    ]
   },
   {
