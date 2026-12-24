@@ -8,8 +8,12 @@ Each tool page shows its version next to its status badge. SEQTRAK Probe takes i
 |---|---|---|
 | SEQTRAK Probe | 0.1 | For testing · v0.1 |
 | Seqtrak2MIDI | 0.1 | For testing · v0.1 (`S2M_VERSION` in `js/s2m-core.js`) |
-| MIDI2Seqtrak | 0.1 | Draft · v0.1 (`WRITE_VERSION` in `js/stk-write.js`, shared) |
-| Tracks2Seqtrak | 0.1 | Draft · v0.1 (same) |
+| MIDI2Seqtrak | 0.2 | Draft · v0.2 (`WRITE_VERSION` in `js/stk-write.js`, shared) |
+| Tracks2Seqtrak | 0.2 | Draft · v0.2 (same) |
+
+## MIDI2Seqtrak 0.2 (24 Dec 2026)
+
+- Bars follow the time signature most of the song is in, not the first one in the file (Ian's Wii Shop: 3/4 + 3/4 + 2/4, then 4/4); a note says so, and another says when the meter changes later in the song. See `docs/meter-handoff.md`. Tracks2Seqtrak shares the version number; its conversion is unchanged.
 
 ## MIDI2Seqtrak 0.1 and Tracks2Seqtrak 0.1 (16 Dec 2026, drafts)
 
@@ -42,3 +46,5 @@ Each tool page shows its version next to its status badge. SEQTRAK Probe takes i
 - Writes a type-1 MIDI file with the shared writer: one section per scene (markers), scene mutes kept,
   shorter patterns repeat; GM channels (Drum tracks on 10 with a GM note from the sound name, DX on 12,
   DrumKit keys as played) or SEQTRAK channels 1-11. Tested only against `tests/fake-seqtrak.js`.
+
+- MIDI2Seqtrak and Tracks2Seqtrak **0.1.1** (24 Dec 2026): load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged.

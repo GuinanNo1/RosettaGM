@@ -11,7 +11,7 @@
 // Part of RosettaGM (MPL-2.0). Written from our own reading of Ian's project files; no third-party
 // code is used.
 
-export const VERSION = '0.2.2';
+export const VERSION = '0.2.3';
 export const TICKS_PER_BEAT = 960;
 
 const te = new TextDecoder('utf-8');
@@ -126,18 +126,39 @@ function indexOfSeq(a, seq, from) {
 
 // Every tracked object is written with the next object id (1, 2, 3 ...), so the archive splits
 // into rows at those ids: rows[n] is the data that follows object id n (rows[0] is the header).
+// A note's position or length can equal the id that comes next, so those two are skipped.
 function splitRows(arc, start) {
   const rows = [];
+  const noteClass = classId(arc, 'NoteEvent');
   let pos = start;
   for (let oid = 1; ; oid++) {
     const e = encInt(oid);
-    const j = indexOfSeq(arc, e, pos);
+    let j = indexOfSeq(arc, e, pos);
     if (j < 0) break;
+    if (noteClass != null) {
+      if (isNoteLength(arc, rows, pos, j, e)) j = indexOfSeq(arc, e, j + e.length);
+      if (isNotePosition(arc, j, e, noteClass)) j += e.length + 2;
+    }
     rows.push(arc.subarray(pos, j));
     pos = j + e.length;
   }
   rows.push(arc.subarray(pos));
   return rows;
+}
+
+// "<position> 01 <NoteEvent class> <id>" with the position equal to the id.
+function isNotePosition(arc, j, e, noteClass) {
+  const k = j + e.length;
+  return arc[k] === 1 && arc[k + 1] === noteClass && e.every((x, i) => arc[k + 2 + i] === x);
+}
+
+// The length in a note's values row "00 <length> … <id>", equal to the id that ends the row. The two rows
+// before a values row are empty, and the real id follows within a few bytes.
+function isNoteLength(arc, rows, pos, j, e) {
+  if (j !== pos + 1 || arc[pos] > 1 || rows.length < 3) return false;
+  if (rows[rows.length - 1].length || rows[rows.length - 2].length) return false;
+  const k = indexOfSeq(arc.subarray(0, j + e.length + 32), e, j + e.length);
+  return k > 0;
 }
 
 // A reference to an object: a portable integer of one to three bytes. Returns [value, length].
@@ -439,15 +460,17 @@ function findPatternTables(rows) {
 // "00 length note velocity"; the next event's position and pointer end that row or come soon
 // after. Lists can also hold MidiEvents (controller data), which we skip.
 // Archive version 20 (Maschine 3) adds one raw byte after the length (100 in every note seen so
-// far; perhaps a note chance in percent), so values rows are read with valuesOf().
+// far; perhaps a note chance in percent), so values rows are read with valuesOf(). The first note in the
+// file also introduces that byte's class, "00 <version>", in front of it.
 function readNotes(rows, start, bound, noteClass, rawByte = false) {
   const notes = [];
-  const valuesOf = (r) => {
+  const valuesOf = (r, firstUse = false) => {
     if (!rawByte) return readInts(r);
     const a = readInts(r);
     if (a.length < 2) return a;
     let i = 0;
     for (let n = 0; n < 2; n++) i += r[i] >= 0xfc ? 1 + 256 - r[i] : 1 + r[i];
+    if (firstUse && r[i] === 0) i += 2 + r[i + 1];                    // a zero byte, then the version
     return [a[0], a[1], ...readInts(r, i + 1)];
   };
   if (noteClass == null) return notes;
@@ -461,31 +484,29 @@ function readNotes(rows, start, bound, noteClass, rawByte = false) {
   }
   for (let k = start; k < bound && k + 3 < rows.length && notes.length < count; k++) {
     const r = rows[k];
-    let body;
+    let body, firstUse = false;
     if (endsWithClass(r)) body = r.subarray(0, r.length - 2);
     else {
       const at = indexOfSeq(r, [1, noteClass, 1, 29], 0);           // the class name, first use only
       if (at < 0) continue;
-      body = null;
+      body = r.subarray(0, at);                                     // ends with the position, like the others
+      firstUse = true;
     }
-    let pos = 0;
-    if (body) {
-      const t = valuesRows.has(k) ? valuesOf(body) : readInts(body);
-      // A note's own values row can end in "01 <class>" by chance (velocity = class id); it only
-      // holds the next note's pointer when there is more than the four values in it.
-      if (valuesRows.has(k) && t.length < 5) continue;
-      if (!t.length) continue;
-      pos = t[t.length - 1];
-      // When the row isn't all integers (a FloatModulationEvent, automation, ends with the next
-      // note's pointer), read the position backwards from the end instead.
-      if (!valuesRows.has(k) && encodedLength(t) !== body.length) {
-        const p = tailInt(body);
-        if (p == null) continue;
-        pos = p;
-      }
+    const t = valuesRows.has(k) ? valuesOf(body) : readInts(body);
+    // A note's own values row can end in "01 <class>" by chance (velocity = class id); it only
+    // holds the next note's pointer when there is more than the four values in it.
+    if (valuesRows.has(k) && t.length < 5) continue;
+    if (!t.length) continue;
+    let pos = t[t.length - 1];
+    // When the row isn't all integers (a FloatModulationEvent, automation, ends with the next
+    // note's pointer), read the position backwards from the end instead.
+    if (!valuesRows.has(k) && encodedLength(t) !== body.length) {
+      const p = tailInt(body);
+      if (p == null) continue;
+      pos = p;
     }
     if (pos < 0) continue;                                            // "ff 01": no position
-    const v = valuesOf(rows[k + 3]);
+    const v = valuesOf(rows[k + 3], firstUse);
     if (v.length < 4 || v[0] < 0 || v[0] > 1 || v[1] < 0 || v[2] > 127 || v[3] > 127) continue;
     notes.push({ pos, len: v[1], note: v[2], vel: v[3] });
     valuesRows.add(k + 3);

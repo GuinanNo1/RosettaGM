@@ -5,8 +5,8 @@
 // sounds through the EP_GM samples (the same GeneralUser GS sounds).
 import { writeZipDeflate } from '../../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
-import { PPQ, withKits } from '../m2ms-core.js?v=20261218lv';
-import { readProject, soundIndex, analyse, arrangeScenes, buildProject, soundsUsed, keptScenes, sceneBars, safeName, padName, GROUPS, VERSION } from '../ep2ms-core.js?v=20261219nr';
+import { PPQ, withKits } from '../m2ms-core.js?v=20261224ls';
+import { readProject, soundIndex, analyse, arrangeScenes, buildProject, soundsUsed, keptScenes, sceneBars, safeName, padName, GROUPS, VERSION } from '../ep2ms-core.js?v=20261224ls';
 import { MODELS } from '../../../../teenage-engineering/ep/js/epmodels.js?v=20261204c';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
@@ -65,6 +65,7 @@ async function load(file) {
       <dt>Length</dt><dd id="length"></dd></dl>`;
     render();
     showSteps(true);
+    $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
   } catch (e) {
     $('#load-status').textContent = `Couldn't read ${file.name}: ${e.message}`;
   }

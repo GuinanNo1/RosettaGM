@@ -90,6 +90,7 @@ async function openFile(file) {
   const projects = pack.projects.filter((p) => !p.empty && !p.error);
   fi.innerHTML = `<b>${esc(file.name)}</b> · ${esc(pack.info.label)} pack${pack.name ? ` "${esc(pack.name)}"` : ''} · ${projects.length} project${projects.length === 1 ? '' : 's'} with notes · ${pack.samples.filter((s) => s.present).length} samples`;
   showProjects(projects);
+  $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));   // js/loadstep.js
 }
 
 /* ---------- 2. Project ---------- */

@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-c2sh')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
-<link rel="stylesheet" href="../../../css/app.css?v=20261212pv">
+<link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
 <link rel="stylesheet" href="../css/sh4d.css?v=20261213t">
 </head>
 <body>
@@ -131,9 +131,10 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>Circuit2SH4d <span>Circuit project → Roland SH-4d patterns</span> <em class="badge" title="Version of the Circuit2SH4d code running in this page">For testing · <span id="version">v0.4.1</span></em></h1>
-    <p class="lede">Put a Circuit Tracks or Circuit Rhythm project into your own SH-4d backup: Synth 1, Synth 2, MIDI 1 and MIDI 2 play on the SH-4d's four synth parts and the drum tracks on its rhythm part. The project's scenes are played in order and cut into a chain of SH-4d patterns. Pick the tones, choose the first pattern slot, preview, and download the patched backup to restore.</p>
-    <p class="alpha"><b>For testing.</b> Circuit2SH4d writes patterns the same way as <a href="../midi2sh4d/">MIDI2SH4d</a>, whose files have played on an SH-4d; Circuit projects themselves are untested on the hardware. Keep your original backup. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <h1>Circuit2SH4d <span>Circuit project → Roland SH-4d patterns</span> <em class="badge" title="Version of the Circuit2SH4d code running in this page">For testing · <span id="version">v0.4.2</span></em></h1>
+    <p class="lede">Put a Circuit Tracks or Circuit Rhythm project into your own SH-4d backup, as a chain of patterns, then restore it on the SH-4d.</p>
+    <p class="lede tip">Synth 1, Synth 2, MIDI 1 and MIDI 2 play on the SH-4d's four synth parts and the drum tracks on its rhythm part. The project's scenes are played in order and cut into patterns.</p>
+    <p class="alpha"><b>For testing.</b> Converted projects have restored and played on an SH-4d. Keep your original backup. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
@@ -177,7 +178,8 @@
 
   <section class="panel after-load" id="step-parts" hidden>
     <h2><span class="num">3</span> Pick the parts</h2>
-    <p class="hint">Press <b>1</b> to <b>4</b> to put a Circuit track on that SH-4d synth part, or <b>R</b> for the rhythm part; press it again to leave the track out. Synth 1, Synth 2, MIDI 1 and MIDI 2 start on parts 1 to 4 and the drum tracks on R (Circuit Rhythm: tracks that play a sample at one pitch go to R, tuned tracks to parts 1 to 4). Several tracks can share one SH-4d part (up to 8 notes at once). Each drum sample plays the kit instrument listed (from the sample's name, General MIDI drum notes 36 to 62). Press ▶ to hear a track with General MIDI sounds.</p>
+    <p class="hint">Press <b>1</b> to <b>4</b> to put a track on that synth part, or <b>R</b> for the rhythm part. Press it again to leave the track out.</p>
+    <p class="hint tip">Several can share one part (up to 8 notes at once). ▶ plays one with General MIDI sounds. Synth 1, Synth 2, MIDI 1 and MIDI 2 start on parts 1 to 4 and the drum tracks on R. From a Circuit Rhythm, tracks that play a sample at one pitch go to R and tuned tracks to parts 1 to 4. Each drum sample plays the kit instrument listed (from the sample's name, General MIDI drum notes 36 to 62).</p>
     <div class="tablewrap">
       <table class="tracks" id="parts">
         <thead><tr><th>Circuit track</th><th class="c-track">SH-4d part</th><th>Sound</th><th class="c-num">Notes</th><th>Range or kit instruments</th></tr></thead>
@@ -188,7 +190,9 @@
 
   <section class="panel after-load" id="step-tones" hidden>
     <h2><span class="num">4</span> Pick the tones</h2>
-    <p class="hint">Pick a <b>Model</b> (the OSC model, as in the SH-4d's Tone List), then a <b>Sound</b>; press ▶ to hear it as recorded on an SH-4d (kits play a short groove). Each part starts on the <a href="../pack/">SH4dGM</a> user tone (001-128) for its Circuit sound's General MIDI instrument (TracksGM patches by number, other patches and samples by name; MIDI 1 and 2 get a bass or a lead by their range). If your backup's user tones 001-128 are empty, the saved file gets the SH4dGM tones there; if they hold your own sounds, parts start on the SH-4d presets of the SH4dGM map instead (switch with <b>Tones</b>). Chords on a mono lead (081-088) use a poly preset. The rhythm part starts on SH4dGM's Standard kit; pick another of the 49 preset kits or keep the pattern's own.</p>
+    <p class="hint">Pick a <b>Model</b>, then a <b>Sound</b>. ▶ plays it as recorded on an SH-4d.</p>
+    <p class="hint tip">Each part starts on the <a href="../pack/">SH4dGM</a> user tone (001-128) for its Circuit sound's General MIDI instrument: TracksGM patches by number, others and samples by name, MIDI 1 and 2 by their range. If your backup's user tones 001-128 are empty, the saved file gets the SH4dGM tones there; if they hold your own sounds, parts start on SH-4d presets instead (switch with <b>Tones</b>). Chords on a mono lead (081-088) use a poly preset.</p>
+    <p class="hint tip">The rhythm part starts on SH4dGM's Standard kit; pick another of the 49 preset kits or keep the pattern's own.</p>
     <p class="sh-opts"><label>Tones <select id="toneset"><option value="gm">SH4dGM user tones (001-128)</option><option value="presets">SH-4d presets (SH4dGM map)</option></select></label> <span class="small-note" id="toneset-note"></span></p>
     <div class="tablewrap">
       <table class="tracks" id="tones">
@@ -233,12 +237,13 @@
         <span>Part</span><div class="trackbtns sh-five" id="ed-parts" role="group" aria-label="SH-4d part to edit"></div>
         <label>New notes at velocity <input id="ed-vel" type="number" min="1" max="127" value="100"></label>
       </div>
-      <p class="hint">Pick a pattern by group and number, and a part. Click an empty cell to add a one-step note, click a note to remove it (a held note goes as a whole). Up to 8 notes per step. Edits and the pattern name are played and go into the saved file; changing parts, tones or the settings above rebuilds the patterns and drops them.</p>
+      <p class="hint">Click an empty cell to add a one-step note; click a note to remove it.</p>
+      <p class="hint tip">Pick a pattern by group and number, and a part. A held note goes as a whole. Up to 8 notes per step. Edits and the pattern name are played and go into the saved file; changing parts, tones or the settings above rebuilds the patterns and drops them.</p>
       <div class="tablewrap"><div class="pgrid sh-edgrid" id="ed-grid"></div></div>
       <p><button class="btn" id="ed-clear" type="button">Clear this part</button> <button class="btn" id="ed-reset" type="button">Undo my edits to this pattern</button> <span class="status" id="ed-status"></span></p>
     </div>
     <div data-pane="all" hidden>
-      <p class="hint">The preview plays the notes as they will be written (on the nearest 16th), with simple stand-in sounds. Click a pattern to play from it.</p>
+      <p class="hint tip">The preview plays the notes as they will be written (on the nearest 16th), with simple stand-in sounds. Click a pattern to play from it.</p>
       <div class="sh-pats" id="pats"></div>
     </div>
   </section>
@@ -249,7 +254,7 @@
       <button class="btn primary big" id="build" type="button">Download SH4d.svd</button>
       <span class="status" id="build-status"></span>
     </div>
-    <p class="hint">The file must be named <code>SH4d.svd</code> for the SH-4d to restore it, so your browser may save it as <code>SH4d (1).svd</code> if one is already there: rename it, and keep it in its own folder.</p>
+    <p class="hint">The file must be named <code>SH4d.svd</code> for the SH-4d to restore it. If your browser saves it as <code>SH4d (1).svd</code>, rename it.</p>
     <h3 class="sh-sub">Back up and restore on the SH-4d</h3>
     <ol class="hint steps">
       <li><b>Back up:</b> hold <b>EXIT</b> while you switch the SH-4d on. It shows up on your computer as a drive called <code>SH-4D</code>; its <code>BACKUP</code> folder holds <code>SH4d.svd</code>, your whole SH-4d (patterns, tones, kits and settings).</li>
@@ -270,6 +275,7 @@
 <footer class="wrap sitefoot">
   <p>Circuit packs are read with CircuitGM's reader. The SH-4d backup format was decoded by RosettaGM from backups of an SH-4d; tone names are from Roland's SH-4d Reference Manual. Not affiliated with Roland or Novation; "SH-4d" is Roland's trademark and "Circuit" Novation's. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/c2sh-app.js?v=20261215h"></script>
+<script type="module" src="../js/c2sh-app.js?v=20261224ls"></script>
+<script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>

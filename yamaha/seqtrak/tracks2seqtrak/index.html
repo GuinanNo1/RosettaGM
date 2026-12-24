@@ -22,7 +22,7 @@
 <link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
-<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
+<link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
 <style>
 .stk-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 0; }
 .stk-dl dt { color: var(--muted); }
@@ -158,7 +158,7 @@
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>Tracks2Seqtrak <span>Circuit Tracks project to SEQTRAK project</span> <em class="badge" title="Version of the Tracks2Seqtrak code running in this page">Draft · <span id="version">v0.1</span></em></h1>
+    <h1>Tracks2Seqtrak <span>Circuit Tracks project to SEQTRAK project</span> <em class="badge" title="Version of the Tracks2Seqtrak code running in this page">Draft · <span id="version">v0.2</span></em></h1>
     <p class="lede">Load a Circuit Tracks pack, pick a project, and this page writes it into a project on a connected Yamaha SEQTRAK: the drums on the SEQTRAK drum tracks, Synth 1, Synth 2 and the MIDI tracks on SYNTH 1, SYNTH 2 and DX, and the scene chain as scenes. Circuit patches stay on the Circuit: pick a SEQTRAK sound for each track.</p>
     <p class="alpha"><b>Draft: not yet tried on a SEQTRAK.</b> It writes into one project slot of the SEQTRAK and replaces what is there. Use an <b>empty</b> slot, and back up the SEQTRAK in the SEQTRAK app first. It checks the slot before every step and stops if the SEQTRAK is on another project.</p>
   </div>
@@ -183,10 +183,10 @@
     <h2><span class="num">2</span> Tracks and sounds</h2>
     <p id="summary"></p>
     <h3 class="r2e-sub">Where each part goes</h3>
-    <p class="hint">Drums go by General MIDI note to the seven drum tracks. Melodic parts go to SYNTH 1, SYNTH 2 and DX, then to drum tracks the drums don't need, which become Synth tracks.</p>
+    <p class="hint tip">Drums go by General MIDI note to the seven drum tracks. Melodic parts go to SYNTH 1, SYNTH 2 and DX, then to drum tracks the drums don't need, which become Synth tracks.</p>
     <div class="tablewrap"><table class="tracks" id="parts"><thead><tr><th>Part</th><th class="c-num">Notes</th><th>SEQTRAK track</th></tr></thead><tbody></tbody></table></div>
     <h3 class="r2e-sub">SEQTRAK tracks</h3>
-    <p class="hint">Each track gets a SEQTRAK factory sound. The suggestion comes from the part's General MIDI instrument or drum; type in the box to search, or pick another.</p>
+    <p class="hint tip">Each track gets a SEQTRAK factory sound. The suggestion comes from the part's General MIDI instrument or drum; type in the box to search, or pick another.</p>
     <div class="tablewrap"><table class="tracks" id="tracks"><thead><tr><th>Track</th><th>Plays</th><th>Sound</th><th class="c-num">Patterns</th></tr></thead><tbody></tbody></table></div>
     <div class="stk-ports">
       <div class="field"><label for="bars">Section length</label><select id="bars"><option value="auto">Automatic</option><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option><option value="8">8 bars</option></select></div>
@@ -195,7 +195,8 @@
     <p class="hint" id="layout"></p>
     <ul class="hint" id="warnings"></ul>
     <h3 class="r2e-sub">Song</h3>
-    <p class="hint">One column per scene, in the order the SEQTRAK plays them in Song mode. Each cell shows the pattern that plays (1-6). Click a cell to mute that track in that scene; muted cells are written as scene mutes. The preview uses General MIDI sounds as a rough guide, not the SEQTRAK presets.</p>
+    <p class="hint">Click a cell to mute that track in that scene. The preview uses General MIDI sounds as a rough guide, not the SEQTRAK presets.</p>
+    <p class="hint tip">One column per scene, in the order the SEQTRAK plays them in Song mode. Each cell shows the pattern that plays (1-6). Muted cells are written as scene mutes.</p>
     <div class="buildrow"><button class="btn" id="play" type="button">▶ Play preview</button><button class="btn small" id="unmute" type="button">Unmute all</button><span class="status" id="play-status"></span></div>
     <div class="tablewrap"><table class="stk-grid" id="grid"></table></div>
   </section>
@@ -249,6 +250,7 @@
 <footer class="wrap sitefoot">
   <p>Not affiliated with Yamaha; "SEQTRAK" is a trademark of Yamaha Corporation. SEQTRAK protocol facts come from <a href="https://github.com/jaeggerr/seqtrak-docs">seqtrak-docs</a> by Jaeger (MIT licence). Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/stk-write-app.js?v=20261216b"></script>
+<script type="module" src="../js/stk-write-app.js?v=20261224mt"></script>
+<script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Shared page bits for MIDI2SH4d and SH4d2MIDI: tone picker (group, then name), pattern roll
 // drawing and a small WebAudio preview player.
-import { toneLabel, toneIndex, sh4dgmState, sh4dgmNames, writeSh4dgm, readTone } from './sh4d-core.js?v=20261220d';
+import { toneLabel, toneIndex, sh4dgmState, sh4dgmNames, writeSh4dgm, readTone } from './sh4d-core.js?v=20261224ls';
 import { SongPreview } from '../../../native-instruments/maschine/js/m2mid/preview.js?v=20261207s';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -164,6 +164,8 @@ export function toneAudioBtn(getTone) {
 export function hitAudioBtn(getHit) {
   return audioBtn(() => { const h = getHit(); return h ? toneHits[`86.64.${h.pc}.${h.note}`] ?? null : null; }, 'Hear this pad of the kit (recorded on an SH-4d)');
 }
+// Recording of one pad of a preset kit (kit 0-based), or null.
+export const hitUrl = (pc, note) => toneHits[`86.64.${pc}.${note}`] ?? null;
 function audioBtn(getUrl, title) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'playbtn'; b.innerHTML = PLAY_ICON; b.title = title;

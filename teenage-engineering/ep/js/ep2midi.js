@@ -26,7 +26,7 @@ import {
   GROUPS, PAD_LABEL, PAD_ORDER, TICKS_PER_BEAT, TICKS_PER_BAR, GROUP_PARAM, FX,
 } from './epproject.js';
 
-export const VERSION = '0.3';
+export const VERSION = '0.3.1';
 const LEVEL_CURVE = 0.4;            // epwriter.js: volume = 100 x (level / 127) ^ 0.4
 const REVERB_SCALE = 0.36;          // sources/midi.js: reverb = CC91 x 0.36, FX amount = sqrt(reverb / 127)
 const DRUM_CH = 10;

@@ -4,7 +4,7 @@
 // (roland/t-8/tests/t2m_check.mjs).
 import { readPrm, slotPath, slotName, SLOTS, STEPS } from './m2t8-core.js';
 
-export const VERSION = '0.1';
+export const VERSION = '0.1.1';
 export const VOICES = ['BD', 'SD', 'LT', 'HT', 'CH', 'OH', 'CY'];
 export const VOICE_NAMES = { BD: 'Bass Drum', SD: 'Snare Drum', LT: 'Tom', HT: 'Hand Clap', CH: 'Closed Hat', OH: 'Open Hat', CY: 'Cymbal (hidden row)' };
 // T-8 sound -> GM drum note. CY has no T-8 sound but some factory patterns fill it, so it is kept.

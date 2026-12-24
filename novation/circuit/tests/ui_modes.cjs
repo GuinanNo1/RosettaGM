@@ -17,7 +17,9 @@ const shown = (p, sel) => p.$eval(sel, (e) => !!(e.offsetWidth || e.offsetHeight
   await p.waitForFunction(() => !/Loading/.test(document.querySelector('#base-status').textContent));
   ok(await p.evaluate(() => document.documentElement.classList.contains('simple')), 'M2C starts in simple mode');
   ok(!(await p.isChecked('#advanced')), 'M2C switch is off');
+  await p.click('.modebar .infobtn');   // behind the i button since 0.21.1
   ok(await shown(p, '.modenote.simple-only'), 'M2C simple-mode note shows');
+  await p.keyboard.press('Escape');
   ok(!(await shown(p, '#basepack')), 'M2C base pack box hidden');
   await p.setInputFiles('#file', mid);
   await p.waitForFunction(() => window.tracksgm?.state?.plan, null, { timeout: 60000 });
