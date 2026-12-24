@@ -6,7 +6,7 @@
 import { writeZipDeflate } from '../../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
 import { PPQ, withKits } from '../m2ms-core.js?v=20261224ls';
-import { readProject, soundIndex, analyse, arrangeScenes, buildProject, soundsUsed, keptScenes, sceneBars, safeName, padName, GROUPS, VERSION } from '../ep2ms-core.js?v=20261224ls';
+import { readProject, soundIndex, analyse, arrangeScenes, buildProject, soundsUsed, keptScenes, sceneBars, safeName, padName, GROUPS, VERSION } from '../ep2ms-core.js?v=20261224dc';
 import { MODELS } from '../../../../teenage-engineering/ep/js/epmodels.js?v=20261204c';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
@@ -312,7 +312,7 @@ $('#build').addEventListener('click', async () => {
       'Groups (sound on pad 1):',
       ...r.groups.map((g, i) => (g ? `  ${GROUPS[i]}: EP pads ${g.unit.pads.map((x) => `${padName(x.g, x.i)} (${x.sample})`).join(', ')} -> ${g.sound}${state.muted.has(i) ? ' (muted, no notes)' : ''}` : `  ${GROUPS[i]}: empty`)),
       '',
-      `EP song order: ${an.order.join(', ')}. Scene n on the Maschine is the EP's scene n: in Ideas view, press a scene, then play.`,
+      `EP song order: ${an.order.join(', ')}. Scene n on the Maschine is the EP's scene n. Song view plays Scenes 1, 2, 3... in number order; in Ideas view, press a scene, then play.`,
       'Patterns keep the EP\'s numbers and names: pattern 3 of a group made from EP group B is "B3". Unused slots are named Empty.',
       '',
       'Scenes (group: pattern):',
