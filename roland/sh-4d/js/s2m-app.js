@@ -2,10 +2,10 @@
 // Reader: roland/sh-4d/js/sh4d-core.js; MIDI writer: novation/circuit/js/midiwrite.js.
 import { writeSMF } from '../../../novation/circuit/js/midiwrite.js';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
-import { readSvd, readPattern, isEmpty, chainFrom, partNotes, patternLength, patternEvents, toneIndex, toneLabel, gmProgram, kitProgram, slotName, PATTERNS, VERSION } from './sh4d-core.js?v=20261224ls';
+import { readSvd, readPattern, isEmpty, chainFrom, partNotes, patternLength, patternEvents, toneIndex, toneLabel, gmProgram, kitProgram, slotName, sh4dgmState, PATTERNS, VERSION } from './sh4d-core.js?v=20261224dc';
 import { GM_NAMES } from '../../../novation/circuit/js/midifile.js';
 import { esc, loadTones, drawRoll, makePlayer, download, playGm, stopGm, PLAY_ICON, PART_VARS, partName, loadToneAudio, toneAudioBtn, stopToneAudio } from './sh4d-ui.js?v=20261224ls';
-loadToneAudio(new URL('../audio/tones/index.json', import.meta.url));   // ▶ = the tone or kit recorded on an SH-4d
+for (const f of ['tones', 'sh4dgm']) loadToneAudio(new URL(`../audio/${f}/index.json`, import.meta.url));   // ▶ = the tone or kit recorded on an SH-4d
 
 const $ = (s) => document.querySelector(s);
 const PPQ = 96;
@@ -25,7 +25,7 @@ async function load(file) {
   try {
     await tonesReady;
     const svd = readSvd(await file.arrayBuffer());
-    state.svd = svd; state.file = file.name; state.idx = toneIndex(state.tones, svd.userNames);
+    state.svd = svd; state.file = file.name; state.idx = toneIndex(state.tones, svd.userNames, sh4dgmState(svd) === 'sh4dgm');
     state.pats = Array.from({ length: PATTERNS }, (_, i) => readPattern(svd, i));
     const used = state.pats.filter((p) => !isEmpty(p));
     state.on = new Set(used.map((p) => p.slot));

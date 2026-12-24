@@ -169,7 +169,9 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
   Handoff `m-vave/fm-1/docs/minitraxgm-handoff.md`; test `python3 m-vave/fm-1/tests/mtx_restore_check.py <file.mtx>`.
   MIDI2MiniTrax 0.1 (`midi2minitrax/`): the `.mtx` layout is all in `js/mtx-format.js`, arranger `js/m2mt-core.js`; handoff
   `m-vave/fm-1/docs/midi2minitrax-handoff.md`; tests `node m-vave/fm-1/tests/m2mt_check.mjs [song.mid]` (simulator from a built
-  fm1-minitrax checkout), `m2mt_page_check.cjs` (port 8765). Next: Circuit Tracks packs. Only three drum tracks sound at once.
+  fm1-minitrax checkout), `m2mt_page_check.cjs` (port 8765). Only three drum tracks sound at once.
+  Circuit2MiniTrax 0.1 (`circuit2minitrax/`, 24 Dec 2026): core `js/c2mt-core.js` (ct2mtx ported); Drum 4 shares another drum's track; handoff
+  `m-vave/fm-1/docs/circuit2minitrax-handoff.md`; tests `c2mt_check.mjs [pack[@n]]`, `c2mt_page_check.cjs` (port 8765).
 
 ## Circuit: check the official guides before reverse-engineering
 
@@ -198,7 +200,7 @@ hardware recordings stay local; the repo only describes the method.
 - `novation/circuit/docs/circuit-tracks-file-formats.md`,
   `novation/circuit/docs/circuit-rhythm-format.md`: file formats, byte offsets, what
   has been confirmed on the hardware.
-- `novation/circuit/docs/circuitvst-handoff.md`: CircuitVST (`novation/circuit/vst/`, 0.1, 24 Dec 2026), the C++ plugin for
+- `novation/circuit/docs/circuitvst-handoff.md`: CircuitVST (`novation/circuit/vst/`, 0.2, 24 Dec 2026; Maschine+ screens in `vst/maschine/`), the C++ plugin for
   Tracks and Rhythm packs. Its mixer, drum and sample laws are a port of the DECKs': change both together.
 - `novation/circuit/docs/time-signature-handoff.md`: 12/8 and odd meters in MIDI2Circuit and
   MIDI2Rhythm (already bar-aligned), project switching on the Tracks, the parked "one pattern

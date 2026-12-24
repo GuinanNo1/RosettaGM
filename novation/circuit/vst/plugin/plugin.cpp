@@ -33,12 +33,20 @@ static std::vector<std::string> packFolders() {
 CircuitVST::CircuitVST() : Plugin(PR_COUNT, 0, 2), library(engine, packFolders()) {
   ready((float)getSampleRate());
 }
-CircuitVST::~CircuitVST() { library.stop(); }
+CircuitVST::~CircuitVST() {
+#ifdef CVST_HEADLESS
+  screen.stop();
+#endif
+  library.stop();
+}
 void CircuitVST::ready(float rate) {
   if (rate == rate_ || rate < 8000) return;
   rate_ = rate; engine.prepare(rate);
   if (isDummyInstance()) return;                     // a host only asking what the plugin is
   library.setSampleRate(rate); library.start(rate);
+#ifdef CVST_HEADLESS
+  screen.start();
+#endif
 }
 void CircuitVST::initAudioPort(bool input, uint32_t index, AudioPort& port) { port.groupId = kPortGroupStereo; Plugin::initAudioPort(input, index, port); }
 

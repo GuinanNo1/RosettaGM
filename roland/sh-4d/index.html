@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SH4dGM: RosettaGM for the Roland SH-4d</title>
-<meta name="description" content="RosettaGM tools for the Roland SH-4d: MIDI2SH4d puts MIDI files into your SH-4d backup, SH4d2MIDI saves its patterns as MIDI files.">
+<meta name="description" content="RosettaGM tools for the Roland SH-4d: MIDI2SH4d puts MIDI files into your SH-4d backup, SH4d2MIDI saves its patterns as MIDI files, SH4dDECK edits them, and SH4dGM gives it 128 General MIDI tones.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RosettaGM">
 <meta property="og:title" content="SH4dGM: RosettaGM for the Roland SH-4d">
-<meta property="og:description" content="RosettaGM tools for the Roland SH-4d: MIDI2SH4d puts MIDI files into your SH-4d backup, SH4d2MIDI saves its patterns as MIDI files.">
+<meta property="og:description" content="RosettaGM tools for the Roland SH-4d: MIDI2SH4d puts MIDI files into your SH-4d backup, SH4d2MIDI saves its patterns as MIDI files, SH4dDECK edits them, and SH4dGM gives it 128 General MIDI tones.">
 <meta property="og:url" content="https://guinanno1.github.io/RosettaGM/roland/sh-4d/">
 <meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
 <meta property="og:image:width" content="1200">
@@ -85,6 +85,7 @@
           <li><a href="../../ableton/move/ep2move/">EP2Move</a></li>
           <li class="navhead">Make for FM-1 (MiniTraxFM)</li>
           <li><a href="../../m-vave/fm-1/midi2minitrax/">MIDI2MiniTrax</a></li>
+          <li><a href="../../m-vave/fm-1/circuit2minitrax/">Circuit2MiniTrax</a></li>
           <li class="navhead">Make for Maschine</li>
           <li><a href="../../native-instruments/maschine/midi2maschine/">MIDI2Maschine</a></li>
           <li><a href="../../native-instruments/maschine/circuit2maschine/">Circuit2Maschine</a></li>
@@ -147,7 +148,7 @@
     <section class="panel card">
       <h2><a href="midi2sh4d/">MIDI2SH4d</a> <span class="status-tag alpha">For testing</span></h2>
       <p class="kind">MIDI file → SH-4d patterns</p>
-      <p>Pick which MIDI part plays on each of the four synth parts, pick each part's tone from the SH-4d's tone list (by group, then name), choose the pattern slot, preview, and download your backup with the new patterns in it.</p>
+      <p>Pick which MIDI part plays on each of the four synth parts, pick each part's tone (by model, then sound; SH4dGM tones to start with) and drum sounds, choose the pattern slot, preview, and download your backup with the new patterns in it.</p>
       <p class="links"><a href="midi2sh4d/">Open MIDI2SH4d</a></p>
     </section>
     <section class="panel card">
@@ -171,14 +172,14 @@
     <section class="panel card">
       <h2><a href="sh4ddeck/">SH4dDECK</a> <span class="status-tag alpha">For testing</span></h2>
       <p class="kind">Edit pattern chains in your backup</p>
-      <p>Pick a pattern chain from your backup and change each part's tone, octave, level, pan, mute and effect sends for the whole chain at once, or one pattern at a time. Or build a song from your patterns: write it as a new chain, or play it live on a connected SH-4d.</p>
+      <p>Pick a pattern chain from your backup and change each part's tone, octave, level, pan, mute and effect sends for the whole chain at once, or one pattern at a time. Edit the drums on a step grid, or build a song from your patterns: write it as a new chain, or play it live on a connected SH-4d.</p>
       <p class="links"><a href="sh4ddeck/">Open SH4dDECK</a></p>
     </section>
     <section class="panel card">
-      <h2><a href="pack/">SH4dGM tone map</a> <span class="status-tag alpha">For testing</span></h2>
-      <p class="kind">General MIDI → SH-4d presets</p>
-      <p>The SH-4d preset tone for each of the 128 General MIDI instruments and a preset kit for each General MIDI drum kit, with the bank and program numbers. MIDI2SH4d and SH4d2MIDI use it by default. 128 General MIDI user tones of our own come later.</p>
-      <p class="links"><a href="pack/">Open the tone map</a></p>
+      <h2><a href="pack/">SH4d<span class="gm">GM</span></a> <span class="status-tag alpha">For testing</span></h2>
+      <p class="kind">128 General MIDI tones for the SH-4d</p>
+      <p>128 user tones in General MIDI order (v0.1), each with a recording to hear, and a page that adds them to your own backup. It also lists the closest SH-4d preset for each instrument and a preset kit for each General MIDI drum kit. The converters use these tones by default.</p>
+      <p class="links"><a href="pack/">Open SH4dGM</a></p>
     </section>
   </div>
   <section class="panel">

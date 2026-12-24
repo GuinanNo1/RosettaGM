@@ -58,6 +58,8 @@ struct Event {
   int32_t tick; int32_t dur; Type type; int8_t track; int16_t note; uint8_t vel; int16_t sample; int16_t value /* KNOB value, NOTE chance 0-7, MUTES mask */; int8_t key; int32_t locks; int32_t step;   // step: the tick its step starts at
 };
 struct Timeline { std::vector<Event> ev; std::vector<std::array<int16_t, 8>> locks; struct Start { int scene, tick, len; }; std::vector<Start> starts; int length = 0; };
+extern const int STEP_TICKS[8];
+int stepOrder(const Pattern& p, int* o);            // the steps in the order they play, at most 64
 Timeline layOut(const Project& p, const std::vector<int>& scenes);
 std::vector<int> songOrder(const Project& p);
 int snapToScale(int semi, int type);

@@ -118,6 +118,7 @@ ol.steps li { margin: 4px 0; }
           <li><a href="../../../ableton/move/ep2move/">EP2Move</a></li>
           <li class="navhead">Make for FM-1 (MiniTraxFM)</li>
           <li><a href="../../../m-vave/fm-1/midi2minitrax/">MIDI2MiniTrax</a></li>
+          <li><a href="../../../m-vave/fm-1/circuit2minitrax/">Circuit2MiniTrax</a></li>
           <li class="navhead">Make for Maschine</li>
           <li><a href="./" aria-current="page">MIDI2Maschine</a></li>
           <li><a href="../circuit2maschine/">Circuit2Maschine</a></li>
@@ -168,7 +169,7 @@ ol.steps li { margin: 4px 0; }
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>MIDI2Maschine <span>MIDI file → Maschine+ project</span> <em class="badge" title="Version of the MIDI2Maschine code running in this page">For testing · <span id="version">v0.9</span></em></h1>
+    <h1>MIDI2Maschine <span>MIDI file → Maschine+ project</span> <em class="badge" title="Version of the MIDI2Maschine code running in this page">For testing · <span id="version">v0.9.1</span></em></h1>
     <p class="lede">Turn a Standard MIDI File into a project for the Maschine+ (Maschine 3). Each MIDI channel becomes a group playing a <b>MaschineGM</b> sound.</p>
     <p class="lede tip">MaschineGM's General MIDI instruments are looped stereo multisamples from GeneralUser GS. Channel 10 plays a GM drum kit (Standard, or another of the 8 kits in Advanced mode). The project points at the MaschineGM sounds in your Maschine user folder; the download can carry the samples each song needs.</p>
     <p class="alpha"><b>For testing.</b> Songs have played through on a Maschine+. Limits for now: 8 parts, about 6,000 notes per part (1,024 per pattern when the song is cut into patterns), one tempo. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
@@ -244,7 +245,7 @@ ol.steps li { margin: 4px 0; }
       <li class="if-sounds">Put the Maschine+ in Storage mode and copy both (the <code>.mxprj</code> file and the Samples folder, not the <code>Projects</code> folder itself) into <code>Native Instruments/Maschine 3/Projects/</code> on the SD card.</li>
       <li class="if-nosounds">Unzip the download. Its <code>Projects</code> folder holds the project (<code><span class="pname"></span>.mxprj</code>). It plays these MaschineGM sounds, which must already be in <code>Native Instruments/Maschine 3/Sounds/</code> (each <code>.mxsnd</code> file with its <code>… Samples</code> folder, from the pack): <span id="needed2"></span>.</li>
       <li class="if-nosounds">Put the Maschine+ in Storage mode and copy the <code>.mxprj</code> file (not the <code>Projects</code> folder itself) into <code>Native Instruments/Maschine 3/Projects/</code> on the SD card.</li>
-      <li>On the Maschine+, open the project from the browser (<i>USER › Projects</i>) and press play. With one long pattern the song plays from bar 1: each group's Pattern 1, all in Scene 1.<span class="adv"> With shorter patterns, Scene 1 holds the first section; play Scenes 1, 2, 3… in order in Ideas view, or line them up in Song view (the arranger isn't written yet).</span></li>
+      <li>On the Maschine+, open the project from the browser (<i>USER › Projects</i>) and press play. With one long pattern the song plays from bar 1: each group's Pattern 1, all in Scene 1.<span class="adv"> With shorter patterns, Scene 1 holds the first section, and Song view already has Scenes 1, 2, 3… lined up as the whole song: press play there.</span></li>
     </ol>
     <h3 class="r2e-sub">What comes across</h3>
     <ul class="hint">
@@ -258,7 +259,7 @@ ol.steps li { margin: 4px 0; }
 <footer class="wrap sitefoot">
   <p>The Maschine project format was worked out from projects saved by the Maschine software. Samples rendered from GeneralUser GS by S. Christian Collins. Not affiliated with Native Instruments; "Maschine" and "Maschine+" are their trademarks. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2ms/app.js?v=20261224mt"></script>
+<script type="module" src="../js/m2ms/app.js?v=20261224dc"></script>
 <script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>

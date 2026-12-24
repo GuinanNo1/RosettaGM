@@ -16,10 +16,11 @@ export const LAYOUT = {
   // patterns_t
   raw: 71572, seqTracks: 10, patterns: 8, steps: 64, patSize: 776, stepSize: 12,
   laneAt: 63648, lanes: 96, laneSize: 70, sceneAt: 70368, scenes: 32, sceneSize: 26, songAt: 71200, slots: 64, slotBars: 64,
-  TP: { ENGINE: 0, E1: 1, VMODE: 5, PORTA: 6, LEVEL: 48, PAN: 49, DRUM0: 52, DRUMX0: 272 },
+  hitAt: 71332, hits: 48, hitSize: 5,
+  TP: { ENGINE: 0, E1: 1, VMODE: 5, PORTA: 6, SEND1: 22, SEND2: 23, LEVEL: 48, PAN: 49, DRUM0: 52, DRUMX0: 272, O2FINE: 316 },
   DP: { N: 20, MODEL: 0, SAMPLE: 1, PITCH: 2, PAN: 6, VOLUME: 7, MODE: 8, DECAY: 11, SEND1: 18, SEND2: 19 },
   EG_SAMPLE: 6, EG_SLICE: 7, EG_DRUMLINE: 8, DM_SAMPLE: 10, PM_ONESHOT: 0, PM_CHOKE1: 3,
-  LANE_VEL0: 0xff00, TS_HALF: 0, TS_1: 1, keys: 11, firstSample: 16,
+  LANE_VEL0: 0xff00, LANE_HIT0: 0xff10, TS_HALF: 0, TS_1: 1, TS_2: 2, TS_4: 4, SC_MULTIPLY: 3, keys: 11, firstSample: 16,
   presetLen: 12 + 1 + 39 + 1, presets: 16, kits: 8, kitKeysAt: 12 + 39,
 };
 const L = LAYOUT;
@@ -173,8 +174,9 @@ const patAt = (t, n) => (t * L.patterns + n) * L.patSize;
 export const lenCode = (q) => (q <= 64 ? Math.max(1, q) : Math.min(112, Math.ceil(q / 4) + 48));
 export const lenQuarters = (code) => (code <= 64 ? code : (code - 48) * 4);
 
-// steps: [{ notes (synth) or keys (drums: 0..10), vel, len (code), nudge }] by step, null where empty.
-export function setPattern(p, t, n, { steps, len, half, drums }) {
+// steps: [{ notes (synth) or keys (drums: 0..10), vel, len (code), nudge, cond (a chance in %, 0: always), comp, cval (a
+// trick, SC_*) }] by step, null where empty. scale: TS_* (default: by `half`); groove: the swing, -99..99.
+export function setPattern(p, t, n, { steps, len, half, drums, scale = half ? L.TS_HALF : L.TS_1, groove = 0 }) {
   const at = patAt(t, n), b = p.pats;
   b.fill(0, at, at + L.steps * L.stepSize);
   steps.forEach((s, i) => {
@@ -182,26 +184,34 @@ export function setPattern(p, t, n, { steps, len, half, drums }) {
     const o = at + i * L.stepSize;
     if (drums) { const m = s.keys.reduce((x, k) => x | (1 << k), 0); b[o] = m & 255; b[o + 1] = m >> 8; } else [...s.notes].sort((x, y) => x - y).forEach((note, k) => { b[o + k] = note; });
     b[o + 4] = s.vel; b[o + 5] = drums ? 0 : s.len; b[o + 6] = s.nudge & 255;
+    b[o + 7] = s.comp ?? 0; b[o + 8] = s.cval ?? 0; b[o + 9] = s.cond ?? 0;
   });
   const e = at + L.steps * L.stepSize;
-  b[e] = len; b[e + 1] = half ? L.TS_HALF : L.TS_1; b[e + 2] = 0; b[e + 4] = 50;
+  b[e] = len; b[e + 1] = scale; b[e + 2] = groove & 255; b[e + 4] = 50;
 }
-// lanes: [{ trk, pat, key, vals: { step: velocity } }]: a drum key's own velocity where a step holds several.
-export function setVelocityLanes(p, lanes) {
+// lanes: [{ trk, pat, param (TP_*, LANE_*), vals: { step: value } }]
+export function setLanes(p, lanes) {
   const b = p.pats, v = view(b);
   b.fill(0, L.laneAt, L.laneAt + L.lanes * L.laneSize);
   lanes.slice(0, L.lanes).forEach((l, i) => {
     const o = L.laneAt + i * L.laneSize;
-    b[o] = 1; b[o + 1] = 1; b[o + 2] = l.trk; b[o + 3] = l.pat; v.setUint16(o + 4, L.LANE_VEL0 + l.key, true);
+    b[o] = 1; b[o + 1] = 1; b[o + 2] = l.trk; b[o + 3] = l.pat; v.setUint16(o + 4, l.param, true);
     b.fill(255, o + 6, o + 6 + L.steps);
     for (const [s, x] of Object.entries(l.vals)) b[o + 6 + +s] = x;
   });
 }
-// scenes: [{ pats: [8], mute }]; parts: [{ scene, bars }] (bars of 16 sixteenths)
+// lanes: [{ trk, pat, key, vals: { step: velocity } }]: a drum key's own velocity where a step holds several.
+export const setVelocityLanes = (p, lanes) => setLanes(p, lanes.map((l) => ({ ...l, param: L.LANE_VEL0 + l.key })));
+// hits: [{ cond, comp, cval }], at most 48: what the LANE_HIT0 + key lanes point at, a drum key's own chance and trick.
+export function setHits(p, hits) {
+  p.pats.fill(0, L.hitAt, L.hitAt + L.hits * L.hitSize);
+  hits.slice(0, L.hits).forEach((h, i) => p.pats.set([h.cond, h.comp, h.cval], L.hitAt + i * L.hitSize));
+}
+// scenes: [{ pats: [8], mute, kmute (keys muted on tracks 5 to 8, a bit each) }]; parts: [{ scene, bars }] (bars of 16 sixteenths)
 export function setSong(p, scenes, parts, loop) {
   const b = p.pats, v = view(b);
   b.fill(0, L.sceneAt, L.sceneAt + L.scenes * L.sceneSize);
-  scenes.forEach((s, i) => { const o = L.sceneAt + i * L.sceneSize; s.pats.forEach((x, t) => { b[o + t] = x; }); b[o + 10] = 1; v.setUint16(o + 12, s.mute, true); });
+  scenes.forEach((s, i) => { const o = L.sceneAt + i * L.sceneSize; s.pats.forEach((x, t) => { b[o + t] = x; }); b[o + 10] = 1; v.setUint16(o + 12, s.mute, true); s.kmute?.forEach((m, k) => v.setUint16(o + 18 + 2 * k, m, true)); });
   b.fill(0, L.songAt, L.songAt + 4 + 2 * L.slots);
   b[L.songAt] = parts.length; b[L.songAt + 1] = loop ? 1 : 0;
   for (let i = 0; i < L.slots; i++) { b[L.songAt + 4 + 2 * i] = parts[i]?.scene ?? 0; b[L.songAt + 5 + 2 * i] = parts[i]?.bars ?? 0; }
@@ -283,6 +293,8 @@ export function projectSamples(p) {
   }
   return used;
 }
+// Marks the user kits empty, so that nothing keeps their samples.
+export function clearKits(mtx) { const b = mtx.objects[0] = mtx.objects[0].slice(); for (let o = 4 + L.presets * L.presetLen; o < b.length; o += 12 + 39 + 264) b[o] = 0; }
 // The keys (a bit each) that a track's patterns play.
 function keysPlayed(p, t) {
   let m = 0;

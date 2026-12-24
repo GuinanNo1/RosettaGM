@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>CircuitVST screens for Maschine+</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f4f6;--card:#fff;--ink:#17181a;--dim:#5b5e66;--line:#d5d7dc;--go:#17181a;--goink:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#131417;--card:#1d1f23;--ink:#f1f2f4;--dim:#a3a8b1;--line:#383b42;--go:#f1f2f4;--goink:#17181a}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:640px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:26px;margin:0 0 4px}p{margin:0 0 14px}.dim{color:var(--dim);font-size:14px}ol{padding:0;list-style:none;margin:22px 0}
+li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px}li b{display:block;margin-bottom:4px}
+button{font:600 16px system-ui;padding:10px 18px;border-radius:8px;border:1px solid var(--go);background:var(--go);color:var(--goink);cursor:pointer;margin:6px 8px 0 0}button.second{background:none;color:var(--ink);border-color:var(--line)}button:disabled{opacity:.4;cursor:default}
+#say{white-space:pre-line;margin-top:12px;font-weight:600}
+</style>
+<main>
+<h1>CircuitVST screens for Maschine+</h1>
+<p class="dim">Version 0.2, for testing. Made for Maschine 3.7.3. Not affiliated with Novation or Native Instruments.</p>
+<ol>
+<li><b>1. On the Maschine+</b>Save your project. In Settings, SYSTEM, ADVANCED press EXPORT, unless you did so for this Maschine version already. Then switch the Maschine+ off and put its SD card in this computer.</li>
+<li><b>2. Here, in Chrome or Edge</b>Choose the folder called Native Instruments on the card.<br><button id="pick">Choose folder…</button><button id="add" disabled>Add the screens</button><button id="remove" class="second" disabled>Remove them</button><div id="say" role="status"></div></li>
+<li><b>3. Back on the Maschine+</b>Eject the card, put it back and switch on. In ADVANCED turn Custom VSTs and Custom Resources on, and press RESCAN and RELOAD. Load CircuitVST on a sound, press PLUG-IN, then button 4: PANEL. SHIFT + button 1 goes back.</li>
+</ol>
+<p class="dim">Creative Cave's panels stay as they are. After you update Creative Cave, or Maschine itself, run this again. Your files stay on this computer: this page sends nothing.</p>
+</main>
+<script>/*CORE*/</script>
+<script>
+const FILES = /*FILES*/{}, PLUGIN = /*PLUGIN*/{};
+const $ = i => document.getElementById(i), say = t => { $('say').textContent = t; }; let root = null, version = null;
+const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+async function folder(dir, path, create) { for (const p of path) dir = await dir.getDirectoryHandle(p, { create }); return dir; }
+const missing = e => { if (e.name === 'NotFoundError' || e.name === 'TypeMismatchError') return null; throw e; };
+function files(top) {                                 // reads, writes (and reads back) and removes below a folder
+  const cut = p => { const q = p.split('/'); return [q.slice(0, -1), q[q.length - 1]]; };
+  return {
+    async read(p, raw) { try { const [d, n] = cut(p), f = await (await (await folder(top, d)).getFileHandle(n)).getFile(); const b = new Uint8Array(await f.arrayBuffer()); return raw ? b : new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(b); } catch (e) { return missing(e); } },
+    async write(p, data) {
+      const [d, n] = cut(p), h = await (await folder(top, d, true)).getFileHandle(n, { create: true }), w = await h.createWritable(); await w.write(data); await w.close();
+      const want = typeof data === 'string' ? new TextEncoder().encode(data) : data, got = await this.read(p, true); if (!got || got.length !== want.length || got.some((x, i) => x !== want[i])) throw new Error(`${n} didn't arrive whole on the card. Is the card full or locked?`);
+    },
+    async remove(p) { try { const [d, n] = cut(p); await (await folder(top, d)).removeEntry(n, { recursive: true }); } catch (e) { missing(e); } }
+  };
+}
+async function look(dir) {
+  root = version = null; $('add').disabled = $('remove').disabled = true;
+  let res; try { res = await dir.getDirectoryHandle('Maschine Resources'); } catch (e) { missing(e); say(dir.name === 'Native Instruments' ? 'There is no export on this card yet. Do step 1 first.' : "That isn't the Native Instruments folder of a Maschine+ card."); return; }
+  const v = []; try { for await (const [n, h] of (await res.getDirectoryHandle('Built-in')).entries()) if (h.kind === 'directory') v.push(n); } catch (e) { missing(e); }
+  version = SETUP.newest(v); if (!version) { say('There is no export on this card yet. Do step 1 first.'); return; }
+  root = dir; const there = await files(res).read(`Custom/${version}/${SETUP.PAGE}`) != null; $('add').disabled = false; $('remove').disabled = !there; $('add').textContent = there ? 'Update the screens' : 'Add the screens';
+  say(`Found the export of Maschine ${version}.${there ? ' The screens are on this card.' : ''}`);
+}
+async function work(what) {
+  $('add').disabled = $('remove').disabled = $('pick').disabled = true; say('Working. Leave the card in.');
+  try {
+    const res = files(await root.getDirectoryHandle('Maschine Resources'));
+    if (what === 'add') {
+      const mine = {}; for (const [k, b] of Object.entries(FILES)) mine[k] = bytes(b); await SETUP.add(res, version, mine);
+      const own = Object.entries(PLUGIN), io = files(root); for (const [k, b] of own) await io.write(k, bytes(b));
+      await folder(root, ['VST', 'CircuitVST Packs'], true); await look(root); say(`Done: the screens${own.length ? ' and the plugin are' : ' are'} on the card.\nPut your packs in VST/CircuitVST Packs, then eject the card.`);
+    } else { await SETUP.remove(res, version); await look(root); say('Removed. The plugin itself is still in the VST folder.'); }
+  } catch (e) { say(String(e.message || e)); $('add').disabled = !root; }
+  $('pick').disabled = false;
+}
+$('pick').onclick = async () => { let d; try { d = await showDirectoryPicker({ mode: 'readwrite', id: 'maschine' }); } catch (e) { if (e.name !== 'AbortError') say(String(e.message)); return; } await look(d).catch(e => say(String(e.message))); };
+$('add').onclick = () => work('add'); $('remove').onclick = () => work('remove');
+if (!window.showDirectoryPicker) { $('pick').disabled = true; say('This browser can’t write to a card. Open this file in Chrome or Edge.'); }
+</script>
+</html>

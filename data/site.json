@@ -48,7 +48,7 @@
      "status": "alpha",
      "statusText": "For testing",
      "kind": "M-Vave FM-1 with MiniTraxFM",
-     "blurb": "MiniTraxGM: 128 General MIDI sounds and a drum kit for the FM-1 running the MiniTraxFM firmware, with a preview of each. MIDI2MiniTrax turns MIDI files into songs on them."
+     "blurb": "MiniTraxGM: 128 General MIDI sounds and a drum kit for the FM-1 running the MiniTraxFM firmware, with a preview of each. MIDI2MiniTrax turns MIDI files into songs on them, and Circuit2MiniTrax brings Circuit Tracks packs over."
     }
    ]
   },
@@ -82,7 +82,7 @@
      "status": "ready",
      "statusText": "Ready",
      "kind": "Novation Circuit Tracks and Circuit Rhythm",
-     "blurb": "General MIDI sound packs for both Circuits, converters from MIDI files to Circuit packs and back, a player and editor for Circuit Tracks packs (TracksDECK), and a pack trimmer."
+     "blurb": "General MIDI sound packs for both Circuits, converters from MIDI files to Circuit packs and back, players and editors for their packs (TracksDECK and RhythmDECK), and a pack trimmer."
     }
    ]
   },
@@ -136,7 +136,7 @@
      "status": "alpha",
      "statusText": "For testing",
      "kind": "Roland SH-4d",
-     "blurb": "MIDI2SH4d puts a MIDI file into your own SH-4d backup, with a tone for each of the four synth parts (by default the SH4dGM preset for its General MIDI instrument) and a rhythm kit; SH4d2MIDI saves the backup's patterns as a MIDI file; SH4dDECK changes tones, levels, mutes and effect sends across a pattern chain. Restoring a patched backup has worked on an SH-4d.",
+     "blurb": "MIDI2SH4d puts a MIDI file into your own SH-4d backup, with a tone for each of the four synth parts (by default the SH4dGM tone for its General MIDI instrument) and a rhythm kit; Circuit2SH4d and Move2SH4d do the same for Circuit projects and Move Sets; SH4d2MIDI saves the backup's patterns as a MIDI file; SH4dDECK edits a pattern chain's tones, mix and drums and builds songs from patterns. Restoring a patched backup has worked on an SH-4d.",
      "family": "SH4d<span class=\"gm\">GM</span>"
     }
    ]
@@ -171,7 +171,7 @@
      "status": "alpha",
      "statusText": "Early research",
      "kind": "Yamaha SEQTRAK",
-     "blurb": "The SEQTRAK is read and written over USB MIDI rather than through files, so its tools are pages that talk to a connected unit. Seqtrak2MIDI saves the project on a SEQTRAK as a General MIDI file; SEQTRAK Probe reports what a SEQTRAK holds. Not yet tried on hardware by us."
+     "blurb": "The SEQTRAK is read and written over USB MIDI rather than through files, so its tools are pages that talk to a connected unit. Seqtrak2MIDI saves the project on a SEQTRAK as a General MIDI file; MIDI2Seqtrak and Tracks2Seqtrak (drafts) write a song into an empty project; SEQTRAK Probe reports what a SEQTRAK holds. Only the Probe has run on a SEQTRAK so far."
     }
    ]
   }
@@ -583,6 +583,17 @@
    ],
    "to": [
     "tracker"
+   ]
+  },
+  {
+   "name": "Circuit2MiniTrax",
+   "path": "m-vave/fm-1/circuit2minitrax/",
+   "kind": "converter",
+   "from": [
+    "circuit-tracks"
+   ],
+   "to": [
+    "minitrax"
    ]
   },
   {

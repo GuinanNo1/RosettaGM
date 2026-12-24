@@ -136,6 +136,7 @@ ol.steps li { margin: 4px 0; }
           <li><a href="../../../ableton/move/ep2move/">EP2Move</a></li>
           <li class="navhead">Make for FM-1 (MiniTraxFM)</li>
           <li><a href="../../../m-vave/fm-1/midi2minitrax/">MIDI2MiniTrax</a></li>
+          <li><a href="../../../m-vave/fm-1/circuit2minitrax/">Circuit2MiniTrax</a></li>
           <li class="navhead">Make for Maschine</li>
           <li><a href="../midi2maschine/">MIDI2Maschine</a></li>
           <li><a href="../circuit2maschine/">Circuit2Maschine</a></li>
@@ -186,10 +187,10 @@ ol.steps li { margin: 4px 0; }
 </nav>
 <header class="masthead">
   <div class="wrap">
-    <h1>EP2Maschine <span>EP → Maschine+ project</span> <em class="badge" title="Version of the EP2Maschine code running in this page">For testing · <span id="version">v0.2.2</span></em></h1>
+    <h1>EP2Maschine <span>EP → Maschine+ project</span> <em class="badge" title="Version of the EP2Maschine code running in this page">For testing · <span id="version">v0.2.3</span></em></h1>
     <p class="lede">Turn a <b>Teenage Engineering EP</b> project backup (<code>.ppak</code> from the EP-133, EP-40 or EP-1320) into a project for the Maschine+ (Maschine 3).</p>
     <p class="lede tip">Each EP group's drum pads become one Maschine group, a kit with a key per pad. Each pitched pad gets a group of its own and plays the EP's note numbers. EP patterns and scenes keep their numbers. The EP's own samples come along, and <b>EP_GM</b> sounds play the matching <b>MaschineGM</b> sounds.</p>
-    <p class="alpha"><b>For testing.</b> Not yet tried on a Maschine+. It uses the same project template as Circuit2Maschine, whose songs have played there. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <p class="alpha"><b>For testing.</b> Songs from it have played well on a Maschine+. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
     <ul class="warnings" style="margin-top:10px"><li>Note: downloaded Maschine Projects currently have some clipped audio. This should be fixed on the next release (if I can find the cause!) I will be testing on Maschine v3 too.</li></ul>
   </div>
 </header>
@@ -258,7 +259,7 @@ ol.steps li { margin: 4px 0; }
     <ol class="hint steps">
       <li>Unzip the download. Its <code>Projects</code> folder holds the project and, when it uses the EP's own samples, a "… Samples" folder with them.</li>
       <li>Put the Maschine+ in Storage mode and copy both into <code>Native Instruments/Maschine 3/Projects/</code> on the SD card.</li>
-      <li>On the Maschine+, open the project from the browser (<i>USER › Projects</i>). In Ideas view, Scene <i>n</i> is the EP's scene <i>n</i>. Press a scene, then play.</li>
+      <li>On the Maschine+, open the project from the browser (<i>USER › Projects</i>). Scene <i>n</i> is the EP's scene <i>n</i>. Scenes 1, 2, 3… are lined up in number order in Song view: press play there. In Ideas view, press a scene, then play.</li>
       <li>Each group's patterns keep the EP's numbers: pattern 3 of a group made from EP group B is the EP's B3, and is named "B3". Unused slots are named Empty.</li>
     </ol>
     <h3 class="r2e-sub">What comes across</h3>
@@ -268,7 +269,7 @@ ol.steps li { margin: 4px 0; }
       <li><b>Tempo:</b> the project's tempo.</li>
       <li><b>Scenes and patterns:</b> EP scene <i>n</i> is Maschine Scene <i>n</i>, and pattern <i>n</i> of a group is Maschine pattern <i>n</i>. A pattern keeps its own length and loops inside a longer scene, as on the EP. The Maschine project has 16 scenes and 16 patterns per group: with more, scenes are renumbered in the order they play and the rest are left out.</li>
       <li><b>Effects:</b> when the EP's master effect is the reverb or the delay, each EP group's FX amount sets its groups' Aux 1 level (to a Plate Reverb on group A pad 15) or Aux 2 level (to a Beat Delay on pad 16). The other EP effects aren't carried.</li>
-      <li><b>Not carried yet:</b> the song order (start each scene yourself, or build a song in the Arranger), group levels and pans, recorded knob and fader moves, trim, attack and release, time stretch.</li>
+      <li><b>Not carried yet:</b> a song that repeats scenes or plays them out of number order (rearrange the sections in Song view), group levels and pans, recorded knob and fader moves, trim, attack and release, time stretch.</li>
     </ul>
   </section>
 </main>
@@ -276,7 +277,7 @@ ol.steps li { margin: 4px 0; }
 <footer class="wrap sitefoot">
   <p>The Maschine project format was worked out from projects saved by the Maschine software; the EP formats from EP backups. MaschineGM and EP_GM samples rendered from GeneralUser GS by S. Christian Collins. Not affiliated with Native Instruments or Teenage Engineering; "Maschine" and "Maschine+" are Native Instruments' trademarks, "EP-133", "EP-40" and "EP-1320" are Teenage Engineering's. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/ep2ms/app.js?v=20261224ls"></script>
+<script type="module" src="../js/ep2ms/app.js?v=20261224dc"></script>
 <script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>

@@ -43,7 +43,7 @@ public:
   void setMute(int t, bool on, bool at_once = false) { s_[t].mute.target = on ? 0.f : 1.f; if (on && at_once) s_[t].mute.v = 0; }
   void setTrim(int t, float g) { if (s_[t].trim != g) { s_[t].trim = g; setKey(t, K_LEVEL, s_[t].cur[K_LEVEL]); } }
   void setBpm(float b) { if (b != bpm_) { bpm_ = b; setDelay(false); } }
-  void setFx(bool on) { fxUser_ = on; }
+  void setFx(bool reverb, bool delay) { fxUser_[0] = reverb; fxUser_[1] = delay; }
   void setFilter(int cutoff, int resonance);
   void trigger(int track);                             // a hit on this track: duck whoever listens to it
   void releaseDucks();
@@ -52,8 +52,8 @@ public:
   void run(const float (*in)[2][CHUNK], const bool* live, float* l, float* r, int n);
 private:
   void setDelay(bool snap);
-  float sr_ = 48000, bpm_ = 120; bool rhythm_ = false, fxOff_ = false, fxUser_ = true;
-  Strip s_[8]; Duck duck_[8]; Reverb rv_; Smooth fx_;
+  float sr_ = 48000, bpm_ = 120; bool rhythm_ = false, fxOff_ = false, fxUser_[2] = {true, true};
+  Strip s_[8]; Duck duck_[8]; Reverb rv_; Smooth fx_[2];
   int dl_[6] = {64, 20, 64, 127, 4, 5}; DelayLine line_[2]; Smooth dTime_[2], dGain_[2], dFb_; float dTau_ = 0.01f;
   int fType_ = -1, fCut_ = 64, fRes_ = 64; Smooth fHz_, fQ_, fWet_; Svf fl_[2][2]; int fMode_ = 0;
 };

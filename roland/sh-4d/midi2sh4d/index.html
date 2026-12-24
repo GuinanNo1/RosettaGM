@@ -87,6 +87,7 @@
           <li><a href="../../../ableton/move/ep2move/">EP2Move</a></li>
           <li class="navhead">Make for FM-1 (MiniTraxFM)</li>
           <li><a href="../../../m-vave/fm-1/midi2minitrax/">MIDI2MiniTrax</a></li>
+          <li><a href="../../../m-vave/fm-1/circuit2minitrax/">Circuit2MiniTrax</a></li>
           <li class="navhead">Make for Maschine</li>
           <li><a href="../../../native-instruments/maschine/midi2maschine/">MIDI2Maschine</a></li>
           <li><a href="../../../native-instruments/maschine/circuit2maschine/">Circuit2Maschine</a></li>
@@ -179,7 +180,7 @@
   <section class="panel after-load" id="step-parts" hidden>
     <h2><span class="num">3</span> Pick the parts</h2>
     <p class="hint">Press <b>1</b> to <b>4</b> to put a part on that synth part, or <b>R</b> for the rhythm part. Press it again to leave the part out.</p>
-    <p class="hint tip">Several can share one part (up to 8 notes at once). ▶ plays one with General MIDI sounds. The four busiest parts that aren't drums are picked for you, and drum parts (channel 10) go to R. On R, General MIDI drum notes 35 to 62 play the kit's instruments (36 kick, 38 snare, 42 closed hat …).</p>
+    <p class="hint tip">Several can share one part (up to 8 notes at once). ▶ plays one with General MIDI sounds. The four busiest parts that aren't drums are picked for you, and drum parts (channel 10) go to R. On R, General MIDI drum notes 35 to 62 play the kit's instruments (36 kick, 38 snare, 42 closed hat …), and higher ones start on a similar sound you can change under Drum sounds.</p>
     <div class="tablewrap">
       <table class="tracks" id="parts">
         <thead><tr><th>MIDI part</th><th class="c-track">SH-4d part</th><th>Channel</th><th>Instrument</th><th class="c-num">Notes</th><th>Range</th></tr></thead>
@@ -277,8 +278,8 @@
     <ul class="hint">
       <li>Notes on the nearest 16th, up to 8 at once per part, with their velocity. Note lengths are kept as the step's gate; longer notes are tied across steps (cut at the end of a pattern).</li>
       <li>The pattern's tempo, name, length and the four synth parts' tones. The song is cut into patterns in order from the first slot. With <b>Chain the patterns</b> on, they're linked as a pattern chain (SH-4d firmware 2.00): each plays once, then the next, and the chain stops on a blank 2-bar pattern after the song (in Advanced mode you can leave that out, so the last pattern goes back to the first); Pattern Chain is switched on in the backup's settings. Start the first pattern to play the whole song.</li>
-      <li>Drums on the rhythm part: one step per hit, with velocity, on the kit's instruments (General MIDI notes 35 to 62).</li>
-      <li><b>Not carried:</b> controllers and pitch bend, notes between 16ths (moved), drum notes above 62. All five parts of the slots written are replaced, notes included.</li>
+      <li>Drums on the rhythm part: one step per hit, with velocity, on the kit's instruments, as set under Drum sounds.</li>
+      <li><b>Not carried:</b> controllers and pitch bend, notes between 16ths (moved). All five parts of the slots written are replaced, notes included.</li>
     </ul>
   </section>
 </main>

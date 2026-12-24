@@ -1,6 +1,15 @@
 # MaschineGM
 
-RosettaGM's Native Instruments Maschine family (Maschine Mk3, Maschine+, Maschine 2 software). First tool: Maschine2MIDI (for testing).
+RosettaGM's Native Instruments Maschine family (Maschine Mk3, Maschine+, Maschine 2 software). A sound pack, and converters to and from Maschine projects (all for testing). Current state and next steps: `docs/maschine-plus-lab.md` ("Next stage"); history: `docs/maschine-status.md`.
+
+| Tool | What it does | Core |
+|---|---|---|
+| MaschineGM pack (`pack/`) | 128 GM instruments and 8 drum kits as `.mxsnd` | `tools/make_mgm_sound.py`, `make_mgm_kit.py` |
+| Maschine2MIDI | `.mxprj` to MIDI | `js/maschine2midi.js` |
+| MIDI2Maschine | MIDI to `.mxprj` | `js/m2ms-core.js` (the shared writer) |
+| Circuit2Maschine | Circuit Tracks or Rhythm pack | `js/c2ms-core.js` |
+| EP2Maschine | EP `.ppak` | `js/ep2ms-core.js` |
+| Move2Maschine | Move Set | `js/mv2ms-core.js` |
 
 - `maschine2midi/`: Maschine2MIDI page (`js/m2mid/app.js`); `index.html`: the family overview.
 - `js/mxprj.js`: `.mxprj` reader; `js/maschine2midi.js`: GM mapping and MIDI writer.

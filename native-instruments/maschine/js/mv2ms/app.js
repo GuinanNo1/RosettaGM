@@ -6,7 +6,7 @@
 import { writeZipDeflate } from '../../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
 import { PPQ, withKits, isKit } from '../m2ms-core.js?v=20261224ls';
-import { readSet, analyse, arrange, buildProject, samplesUsed, soundsUsed, audioInfo, sampleBytes, pcmSample, safeNameOf, GROUPS, VERSION } from '../mv2ms-core.js?v=20261224ls';
+import { readSet, analyse, arrange, buildProject, samplesUsed, soundsUsed, audioInfo, sampleBytes, pcmSample, safeNameOf, GROUPS, VERSION } from '../mv2ms-core.js?v=20261224dc';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
 
@@ -328,7 +328,7 @@ $('#build').addEventListener('click', async () => {
       ...r.groups.map((g, i) => `  ${GROUPS[i]}: ${g.track.label} (${KIND[g.track.kind]}${g.track.title ? `: ${g.track.title}` : ''}) -> ${g.zones ? `${g.gm ? 'MaschineGM ' : ''}${g.sound}` : '(nothing to play)'} (${state.muted.has(i) ? 'muted, no notes' : `${g.notes ?? 0} notes`})`),
       '  E-H: free (the template\'s 001 Grand Piano, no notes).',
       '',
-      'Scene n on the Maschine is the Move\'s scene n: in Ideas view, press a scene, then play.',
+      'Scene n on the Maschine is the Move\'s scene n. Song view plays Scenes 1, 2, 3... in number order; in Ideas view, press a scene, then play.',
       'Pattern n of a group is the clip in the Move track\'s slot n. Unused slots are named Empty.',
       '', 'Scenes (group: pattern):',
       ...r.scenes.map((sc, s) => `  Scene ${s + 1}: ${sc.map((k, g) => (k == null ? null : `${GROUPS[g]} ${k + 1}`)).filter(Boolean).join(', ') || '(empty)'}`),

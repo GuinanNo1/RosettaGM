@@ -2,6 +2,7 @@
 
 | Tool | Version | Date | Notes |
 |---|---|---|---|
+| SH4d2MIDI | 0.7.2 | 24 Dec 2026 | A backup with the SH4dGM bank in user tones 001-128 (what MIDI2SH4d writes) gets each tone's own General MIDI program, not a guess from its name, and ▶ plays its recording. |
 | MIDI2SH4d | 0.13.1 | 24 Dec 2026 | Load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged. |
 | Circuit2SH4d | 0.4.2 | 24 Dec 2026 | Load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged. |
 | Move2SH4d | 0.4.2 | 24 Dec 2026 | Load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged. |
