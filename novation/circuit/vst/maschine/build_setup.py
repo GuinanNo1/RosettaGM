@@ -11,7 +11,7 @@ files = {"Scripts/Maschine/MaschineMH1071/Pages/CircuitVSTPage.lua": b64(here / 
          "stylesheets/Maschine/HW/MaschineMH1071/CircuitVSTPage.txt": b64(here / "CircuitVSTPage.txt")}
 files.update({"pictures/Maschine/HW/MH1071/CircuitVST/" + f.name: b64(f) for f in sorted((here / "pictures").glob("*.png"))})
 own = {"VST/CircuitVST.vst3/" + f.relative_to(plugin).as_posix(): b64(f) for f in sorted(plugin.rglob("*")) if f.is_file()} if plugin else {}
-page = (here / "setup.template.html").read_text(encoding="utf-8")
+page = (here / "setup.html.in").read_text(encoding="utf-8")
 for mark, text in (("/*CORE*/", (here / "setup-core.js").read_text(encoding="utf-8")), ("/*FILES*/{}", json.dumps(files)), ("/*PLUGIN*/{}", json.dumps(own))):
     assert page.count(mark) == 1, mark
     page = page.replace(mark, text)
