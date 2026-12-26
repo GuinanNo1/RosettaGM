@@ -4,7 +4,7 @@
 // and the level of each. No DOM here: the pack page, the converters and the tests share it.
 import { readEpgm, readKit, cutZone, zonesOf, kitFor, programName, kitName, KIT_FIRST, KIT_LAST } from '../../../polyend/tracker/js/tgm.js?v=20261224a';
 import { noteName } from '../../../novation/circuit/js/midifile.js?v=20261224tr';
-import { padForNote, safeName, programFiles } from './mpc-format.js?v=20261226a';
+import { padForNote, safeName, programFiles } from './mpc-format.js?v=20261226b';
 
 export const PACK_VERSION = '0.1';
 export { kitFor, programName, kitName, zonesOf, KIT_FIRST, KIT_LAST };

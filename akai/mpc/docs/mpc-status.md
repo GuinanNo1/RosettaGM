@@ -1,17 +1,25 @@
 # MPC_GM, MIDI2MPC and Circuit2MPC: handoff (26 Dec 2026)
 
 ## State
-MPC_GM 0.1, MIDI2MPC 0.1.1 and Circuit2MPC 0.1.1, with pages (0.1.1 changes wording only).
+MPC_GM 0.1, MIDI2MPC 0.2 and Circuit2MPC 0.2, with pages.
 
 | | MPC 3 Beats (Mac) | MPC hardware |
 |---|---|---|
 | MIDI2MPC, MPC 3 project | **Works** (Ian, 26 Dec 2026, version 0.1, the test song below) | Untested |
-| MIDI2MPC, MPC Sample project | Doesn't apply | Untested |
-| Circuit2MPC, either target | Untested | Untested |
+| Circuit2MPC, MPC 3 project | **Works** (Ian, 26 Dec 2026, version 0.1, Red Hot Car from the Tracks), with two faults fixed in 0.2 | Untested |
+| Either converter, MPC Sample project | Doesn't apply | Untested |
 | MPC_GM `.xpm` programs loaded on their own | Untested | Untested |
 
-Ian's result: the project loads and sounds good, all 3 sequences are there, and Song mode plays the whole song in order. It opens on the first
-sequence, which loops, so the pages now say to open Song mode. Not covered: repeated sequences, tempo changes, other meters, a full 16 tracks.
+- **MIDI2MPC 0.1:** loads, sounds good, all 3 sequences are there, and Song mode plays the whole song in order.
+- **Circuit2MPC 0.1:** "sounds fantastic and the Tracks synth renders very well", but at least 6 dB too quiet, and in Song mode each scene looped until Ian
+  turned Loop off for it.
+- **Loop, fixed in 0.2, for both tools:** 0.1 wrote every sequence with Loop on, as in the saved projects. Both tools use the same writer, so why the MIDI2MPC song
+  played through with it on isn't explained. 0.2 writes Loop off, which is what Ian did by hand. Not yet heard: 0.2 itself, and a song entry with repeats.
+- **Level, fixed in 0.2, Circuit2MPC only:** `js/mpc-level.js` mixes the project down and moves all faders together so that the mix peaks at -3 dBFS. In that model
+  0.1 peaked at -12.7 dBFS on Red Hot Car (measured on the Rhythm version; the Tracks pack is on Ian's Mac) and -5 to -8 on others; MIDI2MPC songs peak at -3 to -4.
+  The model has no effects and assumes velocity squared, so 3 dB is left as headroom.
+
+Not covered yet: tempo changes, other meters, a full 16 tracks.
 
 What else was checked:
 our own reader reads every file back with the right notes and samples; field by field, the projects have the same shape as four Live III projects and one
@@ -19,7 +27,7 @@ MPC Sample project, apart from the song list (those projects had no song; ours f
 
 - `js/mpc-format.js` writes the files ([format](mpc-file-format.md)); `js/mpc-sounds.js` makes the MPC_GM programs from the EP_GM recordings and TrackerGM's kits.
 - `js/mpc-song.js` fits a song to a target: **MPC 3** (a track per part, keygroups) or **MPC Sample** (a pad for each drum and pitch, 128 at most).
-- `js/m2mpc-core.js` and `js/c2mpc-core.js` are the converters; `js/mpc-page.js` is the player, map and download the pages share.
+- `js/m2mpc-core.js` and `js/c2mpc-core.js` are the converters; `js/mpc-level.js` measures and sets the level; `js/mpc-page.js` is the player, map and download the pages share.
 - Circuit2MPC uses Circuit2Maschine's reader and TracksDECK's engine. It doesn't carry effects, filters or knob movements.
 
 Tests, from the repo root: `node akai/mpc/tests/mpc_check.mjs [song.mid | pack@n ...] [--out FOLDER]`; with the root on port 8765,
@@ -28,7 +36,7 @@ Tests, from the repo root: `node akai/mpc/tests/mpc_check.mjs [song.mid | pack@n
 ## How to test without an MPC
 The song is "MPC test song" from `tests/make_test_song.mjs`.
 1. **MPC 3 Beats** (free, Mac and Windows, needs an inMusic account): <https://www.akaipro.com/mpc-beats/>. 16 tracks. Opens our MPC 3 projects.
-   Next here: a Circuit2MPC project with a scene chain. Load it, open Song mode, play, and listen for: every part present, right pitch, loops without clicks, releases that aren't too long
+   Load a project, open Song mode, play, and listen for: every part present, right pitch, loops without clicks, releases that aren't too long
    or cut off, hi-hats that choke, no overload. Then load an MPC_GM `.xpm` on a track.
 2. **MPC Sample**: a friend's unit, or [virtual-mpc-sample](https://github.com/orrpunk-art/virtual-mpc-sample) (MIT), which runs Akai's own 1.3 firmware on an Apple Silicon Mac.
    It needs Akai's firmware file. Melodee (below) says it opens `.xpj` files too.
@@ -43,6 +51,6 @@ If a project is refused, save a small one from that software (one drum track, on
 - **FM-1 firmware on the MPC Sample:** sunskiefer/FM1EXXLSAMPLE, juanjiant-bit/JIANT, yarikfansen/MPC-FM-1. An idea for later: MiniTraxFM or GIO there.
 
 ## Next
-1. Circuit2MPC and an MPC_GM `.xpm` in MPC 3 Beats; then a real MPC and an MPC Sample when someone has one.
+1. Circuit2MPC 0.2 (level, and scenes that play through, also with a repeated scene) and an MPC_GM `.xpm` in MPC 3 Beats; then a real MPC and an MPC Sample when someone has one.
 2. MPC2MIDI (the reader is there: `readContainer`).
 3. Send effects and filters for Circuit2MPC; velocity layers; EP2MPC and Move2MPC on the same writer.

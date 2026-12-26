@@ -204,10 +204,11 @@ export function makeProject(template, spec) {
   p.originalCreatorProductIdentifier = p.lastSavedProductIdentifier = template.project.lastSavedProductIdentifier;
   const all = p.tracks.map((t) => t.name).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   p.clipPlayerData.trackClipTransportMap = all.map((key) => ({ key, value: [{ key: 0, value: 0 }] }));
+  // Loop is off: with it on, MPC 3 Beats keeps repeating a sequence in Song mode too, and the song never moves on (Ian, 26 Dec 2026).
   p.sequences = spec.sequences.map((s, key) => {
     const [num, den] = s.timeSig ?? [4, 4], sig = { beatsPerBar: num, beatLength: (PPQ * 4) / den, barStart: 0 }, pulses = Math.round(s.bars * num * sig.beatLength);
     const q = clone(template.sequence);
-    Object.assign(q, { name: s.name ?? `Sequence ${String(key + 1).padStart(2, '0')}`, bpm: F(s.tempo ?? spec.tempo), lengthBars: s.bars, loopStartBar: 0, loopEndBar: s.bars, loop: true, lengthPulses: pulses, loopStartPulses: 0, loopEndPulses: pulses });
+    Object.assign(q, { name: s.name ?? `Sequence ${String(key + 1).padStart(2, '0')}`, bpm: F(s.tempo ?? spec.tempo), lengthBars: s.bars, loopStartBar: 0, loopEndBar: s.bars, loop: false, lengthPulses: pulses, loopStartPulses: 0, loopEndPulses: pulses });
     q.timeSignatureTrack.timeSignatures = [sig];
     q.trackClipMaps = [all.map((name) => ({ key: name, value: clipOf(template, name, pulses, sig, s.clips[name]) }))];
     return { key, value: q };

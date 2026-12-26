@@ -2,14 +2,13 @@
 // MIDI2MPC page. The conversion is in m2mpc-core.js and mpc-song.js (tests/mpc_check.mjs), the player and download in mpc-page.js.
 import { parseMidi, inMainMeter, meterWarnings, collapsedNote, meterName, barQuarters, noteName } from '../../../novation/circuit/js/midifile.js?v=20261224tr';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
-import * as S from './mpc-sounds.js?v=20261226a';
-import * as M from './m2mpc-core.js?v=20261226a';
-import { timeline, usedParts } from './mpc-song.js?v=20261226a';
-import { $, esc, some, say, PLAY_ICON, getSounds, getFile, Player, Buttons, drawMap, follower, showTarget, download, targetOf } from './mpc-page.js?v=20261226a';
+import * as S from './mpc-sounds.js?v=20261226b';
+import * as M from './m2mpc-core.js?v=20261226b';
+import { timeline, usedParts } from './mpc-song.js?v=20261226b';
+import { $, esc, some, say, PLAY_ICON, getSounds, getFile, Player, Buttons, drawMap, follower, showTarget, download } from './mpc-page.js?v=20261226b';
 
 $('#version').textContent = `v${M.VERSION}`;
 setupMode('m2mpc');
-const TESTED = { mpc3: 'Experimental: a test song plays in MPC 3 Beats on a Mac; not yet tried on an MPC.', sample: 'Experimental: not yet tried on an MPC Sample.' };
 const state = { midi: null, name: '', gm: null, programs: {}, levels: {}, off: new Set(), twice: {}, r: null, f: null };
 const ready = getSounds().then((gm) => { state.gm = gm; });
 ready.catch((e) => say('#load-status', e.message, true));
@@ -110,7 +109,7 @@ $('#build').addEventListener('click', async () => {
   btn.disabled = true;
   say('#build-status', 'Making the project…');
   try {
-    say('#build-status', await download(state.r.song, showTarget(state.r.song), { tool: 'MIDI2MPC', version: M.VERSION, tested: TESTED[targetOf()], about: ['Sounds: MPC_GM, from GeneralUser GS by S. Christian Collins (licence beside this file).'] }));
+    say('#build-status', await download(state.r.song, showTarget(state.r.song), { tool: 'MIDI2MPC', version: M.VERSION,  about: ['Sounds: MPC_GM, from GeneralUser GS by S. Christian Collins (licence beside this file).'] }));
   } catch (e) { say('#build-status', `Couldn't make the project: ${e.message}`, true); }
   btn.disabled = false;
 });

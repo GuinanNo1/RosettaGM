@@ -4,15 +4,16 @@
 // share a drum program, and pitched tracks get a keygroup track each. mpc-song.js fits it to an MPC 3 or an MPC Sample. No DOM here.
 import { arrange as readTracks, defaultName, samplesUsed } from '../../../native-instruments/maschine/js/c2ms-core.js?v=20261224dc';
 import { PPQ as CPPQ } from '../../../novation/circuit/js/song.js';
-import * as S from './mpc-sounds.js?v=20261226a';
-import { PPQ, noteForPad, safeName } from './mpc-format.js?v=20261226a';
-import { tidy } from './mpc-song.js?v=20261226a';
+import * as S from './mpc-sounds.js?v=20261226b';
+import { PPQ, noteForPad, safeName } from './mpc-format.js?v=20261226b';
+import { tidy } from './mpc-song.js?v=20261226b';
+import { levelTo } from './mpc-level.js?v=20261226b';
 
-export const VERSION = '0.1.1';
+export const VERSION = '0.2';
 export { defaultName, samplesUsed };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-// Where Circuit2Maschine's groups had to sit for a busy project not to overload the mix (measured on a Maschine+).
-const GROUP_DB = -13;
+// The groups start here; then the whole mix is measured and every group moves by the same amount, to peak at PEAK dBFS.
+const GROUP_DB = -13, PEAK = -3;
 
 /** A length in 16th steps as whole bars: { bars, timeSig }. Circuit scenes can be any number of steps. */
 export function barsFor(steps) {
@@ -83,7 +84,9 @@ export async function buildSong(an, r, { info, wav, get, gm, muted = new Set(), 
     const at = seen.get(key);
     if (order.at(-1)?.sequence === at) order.at(-1).repeats++; else order.push({ sequence: at, repeats: 1 });
   }
-  return { song: { name: safeName(name ?? r.name, 32, 'Circuit'), tempo: r.tempo, parts, sequences, order }, warnings };
+  const song = { name: safeName(name ?? r.name, 32, 'Circuit'), tempo: r.tempo, parts, sequences, order };
+  levelTo(song, PEAK);
+  return { song, warnings };
 }
 
 // A synth rendered from its own patch: one keygroup per render (c2ms-core spreads them over sixteen zones), with the patch's release.

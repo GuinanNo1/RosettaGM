@@ -21,6 +21,8 @@ Gzip. Five text lines, `ACVS`, the version, `SerialisableProjectData` or `Serial
 
 ## Project (.xpj)
 - 960 pulses a quarter. Up to 128 sequences. Tracks own their program (MPC 3). The mixer's buses are tracks too.
+- A sequence's `loop`: with it on, MPC 3 Beats repeats the sequence for ever in Song mode too (confirmed 26 Dec 2026), so we write `false`. A clip's own
+  `loop` stays on, as in saved projects.
 - A sequence has a clip for every track, buses included, sorted by name.
 - Song: items of `{ version, item: { sequenceIndex, repeats } }` (SDK; the saved projects we have all had empty songs). Confirmed 26 Dec 2026:
   MPC 3 Beats plays our song list in order. We have only tried `repeats` of 1.
