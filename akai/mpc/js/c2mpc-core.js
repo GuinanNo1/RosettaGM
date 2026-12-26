@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MPL-2.0
 // Circuit2MPC: a Circuit Tracks or Rhythm project to an MPC project. Circuit2Maschine's reader (c2ms-core.js) gives each
-// track's sounds and notes; here a scene becomes a sequence, the scene chain the MPC's song, tracks that play unpitched samples
-// share a drum program, and pitched tracks get a keygroup track each. mpc-song.js fits it to an MPC 3 or an MPC Sample. No DOM here.
+// track's sounds and notes; here a scene becomes a sequence, the scene chain the MPC's song, and each Circuit track an MPC track: a drum program
+// for unpitched samples, else keygroups. The unpitched tracks can share one drum kit instead. mpc-song.js fits it to an MPC 3 or an MPC Sample. No DOM here.
 import { arrange as readTracks, defaultName, samplesUsed } from '../../../native-instruments/maschine/js/c2ms-core.js?v=20261224dc';
 import { PPQ as CPPQ } from '../../../novation/circuit/js/song.js';
-import * as S from './mpc-sounds.js?v=20261226d';
-import { PPQ, noteForPad, safeName } from './mpc-format.js?v=20261226d';
-import { tidy } from './mpc-song.js?v=20261226d';
-import { levelTo, limiterFor } from './mpc-level.js?v=20261226d';
+import * as S from './mpc-sounds.js?v=20261226f';
+import { PPQ, noteForPad, safeName } from './mpc-format.js?v=20261226f';
+import { tidy } from './mpc-song.js?v=20261226f';
+import { levelTo, limiterFor } from './mpc-level.js?v=20261226f';
 
-export const VERSION = '0.3';
+export const VERSION = '0.4';
 export { defaultName, samplesUsed };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // The groups start here; then the whole mix is measured and every group moves by the same amount, to peak at PEAK dBFS.
@@ -26,14 +26,15 @@ export function barsFor(steps) {
 
 /** The GM sounds as c2ms-core wants to see them: a name for each program (the samples come from mpc-sounds.js). */
 const gmNames = (gm) => Object.fromEntries(gm.programs.map((p) => [String(p.program), { name: S.programName(p), zones: [] }]));
-/** arrange() of Circuit2Maschine on MPC_GM sounds; opts: { name, progs, cellMutes, renders }. */
+/** arrange() of Circuit2Maschine on MPC_GM sounds; opts: { name, progs, cellMutes (Set of "section|track"), renders }. */
 export const tracksOf = (an, info, gm, opts = {}) => readTracks(an, info, { ...opts, zones: gmNames(gm) });
 
 const RELEASE_CUT = 0.03;
 /**
- * -> a song for mpc-song.js. r: tracksOf()'s result; wav(slot): a pack sample's bytes; get(file): an EP_GM WAV; muted: Set of tracks.
+ * -> a song for mpc-song.js. r: tracksOf()'s result; wav(slot): a pack sample's bytes; get(file): an EP_GM WAV; muted: Set of tracks;
+ * kit: the unpitched tracks share one drum program, instead of one each as on the Circuit.
  */
-export async function buildSong(an, r, { info, wav, get, gm, muted = new Set(), name }) {
+export async function buildSong(an, r, { info, wav, get, gm, muted = new Set(), kit = false, name }) {
   const { pack } = an, parts = [], notesOf = new Map(), packSample = new Map(), gmZones = new Map(), warnings = [...r.warnings];
   const sampleOf = (slot, loop, root) => {
     const key = `${slot}:${loop}:${root}`;
@@ -44,16 +45,19 @@ export async function buildSong(an, r, { info, wav, get, gm, muted = new Set(), 
     }
     return packSample.get(key);
   };
-  const drums = { id: 'drums', name: 'Drums', kind: 'drum', pads: [], gain: GROUP_DB, pan: 0.5 }, drumNotes = [];
+  const shared = { id: 'drums', name: 'Drums', kind: 'drum', pads: [], gain: GROUP_DB, pan: 0.5 };
   for (const [i, g] of r.groups.entries()) {
     if (!g.notes.length || muted.has(i)) continue;
     const tr = g.track, level = clamp(40 * Math.log10(Math.max(1, tr.level) / 100), -40, 4), pan = clamp((tr.pan ?? 64) / 127, 0, 1);
     const flat = !g.gm && !g.rendered && g.notes.every((n) => g.blocks.some((b) => b.root === n[1]));
     if (flat) {
+      // On a track of its own the Circuit's level and pan are the MPC track's; in a shared kit they are the pads'.
+      const drums = kit ? shared : { id: `t${i}`, name: safeName(tr.label, 28, `Drum ${i + 1}`), kind: 'drum', pads: [], gain: GROUP_DB + level, pan, track: i };
+      if (!notesOf.has(drums.id)) { notesOf.set(drums.id, []); if (kit) parts.unshift(drums); else parts.push(drums); }
       for (const b of g.blocks) {
         const pad = drums.pads.length;
-        drums.pads.push({ pad, sample: sampleOf(b.slot, tr.mode === 2, 60), held: tr.mode !== 0, release: RELEASE_CUT, choke: i + 1, gain: level, pan, track: i });
-        for (const n of g.notes) if (n[1] === b.root) drumNotes.push({ time: n[0], note: noteForPad(pad), velocity: n[2], length: n[3], track: i });
+        drums.pads.push({ pad, sample: sampleOf(b.slot, tr.mode === 2, 60), held: tr.mode !== 0, release: RELEASE_CUT, choke: i + 1, ...(kit ? { gain: level, pan } : {}), track: i });
+        for (const n of g.notes) if (n[1] === b.root) notesOf.get(drums.id).push({ time: n[0], note: noteForPad(pad), velocity: n[2], length: n[3], track: i });
       }
       continue;
     }
@@ -67,7 +71,6 @@ export async function buildSong(an, r, { info, wav, get, gm, muted = new Set(), 
     parts.push(part);
     notesOf.set(part.id, g.notes.map((n) => ({ time: n[0], note: n[1], velocity: n[2], length: n[3], track: i })));
   }
-  if (drums.pads.length) { parts.unshift(drums); notesOf.set('drums', drumNotes); }
 
   // Circuit scene -> sequence, in the order they first play; the same scene with other cells muted is another one.
   const k = PPQ / CPPQ, sequences = [], order = [], seen = new Map();

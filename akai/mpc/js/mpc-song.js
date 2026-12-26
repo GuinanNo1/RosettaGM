@@ -6,7 +6,7 @@
 //   order: [{ sequence, repeats }] }, times in pulses (960 a quarter).
 // Part: { id, name, kind: 'keys' | 'drum', zones | pads (as makeProgram in mpc-format.js), gain (dB), pan (0..1), mono }; a drum
 //   part's notes are pads' notes (noteForPad). No DOM here.
-import { noteForPad, padForNote, safeName, PPQ } from './mpc-format.js?v=20261226d';
+import { noteForPad, padForNote, safeName, PPQ } from './mpc-format.js?v=20261226f';
 
 export const TARGETS = { mpc3: { name: 'MPC 3', file: 'mpc3-template.json', bars: 999 }, sample: { name: 'MPC Sample', file: 'mpc-sample-template.json', bars: 128 } };
 export const MAX_SEQUENCES = 128, MAX_PADS = 128;
@@ -45,8 +45,8 @@ export function forMpc3(song) {
 }
 
 /**
- * The pads an MPC Sample needs: { pads, at: Map('part:note' -> pad), moved, dropped, wanted }. Drums come first, then each part on
- * a new bank while there is room. When 128 aren't enough, the least played pitches move an octave, or are left out.
+ * The pads an MPC Sample needs: { pads, at: Map('part:note' -> pad), moved, dropped, wanted }. Drums come first, together, then each
+ * part on a new bank while there is room. When 128 aren't enough, the least played pitches move an octave, or are left out.
  */
 export function planPads(song) {
   const want = [];
@@ -73,10 +73,11 @@ export function planPads(song) {
   }
   want.sort((a, b) => (b.p.kind === 'drum') - (a.p.kind === 'drum'));
   const pads = [], at = new Map(), left = () => want.reduce((n, w) => n + w.items.filter((x) => x.pad.pad === undefined || !x.done).length, 0);
-  let next = 0, choke = 0;
+  let next = 0, choke = 0, drums = false;
   for (const w of want) {
-    const bank = Math.ceil(next / 16) * 16;
-    if (bank + left() <= MAX_PADS) next = bank;
+    const bank = Math.ceil(next / 16) * 16, more = drums && w.p.kind === 'drum';
+    drums = w.p.kind === 'drum';
+    if (!more && bank + left() <= MAX_PADS) next = bank;
     const groups = new Map();                                       // a part's mute groups, renumbered so that parts don't cut each other
     for (const x of w.items) {
       x.done = true;
@@ -115,14 +116,14 @@ export function foldSequences(list) {
 }
 // Where a note came from, for a converter that keeps track (Circuit2MPC): its pad's track, or its part's.
 const trackOf = (p, note) => (p.kind === 'drum' ? p.pads?.find((x) => x.pad === padForNote(note))?.track : p.track);
-/** The song from start to end for a preview: [{ at, dur (seconds), part, note, velocity }] and where each sequence starts. */
+/** The song from start to end for a preview: [{ at, dur (seconds), part, note, velocity }] and where each sequence starts (a note's play: its place in starts). */
 export function timeline(song) {
   const list = [], starts = [], parts = new Map(song.parts.map((p) => [p.id, p]));
   let t = 0;
   for (const o of song.order) for (let r = 0; r < o.repeats; r++) {
     const s = song.sequences[o.sequence], sec = 60 / (s.tempo ?? song.tempo) / PPQ, [n, d] = s.timeSig;
     starts.push({ at: t, sequence: o.sequence, bars: s.bars });
-    for (const [id, ns] of Object.entries(s.notes)) for (const x of ns) list.push({ at: t + x.time * sec, dur: x.length * sec, part: parts.get(id), note: x.note, velocity: x.velocity, track: trackOf(parts.get(id), x.note) });
+    for (const [id, ns] of Object.entries(s.notes)) for (const x of ns) list.push({ at: t + x.time * sec, dur: x.length * sec, part: parts.get(id), note: x.note, velocity: x.velocity, play: starts.length - 1, track: trackOf(parts.get(id), x.note) });
     t += ((s.bars * n * 4) / d) * PPQ * sec;
   }
   return { list: list.sort((a, b) => a.at - b.at), starts, end: t };

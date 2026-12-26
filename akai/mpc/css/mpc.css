@@ -48,3 +48,19 @@ h3.mpc-sub { margin: 16px 0 6px; font: 600 1rem var(--head); }
 .mpc-targets label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mpc-targets small { display: block; color: var(--muted); font-size: 0.85rem; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Circuit2MPC's song grid (the cells are in app.css; laid out as Circuit2Maschine's). A colour for each Circuit track. */
+.mpc { --ct1: #2b8fd6; --ct2: #e08a1e; --ct3: #8a5cf6; --ct4: #1aa3a3; --ct5: #c2477a; --ct6: #6b8e23; --ct7: #5a6acf; --ct8: #b5651d; }
+@media (prefers-color-scheme: dark) { .mpc { --ct1: #55acf0; --ct2: #f2a541; --ct3: #a685ff; --ct4: #3cc9c9; --ct5: #e0709c; --ct6: #93b84a; --ct7: #8592ea; --ct8: #d98b4a; } }
+.mpc-bar { height: 8px; border-radius: 4px; background: var(--soft); border: 1px solid var(--line); overflow: hidden; margin: 8px 0; cursor: pointer; }
+.mpc-bar span { display: block; height: 100%; width: 0; background: var(--accent); }
+.mpc .grid .col.scene { width: 46px; }
+.mpc .grid .col.scene .hd { justify-content: center; }
+.mpc .grid .hd.go { all: unset; box-sizing: border-box; height: 26px; display: flex; align-items: center; justify-content: center; font: 500 0.66rem var(--mono); color: var(--muted); cursor: pointer; text-decoration: underline dotted; }
+.mpc .grid .hd.go:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mpc .grid .row-label .snd { color: var(--muted); font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
+.mpc .grid .row-label .solo:disabled { visibility: hidden; }
+.mpc .cell[data-cell]:not(.muted, .quiet) { background: var(--c); }
+.mpc .cell.chain { font-size: 0.68rem; letter-spacing: -0.02em; }
+.mpc .cell.quiet { color: var(--muted); }
+@media (max-width: 560px) { .mpc .grid .row-label .snd { display: none; } }
