@@ -2,10 +2,10 @@
 // Shared by the MPC pages: the browser player (samples, loops, choke groups, as the project will play them), the song map,
 // the "Save for" step and the download. The conversions are in m2mpc-core.js, c2mpc-core.js and mpc-song.js.
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
-import { projectFiles, projectName, padForNote } from './mpc-format.js?v=20261226c';
-import { TARGETS, forTarget, timeline, zoneFor, usedParts } from './mpc-song.js?v=20261226c';
+import { projectFiles, projectName, padForNote } from './mpc-format.js?v=20261226d';
+import { TARGETS, forTarget, timeline, zoneFor, usedParts } from './mpc-song.js?v=20261226d';
 
-export const V = '20261226c';
+export const V = '20261226d';
 export const PLAY_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
 export const STOP_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8"/></svg>';
 export const $ = (s) => document.querySelector(s);

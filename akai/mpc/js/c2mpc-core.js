@@ -4,10 +4,10 @@
 // share a drum program, and pitched tracks get a keygroup track each. mpc-song.js fits it to an MPC 3 or an MPC Sample. No DOM here.
 import { arrange as readTracks, defaultName, samplesUsed } from '../../../native-instruments/maschine/js/c2ms-core.js?v=20261224dc';
 import { PPQ as CPPQ } from '../../../novation/circuit/js/song.js';
-import * as S from './mpc-sounds.js?v=20261226c';
-import { PPQ, noteForPad, safeName } from './mpc-format.js?v=20261226c';
-import { tidy } from './mpc-song.js?v=20261226c';
-import { levelTo, limiterFor } from './mpc-level.js?v=20261226c';
+import * as S from './mpc-sounds.js?v=20261226d';
+import { PPQ, noteForPad, safeName } from './mpc-format.js?v=20261226d';
+import { tidy } from './mpc-song.js?v=20261226d';
+import { levelTo, limiterFor } from './mpc-level.js?v=20261226d';
 
 export const VERSION = '0.3';
 export { defaultName, samplesUsed };
