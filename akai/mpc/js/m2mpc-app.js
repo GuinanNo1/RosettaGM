@@ -2,10 +2,10 @@
 // MIDI2MPC page. The conversion is in m2mpc-core.js and mpc-song.js (tests/mpc_check.mjs), the player and download in mpc-page.js.
 import { parseMidi, inMainMeter, meterWarnings, collapsedNote, meterName, barQuarters, noteName } from '../../../novation/circuit/js/midifile.js?v=20261224tr';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
-import * as S from './mpc-sounds.js?v=20261226b';
-import * as M from './m2mpc-core.js?v=20261226b';
-import { timeline, usedParts } from './mpc-song.js?v=20261226b';
-import { $, esc, some, say, PLAY_ICON, getSounds, getFile, Player, Buttons, drawMap, follower, showTarget, download } from './mpc-page.js?v=20261226b';
+import * as S from './mpc-sounds.js?v=20261226c';
+import * as M from './m2mpc-core.js?v=20261226c';
+import { timeline, usedParts } from './mpc-song.js?v=20261226c';
+import { $, esc, some, say, PLAY_ICON, getSounds, getFile, Player, Buttons, drawMap, follower, showTarget, download } from './mpc-page.js?v=20261226c';
 
 $('#version').textContent = `v${M.VERSION}`;
 setupMode('m2mpc');

@@ -2,10 +2,10 @@
 // Shared by the MPC pages: the browser player (samples, loops, choke groups, as the project will play them), the song map,
 // the "Save for" step and the download. The conversions are in m2mpc-core.js, c2mpc-core.js and mpc-song.js.
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
-import { projectFiles, projectName, padForNote } from './mpc-format.js?v=20261226b';
-import { TARGETS, forTarget, timeline, zoneFor, usedParts } from './mpc-song.js?v=20261226b';
+import { projectFiles, projectName, padForNote } from './mpc-format.js?v=20261226c';
+import { TARGETS, forTarget, timeline, zoneFor, usedParts } from './mpc-song.js?v=20261226c';
 
-export const V = '20261226b';
+export const V = '20261226c';
 export const PLAY_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
 export const STOP_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8"/></svg>';
 export const $ = (s) => document.querySelector(s);
@@ -163,7 +163,7 @@ export function showTarget(song) {
   document.querySelectorAll('[data-for]').forEach((e) => { e.hidden = e.dataset.for !== target; });
   if (song.sequences.length > 128) warn.push(`The song needs ${song.sequences.length} sequences and an MPC project has 128. Pick longer sequences or fewer bars.`);
   if (target === 'mpc3' && n > 16) warn.push(`The project has ${n} tracks. The free MPC 3 Beats opens up to 16; an MPC or the full MPC 3 software takes them all.`);
-  $('#target-note').textContent = target === 'mpc3' ? `${some(n, 'track')}: ${f.spec.tracks.map((t) => t.program.name).join(', ')}.` : `${some(f.plan.pads.length, 'pad')} of 128 used.`;
+  $('#target-note').textContent = target === 'mpc3' ? `${some(n, 'track')}: ${f.spec.tracks.map((t) => t.program.name).join(', ')}.${f.spec.limiter ? ` A limiter on the main output adds ${f.spec.limiter.gain} dB.` : ''}` : `${some(f.plan.pads.length, 'pad')} of 128 used.`;
   $('#target-warn').innerHTML = warn.map((w) => `<li>${esc(w)}</li>`).join('');
   $('#build').textContent = `Download for ${target === 'mpc3' ? 'MPC 3' : 'MPC Sample'} (.zip)`;
   return { ...f, target, ok: song.sequences.length <= 128 && !f.tooLong && n > 0 };
@@ -175,7 +175,7 @@ export async function download(song, f, { tool, version, about = [] }) {
     ? ['Tracks:', ...spec.tracks.map((t, i) => `  ${String(i + 1).padStart(2)}  ${t.program.name} (${t.program.kind === 'drum' ? `${t.program.pads.length} pads` : some(t.program.zones.length, 'keygroup')})`)]
     : ['Pads (all on one drum program):', ...plan.pads.map((p) => `  ${'ABCDEFGH'[p.pad >> 4]}${String((p.pad & 15) + 1).padStart(2, '0')}  ${p.part.name}: ${p.sample.name}${p.coarse ? ` ${p.coarse > 0 ? '+' : ''}${p.coarse}` : ''}`)];
   const how = target === 'mpc3' ? 'Copy the .xpj file and its _[ProjectData] folder, side by side, to the MPC\'s drive or SD card, or to your computer for the\r\nMPC 3 software. Then load the .xpj. It opens on the\r\nfirst sequence; Song mode plays the whole song. Needs MPC 3.10 or later.' : 'Copy the .xpj file and its _[ProjectData] folder, side by side, to the MPC Sample\'s microSD card. Then load it with\r\nSHIFT + PAD 16 (Project). Needs firmware 1.3 or later.';
-  const readme = [`${tool} ${version} (RosettaGM), project: ${spec.name}`, '', TESTED[target], how, '', ...what, '', 'Sequences:', ...spec.sequences.map((s, i) => `  ${String(i + 1).padStart(3)}  ${s.name}, ${some(s.bars, 'bar')} of ${s.timeSig.join('/')}`), 'Song 1: ' + spec.song.map((x) => `${x.sequence + 1}${x.repeats > 1 ? ` x${x.repeats}` : ''}`).join(', '), '', ...about, 'https://guinanno1.github.io/RosettaGM/', ''].join('\r\n');
+  const readme = [`${tool} ${version} (RosettaGM), project: ${spec.name}`, '', TESTED[target], how, '', ...what, '', 'Sequences:', ...spec.sequences.map((s, i) => `  ${String(i + 1).padStart(3)}  ${s.name}, ${some(s.bars, 'bar')} of ${s.timeSig.join('/')}`), 'Song 1: ' + spec.song.map((x) => `${x.sequence + 1}${x.repeats > 1 ? ` x${x.repeats}` : ''}`).join(', '), ...(spec.limiter ? ['', `AIR Limiter on the main output (Out 1/2) adds ${spec.limiter.gain} dB. Turn its Gain down if you want more punch, or up for more level.`] : []), '', ...about, 'https://guinanno1.github.io/RosettaGM/', ''].join('\r\n');
   const licence = new Uint8Array(await (await fetch(LICENCE)).arrayBuffer());
   const zip = writeZip([...files, { name: 'README.txt', data: text.encode(readme) }, { name: 'LICENSE-GeneralUser-GS.txt', data: licence }]);
   const file = `${name} (${TARGETS[target].name}).zip`;

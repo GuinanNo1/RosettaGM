@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 // MPC_GM page: lists the sounds, plays them as the MPC should and makes the .xpm programs in the browser (mpc-sounds.js).
-import * as S from './mpc-sounds.js?v=20261226b';
-import { zoneFor } from './mpc-song.js?v=20261226b';
-import { noteForPad, padForNote } from './mpc-format.js?v=20261226b';
-import { $, esc, mb, say, save, PLAY_ICON, LICENCE, getSounds, getTemplate, getFile, Player, Buttons } from './mpc-page.js?v=20261226b';
+import * as S from './mpc-sounds.js?v=20261226c';
+import { zoneFor } from './mpc-song.js?v=20261226c';
+import { noteForPad, padForNote } from './mpc-format.js?v=20261226c';
+import { $, esc, mb, say, save, PLAY_ICON, LICENCE, getSounds, getTemplate, getFile, Player, Buttons } from './mpc-page.js?v=20261226c';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 
 const num = (n) => String(n).padStart(3, '0'), text = (s) => new TextEncoder().encode(s);

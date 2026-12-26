@@ -23,6 +23,11 @@ Gzip. Five text lines, `ACVS`, the version, `SerialisableProjectData` or `Serial
 - 960 pulses a quarter. Up to 128 sequences. Tracks own their program (MPC 3). The mixer's buses are tracks too.
 - A sequence's `loop`: with it on, MPC 3 Beats repeats the sequence for ever in Song mode too (confirmed 26 Dec 2026), so we write `false`. A clip's own
   `loop` stays on, as in saved projects.
+- Insert effects: `mixable.inserts.effects`, a list of `{index, plugin, enable}`. The main output is written twice, in `mixer.outputs[0]` and as the track "Out 1/2",
+  and a saved project (mpc-mate's Berlin-35) has the same effects in both.
+- A built-in effect's `state` is `<bytes>.<text>`, 6 bits a character, lowest bits first, alphabet `.A-Za-z0-9+`. Inside: `ACVS`, program number, 64-byte name, 1, the number of
+  settings, each setting as a float from 0 to 1, then `Init\0PRESETNAME` and a length. AIR Limiter (123 bytes, 6 settings): gain -12 to 36 dB, ceiling -24 to 0 dB, look ahead 0 to 20 ms,
+  release 10 ms to 10 s (logarithmic), LF Mono 10 Hz to 1 kHz, and one unknown (0). The ranges are from Akai's MPC X manual, and the defaults fit them.
 - A sequence has a clip for every track, buses included, sorted by name.
 - Song: items of `{ version, item: { sequenceIndex, repeats } }` (SDK; the saved projects we have all had empty songs). Confirmed 26 Dec 2026:
   MPC 3 Beats plays our song list in order. We have only tried `repeats` of 1.
