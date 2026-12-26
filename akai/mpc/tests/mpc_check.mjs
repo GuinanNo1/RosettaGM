@@ -24,7 +24,7 @@ const args = process.argv.slice(2), outAt = args.indexOf('--out'), out = outAt <
 const json = (f) => JSON.parse(fs.readFileSync(path.join(repo, f), 'utf8'));
 const T = Object.fromEntries(Object.entries(G.TARGETS).map(([k, t]) => [k, json(`akai/mpc/data/${t.file}`)])), gm = json('polyend/tracker/data/trackergm.json');
 const get = async (f) => new Uint8Array(fs.readFileSync(path.join(repo, f.startsWith('kits/') ? 'polyend/tracker/pack' : 'teenage-engineering/ep/pack/EP_GM', f)));
-let bad = 0, done = 0;
+let bad = 0, done = 0, limited = null;
 const check = (ok, what) => { done++; if (!ok) { bad++; console.log(`FAILED  ${what}`); } return ok; };
 
 // ---------- the shape of a file ----------
@@ -65,6 +65,9 @@ function checkProgram(p, t, samples, errors, what) {
 function checkProject(list, target, what) {
   const t = T[target], errors = [], { head, data: p } = raw(list[0].data), wavs = new Map(list.slice(1).map((f) => [path.basename(f.name), f.data]));
   check(head.join() === t.header.join(), `${what}: header`);
+  const outs = [p.tracks.find((x) => x.name === 'Out 1/2')?.program, p.mixer.outputs?.[0]].map((x) => x?.mixable.inserts.effects);
+  if (JSON.stringify(outs[0]) !== JSON.stringify(outs[1])) errors.push('the main output has different effects in its two places');
+  for (const x of outs) if (x?.length) { limited = x[0].plugin.state; x.length = 0; }
   const strip = (x) => ({ ...x, tracks: [], samples: [], sequences: [], songs: [], clipPlayerData: { ...x.clipPlayerData, trackClipTransportMap: [] } });
   same(strip(p), strip(t.project), 'project', errors);
   for (const [i, s] of p.samples.entries()) {
@@ -124,6 +127,7 @@ const keyOf = (x) => `${x.at}|${x.sample}|${x.tune}|${x.velocity}`;
 
 /** Writes a song for both kinds of MPC and compares what the files play with the song. */
 async function both(song, what) {
+  limited = null;
   const want = [];
   let t0 = 0;
   for (const o of song.order) for (let r = 0; r < o.repeats; r++) {
@@ -138,6 +142,8 @@ async function both(song, what) {
     else check(got.length === want.length - f.plan.dropped || f.plan.moved > 0, `${what} (${target}): ${got.length} of ${want.length} notes`);
     console.log(`  ${target}: ${f.spec.tracks.length} tracks, ${f.spec.sequences.length} sequences, ${list.length - 1} samples, ${(list.reduce((n, x) => n + x.data.length, 0) / 1048576).toFixed(1)} MB, ${got.length} notes${f.notes.length ? `; ${f.notes.join(' ')}` : ''}`);
     save(list, `${what} (${target})`);
+    if (target === 'mpc3') check(!!limited === !!song.limiter, `${what}: limiter`); else check(!limited, `${what}: no limiter on an MPC Sample`);
+    limited = null;
   }
 }
 
@@ -151,6 +157,10 @@ async function both(song, what) {
   check(wavInfo(wav).frames === 100 && Buffer.compare(Buffer.from(wav.subarray(0, 44)), Buffer.from(again.subarray(0, 44))) === 0 && again.length === wav.length && dv.getUint32(4, true) === wav.length - 8, 'WAV with root and loop');
   check(JSON.stringify(C.barsFor(64)) === '{"bars":4,"timeSig":[4,4]}' && JSON.stringify(C.barsFor(12)) === '{"bars":1,"timeSig":[3,4]}' && JSON.stringify(C.barsFor(7)) === '{"bars":1,"timeSig":[7,16]}' && JSON.stringify(C.barsFor(88)) === '{"bars":2,"timeSig":[11,4]}', 'odd scene lengths as bars');
 }
+
+// ---------- the limiter ----------
+// Its settings at their defaults (0 dB, 0 dB, 0 ms, 316 ms) are what an MPC Live III wrote for an untouched one (mpc-mate's Berlin-34).
+check(F.limiterInsert({ gain: 0, ceiling: 0, lookAhead: 0, release: 10 ** 2.5 }).plugin.state === '123.AMjUSA....PPIIEHLkVaoQWYxA......................................................................A....X........nO...f+.........vO..........PRtkFc..kTEMUQT4TPMUTA....', 'the limiter state is as an MPC saves it');
 
 // ---------- the pack ----------
 {
@@ -208,7 +218,7 @@ async function circuit(file, only, rendered = true) {
     const total = song.order.reduce((n, o) => n + o.repeats * Object.values(song.sequences[o.sequence].notes).reduce((k, x) => k + x.length, 0), 0), all = r.groups.reduce((n, g) => n + g.notes.length, 0);
     const { peak, loud } = measure(song);
     check(peak <= -2.9 && (peak > -3.1 || song.parts.some((p) => p.gain > 5.9)), `${name}: the mix peaks at ${peak.toFixed(1)} dBFS`);
-    console.log(`${name}: peak ${peak.toFixed(1)}, loudest 3 s ${loud.toFixed(1)} dBFS`);
+    console.log(`${name}: peak ${peak.toFixed(1)}, loudest 3 s ${loud.toFixed(1)} dBFS, limiter +${song.limiter.gain} dB`);
     check(total >= all * 0.98 && total <= all, `${name}: ${total} of ${all} notes in the sequences`);
     console.log(`${name}: scenes ${an.order.map((s) => s + 1).join(' ')}, ${song.parts.map((p) => `${p.name}${p.kind === 'drum' ? ` (${p.pads.length} pads)` : ''}`).join(', ')}${warnings.length ? `; ${warnings.join(' ')}` : ''}`);
     await both(song, name);

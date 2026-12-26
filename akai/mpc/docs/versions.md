@@ -2,6 +2,7 @@
 
 | Tool | Version | Date | What changed |
 |---|---|---|---|
+| Circuit2MPC | 0.3 | 26 Dec 2026 | MPC 3 projects get an AIR Limiter on the main output, its gain set by the measured mix (6.8 dB on Red Hot Car, the level Ian chose in MPC 3 Beats): 0.2 was still quiet. MPC Sample projects are unchanged. |
 | MIDI2MPC | 0.2 | 26 Dec 2026 | Sequences are written with Loop off, so Song mode moves on. 0.1 passed a test in MPC 3 Beats on a Mac. |
 | Circuit2MPC | 0.2 | 26 Dec 2026 | The level is set by measuring each project's mix (0.1 was about 10 dB too quiet on Red Hot Car). Scenes are written with Loop off, so Song mode plays through. |
 | MPC_GM | 0.1 | 25 Dec 2026 | First version: 128 keygroup programs and 8 drum kits (.xpm for MPC 3.10+), previews and downloads. Untested on an MPC. |

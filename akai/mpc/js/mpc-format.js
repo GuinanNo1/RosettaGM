@@ -167,6 +167,24 @@ export async function programFiles(template, spec, folder = '') {
     ...uniqueSamples([spec]).map((s) => ({ name: `${at}${name}_[ProgramData]/${s.name}.wav`, data: wavOf(s) }))];
 }
 
+// ---------- the limiter ----------
+const B64 = '.ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+';
+/** Bytes as MPC stores a plugin's state: the length, a point, then six bits a character, lowest bits first. */
+export function toState(bytes) {
+  let s = '';
+  for (let bit = 0; bit < bytes.length * 8; bit += 6) { const i = bit >> 3, two = bytes[i] | ((bytes[i + 1] ?? 0) << 8); s += B64[(two >> (bit & 7)) & 63]; }
+  return `${bytes.length}.${s}`;
+}
+/** AIR Limiter as an insert, its settings as they are on its screen: gain -12 to 36 dB, ceiling -24 to 0 dB, look ahead 0 to 20 ms, release 10 to 10000 ms. */
+export function limiterInsert({ gain, ceiling = -1, lookAhead = 2, release = 100 }) {
+  const text = new TextEncoder(), out = new Uint8Array(123), dv = new DataView(out.buffer);
+  out.set(text.encode('ACVS')); out.set(text.encode('AIR Limiter'), 8);
+  dv.setUint32(72, 1, true); dv.setUint32(76, 6, true);
+  [(gain + 12) / 48, (ceiling + 24) / 24, lookAhead / 20, Math.log10(release / 10) / 3, 0, 0].forEach((v, i) => dv.setFloat32(80 + i * 4, clamp(v, 0, 1), true));      // then LF Mono, and one we don't know
+  out.set(text.encode('Init\0PRESETNAME'), 104); dv.setUint32(119, 5, true);
+  return { index: 0, plugin: { version: 2, is64Bits: true, description: { version: 1, name: 'AIR Limiter', descriptiveName: 'AIR Limiter', pluginFormatName: 'MPC', category: '', manufacturerName: 'AIR Music Technology', fileOrIdentifier: 'MPC:AIR Limiter', uid: 1631997037, isInstrument: false, numInputChannels: 2, numOutputChannels: 2 }, state: toState(out), programNumber: 0, presetName: 'Init', presetEdited: false }, enable: true };
+}
+
 // ---------- projects ----------
 function noteEvent(template, n) {
   const e = clone(template.note);
@@ -184,7 +202,7 @@ function clipOf(template, name, pulses, sig, notes = []) {
 /**
  * A project object. spec: { name, tempo, tracks: [{ program: spec for makeProgram, colour, mute }],
  *   sequences: [{ name, bars, tempo, timeSig: [n, d], clips: { track name: [{ time, note, velocity, length }] in pulses } }],
- *   song: [{ sequence: index, repeats }] }
+ *   song: [{ sequence: index, repeats }], limiter: settings for limiterInsert on the main output, or nothing }
  */
 export function makeProject(template, spec) {
   const p = clone(template.project), names = new Set(template.buses.map((b) => b.name));
@@ -213,6 +231,8 @@ export function makeProject(template, spec) {
     q.trackClipMaps = [all.map((name) => ({ key: name, value: clipOf(template, name, pulses, sig, s.clips[name]) }))];
     return { key, value: q };
   });
+  // The main output is written twice, as a track and in the mixer, and a saved project has the same effects in both.
+  if (spec.limiter) for (const bus of [p.tracks.find((t) => t.name === 'Out 1/2').program, p.mixer.outputs[0]]) bus.mixable.inserts.effects = [limiterInsert(spec.limiter)];
   if (spec.song?.length) Object.assign(p.songs[0], { name: spec.name, items: spec.song.map((x) => ({ version: 1, 'item.sequenceIndex': x.sequence, 'item.repeats': x.repeats ?? 1 })) });
   return p;
 }

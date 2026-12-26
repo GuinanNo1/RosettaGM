@@ -1,12 +1,12 @@
 # MPC_GM, MIDI2MPC and Circuit2MPC: handoff (26 Dec 2026)
 
 ## State
-MPC_GM 0.1, MIDI2MPC 0.2 and Circuit2MPC 0.2, with pages.
+MPC_GM 0.1, MIDI2MPC 0.2 and Circuit2MPC 0.3, with pages.
 
 | | MPC 3 Beats (Mac) | MPC hardware |
 |---|---|---|
 | MIDI2MPC, MPC 3 project | **Works** (Ian, 26 Dec 2026, version 0.1, the test song below) | Untested |
-| Circuit2MPC, MPC 3 project | **Works** (Ian, 26 Dec 2026, version 0.1, Red Hot Car from the Tracks), with two faults fixed in 0.2 | Untested |
+| Circuit2MPC, MPC 3 project | **Works** (Ian, 26 Dec 2026, versions 0.1 and 0.2, Red Hot Car and Dance_1 from the Tracks); 0.3's limiter works there too | Untested |
 | Either converter, MPC Sample project | Doesn't apply | Untested |
 | MPC_GM `.xpm` programs loaded on their own | Untested | Untested |
 
@@ -14,10 +14,17 @@ MPC_GM 0.1, MIDI2MPC 0.2 and Circuit2MPC 0.2, with pages.
 - **Circuit2MPC 0.1:** "sounds fantastic and the Tracks synth renders very well", but at least 6 dB too quiet, and in Song mode each scene looped until Ian
   turned Loop off for it.
 - **Loop, fixed in 0.2, for both tools:** 0.1 wrote every sequence with Loop on, as in the saved projects. Both tools use the same writer, so why the MIDI2MPC song
-  played through with it on isn't explained. 0.2 writes Loop off, which is what Ian did by hand. Not yet heard: 0.2 itself, and a song entry with repeats.
-- **Level, fixed in 0.2, Circuit2MPC only:** `js/mpc-level.js` mixes the project down and moves all faders together so that the mix peaks at -3 dBFS. In that model
+  played through with it on isn't explained. 0.2 writes Loop off, which is what Ian did by hand.
+  **Confirmed with Circuit2MPC 0.2:** Dance_1 plays all 8 scenes start to finish, and Red Hot Car's loops are gone. Not yet heard: a song entry with repeats.
+- **Level, 0.2, Circuit2MPC only:** `js/mpc-level.js` mixes the project down and moves all faders together so that the mix peaks at -3 dBFS. In that model
   0.1 peaked at -12.7 dBFS on Red Hot Car (measured on the Rhythm version; the Tracks pack is on Ian's Mac) and -5 to -8 on others; MIDI2MPC songs peak at -3 to -4.
   The model has no effects and assumes velocity squared, so 3 dB is left as headroom.
+  Ian read about -3.5 dB in Beats, so the model is close, but the project was "still quiet".
+- **Limiter, 0.3, Circuit2MPC to MPC 3 only:** an AIR Limiter on the main output, ceiling -1 dB, look ahead 2 ms, release 100 ms. Its gain (`limiterFor`) brings
+  the loudest 3 seconds to -7 dBFS RMS, with at most 6 dB over the ceiling: +6.8 dB on Red Hot Car, +8 on Voodoo People and Dance 1. The faders stay as in 0.2, so if a
+  machine lacks the effect the project should only be quieter. The page's preview is without it.
+  **Confirmed in MPC 3 Beats** (Ian, 26 Dec): the limiter loads and works. Ian heard +4.8 dB on Red Hot Car and added 2 dB by hand, so the aim went from -9 to -7.
+  Not heard: a song that reaches the 6 dB limit. The MPC Sample's effects aren't known either, so it gets none. MIDI2MPC has none: Ian was happy with its level.
 
 Not covered yet: tempo changes, other meters, a full 16 tracks.
 
@@ -51,6 +58,6 @@ If a project is refused, save a small one from that software (one drum track, on
 - **FM-1 firmware on the MPC Sample:** sunskiefer/FM1EXXLSAMPLE, juanjiant-bit/JIANT, yarikfansen/MPC-FM-1. An idea for later: MiniTraxFM or GIO there.
 
 ## Next
-1. Circuit2MPC 0.2 (level, and scenes that play through, also with a repeated scene) and an MPC_GM `.xpm` in MPC 3 Beats; then a real MPC and an MPC Sample when someone has one.
+1. Circuit2MPC (a song that gets +8 dB, such as Dance 1; a repeated scene) and an MPC_GM `.xpm` in MPC 3 Beats; then a real MPC and an MPC Sample when someone has one.
 2. MPC2MIDI (the reader is there: `readContainer`).
 3. Send effects and filters for Circuit2MPC; velocity layers; EP2MPC and Move2MPC on the same writer.

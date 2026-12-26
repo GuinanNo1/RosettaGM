@@ -4,15 +4,16 @@
 // share a drum program, and pitched tracks get a keygroup track each. mpc-song.js fits it to an MPC 3 or an MPC Sample. No DOM here.
 import { arrange as readTracks, defaultName, samplesUsed } from '../../../native-instruments/maschine/js/c2ms-core.js?v=20261224dc';
 import { PPQ as CPPQ } from '../../../novation/circuit/js/song.js';
-import * as S from './mpc-sounds.js?v=20261226b';
-import { PPQ, noteForPad, safeName } from './mpc-format.js?v=20261226b';
-import { tidy } from './mpc-song.js?v=20261226b';
-import { levelTo } from './mpc-level.js?v=20261226b';
+import * as S from './mpc-sounds.js?v=20261226d';
+import { PPQ, noteForPad, safeName } from './mpc-format.js?v=20261226d';
+import { tidy } from './mpc-song.js?v=20261226d';
+import { levelTo, limiterFor } from './mpc-level.js?v=20261226d';
 
-export const VERSION = '0.2';
+export const VERSION = '0.3';
 export { defaultName, samplesUsed };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // The groups start here; then the whole mix is measured and every group moves by the same amount, to peak at PEAK dBFS.
+// A limiter on the main output then adds the rest.
 const GROUP_DB = -13, PEAK = -3;
 
 /** A length in 16th steps as whole bars: { bars, timeSig }. Circuit scenes can be any number of steps. */
@@ -85,7 +86,8 @@ export async function buildSong(an, r, { info, wav, get, gm, muted = new Set(), 
     if (order.at(-1)?.sequence === at) order.at(-1).repeats++; else order.push({ sequence: at, repeats: 1 });
   }
   const song = { name: safeName(name ?? r.name, 32, 'Circuit'), tempo: r.tempo, parts, sequences, order };
-  levelTo(song, PEAK);
+  const level = levelTo(song, PEAK);
+  if (level) song.limiter = limiterFor(level);                     // MPC 3 only: a peak-level mix is still quiet beside finished music
   return { song, warnings };
 }
 
