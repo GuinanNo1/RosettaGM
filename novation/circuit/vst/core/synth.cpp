@@ -112,14 +112,35 @@ const float* WaveSet::level(int l) {
   }
   return d;
 }
-WaveSet* WaveCache::get(int wave, int index, int interpolate, int vsync) {
+int WaveCache::keyOf(int wave, int index, int interpolate, int vsync) {
   const bool usesIndex = wave >= 3 && wave != 13;
-  const int key = wave | (usesIndex ? index : 64) << 5 | (usesIndex && interpolate <= 63 ? 0 : 1) << 12 | vsync << 13;
+  return wave | (usesIndex ? index : 64) << 5 | (usesIndex && interpolate <= 63 ? 0 : 1) << 12 | vsync << 13;
+}
+void WaveCache::build(WaveSet& s, int key) { s.build(key & 31, key >> 5 & 127, key >> 12 & 1 ? 127 : 0, key >> 13); }
+WaveSet* WaveCache::get(int key) {
   WaveSet* old = &sets[0];
   for (auto& s : sets) { if (s.key == key) { s.used = ++clock; return &s; } if (s.used < old->used) old = &s; }
   old->key = key; old->used = ++clock;
-  old->build(wave, usesIndex ? index : 64, interpolate, vsync);
+  build(*old, key);
   return old;
+}
+WaveSet* WaveCache::take(int key, int osc) {
+  for (auto& s : sets) {
+    int is = WaveSet::FREE;
+    if (s.key.load(std::memory_order_relaxed) != key || !s.state.compare_exchange_strong(is, WaveSet::HELD, std::memory_order_acquire)) continue;
+    if (s.key.load(std::memory_order_relaxed) == key) { s.used = ++clock; return &s; }
+    s.state.store(WaveSet::FREE, std::memory_order_release);          // it was just made into another one
+  }
+  missing[osc].store(key); return nullptr;
+}
+bool WaveCache::make(int key) {
+  WaveSet* old = nullptr;
+  for (auto& s : sets) { if (s.key == key) return false; if (s.state == WaveSet::FREE && (!old || s.used < old->used)) old = &s; }
+  int is = WaveSet::FREE;
+  if (!old || !old->state.compare_exchange_strong(is, WaveSet::BUILDING, std::memory_order_acquire)) return false;
+  old->key = -1; build(*old, key); for (int l = 0; l < WaveSet::LEVELS; l++) old->level(l);
+  old->used = clock.load(); old->key = key; old->state.store(WaveSet::FREE, std::memory_order_release);
+  return true;
 }
 
 // ------------------------------------------------------------------ LFO shapes, -1..1
@@ -221,20 +242,25 @@ float Synth::qPlain(int stages, int ftype) const {
   return 0.74f + (q - 0.74f) * db2lin(interp(QNORM_DB, (float)val(p_filter_q_normalise)) + hi);
 }
 
-// Everything that follows from the patch bytes and the macro positions.
-void Synth::refresh() {
-  dirty_ = false;
-  float add[P_COUNT + MOD_SLOTS] = {};
+void patchValues(const uint8_t* bytes, const int16_t* macros, int* vals, float* add) {
+  std::fill(add, add + P_COUNT + MOD_SLOTS, 0.f);
   for (int k = 0; k < 8; k++) {
-    const int pos = macroPos(k);
+    const int pos = macros[k] >= 0 ? macros[k] : bytes[MACRO_BASE + 17 * k];
     for (int r = 0; r < 4; r++) {
-      const uint8_t* o = bytes_ + MACRO_BASE + 17 * k + 1 + 4 * r;
+      const uint8_t* o = bytes + MACRO_BASE + 17 * k + 1 + 4 * r;
       const int id = o[0] <= 70 ? MACRO_DEST[o[0]] : -1, depth = o[3] - 64;
       if (id < 0 || !depth || o[2] <= o[1]) continue;
       add[id] += clampv((float)(pos - o[1]) / (o[2] - o[1]), 0.f, 1.f) * depth * 2;
     }
   }
-  for (int i = 0; i < P_COUNT; i++) vals_[i] = clampv((int)std::floor(bytes_[PINFO[i].addr] + add[i] + 0.5f), (int)PINFO[i].lo, (int)PINFO[i].hi);
+  for (int i = 0; i < P_COUNT; i++) vals[i] = clampv((int)std::floor(bytes[PINFO[i].addr] + add[i] + 0.5f), (int)PINFO[i].lo, (int)PINFO[i].hi);
+}
+int waveKey(const int* v, int n) { return WaveCache::keyOf(v[n ? p_osc2_wave : p_osc1_wave], v[n ? p_osc2_pw : p_osc1_pw], v[n ? p_osc2_interpolate : p_osc1_interpolate], v[n ? p_osc2_vsync : p_osc1_vsync]); }
+
+// Everything that follows from the patch bytes and the macro positions.
+void Synth::refresh() {
+  dirty_ = false;
+  float add[P_COUNT + MOD_SLOTS]; patchValues(bytes_, macro_, vals_, add);
   nMods_ = 0;
   for (int s = 0; s < MOD_SLOTS; s++) {
     const uint8_t* m = bytes_ + MOD_BASE + 4 * s;
@@ -244,8 +270,16 @@ void Synth::refresh() {
   t1_ = val(p_osc1_level) / 127.f * 0.5f; t2_ = val(p_osc2_level) / 127.f * 0.5f;
   tn_ = val(p_noise_level) / 127.f * NOISE_GAIN; tr_ = val(p_ring_level) / 127.f * RING_GAIN;
   tpre_ = db2lin((float)val(p_pre_fx_level) - 64);
+  if (cache_.background) {                              // the shapes it had, until the new ones are ready
+    for (int n = 0; n < 2; n++) {
+      const int key = waveKey(vals_, n); if (ws_[n] && ws_[n]->key == key) continue;
+      WaveSet* const mine = ws_[1 - n]; WaveSet* s = mine && mine->key == key ? mine : cache_.take(key, n);
+      if (!s) { dirty_ = true; continue; }
+      if (ws_[n] != mine) cache_.give(ws_[n]);
+      ws_[n] = s;
+    }
+  } else for (int n = 0; n < 2; n++) ws_[n] = cache_.get(waveKey(vals_, n));
   for (int n = 0; n < 2; n++) {
-    ws_[n] = cache_.get(val(n ? p_osc2_wave : p_osc1_wave), val(n ? p_osc2_pw : p_osc1_pw), val(n ? p_osc2_interpolate : p_osc1_interpolate), val(n ? p_osc2_vsync : p_osc1_vsync));
     density_[n] = val(n ? p_osc2_density : p_osc1_density) / 127.f;
     spread_[n] = val(n ? p_osc2_density_detune : p_osc1_density_detune) / 127.f * 45;
     stack_[n] = density_[n] > 0 && spread_[n] > 0.5f;
@@ -424,7 +458,7 @@ void Synth::renderVoice(Voice& v, float* out, int n) {
   const bool needRing = lv[3] != 0 || v.lv[3] != 0;
   for (int o = 0; o < 2; o++) {
     float* d = o ? o2 : o1;
-    if (!needRing && lv[o] == 0 && v.lv[o] == 0) {           // silent: keep its phase moving
+    if (!ws_[o] || (!needRing && lv[o] == 0 && v.lv[o] == 0)) {           // silent: keep its phase moving
       for (int c = 0; c < 3; c++) v.ph[o][c] = fracf(v.ph[o][c] + inc[o][c] * n);
       std::memset(d, 0, n * sizeof(float)); continue;
     }

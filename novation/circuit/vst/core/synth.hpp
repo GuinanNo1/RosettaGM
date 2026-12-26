@@ -7,6 +7,7 @@
 #pragma once
 #include "dsp.hpp"
 #include "data.gen.hpp"
+#include <atomic>
 
 namespace cvst {
 constexpr int PATCH_SIZE = 340, MOD_BASE = 124, MOD_SLOTS = 20, MACRO_BASE = 204;
@@ -19,7 +20,8 @@ void sanitisePatch(uint8_t* b);
 struct WaveSet {
   static constexpr int LEVELS = 19, HMAX = 400;
   static const int H[LEVELS];
-  int key = -1; uint64_t used = 0;
+  std::atomic<int> key{-1}; std::atomic<uint64_t> used{0};
+  enum { FREE, HELD, BUILDING }; std::atomic<int> state{FREE};   // background making only: HELD by the audio thread
   float re[HMAX + 1], im[HMAX + 1];
   std::vector<float> data;                       // all levels, allocated once
   int size[LEVELS], at[LEVELS]; bool have[LEVELS];
@@ -29,10 +31,22 @@ struct WaveSet {
 };
 struct WaveCache {
   static constexpr int N = 24;
-  std::vector<WaveSet> sets; uint64_t clock = 0;
+  std::vector<WaveSet> sets; std::atomic<uint64_t> clock{0};
   WaveCache() : sets(N) {}
-  WaveSet* get(int wave, int index, int interp, int vsync);
+  static int keyOf(int wave, int index, int interp, int vsync);
+  WaveSet* get(int key);                         // makes it now if it has to
+  // Where the audio thread may not do that much work at once (Schwung): it takes what is ready, and
+  // another thread makes the rest. take() gives null, and notes what is missing, until then.
+  bool background = false; std::atomic<int> missing[2] = {{-1}, {-1}};
+  WaveSet* take(int key, int osc); void give(WaveSet* s) { if (s) s->state.store(WaveSet::FREE, std::memory_order_release); }
+  bool make(int key);                            // the other thread: one set, all its levels
+  bool work() { bool any = false; for (auto& m : missing) { const int k = m.exchange(-1); if (k >= 0) any |= make(k); } return any; }
+private:
+  static void build(WaveSet& s, int key);
 };
+// A patch's values with its macro knobs applied (positions 0-127, or -1 for the patch's own).
+void patchValues(const uint8_t* bytes, const int16_t* macros, int* vals, float* add);
+int waveKey(const int* vals, int osc);
 
 float lfoValue(int wave, double phase, bool once);
 
@@ -72,6 +86,8 @@ public:
   int voicesOn() const { int n = 0; for (auto& v : v_) n += v.on; return n; }
   bool active() const { return idle_ < int(sr_ * 2); }
   void render(float* l, float* r, int n);        // adds nothing: writes n samples
+  WaveCache& waves() { return cache_; }
+  void wavesInBackground() { cache_.background = true; }   // before the first note
   bool dry = false;                              // tests: leave out the output compressor
 private:
   struct Env { double t = 0, tr = 0; float del = 0, a = 0, peak = 1, sus = 0, dTau = 1, rTau = 1, relV = 0; bool rel = false; float cur = 0;

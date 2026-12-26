@@ -30,6 +30,8 @@ same measured synth, samples, mixer and effects as TracksDECK and RhythmDECK.
 CMake fetches [DPF](https://github.com/DISTRHO/DPF) (ISC licence). `.github/workflows/circuitvst.yml` builds and checks
 every version. `core/data.gen.hpp` and `core/builtin.gen.cpp` come from the site's own data: `node tools/gen_data.mjs`.
 
+`schwung/` builds the same engine as a module for Schwung on the Ableton Move: `../../../ableton/move/docs/circuitgm-schwung-handoff.md`.
+
 ## Tests
 
 Configure with `-DCVST_TESTS=ON`, then:
