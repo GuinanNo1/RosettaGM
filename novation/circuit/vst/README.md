@@ -1,7 +1,7 @@
 # CircuitVST
 
 Plays Novation Circuit Tracks and Circuit Rhythm packs in a music program: a VST3 and CLAP plugin (and
-an Audio Unit on a Mac), with a windowless build for Maschine+. Version 0.2, for testing.
+an Audio Unit on a Mac), with a windowless build for Maschine+. Version 0.2.1, for testing.
 
 It is one plugin for both machines. Open a pack and its projects play in time with the host through the
 same measured synth, samples, mixer and effects as TracksDECK and RhythmDECK.
@@ -36,6 +36,7 @@ Configure with `-DCVST_TESTS=ON`, then:
 
     node vst/tests/song_check.mjs <build>/dump_song <pack>...        # from novation/circuit/: same notes as the site
     <build>/engine_check <Tracks pack> <Rhythm pack>
+    <build>/phaser_check: the phaser against its formula
     <build>/screen_host and lua5.4 tests/maschine_page.lua: the Maschine+ page against made-up Maschine calls (see its first lines)
     node tests/maschine_shot.cjs: pictures of it; node tests/setup_check.cjs <setup page>: the setup page on a made-up card
     <build>/render <pack> <project from 0> <seconds> out.wav

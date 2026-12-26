@@ -1,4 +1,4 @@
-CircuitVST 0.2, for testing (RosettaGM). Not affiliated with Novation.
+CircuitVST 0.2.1, for testing (RosettaGM). Not affiliated with Novation.
 
 MAC (Apple or Intel)
 1. CircuitVST.vst3 goes in  ~/Library/Audio/Plug-Ins/VST3

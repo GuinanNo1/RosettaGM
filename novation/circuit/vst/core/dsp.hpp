@@ -73,10 +73,6 @@ struct Biquad {
     const float A = std::pow(10.f, db / 40), w = 2 * kPi * hz / sr, c = std::cos(w), al = std::sin(w) / (2 * q);
     set(1 + al * A, -2 * c, 1 - al * A, 1 + al / A, -2 * c, 1 - al / A);
   }
-  void allpass(float hz, float q, float sr) {
-    const float w = 2 * kPi * clampv(hz, 10.f, sr * 0.49f) / sr, c = std::cos(w), al = std::sin(w) / (2 * q);
-    set(1 - al, -2 * c, 1 + al, 1 + al, -2 * c, 1 - al);
-  }
 };
 
 // Two-times oversampling around a waveshaper: a 31-tap half-band filter each way.
