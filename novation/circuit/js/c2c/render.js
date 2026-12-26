@@ -12,8 +12,9 @@
 // chorused patch sounds thin (Juno strings, 2 Dec 2026). A patch with its chorus on is rendered
 // twice, normally and with Chorus Level 0 (dry), and mixed as L + R - dry: the dry sound plus
 // both chorus voices at full strength. Ian's A/B on the Rhythm (Juno AB pack, 2 Dec 2026): this
-// "ensemble" mix sounded most like the Tracks, ahead of left only and (L + R) / 2. Patches with
-// the phaser or no chorus are mixed (L + R) / 2 (the same thing for them).
+// "ensemble" mix sounded most like the Tracks, ahead of left only and (L + R) / 2. A patch with
+// no chorus is mixed (L + R) / 2: its two sides are the same, except with the phaser, which sweeps
+// them against each other, and there it is the plain mono mix.
 //
 // The post-processing (trimLead, trimTail, patchGain, wavBytes) is plain JavaScript, so node tests can
 // use it on any Float32Array.
@@ -43,6 +44,7 @@ async function renderStereo(engine, job, patch) {
   synth.bpm = job.bpm ?? 120;
   synth.setPatch(patch);
   synth.noteOn(job.note, job.vel, 0.01, job.hold);
+  await synth.ready;
   const buf = await ctx.startRendering();
   return [buf.getChannelData(0), buf.getChannelData(1)];
 }

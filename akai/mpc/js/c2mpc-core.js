@@ -9,7 +9,7 @@ import { PPQ, noteForPad, safeName } from './mpc-format.js?v=20261226f';
 import { tidy } from './mpc-song.js?v=20261226f';
 import { levelTo, limiterFor } from './mpc-level.js?v=20261226f';
 
-export const VERSION = '0.4';
+export const VERSION = '0.4.1';
 export { defaultName, samplesUsed };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // The groups start here; then the whole mix is measured and every group moves by the same amount, to peak at PEAK dBFS.

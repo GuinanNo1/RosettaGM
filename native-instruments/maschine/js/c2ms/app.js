@@ -8,8 +8,8 @@ import { writeZipDeflate } from '../../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
 import { PPQ } from '../m2ms-core.js?v=20261224ls';
 import { PPQ as CPPQ } from '../../../../novation/circuit/js/song.js';
-import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION, planRenders, useRenders, rendersUsed, scaleWav } from '../c2ms-core.js?v=20261224dc';
-import { renderJobs } from '../../../../novation/circuit/js/c2c/render.js?v=20261202c2c2';
+import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION, planRenders, useRenders, rendersUsed, scaleWav } from '../c2ms-core.js?v=20261226ph';
+import { renderJobs } from '../../../../novation/circuit/js/c2c/render.js?v=20261226ph';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
 
@@ -305,7 +305,7 @@ $('#build').addEventListener('click', async () => {
     let renders = null;
     if (jobs.length) {
       $('#build-status').textContent = `Rendering ${jobs.length} synth samples…`;
-      engine ??= await import('../../../../novation/circuit/js/pw/engine.js?v=20261202ch');
+      engine ??= await import('../../../../novation/circuit/js/pw/engine.js?v=20261226ph');
       const wavs = await renderJobs(jobs, { engine, cache: renderCache, onProgress: (d, n) => { $('#build-status').textContent = `Rendering synth samples: ${d} of ${n}…`; } });
       renders = useRenders(jobs, wavs);
     }

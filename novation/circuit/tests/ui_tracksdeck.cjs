@@ -55,6 +55,7 @@ const fakeMidi = () => {
       const synth = new PatchSynth(off);
       synth.setPatch(S.pack.patches[i]);
       synth.noteOn(60, 100, 0.01, 0.45);
+      await synth.ready;
       const d = (await off.startRendering()).getChannelData(0);
       let peak = 0;
       let bad = 0;

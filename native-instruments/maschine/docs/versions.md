@@ -9,11 +9,15 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 |---|---|---|
 | Maschine2MIDI | 0.3.4 | For testing · v0.3.4 |
 | MIDI2Maschine | 0.9.1 | For testing · v0.9.1 |
-| Circuit2Maschine | 0.6.4 | For testing · v0.6.4 |
+| Circuit2Maschine | 0.6.5 | For testing · v0.6.5 |
 | EP2Maschine | 0.2.3 | For testing · v0.2.3 |
 | Move2Maschine | 0.2.3 | For testing · v0.2.3 |
 | mxprj.js reader | 0.2.3 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
+
+## Circuit2Maschine 0.6.5 (26 Dec 2026)
+
+- Renders of Circuit Tracks phaser patches use TracksDECK 0.39.2's phaser, measured from the hardware. The rest is unchanged.
 
 ## MIDI2Maschine 0.9.1, Circuit2Maschine 0.6.4, EP2Maschine 0.2.3, Move2Maschine 0.2.3 (24 Dec 2026)
 

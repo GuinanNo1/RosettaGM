@@ -5,7 +5,7 @@ import { P, PATCH_SIZE, OSC_WAVES, FILTER_TYPES, DRIVE_TYPES, LFO_WAVES, POLY_MO
   FADE_MODES, CATEGORIES, GENRES, MOD_SOURCES, MOD_DESTS, MACRO_DESTS, MOD_SLOTS, FMT, modAddr,
   macroPosAddr, macroAddr, macroRows, initPatch, getName, setName, parseSyx, toSyx, sanitise,
   cutoffHz, eqDb, eqHz, syncName } from './pw/params.js?v=20261114s';
-import { PatchSynth, waveTable, lfoShape, envelopePoints } from './pw/engine.js?v=20261202ch';
+import { PatchSynth, waveTable, lfoShape, envelopePoints } from './pw/engine.js?v=20261226ph';
 import { TracksLink, VIEW_CODES } from './pw/midi.js?v=20261114s';
 import { openPack, buildPack, bankSyx, slotEdited, slotBlank, editedSlots, projectsFollowing, download,
   fileSafe, session, PATCH_SLOTS } from './pw/packio.js?v=20261127g';
@@ -15,7 +15,7 @@ import { infoTip } from './pw/infotip.js?v=20261222i';
 import { soundingNow } from './pw/sounding.js?v=20261222o';
 import { MidiOut } from './pw/midiout.js?v=20261219mo';
 import { mountMidi } from './pw/midiui.js?v=20261219mo';
-import { ProjectPlayer, packProjects } from './pw/project.js?v=20261219ed';
+import { ProjectPlayer, packProjects } from './pw/project.js?v=20261226ph';
 
 const DEFAULT_PACK = '../tracksgm/TracksGM_v2.circuittrackspack';
 // TracksDECK is Offline only for now (plan-patchworker-tracks-first.md, 22 Nov 2026): the browser is

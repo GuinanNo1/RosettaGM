@@ -77,6 +77,8 @@ calls with the real plugin core behind them.
 
 ## Not done
 
+- The measured phaser (TracksDECK 0.39.2, 26 Dec 2026): `core/synth.cpp` still has the old one, four times too fast, four stages,
+  no feedback, one side. Port `js/pw/phaser-worklet.js` and `phaserShape()`; the Schwung module (PR 182) uses the same core.
 - MIDI out for the Tracks' MIDI 1 and 2 tracks; one output per track; Grid FX (RhythmDECK 0.11 has three, not yet
   checked on a Rhythm); recording knob moves; editing.
 - A page on the site and a menu entry (after Ian's test). Signed and notarised Mac build (needs an Apple developer account).
