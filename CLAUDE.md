@@ -47,6 +47,8 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
   writer; handoff `ableton/move/docs/ep2move-status.md`.
   Effects (Default Reverb unless picked under Advanced) go through `M2M.fxDevice` / `addKitSend` / `addInsert` in `m2m-core.js`;
   templates `ableton/move/data/move-fx-templates.json`.
+- CircuitGM for Schwung (`novation/circuit/vst/schwung/`, 0.1, 24 Dec 2026; untested on a Move): Circuit packs with scene chains on the
+  Move, on CircuitVST's engine. Handoff `ableton/move/docs/circuitgm-schwung-handoff.md`; study `tracks-synth-schwung.md`.
 - After a MoveGM rebuild: copy `movegm-manifest.json` to `ableton/move/data/`, run
   `python3 ableton/move/tools/make_m2m_manifest.py`, bump MIDI2Move's version.
 - Circuit2Move (`ableton/move/circuit2move/`, alpha 0.3, 6 Dec 2026; one Set per song via `M2M.fitScenes`, reverb via `M2M.addKitSend`/`addInsert`, both shared with EP2Move): `ableton/move/js/c2mv-core.js` reads packs with

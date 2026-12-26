@@ -1,0 +1,44 @@
+# Builds the CircuitGM module for Schwung on the Ableton Move (novation/circuit/vst/schwung/) and checks it on a
+# real 64-bit ARM processor. Debian 11's C library (2.31) is older than the Move's, so the module loads there.
+name: CircuitGM for Schwung
+on:
+  push:
+    paths: ['novation/circuit/vst/core/**', 'novation/circuit/vst/schwung/**', '.github/workflows/circuitgm-schwung.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  move:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker run --rm -v "$PWD:/w" -w /w/novation/circuit/vst gcc:10-bullseye sh schwung/build.sh out && sudo chown -R "$USER" novation/circuit/vst/out
+      - name: The C library it asks for
+        run: |
+          cd novation/circuit/vst/out/circuitgm; readelf -d dsp.so | grep NEEDED; v=$(objdump -T dsp.so | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1); echo "$v"
+          test "$(printf '%s\nGLIBC_2.33\n' "$v" | sort -V | tail -1)" = GLIBC_2.33
+      - name: Check it, with timings
+        run: |
+          cd novation/circuit; lscpu | grep 'Model name'; mkdir -p /tmp/t/packs /tmp/s/packs; cp undefined/*.circuittrackspack /tmp/t/packs; cp undefined/ui.circuittrackspack /tmp/s/packs; cp vst/out/circuitgm/dsp.so /tmp/t; cp vst/out/circuitgm/dsp.so /tmp/s
+          g++ -std=c++17 -O2 -rdynamic vst/schwung/tests/module_check.cpp -o /tmp/check -ldl -pthread
+          g++ -std=c++17 -O3 -ffast-math -fno-finite-math-only vst/schwung/tests/sync_check.cpp vst/core/{synth,pack,mixer,engine,names}.cpp vst/core/builtin.gen.cpp -o /tmp/sync -ldl -pthread
+          /tmp/check /tmp/t/dsp.so /tmp/t && /tmp/sync /tmp/s/dsp.so /tmp/s/packs/ui.circuittrackspack 60
+      - uses: actions/upload-artifact@v4
+        with: { name: circuitgm-module, path: novation/circuit/vst/out/circuitgm-module.tar.gz }
+  draft:                          # a draft release, seen only by the repository's owners, when a commit message asks for one
+    if: contains(github.event.head_commit.message, '[schwung draft]')
+    needs: move
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release upload circuitgm-schwung-v0.1 circuitgm-module.tar.gz --clobber ||
+          gh release create circuitgm-schwung-v0.1 circuitgm-module.tar.gz --draft --title "CircuitGM 0.1 for Schwung (for testing)" --notes "For an Ableton Move with Schwung 1.12.0 or later. Not affiliated with Novation, Focusrite or Ableton."

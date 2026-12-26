@@ -1,0 +1,30 @@
+{
+  "id": "circuitgm",
+  "name": "CircuitGM",
+  "abbrev": "CGM",
+  "version": "0.1.0",
+  "description": "Plays Novation Circuit Tracks and Circuit Rhythm packs: synths, samples, projects and scene chains. For testing.",
+  "author": "RosettaGM",
+  "license": "MPL-2.0",
+  "api_version": 2,
+  "component_type": "sound_generator",
+  "min_host_version": "1.12.0",
+  "dsp": "dsp.so",
+  "assets": {
+    "path": "packs",
+    "label": "Circuit packs",
+    "description": "Drop .circuittrackspack and .circuitrhythmpack files here. They show up on the Move in a few seconds.",
+    "extensions": [".circuittrackspack", ".circuitrhythmpack"],
+    "optional": true
+  },
+  "capabilities": {
+    "chainable": true,
+    "component_type": "sound_generator",
+    "midi_in": true,
+    "midi_out": false,
+    "audio_in": false,
+    "audio_out": true,
+    "requires_continuous_processing": true,
+    "default_forward_channel": -2
+  }
+}

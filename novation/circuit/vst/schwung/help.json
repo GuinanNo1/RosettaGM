@@ -1,0 +1,9 @@
+{
+  "title": "CircuitGM",
+  "children": [
+    { "title": "Packs", "lines": ["In a web browser on", "your computer open", "move.local:7700,", "Modules, CircuitGM.", "Drop Circuit packs", "in its box. They", "show up here in a", "few seconds."] },
+    { "title": "Playing", "lines": ["Pick a pack, then", "a project. Press", "Play on Move.", "Play: Off, Move", "(in time with Move)", "or Free (starts at", "once, own tempo).", "Scene: Song plays", "the scene chain.", "A number plays that", "scene, from the", "next bar."] },
+    { "title": "Pads", "lines": ["Track: pads play the", "Track picked above.", "Channel: each MIDI", "channel plays its", "own track.", "Drums: pads from C1", "play the samples."] },
+    { "title": "About", "lines": ["Made by RosettaGM", "for testing.", "Not affiliated with", "Novation, Focusrite", "or Ableton."] }
+  ]
+}
