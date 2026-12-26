@@ -2,7 +2,7 @@
 
 | Tool | Version | Date | What changed |
 |---|---|---|---|
-| Circuit2MPC | 0.4 | 26 Dec 2026 | The preview has Circuit2Maschine's song grid: mute a track in one scene or everywhere, play a track alone, play from a scene, a time bar. Mutes are heard at once. Each Circuit drum track is an MPC track of its own, with its own level and pan; Advanced can put them together as one drum kit, as before. |
+| Circuit2MPC | 0.4 | 26 Dec 2026 | The preview has Circuit2Maschine's song grid: mute a track in one scene or everywhere, play a track alone, play from a scene, a time bar. Mutes are heard at once. Each Circuit drum track is an MPC track of its own, with its own level and pan; Advanced can put them together as one drum kit, as before. The limiter aims 1.8 dB lower: 5 dB of gain on Red Hot Car, Ian's setting in MPC 3 Beats. |
 | Circuit2MPC | 0.3 | 26 Dec 2026 | MPC 3 projects get an AIR Limiter on the main output, its gain set by the measured mix (6.8 dB on Red Hot Car, the level Ian chose in MPC 3 Beats): 0.2 was still quiet. MPC Sample projects are unchanged. |
 | MIDI2MPC | 0.2 | 26 Dec 2026 | Sequences are written with Loop off, so Song mode moves on. 0.1 passed a test in MPC 3 Beats on a Mac. |
 | Circuit2MPC | 0.2 | 26 Dec 2026 | The level is set by measuring each project's mix (0.1 was about 10 dB too quiet on Red Hot Car). Scenes are written with Loop off, so Song mode plays through. |

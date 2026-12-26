@@ -21,9 +21,10 @@ MPC_GM 0.1, MIDI2MPC 0.2 and Circuit2MPC 0.4, with pages.
   The model has no effects and assumes velocity squared, so 3 dB is left as headroom.
   Ian read about -3.5 dB in Beats, so the model is close, but the project was "still quiet".
 - **Limiter, 0.3, Circuit2MPC to MPC 3 only:** an AIR Limiter on the main output, ceiling -1 dB, look ahead 2 ms, release 100 ms. Its gain (`limiterFor`) brings
-  the loudest 3 seconds to -7 dBFS RMS, with at most 6 dB over the ceiling: +6.8 dB on Red Hot Car, +8 on Voodoo People and Dance 1. The faders stay as in 0.2, so if a
+  the loudest 3 seconds to -8.8 dBFS RMS (-7 in 0.3), with at most 6 dB over the ceiling: +5 dB on Red Hot Car, +8 on Voodoo People and Dance 1. The faders stay as in 0.2, so if a
   machine lacks the effect the project should only be quieter. The page's preview is without it.
-  **Confirmed in MPC 3 Beats** (Ian, 26 Dec): the limiter loads and works. Ian heard +4.8 dB on Red Hot Car and added 2 dB by hand, so the aim went from -9 to -7.
+  **Confirmed in MPC 3 Beats** (Ian, 26 Dec): the limiter loads and works. Ian heard +4.8 dB on Red Hot Car and added 2 dB by hand, so the aim went from -9 to -7 (+6.8 dB). After more listening Ian settled on +5 dB there, with the ceiling
+  at -1 dB as it is, so 0.4 aims for -8.8. Quieter mixes, such as Dance 1, still get +8 dB: the 6 dB limit sets it, not the aim.
   Not heard: a song that reaches the 6 dB limit. The MPC Sample's effects aren't known either, so it gets none. MIDI2MPC has none: Ian was happy with its level.
 - **Drum tracks, 0.4, Circuit2MPC:** each Circuit track is an MPC track, in the Circuit's order, so never more than 8 of MPC 3 Beats' 16. An unpitched track is a drum
   program with its samples from pad A01, and the Circuit's level and pan on its fader. Advanced has "one drum kit on one track", the layout up to 0.3 (`buildSong`'s `kit`).

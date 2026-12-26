@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 // Mixes a song down as the MPC should play it, to measure how loud it is, and sets its faders to match. No DOM here.
 // The mix is a model: velocity squared, faders in dB, balance panning, no effects. It is good for comparing songs with each other.
-import { padForNote } from './mpc-format.js?v=20261226e';
-import { timeline, usedParts, zoneFor } from './mpc-song.js?v=20261226e';
+import { padForNote } from './mpc-format.js?v=20261226f';
+import { timeline, usedParts, zoneFor } from './mpc-song.js?v=20261226f';
 
 const RATE = 22050;
 /** Any sample as { rate, frames, ch: [Float32Array, ...] }: made ones have audio, ready WAVs have wav (16 or 24 bit PCM, or float). */
@@ -71,4 +71,4 @@ export function levelTo(song, peak) {
   return { peak: now.peak + by, loud: now.loud + by };
 }
 /** A limiter's gain for a mix: enough to bring the loudest 3 seconds to `loud` dBFS, but never more than `most` dB over the ceiling. */
-export const limiterFor = (level, { loud = -7, ceiling = -1, most = 6 } = {}) => ({ gain: Math.round(Math.max(ceiling - level.peak, Math.min(loud - level.loud, ceiling - level.peak + most)) * 10) / 10, ceiling });
+export const limiterFor = (level, { loud = -8.8, ceiling = -1, most = 6 } = {}) => ({ gain: Math.round(Math.max(ceiling - level.peak, Math.min(loud - level.loud, ceiling - level.peak + most)) * 10) / 10, ceiling });

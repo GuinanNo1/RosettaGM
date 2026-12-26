@@ -5,10 +5,10 @@ import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { renderJobs } from '../../../novation/circuit/js/c2c/render.js?v=20261202c2c2';
 import { analyse, wavInfo, planRenders, useRenders, MODES } from '../../../native-instruments/maschine/js/c2ms-core.js?v=20261224dc';
 import { PPQ as CPPQ } from '../../../novation/circuit/js/song.js';
-import * as S from './mpc-sounds.js?v=20261226e';
-import * as C from './c2mpc-core.js?v=20261226e';
-import { timeline, usedParts } from './mpc-song.js?v=20261226e';
-import { $, esc, some, say, PLAY_ICON, getSounds, getFile, Player, Buttons, showTarget, download } from './mpc-page.js?v=20261226e';
+import * as S from './mpc-sounds.js?v=20261226f';
+import * as C from './c2mpc-core.js?v=20261226f';
+import { timeline, usedParts } from './mpc-song.js?v=20261226f';
+import { $, esc, some, say, PLAY_ICON, getSounds, getFile, Player, Buttons, showTarget, download } from './mpc-page.js?v=20261226f';
 
 $('#version').textContent = `v${C.VERSION}`;
 setupMode('c2mpc');

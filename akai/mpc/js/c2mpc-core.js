@@ -4,10 +4,10 @@
 // for unpitched samples, else keygroups. The unpitched tracks can share one drum kit instead. mpc-song.js fits it to an MPC 3 or an MPC Sample. No DOM here.
 import { arrange as readTracks, defaultName, samplesUsed } from '../../../native-instruments/maschine/js/c2ms-core.js?v=20261224dc';
 import { PPQ as CPPQ } from '../../../novation/circuit/js/song.js';
-import * as S from './mpc-sounds.js?v=20261226e';
-import { PPQ, noteForPad, safeName } from './mpc-format.js?v=20261226e';
-import { tidy } from './mpc-song.js?v=20261226e';
-import { levelTo, limiterFor } from './mpc-level.js?v=20261226e';
+import * as S from './mpc-sounds.js?v=20261226f';
+import { PPQ, noteForPad, safeName } from './mpc-format.js?v=20261226f';
+import { tidy } from './mpc-song.js?v=20261226f';
+import { levelTo, limiterFor } from './mpc-level.js?v=20261226f';
 
 export const VERSION = '0.4';
 export { defaultName, samplesUsed };
