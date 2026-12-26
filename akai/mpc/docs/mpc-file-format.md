@@ -1,7 +1,10 @@
 # MPC project and program files
 
 Written by `js/mpc-format.js`. "Seen" means found in a file saved by a real MPC; "SDK" means documented by inMusic; "guess" means
-nobody has checked it.
+nobody has checked it. "Confirmed" means a file of ours behaved that way in Akai's own software.
+
+Confirmed 26 Dec 2026 in MPC 3 Beats on a Mac, with a MIDI2MPC project for MPC 3 (a drum and four keygroup tracks, three sequences of 8 bars):
+the container, the project folder, the sequences and the song. Not confirmed: `.xpm` files on their own, and anything for the MPC Sample.
 
 Sources, all MIT: inMusic's [mpc-sdk](https://github.com/inmusic-software/mpc-sdk) (documents .xpj, .xpm and .xty), the Live III projects in
 [mpc-mate](https://github.com/brcina/mpc-mate), the Force files in [forceKitMaker](https://github.com/smarbos/forceKitMaker) and the MPC Sample project in
@@ -19,7 +22,8 @@ Gzip. Five text lines, `ACVS`, the version, `SerialisableProjectData` or `Serial
 ## Project (.xpj)
 - 960 pulses a quarter. Up to 128 sequences. Tracks own their program (MPC 3). The mixer's buses are tracks too.
 - A sequence has a clip for every track, buses included, sorted by name.
-- Song: items of `{ version, item: { sequenceIndex, repeats } }` (SDK; the saved projects we have all had empty songs).
+- Song: items of `{ version, item: { sequenceIndex, repeats } }` (SDK; the saved projects we have all had empty songs). Confirmed 26 Dec 2026:
+  MPC 3 Beats plays our song list in order. We have only tried `repeats` of 1.
 
 ## Programs
 - Drum: 128 instruments (pads). Pad A01 is note 36, then up a semitone a pad, wrapping to note 35 on H16.

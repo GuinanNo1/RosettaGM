@@ -32,7 +32,7 @@
      "status": "alpha",
      "statusText": "Experimental",
      "kind": "Akai MPC One, Live, X, Key and XL, the MPC software, and MPC Sample",
-     "blurb": "MPC_GM: 128 General MIDI instruments and 8 drum kits as MPC programs. MIDI2MPC and Circuit2MPC turn MIDI files and Circuit Tracks and Rhythm packs into MPC projects, for MPC 3 or the MPC Sample. First test versions, not yet tried on an MPC."
+     "blurb": "MPC_GM: 128 General MIDI instruments and 8 drum kits as MPC programs. MIDI2MPC and Circuit2MPC turn MIDI files and Circuit Tracks and Rhythm packs into MPC projects, for MPC 3 or the MPC Sample. First test versions: a MIDI2MPC song plays in MPC 3 Beats; not yet tried on an MPC."
     }
    ]
   },

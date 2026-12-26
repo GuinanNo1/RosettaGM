@@ -4,11 +4,11 @@
 // MPC Sample. The page is m2mpc-app.js. No DOM here: tests/mpc_check.mjs runs it.
 import { barQuarters } from '../../../novation/circuit/js/midifile.js?v=20261224tr';
 import { gmDrum, withNotes, defaultLevel, doubles } from '../../../polyend/tracker/js/m2tr-core.js?v=20261224a';
-import * as S from './mpc-sounds.js?v=20261225a';
-import { PPQ, padForNote, noteForPad, safeName } from './mpc-format.js?v=20261225a';
-import { foldSequences, tidy, zoneFor } from './mpc-song.js?v=20261225a';
+import * as S from './mpc-sounds.js?v=20261226a';
+import { PPQ, padForNote, noteForPad, safeName } from './mpc-format.js?v=20261226a';
+import { foldSequences, tidy, zoneFor } from './mpc-song.js?v=20261226a';
 
-export const VERSION = '0.1';
+export const VERSION = '0.1.1';
 export { withNotes, defaultLevel, doubles };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const db = (v, of) => 40 * Math.log10(Math.max(1, v) / of);

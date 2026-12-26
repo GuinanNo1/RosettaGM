@@ -14,7 +14,7 @@ General MIDI as a common language for grooveboxes. Like the Rosetta Stone, every
 | **SeqtrakGM**: Yamaha SEQTRAK | SEQTRAK Probe, Seqtrak2MIDI; MIDI2Seqtrak, Tracks2Seqtrak (drafts): see [`yamaha/seqtrak/README.md`](yamaha/seqtrak/README.md) | Early research |
 | **M-Vave FM-1** with the MiniTraxFM firmware | MiniTraxGM sounds, MIDI2MiniTrax, Circuit2MiniTrax: see the handoffs in [`m-vave/fm-1/docs/`](m-vave/fm-1/docs/) | For testing |
 | **TrackerGM**: Polyend Tracker, Tracker+ and Tracker Mini (Community Edition firmware) | TrackerGM pack; MIDI2Tracker: see [`polyend/tracker/README.md`](polyend/tracker/README.md) | Experimental, not yet tried on a Tracker |
-| **MPC_GM**: Akai MPC (MPC 3) and MPC Sample | MPC_GM pack; MIDI2MPC, Circuit2MPC: see [`akai/mpc/README.md`](akai/mpc/README.md) | Experimental, not yet tried on an MPC |
+| **MPC_GM**: Akai MPC (MPC 3) and MPC Sample | MPC_GM pack; MIDI2MPC, Circuit2MPC: see [`akai/mpc/README.md`](akai/mpc/README.md) | Experimental: a MIDI2MPC song plays in MPC 3 Beats; not yet tried on an MPC |
 
 RosettaGM grew out of the CircuitGM repository (21 Nov 2026) and keeps its full history. The old CircuitGM addresses redirect to their new places under `novation/circuit/`.
 

@@ -4,11 +4,11 @@
 // share a drum program, and pitched tracks get a keygroup track each. mpc-song.js fits it to an MPC 3 or an MPC Sample. No DOM here.
 import { arrange as readTracks, defaultName, samplesUsed } from '../../../native-instruments/maschine/js/c2ms-core.js?v=20261224dc';
 import { PPQ as CPPQ } from '../../../novation/circuit/js/song.js';
-import * as S from './mpc-sounds.js?v=20261225a';
-import { PPQ, noteForPad, safeName } from './mpc-format.js?v=20261225a';
-import { tidy } from './mpc-song.js?v=20261225a';
+import * as S from './mpc-sounds.js?v=20261226a';
+import { PPQ, noteForPad, safeName } from './mpc-format.js?v=20261226a';
+import { tidy } from './mpc-song.js?v=20261226a';
 
-export const VERSION = '0.1';
+export const VERSION = '0.1.1';
 export { defaultName, samplesUsed };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Where Circuit2Maschine's groups had to sit for a busy project not to overload the mix (measured on a Maschine+).

@@ -24,7 +24,7 @@
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-m2mpc')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 <link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
-<link rel="stylesheet" href="../css/mpc.css?v=20261225a">
+<link rel="stylesheet" href="../css/mpc.css?v=20261226a">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -146,7 +146,7 @@
     <h1>MIDI2MPC <span>MIDI file → Akai MPC project</span> <em class="badge" title="Version of the MIDI2MPC code running in this page">Experimental · <span id="version"></span></em></h1>
     <p class="lede">Turn a Standard MIDI File into an MPC project that already sounds like the song: every part comes with its <a href="../pack/">MPC_GM</a> sound.</p>
     <p class="lede tip">The song is cut into sequences, and Song 1 plays them in order. Sequences that repeat exactly are used again. The samples are part of the project, so nothing else has to be installed.</p>
-    <p class="alpha"><b>Not yet tried on an MPC.</b> The files are laid out like projects saved by real MPCs, but nobody has loaded one yet. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <p class="alpha"><b>One test so far.</b> A MIDI2MPC project loads and plays from start to end in MPC 3 Beats on a Mac. Not yet tried on an MPC, or on the MPC Sample. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
@@ -208,7 +208,7 @@
       <label><input type="radio" name="target" value="mpc3" checked> <span><b>MPC 3</b> <small>One, Live, X, Key, XL, and the MPC 3 software on a computer</small></span></label>
       <label><input type="radio" name="target" value="sample"> <span><b>MPC Sample</b> <small>one drum program of up to 128 pads</small></span></label>
     </fieldset>
-    <p class="hint tip" data-for="mpc3">Every part gets a track of its own, with a keygroup program for an instrument and a drum program for the drums. The project needs MPC 3.10 or later. The free <a href="https://www.akaipro.com/mpc-beats/">MPC 3 Beats</a> for Mac and Windows has 16 tracks and should open it too.</p>
+    <p class="hint tip" data-for="mpc3">Every part gets a track of its own, with a keygroup program for an instrument and a drum program for the drums. The project needs MPC 3.10 or later. The free <a href="https://www.akaipro.com/mpc-beats/">MPC 3 Beats</a> for Mac and Windows has 16 tracks and opens it too (tested on a Mac).</p>
     <p class="hint tip" data-for="sample" hidden>The MPC Sample has no keygroups, so every drum and every pitch a part plays gets its own pad: drums first, then each part on a new bank while there is room. It needs firmware 1.3 or later.</p>
     <p class="status" id="target-note"></p>
     <ul class="warnings" id="target-warn"></ul>
@@ -217,7 +217,7 @@
     <ol class="hint steps">
       <li>Unzip the download. Keep the <code>.xpj</code> file and the <code>_[ProjectData]</code> folder side by side.</li>
       <li data-for="mpc3">Copy both to the MPC's drive or SD card, or anywhere on your computer for the MPC 3 software.</li>
-      <li data-for="mpc3">Load the <code>.xpj</code>, then open <b>Song</b> mode and play song 1.</li>
+      <li data-for="mpc3">Load the <code>.xpj</code>. It opens on the first sequence, which loops; open <b>Song</b> mode to play the whole song.</li>
       <li data-for="sample" hidden>Copy both to the MPC Sample's microSD card.</li>
       <li data-for="sample" hidden>Load the project (<b>SHIFT + PAD 16</b>), then open song mode (<b>SHIFT + PAD 12</b>) and play.</li>
     </ol>
@@ -231,7 +231,7 @@
 <footer class="wrap sitefoot">
   <p>Not affiliated with Akai Professional or inMusic; "MPC" is their trademark. The General MIDI sounds are from GeneralUser GS by S. Christian Collins. File-format facts come from inMusic's <a href="https://github.com/inmusic-software/mpc-sdk">MPC SDK</a> and the <a href="https://github.com/brcina/mpc-mate">mpc-mate</a>, <a href="https://github.com/smarbos/forceKitMaker">forceKitMaker</a> and <a href="https://github.com/jorgb/ugc-tools">ugc-tools</a> projects (all MIT licence). Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2mpc-app.js?v=20261225a"></script>
+<script type="module" src="../js/m2mpc-app.js?v=20261226a"></script>
 <script type="module" src="../../../js/loadstep.js?v=20261224mt"></script>
 </body>
 </html>
