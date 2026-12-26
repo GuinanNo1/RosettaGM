@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 // Mixes a song down as the MPC should play it, to measure how loud it is, and sets its faders to match. No DOM here.
 // The mix is a model: velocity squared, faders in dB, balance panning, no effects. It is good for comparing songs with each other.
-import { padForNote } from './mpc-format.js?v=20261226d';
-import { timeline, usedParts, zoneFor } from './mpc-song.js?v=20261226d';
+import { padForNote } from './mpc-format.js?v=20261226e';
+import { timeline, usedParts, zoneFor } from './mpc-song.js?v=20261226e';
 
 const RATE = 22050;
 /** Any sample as { rate, frames, ch: [Float32Array, ...] }: made ones have audio, ready WAVs have wav (16 or 24 bit PCM, or float). */

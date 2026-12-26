@@ -35,12 +35,12 @@ const URL0 = 'http://localhost:8765/akai/mpc/';
       await project(await get('#build'), what);
       check(/^Saved .* [\d.]+ MB\.$/.test(await p.textContent('#build-status')), await p.textContent('#build-status'));
     };
-    const preview = async () => {
+    const preview = async (map = '#map') => {
       await p.click('#play');
-      await p.waitForSelector('#map .now', { timeout: 60000 });
+      await p.waitForSelector(`${map} .now`, { timeout: 60000 });
       check((await p.textContent('#play')) === 'Stop', 'the preview plays');
       await p.click('#play');
-      check(!(await p.locator('#map .now').count()), 'and stops');
+      check(!(await p.locator(`${map} .now`).count()), 'and stops');
       await p.locator('[data-part]').first().click();
       await p.waitForTimeout(1000);
       check(await p.locator('[data-part].on').count() === 1, 'a part plays alone');
@@ -78,10 +78,31 @@ const URL0 = 'http://localhost:8765/akai/mpc/';
     await p.setInputFiles('#file', pack);
     await ready();
     check(await p.locator('#tracks tbody tr').count() >= 8 && await wide(), 'the tracks are listed and Circuit2MPC fits the window');
+    await preview('#grid');
+    // Mutes: a cell while it plays, then a whole track; step 2 follows, and the project leaves them out.
+    const cells = p.locator('#grid .cell[data-cell]:not(.quiet)'), muted = () => p.locator('#grid .cell.muted').count(), rows = () => p.locator('#tracks [data-on]:checked').count();
+    await p.locator('#grid [data-from]').last().click();
+    await p.waitForSelector('#grid .col:last-child.now', { timeout: 60000 });
+    await p.locator('#grid .col:last-child .cell[data-cell]:not(.quiet)').first().click();
+    check(await muted() === 1 && (await p.textContent('#play')) === 'Stop', 'a cell is muted and the preview goes on');
+    await p.click('#play');
+    const had = await rows(), dot = p.locator('#grid .row-label:has(.solo:not([disabled])) .dot').last();
+    await dot.click();
+    check(await rows() === had - 1 && await muted() > 1, 'a muted track is unticked in step 2');
+    await ready();
     await shot('circuit2mpc');
-    await preview();
+    if (tag === 'light') { const z = await get('#build'), f = readZip(z.bytes.buffer), t = new TextDecoder().decode(await f.get('README.txt')()); check(/Muted on the page: .* everywhere; .* in column \d+ of the song/.test(t), t.match(/Muted.*/)?.[0]); }
+    await dot.click(); await p.locator('#grid .cell.muted').first().click(); await ready();
+    check(await muted() === 0 && await rows() === had && await cells.count() > 0, 'and all of it back');
+    await p.locator('#grid .solo:not([disabled])').first().click(); await p.waitForSelector('#grid .solo.on'); await p.locator('#grid .solo.on').click();
+    check(await p.locator('#grid .solo.on').count() === 0, 'S plays a track alone');
     if (tag === 'light') await saveBoth('Circuit2MPC');
+    await p.locator('label.modeswitch').click();
     if (await p.locator('#order-row').isVisible()) { await p.selectOption('#order', 'used'); await ready(); check(true, 'each scene once'); }
+    const drumTracks = async () => ((await p.textContent('#target-note')).match(/Drum \d|Track \d|Drums/g) ?? []).join();
+    await p.check('input[value=mpc3]'); await ready();
+    const apart = await drumTracks(); await p.selectOption('#drums', 'kit'); await ready();
+    check(!/Drums/.test(apart) && await drumTracks() === 'Drums' && await wide(), `drums apart (${apart}), then one kit`);
     check(!errors.length, `no page errors ${errors.join(' | ')}`);
     await ctx.close();
   }

@@ -2,10 +2,10 @@
 // Shared by the MPC pages: the browser player (samples, loops, choke groups, as the project will play them), the song map,
 // the "Save for" step and the download. The conversions are in m2mpc-core.js, c2mpc-core.js and mpc-song.js.
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
-import { projectFiles, projectName, padForNote } from './mpc-format.js?v=20261226d';
-import { TARGETS, forTarget, timeline, zoneFor, usedParts } from './mpc-song.js?v=20261226d';
+import { projectFiles, projectName, padForNote } from './mpc-format.js?v=20261226e';
+import { TARGETS, forTarget, timeline, zoneFor, usedParts } from './mpc-song.js?v=20261226e';
 
-export const V = '20261226d';
+export const V = '20261226e';
 export const PLAY_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
 export const STOP_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8"/></svg>';
 export const $ = (s) => document.querySelector(s);
@@ -54,10 +54,10 @@ function bufferOf(s) {
 }
 const soundOf = (part, note) => (part.kind === 'drum' ? part.pads.find((x) => x.pad === padForNote(note)) : zoneFor(part.zones, note));
 export class Player {
-  /** list: as timeline() gives it; onTime(seconds) while it plays. */
-  async start(list, { from = 0, end = null, onTime, onEnd } = {}) {
+  /** list: as timeline() gives it; onTime(seconds) while it plays; skip(note): leave this one out, asked as each note comes up. */
+  async start(list, { from = 0, end = null, onTime, onEnd, skip } = {}) {
     this.stop();
-    const run = this.run = { list, onTime, onEnd };
+    const run = this.run = { list, onTime, onEnd, skip, voices: [] };
     const smp = [...new Set(list.map((x) => soundOf(x.part, x.note)?.sample).filter(Boolean))], ready = new Map(await Promise.all(smp.map(async (s) => [s, await bufferOf(s)])));
     if (this.run !== run) return;
     const out = audio().createGain(), limit = ac.createDynamicsCompressor();
@@ -70,7 +70,7 @@ export class Player {
   }
   tick() {
     const s = this.run, pos = ac.currentTime - s.t0;
-    while (s.i < s.list.length && s.list[s.i].at < pos + 0.35) this.note(s, s.list[s.i++]);
+    while (s.i < s.list.length && s.list[s.i].at < pos + 0.35) { const x = s.list[s.i++]; if (!s.skip?.(x)) this.note(s, x); }
     if (pos >= 0) s.onTime?.(pos);
     if (pos > s.end) { const done = s.onEnd; this.stop(); done?.(); }
   }
@@ -90,7 +90,10 @@ export class Player {
     const group = drum ? (z.choke ? `${x.part.id}#${z.choke}` : null) : x.part.mono ? x.part.id : null;
     if (group) { s.held.get(group)?.(when, 0.004); s.held.set(group, stop); }
     if (!drum || z.held) stop(when + x.dur, Math.max(0.01, z.release ?? 0.02));
+    if (s.skip) { const v = { x, stop }; s.voices.push(v); src.onended = () => { s.voices.splice(s.voices.indexOf(v), 1); }; }
   }
+  /** After a mute: ends the notes that skip() now leaves out, so that a long note doesn't ring on. */
+  hush() { const s = this.run; if (s?.voices) for (const v of s.voices) if (s.skip(v.x)) v.stop(ac.currentTime, 0.02); }
   stop() {
     const s = this.run;
     this.run = null;
@@ -100,13 +103,15 @@ export class Player {
 
 /** One lit button at a time, shared by a page's play buttons. */
 export class Buttons {
-  constructor(player) { this.player = player; this.lit = null; }
+  /** onOff: called whenever playing stops. */
+  constructor(player, onOff) { this.player = player; this.lit = null; this.onOff = onOff; }
   off() {
     this.player.stop();
     const b = this.lit;
     this.lit = null;
-    if (b) { if (b.id === 'play') b.textContent = 'Play preview'; else { b.innerHTML = PLAY_ICON; b.classList.remove('on'); } }
+    if (b) { if (b.id === 'play') b.textContent = 'Play preview'; else { if (!b.classList.contains('solo')) b.innerHTML = PLAY_ICON; b.classList.remove('on'); } }
     document.querySelectorAll('#map .now').forEach((e) => e.classList.remove('now'));
+    this.onOff?.();
   }
   /** make(): the list to play (it may load sounds first). */
   async play(b, make, opts = {}) {
@@ -114,7 +119,7 @@ export class Buttons {
     this.off();
     if (again) return;
     this.lit = b;
-    if (b.id === 'play') b.textContent = 'Loading sounds…'; else { b.innerHTML = STOP_ICON; b.classList.add('on'); }
+    if (b.id === 'play') b.textContent = 'Loading sounds…'; else { if (!b.classList.contains('solo')) b.innerHTML = STOP_ICON; b.classList.add('on'); }
     try {
       const list = await make();
       if (this.lit !== b) return;

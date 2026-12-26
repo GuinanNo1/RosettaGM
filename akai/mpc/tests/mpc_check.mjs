@@ -222,6 +222,17 @@ async function circuit(file, only, rendered = true) {
     check(total >= all * 0.98 && total <= all, `${name}: ${total} of ${all} notes in the sequences`);
     console.log(`${name}: scenes ${an.order.map((s) => s + 1).join(' ')}, ${song.parts.map((p) => `${p.name}${p.kind === 'drum' ? ` (${p.pads.length} pads)` : ''}`).join(', ')}${warnings.length ? `; ${warnings.join(' ')}` : ''}`);
     await both(song, name);
+    // Drums as one kit: the same samples at the same times, and the same pads on an MPC Sample either way.
+    const o = { info, wav: (s) => wavs.get(s), get, gm, name }, heard = (s) => G.timeline(s).list.map((x) => `${x.at.toFixed(4)}|${x.track}|${x.velocity}|${x.dur.toFixed(4)}`).sort().join(), flat = song.parts.filter((p) => p.kind === 'drum'), kit = (await C.buildSong(an, r, { ...o, kit: true })).song;
+    check(heard(kit) === heard(song) && kit.parts.filter((p) => p.kind === 'drum').length === Math.min(1, flat.length) && kit.parts.length === song.parts.length - Math.max(0, flat.length - 1), `${name}: one drum kit`);
+    check(song.parts.length <= 8 && song.parts.every((p, i) => !i || p.track > song.parts[i - 1].track), `${name}: a track each, in the Circuit's order`);
+    const pads = (s) => G.planPads(s).pads.map((p) => `${p.pad} ${p.sample.name}`).join(); check(pads(kit) === pads(song), `${name}: the MPC Sample's pads`);
+    await both(kit, `${name} kit`);
+    // Mutes: what is left is the whole song without that track in that scene, and without the muted track.
+    const used = song.parts.map((p) => p.track), at = an.sections.length - 1, off = used[0], gone = used.at(-1), cell = new Set([`${at}|${off}`]);
+    const less = (await C.buildSong(an, C.tracksOf(an, info, gm, { name, renders, cellMutes: cell }), { ...o, muted: new Set([gone]) })).song;
+    const spots = (s, keep) => G.timeline(s).list.filter(keep).map((x) => `${x.at.toFixed(4)}|${x.track}|${x.velocity}`).sort().join();
+    check(G.timeline(song).starts.length === an.sections.length && spots(less, () => true) === spots(song, (x) => x.track !== gone && !(x.play === at && x.track === off)), `${name}: muting a cell and a track`);
   }
 }
 const extra = files.length ? files : [];

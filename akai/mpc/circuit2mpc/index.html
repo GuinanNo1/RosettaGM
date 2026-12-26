@@ -24,7 +24,7 @@
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-c2mpc')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 <link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
-<link rel="stylesheet" href="../css/mpc.css?v=20261226d">
+<link rel="stylesheet" href="../css/mpc.css?v=20261226e">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -145,7 +145,7 @@
   <div class="wrap">
     <h1>Circuit2MPC <span>Circuit Tracks or Rhythm → Akai MPC project</span> <em class="badge" title="Version of the Circuit2MPC code running in this page">Experimental · <span id="version"></span></em></h1>
     <p class="lede">Take a project from a Circuit Tracks or Circuit Rhythm pack to an MPC, with its samples, its synth sounds and its scenes.</p>
-    <p class="lede tip">Each scene becomes a sequence, and Song 1 plays them in the order of the scene chain. Drums and unpitched samples share one drum program; everything that plays notes gets a keygroup program. The two synths are recorded from their own patches by TracksDECK's synth engine, or you can pick a General MIDI sound.</p>
+    <p class="lede tip">Each scene becomes a sequence, and Song 1 plays them in the order of the scene chain. Each Circuit track gets a track of its own: a drum program if it plays unpitched samples, a keygroup program if it plays notes. <b>Advanced</b> can put the drums together as one kit. The two synths are recorded from their own patches by TracksDECK's synth engine, or you can pick a General MIDI sound.</p>
     <p class="alpha"><b>One test so far.</b> A Circuit Tracks project loads and plays in MPC 3 Beats on a Mac. Not yet tried on an MPC, or on the MPC Sample. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
@@ -159,7 +159,7 @@
         <input type="checkbox" id="advanced" role="switch" aria-label="Advanced mode">
         <span class="ms-adv">Advanced</span>
       </label>
-      <p class="modenote simple-only">You're in <b>simple mode</b>. <b>Advanced</b> adds the name of the project and how the scenes play.</p>
+      <p class="modenote simple-only">You're in <b>simple mode</b>. <b>Advanced</b> adds the name of the project, how the scenes play, and the drums as one kit.</p>
       <p class="modenote adv">You're in <b>Advanced mode</b>: every setting is shown. Switch back to Simple at any time; your picks are kept.</p>
       <p class="modenote changed" id="mode-changed" hidden></p>
     </div>
@@ -177,8 +177,9 @@
       <label>Project <select id="project"></select></label>
       <label class="adv">Name on the MPC <input id="name" type="text" maxlength="32"></label>
       <label class="adv" id="order-row">Scenes <select id="order"><option value="auto">in the pack's own order</option><option value="chain">as the scene chain plays</option><option value="used">each scene once</option></select></label>
+      <label class="adv">Drums on an MPC 3 <select id="drums"><option value="tracks">a track each, as on the Circuit</option><option value="kit">one drum kit on one track</option></select></label>
     </div>
-    <p class="hint">▶ plays a track alone. Untick a track to leave it out.</p>
+    <p class="hint">▶ plays a track alone. Untick a track to leave it out, or mute parts of it in step 3.</p>
     <div class="tablewrap">
       <table class="tracks" id="tracks">
         <thead><tr><th><span class="vh">Convert</span></th><th>Track</th><th>Sound</th><th>Plays</th><th class="c-num">Notes</th></tr></thead>
@@ -188,15 +189,20 @@
   </section>
 
   <section class="panel after-load" id="step-preview" hidden>
-    <h2><span class="num">3</span> Check the song</h2>
-    <p class="hint tip">The preview plays the MPC project's own samples and notes, without the Circuit's effects.</p>
+    <h2><span class="num">3</span> Preview the song</h2>
     <div class="transport">
       <button class="btn primary" id="play" type="button">Play preview</button>
-      <span class="status" id="play-status"></span>
+      <span class="time" id="time">0:00</span>
+      <span class="status" id="play-status" role="status"></span>
     </div>
+    <div class="mpc-bar" id="bar" title="Click to play from here"><span></span></div>
+    <div class="gridwrap"><div class="grid" id="grid"></div></div>
+    <p class="hint">Click a cell to mute it, or a track's dot to mute the whole track: muted parts are silent in the preview and get no notes in the project.</p>
+    <p class="hint tip">One column per Circuit scene, in playing order; click its number to play from there. Each cell shows the track's pattern, or its chain such as <b>1-3</b>, numbered as on the Circuit. Blank: the scene mutes the track. Grey: no notes. <b>S</b> plays a track on its own.</p>
+    <p class="hint tip">Each different scene becomes one sequence. A scene that plays again with other cells muted becomes a sequence of its own, such as "Scene 3 (2)".</p>
+    <p class="hint tip">The preview plays the MPC project's own samples and notes, without the Circuit's effects or the project's limiter. The level of the project is set again after you mute something, so what is left can be louder there.</p>
+    <p class="status" id="song-note"></p>
     <ul class="warnings" id="warnings"></ul>
-    <p class="hint">Each column is one sequence. Click it to play from there.</p>
-    <div class="mpc-map" id="map" tabindex="0" aria-label="Song map"></div>
   </section>
 
   <section class="panel after-load" id="step-save" hidden>
@@ -206,7 +212,7 @@
       <label><input type="radio" name="target" value="mpc3" checked> <span><b>MPC 3</b> <small>One, Live, X, Key, XL, and the MPC 3 software on a computer</small></span></label>
       <label><input type="radio" name="target" value="sample"> <span><b>MPC Sample</b> <small>one drum program of up to 128 pads</small></span></label>
     </fieldset>
-    <p class="hint tip" data-for="mpc3">Every part gets a track of its own, with a keygroup program for an instrument and a drum program for the drums. The project needs MPC 3.10 or later. The free <a href="https://www.akaipro.com/mpc-beats/">MPC 3 Beats</a> for Mac and Windows has 16 tracks and should open it too.</p>
+    <p class="hint tip" data-for="mpc3">Every Circuit track gets a track of its own, with its own fader and mute. <b>Drums</b> in step 2 (Advanced) puts them on one track instead, so that one set of pads plays the whole kit. The project needs MPC 3.10 or later. The free <a href="https://www.akaipro.com/mpc-beats/">MPC 3 Beats</a> for Mac and Windows has 16 tracks and should open it too.</p>
     <p class="hint tip" data-for="sample" hidden>The MPC Sample has no keygroups, so every drum and every pitch a part plays gets its own pad: drums first, then each part on a new bank while there is room. It needs firmware 1.3 or later.</p>
     <p class="status" id="target-note"></p>
     <ul class="warnings" id="target-warn"></ul>
@@ -229,7 +235,7 @@
 <footer class="wrap sitefoot">
   <p>Not affiliated with Akai Professional or inMusic; "MPC" is their trademark. The General MIDI sounds are from GeneralUser GS by S. Christian Collins. File-format facts come from inMusic's <a href="https://github.com/inmusic-software/mpc-sdk">MPC SDK</a> and the <a href="https://github.com/brcina/mpc-mate">mpc-mate</a>, <a href="https://github.com/smarbos/forceKitMaker">forceKitMaker</a> and <a href="https://github.com/jorgb/ugc-tools">ugc-tools</a> projects (all MIT licence). Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/c2mpc-app.js?v=20261226d"></script>
+<script type="module" src="../js/c2mpc-app.js?v=20261226e"></script>
 <script type="module" src="../../../js/loadstep.js?v=20261224mt"></script>
 </body>
 </html>
