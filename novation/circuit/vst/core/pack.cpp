@@ -308,7 +308,7 @@ std::shared_ptr<Pack> readPack(const uint8_t* data, size_t size, const std::stri
   const Bytes ib = z.get("index.json"); JsonReader r{(const char*)ib.data(), (const char*)ib.data() + ib.size()}; const Json j = r.val();
   const std::string prod = j["product"].s; std::string low = base; for (char& c : low) c = (char)std::tolower((unsigned char)c);
   if (prod == "circuit-rhythm" || (prod != "circuit-tracks" && low.find("rhythm") != std::string::npos)) p.rhythm = true;
-  else if (!prod.empty() && prod != "circuit-tracks") throw std::runtime_error("This pack is for \"" + prod + "\". CircuitVST opens Circuit Tracks and Circuit Rhythm packs.");
+  else if (!prod.empty() && prod != "circuit-tracks") throw std::runtime_error("This pack is for \"" + prod + "\". Only Circuit Tracks and Circuit Rhythm packs open here.");
   p.name = j["name"].s.empty() ? base : j["name"].s;
   p.samples.resize(p.rhythm ? 128 : 64);
   const auto& js = j["samples"].a; for (size_t i = 0; i < js.size() && i < p.samples.size(); i++) { p.samples[i].name = js[i]["name"].s; if (z.has(js[i]["url"].s)) readWav(z.get(js[i]["url"].s), p.samples[i]); }

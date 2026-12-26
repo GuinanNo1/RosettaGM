@@ -1,7 +1,8 @@
-# CircuitVST
+# TraxVST
 
 Plays Novation Circuit Tracks and Circuit Rhythm packs in a music program: a VST3 and CLAP plugin (and
-an Audio Unit on a Mac), with a windowless build for Maschine+. Version 0.2.1, for testing.
+an Audio Unit on a Mac), with a windowless build for Maschine+. Version 0.3, for testing.
+Called CircuitVST until 0.2.1; songs saved with that find this one.
 
 It is one plugin for both machines. Open a pack and its projects play in time with the host through the
 same measured synth, samples, mixer and effects as TracksDECK and RhythmDECK.
@@ -9,11 +10,11 @@ same measured synth, samples, mixer and effects as TracksDECK and RhythmDECK.
 ## Using it
 
 - **Open pack…** opens a `.circuittrackspack` or `.circuitrhythmpack` (a `.ncs` project or a `.syx` patch bank also opens).
-  Or put packs in a folder called `CircuitVST Packs` in Documents, or beside the plugin, and step through them with the arrows
+  Or put packs in a folder called `TraxVST Packs` in Documents, or beside the plugin, and step through them with the arrows
   or the **Pack** parameter (alphabetical).
-- **Maschine+** (system 2.4.0 or later): copy `CircuitVST.vst3` and a `CircuitVST Packs` folder into `Native Instruments/VST` on
+- **Maschine+** (system 2.4.0 or later): copy `TraxVST.vst3` and a `TraxVST Packs` folder into `Native Instruments/VST` on
   the SD card. Settings > SYSTEM > ADVANCED: Custom VSTs on, then RESCAN. Choose packs with the **Pack** knob.
-- **Circuit screens on the Maschine+**: `CircuitVST setup.html` in the Maschine+ zip adds a page that looks like the Circuit. The 8
+- **Circuit screens on the Maschine+**: `TraxVST setup.html` in the Maschine+ zip adds a page that looks like the Circuit. The 8
   buttons are the tracks, the page arrows change between Macros and steps, Mixer, Project and Sounds. See `maschine/`.
 - **Play**: Off, Host (follows the host's transport and tempo) or Free (starts at once, at the project's tempo).
 - **Song** plays the saved scene chain, or every used scene. A scene number plays that scene, from the next bar.
@@ -27,10 +28,10 @@ same measured synth, samples, mixer and effects as TracksDECK and RhythmDECK.
     cmake -S . -B build && cmake --build build        # plugins in build/bin
     cmake -S . -B plus -DCVST_HEADLESS=ON && cmake --build plus     # Maschine+
 
-CMake fetches [DPF](https://github.com/DISTRHO/DPF) (ISC licence). `.github/workflows/circuitvst.yml` builds and checks
+CMake fetches [DPF](https://github.com/DISTRHO/DPF) (ISC licence). `.github/workflows/traxvst.yml` builds and checks
 every version. `core/data.gen.hpp` and `core/builtin.gen.cpp` come from the site's own data: `node tools/gen_data.mjs`.
 
-`schwung/` builds the same engine as a module for Schwung on the Ableton Move: `../../../ableton/move/docs/circuitgm-schwung-handoff.md`.
+`schwung/` builds the same engine as TraxMOVE, a module for Schwung on the Ableton Move: `../../../ableton/move/docs/traxmove-handoff.md`.
 
 ## Tests
 
@@ -43,7 +44,7 @@ Configure with `-DCVST_TESTS=ON`, then:
     node tests/maschine_shot.cjs: pictures of it; node tests/setup_check.cjs <setup page>: the setup page on a made-up card
     <build>/render <pack> <project from 0> <seconds> out.wav
 
-Handoff: `../docs/circuitvst-handoff.md`.
+Handoff: `../docs/traxvst-handoff.md`.
 
 ## Credits
 

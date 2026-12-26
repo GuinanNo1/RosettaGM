@@ -1,4 +1,4 @@
-// CircuitVST: a whole Circuit in one object. It holds a pack's project, plays its scenes in time
+// TraxVST: a whole Circuit in one object. It holds a pack's project, plays its scenes in time
 // with the host (or on its own), plays notes that come in, and mixes the eight tracks.
 // The audio thread calls process(); everything slow (reading a pack, laying out its scenes)
 // happens in makeSong() on another thread and is handed over with offer().

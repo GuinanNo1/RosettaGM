@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the pictures and writes the stylesheet of CircuitVST's Maschine+ page:  python3 maschine/draw.py
+"""Draws the pictures and writes the stylesheet of TraxVST's Maschine+ page:  python3 maschine/draw.py
 
 Needs Pillow. Pictures with several states are strips of frames, one under the other, as Maschine wants them.
 How such a page works follows Native Instruments' panel example ((c) 2026 inMusic NI GmbH, Apache License 2.0)."""
@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 OUT, S = HERE / "pictures", 4                       # drawn four times larger
-FOLDER = "Maschine/HW/MH1071/CircuitVST/"
+FOLDER = "Maschine/HW/MH1071/TraxVST/"
 KNOB, FRAMES, TAB, PAD = 58, 64, (118, 34), (110, 29)
 SCENE, AMBER, GREY = "#5fd0ff", "#ffb057", "#77797f"
 SKINS = {
@@ -66,7 +66,7 @@ def pad(color, state):                              # 0 outside the pattern, 1 e
 def main():
     OUT.mkdir(exist_ok=True)
     for old in OUT.glob("*.png"): old.unlink()
-    css = ["// CircuitVST PAGE (written by draw.py in github.com/GuinanNo1/RosettaGM, novation/circuit/vst/maschine)", ""]
+    css = ["// TraxVST PAGE (written by draw.py in github.com/GuinanNo1/RosettaGM, novation/circuit/vst/maschine)", ""]
     def rule(sel, **p): css.append(sel + " { " + " ".join(f"{k.replace('_', '-')}: {v};" for k, v in p.items()) + " }")
     def pic(name): return f'url("{FOLDER}{name}")'
     font = dict(font_name="$fontPragmatica", vertical_alignment="center")
@@ -93,7 +93,7 @@ def main():
             rule(f"Label.CvKnob[skin={key}{name}]", image=pic(done[c]), animations=FRAMES)
     css += ["", "// One rule per frame; the values must be words, hence f0 .. f63. After the pictures, and no rule above names a frame."]
     for w in ("Knob", "Tab", "Pad"): css += [f"Label.Cv{w}[frame=f{n}] {{ animation-index: {n}; }}" for n in range({"Knob": 64, "Tab": 24, "Pad": 45}[w])]
-    (HERE / "CircuitVSTPage.txt").write_text("\n".join(css) + "\n")
+    (HERE / "TraxVSTPage.txt").write_text("\n".join(css) + "\n")
     print(sum(f.stat().st_size for f in OUT.glob("*.png")) // 1024, "KB in", len(list(OUT.glob("*.png"))), "pictures")
 
 

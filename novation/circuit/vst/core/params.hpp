@@ -1,5 +1,5 @@
-// CircuitVST: the plugin's parameters, in the order hosts show them (eight to a page on Maschine).
-// The Maschine+ screen page (maschine/CircuitVSTPage.lua) counts on this order.
+// TraxVST: the plugin's parameters, in the order hosts show them (eight to a page on Maschine).
+// The Maschine+ screen page (maschine/TraxVSTPage.lua) counts on this order.
 #pragma once
 #include <cstdio>
 #include <string>

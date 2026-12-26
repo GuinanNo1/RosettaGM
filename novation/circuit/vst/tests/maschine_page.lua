@@ -1,11 +1,11 @@
--- Runs maschine/CircuitVSTPage.lua without a Maschine+: made-up versions of the few things it calls, the real plug-in
+-- Runs maschine/TraxVSTPage.lua without a Maschine+: made-up versions of the few things it calls, the real plug-in
 -- core behind it (tests/screen_host.cpp), and the screens written out as data for tests/maschine_shot.cjs.
 --   lua5.4 tests/maschine_page.lua <screen_host> <parameter list> <folder with packs> <out folder> [nofloat]
 -- The parameter list: one "name|default|min|max|integer" per line. With "nofloat", setting a parameter at once does nothing.
 local HOST, LIST, PACKS, OUT, MODE = arg[1], arg[2], arg[3], arg[4], arg[5]
 local DIR = OUT.."/link"
 os.execute("mkdir -p '"..DIR.."'")
-local host = assert(io.popen("CIRCUITVST_SCREEN='"..DIR.."' '"..HOST.."' '"..PACKS.."'", "w"))
+local host = assert(io.popen("TRAXVST_SCREEN='"..DIR.."' '"..HOST.."' '"..PACKS.."'", "w"))
 local function tell(s) host:write(s, "\n"); host:flush() end
 local function wait(sec) os.execute("sleep "..sec) end
 local bad = 0
@@ -27,7 +27,7 @@ local function set(p, v)
 end
 local pages = HIDDEN + math.ceil(#params / 8)
 local function at(page, column) if page < HIDDEN then return { name = "CC "..column, v = 0 } end return params[(page - HIDDEN) * 8 + column + 1] end
-local focusPage, slotName, shift, popped, plugins = HIDDEN, "CircuitVST", false, false, true
+local focusPage, slotName, shift, popped, plugins = HIDDEN, "TraxVST", false, false, true
 local module = { getInfo = function() return { getId = function() return 7 end } end, getNumPages = function() return pages end,
     getParameter = function(_, group, page, column) assert(group == 0 and page >= 0 and page < pages and column >= 0 and column < 8); return at(page, column) end }
 local slot = { getModule = function() return module end }
@@ -69,9 +69,9 @@ function require(f)
     if f:match("classy") then return function(_, base) return setmetatable({}, { __index = base }) end end
 end
 setmetatable(_G, { __index = function(_, k) error("undefined global "..tostring(k)) end })
-dofile("maschine/CircuitVSTPage.lua")
+dofile("maschine/TraxVSTPage.lua")
 
-local Page = CircuitVSTPage
+local Page = TraxVSTPage
 Page.PageID = 99
 -- the page looks in /dev/shm and /tmp; here in the test's own folder
 local open = io.open

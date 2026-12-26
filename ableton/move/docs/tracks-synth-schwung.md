@@ -55,7 +55,7 @@ A throwaway wrapper (about 40 lines, project files `ableton/schwung-tracks-synth
 - Keep MoveGM as the default: a Schwung Set has silent synth tracks on a Move without Schwung.
 - Recorded knob moves are not covered: Schwung has its own automation, stored with the slot, not in the Set.
 - Accuracy is TracksDECK's: patches within about 0.01 dB (median) in level and 1.2 dB per band (median) of it
-  (`circuitvst-handoff.md`). The curves were measured on a real Tracks, but it is still a model.
+  (`traxvst-handoff.md`). The curves were measured on a real Tracks, but it is still a model.
 
 ## Licence and risk
 

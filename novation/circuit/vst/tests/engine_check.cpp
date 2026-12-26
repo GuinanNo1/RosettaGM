@@ -45,7 +45,7 @@ int main(int argc, char** argv) {
     { Rig g; g.bpm = s->p.tempo; g.e->offer(s.get()); g.playing = true; const double x = g.run(4); g.ppq = 0; for (int k = 0; k < 64; k++) g.e->setParam(PR_KNOB + k, (k * 37 % 255) - 127); for (int t = 0; t < 8; t++) g.e->setParam(PR_SOUND + t, 3); g.e->setParam(PR_FILTER, 20); g.e->setParam(PR_RESO, 127); const double y = g.run(4); ok(std::isfinite(y) && y < 6, "wild knobs stay finite", x, y); }
   }
   std::printf("-- library\n"); namespace fs = std::filesystem;
-  const fs::path dir = fs::temp_directory_path() / "cvst_check" / "CircuitVST Packs"; fs::create_directories(dir); fs::copy_file(argv[1], dir / "b tracks.circuittrackspack", fs::copy_options::overwrite_existing); fs::copy_file(argv[2], dir / "A rhythm.circuitrhythmpack", fs::copy_options::overwrite_existing); { std::ofstream f(dir / "c broken.circuittrackspack"); f << "not a pack"; }
+  const fs::path dir = fs::temp_directory_path() / "cvst_check" / "TraxVST Packs"; fs::create_directories(dir); fs::copy_file(argv[1], dir / "b tracks.circuittrackspack", fs::copy_options::overwrite_existing); fs::copy_file(argv[2], dir / "A rhythm.circuitrhythmpack", fs::copy_options::overwrite_existing); { std::ofstream f(dir / "c broken.circuittrackspack"); f << "not a pack"; }
   std::string which, song; double level;
   auto settle = [](Rig& g, Library& L) { for (int i = 0; i < 100; i++) { if (L.wait(50) && g.e->playingSong() == L.view().song.get()) return true; g.run(0.12); } return false; };
   { Rig g; Library L(*g.e, {"/nowhere", dir.string()}); L.start(48000); ok(settle(g, L) && L.view().song && L.view().file.empty(), "starts with the built-in sounds"); ok(L.view().folder.size() == 3, "finds the folder's packs", (double)L.view().folder.size());
@@ -55,11 +55,13 @@ int main(int argc, char** argv) {
     L.wantPack(2); settle(g, L); g.bpm = L.view().song->p.tempo; g.playing = true; level = g.run(6); which = L.saveWhich(); song = L.saveSong(); std::printf("     saved %s, %zu KB\n", which.c_str(), song.size() / 1024);
     for (int i = 0; i < 60; i++) { L.wantPack(1 + i % 2); L.wantProject(i % 5); g.run(0.02); } ok(settle(g, L), "changing packs quickly while playing"); }
   { Rig g; Library L(*g.e, {dir.string()}); L.restoreWhich(which); L.restoreSong(song); L.wantPack(2); L.start(48000); settle(g, L); g.bpm = L.view().song->p.tempo; g.playing = true; const double x = g.run(6); ok(std::fabs(x - level) < 0.5 && L.view().message.empty(), "comes back with the host's project", x, level); }
-  { Rig g; Library L(*g.e, {dir.string()}); L.wantPack(1); L.start(48000); settle(g, L); g.bpm = L.view().song->p.tempo; setenv("CIRCUITVST_SCREEN", dir.string().c_str(), 1); Screen S(*g.e, L); S.start(); const fs::path f = dir / "circuitvst-37.txt";
+  { Rig g; Library L(*g.e, {dir.string()}); L.wantPack(1); L.start(48000); settle(g, L); g.bpm = L.view().song->p.tempo; setenv("TRAXVST_SCREEN", dir.string().c_str(), 1); Screen S(*g.e, L); S.start(); const fs::path f = dir / "traxvst-37.txt";
     g.e->setParam(PR_LINK, 37); g.e->setParam(PR_TRACK, 2); g.playing = true; g.run(3); std::this_thread::sleep_for(std::chrono::milliseconds(250)); std::ifstream in(f); const std::string t((std::istreambuf_iterator<char>(in)), {});
     ok(t == Screen::text(L.view(), *g.e) && t.find("\nlive\nrun 1\ntrack 2\n") != std::string::npos && t.find("\nend\n") != std::string::npos, "the screen file follows the song"); if (std::getenv("SHOW")) std::printf("%s", t.c_str());
     g.e->setParam(PR_LINK, 0); std::this_thread::sleep_for(std::chrono::milliseconds(250)); ok(!fs::exists(f), "and goes when nobody looks"); }
   fs::remove(dir / "b tracks.circuittrackspack");
+  { Rig g; const fs::path to = dir.parent_path() / "Renamed Packs"; fs::create_directories(to); fs::copy_file(argv[1], to / "b tracks.circuittrackspack", fs::copy_options::overwrite_existing); Library L(*g.e, {to.string()}); L.restoreWhich(which); L.wantPack(2); L.start(48000); settle(g, L);
+    ok(L.view().message.empty() && L.view().file == (to / "b tracks.circuittrackspack").u8string(), "finds a saved pack whose folder was renamed"); }
   { Rig g; Library L(*g.e, {dir.string()}); L.start(48000); L.wait(2000); L.restoreWhich(which); L.restoreSong(song); L.wantPack(2); settle(g, L); g.bpm = L.view().song->p.tempo; g.playing = true; const double x = g.run(6); ok(std::fabs(x - level) < 0.5 && !L.view().message.empty(), "and when the pack file has gone", x, level); std::printf("     %s\n", L.view().message.c_str());
     ok(L.saveSong().size() > 1000 && L.saveWhich() == which, "and can be saved again"); L.wantPack(1); ok(settle(g, L) && L.view().song->p.rhythm, "then another pack"); }
   fs::remove_all(fs::temp_directory_path() / "cvst_check");

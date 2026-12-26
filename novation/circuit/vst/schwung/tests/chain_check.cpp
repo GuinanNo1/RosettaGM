@@ -1,5 +1,5 @@
 // Loads the module through Schwung's own chain host, as a slot on the Move does.
-// chain_check <modules folder with chain/dsp.so and sound_generators/circuitgm/> <pack number> <contract.json out>
+// chain_check <modules folder with chain/dsp.so and sound_generators/traxmove/> <pack number> <contract.json out>
 #include <dlfcn.h>
 #include <unistd.h>
 #include <cmath>
@@ -18,12 +18,12 @@ int main(int argc, char** argv) {
   plugin_api_v2_t* a = init(&host); static char b[70000]; int16_t o[256];
   auto get = [&](void* m, const char* k) { const int n = a->get_param(m, k, b, 65536); return n < 0 ? std::string("<none>") : std::string(b, (size_t)n); };
   auto run = [&](void* m, double s, bool rest = false) { double q = 0; const int n = (int)(s * 44100 / 128); for (int i = 0; i < n; i++) { a->render_block(m, o, 128); if (beats >= 0) beats += 128 / 44100.0 * 2; for (int16_t v : o) q += double(v) * v; if (rest && i % 8 == 0) usleep(5000); } return std::sqrt(q / (n * 256.0)); };
-  void* m = a->create_instance(dir.c_str(), nullptr); a->set_param(m, "synth:module", "circuitgm"); run(m, 0.2, true);
-  check(get(m, "synth_module") == "circuitgm", "the slot loads it (" + get(m, "synth_module") + ")"); std::printf("     error text: %s\n", get(m, "synth_error").c_str());
+  void* m = a->create_instance(dir.c_str(), nullptr); a->set_param(m, "synth:module", "traxmove"); run(m, 0.2, true);
+  check(get(m, "synth_module") == "traxmove", "the slot loads it (" + get(m, "synth_module") + ")"); std::printf("     error text: %s\n", get(m, "synth_error").c_str());
   const uint8_t on[3] = {0x90, 60, 100}, off[3] = {0x80, 60, 0}; a->on_midi(m, on, 3, 0); check(run(m, 0.5) > 100, "a pad sounds"); a->on_midi(m, off, 3, 0); run(m, 1);
   a->set_param(m, "synth:pack", argv[2]); run(m, 3, true); std::printf("     playing %s\n", get(m, "synth:project_name").c_str());
   beats = 0; check(run(m, 8) > 50, "the project plays through the chain, scene " + get(m, "synth:playing_scene")); beats = -1;
-  a->set_param(m, "synth:t1_knob2", "33"); const std::string st = get(m, "synth:state"); void* m2 = a->create_instance(dir.c_str(), nullptr); a->set_param(m2, "synth:module", "circuitgm"); a->set_param(m2, "synth:state", st.c_str()); run(m2, 2, true); check(get(m2, "synth:state") == st, "a second slot takes the saved state " + st);
+  a->set_param(m, "synth:t1_knob2", "33"); const std::string st = get(m, "synth:state"); void* m2 = a->create_instance(dir.c_str(), nullptr); a->set_param(m2, "synth:module", "traxmove"); a->set_param(m2, "synth:state", st.c_str()); run(m2, 2, true); check(get(m2, "synth:state") == st, "a second slot takes the saved state " + st);
   FILE* f = fopen(argv[3], "w"); std::fprintf(f, "{\"chainParams\":%s,\"hierarchy\":%s}\n", get(m, "synth:chain_params").c_str(), get(m, "synth:ui_hierarchy").c_str()); fclose(f);
   a->set_param(m, "synth:module", ""); run(m, 0.1); a->destroy_instance(m); a->destroy_instance(m2); check(true, "unloads"); return bad ? 1 : 0;
 }

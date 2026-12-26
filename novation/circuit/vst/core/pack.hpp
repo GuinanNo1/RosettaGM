@@ -1,4 +1,4 @@
-// CircuitVST: reading Circuit Tracks and Circuit Rhythm packs, their projects, and laying a
+// TraxVST: reading Circuit Tracks and Circuit Rhythm packs, their projects, and laying a
 // project's scenes out in time. The same file layouts and rules as js/vendor/ncs.js, js/rhythm.js,
 // js/song.js and js/scales.js (formats: docs/circuit-tracks-file-formats.md, circuit-rhythm-format.md).
 #pragma once

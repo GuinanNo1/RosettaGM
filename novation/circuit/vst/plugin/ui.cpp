@@ -1,4 +1,4 @@
-// CircuitVST: the window. Black for a Circuit Tracks pack and grey for a Circuit Rhythm one, like
+// TraxVST: the window. Black for a Circuit Tracks pack and grey for a Circuit Rhythm one, like
 // TracksDECK and RhythmDECK (and the hardware). It reads the engine and the pack library directly
 // and changes things only through the plugin's parameters and state, so a host can save and
 // automate everything.
@@ -12,13 +12,13 @@
 START_NAMESPACE_DISTRHO
 using namespace cvst;
 
-class CircuitUI : public UI {
+class TraxUI : public UI {
   static constexpr float W = DISTRHO_UI_DEFAULT_WIDTH, H = DISTRHO_UI_DEFAULT_HEIGHT;
   struct Rect { float x, y, w, h; bool has(float px, float py) const { return px >= x && px < x + w && py >= y && py < y + h; } };
   struct Hot { Rect r; std::function<void()> click; int param = -1; float lo = 0, hi = 0, def = 0; float perPixel = 0; };   // param >= 0: a control to drag
   enum Tab { SONGS, SOUNDS };
 
-  CircuitVST* const plug_; float v_[PR_COUNT]; Library::View view_; unsigned seen_ = ~0u;
+  TraxVST* const plug_; float v_[PR_COUNT]; Library::View view_; unsigned seen_ = ~0u;
   std::vector<Hot> hots_; int drag_ = -1; float dragY_ = 0, dragV_ = 0; Hot dragHot_; uint32_t lastClick_ = 0; int lastParam_ = -1;
   Tab tab_ = SONGS; float scroll_[2] = {0, 0}; int rows_ = 0; float listH_ = 0; Rect list_{};
   float meter_[8] = {}, flash_[8] = {}, master_ = 0; uint32_t hits_[8] = {}; int octave_ = 3, keyNote_ = -1, keyChan_ = 0; bool keyDrag_ = false; float mx_ = -1, my_ = -1; bool moving_ = true; int litNote_ = -1;
@@ -84,7 +84,7 @@ class CircuitUI : public UI {
 
   // ---- the parts of the window
   void header() {
-    box({0, 0, W, 54}, k_.well, 0); say(16, 21, "CircuitVST", 19, rgb(0xf4f5f7)); say(16, 40, "0.2.1 for testing", 11, rgb(0xa3a8b1));
+    box({0, 0, W, 54}, k_.well, 0); say(16, 21, "TraxVST", 19, rgb(0xf4f5f7)); say(16, 40, "0.3 for testing", 11, rgb(0xa3a8b1));
     button({128, 12, 92, 30}, "Open pack…", false, [this] { browse(); });
     arrow({226, 12, 28, 30}, false, [this] { choosePack(-1); }); arrow({258, 12, 28, 30}, true, [this] { choosePack(1); });
     const Pack& p = *view_.song->pack; const std::string name = view_.file.empty() ? "Built-in sounds" : p.name.empty() ? fileName(view_.file) : strip(p.name);
@@ -181,7 +181,7 @@ class CircuitUI : public UI {
   }
 
 public:
-  CircuitUI() : UI(DISTRHO_UI_DEFAULT_WIDTH, DISTRHO_UI_DEFAULT_HEIGHT), plug_(static_cast<CircuitVST*>(getPluginInstancePointer())) {
+  TraxUI() : UI(DISTRHO_UI_DEFAULT_WIDTH, DISTRHO_UI_DEFAULT_HEIGHT), plug_(static_cast<TraxVST*>(getPluginInstancePointer())) {
     loadSharedResources(); const double s = getScaleFactor(); setGeometryConstraints(uint(W * 0.7f * s), uint(H * 0.7f * s), true, false); if (s != 1) setSize(uint(W * s), uint(H * s));
     for (int i = 0; i < PR_COUNT; i++) v_[i] = plug_ ? plug_->engine.param(i) : paramInfo(i).def;
     if (plug_) for (int t = 0; t < 8; t++) hits_[t] = plug_->engine.hits[t];
@@ -230,7 +230,7 @@ protected:
     for (size_t i = hots_.size(); i-- > 0;) if (hots_[i].param >= 0 && hots_[i].r.has(x, y)) { const Hot& h = hots_[i]; set(h.param, clampv(v_[h.param] + (float)ev.delta.getY() * (h.hi - h.lo) / 127, h.lo, h.hi)); return true; }
     return false;
   }
-  DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(CircuitUI)
+  DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TraxUI)
 };
-UI* createUI() { return new CircuitUI(); }
+UI* createUI() { return new TraxUI(); }
 END_NAMESPACE_DISTRHO

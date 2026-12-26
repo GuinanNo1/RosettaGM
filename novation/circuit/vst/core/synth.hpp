@@ -1,4 +1,4 @@
-// CircuitVST: one Circuit Tracks synth, in C++.
+// TraxVST: one Circuit Tracks synth, in C++.
 //
 // A rewrite of TracksDECK's browser synth (js/pw/engine.js), whose voice design was adapted from
 // circuit-tracks-tools by Namir Sayed-Ahmad Baraza (MIT licence, see

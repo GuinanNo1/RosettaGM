@@ -1,16 +1,17 @@
-# CircuitGM for Schwung: handoff
+# TraxMOVE for Schwung: handoff
 
 A module for [Schwung](https://github.com/charlesvestal/schwung) that plays Circuit Tracks and Circuit Rhythm packs on an
-Ableton Move: both synths, samples, mixer, effects, projects and scene chains, in time with Move. Version 0.1, 24 Dec 2026.
+Ableton Move: both synths, samples, mixer, effects, projects and scene chains, in time with Move. Version 0.2, 27 Dec 2026;
+called CircuitGM until 0.1.1 (module id `circuitgm`, now `traxmove`: Schwung sees a new module, so take the old one out).
 **Nothing here has run on a real Move yet.** The study before it: `tracks-synth-schwung.md`.
 
 ## Where it is
 
-- Code: `novation/circuit/vst/schwung/` (`module.cpp` is all of it), on CircuitVST's engine in `../core/`. Sound changes made
+- Code: `novation/circuit/vst/schwung/` (`module.cpp` is all of it), on TraxVST's engine in `../core/`. Sound changes made
   in `core/` reach both.
-- Build: `schwung/build.sh`; `.github/workflows/circuitgm-schwung.yml` builds it in Debian 11 (needs glibc 2.29) and checks it on
-  an ARM server. `[schwung draft]` in a commit message puts the file on the draft release `circuitgm-schwung-v0.1`.
-- Ian's file and steps: project files `ableton/circuitgm-schwung-0.1/`.
+- Build: `schwung/build.sh`; `.github/workflows/traxmove.yml` builds it in Debian 11 (needs glibc 2.29) and checks it on
+  an ARM server. `[traxmove draft]` in a commit message puts the file on the draft release `traxmove-v0.2`.
+- Ian's file and steps: project files `ableton/traxmove-0.2/`.
 
 ## How it works
 
@@ -30,7 +31,7 @@ Ableton Move: both synths, samples, mixer, effects, projects and scene chains, i
   audio thread. `tests/sync_check.cpp`: against the engine with a perfect clock, scenes in the same order, at most 2.9 ms apart, for
   60 s. `tests/chain_check.cpp`: inside Schwung 1.12.0's own chain host, including saved state in a second slot. Schwung's page
   planner accepts the pages.
-- ARM and PC builds give the same audio (at most 2 steps of 32,768 apart, 12 s). CircuitVST's own renders are bit for bit unchanged.
+- ARM and PC builds give the same audio (at most 2 steps of 32,768 apart, 12 s). TraxVST's own renders are bit for bit unchanged.
 - Thread sanitizer clean; about 780 randomly damaged projects under the address sanitizer without a fault.
 - Install and pack upload tried in the real Schwung Manager, run on a PC.
 - Slowest block on an ARM Neoverse N2: 59 us playing, 78 us with everything changing, of about 2,370 us Schwung leaves
@@ -41,12 +42,12 @@ Ableton Move: both synths, samples, mixer, effects, projects and scene chains, i
 
 - Ian's test on a Move: does it load, does it click, CPU, is it in time, do the pads and screen pages feel right.
 - Real Move clock behaviour: the half-tick correction in `render()` was set against a made-up clock.
-- MIDI tracks of a Tracks project play nothing. Rhythm Grid FX and side chain: as CircuitVST.
-- Loud projects reach full scale, as in CircuitVST; use Volume.
+- MIDI tracks of a Tracks project play nothing. Rhythm Grid FX and side chain: as TraxVST.
+- Loud projects reach full scale, as in TraxVST; use Volume.
 - Next, if it works: Circuit2Move's option to route a Set's tracks here (see the study), then a public release and a site page.
 - Schwung also has its own Song Mode tool, which steps through Move's clips; a Circuit2Move Set could use that instead.
 
 ## Tests
 
 From `novation/circuit/`: see the workflow for `module_check` and `sync_check`. `chain_check` needs Schwung's
-`src/modules/chain/dsp/` built into `<folder>/chain/dsp.so` and the module in `<folder>/sound_generators/circuitgm/`.
+`src/modules/chain/dsp/` built into `<folder>/chain/dsp.so` and the module in `<folder>/sound_generators/traxmove/`.

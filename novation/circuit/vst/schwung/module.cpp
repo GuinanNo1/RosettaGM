@@ -1,5 +1,5 @@
-// CircuitGM for Schwung (Ableton Move): plays Circuit Tracks and Circuit Rhythm packs in a Schwung slot,
-// with CircuitVST's engine. Rules of the house: nothing on the audio thread may read files, allocate, free,
+// TraxMOVE for Schwung (Ableton Move): plays Circuit Tracks and Circuit Rhythm packs in a Schwung slot,
+// with TraxVST's engine. Rules of the house: nothing on the audio thread may read files, allocate, free,
 // lock or take long. So a worker thread reads packs and makes everything a song needs; finished things are
 // handed over as pointers and thrown away by the worker a while after they were replaced.
 #include <pthread.h>
@@ -130,7 +130,7 @@ std::string pageList(const Song& s) {
   level("mutes", "Mutes", row(PR_MUTE, false)); level("levels", "Levels", row(PR_LEVEL, false));
   for (int t = 0; t < 8; t++) if (p.kind[t] != T_MIDI) { std::vector<std::string> v; for (int k = 0; k < knobCount(p, t); k++) v.push_back(keys().key[PR_KNOB + 8 * t + k]); const std::string id = fmt("t%d", t + 1); level(id, trackName(p, t), v); links += ",{\"level\":\"" + id + "\",\"label\":" + quoted(trackName(p, t)) + "}"; }
   level("sounds", "Sounds", row(PR_SOUND, false)); links += ",{\"level\":\"sounds\",\"label\":\"Sounds\"},{\"level\":\"packs\",\"label\":\"Packs\"}";
-  return "{\"levels\":{\"root\":{\"name\":\"CircuitGM\",\"list_param\":\"project\",\"count_param\":\"project_count\",\"name_param\":\"project_name\",\"knobs\":[],\"params\":[" + links + "]}" + levels
+  return "{\"levels\":{\"root\":{\"name\":\"TraxMOVE\",\"list_param\":\"project\",\"count_param\":\"project_count\",\"name_param\":\"project_name\",\"knobs\":[],\"params\":[" + links + "]}" + levels
     + ",\"packs\":{\"name\":\"Packs\",\"items_param\":\"pack_list\",\"select_param\":\"pack\",\"navigate_to\":\"root\"}}}";
 }
 void Module::load(const Want& w) {
