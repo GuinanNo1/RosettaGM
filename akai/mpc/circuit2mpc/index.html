@@ -24,7 +24,7 @@
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-c2mpc')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 <link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
-<link rel="stylesheet" href="../css/mpc.css?v=20261225a">
+<link rel="stylesheet" href="../css/mpc.css?v=20261226b">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -146,7 +146,7 @@
     <h1>Circuit2MPC <span>Circuit Tracks or Rhythm → Akai MPC project</span> <em class="badge" title="Version of the Circuit2MPC code running in this page">Experimental · <span id="version"></span></em></h1>
     <p class="lede">Take a project from a Circuit Tracks or Circuit Rhythm pack to an MPC, with its samples, its synth sounds and its scenes.</p>
     <p class="lede tip">Each scene becomes a sequence, and Song 1 plays them in the order of the scene chain. Drums and unpitched samples share one drum program; everything that plays notes gets a keygroup program. The two synths are recorded from their own patches by TracksDECK's synth engine, or you can pick a General MIDI sound.</p>
-    <p class="alpha"><b>Not yet tried on an MPC.</b> The files are laid out like projects saved by real MPCs, but nobody has loaded one yet. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <p class="alpha"><b>One test so far.</b> A Circuit Tracks project loads and plays in MPC 3 Beats on a Mac. Not yet tried on an MPC, or on the MPC Sample. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
@@ -215,7 +215,7 @@
     <ol class="hint steps">
       <li>Unzip the download. Keep the <code>.xpj</code> file and the <code>_[ProjectData]</code> folder side by side.</li>
       <li data-for="mpc3">Copy both to the MPC's drive or SD card, or anywhere on your computer for the MPC 3 software.</li>
-      <li data-for="mpc3">Load the <code>.xpj</code>, then open <b>Song</b> mode and play song 1.</li>
+      <li data-for="mpc3">Load the <code>.xpj</code>. It opens on the first sequence; open <b>Song</b> mode to play the whole song.</li>
       <li data-for="sample" hidden>Copy both to the MPC Sample's microSD card.</li>
       <li data-for="sample" hidden>Load the project (<b>SHIFT + PAD 16</b>), then open song mode (<b>SHIFT + PAD 12</b>) and play.</li>
     </ol>
@@ -229,7 +229,7 @@
 <footer class="wrap sitefoot">
   <p>Not affiliated with Akai Professional or inMusic; "MPC" is their trademark. The General MIDI sounds are from GeneralUser GS by S. Christian Collins. File-format facts come from inMusic's <a href="https://github.com/inmusic-software/mpc-sdk">MPC SDK</a> and the <a href="https://github.com/brcina/mpc-mate">mpc-mate</a>, <a href="https://github.com/smarbos/forceKitMaker">forceKitMaker</a> and <a href="https://github.com/jorgb/ugc-tools">ugc-tools</a> projects (all MIT licence). Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/c2mpc-app.js?v=20261225a"></script>
+<script type="module" src="../js/c2mpc-app.js?v=20261226b"></script>
 <script type="module" src="../../../js/loadstep.js?v=20261224mt"></script>
 </body>
 </html>

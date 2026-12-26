@@ -6,7 +6,7 @@
 //   order: [{ sequence, repeats }] }, times in pulses (960 a quarter).
 // Part: { id, name, kind: 'keys' | 'drum', zones | pads (as makeProgram in mpc-format.js), gain (dB), pan (0..1), mono }; a drum
 //   part's notes are pads' notes (noteForPad). No DOM here.
-import { noteForPad, padForNote, safeName, PPQ } from './mpc-format.js?v=20261225a';
+import { noteForPad, padForNote, safeName, PPQ } from './mpc-format.js?v=20261226b';
 
 export const TARGETS = { mpc3: { name: 'MPC 3', file: 'mpc3-template.json', bars: 999 }, sample: { name: 'MPC Sample', file: 'mpc-sample-template.json', bars: 128 } };
 export const MAX_SEQUENCES = 128, MAX_PADS = 128;

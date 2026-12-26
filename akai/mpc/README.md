@@ -1,7 +1,7 @@
 # MPC_GM
 
 RosettaGM's Akai MPC family: MPC_GM sounds (`pack/`), MIDI2MPC (`midi2mpc/`) and Circuit2MPC (`circuit2mpc/`), for MPC 3 and the MPC Sample.
-Experimental: not yet tried on an MPC. Start with [`docs/mpc-status.md`](docs/mpc-status.md); the file formats are in
+Experimental: projects from both converters play in MPC 3 Beats (26 Dec 2026); not yet tried on an MPC. Start with [`docs/mpc-status.md`](docs/mpc-status.md); the file formats are in
 [`docs/mpc-file-format.md`](docs/mpc-file-format.md).
 
 The General MIDI samples come from GeneralUser GS by S. Christian Collins. Format facts and the empty example objects in `data/` come from MIT-licensed

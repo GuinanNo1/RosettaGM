@@ -17,6 +17,7 @@ import * as S from '../js/mpc-sounds.js';
 import * as G from '../js/mpc-song.js';
 import * as M from '../js/m2mpc-core.js';
 import * as C from '../js/c2mpc-core.js';
+import { measure } from '../js/mpc-level.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.join(here, '../../..');
 const args = process.argv.slice(2), outAt = args.indexOf('--out'), out = outAt < 0 ? null : args[outAt + 1], files = args.filter((a, i) => !a.startsWith('--') && (outAt < 0 || i !== outAt + 1));
@@ -87,6 +88,7 @@ function checkProject(list, target, what) {
   if (p.clipPlayerData.trackClipTransportMap.map((x) => x.key).join() !== map) errors.push('clipPlayerData');
   const seqs = new Map();
   for (const [i, { key, value: q }] of p.sequences.entries()) {
+    if (q.loop !== false) errors.push(`sequences[${i}]: loops, so Song mode would never leave it`);
     same({ ...q, trackClipMaps: [] }, { ...t.sequence, trackClipMaps: [] }, `sequences[${i}]`, errors);
     if (key !== i || q.trackClipMaps.length !== 1 || q.trackClipMaps[0].map((x) => x.key).join() !== map) errors.push(`sequences[${i}]: clips`);
     const sig = q.timeSignatureTrack.timeSignatures[0];
@@ -204,6 +206,9 @@ async function circuit(file, only, rendered = true) {
     const r = C.tracksOf(an, info, gm, { name, renders }), { song, warnings } = await C.buildSong(an, r, { info, wav: (s) => wavs.get(s), get, gm, name });
     if (!song.parts.length) continue;
     const total = song.order.reduce((n, o) => n + o.repeats * Object.values(song.sequences[o.sequence].notes).reduce((k, x) => k + x.length, 0), 0), all = r.groups.reduce((n, g) => n + g.notes.length, 0);
+    const { peak, loud } = measure(song);
+    check(peak <= -2.9 && (peak > -3.1 || song.parts.some((p) => p.gain > 5.9)), `${name}: the mix peaks at ${peak.toFixed(1)} dBFS`);
+    console.log(`${name}: peak ${peak.toFixed(1)}, loudest 3 s ${loud.toFixed(1)} dBFS`);
     check(total >= all * 0.98 && total <= all, `${name}: ${total} of ${all} notes in the sequences`);
     console.log(`${name}: scenes ${an.order.map((s) => s + 1).join(' ')}, ${song.parts.map((p) => `${p.name}${p.kind === 'drum' ? ` (${p.pads.length} pads)` : ''}`).join(', ')}${warnings.length ? `; ${warnings.join(' ')}` : ''}`);
     await both(song, name);
