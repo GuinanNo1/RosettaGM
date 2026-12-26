@@ -12,7 +12,7 @@ button{font:600 16px system-ui;padding:10px 18px;border-radius:8px;border:1px so
 </style>
 <main>
 <h1>CircuitVST screens for Maschine+</h1>
-<p class="dim">Version 0.2, for testing. Made for Maschine 3.7.3. Not affiliated with Novation or Native Instruments.</p>
+<p class="dim">Version 0.2.1, for testing. Made for Maschine 3.7.3. Not affiliated with Novation or Native Instruments.</p>
 <ol>
 <li><b>1. On the Maschine+</b>Save your project. In Settings, SYSTEM, ADVANCED press EXPORT, unless you did so for this Maschine version already. Then switch the Maschine+ off and put its SD card in this computer.</li>
 <li><b>2. Here, in Chrome or Edge</b>Choose the folder called Native Instruments on the card.<br><button id="pick">Choose folder…</button><button id="add" disabled>Add the screens</button><button id="remove" class="second" disabled>Remove them</button><div id="say" role="status"></div></li>

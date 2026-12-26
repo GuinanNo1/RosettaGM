@@ -138,6 +138,15 @@ float lfoValue(int wave, double phase, bool once) {
   return LFO_STEP[clampv(wave - 7, 0, 30)][std::min(47, (int)(p * 48))];
 }
 
+// ------------------------------------------------------------------ phaser
+// Fitted at 48 kHz (js/pw/phaser-worklet.js phaserCoef); at another rate each all-pass turns at the same frequency.
+float Phaser::coef(float at, float sr) {
+  const float a = 0.6178f - (0.957f + 0.451f * at) * at;
+  if (sr == 48000) return a;
+  const float t = std::tan(std::min(2 * std::atan((1 - a) / (1 + a)) * 48000 / sr, 0.98f * kPi) / 2);
+  return (1 - t) / (1 + t);
+}
+
 // ------------------------------------------------------------------ synth
 void Synth::prepare(float sr) {
   sr_ = sr;
@@ -150,6 +159,7 @@ void Synth::prepare(float sr) {
   const float k = float(std::sqrt(1 / 3.0) / std::sqrt(sum / noise_.size()));
   for (float& x : noise_) x *= k;
   for (auto& d : ch_) d.init((int)(0.1f * sr) + 8);
+  for (auto& p : ph_) p.prepare(sr);
   comp_.init(sr, -6, 6, 12, 0.0003f, 0.15f);
   if (!bytes_[MACRO_BASE + 3]) initPatch(bytes_);
   reset();
@@ -157,7 +167,7 @@ void Synth::prepare(float sr) {
 void Synth::reset() {
   for (auto& v : v_) v.on = false;
   for (auto& d : ch_) d.clear();
-  for (auto& a : ap_) a.reset();
+  for (auto& p : ph_) p.reset();
   for (auto& e : eq_) for (auto& b : e) b.reset();
   over_.reset(); comp_.env = 1; lastNote_ = -1; snap_ = true; dirty_ = true; lfoPh_[0] = lfoPh_[1] = 0; chPh_ = phPh_ = 0; idle_ = 1 << 30;
 }
@@ -246,18 +256,18 @@ void Synth::refresh() {
   const int csync = val(p_chorus_rate_sync), cr = val(p_chorus_rate), cd = val(p_chorus_depth), cl = val(p_chorus_level), cdl = val(p_chorus_delay);
   const float synced = csync > 0 ? bpm_ / 60 / SYNC_BEATS[std::min(csync, 35)] : 0;
   const float swing = cd > 0 ? (0.1365f * cd + 1.2f) / 2 : 0;
-  sRate_.target = std::min(40.f, csync > 0 ? synced : chorus ? std::max(0.02f, 0.000317f * cr * cr) : std::max(0.02f, 0.0013f * cr * cr));
+  sRate_.target = std::min(40.f, csync > 0 ? synced : chorus ? std::max(0.02f, 0.000317f * cr * cr) : 0.0003177f * cr * cr);
   sMean_.target = std::max(interp(CHORUS_MEAN_MS, (float)cdl), swing + 0.3f) / 1000; sSwing_.target = swing / 1000;
   sFb_.target = chorus ? clampv((val(p_chorus_feedback) - 64) / 64.f, -1.f, 1.f) * 0.85f : 0;
   sWet_.target = chorus && cl > 0 ? std::pow(cl / 127.f, 0.82f) : 0;
-  sPhWet_.target = chorus ? 0 : cl / 127.f * 0.9f;
-  sPhDepth_.target = 100 + cd / 127.f * 500; sPhBase_.target = 300 + (0.003f + cdl / 127.f * 0.027f) * 30000;
+  sPhWet_.target = chorus ? 0 : cl / 128.f; sPhFb_.target = clampv((val(p_chorus_feedback) - 64) / 64.f, -1.f, 1.f) * 0.9f;
+  sPhAt_.target = 0.526f * (1 - cd / 128.f) * (cdl - 64) / 63.5f; sPhSwing_.target = cd / 256.f;
   sEq_[0].target = interp(EQ_BASS_HZ, (float)val(p_eq_bass_freq)); sEq_[1].target = interp(EQ_DB[0], (float)val(p_eq_bass_level));
   sEq_[2].target = interp(EQ_MID_HZ, (float)val(p_eq_mid_freq)); sEq_[3].target = interp(EQ_DB[1], (float)val(p_eq_mid_level));
   sEq_[4].target = interp(EQ_TREBLE_HZ, (float)val(p_eq_treble_freq)); sEq_[5].target = interp(EQ_DB[2], (float)val(p_eq_treble_level));
   sPost_.target = db2lin((float)std::min(val(p_post_fx_level), 76) - 64);
   if (snap_) {
-    for (Smooth* s : {&sRate_, &sMean_, &sSwing_, &sFb_, &sWet_, &sPhWet_, &sPhDepth_, &sPhBase_, &sPost_}) s->v = s->target;
+    for (Smooth* s : {&sRate_, &sMean_, &sSwing_, &sFb_, &sWet_, &sPhWet_, &sPhFb_, &sPhAt_, &sPhSwing_, &sPost_}) s->v = s->target;
     for (auto& s : sEq_) s.v = s.target;
     eqLast_[0] = -1; snap_ = false;
   }
@@ -470,7 +480,7 @@ void Synth::render(float* l, float* r, int total) {
     if (any) idle_ = 0; else if (idle_ < 1 << 29) idle_ += n;
     if (!active()) { std::memset(l + at, 0, n * sizeof(float)); std::memset(r + at, 0, n * sizeof(float)); at += n; continue; }
     const float k = tauK(0.015f, sr_, n);
-    for (Smooth* s : {&sRate_, &sMean_, &sSwing_, &sFb_, &sWet_, &sPhWet_, &sPhDepth_, &sPhBase_, &sPost_}) s->step(k);
+    for (Smooth* s : {&sRate_, &sMean_, &sSwing_, &sFb_, &sWet_, &sPhWet_, &sPhFb_, &sPhAt_, &sPhSwing_, &sPost_}) s->step(k);
     bool eqMove = false;
     for (int i = 0; i < 6; i++) { sEq_[i].step(k); eqMove |= std::fabs(sEq_[i].v - eqLast_[i]) > 1e-3f; }
     if (eqMove) {
@@ -479,8 +489,14 @@ void Synth::render(float* l, float* r, int total) {
       for (auto& e : eq_) e[1].copy(e[0]);
     }
     const bool phaser = sPhWet_.v > 1e-4f;
+    // The two sides swept against each other, the coefficients in a straight line across the chunk.
+    float pa[2] = {}, da[2] = {};
+    const float sw0 = triangle(phPh_) * sPhSwing_.v;
     phPh_ += sRate_.v * n / sr_; if (phPh_ > 1) phPh_ -= 1;
-    if (phaser) { const float d = std::exp2(sPhDepth_.v * std::sin(2 * kPi * (float)phPh_) / 1200); for (int i = 0; i < 4; i++) ap_[i].allpass(sPhBase_.v * (1 + i * 0.7f) * d, 0.6f, sr_); }
+    if (phaser) {
+      const float sw1 = triangle(phPh_) * sPhSwing_.v;
+      for (int c = 0; c < 2; c++) { const float sg = c ? -1.f : 1.f; pa[c] = Phaser::coef(sPhAt_.v + sg * sw0, sr_); da[c] = (Phaser::coef(sPhAt_.v + sg * sw1, sr_) - pa[c]) / n; }
+    }
     const float dch = sRate_.v / sr_, post = sPost_.v * tr2;
     for (int i = 0; i < n; i++) {
       float x = bus[i] * 0.7f;
@@ -493,7 +509,7 @@ void Synth::render(float* l, float* r, int total) {
         ch_[0].push(x + w0 * sFb_.v); ch_[1].push(x + w1 * sFb_.v);
         L += w0 * sWet_.v; R += w1 * sWet_.v;
       } else { ch_[0].push(x); ch_[1].push(x); }
-      if (phaser) { float p = x; for (auto& a : ap_) p = a.run(p); L += p * sPhWet_.v; R += p * sPhWet_.v; }
+      if (phaser) { L += ph_[0].run(x, pa[0], sPhFb_.v) * sPhWet_.v; R += ph_[1].run(x, pa[1], sPhFb_.v) * sPhWet_.v; pa[0] += da[0]; pa[1] += da[1]; }
       for (auto& e : eq_) { L = e[0].run(L); R = e[1].run(R); }
       L *= post; R *= post;
       if (!dry) comp_.run(L, R);

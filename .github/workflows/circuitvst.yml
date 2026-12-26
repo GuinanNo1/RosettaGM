@@ -87,5 +87,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release upload circuitvst-v0.2 *.zip --clobber ||
-          gh release create circuitvst-v0.2 *.zip --draft --title "CircuitVST 0.2 (for testing)" --notes "Install notes are in each zip."
+          gh release upload circuitvst-v0.2.1 *.zip --clobber ||
+          gh release create circuitvst-v0.2.1 *.zip --draft --title "CircuitVST 0.2.1 (for testing)" --notes "Install notes are in each zip."

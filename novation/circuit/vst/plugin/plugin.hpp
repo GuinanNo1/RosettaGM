@@ -16,7 +16,7 @@ protected:
   const char* getMaker() const override { return "RosettaGM"; }
   const char* getHomePage() const override { return "https://github.com/GuinanNo1/RosettaGM"; }
   const char* getLicense() const override { return "MPL-2.0"; }
-  uint32_t getVersion() const override { return d_version(0, 2, 0); }
+  uint32_t getVersion() const override { return d_version(0, 2, 1); }
   void initAudioPort(bool input, uint32_t index, AudioPort& port) override;
   void initParameter(uint32_t index, Parameter& p) override;
   float getParameterValue(uint32_t index) const override { return engine.param((int)index); }

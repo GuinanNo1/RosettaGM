@@ -36,6 +36,24 @@ struct WaveCache {
 
 float lfoValue(int wave, double phase, bool once);
 
+// One side of the phaser, as js/pw/phaser-worklet.js: six equal one-pole all-passes and one sample
+// (of 48 kHz) of delay, fed back.
+struct Phaser {
+  static constexpr int STAGES = 6, LINE = 32;    // LINE: enough for 1 MHz
+  float z[STAGES] = {}, line[LINE] = {}; int pos = 0, whole = 1; float part = 0;
+  static float coef(float at, float sr);         // at: sweep position, about -0.53..0.53
+  void prepare(float sr) { const float d = clampv(sr / 48000, 1.f, LINE - 2.f); whole = (int)d; part = d - whole; reset(); }
+  void reset() { std::memset(z, 0, sizeof z); std::memset(line, 0, sizeof line); pos = 0; }
+  float run(float x, float a, float fb) {        // the wet signal alone
+    float y = line[(pos - whole) & (LINE - 1)];
+    y += (line[(pos - whole - 1) & (LINE - 1)] - y) * part;
+    float u = x + fb * y;
+    for (float& s : z) { const float v = s - a * u; s = u + a * v; u = v; }
+    line[pos] = std::fabs(u) < 1e-20f ? 0 : u; pos = (pos + 1) & (LINE - 1);
+    return y;
+  }
+};
+
 class Synth {
 public:
   void prepare(float sampleRate);
@@ -92,8 +110,8 @@ private:
   std::vector<float> noise_;
   float drive_[4096], dist_[4096]; int driveKey_ = -1, distKey_ = -1; bool driveOn_ = false, distOn_ = false;
   // effects
-  Over2 over_; DelayLine ch_[2]; double chPh_ = 0, phPh_ = 0; Biquad ap_[4]; Biquad eq_[3][2];
-  Smooth sMean_, sSwing_, sFb_, sWet_, sRate_, sPhWet_, sPhDepth_, sPhBase_, sPost_, sEq_[6]; float eqLast_[6] = {}; bool snap_ = true;
+  Over2 over_; DelayLine ch_[2]; double chPh_ = 0, phPh_ = 0; Phaser ph_[2]; Biquad eq_[3][2];
+  Smooth sMean_, sSwing_, sFb_, sWet_, sRate_, sPhWet_, sPhFb_, sPhAt_, sPhSwing_, sPost_, sEq_[6]; float eqLast_[6] = {}; bool snap_ = true;
   Comp comp_;
 };
 }

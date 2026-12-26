@@ -1,4 +1,4 @@
-# CircuitVST: handoff (0.2 for testing, 24 Dec 2026)
+# CircuitVST: handoff (0.2.1 for testing, 27 Dec 2026)
 
 One plugin for Circuit Tracks and Circuit Rhythm packs (Ian, 24 Dec: "Go for the VST too … I'd like it to load Tracks and
 Rhythm packs too if it can"). VST3 and CLAP, an Audio Unit on the Mac, and a windowless VST3 for Maschine+.
@@ -75,10 +75,15 @@ calls with the real plugin core behind them.
 - If the screens misbehave: ADVANCED, Custom Resources off. A script that crashes at start-up is skipped by Maschine itself.
 - The pads play the selected sound. Starting scenes from the pads isn't done; the Scene knob in Project does it.
 
+## Phaser (0.2.1, 27 Dec 2026)
+
+TracksDECK 0.39.2's measured phaser, which Ian heard and approved there: `Phaser` in `core/synth.*`. Against TracksDECK in Chromium,
+a saw at four phaser settings comes out at the same level (0.00 dB, any 50 ms within 1 dB). `tests/phaser_check.cpp` holds it to the
+formula at 48 kHz, and near it at 44.1, 96 and 192 kHz. 0.2's settings carry over. CircuitGM for the Move (PR 182) uses the same core, so it gets this phaser
+when its branch takes in main.
+
 ## Not done
 
-- The measured phaser (TracksDECK 0.39.2, 26 Dec 2026): `core/synth.cpp` still has the old one, four times too fast, four stages,
-  no feedback, one side. Port `js/pw/phaser-worklet.js` and `phaserShape()`; the Schwung module (PR 182) uses the same core.
 - MIDI out for the Tracks' MIDI 1 and 2 tracks; one output per track; Grid FX (RhythmDECK 0.11 has three, not yet
   checked on a Rhythm); recording knob moves; editing.
 - A page on the site and a menu entry (after Ian's test). Signed and notarised Mac build (needs an Apple developer account).
@@ -87,5 +92,5 @@ calls with the real plugin core behind them.
 ## Downloads
 
 A commit message containing `[circuitvst draft]` makes the workflow put the four zips on a draft GitHub release
-(`circuitvst-v0.2`), which only the repository's owners see. Publish it when Ian has tested. The same zips and Ian's
-test steps (`how-to-test.md`) are in the project files under `circuit/circuitvst-0.2/`.
+(`circuitvst-v0.2.1`), which only the repository's owners see. Publish it when Ian has tested. The same zips and Ian's
+test steps (`how-to-test.md`) are in the project files under `circuit/circuitvst-0.2.1/`.
