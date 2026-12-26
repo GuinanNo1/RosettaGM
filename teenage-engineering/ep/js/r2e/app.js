@@ -6,13 +6,13 @@
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
 import { loadPack } from '../../../../novation/circuit/js/pack.js';
 import { templateFromData, deviceSounds, VERSION as R2E_VERSION } from '../rhythm2ep.js?v=20261224ls';
-import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261224ls';
+import { VERSION as T2E_VERSION } from '../tracks2ep.js?v=20261226ph';
 import { VERSION as M2E_VERSION } from '../midi2ep.js?v=20261224mt';
 import { midiSong, midiGroups } from '../sources/midi.js?v=20261224mt';
 import { parseMidi, inMainMeter, collapsedNote } from '../../../../novation/circuit/js/midifile.js?v=20261224mt';
 import { rhythmSong } from '../sources/rhythm.js?v=20261204s';
 import { planTracksSong, withRenders, tracksGroups } from '../sources/tracks.js?v=20261204s';
-import { renderJobs } from '../../../../novation/circuit/js/c2c/render.js?v=20261202c2c2';
+import { renderJobs } from '../../../../novation/circuit/js/c2c/render.js?v=20261226ph';
 import { pairedGroups, songToEP, layoutSong, LEVEL_CURVE } from '../epwriter.js?v=20261204s';
 import { MODELS } from '../epmodels.js?v=20261204s';
 import { readWav } from '../epproject.js?v=20261204s';
@@ -98,7 +98,7 @@ async function tracksPageSong(pack, entry) {
   if (!plan.jobs.length) return withRenders(plan, new Map());
   const status = $('#load-status');
   status.textContent = `Rendering ${plan.jobs.length} synth sample${plan.jobs.length > 1 ? 's' : ''}…`;
-  engine ??= await import('../../../../novation/circuit/js/pw/engine.js?v=20261202ch');
+  engine ??= await import('../../../../novation/circuit/js/pw/engine.js?v=20261226ph');
   const wavs = await renderJobs(plan.jobs, {
     engine, cache: renderCache,
     onProgress: (done, total) => { status.textContent = `Rendering synth samples: ${done} of ${total}…`; },

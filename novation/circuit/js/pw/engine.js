@@ -363,12 +363,26 @@ const LP24_RES_DB = [[0, 0], [20, 0], [40, -0.5], [70, -1.4], [90, -3.5], [127, 
 const BP12_RES_DB = [[0, 0], [70, -0.1], [90, -2.1], [127, -3]];
 const BP12_LOW_DB = [[0, -1], [65, -1], [80, 0], [127, 0]];
 
-const chorusHz = (v) => Math.max(0.02, 0.0013 * v * v);          // measured on the phaser: 40 -> 2 Hz, 100 -> 12.7 Hz
+// The phaser, fitted to recordings of a Circuit Tracks (calibration sets 2 and 4; see
+// phaser-worklet.js). Rate 0 stands still. The sweep is `swing` either side of `offset`; how Delay's
+// offset shrinks with Depth is assumed (it was only recorded at Depth 64).
+const PHASER_WORKLET = new URL('./phaser-worklet.js?v=20261226ph', import.meta.url);
+export const phaserLfoHz = (v) => 0.0003177 * v * v;
+export function phaserShape(level, depth, delay, feedback, rate) {
+  return {
+    rate: Math.min(rate, 40),
+    wet: level / 128,
+    feedback: clamp((feedback - 64) / 64, -1, 1) * 0.9,
+    offset: 0.526 * (1 - depth / 128) * (delay - 64) / 63.5,
+    swing: depth / 256,
+  };
+}
+const phaserModules = new WeakMap();        // AudioContext -> its loaded processor
 // The chorus, measured with calibration set 8 (2026-12-02; sine and saw at C3 and C5, Flow 8 stereo):
 // - wet level against the dry (which stays put): -9.5 dB at Level 32, -5.3 at 64, -2.1 at 96,
 //   +0.2 at 127, close to (level / 127) ^ 0.82 in amplitude;
 // - the LFO is a triangle, 0.82 Hz at Rate 51 and 3.17 Hz at 100: about 0.000317 x rate^2 Hz,
-//   a quarter of the phaser's rate law (Rate 10 was too slow to measure in one note);
+//   the same as the phaser's (Rate 10 was too slow to measure in one note);
 // - Depth sets the sweep: 4.9, 9.6 and 18.5 ms peak to peak at 27, 64 and 127 (none at 0);
 // - the two sides sweep in antiphase (left/right delay correlation -0.97 to -0.99), which makes a
 //   chorused patch wide (left/right correlation about 0.5 at Level 127);
@@ -423,9 +437,6 @@ export class PatchSynth {
     this.voiceBus.connect(this.distDry).connect(this.distSum);
     this.voiceBus.connect(this.distIn).connect(this.shaper).connect(this.distWet).connect(this.distSum);
 
-    // Chorus: modulated delay with feedback. Phaser: four swept all-pass stages.
-    this.modLfo = c.createOscillator();
-    this.modLfo.start();
     this.fxSum = c.createGain();
     this.distSum.connect(this.fxSum);
     // Chorus (calibration set 8, 2026-12-02): a stereo pair of delay lines swept in antiphase by
@@ -445,21 +456,10 @@ export class PatchSynth {
       return { sign, delay, depth, fb, wet };
     });
     this.chorusMerge.connect(this.fxSum);
-    this.phaserWet = c.createGain();
-    this.phaserDepth = c.createGain();
-    this.modLfo.connect(this.phaserDepth);
-    this.phaserStages = [];
-    let node = this.distSum;
-    for (let i = 0; i < 4; i++) {
-      const ap = c.createBiquadFilter();
-      ap.type = 'allpass';
-      ap.Q.value = 0.6;
-      this.phaserDepth.connect(ap.detune);
-      node.connect(ap);
-      node = ap;
-      this.phaserStages.push(ap);
-    }
-    node.connect(this.phaserWet).connect(this.fxSum);
+    // Phaser: a worklet between distSum and fxSum, loaded the first time a patch uses it
+    // (needPhaser). `ready` settles once the effects are in place: await it before rendering offline.
+    this.phaser = null;
+    this.ready = Promise.resolve();
 
     this.eqBass = c.createBiquadFilter(); this.eqBass.type = 'lowshelf';
     this.eqMid = c.createBiquadFilter(); this.eqMid.type = 'peaking'; this.eqMid.Q.value = 1.4;
@@ -501,6 +501,24 @@ export class PatchSynth {
     if (this.macroPos && next.every((v, k) => v === this.macroPos[k])) return;
     this.macroPos = next;
     this.refresh();
+  }
+
+  // Put the phaser in the chain. Until it has loaded the patch plays without it.
+  needPhaser() {
+    if (this.phaserAsked) return;
+    this.phaserAsked = true;
+    const c = this.ctx;
+    this.ready = (async () => {
+      try {
+        if (!phaserModules.has(c)) phaserModules.set(c, c.audioWorklet.addModule(PHASER_WORKLET));
+        await phaserModules.get(c);
+        const node = new AudioWorkletNode(c, 'circuit-phaser', { numberOfInputs: 1, numberOfOutputs: 1,
+          outputChannelCount: [2], channelCount: 1, channelCountMode: 'explicit', parameterData: this.phaserNow });
+        this.distSum.disconnect(this.fxSum);
+        this.distSum.connect(node).connect(this.fxSum);
+        this.phaser = node;
+      } catch (e) { console.warn('TracksDECK synth: no phaser in this browser', e); }
+    })();
   }
 
   setVolume(v) { this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02); }
@@ -564,16 +582,12 @@ export class PatchSynth {
     set(this.distWet.gain, distLevel > 0 ? 1 : 0);
     set(this.distDry.gain, distLevel > 0 ? 0 : 1);
 
-    const level = this.val('chorus_level') / 127;
     const isChorus = this.bytes[P.chorus_type.a] === 1;
     const csync = this.val('chorus_rate_sync');
-    const rate = csync > 0 ? 1 / (syncBeats(csync) * (60 / this.bpm)) : chorusHz(this.val('chorus_rate'));
-    const depth = this.val('chorus_depth') / 127;
-    const delay = 0.003 + (this.val('chorus_delay') / 127) * 0.027;
-    set(this.modLfo.frequency, Math.min(rate, 40));
+    const synced = csync > 0 ? 1 / (syncBeats(csync) * (60 / this.bpm)) : null;
     // Chorus, measured (calibration set 8): see chorusShape().
     const ch = chorusShape(this.val('chorus_level'), this.val('chorus_depth'), this.val('chorus_delay'),
-      this.val('chorus_feedback'), csync > 0 ? rate : chorusLfoHz(this.val('chorus_rate')));
+      this.val('chorus_feedback'), synced ?? chorusLfoHz(this.val('chorus_rate')));
     set(this.chorusLfo.frequency, Math.min(ch.rate, 40));
     for (const line of this.chorusLines) {
       set(line.delay.delayTime, ch.mean);
@@ -581,11 +595,10 @@ export class PatchSynth {
       set(line.fb.gain, isChorus ? ch.feedback : 0);
       set(line.wet.gain, isChorus ? ch.wet : 0);
     }
-    set(this.phaserWet.gain, isChorus ? 0 : level * 0.9);
-    // Phaser sweep, fitted to calibration set 4 (level wobble and pitch smearing of a saw): the
-    // hardware's notches move gently, about 1 to 10 semitones each way by Depth.
-    set(this.phaserDepth.gain, 100 + depth * 500);
-    this.phaserStages.forEach((ap, i) => set(ap.frequency, (300 + delay * 30000) * (1 + i * 0.7)));
+    const ph = this.phaserNow = phaserShape(isChorus ? 0 : this.val('chorus_level'), this.val('chorus_depth'),
+      this.val('chorus_delay'), this.val('chorus_feedback'), synced ?? phaserLfoHz(this.val('chorus_rate')));
+    if (ph.wet > 0) this.needPhaser();
+    if (this.phaser) for (const [k, v] of Object.entries(ph)) set(this.phaser.parameters.get(k), v);
 
     set(this.eqBass.frequency, eqHz('bass', this.val('eq_bass_freq')));
     set(this.eqBass.gain, eqDb('bass', this.val('eq_bass_level')));

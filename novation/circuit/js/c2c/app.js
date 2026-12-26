@@ -9,14 +9,14 @@ import { loadPack, PRODUCTS } from '../pack.js';
 import { openPack, fetchBuf, shortName, wavSeconds, SAMPLE_LIMIT } from '../m2r/build.js?v=20261202micro';
 import { renderLayout, layoutSamples } from '../m2r/layout.js?v=20261203tune';
 import { sceneOrder, defaultOrderKind, PPQ, guessProgram } from '../song.js';
-import { planTracksToRhythm, convertTracksToRhythm, buildTracksToRhythm, projectChoices } from './plan.js?v=20261219vel';
-import { renderJobs } from './render.js?v=20261219vel';
+import { planTracksToRhythm, convertTracksToRhythm, buildTracksToRhythm, projectChoices } from './plan.js?v=20261226ph';
+import { renderJobs } from './render.js?v=20261226ph';
 import { COVERAGE, noteName } from './coverage.js?v=20261219vel';
 import * as r2t from './r2tapp.js?v=20261218cell';
 
 // Shown next to "For testing" (from the code actually running). Bump it, with a line in
 // help.html's version list, on every change.
-export const VERSION = '0.9.1';
+export const VERSION = '0.9.2';
 export const VERSION_DATE = '19 Dec 2026';
 
 const $ = (s) => document.querySelector(s);
@@ -277,7 +277,7 @@ async function recompute() {
   const status = $('#render-status');
   status.classList.remove('error');
   try {
-    state.engine ??= await import('../pw/engine.js?v=20261202ch');
+    state.engine ??= await import('../pw/engine.js?v=20261226ph');
     const render = (jobs) => {
       status.textContent = jobs.length ? `Rendering ${jobs.length} sample${jobs.length > 1 ? 's' : ''}…` : 'Nothing to render.';
       return renderJobs(jobs, {

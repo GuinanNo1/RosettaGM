@@ -2,11 +2,11 @@
 // Circuit2MPC page. The conversion is in c2mpc-core.js and mpc-song.js (tests/mpc_check.mjs), the player and download in mpc-page.js.
 import { loadPack } from '../../../novation/circuit/js/pack.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
-import { renderJobs } from '../../../novation/circuit/js/c2c/render.js?v=20261202c2c2';
+import { renderJobs } from '../../../novation/circuit/js/c2c/render.js?v=20261226ph';
 import { analyse, wavInfo, planRenders, useRenders, MODES } from '../../../native-instruments/maschine/js/c2ms-core.js?v=20261224dc';
 import { PPQ as CPPQ } from '../../../novation/circuit/js/song.js';
 import * as S from './mpc-sounds.js?v=20261226f';
-import * as C from './c2mpc-core.js?v=20261226f';
+import * as C from './c2mpc-core.js?v=20261226ph';
 import { timeline, usedParts } from './mpc-song.js?v=20261226f';
 import { $, esc, some, say, PLAY_ICON, getSounds, getFile, Player, Buttons, showTarget, download } from './mpc-page.js?v=20261226f';
 
@@ -101,7 +101,7 @@ async function update() {
     const jobs = planRenders(an, new Set(an.tracks.filter(fromPatch).map((t) => t.index)));
     let renders = null;
     if (jobs.length) {
-      engine ??= await import('../../../novation/circuit/js/pw/engine.js?v=20261202ch');
+      engine ??= await import('../../../novation/circuit/js/pw/engine.js?v=20261226ph');
       renders = useRenders(jobs, await renderJobs(jobs, { engine, cache, onProgress: (d, n) => { if (mine === turn) say('#play-status', `Rendering the synths from their patches: ${d} of ${n}…`); } }));
       if (mine !== turn) return;
     }

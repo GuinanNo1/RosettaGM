@@ -28,7 +28,7 @@ import { getName } from '../pw/params.js';
 import { chooseRoots, noteName, WIDER, serves, ampVel } from './coverage.js?v=20261219vel';
 import { P } from '../pw/params.js';
 import { monoLine, writeTuneLocks } from './mono.js?v=20261203tune';
-import { tailSeconds, MAX_SAMPLE_SECONDS } from './render.js?v=20261219vel';
+import { tailSeconds, MAX_SAMPLE_SECONDS } from './render.js?v=20261226ph';
 
 export { projectChoices };
 export const DIRECTIONS = {

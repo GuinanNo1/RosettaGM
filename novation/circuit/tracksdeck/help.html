@@ -273,14 +273,14 @@
   <p>Every byte of a patch is kept, including anything TracksDECK does not show.</p>
 
   <h2 id="sound">How close is the browser sound?</h2>
-  <p>It is an approximation, good for shaping a sound; the hardware has the last word. It is built on the synth from <a href="https://github.com/namirsab/circuit-tracks-tools">circuit-tracks-tools</a> by Namir Sayed-Ahmad Baraza, with CircuitGM's measurements of a real Circuit Tracks for the filter, envelopes, levels, LFO rate, EQ, chorus, mixer, reverb, delay, drum settings and side chain. Known differences:</p>
+  <p>It is an approximation, good for shaping a sound; the hardware has the last word. It is built on the synth from <a href="https://github.com/namirsab/circuit-tracks-tools">circuit-tracks-tools</a> by Namir Sayed-Ahmad Baraza, with CircuitGM's measurements of a real Circuit Tracks for the filter, envelopes, levels, LFO rate, EQ, chorus, phaser, mixer, reverb, delay, drum settings and side chain. Known differences:</p>
   <ul>
     <li>The vocal and random wavetables are stand-ins.</li>
     <li>Two oscillators at exactly the same pitch vary from note to note on the hardware; the browser always plays the middle case.</li>
     <li>At the top of Resonance the hardware's 24 dB filters and 12 dB band-pass ring by themselves; the browser stops just short.</li>
     <li>Controls with a small orange ring (Q, pitch-bend range, LFO Slew, Keyboard Octave) change the patch but not the browser sound. So do Common Sync, and mod matrix rows aimed at V-Sync, Pulse Width, Drive, LFO Rate and envelope Decay.</li>
     <li><b>Keyboard Octave</b> only sets where the Circuit Tracks' own pads start. MIDI note 60 is middle C on both.</li>
-    <li>Distortion, filter drive and phaser are simpler than the hardware's, and how far a macro moves its destination is an estimate.</li>
+    <li>Distortion and filter drive are simpler than the hardware's, and how far a macro moves its destination is an estimate.</li>
     <li>MIDI 1 and MIDI 2, which play other gear, are sketched with a simple tone.</li>
   </ul>
 
