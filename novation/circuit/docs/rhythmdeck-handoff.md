@@ -99,7 +99,7 @@ Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI test
 ## Effects (0.13, 27 Dec 2026)
 - Measured on Ian's Rhythm: what was found and what is still assumed is in `docs/circuit-rhythm-calibration.md` "Effects".
 - `js/rd/fxlaws.js` has every law as plain numbers. `js/rd/rmixer.js` (`RhythmMixer`) puts the Rhythm's reverb and delay into the mixer shared with TracksDECK, whose sound is unchanged. `js/rd/gridfx-worklet.js` plays the Grid FX (`GridFxCore`, no Web Audio in it), put in by `mixer.insert()` before the Master Filter the first time a pad is pressed; `js/rd/gridfx.js` has the pads (hold, Latch on pad 16, last pressed of a type counts). Latch is not saved in the project (tail +1064 may be it).
-- **Next:** 1) Ian compares by ear with the Rhythm. 2) Done: TraxVST 0.4 and TraxMOVE 0.3 have them (`docs/traxvst-handoff.md`); change both together. 3) Editing Grid FX on the macros. Keep recordings and summaries out of the repo.
+- **Next:** 1) Done: Ian is happy with 0.13 (27 Dec). 2) Done: TraxVST 0.4 and TraxMOVE 0.3 have them (`docs/traxvst-handoff.md`); change both together. 3) Editing Grid FX on the macros. Keep recordings and summaries out of the repo.
 - **Porting to TraxVST / TraxMOVE** (`vst/core/`; Rhythm packs only, the Tracks keep their own effects):
   - Laws and tables: `js/rd/fxlaws.js`. Per track: sample, Distortion, HP, LP, then velocity, level, pan and sends (`rplayer.js`). Mix: reverb and delay
     returns, Grid FX, Master Filter (`rmixer.js` `insert()`).

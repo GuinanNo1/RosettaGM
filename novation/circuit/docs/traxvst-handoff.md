@@ -91,7 +91,7 @@ is assumed: `circuit-rhythm-calibration.md`, "Effects". A Tracks pack renders ex
   Started partway, it stands where it would have been; the hardware would start it anew.
 - A tempo that wavers by under 1 % keeps the piece Beat Repeat or Reverser holds. The Reverser's pieces are at most 4 s (1/2 under 30 BPM).
 - Checked against RhythmDECK's code: every effect alone within -100 dB (`tests/fx_check.mjs`). Whole songs against RhythmDECK in Chromium
-  (VoodooFX, Red Hot Car): 0.01 dB in level, any second within 0.3 dB; with Grid FX pads on, 0.2 dB. **Ian has not compared either with the Rhythm by ear.**
+  (VoodooFX, Red Hot Car): 0.01 dB in level, any second within 0.3 dB; with Grid FX pads on, 0.2 dB. Ian on RhythmDECK 0.13, 27 Dec: "as close to perfect as I can imagine for now". He has not heard the plugin's yet.
 
 ## The rename (0.3, 27 Dec 2026)
 
