@@ -5,7 +5,7 @@
 // node tests/packmerge.mjs [<pack> <pack> [--out merged file]]      (two packs for the same Circuit)
 import fs from 'node:fs';
 import { loadPack, PRODUCTS } from '../js/pack.js?v=20261227m';
-import { readSounds, planMerge, writeMerged, addsTo, projectNeeds, LIMITS } from '../js/packmerge.js';
+import { readSounds, planMerge, writeMerged, addsTo, projectNeeds, chosenName, typedName, LIMITS } from '../js/packmerge.js';
 import { readZip, writeZip } from '../js/vendor/zip.js';
 
 let failed = 0;
@@ -46,12 +46,13 @@ async function check(packs, chosen, label, out = null) {
   const buffer = await blob.arrayBuffer(), m = await open(buffer, `x${packs[0].info.ext}`);
   if (out) fs.writeFileSync(out, new Uint8Array(buffer));
   ok(m.name === 'Merged' && m.product === packs[0].product && m.projects.filter((p) => !p.empty).length === chosen.length, 'opens again with every project');
+  ok(chosen.every((c, i) => m.index.projects[i].name === chosenName(c)), 'project names');
   let same = 0, clean = 0;
   const may = slotBytes(packs[0]);
   for (const [i, c] of chosen.entries()) {
     if (heard(c.pack, c.slot) === heard(m, i)) same++; else ok(false, `project ${i + 1} plays other sounds`);
     const a = await bytesOf(c.pack, c.slot), b = await bytesOf(m, i);
-    if (a.length === b.length && a.every((v, k) => v === b[k] || may.has(k))) clean++;
+    if (a.length === b.length && a.every((v, k) => v === b[k] || may.has(k) || (c.name && k >= 0x10 && k < 0x30))) clean++;
   }
   ok(same === chosen.length, 'every step, track and synth names the same sound as before');
   ok(clean === chosen.length, 'no other byte of a project changed');
@@ -116,6 +117,9 @@ if (args.length) {
     ok(r.plan.shared === 1 && r.plan.samples.length === 7, 'the sound both packs hold is stored once');
     ok([0, 1, 2, 5].every((s) => r.plan.sampleMap.get(A).get(s) === s), "the first pack's samples keep their slots");
     ok(heard(r.m, 2).includes('empty'), 'a step on an empty slot stays silent');
+    const n = await check([A, B], [{ ...a1, name: '01 - Intro \u2665' }, b1], 'with a new name');
+    ok(n.m.index.projects[0].name === '01 - Intro' && n.m.projects[0].project.name === '01 - Intro' && n.m.index.projects[1].name === 'P1', 'renamed in the pack and in the project file');
+    ok(typedName('a name longer than sixteen').length <= 16, 'names keep to 16 characters');
     const only = planMerge([A, B], [a1]), add = addsTo(only, B, 0);
     ok(add.samples === 3 && !add.tight, `adds ${add.samples} samples`);
     ok(projectNeeds(A, 1).silent && !projectNeeds(A, 0).silent, 'finds the project that plays an empty slot');

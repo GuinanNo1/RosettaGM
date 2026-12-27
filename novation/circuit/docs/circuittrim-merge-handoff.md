@@ -1,6 +1,6 @@
 # CircuitTrim: choosing projects and merging packs (handoff, 27 Dec 2026)
 
-CircuitTrim 0.7. Ian's idea, by way of the MiniTraxFM project: put projects from several packs, with their samples, in one pack. The picker follows Circuit2FM1's.
+CircuitTrim 0.7.1. Ian's idea, by way of the MiniTraxFM project: put projects from several packs, with their samples, in one pack. The picker follows Circuit2FM1's.
 
 ## Decided
 - Both packs must be for the same Circuit, and the new pack has to fit that Circuit. No MiniTrax limit (Ian, 27 Dec): Circuit2FM1 does all the sums for the FM-1.
@@ -20,6 +20,7 @@ CircuitTrim 0.7. Ian's idea, by way of the MiniTraxFM project: put projects from
 - "Uses" means what CircuitTrim always counted: every step's sample and each track's own sample, played or not.
 - A project can name an empty slot. It is pointed at a slot that is empty in the new pack; when a step plays it, one slot is kept free for it, so the step stays silent.
 - Rhythm packs get Components' blank project in every unused project slot, as Components writes them, and the first pack's grid effects.
+- Renaming (0.7.1): `chosen` entries take a `name`, written to `index.json` and to the project file (32 bytes at 0x10). Without one the project file's name isn't touched.
 - Too big: nothing is cut or left out. Download is off until a project is taken out.
 
 ## Tests
