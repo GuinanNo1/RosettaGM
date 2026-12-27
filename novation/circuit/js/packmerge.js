@@ -10,7 +10,7 @@ import { findUsage, tracksMapBytes } from './pack.js?v=20261227m';
 import { rhythmMapBytes, rhythmMagic } from './rhythm.js?v=20261224w';
 import { wavSeconds, SAMPLE_LIMIT } from './m2r/build.js';
 import { SAMPLE_CAP_S } from './build.js';
-import { fitName } from './names.js';
+import { fitName, NAME_MAX } from './names.js';
 import { writeZipDeflate } from './vendor/zip.js';
 
 export const PROJECT_SLOTS = 64;
@@ -132,7 +132,7 @@ function place(uses, kind, size, firstPack) {
   return { list, map };
 }
 
-/** The merged pack before it is written. chosen: [{ pack, slot }] in playing order, packs of one
+/** The merged pack before it is written. chosen: [{ pack, slot, name }] in playing order (name: a new one, if any), packs of one
     product with their sounds read; the first of `packs` gives the new pack its settings. */
 export function planMerge(packs, chosen) {
   const first = packs[0], product = first.product, limit = LIMITS[product];
@@ -170,12 +170,25 @@ export function addsTo(plan, pack, slot) {
 
 // ---------- writing ----------
 
-/** One project's file with its slots renumbered. */
-export async function mergedProject(plan, { pack, slot }) {
+/** A name typed for a project, as Components allows it: plain letters, 16 at most. */
+export const typedName = (s) => (s ?? '').normalize('NFKD').replace(/[^\x20-\x7e]/g, '').trim().slice(0, NAME_MAX).trim();
+/** The name a chosen project gets: the typed one, else its own. */
+export function chosenName({ pack, slot, name }) {
+  const own = pack.projects[slot].name.trim();
+  return typedName(name) || (own.length > NAME_MAX ? fitName(own) : own);
+}
+
+/** One project's file with its slots renumbered, and its name when it was given a new one. */
+export async function mergedProject(plan, { pack, slot, name }) {
   const bytes = new Uint8Array(await pack.zip.get(pack.projects[slot].url)());
   const via = (map) => (s) => map.get(pack)?.get(s) ?? s;
-  return plan.product === 'circuit-rhythm' ? rhythmMapBytes(bytes, via(plan.sampleMap))
+  let out = plan.product === 'circuit-rhythm' ? rhythmMapBytes(bytes, via(plan.sampleMap))
     : tracksMapBytes(bytes, { sample: via(plan.sampleMap), patch: via(plan.patchMap) });
+  if (typedName(name)) {                               // 32 bytes at 0x10, on both Circuits
+    out = out.slice();
+    out.set(new TextEncoder().encode(typedName(name).padEnd(32, ' ')), 0x10);
+  }
+  return out;
 }
 
 // Components writes a blank project (magic INIT) in every empty slot of a Rhythm pack, and leaves the
@@ -203,7 +216,7 @@ export async function writeMerged(plan, { name } = {}) {
   };
   const projects = new Map();
   for (const [i, c] of plan.chosen.entries()) {
-    projects.set(i, { name: fitName(c.pack.projects[c.slot].name), bytes: await mergedProject(plan, c) });
+    projects.set(i, { name: chosenName(c), bytes: await mergedProject(plan, c) });
   }
   const blank = plan.product === 'circuit-rhythm' ? await blankProject(plan.packs) : null;
   if (blank) for (let i = projects.size; i < PROJECT_SLOTS; i++) projects.set(i, { name: '', bytes: blank });

@@ -5,8 +5,8 @@
 import { setupMode } from './mode.js';
 import { fitName } from './names.js';
 import { loadPack, compactPack, findUsage } from './pack.js?v=20261227m';
-import { writeMerged } from './packmerge.js?v=20261227m';
-import { setupPicker } from './circuittrim-pick.js?v=20261227m';
+import { writeMerged, chosenName } from './packmerge.js?v=20261227n';
+import { setupPicker } from './circuittrim-pick.js?v=20261227n';
 import { takeHandoff } from './handoff.js';
 import { PROJECT_COLOURS } from './convert.js';
 
@@ -102,10 +102,11 @@ function fillKeep() {
   const sel = $('keep');
   const list = pack.projects.filter((p) => !p.empty);
   sel.replaceChildren(el('option', { value: 'all', text: 'Every project' }),
-    el('option', { value: 'pick', text: 'Chosen projects, also from other packs' }),
+    el('option', { value: 'pick', text: `Chosen projects, also from other ${pack.info.label.replace('Circuit ', '')} packs` }),
     ...list.map((p) => el('option', { value: String(p.slot), text: `Only project ${p.slot + 1}: ${projName(p)}` })));
   sel.value = 'all';
   $('keep-options').hidden = !list.length;
+  $('merge').textContent = `Merge with another ${pack.info.label} pack…`;
 }
 
 $('keep').addEventListener('change', async () => {
@@ -142,7 +143,7 @@ function showProjects() {
   $('pick-simple').hidden = !picker.on;
   if (picker.on) {
     const { chosen } = picker.plan, from = new Set(chosen.map((c) => c.pack)).size;
-    $('pick-simple').textContent = `You chose ${plural(chosen.length, 'project')}${from > 1 ? ` from ${from} packs` : ''}: ${chosen.map((c) => projName(c.pack.projects[c.slot])).join(', ') || 'none yet'}. Switch on Advanced to change them.`;
+    $('pick-simple').textContent = `You chose ${plural(chosen.length, 'project')}${from > 1 ? ` from ${from} packs` : ''}: ${chosen.map((c) => chosenName(c) || `Project ${c.slot + 1}`).join(', ') || 'none yet'}. Switch on Advanced to change them.`;
     $('step-projects').hidden = false;
     return;
   }

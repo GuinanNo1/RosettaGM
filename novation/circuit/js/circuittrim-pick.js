@@ -2,13 +2,15 @@
 // packs in or out, see the room they take, and put them in order. The sums and the new pack are
 // js/packmerge.js; the page around it is js/circuittrim.js.
 import { loadPack } from './pack.js?v=20261227m';
-import { readSounds, planMerge, addsTo, projectNeeds, PROJECT_SLOTS } from './packmerge.js?v=20261227m';
+import { readSounds, planMerge, addsTo, projectNeeds, chosenName, typedName, PROJECT_SLOTS } from './packmerge.js?v=20261227n';
 import { PROJECT_COLOURS } from './convert.js';
 
 /** $: getElementById; el: element maker; changed(): called after every change of the choice. */
 export function setupPicker({ $, el, setStatus, changed }) {
   let packs = [], chosen = [], plan = null, on = false, round = 0, ready = null;
   const projName = (p) => p.name || `Project ${p.slot + 1}`;
+  const newName = (c) => chosenName(c) || `Project ${c.slot + 1}`;
+  const bpm = (p) => (p.project?.tempo ? `${p.project.tempo} BPM` : '');
   const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
   const secs = (n) => (n > 0 && n < 0.05 ? 'under 0.1 s' : `${n.toFixed(1)} s`);
   const isIn = (pack, slot) => chosen.some((c) => c.pack === pack && c.slot === slot);
@@ -60,7 +62,7 @@ export function setupPicker({ $, el, setStatus, changed }) {
     const text = inside ? `Chosen: ${plural(need.samples.length, 'sample')}, ${secs(need.seconds)}`
       : add.samples ? `Adds ${plural(add.samples, 'sample')}, ${secs(add.seconds)}${add.tight ? ": doesn't fit" : ''}` : `Adds no samples${add.tight ? ", but doesn't fit" : ''}`;
     const names = need.samples.map((i) => `${i + 1}. ${pack.samples[i].name || '(no name)'}`).join('\n');
-    return el('button', { type: 'button', class: 'pick', 'data-id': `${n}-${p.slot}`, 'aria-pressed': String(inside), title: `Samples it uses:\n${names || 'none'}`,
+    return el('button', { type: 'button', class: 'pick', 'data-id': `${n}-${p.slot}`, 'aria-pressed': String(inside), title: `${bpm(p)}\nSamples it uses:\n${names || 'none'}`,
       disabled: !inside && chosen.length >= PROJECT_SLOTS, onclick: () => toggle(pack, p.slot) },
     chip(p, p.slot + 1), el('b', { text: projName(p) }), el('span', { class: `need${add?.tight ? ' tight' : ''}`, text }));
   }
@@ -78,7 +80,7 @@ export function setupPicker({ $, el, setStatus, changed }) {
     const why = $('pick-out');
     why.hidden = !plan.out.length;
     if (plan.out.length) {
-      const users = (s) => [...s.users].map((k) => projName(chosen[k].pack.projects[chosen[k].slot]));
+      const users = (s) => [...s.users].map((k) => newName(chosen[k]));
       why.replaceChildren(el('b', { text: `${plural(plan.out.length, "sample doesn't", "samples don't")} fit. Take a project out to make room.` }),
         el('ul', {}, ...plan.out.map((s) => el('li', { text: `${s.name || '(no name)'}, ${secs(s.seconds)}: ${[...new Set(users(s))].join(', ')}` }))));
     }
@@ -91,18 +93,26 @@ export function setupPicker({ $, el, setStatus, changed }) {
   }
 
   function showOrder() {
-    $('pick-order').replaceChildren(...chosen.map(({ pack, slot }, k) => {
-      const p = pack.projects[slot];
-      const tool = (text, label, id, off, act) => el('button', { type: 'button', 'data-id': `${id}-${k}`, title: label, 'aria-label': `${label}: ${projName(p)}`, disabled: off, onclick: act }, text);
+    $('pick-order').replaceChildren(...chosen.map((c, k) => {
+      const { pack, slot } = c, p = pack.projects[slot];
+      // Typing renames; leaving the box empty gives the project its own name back.
+      const box = el('input', { class: 'pname', value: chosenName(c), placeholder: projName(p), maxlength: 16, autocomplete: 'off', spellcheck: 'false', 'data-id': `name-${k}`, 'aria-label': `Name of project ${k + 1}`, title: 'Click to rename. Up to 16 characters, as Components allows',
+        oninput: () => { c.name = box.value; from(); },
+        onchange: () => { c.name = typedName(box.value); if (c.name === p.name.trim()) c.name = ''; box.value = chosenName(c); from(); showRoom(); changed(); },
+        onkeydown: (e) => { if (e.key === 'Enter') { box.blur(); $('pick-order').querySelector(`[data-id="name-${k + 1}"]`)?.select(); } } });
+      const sub = el('span', { class: 'sub' });
+      const from = () => { sub.textContent = [packs.length > 1 && packName(pack), `project ${slot + 1}`, typedName(c.name) && c.name !== p.name.trim() && `was ${projName(p)}`, bpm(p)].filter(Boolean).join(', '); };
+      from();
+      const tool = (text, label, id, off, act) => el('button', { type: 'button', 'data-id': `${id}-${k}`, title: label, 'aria-label': `${label}: ${newName(c)}`, disabled: off, onclick: act }, text);
       return el('li', {}, chip(p, k + 1),
-        el('div', { class: 'what' }, el('b', { text: projName(p) }), el('span', { class: 'sub', text: `${packs.length > 1 ? `${packName(pack)}, ` : ''}project ${slot + 1}` })),
+        el('div', { class: 'what' }, box, sub),
         el('div', { class: 'tools' },
           tool('↑', 'Move up', 'move-1', k === 0, () => move(k, -1)),
           tool('↓', 'Move down', 'move1', k === chosen.length - 1, () => move(k, 1)),
           tool('✕', 'Take out', 'out', false, () => { chosen.splice(k, 1); update(chosen.length ? `[data-id="out-${Math.min(k, chosen.length - 1)}"]` : '#add-file'); })));
     }));
     $('pick-order-head').textContent = `${plural(chosen.length, 'project')} in the new pack`;
-    $('pick-order-hint').textContent = chosen.length ? '' : 'Click a project above to put it in.';
+    $('pick-order-hint').textContent = chosen.length ? 'Click a name to change it.' : 'Click a project above to put it in.';
   }
 
   async function add(file) {
@@ -112,7 +122,7 @@ export function setupPicker({ $, el, setStatus, changed }) {
     setStatus('add-status', `Reading ${file.name}…`);
     try {
       const pack = await loadPack(await file.arrayBuffer(), file.name);
-      if (pack.product !== packs[0].product) throw new Error(`${file.name} is a ${pack.info.label} pack. Only ${packs[0].info.label} packs can go in with this one.`);
+      if (pack.product !== packs[0].product) throw new Error(`${file.name} is a ${pack.info.label} pack. This one is for the ${packs[0].info.label}, and packs can only be merged with others for the same machine.`);
       if (!usable(pack).length) throw new Error(`${file.name} has no projects with notes in them.`);
       await readSounds(pack);
       if (mine !== round) return;                       // (another first pack was loaded meanwhile)
@@ -140,6 +150,7 @@ export function setupPicker({ $, el, setStatus, changed }) {
       await (ready = readSounds(pack));
       if (mine !== round) return false;
       packs = [pack];
+      $('add-label').textContent = `Add another ${pack.info.label} pack: drop it here, or `;
       chosen = usable(pack).filter((p) => !slots || slots.includes(p.slot)).slice(0, PROJECT_SLOTS).map((p) => ({ pack, slot: p.slot }));
       on = true;
       $('picker').hidden = false;

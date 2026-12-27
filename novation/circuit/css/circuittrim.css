@@ -83,7 +83,8 @@ html.simple #picker { display: none; }
 .porder li { display: flex; align-items: center; gap: 12px; padding: 6px 2px; border-bottom: 1px solid var(--line); }
 .porder li:last-child { border-bottom: 0; }
 .porder .what { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
-.porder .what b { font-weight: 600; }
+.porder .pname { font: 600 1rem var(--body); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; margin-left: -9px; width: 100%; max-width: 230px; }
+.porder .pname:hover, .porder .pname:focus { border-color: var(--accent); background: var(--panel); }
 .porder .tools { display: flex; gap: 4px; }
 .porder .tools button { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font: 600 1rem/1 var(--body); cursor: pointer; padding: 0; }
 .porder .tools button:hover:not(:disabled) { border-color: var(--accent); }
