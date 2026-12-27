@@ -1,50 +1,95 @@
-// Grid FX that work on time, on the whole mix: Beat Repeat, Reverser, Gater, in that order. An
-// AudioWorklet processor for js/rd/gridfx.js; GridFxCore has no Web Audio in it (tests/rd_fx.mjs).
+// The Rhythm's Grid FX, on the whole mix just before the Master Filter: an AudioWorklet processor for
+// js/rd/gridfx.js. GridFxCore has no Web Audio in it (tests/rd_fx.mjs). The settings come from
+// gridFxSettings() in js/rd/fxlaws.js, measured on the hardware on 27 Dec 2026.
 //
-// From the User Guide (Grid FX): Beat Repeat captures a short piece of the mix and repeats it,
-// Reverser plays the mix backwards piece by piece, Gater is a square LFO on the volume that
-// starts at full. None waits for the sequencer: they start when the pad is pressed. Not recorded
-// yet, so assumed: Beat Repeat captures the piece that starts at the press, Reverser turns round
-// the piece just before it, the Gater is open for half of each cycle.
+// Beat Repeat and Reverser start when the pad is pressed. The Gater and the Phaser's sweep don't: they
+// follow a clock that never stops. Assumed: that clock starts with the sequencer, and the effects come
+// in the order of their types.
 const HISTORY = 8;      // seconds of mix kept (a bar at 40 BPM is 6 s)
 const EDGE = 0.002;     // seconds of fade at each join, against clicks
+const FADE = 0.005;     // seconds for Digitise, Phaser and Vinyl Sim to come and go
+const FULL = 0.9;       // what the player gives a full-scale sample (js/rd/rplayer.js)
+const STAGES = 8;       // the Phaser's all-passes
+const LP = 1, HP = -1;
+// One crackle, at its peak 1.
+const CLICK = [0.09, 0.63, 1, 0.71, 0.68, 0.48, 0.37, 0.28, 0.2, 0.17, 0.09, 0.1, 0.03];
 
 export class GridFxCore {
-  constructor(rate) {
+  constructor(rate, random = Math.random) {
     this.rate = rate;
+    this.random = random;
     this.size = Math.ceil(HISTORY * rate);
     this.hist = [new Float32Array(this.size), new Float32Array(this.size)];
     this.pos = 0;           // samples seen
     this.edge = Math.max(1, Math.round(EDGE * rate));
-    this.fx = [null, null, null];
+    this.fx = Array(7).fill(null);
     this.idle = false;
     this.gate = 1;
+    this.beat = 0;
+    this.bpm = 120;
   }
-  // slot 0 Beat Repeat, 1 Reverser, 2 Gater; p = { secs, dry?, key } or null. The same key again
-  // (a tempo change) keeps the phase.
-  set(slot, p) {
-    const old = this.fx[slot];
-    if (!p) { this.fx[slot] = null; return; }
-    const len = Math.max(2 * this.edge + 2, Math.min(this.size - 1, Math.round(p.secs * this.rate)));
-    if (old && old.key === p.key && old.len === len) { old.dry = p.dry ?? 0; return; }
-    this.fx[slot] = { key: p.key, len, dry: p.dry ?? 0, n: 0, buf: slot < 2 ? [new Float32Array(len), new Float32Array(len)] : null };
-    this.idle = false;
+  // slots: seven entries by type, each settings with a key (its pad), or null.
+  set(slots, bpm) {
+    this.bpm = bpm;
+    slots.forEach((p, i) => this.setOne(i, p));
+  }
+  setOne(i, p) {
+    const old = this.fx[i];
+    if (!p) {
+      if (i < 4 || !old) this.fx[i] = null; else old.off = true;    // the others fade out
+      return;
+    }
+    if (i < 2) {
+      const len = Math.max(2 * this.edge + 2, Math.min(this.size - 1, Math.round((p.beats * 60 / this.bpm) * this.rate)));
+      if (old && old.key === p.key && old.len === len) { old.dry = p.dry ?? 0; return; }
+      this.fx[i] = { key: p.key, len, dry: p.dry ?? 0, n: 0, buf: [new Float32Array(len), new Float32Array(len)] };
+      this.idle = false;
+    } else if (i === 2) this.fx[i] = { ...p };
+    else this.fx[i] = { ...(old ?? this.fresh(i)), ...p, off: false };
+  }
+  fresh(i) {
+    if (i === 4) return { mix: 0, held: [0, 0], phase: 1 };
+    if (i === 5) return { mix: 0, z: [new Float64Array(STAGES), new Float64Array(STAGES)], last: [0, 0], a: null };
+    const n = Math.ceil(0.05 * this.rate);
+    return { mix: 0, line: [new Float32Array(n), new Float32Array(n)], w: 0, delay: 0, target: 0, next: 0, click: CLICK.length, amp: 0,
+      noise: new Float64Array(4), z: [new Float64Array(4), new Float64Array(4)] };
   }
   // The project stopped: a repeating piece ends; the next one is captured when it plays again.
   stop() { this.idle = true; }
-  start() { if (this.idle) { this.idle = false; for (const f of this.fx) if (f) f.n = 0; } }
+  start() { if (this.idle) { this.idle = false; for (const f of this.fx.slice(0, 2)) if (f) f.n = 0; } }
+  // Beat 0 of the clock is `samples` from now.
+  sync(samples) { this.beat = -samples * this.bpm / 60 / this.rate; }
 
   fade(i, len) { return Math.min(1, (i + 1) / this.edge, (len - i) / this.edge); }
 
   // One block, in place: L and R Float32Arrays.
   process(L, R) {
-    const [hl, hr] = this.hist, [rep, rev, gate] = this.idle ? [null, null, null] : this.fx;
+    const n = L.length, from = this.beat;
+    this.pieces(L, R);
+    if (this.fx[2] || this.gate < 1) this.gater(L, R, from);
+    for (const i of [4, 5, 6]) {
+      const f = this.fx[i];
+      if (!f) continue;
+      const x = [L.slice(), R.slice()], y = [L, R];
+      if (i === 4) this.digitise(f, y); else if (i === 5) this.phaser(f, y, from); else this.vinyl(f, y);
+      const step = (f.off ? -1 : 1) / (FADE * this.rate);
+      for (let k = 0; k < n; k++) {
+        f.mix = Math.max(0, Math.min(1, f.mix + step));
+        for (const c of [0, 1]) y[c][k] = x[c][k] + f.mix * (y[c][k] - x[c][k]);
+      }
+      if (f.off && f.mix <= 0) this.fx[i] = null;
+    }
+    this.beat += n * this.bpm / 60 / this.rate;
+  }
+
+  pieces(L, R) {
+    const [hl, hr] = this.hist, [rep, rev] = this.idle ? [null, null] : this.fx;
     for (let i = 0; i < L.length; i++) {
       let l = L[i], r = R[i];
       if (rep) {
         const k = rep.n % rep.len;
         if (rep.n < rep.len) { rep.buf[0][k] = l; rep.buf[1][k] = r; }
-        else { const g = this.fade(k, rep.len); l = rep.buf[0][k] * g + l * rep.dry; r = rep.buf[1][k] * g + r * rep.dry; }
+        else { const g = this.fade(k, rep.len) * (1 - rep.dry); l = rep.buf[0][k] * g + l * rep.dry; r = rep.buf[1][k] * g + r * rep.dry; }
         rep.n++;
       }
       // The Reverser's past is what went into it, so Beat Repeat's output is turned round too.
@@ -56,9 +101,7 @@ export class GridFxCore {
         l = rev.buf[0][k] * g; r = rev.buf[1][k] * g;
         rev.n++;
       }
-      const open = !gate || (gate.n++ % gate.len) < gate.len / 2 ? 1 : 0;
-      this.gate += Math.max(-1 / this.edge, Math.min(1 / this.edge, open - this.gate));
-      L[i] = l * this.gate; R[i] = r * this.gate;
+      L[i] = l; R[i] = r;
       this.pos++;
     }
   }
@@ -71,6 +114,109 @@ export class GridFxCore {
       }
     }
   }
+  // Where an LFO of `beats` stands, 0 to 1.
+  phase(beat, beats) { const p = (beat / beats) % 1; return p < 0 ? p + 1 : p; }
+
+  // Open for the first half of each cycle, shut for the second.
+  gater(L, R, from) {
+    const f = this.fx[2], step = this.bpm / 60 / this.rate;
+    for (let i = 0; i < L.length; i++) {
+      const open = !f || this.phase(from + i * step, f.beats) < 0.5 ? 1 : 0;
+      this.gate += Math.max(-1 / this.edge, Math.min(1 / this.edge, open - this.gate));
+      L[i] *= this.gate; R[i] *= this.gate;
+    }
+  }
+
+  // Fewer samples (each held, nothing smoothed) and coarser steps, with none at zero.
+  digitise(f, y) {
+    const hold = f.hold * this.rate, q = f.step * FULL;
+    for (let i = 0; i < y[0].length; i++) {
+      f.phase += 1 / hold;
+      const take = hold <= 1 || f.phase >= 1;
+      if (take) f.phase %= 1;
+      for (const c of [0, 1]) {
+        if (take) f.held[c] = y[c][i];
+        const v = f.held[c];
+        y[c][i] = q && v ? (Math.floor(v / q) + 0.5) * q : v;
+      }
+    }
+  }
+
+  // The all-pass coefficient at a point of the sweep (0 = still, about 1.56 = the top); at rates other than
+  // 48 kHz moved so that it turns at the same frequency.
+  phaserCoef(f, beat) {
+    const p = this.phase(beat, f.beats), tri = 1 - Math.abs(1 - 2 * p);
+    const a = Math.max(-0.6, 1 - f.centre - f.depth * tri * tri);
+    if (this.rate === 48000 || a > 0.9999) return Math.min(a, 0.9999);
+    const t = Math.tan(Math.min(Math.atan((1 - a) / (1 + a)) * 48000 / this.rate, 0.49 * Math.PI));
+    return (1 - t) / (1 + t);
+  }
+  // u = x + feedback * wet (a sample late); out = dry * u + 0.245 * wet; the same on both sides.
+  phaser(f, y, from) {
+    const n = y[0].length, step = this.bpm / 60 / this.rate, dry = 0.497 - 0.212 * f.feedback;
+    for (let s = 0; s < n; s += 32) {
+      const m = Math.min(32, n - s), a0 = f.a ?? this.phaserCoef(f, from + s * step), a1 = this.phaserCoef(f, from + (s + m) * step);
+      for (const c of [0, 1]) {
+        const z = f.z[c];
+        let last = f.last[c];
+        for (let i = 0; i < m; i++) {
+          const a = a0 + (a1 - a0) * i / m, u = y[c][s + i] + f.feedback * last;
+          let w = u;
+          for (let k = 0; k < STAGES; k++) { const o = z[k] - a * w; z[k] = w + a * o; w = o; }
+          last = w;
+          y[c][s + i] = dry * u + 0.245 * w;
+        }
+        f.last[c] = last;
+      }
+      f.a = a1;
+    }
+  }
+
+  // Wobble (a delay that wanders to a new place about twice a second), crackle and hiss, then the filter,
+  // which also narrows the sides. Assumed: crackle and hiss go through the filter.
+  vinyl(f, y) {
+    const { rate, random } = this, n = f.line[0].length, ease = 1 / rate;
+    const lp = f.filter ? biquad(LP, f.lp, f.q, rate) : null, hp = f.filter ? biquad(HP, f.hp, f.q, rate) : null;
+    for (let i = 0; i < y[0].length; i++) {
+      if (f.next-- <= 0) { f.next = (0.35 + 0.36 * random()) * rate; f.target = random() * f.wobble; }
+      f.delay += (Math.min(f.target, f.wobble) - f.delay) * ease;
+      if (f.click >= CLICK.length && random() < 1.54 / rate) { f.click = 0; f.amp = random() < 0.5 ? -1 : 1; }
+      const click = f.click < CLICK.length ? CLICK[f.click++] * f.amp * f.crackle * FULL : 0;
+      const both = 0.763 * (2 * random() - 1), s = [0, 0];
+      for (const c of [0, 1]) {
+        const line = f.line[c];
+        line[f.w] = y[c][i];
+        const d = f.delay * rate, k = Math.floor(d), t = d - k, p = (j) => line[(f.w - k - j + 2 * n) % n];
+        let v = p(0);
+        if (d > 0) {      // Hermite between the samples (the newest one twice when the delay is under one)
+          const xm = k ? p(-1) : p(0), x0 = p(0), x1 = p(1), x2 = p(2), c1 = (x1 - xm) / 2, c2 = xm - 2.5 * x0 + 2 * x1 - x2 / 2, c3 = (x2 - xm) / 2 + 1.5 * (x0 - x1);
+          v = ((c3 * t + c2) * t + c1) * t + x0;
+        }
+        // Hiss: white, falling gently above about 6 kHz.
+        const h = both + 0.647 * (2 * random() - 1), g = 0.8 * h + 0.2 * f.noise[c], soft = (g + f.noise[c]) / 2;
+        f.noise[c] = g;
+        s[c] = v + click + soft * f.hiss * FULL * HISS;
+      }
+      f.w = (f.w + 1) % n;
+      if (f.filter) {
+        const mid = (s[0] + s[1]) / 2, side = (s[0] - s[1]) / 2 * f.side;
+        s[0] = mid + side; s[1] = mid - side;
+        for (const c of [0, 1]) s[c] = run(hp, f.z[c], 2, run(lp, f.z[c], 0, s[c]));
+      }
+      y[0][i] = s[0]; y[1][i] = s[1];
+    }
+  }
+}
+const HISS = 2.72;      // makes the hiss's RMS level what the settings say
+function biquad(kind, hz, q, rate) {
+  const w = 2 * Math.PI * Math.min(hz, 0.49 * rate) / rate, al = Math.sin(w) / 2 / q, c = Math.cos(w), a0 = 1 + al, b = (1 - kind * c) / 2 / a0;
+  return { b, b1: kind * 2 * b, a1: -2 * c / a0, a2: (1 - al) / a0 };
+}
+function run(f, z, k, x) {
+  const y = f.b * x + z[k];
+  z[k] = f.b1 * x - f.a1 * y + z[k + 1];
+  z[k + 1] = f.b * x - f.a2 * y;
+  return y;
 }
 
 if (typeof registerProcessor === 'function') {
@@ -79,9 +225,10 @@ if (typeof registerProcessor === 'function') {
       super();
       this.core = new GridFxCore(sampleRate);
       this.port.onmessage = ({ data }) => {
-        if (data.set) data.set.forEach((p, i) => this.core.set(i, p));
+        if (data.set) this.core.set(data.set, data.bpm);
         if (data.stop) this.core.stop();
         if (data.start) this.core.start();
+        if (data.beat0 != null) this.core.sync((data.beat0 - currentTime) * sampleRate);
       };
     }
     process([input], [output]) {

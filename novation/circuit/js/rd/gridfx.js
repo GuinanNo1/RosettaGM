@@ -1,12 +1,12 @@
 // Grid FX pads: which are held or latched, and the sound of the ones the browser can play
-// (js/rd/gridfx-worklet.js, put between the mixer and the output the first time it is needed).
+// (js/rd/gridfx-worklet.js, put into the mix before the Master Filter the first time it is needed).
 //
 // As the User Guide: a pad's effect runs while it is held, or stays on with Latch (pad 16);
 // different types run together; of two pads of one type the last pressed counts, and letting it go
 // brings the other back; one latched pad per type. Nothing here changes the project.
-import { gridFxTiming } from './fxlaws.js?v=20261224g';
+import { gridFxSettings } from './fxlaws.js?v=20261227a';
 
-const WORKLET = new URL('./gridfx-worklet.js?v=20261224g', import.meta.url);
+const WORKLET = new URL('./gridfx-worklet.js?v=20261227a', import.meta.url);
 
 export class GridFx {
   // o: { slots() -> the project's 16 x 7 bytes, tempo() -> BPM, onChange }
@@ -47,30 +47,31 @@ export class GridFx {
   update() { this.apply(); this.o.onChange?.(); }
   // Send the pads that count to the sound; also after a tempo change.
   async apply() {
-    const set = [null, null, null], beat = 60 / this.o.tempo();
+    const set = Array(7).fill(null);
     for (const i of this.active()) {
-      const t = gridFxTiming(this.o.slots()?.[i]);
-      if (t) set[t.type] = { secs: t.beats * beat, dry: t.dry, key: i };
+      const t = gridFxSettings(this.o.slots()?.[i]);
+      if (t) set[t.type] = { ...t, key: i };
     }
     this.want = set;
     if (!this.node && !set.some(Boolean)) return;
-    if (await this.prepare()) this.node.port.postMessage({ set: this.want });
+    const fresh = !this.node;       // it missed the start of the project
+    if (await this.prepare()) this.node.port.postMessage({ set: this.want, bpm: this.o.tempo(), ...(fresh && { beat0: this.beat0 }) });
   }
   // Load the processor and put it in the output. False when the browser can't.
   prepare() {
     this.ready ??= (async () => {
-      const ctx = this.player.ensure(), out = this.player.mixer.out;
+      const ctx = this.player.ensure();
       try {
         await ctx.audioWorklet.addModule(WORKLET);
         const node = new AudioWorkletNode(ctx, 'rhythm-grid-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit' });
-        node.connect(this.player.master);
-        out.disconnect();
-        out.connect(node);
+        this.player.mixer.insert(node);
         this.node = node;
         return true;
       } catch { return false; }
     })();
     return this.ready;
   }
+  // The project's first beat falls at `time` (audio clock): the Gater and the Phaser keep to its beat.
+  started(time) { this.beat0 = time; this.node?.port.postMessage({ beat0: time }); }
   playing(on) { this.node?.port.postMessage(on ? { start: true } : { stop: true }); }
 }

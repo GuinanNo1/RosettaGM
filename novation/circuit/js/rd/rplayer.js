@@ -7,9 +7,10 @@
 // Measured on the hardware (docs/circuit-rhythm-calibration.md, 19 Dec 2026, and calibration set
 // 9): Tune (0.2 semitone a step), Start and Length (linear across the sample), Slope, the HP and
 // LP cutoffs, Resonance (LP only), velocity and level (linear amplitude), pan (linear balance),
-// sends (linear), Distortion (level and harmonics, js/rd/fxlaws.js).
-import { Player } from '../player.js?v=20261219mo';
-import { distortionCurve } from './fxlaws.js?v=20261224g';
+// sends (linear). Distortion, reverb, delay and Grid FX: js/rd/fxlaws.js, 27 Dec 2026.
+import { Player } from '../player.js?v=20261227a';
+import { distortionCurve } from './fxlaws.js?v=20261227a';
+import { RhythmMixer } from './rmixer.js?v=20261227a';
 import { rhythmTuneSemis } from '../c2c/macros.js';
 
 export const MACRO_KEYS = ['tune', 'start', 'length', 'slope', 'distortion', 'hp', 'lp', 'resonance'];
@@ -66,6 +67,7 @@ export class RhythmPlayer extends Player {
     this.mixer.apply(rmix);
     this.synths = [null, null];
   }
+  makeMixer(ctx, out) { return new RhythmMixer(ctx, out); }
   ensure() {
     if (!this.ctx) {
       super.ensure();
@@ -122,14 +124,15 @@ export class RhythmPlayer extends Player {
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.playbackRate.value = rate;
-    // Chain: source -> HP -> LP -> distortion -> gain (velocity, slope) -> track strip.
+    // Chain: source -> distortion -> HP -> LP -> gain (velocity, slope) -> track strip (measured: velocity,
+    // level and the LP filter all come after Distortion; the HP filter is taken to sit with the LP).
     let node = src;
+    const curve = distortionCurve(m.distortion);
+    if (curve) { const sh = ctx.createWaveShaper(); sh.curve = curve; sh.oversample = '2x'; node.connect(sh); node = sh; }
     const hp = hpHz(m.hp);
     if (hp) { const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = Math.min(hp, ctx.sampleRate / 2.1); f.Q.value = 0.707; node.connect(f); node = f; }
     const lp = lpHz(m.lp);
     if (lp || m.resonance > 0) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.min(lp ?? 20000, ctx.sampleRate / 2.1); f.Q.value = resonanceQ(m.resonance); node.connect(f); node = f; }
-    const curve = distortionCurve(m.distortion);
-    if (curve) { const sh = ctx.createWaveShaper(); sh.curve = curve; sh.oversample = '2x'; node.connect(sh); node = sh; }
     const g = ctx.createGain();
     const peak = (e.vel / 127) * 0.9;
     const atk = slopeAttack(m.slope);

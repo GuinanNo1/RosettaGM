@@ -55,8 +55,8 @@ Both are linear across the sample: start = `v/127` of the sample and length = `v
 The THD row was corrected on 24 Dec 2026: the analysis had read it 1.31 times too high (3, 8, 15, 25, 36, 47, 54, 56). Corrected,
 it agrees with calibration set 9 (`circuit-rhythm-format.md`), recorded separately, to 0.3 dB. At 127 the sine is
 almost a square wave (harmonics 2-10 of a square are 43%), 4 dB louder than the clean sine: a clipper whose
-ceiling stays near the sine's peak. RhythmDECK 0.11 follows both rows (`js/rd/fxlaws.js`); the
-exact shape of the curve, and whether velocity comes before it, are in the next recording.
+ceiling stays near the sine's peak. The exact
+curve is under Effects below.
 
 ## FX sends (CC 31 reverb, CC 32 delay)
 Both are **linear amplitude** (+6 dB per doubling), at the SWEEPS project's reverb and delay settings and 60 BPM.
@@ -72,11 +72,40 @@ Below 64 it is a low-pass and above 64 a high-pass. At the default resonance the
 - LP: `Hz ~ 749 * 2^((v - 32) / 6.8)`. HP: `Hz ~ 944 * 2^((v - 96) / 7.1)`. That is twice as steep per step as the track filters.
 - The extremes: 0 is about -70 dB (closed) and 127 about -9 dB on noise.
 
-## Next recording: the effects
-`tools/rhythm-calibration/calibrate_fx.py` (24 Dec 2026, run against a simulated Rhythm, not yet on the hardware):
-268 takes, about 23 minutes, after a set-up check. Reverb type, decay, damping and presets; delay time, sync,
-feedback, width, ratio, slew and presets; Distortion against velocity, level and the filter; all seven Grid FX.
-`analyse_fx.py` then writes `fx_rec/rhythm-fx.json.gz`, enough to fit the laws from.
+## Effects (recorded 27 Dec 2026)
+`tools/rhythm-calibration/calibrate_fx.py` on Ian's Circuit Rhythm: 268 takes, project at 90 BPM. The laws are in
+`js/rd/fxlaws.js` (RhythmDECK 0.12), the numbers they are checked against in `tests/rd_fx.mjs`. 33 takes used the wrong
+settings (Auto Filter's amount counts from 64 = no sweep; damping 0 = no reverb), so the script asks for 52 takes again
+(about 6 minutes; it keeps the good ones). Recordings and summary stay on Ian's Mac.
+
+**Distortion.** `y = (1 + k) x / (1 + k |x| / 0.568)`, x = sample value (full scale 1), k from the table `DIST`. All
+harmonics to the 9th within 0.7 dB at nine settings. A tanh curve is wrong: its high harmonics are far too weak. It comes
+straight after the sample: velocity, level and the LP filter change its result without changing its harmonics' make-up.
+
+**Reverb.** The tail falls at `type scale * (decay rate + extra per band from damping)` dB a second. Decay at 64, damping
+64, about 1 kHz: 0.34, 0.64, 0.74, 1.22, 1.22, 2.0 s for the six types. High damping is bright; damping 0 is silent.
+Starts after 23, 37, 11, 51, 25, 133 ms. Left and right are unrelated for every type. Model against recordings: about
+1.2 dB RMS below 4 kHz, 2 to 2.5 dB above; at decay under 16 the tail is up to 6 dB too quiet.
+
+**Delay.** One line a side, each fed by its own side; the first echo is as loud as the dry sound.
+Free time = 5.341 ms a step (127 = 0.678 s, the longest). Sync 1-19 are note values, one that doesn't fit plays as the
+longest that does; 20-35 play as 1/32 triplets. Each trip: times feedback / 128, turned upside down, and about 2.9 dB off above
+11 kHz. L/R Ratio moves only each side's first echo; the later ones all follow after the full time. Width 0 = both
+sides equal. Slew: the time moves at a steady `0.262 * e^(-0.0467 (v - 64))` seconds of delay a second.
+
+**Grid FX**, before the Master Filter:
+- Beat Repeat starts at the press; the first piece passes, then repeats. Wet/Dry 127 = fully dry.
+- Reverser starts at the press; rates 0-3 are pieces of 1/16, 1/8, 1/4 and 1/2.
+- Gater is open for half of each cycle and does not start at the press.
+- Digitise holds each value for (sample rate + 1) / 2 samples of 48 kHz, unsmoothed; steps of (bits + 1) / 1000 of full scale, none at zero.
+- Phaser: eight first-order all-passes with feedback; the sweep is a triangle squared, downwards from the centre. Rates 1-9 are
+  1/16T, 1/16, 1/8T, 1/8, 1/4T, 1/4, 1/2, 1 bar, 2 bars. Within 1 dB below 6 kHz; with feedback, notches above that are up to 8 dB too deep.
+- Vinyl Sim: a resonant LP with an HP and narrowed sides; wobble is a delay wandering over up to 22 ms; about 1.5 crackles a
+  second whatever the setting; hiss up to -51.5 dBFS (RMS).
+
+Still open, all in the 52 takes: Auto Filter, the order of the Grid FX, whether the Gater and Phaser follow the
+sequencer (assumed), whether crackle and hiss go through Vinyl Sim's filter (assumed), Phaser rates 10-13 (assumed to
+go on doubling), damping under 32, and the reverb with a mono sample.
 
 Controls, from the Programmer's Reference Guide v5.2, all on channel 16:
 - NRPN 1:n: delay time 6, sync 7, feedback 8, width 9, L/R ratio 10, slew 11; reverb type 18, decay 19, damping 20; FX bypass 21; master compressor on/off 22, attack 23, release 24.
@@ -87,5 +116,5 @@ Controls, from the Programmer's Reference Guide v5.2, all on channel 16:
   Vinyl filter 61, wobble 62, crackle 63, hiss 65 (all 64).
 - In a project (tail +952) the values after the type are, in order: Beat Repeat rate, wet/dry; Reverser rate; Gater rate; Auto Filter rate, type, frequency, shape, amount, resonance; Digitise bits, sample rate; Phaser rate, depth, feedback; Vinyl filter, wobble, crackle, hiss.
 
-## Not measured, and not in that script
+## Not measured
 The Dipper (side-chain), playback modes and reverse, and the master compressor.

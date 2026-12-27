@@ -12,8 +12,8 @@
 import { readProject, isEmpty } from '../pack.js?v=20261218rd';
 import { songOf, renderSong, STEP_TICKS, PPQ } from '../song.js?v=20261218rd';
 import { writeRhythm, NO_SAMPLE } from '../rhythm.js?v=20261224w';
-import { RhythmPlayer, MACRO_KEYS } from './rplayer.js?v=20261224g';
-import { GridFx } from './gridfx.js?v=20261224g';
+import { RhythmPlayer, MACRO_KEYS } from './rplayer.js?v=20261227a';
+import { GridFx } from './gridfx.js?v=20261227a';
 import { DELAY_PRESETS, REVERB_PRESETS, SIDECHAIN_PRESETS } from '../fx.js';
 
 export const ROW = { sample: 0, mode: 1, reverse: 2, choke: 3, slice: 4, slices: 5, macros: 10, level: 26, pan: 27, reverb: 28, delay: 29, sc: 32 };
@@ -264,6 +264,7 @@ export class RhythmProject {
     this.player.ensure();
     this.applyMix();
     await this.player.play(events, { from, length: loop * reps });
+    this.gridFx.started(this.player.startTime);
     this.player.applyGains();
   }
   setMasterFilter(v) { this.masterFilter = v; this.applyFilter(); }

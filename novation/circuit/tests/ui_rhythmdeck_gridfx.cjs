@@ -1,4 +1,5 @@
-// RhythmDECK 0.11: Grid FX pads (hold, Latch, one per type) and that they change the sound.
+// RhythmDECK 0.12: Grid FX pads (hold, Latch, one per type), that they change the sound, and the
+// reverb and delay in the browser against the numbers in tests/rd_fx.mjs.
 // Needs `python3 -m http.server 8765` running in the repo root.
 // node tests/ui_rhythmdeck_gridfx.cjs <pack with Grid FX, e.g. VoodooFX> [out dir]
 const { chromium } = require('playwright');
@@ -34,16 +35,34 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     await pad(9).click(); check(String(await on()) === '9', 'Latch: stays on');
     await pad(11).click(); check(String(await on()) === '11', 'a second Gater takes over');
     await pad(3).click(); check(String((await on()).sort()) === '11,3', 'Beat Repeat runs with it');
-    await p.screenshot({ path: path.join(out, `rhythmdeck-0.11-gridfx-${scheme}.png`) });
+    await p.screenshot({ path: path.join(out, `rhythmdeck-0.12-gridfx-${scheme}.png`) });
     await pad(3).click(); await pad(11).click(); check(!(await on()).length, 'pressed again: off');
-    await pad(8).click(); check(!(await on()).length, 'Phaser: only a message');
+    await pad(8).click(); check(String(await on()) === '8', 'Phaser plays'); await pad(8).click();
+    // The mixer itself, rendered: a click through one strip's sends.
+    const heard = await p.evaluate(async () => {
+      const { RhythmMixer } = await import('/novation/circuit/js/rd/rmixer.js?v=20261227a');
+      const base = window.rhythmdeck.proj.player.mixer.mix;
+      const render = async (reverb, delay) => {
+        const c = new OfflineAudioContext(2, 48000 * 3, 48000), m = new RhythmMixer(c, c.destination);
+        m.apply({ ...base, tempo: 90, bypass: false, filter: { cutoff: 64, resonance: 30 }, reverb: { type: 2, decay: 64, damping: 64 }, delay: { time: 32, sync: 0, feedback: 64, width: 127, ratio: 0, slew: 5 },
+          tracks: base.tracks.map((t) => ({ ...t, level: 127, pan: 64, reverb, delay, sidechain: null })) });
+        const b = c.createBuffer(1, 4800, 48000); b.getChannelData(0).forEach((_, i, d) => { d[i] = 0.5 * Math.sin(2 * Math.PI * 1000 * i / 48000); });
+        const s = c.createBufferSource(); s.buffer = b; s.connect(m.strips[0].input); s.start(1);
+        const o = await c.startRendering();
+        return (ch, a, z) => { const d = o.getChannelData(ch); let q = 0; for (let i = Math.round(a * 48000); i < z * 48000; i++) q += d[i] ** 2; return Math.sqrt(q / ((z - a) * 48000)); };
+      };
+      const db = (x) => 20 * Math.log10(x), e = await render(0, 127), r = await render(127, 0);
+      return { one: db(e(0, 1.19, 1.25) / e(0, 1.02, 1.08)), two: db(e(1, 1.361, 1.421) / e(0, 1.02, 1.08)), tail: db(r(0, 1.2, 1.3) / r(0, 1.45, 1.55)), wet: db(r(0, 1.12, 1.2) / e(0, 1.02, 1.08)) };
+    });
+    check(Math.abs(heard.one) < 0.5 && Math.abs(heard.two + 6) < 0.6, `Delay: echoes at ${heard.one.toFixed(1)} and ${heard.two.toFixed(1)} dB (0 and -6)`);
+    check(heard.tail > 15 && heard.tail < 27 && heard.wet < 0 && heard.wet > -30, `Reverb: ${heard.tail.toFixed(1)} dB down in 0.25 s (about 21), starts at ${heard.wet.toFixed(1)} dB`);
     // The sound: a steady tone through the mixer, with the Gater on.
     const quiet = await p.evaluate(async () => {
       const { proj } = window.rhythmdeck, pl = proj.player, c = pl.ensure();
       await c.resume();
       const o = c.createOscillator(), an = c.createAnalyser(); an.fftSize = 256;
       o.connect(pl.mixer.bus); o.start();
-      const share = async () => { const src = proj.gridFx.node ?? pl.mixer.out; src.connect(an); let q = 0, n = 0; const buf = new Float32Array(256), end = c.currentTime + 1.5; while (c.currentTime < end) { an.getFloatTimeDomainData(buf); n++; if (Math.max(...buf.map(Math.abs)) < 0.01) q++; await new Promise((r) => setTimeout(r, 4)); } src.disconnect(an); return q / n; };
+      const share = async () => { const src = pl.mixer.out; src.connect(an); let q = 0, n = 0; const buf = new Float32Array(256), end = c.currentTime + 1.5; while (c.currentTime < end) { an.getFloatTimeDomainData(buf); n++; if (Math.max(...buf.map(Math.abs)) < 0.01) q++; await new Promise((r) => setTimeout(r, 4)); } src.disconnect(an); return q / n; };
       const before = await share();
       proj.gridFx.press(9); await new Promise((r) => setTimeout(r, 100));
       const during = await share();
