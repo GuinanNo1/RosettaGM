@@ -9,8 +9,8 @@
 // LP cutoffs, Resonance (LP only), velocity and level (linear amplitude), pan (linear balance),
 // sends (linear). Distortion, reverb, delay and Grid FX: js/rd/fxlaws.js, 27 Dec 2026.
 import { Player } from '../player.js?v=20261227a';
-import { distortionCurve } from './fxlaws.js?v=20261227a';
-import { RhythmMixer } from './rmixer.js?v=20261227a';
+import { distortionCurve } from './fxlaws.js?v=20261227b';
+import { RhythmMixer } from './rmixer.js?v=20261227b';
 import { rhythmTuneSemis } from '../c2c/macros.js';
 
 export const MACRO_KEYS = ['tune', 'start', 'length', 'slope', 'distortion', 'hp', 'lp', 'resonance'];

@@ -1,7 +1,7 @@
 // RhythmDECK's mixer: js/pw/mixer.js (strips, sends, side chains, Master Filter) with the Circuit Rhythm's
 // own reverb and delay (laws in js/rd/fxlaws.js), and a place for the Grid FX before the Master Filter.
 import { Mixer } from '../pw/mixer.js?v=20261227a';
-import { rhythmDelay, reverbImpulse, DELAY_SHELF } from './fxlaws.js?v=20261227a';
+import { rhythmDelay, reverbImpulse, DELAY_SHELF } from './fxlaws.js?v=20261227b';
 
 export class RhythmMixer extends Mixer {
   constructor(ctx, destination) {
