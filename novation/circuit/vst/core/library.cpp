@@ -57,6 +57,12 @@ void Library::scan() {
   if (files.size() > 128) files.resize(128);
   std::lock_guard<std::mutex> g(m_); view_.folder = files; view_.folderPath = where; version_++;
 }
+// A saved pack that has moved (its folder was renamed, say): the one with the same name in the pack folder.
+static std::string found(const std::string& path, const std::vector<std::string>& folder) {
+  std::error_code ec; const fs::path p = fs::u8path(path); if (path.empty() || fs::exists(p, ec)) return path;
+  for (auto& f : folder) if (fs::u8path(f).filename() == p.filename()) return f;
+  return path;
+}
 // One look at what is wanted; true when something was loaded.
 bool Library::step() {
   if (rescan_.exchange(false)) scan();
@@ -65,8 +71,8 @@ bool Library::step() {
   std::string message; std::shared_ptr<const Pack> p = cur_;
   if (again || wantIndex != curIndex_ || !cur_) {
     std::string path; bool missing = false;
-    if (savedIndex >= 0 && savedIndex == wantIndex) path = savedPath;            // as the host's project had it, whatever the folder holds now
-    else if (wantIndex > 0) { if (wantIndex <= (int)folder.size()) path = folder[wantIndex - 1]; else { missing = true; message = folder.empty() ? "No packs in the CircuitVST Packs folder yet." : "The folder has " + std::to_string(folder.size()) + " packs."; } }
+    if (savedIndex >= 0 && savedIndex == wantIndex) path = found(savedPath, folder);   // as the host's project had it, whatever the folder holds now
+    else if (wantIndex > 0) { if (wantIndex <= (int)folder.size()) path = folder[wantIndex - 1]; else { missing = true; message = folder.empty() ? "No packs in the TraxVST Packs folder yet." : "The folder has " + std::to_string(folder.size()) + " packs."; } }
     else path = file;
     if (missing) { if (!p) p = readPack(BUILTIN_PACK, BUILTIN_PACK_SIZE, ""); }
     else if (again || path != curPath_ || !p) {

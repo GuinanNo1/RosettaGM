@@ -1,4 +1,4 @@
-// CircuitVST: the Circuit's project mixer (js/pw/mixer.js with the measured laws of
+// TraxVST: the Circuit's project mixer (js/pw/mixer.js with the measured laws of
 // js/pw/mixlaws.js): eight strips with level, balance, sends, side-chain duck and (Tracks drums)
 // EQ and distortion, then the reverb, the delay and the master filter.
 #pragma once

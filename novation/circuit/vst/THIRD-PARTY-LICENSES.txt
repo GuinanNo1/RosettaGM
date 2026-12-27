@@ -1,4 +1,4 @@
-CircuitVST is part of RosettaGM (https://github.com/GuinanNo1/RosettaGM), MPL-2.0. It contains work under these licences.
+TraxVST is part of RosettaGM (https://github.com/GuinanNo1/RosettaGM), MPL-2.0. It contains work under these licences.
 
 
 ======== circuit-tracks-tools (synth voice design) ========
@@ -183,9 +183,9 @@ from Tavmjong Bah. For further information, contact: tavmjong @ free
 . fr.
 
 ========================================================================
-Maschine+ screen page (CircuitVST setup.html): follows the panel example of
+Maschine+ screen page (TraxVST setup.html): follows the panel example of
 github.com/NativeInstruments/claude, Copyright (c) 2026 inMusic NI GmbH,
-changed for CircuitVST. Apache License 2.0:
+changed for TraxVST. Apache License 2.0:
 ========================================================================
 
                                  Apache License

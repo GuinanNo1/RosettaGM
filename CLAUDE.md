@@ -47,6 +47,8 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
   writer; handoff `ableton/move/docs/ep2move-status.md`.
   Effects (Default Reverb unless picked under Advanced) go through `M2M.fxDevice` / `addKitSend` / `addInsert` in `m2m-core.js`;
   templates `ableton/move/data/move-fx-templates.json`.
+- TraxMOVE (`novation/circuit/vst/schwung/`, 0.2, 27 Dec 2026; a Schwung module, untested on a Move; was CircuitGM 0.1): Circuit packs with scene chains on the
+  Move, on TraxVST's engine. Handoff `ableton/move/docs/traxmove-handoff.md`; study `tracks-synth-schwung.md`.
 - After a MoveGM rebuild: copy `movegm-manifest.json` to `ableton/move/data/`, run
   `python3 ableton/move/tools/make_m2m_manifest.py`, bump MIDI2Move's version.
 - Circuit2Move (`ableton/move/circuit2move/`, alpha 0.3, 6 Dec 2026; one Set per song via `M2M.fitScenes`, reverb via `M2M.addKitSend`/`addInsert`, both shared with EP2Move): `ableton/move/js/c2mv-core.js` reads packs with
@@ -210,7 +212,7 @@ hardware recordings stay local; the repo only describes the method.
 - `novation/circuit/docs/circuit-tracks-file-formats.md`,
   `novation/circuit/docs/circuit-rhythm-format.md`: file formats, byte offsets, what
   has been confirmed on the hardware.
-- `novation/circuit/docs/circuitvst-handoff.md`: CircuitVST (`novation/circuit/vst/`, 0.2.1, 27 Dec 2026; Maschine+ screens in `vst/maschine/`), the C++ plugin for
+- `novation/circuit/docs/traxvst-handoff.md`: TraxVST (`novation/circuit/vst/`, 0.3, 27 Dec 2026, was CircuitVST; Maschine+ screens in `vst/maschine/`), the C++ plugin for
   Tracks and Rhythm packs. Its mixer, drum and sample laws are a port of the DECKs': change both together.
 - `novation/circuit/docs/time-signature-handoff.md`: 12/8 and odd meters in MIDI2Circuit and
   MIDI2Rhythm (already bar-aligned), project switching on the Tracks, the parked "one pattern
@@ -240,6 +242,8 @@ hardware recordings stay local; the repo only describes the method.
   Capitals in titles, menus and text; URLs, file names and storage keys stay
   lower case (`tracksdeck/`, `circuitgm-tracksdeck-*`). Planned modules have
   "Coming soon" placeholder pages and "(soon)" menu entries.
+- Trax names (27 Dec 2026, Ian): things that emulate a Circuit are **TraxVST** and **TraxMOVE** (MiniTrax on the FM-1), subtitle
+  "Plays Circuit Tracks and Rhythm packs". "Circuit" in a tool's name is for tools that make or read files for the Circuit.
 - Not affiliated with Novation, Focusrite or Ableton. GeneralUser GS (S.
   Christian Collins) is credited wherever its samples are used; commercial
   Move packs on Ian's Mac are research only, never copied.

@@ -1,4 +1,4 @@
-// CircuitVST: finds packs, reads them on a thread of its own and hands their projects to the
+// TraxVST: finds packs, reads them on a thread of its own and hands their projects to the
 // engine; also what the plugin saves with a host's project.
 #pragma once
 #include <atomic>

@@ -2,7 +2,7 @@
 // A stand-in for Maschine's own drawing: the font is another one, so widths are a guide only.
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const [out, png, ...names] = process.argv.slice(2), dir = path.join(__dirname, '../maschine');
-const rules = [...fs.readFileSync(dir + '/CircuitVSTPage.txt', 'utf8').matchAll(/^Label\.(\w+)(?:\[(\w+)=(\w+)\])? \{ (.*) \}$/gm)].map(m => ({ cls: m[1], a: m[2], v: m[3], p: Object.fromEntries(m[4].split(/;\s*/).filter(Boolean).map(x => [x.slice(0, x.indexOf(':')), x.slice(x.indexOf(':') + 2)])) }));
+const rules = [...fs.readFileSync(dir + '/TraxVSTPage.txt', 'utf8').matchAll(/^Label\.(\w+)(?:\[(\w+)=(\w+)\])? \{ (.*) \}$/gm)].map(m => ({ cls: m[1], a: m[2], v: m[3], p: Object.fromEntries(m[4].split(/;\s*/).filter(Boolean).map(x => [x.slice(0, x.indexOf(':')), x.slice(x.indexOf(':') + 2)])) }));
 const pic = u => 'data:image/png;base64,' + fs.readFileSync(dir + '/pictures/' + u.match(/([^/]+)"\)/)[1]).toString('base64');
 const draw = w => {
   if (!w.visible) return '';

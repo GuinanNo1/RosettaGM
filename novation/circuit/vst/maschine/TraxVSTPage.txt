@@ -1,4 +1,4 @@
-// CircuitVST PAGE (written by draw.py in github.com/GuinanNo1/RosettaGM, novation/circuit/vst/maschine)
+// TraxVST PAGE (written by draw.py in github.com/GuinanNo1/RosettaGM, novation/circuit/vst/maschine)
 
 Label.CvBack { width: 480; height: 272; }
 Label.CvKnob { width: 58; height: 58; }
@@ -13,36 +13,36 @@ Label.CvTabText[ink=dark] { foreground-color: rgb(17, 17, 17); }
 Label.CvTabText[ink=dim] { foreground-color: rgb(190, 192, 202); }
 Label.CvPadText[ink=dark] { foreground-color: rgb(17, 17, 17); }
 Label.CvPadText[ink=dim] { foreground-color: rgb(94, 97, 107); }
-Label.CvBack[skin=tracks] { image: url("Maschine/HW/MH1071/CircuitVST/tracks-back.png"); }
-Label.CvTab[skin=tracks] { image: url("Maschine/HW/MH1071/CircuitVST/tracks-tabs.png"); animations: 24; }
-Label.CvPad[skin=tracks] { image: url("Maschine/HW/MH1071/CircuitVST/tracks-pads.png"); animations: 45; }
+Label.CvBack[skin=tracks] { image: url("Maschine/HW/MH1071/TraxVST/tracks-back.png"); }
+Label.CvTab[skin=tracks] { image: url("Maschine/HW/MH1071/TraxVST/tracks-tabs.png"); animations: 24; }
+Label.CvPad[skin=tracks] { image: url("Maschine/HW/MH1071/TraxVST/tracks-pads.png"); animations: 45; }
 Label.CvName[skin=tracks] { foreground-color: rgb(165, 167, 178); }
 Label.CvValue[skin=tracks] { foreground-color: rgb(241, 241, 245); }
-Label.CvKnob[skin=trackst1] { image: url("Maschine/HW/MH1071/CircuitVST/tracks-knob-t1.png"); animations: 64; }
-Label.CvKnob[skin=trackst2] { image: url("Maschine/HW/MH1071/CircuitVST/tracks-knob-t2.png"); animations: 64; }
-Label.CvKnob[skin=trackst3] { image: url("Maschine/HW/MH1071/CircuitVST/tracks-knob-t3.png"); animations: 64; }
-Label.CvKnob[skin=trackst4] { image: url("Maschine/HW/MH1071/CircuitVST/tracks-knob-t3.png"); animations: 64; }
-Label.CvKnob[skin=trackst5] { image: url("Maschine/HW/MH1071/CircuitVST/tracks-knob-t5.png"); animations: 64; }
-Label.CvKnob[skin=trackst6] { image: url("Maschine/HW/MH1071/CircuitVST/tracks-knob-t5.png"); animations: 64; }
-Label.CvKnob[skin=trackst7] { image: url("Maschine/HW/MH1071/CircuitVST/tracks-knob-t5.png"); animations: 64; }
-Label.CvKnob[skin=trackst8] { image: url("Maschine/HW/MH1071/CircuitVST/tracks-knob-t5.png"); animations: 64; }
-Label.CvKnob[skin=tracksamber] { image: url("Maschine/HW/MH1071/CircuitVST/tracks-knob-t3.png"); animations: 64; }
-Label.CvKnob[skin=tracksgrey] { image: url("Maschine/HW/MH1071/CircuitVST/tracks-knob-grey.png"); animations: 64; }
-Label.CvBack[skin=rhythm] { image: url("Maschine/HW/MH1071/CircuitVST/rhythm-back.png"); }
-Label.CvTab[skin=rhythm] { image: url("Maschine/HW/MH1071/CircuitVST/rhythm-tabs.png"); animations: 24; }
-Label.CvPad[skin=rhythm] { image: url("Maschine/HW/MH1071/CircuitVST/rhythm-pads.png"); animations: 45; }
+Label.CvKnob[skin=trackst1] { image: url("Maschine/HW/MH1071/TraxVST/tracks-knob-t1.png"); animations: 64; }
+Label.CvKnob[skin=trackst2] { image: url("Maschine/HW/MH1071/TraxVST/tracks-knob-t2.png"); animations: 64; }
+Label.CvKnob[skin=trackst3] { image: url("Maschine/HW/MH1071/TraxVST/tracks-knob-t3.png"); animations: 64; }
+Label.CvKnob[skin=trackst4] { image: url("Maschine/HW/MH1071/TraxVST/tracks-knob-t3.png"); animations: 64; }
+Label.CvKnob[skin=trackst5] { image: url("Maschine/HW/MH1071/TraxVST/tracks-knob-t5.png"); animations: 64; }
+Label.CvKnob[skin=trackst6] { image: url("Maschine/HW/MH1071/TraxVST/tracks-knob-t5.png"); animations: 64; }
+Label.CvKnob[skin=trackst7] { image: url("Maschine/HW/MH1071/TraxVST/tracks-knob-t5.png"); animations: 64; }
+Label.CvKnob[skin=trackst8] { image: url("Maschine/HW/MH1071/TraxVST/tracks-knob-t5.png"); animations: 64; }
+Label.CvKnob[skin=tracksamber] { image: url("Maschine/HW/MH1071/TraxVST/tracks-knob-t3.png"); animations: 64; }
+Label.CvKnob[skin=tracksgrey] { image: url("Maschine/HW/MH1071/TraxVST/tracks-knob-grey.png"); animations: 64; }
+Label.CvBack[skin=rhythm] { image: url("Maschine/HW/MH1071/TraxVST/rhythm-back.png"); }
+Label.CvTab[skin=rhythm] { image: url("Maschine/HW/MH1071/TraxVST/rhythm-tabs.png"); animations: 24; }
+Label.CvPad[skin=rhythm] { image: url("Maschine/HW/MH1071/TraxVST/rhythm-pads.png"); animations: 45; }
 Label.CvName[skin=rhythm] { foreground-color: rgb(12, 13, 16); }
 Label.CvValue[skin=rhythm] { foreground-color: rgb(12, 13, 16); }
-Label.CvKnob[skin=rhythmt1] { image: url("Maschine/HW/MH1071/CircuitVST/rhythm-knob-t1.png"); animations: 64; }
-Label.CvKnob[skin=rhythmt2] { image: url("Maschine/HW/MH1071/CircuitVST/rhythm-knob-t2.png"); animations: 64; }
-Label.CvKnob[skin=rhythmt3] { image: url("Maschine/HW/MH1071/CircuitVST/rhythm-knob-t3.png"); animations: 64; }
-Label.CvKnob[skin=rhythmt4] { image: url("Maschine/HW/MH1071/CircuitVST/rhythm-knob-t4.png"); animations: 64; }
-Label.CvKnob[skin=rhythmt5] { image: url("Maschine/HW/MH1071/CircuitVST/rhythm-knob-t5.png"); animations: 64; }
-Label.CvKnob[skin=rhythmt6] { image: url("Maschine/HW/MH1071/CircuitVST/rhythm-knob-t6.png"); animations: 64; }
-Label.CvKnob[skin=rhythmt7] { image: url("Maschine/HW/MH1071/CircuitVST/rhythm-knob-t7.png"); animations: 64; }
-Label.CvKnob[skin=rhythmt8] { image: url("Maschine/HW/MH1071/CircuitVST/rhythm-knob-t8.png"); animations: 64; }
-Label.CvKnob[skin=rhythmamber] { image: url("Maschine/HW/MH1071/CircuitVST/rhythm-knob-t2.png"); animations: 64; }
-Label.CvKnob[skin=rhythmgrey] { image: url("Maschine/HW/MH1071/CircuitVST/rhythm-knob-grey.png"); animations: 64; }
+Label.CvKnob[skin=rhythmt1] { image: url("Maschine/HW/MH1071/TraxVST/rhythm-knob-t1.png"); animations: 64; }
+Label.CvKnob[skin=rhythmt2] { image: url("Maschine/HW/MH1071/TraxVST/rhythm-knob-t2.png"); animations: 64; }
+Label.CvKnob[skin=rhythmt3] { image: url("Maschine/HW/MH1071/TraxVST/rhythm-knob-t3.png"); animations: 64; }
+Label.CvKnob[skin=rhythmt4] { image: url("Maschine/HW/MH1071/TraxVST/rhythm-knob-t4.png"); animations: 64; }
+Label.CvKnob[skin=rhythmt5] { image: url("Maschine/HW/MH1071/TraxVST/rhythm-knob-t5.png"); animations: 64; }
+Label.CvKnob[skin=rhythmt6] { image: url("Maschine/HW/MH1071/TraxVST/rhythm-knob-t6.png"); animations: 64; }
+Label.CvKnob[skin=rhythmt7] { image: url("Maschine/HW/MH1071/TraxVST/rhythm-knob-t7.png"); animations: 64; }
+Label.CvKnob[skin=rhythmt8] { image: url("Maschine/HW/MH1071/TraxVST/rhythm-knob-t8.png"); animations: 64; }
+Label.CvKnob[skin=rhythmamber] { image: url("Maschine/HW/MH1071/TraxVST/rhythm-knob-t2.png"); animations: 64; }
+Label.CvKnob[skin=rhythmgrey] { image: url("Maschine/HW/MH1071/TraxVST/rhythm-knob-grey.png"); animations: 64; }
 
 // One rule per frame; the values must be words, hence f0 .. f63. After the pictures, and no rule above names a frame.
 Label.CvKnob[frame=f0] { animation-index: 0; }

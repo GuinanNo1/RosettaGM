@@ -1,4 +1,7 @@
-# CircuitVST: handoff (0.2.1 for testing, 27 Dec 2026)
+# TraxVST: handoff (0.3 for testing, 27 Dec 2026)
+
+**Called CircuitVST until 0.2.1** (Ian, 27 Dec: it emulates a Novation device, so it shouldn't carry its name). Names: TraxVST is this
+plugin, TraxMOVE its engine on the Ableton Move, MiniTrax the FM-1 firmware. Beside the name write "Plays Circuit Tracks and Rhythm packs".
 
 One plugin for Circuit Tracks and Circuit Rhythm packs (Ian, 24 Dec: "Go for the VST too … I'd like it to load Tracks and
 Rhythm packs too if it can"). VST3 and CLAP, an Audio Unit on the Mac, and a windowless VST3 for Maschine+.
@@ -31,7 +34,7 @@ chain laws change in JavaScript, change `core/mixer.cpp` / `core/engine.cpp` too
 - Keys play the selected track. "By MIDI channel": Tracks synths 1 and 2, drums 10; Rhythm tracks 1 to 8.
 - One Shot samples ignore key release; Gated and Loop follow it.
 - The host project keeps the pack's path and a copy of the current song up to 12 MB. A bigger song needs its pack file.
-- Pack folder: `CircuitVST Packs` beside the plugin or in Documents, alphabetical, up to 128.
+- Pack folder: `TraxVST Packs` beside the plugin or in Documents, alphabetical, up to 128.
 - The window is black for Tracks and grey for Rhythm, like the DECKs.
 
 ## Checked
@@ -60,10 +63,10 @@ Ian chose layout A (24 Dec): the 8 buttons are the 8 tracks; the page arrows cha
 and Sounds, which I added). Black for Tracks, grey for Rhythm. **Not run on a Maschine+ yet**, only against made-up Maschine
 calls with the real plugin core behind them.
 
-- A plugin can't draw there. `maschine/CircuitVSTPage.lua` is a page of Maschine's own scripts (Custom Resources), opened with
+- A plugin can't draw there. `maschine/TraxVSTPage.lua` is a page of Maschine's own scripts (Custom Resources), opened with
   button 4 (PANEL) of the plug-in page. SHIFT + button 1 goes back.
 - Lua sees only parameters, so it sets "Screen link" (the last parameter) to a number and the plugin writes
-  `/dev/shm/circuitvst-<number>.txt` (else `/tmp`) every 30 ms when something changed. 0 stops it. Maschine+ build only.
+  `/dev/shm/traxvst-<number>.txt` (else `/tmp`) every 30 ms when something changed. 0 stops it. Maschine+ build only.
 - The page relies on the parameter order in `core/params.hpp`: Project, Mixer, T1 to T8 knobs, Sounds, Mutes, the rest. 0.2
   changed that order (and split Reverb and Delay), so songs saved with 0.1 don't keep their settings.
 - Tracks, mutes and the link are set with `setFloatParameterNoUndo`. If Maschine ignores that, the page turns them there with
@@ -75,12 +78,19 @@ calls with the real plugin core behind them.
 - If the screens misbehave: ADVANCED, Custom Resources off. A script that crashes at start-up is skipped by Maschine itself.
 - The pads play the selected sound. Starting scenes from the pads isn't done; the Scene knob in Project does it.
 
+## The rename (0.3, 27 Dec 2026)
+
+- The sound is as 0.2.1. The VST3 and Audio Unit codes (`RoGM`, `CcVs`) stayed, so songs saved with CircuitVST 0.2 or 0.2.1 should find
+  TraxVST (**not tried in a real host**). For the same reason the two must not be installed together. The CLAP id changed.
+- `CircuitVST Packs` folders still work, after `TraxVST Packs`. A saved pack that isn't where it was is looked for by name in the pack folder.
+- The Maschine+ setup page takes out the CircuitVST screens and plugin when it adds the new ones.
+- The code still says `cvst` / `CVST_` inside. It shows nowhere.
+
 ## Phaser (0.2.1, 27 Dec 2026)
 
 TracksDECK 0.39.2's measured phaser, which Ian heard and approved there: `Phaser` in `core/synth.*`. Against TracksDECK in Chromium,
 a saw at four phaser settings comes out at the same level (0.00 dB, any 50 ms within 1 dB). `tests/phaser_check.cpp` holds it to the
-formula at 48 kHz, and near it at 44.1, 96 and 192 kHz. 0.2's settings carry over. CircuitGM for the Move (PR 182) uses the same core, so it gets this phaser
-when its branch takes in main.
+formula at 48 kHz, and near it at 44.1, 96 and 192 kHz. 0.2's settings carry over. TraxMOVE uses the same core.
 
 ## Not done
 
@@ -91,6 +101,6 @@ when its branch takes in main.
 
 ## Downloads
 
-A commit message containing `[circuitvst draft]` makes the workflow put the four zips on a draft GitHub release
-(`circuitvst-v0.2.1`), which only the repository's owners see. Publish it when Ian has tested. The same zips and Ian's
-test steps (`how-to-test.md`) are in the project files under `circuit/circuitvst-0.2.1/`.
+A commit message containing `[traxvst draft]` makes the workflow put the four zips on a draft GitHub release
+(`traxvst-v0.3`), which only the repository's owners see. Publish it when Ian has tested. The same zips and Ian's
+test steps (`how-to-test.md`) are in the project files under `circuit/traxvst-0.3/`.

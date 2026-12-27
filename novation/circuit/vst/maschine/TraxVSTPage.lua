@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------------------------------------------------------
--- CircuitVST page for Maschine+: the two screens laid out like a Circuit Tracks (black) or Circuit Rhythm (grey).
+-- TraxVST page for Maschine+: the two screens laid out like a Circuit Tracks (black) or Circuit Rhythm (grey).
 -- github.com/GuinanNo1/RosettaGM, novation/circuit/vst/maschine. MPL-2.0. The way a page of its own is made, registered
 -- and fed with parameters follows Native Instruments' PanelPage.lua (Copyright (c) 2026 inMusic NI GmbH, Apache License 2.0).
 --
@@ -14,11 +14,12 @@ require "Scripts/Shared/Components/ScreenMaschine"
 require "Scripts/Shared/Helpers/MaschineHelper"
 
 local class = require 'Scripts/Shared/Helpers/classy'
-CircuitVSTPage = class( 'CircuitVSTPage', PageMaschine )
+TraxVSTPage = class( 'TraxVSTPage', PageMaschine )
 
-CircuitVSTPage.PageID = nil     -- set by the controller once the page is registered
+TraxVSTPage.PageID = nil     -- set by the controller once the page is registered
 
-local KEY = "circuitvst"
+local KEY = "traxvst"
+local FIRST_LINE = KEY.." 1\n"  -- how the plug-in's text file starts
 local POLL_TICKS = 2            -- the controller timer runs 50 times a second
 local FOLDERS = { "/dev/shm", "/tmp" }
 
@@ -73,14 +74,14 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 
-function CircuitVSTPage.hasFocus()
-    return CircuitVSTPage.PageID ~= nil and focusModule() ~= nil
+function TraxVSTPage.hasFocus()
+    return TraxVSTPage.PageID ~= nil and focusModule() ~= nil
 end
 
-function CircuitVSTPage.open()
+function TraxVSTPage.open()
 
-    if CircuitVSTPage.hasFocus() then
-        NHLController:getPageStack():pushPage(CircuitVSTPage.PageID)
+    if TraxVSTPage.hasFocus() then
+        NHLController:getPageStack():pushPage(TraxVSTPage.PageID)
     end
 
 end
@@ -89,9 +90,9 @@ end
 -- The page
 ------------------------------------------------------------------------------------------------------------------------
 
-function CircuitVSTPage:__init(Controller)
+function TraxVSTPage:__init(Controller)
 
-    PageMaschine.__init(self, "CircuitVSTPage", Controller)
+    PageMaschine.__init(self, "TraxVSTPage", Controller)
 
     self.PageLEDs = { NI.HW.LED_CONTROL }
 
@@ -113,7 +114,7 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 
-function CircuitVSTPage:setupScreen()
+function TraxVSTPage:setupScreen()
 
     self.Screen = ScreenMaschine(self)
     self.Screen:addScreenButtonBar(self.Screen.ScreenLeft, {"", "", "", ""}, "HeadButton")
@@ -153,28 +154,28 @@ end
 
 -- (Names of this page's own start with cv or Cv: the base classes have methods called show and the like.)
 -- Each of these touches a widget only when what it shows changes
-function CircuitVSTPage:cvText(Name, Text)
+function TraxVSTPage:cvText(Name, Text)
     if self.CvShown[Name].Text ~= Text then
         self.CvShown[Name].Text = Text
         self.CvWidgets[Name]:setText(Text)
     end
 end
 
-function CircuitVSTPage:cvShow(Name, Visible)
+function TraxVSTPage:cvShow(Name, Visible)
     if self.CvShown[Name].Visible ~= Visible then
         self.CvShown[Name].Visible = Visible
         self.CvWidgets[Name]:setVisible(Visible)
     end
 end
 
-function CircuitVSTPage:cvLook(Name, Attribute, Key, Value)
+function TraxVSTPage:cvLook(Name, Attribute, Key, Value)
     if self.CvShown[Name][Key] ~= Value then
         self.CvShown[Name][Key] = Value
         self.CvWidgets[Name]:setAttribute(Attribute, Value)
     end
 end
 
-function CircuitVSTPage:cvPlace(Name, X, Y)
+function TraxVSTPage:cvPlace(Name, X, Y)
     local Shown = self.CvShown[Name]
     if Shown.X ~= X or Shown.Y ~= Y then
         Shown.X, Shown.Y = X, Y
@@ -182,7 +183,7 @@ function CircuitVSTPage:cvPlace(Name, X, Y)
     end
 end
 
-function CircuitVSTPage:cvPlaceWidgets()
+function TraxVSTPage:cvPlaceWidgets()
 
     for Side = 1, 2 do
         self:cvPlace("Back"..Side, 0, 0)
@@ -201,7 +202,7 @@ function CircuitVSTPage:cvPlaceWidgets()
 end
 
 -- The macro knobs stand in two heights, as on the Circuit; the others in one row
-function CircuitVSTPage:cvPlaceKnobs(Staggered)
+function TraxVSTPage:cvPlaceKnobs(Staggered)
 
     for Index = 1, 8 do
         local X = 120 * ((Index - 1) % 4)
@@ -216,7 +217,7 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 
 -- Runs Function unless an earlier call failed: an error must not repeat on every timer tick
-function CircuitVSTPage:cvGuarded(Function)
+function TraxVSTPage:cvGuarded(Function)
 
     if self.CvFailed then
         return
@@ -225,7 +226,7 @@ function CircuitVSTPage:cvGuarded(Function)
     local Ok, Error = pcall(Function)
     if not Ok then
         self.CvFailed = true
-        print("CircuitVSTPage stopped: "..tostring(Error))
+        print("TraxVSTPage stopped: "..tostring(Error))
         pcall(function() self.CvWidgets.Info1:setText("The page stopped. SHIFT + button 1 goes back.") end)
     end
 
@@ -236,7 +237,7 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 
 -- Which page starts with "Pack": the first one, unless this Maschine lists other parameters before the plug-in's own
-function CircuitVSTPage:cvFindBase(Module)
+function TraxVSTPage:cvFindBase(Module)
 
     self.CvBaseFound = true
     self.CvBase = 0
@@ -249,18 +250,18 @@ function CircuitVSTPage:cvFindBase(Module)
 
 end
 
-function CircuitVSTPage:cvParameter(Page, Column)
+function TraxVSTPage:cvParameter(Page, Column)
 
     local Module = focusModule()
     return Module and Module:getParameter(0, self.CvBase + Page, Column) or nil
 
 end
 
-function CircuitVSTPage:cvPage()
+function TraxVSTPage:cvPage()
     return NI.DATA.ParameterCache.getFocusPage(App) - self.CvBase
 end
 
-function CircuitVSTPage:cvGoToPage(Page)
+function TraxVSTPage:cvGoToPage(Page)
 
     local Cache = NI.DATA.ParameterCache
     local Steps = self.CvBase + Page - Cache.getFocusPage(App)
@@ -272,7 +273,7 @@ end
 
 -- Sets a parameter (0..1) that isn't on a knob. Setting it at once is tried first; if the value doesn't arrive, the
 -- timer turns it there in steps, as a knob would, measuring how far one step goes.
-function CircuitVSTPage:cvSetParameter(Page, Column, Value)
+function TraxVSTPage:cvSetParameter(Page, Column, Value)
 
     local Param = self:cvParameter(Page, Column)
     if not Param then
@@ -283,7 +284,7 @@ function CircuitVSTPage:cvSetParameter(Page, Column, Value)
 
 end
 
-function CircuitVSTPage:cvFollowGoals()
+function TraxVSTPage:cvFollowGoals()
 
     for Key = PAGE_MUTES * 8, PAGE_MORE * 8 + 7 do
         local Goal = self.CvGoals[Key]
@@ -318,8 +319,8 @@ end
 -- What the plug-in says about itself
 ------------------------------------------------------------------------------------------------------------------------
 
--- Gives the focused plug-in a number of its own, so that two CircuitVSTs don't write into the same file
-function CircuitVSTPage:cvNewLink()
+-- Gives the focused plug-in a number of its own, so that two TraxVSTs don't write into the same file
+function TraxVSTPage:cvNewLink()
 
     if self.CvLastLink == 0 then
         local Ok, Seconds = pcall(os.time)
@@ -333,7 +334,7 @@ function CircuitVSTPage:cvNewLink()
 
 end
 
-function CircuitVSTPage:cvForget()
+function TraxVSTPage:cvForget()
     self.CvHead, self.CvHeadText, self.CvLiveText, self.CvLive, self.CvMissing = nil, nil, nil, {}, 0
 end
 
@@ -347,12 +348,12 @@ local function takeApart(Text)
 
 end
 
-function CircuitVSTPage:cvReadFile()
+function TraxVSTPage:cvReadFile()
 
     local Param = self:cvParameter(PAGE_MORE, COLUMN_LINK)
     local Number = Param and whole(normalized(Param) * LINK_COUNT) or 0
 
-    -- another CircuitVST has the focus now, or this one never got its number
+    -- another TraxVST has the focus now, or this one never got its number
     self.CvLinkAge = (self.CvLinkAge or 0) + 1
     if self.CvLink and Number ~= self.CvLink and not self.CvGoals[PAGE_MORE * 8 + COLUMN_LINK] and self.CvLinkAge > 10 then
         if self.CvLinkRetries < 5 then
@@ -368,7 +369,7 @@ function CircuitVSTPage:cvReadFile()
 
     local File = nil
     for _, Folder in ipairs(self.CvFolder and { self.CvFolder } or FOLDERS) do
-        File = io.open(Folder.."/circuitvst-"..Number..".txt", "rb")
+        File = io.open(Folder.."/traxvst-"..Number..".txt", "rb")
         if File then
             self.CvFolder = Folder
             break
@@ -386,12 +387,12 @@ function CircuitVSTPage:cvReadFile()
     File:close()
 
     local Cut = string.find(Text, "\nlive\n", 1, true)
-    if not Cut or string.sub(Text, 1, 13) ~= "circuitvst 1\n" or string.sub(Text, -5) ~= "\nend\n" then
+    if not Cut or string.sub(Text, 1, #FIRST_LINE) ~= FIRST_LINE or string.sub(Text, -5) ~= "\nend\n" then
         return
     end
     self.CvMissing = 0
     self.CvLinkRetries = 0
-    local Head, Live = string.sub(Text, 14, Cut), string.sub(Text, Cut + 6)
+    local Head, Live = string.sub(Text, #FIRST_LINE + 1, Cut), string.sub(Text, Cut + 6)
     if Head ~= self.CvHeadText then
         self.CvHeadText = Head
         self.CvHead = takeApart(Head)
@@ -409,7 +410,7 @@ end
 
 local TRACKS = { "Synth 1", "Synth 2", "MIDI 1", "MIDI 2", "Drum 1", "Drum 2", "Drum 3", "Drum 4" }
 
-function CircuitVSTPage:cvView()
+function TraxVSTPage:cvView()
 
     local Page = self:cvPage()
     if Page >= PAGE_KNOBS and Page < PAGE_SOUNDS then
@@ -427,7 +428,7 @@ local function decibels(Value)
 end
 
 -- One knob: its name, its value, where it points and its colour. Name nil: no knob here.
-function CircuitVSTPage:cvKnob(Index, Name, Value, At, Color)
+function TraxVSTPage:cvKnob(Index, Name, Value, At, Color)
 
     self:cvShow("Knob"..Index, Name ~= nil and At ~= nil)
     self:cvShow("Name"..Index, Name ~= nil)
@@ -446,7 +447,7 @@ function CircuitVSTPage:cvKnob(Index, Name, Value, At, Color)
 
 end
 
-function CircuitVSTPage:cvDrawKnobs(View, Track, Params)
+function TraxVSTPage:cvDrawKnobs(View, Track, Params)
 
     local Head, Live = self.CvHead or {}, self.CvLive
     local Rhythm = Head.kind == "rhythm"
@@ -512,7 +513,7 @@ function CircuitVSTPage:cvDrawKnobs(View, Track, Params)
 
 end
 
-function CircuitVSTPage:cvDrawTabs(View, Track)
+function TraxVSTPage:cvDrawTabs(View, Track)
 
     local Head, Live = self.CvHead or {}, self.CvLive
     local Shift = self.Controller:getShiftPressed()
@@ -529,7 +530,7 @@ function CircuitVSTPage:cvDrawTabs(View, Track)
 
 end
 
-function CircuitVSTPage:cvDrawPads(View, Track)
+function TraxVSTPage:cvDrawPads(View, Track)
 
     local Head, Live = self.CvHead, self.CvLive
     local Steps = View == "macros"
@@ -557,7 +558,7 @@ function CircuitVSTPage:cvDrawPads(View, Track)
 
 end
 
-function CircuitVSTPage:cvDraw()
+function TraxVSTPage:cvDraw()
 
     local View, Track = self:cvView()
     if not View then
@@ -596,7 +597,7 @@ end
 -- What Maschine calls
 ------------------------------------------------------------------------------------------------------------------------
 
-function CircuitVSTPage:onShow(Show)
+function TraxVSTPage:onShow(Show)
 
     if Show then
 
@@ -647,7 +648,7 @@ function CircuitVSTPage:onShow(Show)
 
 end
 
-function CircuitVSTPage:cvChangeView(Inc)
+function TraxVSTPage:cvChangeView(Inc)
 
     local View, Track = self:cvView()
     local At = 1
@@ -662,7 +663,7 @@ function CircuitVSTPage:cvChangeView(Inc)
 end
 
 -- Not the base class: on a borrowed page id it would make button 1 the pin button
-function CircuitVSTPage:updateScreenButtons(ForceUpdate)
+function TraxVSTPage:updateScreenButtons(ForceUpdate)
 
     self:cvGuarded(function()
         local View, Track = self:cvView()
@@ -683,7 +684,7 @@ function CircuitVSTPage:updateScreenButtons(ForceUpdate)
 end
 
 -- The eight parameters of the plug-in's page, as Maschine's own plug-in page collects them
-function CircuitVSTPage:cvCollectParameters()
+function TraxVSTPage:cvCollectParameters()
 
     local Params = {}
     for Index = 1, 8 do
@@ -693,7 +694,7 @@ function CircuitVSTPage:cvCollectParameters()
 
 end
 
-function CircuitVSTPage:updateParameters(ForceUpdate)
+function TraxVSTPage:updateParameters(ForceUpdate)
 
     local Params = self:cvCollectParameters()
     local At = 1
@@ -716,7 +717,7 @@ function CircuitVSTPage:updateParameters(ForceUpdate)
 
 end
 
-function CircuitVSTPage:onControllerTimer()
+function TraxVSTPage:onControllerTimer()
 
     self.CvTicks = self.CvTicks + 1
     if self.CvTicks % POLL_TICKS ~= 0 then
@@ -726,7 +727,7 @@ function CircuitVSTPage:onControllerTimer()
     self:cvGuarded(function()
 
         if not focusModule() or not MaschineHelper:isShowingPlugins() then
-            if NHLController:getPageStack():getTopPage() == CircuitVSTPage.PageID then
+            if NHLController:getPageStack():getTopPage() == TraxVSTPage.PageID then
                 NHLController:getPageStack():popPage()
             end
             return
@@ -755,7 +756,7 @@ function CircuitVSTPage:onControllerTimer()
 
 end
 
-function CircuitVSTPage:onScreenButton(Index, Pressed)
+function TraxVSTPage:onScreenButton(Index, Pressed)
 
     if not Pressed then
         return

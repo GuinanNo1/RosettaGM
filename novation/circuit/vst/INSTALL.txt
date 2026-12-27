@@ -1,24 +1,25 @@
-CircuitVST 0.2.1, for testing (RosettaGM). Not affiliated with Novation.
+TraxVST 0.3, for testing (RosettaGM). Plays Circuit Tracks and Rhythm packs. Not affiliated with Novation.
+It was called CircuitVST before 0.3. Take the old CircuitVST files out: music programs see both as the same plugin.
 
 MAC (Apple or Intel)
-1. CircuitVST.vst3 goes in  ~/Library/Audio/Plug-Ins/VST3
-   CircuitVST.component (Logic, GarageBand) goes in  ~/Library/Audio/Plug-Ins/Components
-   CircuitVST.clap goes in  ~/Library/Audio/Plug-Ins/CLAP
+1. TraxVST.vst3 goes in  ~/Library/Audio/Plug-Ins/VST3
+   TraxVST.component (Logic, GarageBand) goes in  ~/Library/Audio/Plug-Ins/Components
+   TraxVST.clap goes in  ~/Library/Audio/Plug-Ins/CLAP
 2. It isn't signed with an Apple account, so macOS blocks it until you run this in Terminal:
-   cd ~/Library/Audio/Plug-Ins && xattr -dr com.apple.quarantine VST3/CircuitVST.vst3 Components/CircuitVST.component CLAP/CircuitVST.clap
+   cd ~/Library/Audio/Plug-Ins && xattr -dr com.apple.quarantine VST3/TraxVST.vst3 Components/TraxVST.component CLAP/TraxVST.clap
 
 WINDOWS
-   CircuitVST.vst3 goes in  C:\Program Files\Common Files\VST3
+   TraxVST.vst3 goes in  C:\Program Files\Common Files\VST3
 
 LINUX
-   CircuitVST.vst3 goes in  ~/.vst3
+   TraxVST.vst3 goes in  ~/.vst3
 
 MASCHINE+ (system 2.4.0 or later; use the MaschinePlus download, it has no window)
-   With the Circuit screens: open "CircuitVST setup.html" in Chrome or Edge. It copies the plugin too.
-   Without them: copy CircuitVST.vst3 to  Native Instruments/VST  on the SD card, then on the Maschine+
+   With the Circuit screens: open "TraxVST setup.html" in Chrome or Edge. It copies the plugin too.
+   Without them: copy TraxVST.vst3 to  Native Instruments/VST  on the SD card, then on the Maschine+
    Settings > SYSTEM > ADVANCED: turn Custom VSTs on, press RESCAN.
    Switch the Maschine+ off before you take the card out: it crashes if a plugin's card goes away.
 
 YOUR PACKS
-   Make a folder called  CircuitVST Packs  in Documents, or beside the plugin, and put
+   Make a folder called  TraxVST Packs  in Documents, or beside the plugin, and put
    .circuittrackspack and .circuitrhythmpack files in it. On the Maschine+ it must be beside the plugin.

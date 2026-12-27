@@ -6,17 +6,17 @@
 #endif
 
 START_NAMESPACE_DISTRHO
-class CircuitVST : public Plugin {
+class TraxVST : public Plugin {
 public:
-  CircuitVST(); ~CircuitVST() override;
+  TraxVST(); ~TraxVST() override;
   cvst::Engine engine; cvst::Library library;      // the window reads these directly
 protected:
-  const char* getLabel() const override { return "CircuitVST"; }
-  const char* getDescription() const override { return "Plays Novation Circuit Tracks and Circuit Rhythm packs."; }
+  const char* getLabel() const override { return "TraxVST"; }
+  const char* getDescription() const override { return "Plays Circuit Tracks and Rhythm packs."; }
   const char* getMaker() const override { return "RosettaGM"; }
   const char* getHomePage() const override { return "https://github.com/GuinanNo1/RosettaGM"; }
   const char* getLicense() const override { return "MPL-2.0"; }
-  uint32_t getVersion() const override { return d_version(0, 2, 1); }
+  uint32_t getVersion() const override { return d_version(0, 3, 0); }
   void initAudioPort(bool input, uint32_t index, AudioPort& port) override;
   void initParameter(uint32_t index, Parameter& p) override;
   float getParameterValue(uint32_t index) const override { return engine.param((int)index); }
@@ -32,6 +32,6 @@ private:
 #ifdef CVST_HEADLESS
   cvst::Screen screen{engine, library};             // the Maschine+ screens
 #endif
-  DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(CircuitVST)
+  DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TraxVST)
 };
 END_NAMESPACE_DISTRHO
