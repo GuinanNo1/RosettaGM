@@ -9,7 +9,7 @@ GuinanNo1/CircuitGM repo only redirects here.
 Layout (12 Dec 2026, Ian: grouped by manufacturer before the site goes public):
 one folder per manufacturer, one per device family inside it, so URLs read
 `/<maker>/<device>/<tool>/` (`novation/circuit/`, `ableton/move/`,
-`teenage-engineering/ep/`, `native-instruments/maschine/`, `polyend/tracker/`,
+`teenage-engineering/ep/`, `native-instruments/maschine/`, `polyend/tracker/`, `dirtywave/m8/`,
 `roland/t-8/`, `yamaha/seqtrak/`, `m-vave/fm-1/`). Each family folder holds its tool pages
 (`midi2circuit/`, `pack/`, …) and its own `js/`, `css/`, `data/`, `docs/`,
 `tools/` and `tests/`. Tool pages are three levels deep: `../../../css/app.css`
@@ -119,6 +119,14 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
   MPC; MIDI2MPC and Circuit2MPC projects play in MPC 3 Beats on their Mac (26 Dec), nothing else is tried. Handoff `akai/mpc/docs/mpc-status.md`; format `akai/mpc/docs/mpc-file-format.md`.
 - Writer `js/mpc-format.js` (templates in `data/`), targets `js/mpc-song.js`; tests `node akai/mpc/tests/mpc_check.mjs [song.mid | pack@n]`,
   `mpc_page_check.cjs <song.mid> <pack>` (port 8765). Melodee (AGPL) and ConvertWithMoss (LGPL): never copy code.
+
+## Dirtywave M8: where things are
+
+- Family folder `dirtywave/m8/` (m8_GM, names MIDI2m8 / Circuit2m8 / Move2m8 with a lower-case m, as Ian wrote them), started 27 Dec 2026. Nothing is
+  tried on an M8 yet; Ian tests with the M8 Music Tracker iOS app. Handoff `dirtywave/m8/docs/m8-status.md`; format `dirtywave/m8/docs/m8-file-format.md`.
+- Arranger `js/m8-song.js`, writer `js/m8-format.js`; tests `node dirtywave/m8/tests/m8_check.mjs [song.mid | pack@n | set.ablbundle]`,
+  `m8_page_check.cjs <song.mid> <pack> <set>` (port 8765). Dirtywave's licence forbids emulating or reverse-engineering the firmware: use the
+  MIT m8-file-parser only. m8convert and rem8xer have no licence: never copy code.
 
 ## Roland T-8: where things are
 

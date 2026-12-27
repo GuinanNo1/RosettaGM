@@ -159,7 +159,7 @@ export function arrange(song, tgm, opts) {
         const z = G.zoneFor(p, note);
         if (!z.looped) len = Math.min(len, ((z.frames / 44100) * 2 ** ((z.root - note) / 12)) * (song.tempo / 60) * 4 * mult * U + U);
       }
-      const x = { s, home, step, micro, note, gm, vol, start: step * U + micro, end: Math.max(t + len, step * U + micro + 4), full: n.dur * k };
+      const x = { s, home, step, micro, note, gm, vol, start: step * U + micro, end: Math.max(t + len, step * U + micro + 4), full: n.dur * k, ...(n.chord ? { chord: n.chord } : {}) };   // chord: MIDI2M8's, passed on
       seen.set(key, x);
       if (!byStep.has(step)) byStep.set(step, []);
       byStep.get(step).push(x);
