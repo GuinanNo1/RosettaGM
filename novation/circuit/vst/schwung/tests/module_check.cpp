@@ -74,6 +74,13 @@ int main(int argc, char** argv) {
     m.us.clear(); m.peak = 0;
     for (int s = 0; s < std::min(songs, 3); s++) { m.set("project", std::to_string(s)); m.settle(wait); const std::string name = m.get("project_name"); m.us.clear(); beats = 0; bpm = 124; const float r = m.run(12); check(r > 50, "plays with Move: " + name + ", scene " + m.get("playing_scene") + ", RMS " + std::to_string((int)r)); beats = -1; m.run(4); const float q = m.run(0.5); check(q < 60, "stops with Move (RMS " + std::to_string((int)q) + ")"); m.timing("playing"); }
   }
+  // Grid FX, on the first Rhythm pack that has some
+  for (int i = 1; i < n; i++) {
+    m.set("pack", std::to_string(i)); m.settle(wait); if (m.get("ui_hierarchy").find("\"grid\"") == std::string::npos) continue;
+    const std::string cp = m.get("chain_params"); auto has = [&](int g) { return cp.find("\"grid" + std::to_string(g) + "\"") != std::string::npos; }; beats = 0; m.run(4); m.us.clear(); bool fine = true;
+    for (int g = 1; g <= 16; g++) if (has(g)) { m.set(("grid" + std::to_string(g)).c_str(), "1"); fine = fine && m.get(("grid" + std::to_string(g)).c_str()) == "1" && m.run(1) > 1; }
+    int on = 0; for (int g = 1; g <= 16; g++) on += has(g) && m.get(("grid" + std::to_string(g)).c_str()) == "1"; check(fine && on >= 1 && on <= 7, "Grid FX play, one of each type (" + std::to_string(on) + " on)"); m.run(4); m.timing("with Grid FX"); beats = -1; m.run(1); break;
+  }
   // state: comes back the same in a second instance
   m.set("pack", std::to_string(std::max(1, n - 2))); m.settle(wait); m.set("t1_knob1", "90"); m.set("level2", "-6"); m.set("mute3", "1"); m.set("filter", "50"); m.set("scene", "2"); m.run(0.1); const std::string st = m.get("state");
   { Mod o(api, argv[2]); o.set("state", st); o.settle(wait); const std::string back = o.get("state"); check(back == st, "state survives " + st + (back == st ? "" : " got " + back)); check(o.get("project_name") == m.get("project_name") && o.get("t1_knob1") == "90", "same song and knobs after loading the state"); }

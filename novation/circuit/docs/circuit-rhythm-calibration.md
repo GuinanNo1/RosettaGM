@@ -107,9 +107,11 @@ sides equal. Slew: the time moves at a steady `0.262 * e^(-0.0467 (v - 64))` sec
 - Vinyl Sim: a resonant LP with an HP and narrowed sides; wobble is a delay wandering over up to 22 ms; about 1.5 crackles a
   second whatever the setting; hiss up to -51.5 dBFS (RMS). Hiss and crackle come after its filter.
 
-Still open: whether the Gater's and the sweeps' clock starts anew with the sequencer (assumed). A MIDI Start without MIDI
-clock stops that clock where it is, so it is the sequencer's tempo clock. Also where in its cycle a sweep begins, and
-which way a negative Auto Filter amount starts.
+The Gater's and the sweeps' clock is the sequencer's. A latched Gater starts open each time Play is pressed (Ian, on the
+Rhythm, 27 Dec 2026; RhythmDECK does the same). A MIDI Start without MIDI clock stops that clock where it is. With the
+sequencer stopped the clock runs on, and a press can land in a shut half (5 of the 12 recorded rates did).
+
+Still open: where in its cycle a sweep begins, and which way a negative Auto Filter amount starts.
 
 Controls, from the Programmer's Reference Guide v5.2, all on channel 16:
 - NRPN 1:n: delay time 6, sync 7, feedback 8, width 9, L/R ratio 10, slew 11; reverb type 18, decay 19, damping 20; FX bypass 21; master compressor on/off 22, attack 23, release 24.

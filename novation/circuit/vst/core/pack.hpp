@@ -48,6 +48,8 @@ struct Project {
   bool byHand = false; Pattern pat[8][8];
   int sound[8] = {}; std::array<uint8_t, 340> patch[2]; TrackMix mix[8];
   int reverb[3] = {2, 64, 64}, delay[6] = {64, 20, 64, 127, 4, 5}; bool fxOff = false; int filterRes = 64;
+  std::array<uint8_t, 7> grid[16];                      // Rhythm: the Grid FX pads, type (255 = empty) and its values
+  Project() { for (auto& g : grid) g.fill(255); }
 };
 Project blankProject(const Pack& pack);
 bool parseProject(const Pack& pack, int slot, Project& out);   // false: empty or unreadable

@@ -70,6 +70,7 @@ struct Module {
   }
   void newSong() {                                      // what was turned on the last song stays with it
     for (int i = PR_KNOB; i < PR_TRACK; i++) e.setParam(i, 0);
+    for (int i = PR_GRID; i < PR_GRID + 16; i++) e.setParam(i, 0);
     e.setParam(PR_SCENE, 0);
   }
   void start(); void run(); void step(); void scan(); void load(const Want& w); void publish(Info* n);
@@ -120,12 +121,14 @@ std::string paramList(const Song& s) {
   for (int t = 0; t < 8; t++) if (p.kind[t] != T_MIDI) add("{\"key\":" + quoted(keys().key[PR_LEVEL + t]) + ",\"name\":" + quoted(trackName(p, t)) + ",\"type\":\"float\",\"min\":-40,\"max\":12,\"step\":0.5,\"default\":0,\"unit\":\"dB\"}");
   for (int t = 0; t < 8; t++) if (p.kind[t] != T_MIDI) add("{\"key\":" + quoted(keys().key[PR_SOUND + t]) + ",\"name\":" + quoted(trackName(p, t)) + ",\"type\":\"int\",\"min\":0,\"max\":" + std::to_string(p.kind[t] == T_SYNTH ? s.pack->patches.size() : s.pack->samples.size()) + ",\"default\":0}");
   for (int t = 0; t < 8; t++) for (int k = 0; k < knobCount(p, t); k++) add("{\"key\":" + quoted(keys().key[PR_KNOB + 8 * t + k]) + ",\"name\":" + quoted(knobName(s, t, k, 0)) + ",\"type\":\"int\",\"min\":0,\"max\":127}");
+  if (p.rhythm) for (int i = 0; i < 16; i++) if (const std::string g = gridName(p.grid[i].data()); !g.empty()) add("{\"key\":" + quoted(keys().key[PR_GRID + i]) + ",\"name\":" + quoted(g) + ",\"type\":\"enum\",\"options\":[\"Off\",\"On\"],\"default\":0}");
   return o + "]";
 }
 std::string pageList(const Song& s) {
   const Project& p = s.p; std::string links = "{\"level\":\"main\",\"label\":\"Player\"},{\"level\":\"mutes\",\"label\":\"Mutes\"},{\"level\":\"levels\",\"label\":\"Levels\"}", levels;
   auto level = [&](const std::string& id, const std::string& name, const std::vector<std::string>& ks) { std::string k; for (auto& x : ks) k += (k.empty() ? "" : ",") + quoted(x); levels += ",\"" + id + "\":{\"name\":" + quoted(name) + ",\"knobs\":[" + k + "],\"params\":[" + k + "]}"; };
   auto row = [&](int base, bool all) { std::vector<std::string> v; for (int t = 0; t < 8; t++) if (all || p.kind[t] != T_MIDI) v.push_back(keys().key[base + t]); return v; };
+  if (p.rhythm) { std::vector<std::string> v; for (int i = 0; i < 16; i++) if (p.grid[i][0] < G_TYPES) v.push_back(keys().key[PR_GRID + i]); if (!v.empty()) { level("grid", "Grid FX", v); links += ",{\"level\":\"grid\",\"label\":\"Grid FX\"}"; } }
   level("main", "Player", {"play", "scene", "volume", "filter", "reverb", "delay", "track", "pads", "reso"});
   level("mutes", "Mutes", row(PR_MUTE, false)); level("levels", "Levels", row(PR_LEVEL, false));
   for (int t = 0; t < 8; t++) if (p.kind[t] != T_MIDI) { std::vector<std::string> v; for (int k = 0; k < knobCount(p, t); k++) v.push_back(keys().key[PR_KNOB + 8 * t + k]); const std::string id = fmt("t%d", t + 1); level(id, trackName(p, t), v); links += ",{\"level\":\"" + id + "\",\"label\":" + quoted(trackName(p, t)) + "}"; }
@@ -227,6 +230,7 @@ void setParam(void* p, const char* key, const char* val) {
   if (!shown(id)) return;
   if (isKnob(id)) { if (!i) return; const int t = (id - PR_KNOB) / 8; m->e.setParam(id, clampv(v, 0.f, 127.f) - savedKnob(*i->song, t, (id - PR_KNOB) % 8, (int)m->e.param(PR_SOUND + t))); return; }
   if (id == PR_TRACK) v += 1;
+  if (id >= PR_GRID && v > 0.5f && i) for (int g = 0; g < 16; g++) if (PR_GRID + g != id && i->song->p.grid[g][0] == i->song->p.grid[id - PR_GRID][0]) m->e.setParam(PR_GRID + g, 0);     // one pad of each type
   const bool level = id >= PR_LEVEL && id < PR_LEVEL + 8, wide = id == PR_FILTER || id == PR_RESO || (id >= PR_SOUND && id < PR_MUTE);
   m->e.setParam(id, level || id == PR_VOLUME ? clampv(v, -40.f, 12.f) : clampv(v, 0.f, wide ? 128.f : id == PR_SCENE ? 16.f : id == PR_TRACK ? 8.f : id == PR_PLAY ? 2.f : 1.f));
 }

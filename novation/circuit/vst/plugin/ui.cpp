@@ -78,13 +78,14 @@ class TraxUI : public UI {
     const int n = (int)view_.folder.size(); if (!n) { if (plug_) plug_->library.rescan(); return; }
     const int at = (int)std::lround(v_[PR_PACK]); set(PR_PACK, (float)(at <= 0 ? (d > 0 ? 1 : n) : (at - 1 + d + n) % n + 1)); set(PR_PROJECT, 0); newSong();
   }
-  void newSong() { for (int t = 0; t < 8; t++) if (v_[PR_SOUND + t] != 0) set(PR_SOUND + t, 0); for (int i = 0; i < 64; i++) if (v_[PR_KNOB + i] != 0) set(PR_KNOB + i, 0); if (v_[PR_SCENE] != 0) set(PR_SCENE, 0); scroll_[0] = scroll_[1] = 0; }
+  void gridOff() { for (int i = 0; i < 16; i++) if (v_[PR_GRID + i] != 0) set(PR_GRID + i, 0); }
+  void newSong() { gridOff(); for (int t = 0; t < 8; t++) if (v_[PR_SOUND + t] != 0) set(PR_SOUND + t, 0); for (int i = 0; i < 64; i++) if (v_[PR_KNOB + i] != 0) set(PR_KNOB + i, 0); if (v_[PR_SCENE] != 0) set(PR_SCENE, 0); scroll_[0] = scroll_[1] = 0; }
   void browse() { DISTRHO_NAMESPACE::FileBrowserOptions o; o.title = "Open a Circuit Tracks or Circuit Rhythm pack"; if (!view_.folderPath.empty()) o.startDir = view_.folderPath.c_str(); openFileBrowser(o); }
   void openFile(const char* path) { setState("song", ""); setState("pack", (std::string("0|") + path).c_str()); set(PR_PACK, 0); set(PR_PROJECT, 0); newSong(); tab_ = SONGS; }
 
   // ---- the parts of the window
   void header() {
-    box({0, 0, W, 54}, k_.well, 0); say(16, 21, "TraxVST", 19, rgb(0xf4f5f7)); say(16, 40, "0.3 for testing", 11, rgb(0xa3a8b1));
+    box({0, 0, W, 54}, k_.well, 0); say(16, 21, "TraxVST", 19, rgb(0xf4f5f7)); say(16, 40, "0.4 for testing", 11, rgb(0xa3a8b1));
     button({128, 12, 92, 30}, "Open pack…", false, [this] { browse(); });
     arrow({226, 12, 28, 30}, false, [this] { choosePack(-1); }); arrow({258, 12, 28, 30}, true, [this] { choosePack(1); });
     const Pack& p = *view_.song->pack; const std::string name = view_.file.empty() ? "Built-in sounds" : p.name.empty() ? fileName(view_.file) : strip(p.name);
@@ -106,7 +107,7 @@ class TraxUI : public UI {
     button({16, 70, 96, 26}, "Projects", tab_ == SONGS, [this] { tab_ = SONGS; }); button({114, 70, 96, 26}, "Sounds", tab_ == SOUNDS, [this] { tab_ = SOUNDS; });
     list_ = {all.x + 4, 104, all.w - 8, all.y + all.h - 110}; struct Row { std::string text; bool on; std::function<void()> f; }; std::vector<Row> rows; const int t = track();
     if (tab_ == SONGS) {
-      for (int i = 0; i < (int)p.projects.size(); i++) if (p.projects[i].notes) { const std::string n = strip(p.projects[i].name); rows.push_back({std::to_string(i + 1) + "  " + (n.empty() ? "Project" : n), i == s.slot, [this, i] { set(PR_PROJECT, (float)(i + 1)); if (v_[PR_SCENE] != 0) set(PR_SCENE, 0); }}); }
+      for (int i = 0; i < (int)p.projects.size(); i++) if (p.projects[i].notes) { const std::string n = strip(p.projects[i].name); rows.push_back({std::to_string(i + 1) + "  " + (n.empty() ? "Project" : n), i == s.slot, [this, i] { set(PR_PROJECT, (float)(i + 1)); gridOff(); if (v_[PR_SCENE] != 0) set(PR_SCENE, 0); }}); }
     } else {
       const int now = (int)std::lround(v_[PR_SOUND + t]); auto pick = [this, t](int n) { return [this, t, n] { set(PR_SOUND + t, (float)n); for (int k = 0; k < 8; k++) if (v_[PR_KNOB + t * 8 + k] != 0) set(PR_KNOB + t * 8 + k, 0); }; };
       if (s.p.kind[t] != T_MIDI) rows.push_back({"As saved", now == 0, pick(0)});
@@ -161,8 +162,18 @@ class TraxUI : public UI {
       if (used) button(r, std::to_string(i + 1), want == i + 1, [this, i] { set(PR_SCENE, v_[PR_SCENE] == i + 1 ? 0.f : (float)(i + 1)); }, 14); else { edge(r, k_.line); say(r.x + r.w / 2, r.y + r.h / 2, std::to_string(i + 1), 12, k_.line, ALIGN_CENTER | ALIGN_MIDDLE); }
       if (now == i) { edge({r.x - 2, r.y - 2, r.w + 4, r.h + 4}, k_.accent, 2.5f, 5); box({r.x + 3, r.y + r.h - 7, (r.w - 6) * at, 4}, k_.accent, 2); } }
   }
+  // The Rhythm's Grid FX, pads 17 to 32 there. A click turns one on or off; one of each type at a time.
+  void gridFx() {
+    const float x0 = 226, y = 488, w = W - x0 - 10, cw = (w - 86) / 8; const Project& p = view_.song->p; box({x0, y, w, 62}, k_.well);
+    say(x0 + 39, y + 24, "Grid", 13, k_.text, ALIGN_CENTER | ALIGN_MIDDLE); say(x0 + 39, y + 40, "FX", 13, k_.text, ALIGN_CENTER | ALIGN_MIDDLE);
+    for (int i = 0; i < 16; i++) {
+      const Rect r{x0 + 78 + (i % 8) * cw, y + 6 + (i / 8) * 26.f, cw - 5, 24}; std::string name = gridName(p.grid[i].data()); for (const char* w : {"Beat ", "Auto "}) if (name.rfind(w, 0) == 0) name.erase(0, 5);     // so that the rate fits
+      if (name.empty()) { edge(r, k_.line); continue; }
+      button(r, name, v_[PR_GRID + i] > 0.5f, [this, i] { const bool on = v_[PR_GRID + i] < 0.5f; const auto& g = view_.song->p.grid; if (on) for (int j = 0; j < 16; j++) if (j != i && g[j][0] == g[i][0] && v_[PR_GRID + j] != 0) set(PR_GRID + j, 0); set(PR_GRID + i, on ? 1.f : 0.f); }, 10.5f);
+    }
+  }
   void keyboard() {
-    const float x0 = 226, y = 488, w = W - x0 - 10, h = H - y - 10; box({x0, y, w, h}, k_.well);
+    const float x0 = 226, y = rhythm() ? 560 : 488, w = W - x0 - 10, h = H - y - 10; box({x0, y, w, h}, k_.well);
     say(x0 + 30, y + 14, "Octave", 11, k_.dim, ALIGN_CENTER | ALIGN_MIDDLE); arrow({x0 + 4, y + 26, 25, 34}, false, [this] { octave_ = std::max(0, octave_ - 1); }); arrow({x0 + 32, y + 26, 25, 34}, true, [this] { octave_ = std::min(6, octave_ + 1); });
     const bool ch = v_[PR_KEYS] > 0.5f; say(x0 + 30, y + 76, ch ? "By channel" : "This track", 10, k_.dim, ALIGN_CENTER | ALIGN_MIDDLE); hots_.push_back({{x0, y + 66, 62, 22}, [this] { set(PR_KEYS, v_[PR_KEYS] > 0.5f ? 0 : 1); }});
     kb_ = {x0 + 66, y + 6, w - 72, h - 12}; constexpr int N = 22; const float kw = kb_.w / N; static const int S[7] = {0, 2, 4, 5, 7, 9, 11}; const int down = keyNote_ >= 0 ? keyNote_ : litNote_;
@@ -203,7 +214,7 @@ protected:
   void onNanoDisplay() override {
     const float s = getWidth() / W; k_ = skin(); hots_.clear(); beginPath(); rect(0, 0, getWidth(), getHeight()); fillColor(k_.panel); fill(); save(); scale(s, s); fontFace(NANOVG_DEJAVU_SANS_TTF);
     if (!plug_ || !view_.song) { say(W / 2, H / 2, plug_ ? "Loading…" : "This host keeps the window apart from the sound, so it can't be shown.", 15, k_.text, ALIGN_CENTER | ALIGN_MIDDLE); restore(); return; }
-    songList(); tracks(); macros(); scenes(); keyboard(); header();
+    songList(); tracks(); macros(); scenes(); if (rhythm()) gridFx(); keyboard(); header();
     if (!view_.message.empty()) { box({226, 58, W - 236, 26}, rgb(0xfff1cc)); say(236, 71, view_.message, 13, rgb(0x17181a), ALIGN_LEFT | ALIGN_MIDDLE, W - 260); }
     restore();
   }
