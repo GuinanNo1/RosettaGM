@@ -1,4 +1,4 @@
-// RhythmDECK 0.12: Grid FX pads (hold, Latch, one per type), that they change the sound, and the
+// RhythmDECK 0.13: Grid FX pads (hold, Latch, one per type), that they change the sound, and the
 // reverb and delay in the browser against the numbers in tests/rd_fx.mjs.
 // Needs `python3 -m http.server 8765` running in the repo root.
 // node tests/ui_rhythmdeck_gridfx.cjs <pack with Grid FX, e.g. VoodooFX> [out dir]
@@ -35,12 +35,12 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     await pad(9).click(); check(String(await on()) === '9', 'Latch: stays on');
     await pad(11).click(); check(String(await on()) === '11', 'a second Gater takes over');
     await pad(3).click(); check(String((await on()).sort()) === '11,3', 'Beat Repeat runs with it');
-    await p.screenshot({ path: path.join(out, `rhythmdeck-0.12-gridfx-${scheme}.png`) });
+    await p.screenshot({ path: path.join(out, `rhythmdeck-0.13-gridfx-${scheme}.png`) });
     await pad(3).click(); await pad(11).click(); check(!(await on()).length, 'pressed again: off');
     await pad(8).click(); check(String(await on()) === '8', 'Phaser plays'); await pad(8).click();
     // The mixer itself, rendered: a click through one strip's sends.
     const heard = await p.evaluate(async () => {
-      const { RhythmMixer } = await import('/novation/circuit/js/rd/rmixer.js?v=20261227a');
+      const { RhythmMixer } = await import('/novation/circuit/js/rd/rmixer.js?v=20261227b');
       const base = window.rhythmdeck.proj.player.mixer.mix;
       const render = async (reverb, delay) => {
         const c = new OfflineAudioContext(2, 48000 * 3, 48000), m = new RhythmMixer(c, c.destination);

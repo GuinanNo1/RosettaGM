@@ -14,12 +14,13 @@ Each tool page shows its version next to its status badge, so you can tell which
 | Circuit2Circuit | 0.9.2 | For testing · v0.9.2 |
 | CircuitTrim | 0.8 | alpha 0.8 |
 | TracksDECK (was PatchWorker) | 0.39.2 | For testing · v0.39.2 (title line under the menu) |
-| RhythmDECK | 0.12 | For testing · v0.12 (title line under the menu) |
+| RhythmDECK | 0.13 | For testing · v0.13 (title line under the menu) |
 | TracksMAKER, RhythmMAKER | – | Coming soon (placeholder pages) |
 
 Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 
 ## RhythmDECK
+- **0.13** (27 Dec 2026): Auto Filter plays, so all seven Grid FX do (four filter types, resonance, three sweep shapes, 14 rates). From the same second recording: Vinyl Sim's hiss and crackle come after its filter, the Phaser's slowest rates are 4, 6, 8 and 16 bars, and the reverb is right at its longest decays and lowest damping. Tests as 0.12.
 - **0.12** (27 Dec 2026): the effects follow a recording of a Circuit Rhythm (`docs/circuit-rhythm-calibration.md` "Effects", `js/rd/fxlaws.js`). Reverb and delay are the Rhythm's own (`js/rd/rmixer.js`), no longer the Circuit Tracks'. Distortion has a new curve (the old one had too few high harmonics) and sits before the track's filters. Grid FX (`js/rd/gridfx-worklet.js`): Digitise, Phaser and Vinyl Sim are new; Reverser's pieces are twice as long; the Gater keeps to the project's beat and not to the press; Wet/Dry 127 is fully dry; they now come before the Master Filter. Auto Filter waits for a repeated recording. TracksDECK sounds as before. Tests `tests/rd_fx.mjs`, `tests/ui_rhythmdeck_gridfx.cjs`.
 - **0.11** (24 Dec 2026): Distortion follows the Circuit Rhythm recordings, in level (within 0.15 dB) and harmonics (`js/rd/fxlaws.js`); it was the Circuit Tracks drums' and up to 5 dB too loud. Grid FX view plays Beat Repeat, Reverser and Gater on the whole mix: hold a pad, or light Latch (pad 16) to keep them on; pads show their rate. They follow the User Guide's description and aren't compared with the hardware yet; the other four types need the recording first (`tools/rhythm-calibration/calibrate_fx.py`). Tests `tests/rd_fx.mjs`, `tests/ui_rhythmdeck_gridfx.cjs`.
 - **0.10.4** (24 Dec 2026): a `.circuitrhythmpack` can be dropped anywhere on the page (audio files still go on a slot of the Samples list); a Circuit Tracks pack gets a message naming TracksDECK. `js/pw/infotip.js` now hands on the shared `js/infotip.js` at the root.

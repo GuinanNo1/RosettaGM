@@ -1,4 +1,4 @@
-// RhythmDECK 0.12: Distortion, reverb, delay and Grid FX against what the Circuit Rhythm's recordings
+// RhythmDECK 0.13: Distortion, reverb, delay and Grid FX against what the Circuit Rhythm's recordings
 // gave (27 Dec 2026, docs/circuit-rhythm-calibration.md "Effects").
 // node tests/rd_fx.mjs
 import { distortionCurve, rhythmDistortion, rhythmDelay, rhythmDelaySeconds, rhythmReverb, reverbImpulse, gridFxSettings, DELAY_LONGEST } from '../js/rd/fxlaws.js';
@@ -60,7 +60,8 @@ check([40, 90, 120, 240].every((bpm) => Array.from({ length: 128 }, (_, s) => rh
 
 // ---- Grid FX rates
 check(gridFxSettings([0, 7, 0]).rate === '1/4' && gridFxSettings([1, 1]).beats === 0.5 && gridFxSettings([2, 5]).beats === 0.5 && gridFxSettings([5, 7, 0, 0, 0]).beats === 2, 'Grid FX rates');
-check(gridFxSettings([3, 0]) === null && gridFxSettings([255]) === null, 'Auto Filter and an empty pad are not played');
+check(gridFxSettings([5, 11, 0, 0, 0]).beats === 24 && gridFxSettings([5, 13, 0, 0, 0]).beats === 64, 'slow Phaser rates: 6 and 16 bars');
+check(gridFxSettings([255]) === null, 'an empty pad is not played');
 
 // ---- Grid FX on a ramp at 1000 samples a second and 60 BPM: every output says which input it came from.
 const slots = (o) => Array.from({ length: 7 }, (_, i) => o[i] ? { key: 0, ...o[i] } : null);
@@ -97,18 +98,32 @@ const ramp = () => new GridFxCore(1000);
   check(b[50] === 1050 && b[140] === 1040, 'Play captures a new piece');
 }
 
-// ---- The three that colour the sound, at 48 kHz in the browser's blocks of 128.
+// ---- The four that colour the sound, at 48 kHz in the browser's blocks of 128.
 const SR = 48000;
 let seed = 1;
 const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
 function play(fx, input, bpm = 90) {
   const c = new GridFxCore(SR, rnd), s = gridFxSettings(fx), L = Float32Array.from(input), R = L.slice();
   c.set(slots({ [s.type]: s }), bpm);
-  for (let i = 0; i + 128 <= L.length; i += 128) c.process(L.subarray(i, i + 128), R.subarray(i, i + 128));
+  for (let i = 0; i < L.length; i += 128) c.process(L.subarray(i, i + 128), R.subarray(i, i + 128));
   return [L, R];
 }
 const tone = (hz, n, a = 0.3) => Float32Array.from({ length: n }, (_, i) => a * Math.sin(2 * Math.PI * hz * i / SR));
 const level = (x, hz, a, b) => { let s = 0, c = 0; for (let i = a; i < b; i++) { s += x[i] * Math.sin(2 * Math.PI * hz * i / SR); c += x[i] * Math.cos(2 * Math.PI * hz * i / SR); } return 2 * Math.hypot(s, c) / (b - a); };
+{
+  // Auto Filter, still (amount 64), at Frequency 64: recorded dB, [resonance 0, resonance 96]. Bytes: rate, type, frequency, shape, amount, resonance.
+  const REC = [['LP', [450, -0.8, 4.5], [898, -8.4, 3.8], [1794, -28.5, -25.4]], ['BP', [159, -8, -7.4], [450, -3.2, -1.3], [1794, -13.4, -13.3]],
+    ['BP 24', [159, -15.6, -14.6], [450, -6.5, -2.6], [1794, -26.8, -26.5]], ['HP', [159, -15.6, -14.1], [450, -1.8, 5.2], [1794, 0, 0.3]]];
+  REC.forEach(([name, ...at], type) => at.forEach(([hz, ...want]) => want.forEach((w, i) => {
+    const got = db(level(play([3, 7, type, 64, 0, 64, i * 96], tone(hz, 24000))[0], hz, 9600, 24000) / 0.3);
+    check(near(got, w, 0.9), `Auto Filter ${name}${i ? ', resonance 96' : ''}: ${hz} Hz at ${got.toFixed(1)} dB, recorded ${w}`);
+  })));
+  // Amount 96 sweeps two octaves either way: the square holds 197 Hz (LP: 1/4 of 788) and 3150 Hz in turn.
+  const [s] = play([3, 7, 0, 64, 2, 96, 0], tone(1000, 96000)), half = SR * 60 / 90;
+  const up = db(level(s, 1000, 4800, half - 4800) / 0.3), down = db(level(s, 1000, half + 4800, 2 * half - 4800) / 0.3);
+  check(near(up, 0, 0.3) && down < -50, `Auto Filter square: 1 kHz at ${up.toFixed(1)}, then ${down.toFixed(1)} dB`);
+  check(play([3, 0, 0, 127, 0, 127, 127], tone(9000, 48000))[0].every((v) => Math.abs(v) < 5), 'Auto Filter stays steady at its extremes');
+}
 {
   const [l] = play([4, 0, 31], tone(200, 9600)); let held = 1, longest = 1;
   for (let i = 4800; i < 9600; i++) { held = l[i] === l[i - 1] ? held + 1 : 1; longest = Math.max(longest, held); }

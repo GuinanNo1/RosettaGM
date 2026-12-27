@@ -4,9 +4,9 @@
 // As the User Guide: a pad's effect runs while it is held, or stays on with Latch (pad 16);
 // different types run together; of two pads of one type the last pressed counts, and letting it go
 // brings the other back; one latched pad per type. Nothing here changes the project.
-import { gridFxSettings } from './fxlaws.js?v=20261227a';
+import { gridFxSettings } from './fxlaws.js?v=20261227b';
 
-const WORKLET = new URL('./gridfx-worklet.js?v=20261227a', import.meta.url);
+const WORKLET = new URL('./gridfx-worklet.js?v=20261227b', import.meta.url);
 
 export class GridFx {
   // o: { slots() -> the project's 16 x 7 bytes, tempo() -> BPM, onChange }
