@@ -6,7 +6,7 @@ import { setupMode } from './mode.js';
 import { fitName } from './names.js';
 import { loadPack, compactPack, findUsage } from './pack.js?v=20261227m';
 import { writeMerged, chosenName } from './packmerge.js?v=20261227n';
-import { setupPicker } from './circuittrim-pick.js?v=20261227n';
+import { setupPicker } from './circuittrim-pick.js?v=20261227p';
 import { takeHandoff } from './handoff.js';
 import { PROJECT_COLOURS } from './convert.js';
 

@@ -56,7 +56,14 @@ html.simple #picker { display: none; }
 .pickhead .subhead { margin: 0; overflow-wrap: anywhere; }
 .pickhead .sub, .porder .sub, .rooms .sub { color: var(--muted); font-size: 0.86rem; }
 .picktools { margin-left: auto; display: flex; gap: 6px; }
-.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr)); gap: 8px; }
+.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr)); gap: 8px; }
+.pickcell { position: relative; display: grid; }
+.pickcell .hear { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); }
+.pickcell .pick { padding-right: 56px; }
+.hear { width: 36px; height: 36px; flex: none; }
+.hear.loading svg { animation: hear-wait 0.8s ease-in-out infinite alternate; }
+@keyframes hear-wait { to { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .hear.loading svg { animation: none; opacity: 0.5; } }
 .pick { display: grid; grid-template-columns: auto 1fr 1.2em; gap: 1px 12px; align-items: center; text-align: left; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; }
 .pick .pn { grid-row: span 2; }
 .pick b { font-weight: 600; overflow-wrap: anywhere; }

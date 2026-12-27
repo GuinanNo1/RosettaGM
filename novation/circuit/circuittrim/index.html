@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
-<link rel="stylesheet" href="../css/circuittrim.css?v=20261227n">
+<link rel="stylesheet" href="../css/circuittrim.css?v=20261227p">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-circuittrim')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 </head>
 <body>
@@ -144,7 +144,7 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>CircuitTrim <span>Trim and Merge Circuit Tracks or Rhythm packs</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.7.1</em></h1>
+    <h1>CircuitTrim <span>Trim and Merge Circuit Tracks or Rhythm packs</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.8</em></h1>
     <p class="lede">Load a pack saved from Novation Components. CircuitTrim looks through every project in it and saves a smaller copy that keeps all of those projects, plus every sample and patch they use, and leaves out the rest. In Advanced mode you can choose the projects to keep, and merge projects from several packs into one: Circuit Tracks packs with Circuit Tracks packs, or Circuit Rhythm packs with Circuit Rhythm packs.</p>
     <p class="alpha">Alpha, for testing. Keep your original pack, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
   </div>
@@ -180,8 +180,9 @@
     </div>
     <p class="hint simple-only" id="pick-simple" hidden></p>
     <div class="adv" id="picker" hidden>
-      <p class="hint">Click a project to put it in the new pack or take it out.</p>
+      <p class="hint">Click a project to put it in the new pack or take it out. ▶ plays it.</p>
       <p class="hint tip">Load another pack to add its projects too. Packs can only be merged for one machine: Tracks with Tracks, or Rhythm with Rhythm. (To move a project from one to the other, use <a href="../circuit2circuit/">Circuit2Circuit</a>.) Each project brings the samples and patches it uses, and a sample that two projects or packs share is stored once, so <b>Adds</b> counts only what isn't in the new pack yet. The new pack has to fit your Circuit: both the sample slots and the total length of the samples are limited. The number on a project is its slot in its own pack. In the list below, click a name to rename a project; an empty box gives it its own name back.</p>
+      <p class="hint tip">▶ plays a project from its first scene until you stop it, with its samples, synth sounds, mix and effects, on the players of <a href="../tracksdeck/">TracksDECK</a> and <a href="../rhythmdeck/">RhythmDECK</a>. The two MIDI tracks of a Circuit Tracks project play simple stand-in sounds, because the pack doesn't say what they were connected to. The Rhythm's Grid FX aren't heard: they are played by hand.</p>
       <div class="rooms" id="pick-room"></div>
       <div class="warnbox" id="pick-out" role="status" hidden></div>
       <div id="pick-packs"></div>
@@ -235,7 +236,7 @@
   <p>Project-format code and research: <a href="https://github.com/namirsab/circuit-tracks-tools">circuit-tracks-tools</a> by Namir Sayed-Ahmad Baraza, and <a href="https://github.com/Ondrysak/ncstool">ncstool</a>.</p>
   <p>Not affiliated with Novation or Focusrite; "Circuit Tracks", "Circuit Rhythm" and "Components" are their trademarks. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/circuittrim.js?v=20261227n"></script>
+<script type="module" src="../js/circuittrim.js?v=20261227p"></script>
 <script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>
