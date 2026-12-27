@@ -54,6 +54,9 @@ Handoff for the reorganisation Ian asked for before sharing the site publicly.
   page that isn't a placeholder). Add a format under `formats` once a converter
   reads or writes it, and a short name under `deviceMenu` for the
   "Make for …" menu heading.
+- **Retiring a page:** delete its files and its `tools` entry, and add its address under
+  `retired` with the page it should lead to. The script writes the redirect. Remove the entry
+  if the address is used again.
 - Never move a published page without adding its old folder to `moved`.
 
 ## Open questions

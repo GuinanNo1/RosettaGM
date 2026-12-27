@@ -54,7 +54,7 @@ page takes the user's own backup and puts the song in a copy; other projects, us
 
 ## Next: C, Circuit Tracks packs on a web page
 
-**Built as Circuit2MiniTrax 0.1**: see `circuit2minitrax-handoff.md`.
+**Built as Circuit2MiniTrax 0.1, retired on 27 Dec 2026**: see `circuit2minitrax-handoff.md`.
 
 `ct2mtx` in fm1-minitrax already converts packs. A web version can use `js/mtx-format.js` for the file, the backup box and
 bank planning (`planBank`, `buildMtx`) from this tool, and `novation/circuit/js/pack.js` + `song.js` to read packs.

@@ -48,7 +48,7 @@
      "status": "alpha",
      "statusText": "For testing",
      "kind": "M-Vave FM-1 with MiniTraxFM",
-     "blurb": "MiniTraxGM: 128 General MIDI sounds and a drum kit for the FM-1 running the MiniTraxFM firmware, with a preview of each. MIDI2MiniTrax turns MIDI files into songs on them, and Circuit2MiniTrax brings Circuit Tracks packs over."
+     "blurb": "MiniTraxGM: 128 General MIDI sounds and a drum kit for the FM-1 running the MiniTraxFM firmware, with a preview of each. MIDI2MiniTrax turns MIDI files into songs on them."
     }
    ]
   },
@@ -596,17 +596,6 @@
    ]
   },
   {
-   "name": "Circuit2MiniTrax",
-   "path": "m-vave/fm-1/circuit2minitrax/",
-   "kind": "converter",
-   "from": [
-    "circuit-tracks"
-   ],
-   "to": [
-    "minitrax"
-   ]
-  },
-  {
    "name": "MIDI2Seqtrak",
    "path": "yamaha/seqtrak/midi2seqtrak/",
    "kind": "converter",
@@ -725,5 +714,8 @@
   "trackergm/": "polyend/tracker/",
   "t8gm/": "roland/t-8/",
   "roland/t-8/midi2t8/": "roland/aira/midi2aira/"
+ },
+ "retired": {
+  "m-vave/fm-1/circuit2minitrax/": "m-vave/fm-1/"
  }
 }
