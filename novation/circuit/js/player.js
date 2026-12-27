@@ -9,7 +9,7 @@
 // setProject() is given a Circuit Tracks project: then the project's levels, pans, sends,
 // reverb, delay, drum settings and sidechain apply as measured on the hardware (calibration
 // set 7), and the two synth tracks can play their patches on TracksDECK's browser synth.
-import { Mixer } from './pw/mixer.js?v=20261219rc';
+import { Mixer } from './pw/mixer.js?v=20261227a';
 import { projectMix, drumRate, drumDecaySeconds } from './pw/mixlaws.js?v=20261203drum';
 import { PatchSynth } from './pw/engine.js?v=20261226ph';
 
@@ -38,7 +38,7 @@ export class Player {
       const comp = this.ctx.createDynamicsCompressor();
       comp.threshold.value = -14;
       this.master.connect(comp).connect(this.ctx.destination);
-      this.mixer = new Mixer(this.ctx, this.master);
+      this.mixer = this.makeMixer(this.ctx, this.master);
       this.trackGains = this.mixer.strips.map((s) => s.input);
       this.noise = makeNoise(this.ctx);
       this.synths = [null, null];
@@ -46,6 +46,8 @@ export class Player {
     }
     return this.ctx;
   }
+
+  makeMixer(ctx, out) { return new Mixer(ctx, out); }      // RhythmDECK has its own
 
   // A Circuit Tracks project (parsed by js/vendor/ncs.js) to mix like the hardware, or null for
   // the plain neutral preview. patches: [Synth 1, Synth 2] 340-byte patches to play the synth

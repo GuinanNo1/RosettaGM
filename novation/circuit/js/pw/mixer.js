@@ -52,7 +52,7 @@ export class Mixer {
       this.delayIn.connect(line).connect(sum);
       sum.connect(loop).connect(fb).connect(sum);
       sum.connect(lvl).connect(merge, 0, side);
-      return { line, loop, fb, lvl };
+      return { line, loop, sum, fb, lvl };
     });
     merge.connect(this.delayOut).connect(this.bus);
 

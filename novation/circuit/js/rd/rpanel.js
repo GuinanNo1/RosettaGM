@@ -45,8 +45,8 @@ import { infoTip } from '../pw/infotip.js?v=20261222i';
 import { soundingNow, lightPads, fitOctave } from '../pw/sounding.js?v=20261222o';
 import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 import { SceneChainPick } from '../pw/scenechain.js?v=20261224c';
-import { PLAYBACK_MODES } from './rplayer.js?v=20261224g';
-import { GRID_FX_TYPES as GRID_FX, gridFxTiming } from './fxlaws.js?v=20261224g';
+import { PLAYBACK_MODES } from './rplayer.js?v=20261227a';
+import { GRID_FX_TYPES as GRID_FX, gridFxSettings } from './fxlaws.js?v=20261227a';
 import { buildWave } from './waveed.js?v=20261224x';
 import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261224f';
 
@@ -517,7 +517,7 @@ export function buildPanel(root, api) {
     if (d.gfx != null) {
       e.preventDefault();
       const i = +d.gfx, fx = pp?.proj?.gridFx?.[i];
-      if (!gridFxTiming(fx)) { flash(fx && fx[0] <= 6 ? `${GRID_FX[fx[0]]} isn't heard in the browser yet; Save keeps it as it is.` : `Grid FX ${i + 1} is empty.`); return; }
+      if (!gridFxSettings(fx)) { flash(fx && fx[0] <= 6 ? `${GRID_FX[fx[0]]} isn't heard in the browser yet; Save keeps it as it is.` : `Grid FX ${i + 1} is empty.`); return; }
       pp.gridFx.press(i, e.pointerId);
       return;
     }
@@ -1217,11 +1217,11 @@ export function buildPanel(root, api) {
         p.setAttribute('aria-pressed', String(on));
       } else if (row >= 2 && gfx) {
         const i = (row - 2) * 8 + col, fx = pp.proj.gridFx?.[i] ?? [];
-        const type = fx[0] <= 6 ? fx[0] : null, t = gridFxTiming(fx), on = pp.gridFx.isOn(i);
+        const type = fx[0] <= 6 ? fx[0] : null, t = gridFxSettings(fx), on = pp.gridFx.isOn(i);
         p.className = `pad gfx${type == null ? ' off' : ''}${type != null && !t ? ' silent' : ''}${on ? ' on' : ''}`;
-        if (type != null) { p.style.setProperty('--c', GRID_FX_C[type]); p.textContent = `${GRID_FX[type]}${t ? ` ${t.rate}` : ''}`; }
+        if (type != null) { p.style.setProperty('--c', GRID_FX_C[type]); p.textContent = `${GRID_FX[type]}${t?.rate ? ` ${t.rate}` : ''}`; }
         p.dataset.gfx = i;
-        p.title = type == null ? `Grid FX ${i + 1}: empty` : t ? `Grid FX ${i + 1}: ${GRID_FX[type]} ${t.rate}. ${pp.gridFx.latched(i) ? 'Latched: click to turn it off.' : pp.gridFx.latch ? 'Click to turn it on.' : 'Hold to hear it.'}` : `Grid FX ${i + 1}: ${GRID_FX[type]} (kept as it is; not heard in the browser yet)`;
+        p.title = type == null ? `Grid FX ${i + 1}: empty` : t ? `Grid FX ${i + 1}: ${GRID_FX[type]}${t.rate && ` ${t.rate}`}. ${pp.gridFx.latched(i) ? 'Latched: click to turn it off.' : pp.gridFx.latch ? 'Click to turn it on.' : 'Hold to hear it.'}` : `Grid FX ${i + 1}: ${GRID_FX[type]} (kept as it is; not heard in the browser yet)`;
         p.setAttribute('aria-pressed', String(on));
       } else if (row >= 2) {
         const i = (row - 2) * 8 + col;
@@ -1394,7 +1394,7 @@ export function buildPanel(root, api) {
     if (v === 'projects') { setHint('Press a project to load it, then ▶ (or Space) to play it. An empty project starts a new one. Edits stay here until you Save (a dot marks a project with unsaved edits, a ring one saved into the pack here).', pp?.loaded ? saveHint : 'Press a project to load it.'); paintProjects(); return; }
     if (v === 'patterns') { setHint('The lit pads are the patterns each track plays. Click a pattern to play it; hold it and press another (or Shift-click) to chain. Double-click a pattern to edit it in the drum grid or piano roll (even while another one plays). ▼ ▲ show patterns 1-4 or 5-8.', prompt); paintPatterns(); return; }
     if (v === 'mixer') { setHint(`Top row: mutes. Pad 9, Mute Recall: when lit, each scene brings back the mutes saved with it. Bottom rows: the 16 scenes (white: saved; green: in the chain; pulsing: matches the patterns chosen). Click a scene to play it; double-click the first and then click the last to chain. Shift-click stores the patterns playing and the mutes in it; Clear or Duplicate first clears or copies it. The macro knobs set each track's ${st.mixMode === 'pan' ? 'pan (▲ for levels)' : 'level (▼ for pan)'}, as do the faders below. Press Mixer again for Grid FX.`, `${prompt} ${chainPick.prompt(pp)}`); paintMixer(); return; }
-    if (v === 'gridfx') { setHint('The 16 Grid FX saved with the project, on the whole mix. Hold a pad to hear Beat Repeat, Reverser or Gater; with Latch lit it stays on until you press it again. Auto Filter, Digitise, Phaser and Vinyl Sim (dimmed) are kept but not heard yet. Top row: mutes; the knobs are still levels. Press Mixer again to go back.', prompt); paintMixer(); return; }
+    if (v === 'gridfx') { setHint('The 16 Grid FX saved with the project, on the whole mix. Hold a pad to hear its effect; with Latch lit it stays on until you press it again. Auto Filter (dimmed) is kept but not heard yet. Top row: mutes; the knobs are still levels. Press Mixer again to go back.', prompt); paintMixer(); return; }
     if (v === 'fx') { setHint(`Rows 1-2: the 16 delay presets; row 3: the 8 reverb presets (bright: the project's). Pressing a preset makes the macro knobs that effect's send per track (now: ${st.fxMode} sends). Pad 25 turns FX on or off. Press FX again for Side Chain.`, prompt); paintFx(); return; }
     if (v === 'sidechain') { setHint(`Side chain for tracks ${st.scPage * 2 + 1} (row 3) and ${st.scPage * 2 + 2} (row 4): Off, or presets 1-7. Top row: the track whose hits duck track ${st.scTrack + 1}. ▼ ▲ for the other tracks. A muted source doesn't duck.`, prompt); paintSidechain(); return; }
     if (v === 'grid') {
