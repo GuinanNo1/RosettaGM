@@ -84,10 +84,10 @@ def takes():
     for ty in range(6): rev(f'type{ty}', ty, 64, 64)
     for v in (0, 32, 96, 127): rev(f'decay{v:03d}', 2, v, 64, 8 if v > 90 else 5)
     for v in (0, 32, 96, 127): rev(f'damp{v:03d}', 2, 64, v)
-    rev('type5-decay127', 5, 127, 0, 10); rev('type0-decay127', 0, 127, 0, 8)
+    rev('type5-decay127', 5, 127, 64, 10); rev('type0-decay127', 0, 127, 64, 8); rev('damp008', 2, 64, 8)   # damping 0 is silent
     for i, p in enumerate(REVERB_PRESETS): rev(f'preset{i + 1}', *p, 7)
     add('reverb', 'level032', 'hit', 5, {**burst, 'level': 32, 'rev': 127})
-    add('reverb', 'sine', 'hit', 5, {'level': 127, 'rev': 127, 'length': 64}, {'r_damp': 0})
+    add('reverb', 'sine', 'hit', 5, {'level': 127, 'rev': 127, 'length': 64}, {'r_damp': 64})
 
     # Delay: the same burst. The echo times also give the project's tempo.
     keys = ('d_time', 'd_sync', 'd_fb', 'd_width', 'd_ratio', 'd_slew')
@@ -110,13 +110,15 @@ def takes():
     for m in (64, 127): fx('repeat', f'mix{m:03d}', 'br_on', {'br_rate': 5, 'br_mix': m}, 'stairs', {})
     for r in range(4): fx('reverser', f'rate{r}', 'rv_on', {'rv_rate': r}, 'stairs', {}, 6)
     for r in range(12): fx('gater', f'rate{r:02d}', 'gt_on', {'gt_rate': r}, secs=2 + max(2, 2.5 * beats[r]))
-    af = {'af_amount': 0, 'af_res': 0}
+    # Auto Filter's LFO amount counts from 64 (= no sweep) both ways (first run, 27 Dec 2026).
+    af = {'af_amount': 64, 'af_res': 0}
     for ty in range(4): fx('filter', f'type{ty}', 'af_on', {**af, 'af_type': ty, 'af_freq': 64}, secs=3.5)
     for v in V9: fx('filter', f'freq{v:03d}', 'af_on', {**af, 'af_freq': v}, secs=3.5)
     for v in V5[1:]: fx('filter', f'res{v:03d}', 'af_on', {**af, 'af_freq': 64, 'af_res': v}, secs=3.5)
     for v in V5[1:]: fx('filter', f'amount{v:03d}', 'af_on', {'af_amount': v, 'af_freq': 64, 'af_res': 0, 'af_rate': 7}, secs=6)
-    for s in range(3): fx('filter', f'shape{s}', 'af_on', {'af_amount': 64, 'af_freq': 64, 'af_res': 0, 'af_rate': 7, 'af_shape': s}, secs=6)
-    for r in range(10): fx('filter', f'rate{r:02d}', 'af_on', {'af_amount': 64, 'af_freq': 64, 'af_res': 0, 'af_rate': r}, secs=12 if r > 7 else 6)
+    for ty in (1, 2, 3): fx('filter', f'type{ty}-res096', 'af_on', {**af, 'af_type': ty, 'af_freq': 64, 'af_res': 96}, secs=3.5)
+    for s in range(3): fx('filter', f'shape{s}', 'af_on', {'af_amount': 96, 'af_freq': 64, 'af_res': 0, 'af_rate': 7, 'af_shape': s}, secs=6)
+    for r in range(10): fx('filter', f'rate{r:02d}', 'af_on', {'af_amount': 96, 'af_freq': 64, 'af_res': 0, 'af_rate': r}, secs=12 if r > 7 else 6)
     for src, tr in (('sine', sine), ('noise', noise)):
         for v in V9: fx('digitise', f'bits{v:03d}-{src}', 'dg_on', {'dg_bits': v, 'dg_rate': 0}, track=tr, secs=3.2)
         for v in V9[1:]: fx('digitise', f'rate{v:03d}-{src}', 'dg_on', {'dg_bits': 0, 'dg_rate': v}, track=tr, secs=3.2)
@@ -134,6 +136,8 @@ def takes():
     fx('order', 'hiss-masterfilter', 'vn_on', {**vn, 'vn_hiss': 127, 'mfilt': 24}, 'none', {})
     add('order', 'delay-gater', 'hit', 6, {**burst, 'dly': 127}, dict(zip(keys, (16, 0, 120, 127, 0, 5))), {'gt_rate': 5}, on='gt_on')
     fx('order', 'repeat-gater', 'br_on', {'br_rate': 7, 'gt_rate': 5}, 'stairs', {}, 6, later=[[2.5, 'gt_on', 1], [4.5, 'gt_on', 0]])
+    # Does the Gater follow the sequencer? The same take with the sequencer started at two different times.
+    for at in (0.4, 0.7): fx('order', f'gater-play{at * 10:.0f}', 'gt_on', {'gt_rate': 8}, secs=6, later=[[at, 'start', 1], [5.6, 'stop', 1]])
     return t
 
 
@@ -155,7 +159,8 @@ class Rig:
     def cc(self, ch, num, val): self.port.send(self.mido.Message('control_change', channel=ch, control=num, value=int(val)))
 
     def set(self, key, val):
-        if key in NRPN:
+        if key in ('start', 'stop'): self.port.send(self.mido.Message(key))
+        elif key in NRPN:
             for num, x in ((99, 1), (98, NRPN[key]), (6, val)): self.cc(GLOBAL, num, x)
         elif key in GFX: self.cc(GLOBAL, GFX[key], val)
         else: self.cc(TRK, TRACK_CC[key], val)
@@ -253,7 +258,8 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     index = os.path.join(a.out, 'takes.json')
     log = json.load(open(index))['takes'] if os.path.exists(index) else []
-    have = {x['name'] for x in log if os.path.exists(os.path.join(a.out, x['name'] + '.wav'))}
+    # Already recorded with the same settings: a take whose settings changed since is recorded again.
+    have = {x['name']: {k: v for k, v in x.items() if k != 'peak'} for x in log if os.path.exists(os.path.join(a.out, x['name'] + '.wav'))}
     rig = Rig()
     done = False
     try:
@@ -262,7 +268,7 @@ def main():
             print('\nSTOP, nothing recorded. To put right:\n' + '\n'.join(f'  - {b}' for b in bad)); return
         print('The set-up is fine.')
         if a.check: return
-        if not a.redo: todo = [t for t in todo if t['name'] not in have]
+        if not a.redo: todo = [t for t in todo if have.get(t['name']) != json.loads(json.dumps(t))]
         print(f'{len(todo)} takes to record, about {length(todo):.0f} minutes. Leave the Rhythm and the mixer alone.\n')
         for i, t in enumerate(todo):
             buf = rig.record(t)
