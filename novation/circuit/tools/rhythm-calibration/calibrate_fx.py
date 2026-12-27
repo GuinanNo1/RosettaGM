@@ -127,6 +127,7 @@ def takes():
     for v in V5[1:]: fx('phaser', f'fb{v:03d}', 'ph_on', {**ph, 'ph_centre': 64, 'ph_fb': v}, secs=3.5)
     for v in V5[1:]: fx('phaser', f'depth{v:03d}', 'ph_on', {'ph_depth': v}, secs=6)
     for r in range(10): fx('phaser', f'rate{r:02d}', 'ph_on', {'ph_depth': 127, 'ph_rate': r}, secs=12 if r > 7 else 6)
+    for r in range(10, 14): fx('phaser', f'rate{r}', 'ph_on', {'ph_depth': 127, 'ph_rate': r}, secs=14)
     vn = {'vn_filter': 0, 'vn_wobble': 0, 'vn_crackle': 0, 'vn_hiss': 0}
     for v in V9: fx('vinyl', f'filter{v:03d}', 'vn_on', {**vn, 'vn_filter': v}, secs=3.5)
     for v in V5[1:]: fx('vinyl', f'wobble{v:03d}', 'vn_on', {**vn, 'vn_wobble': v}, track=sine, secs=8)
