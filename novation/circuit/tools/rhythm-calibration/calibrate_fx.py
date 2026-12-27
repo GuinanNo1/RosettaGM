@@ -222,8 +222,10 @@ def check(rig):
     p = np.abs(np.fft.rfft(s * np.hanning(len(s)))); f = np.fft.rfftfreq(len(s), 1 / RATE); hz = f[np.argmax(p * (f > 40))]
     say(abs(hz - 261.6) < 6, f'sample 1 is the test sine ({hz:.0f} Hz)', f'sample 1 is not the test sine ({hz:.0f} Hz): load the SWEEPS pack and its project')
     a = rig.record(T(track={'sample': NOISE, 'level': 127}))
-    s = span(a, 0.3, 1.2).mean(axis=1); p = np.abs(np.fft.rfft(s)) ** 2 + 1e-20; f = np.fft.rfftfreq(len(s), 1 / RATE); p = p[(f > 200) & (f < 10000)]
-    say(np.exp(np.mean(np.log(p))) / np.mean(p) > 0.3, 'sample 2 is the test noise', 'sample 2 is not the test noise, or CC receive is off in Setup view: load the SWEEPS pack and its project')
+    s = span(a, 0.3, 1.2).mean(axis=1); p = np.abs(np.fft.rfft(s)) ** 2 + 1e-20; f = np.fft.rfftfreq(len(s), 1 / RATE)
+    # Flatness over 200 Hz bands: the pack's noise repeats every 0.22 s, so bin by bin it is a comb (0.2), not flat.
+    p = np.array([p[(f >= lo) & (f < lo + 200)].mean() for lo in range(200, 10000, 200)])
+    say(np.exp(np.mean(np.log(p))) / np.mean(p) > 0.8, 'sample 2 is the test noise', 'sample 2 is not the test noise, or CC receive is off in Setup view: load the SWEEPS pack and its project')
     burst = {'sample': NOISE, 'length': 8, 'level': 127}
     tail = lambda **n: db(rms(span(rig.record(T(secs=2.5, track={**burst, 'rev': 127}, nrpn=n)), 1.2, 2.4)))
     lo, hi = tail(r_decay=0), tail(r_decay=127)
