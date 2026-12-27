@@ -1,6 +1,6 @@
 # CircuitTrim: choosing projects and merging packs (handoff, 27 Dec 2026)
 
-CircuitTrim 0.7.1. Ian's idea, by way of the MiniTraxFM project: put projects from several packs, with their samples, in one pack. The picker follows Circuit2FM1's.
+CircuitTrim 0.8. Ian's idea, by way of the MiniTraxFM project: put projects from several packs, with their samples, in one pack. The picker follows Circuit2FM1's.
 
 ## Decided
 - Both packs must be for the same Circuit, and the new pack has to fit that Circuit. No MiniTrax limit (Ian, 27 Dec): Circuit2FM1 does all the sums for the FM-1.
@@ -21,11 +21,13 @@ CircuitTrim 0.7.1. Ian's idea, by way of the MiniTraxFM project: put projects fr
 - A project can name an empty slot. It is pointed at a slot that is empty in the new pack; when a step plays it, one slot is kept free for it, so the step stays silent.
 - Rhythm packs get Components' blank project in every unused project slot, as Components writes them, and the first pack's grid effects.
 - Renaming (0.7.1): `chosen` entries take a `name`, written to `index.json` and to the project file (32 bytes at 0x10). Without one the project file's name isn't touched.
+- ▶ (0.8, `js/circuittrim-play.js`): TracksDECK's `ProjectPlayer` or RhythmDECK's `RhythmProject`, imported at the first ▶, one project at a time. Both synths play the project's own patch copy. Its two `import()` lines carry the DECKs' `?v=` tags: change them when `js/tracksdeck.js` or `js/rhythmdeck.js` changes theirs.
 - Too big: nothing is cut or left out. Download is off until a project is taken out.
 
 ## Tests
 `node tests/packmerge.mjs` (makes its own packs), or with two or more packs of one kind: every step, track and synth slot must name the same audio as before, and no byte but the slot numbers may change. `tests/ui_circuittrim_merge.cjs` for the page. Run on 27 Dec with RAWM 3 + a second Tracks pack, and Voodoo People + Red Hot Car + Wii Shop (Rhythm).
 
 ## Open
-- Not yet sent to a Tracks or a Rhythm.
+- Merged Tracks packs load and play correctly on the Circuit Tracks (Ian, 27 Dec: "Everything in the right place"). Rhythm: Ian is testing.
+- The preview hasn't been tried in Safari.
 - Ideas not built: leaving out single samples; counting only samples that a step plays.

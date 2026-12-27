@@ -1,4 +1,4 @@
-// CircuitTrim 0.7 in a browser: choose projects, add a second pack, order them, save and read back.
+// CircuitTrim in a browser: choose projects, play them, add a second pack, order them, save and read back.
 // Needs `python3 -m http.server 8765` running in the repo root.
 // node tests/ui_circuittrim_merge.cjs <out dir> <pack> <second pack> <pack for the other Circuit>
 const { chromium } = require('playwright');
@@ -14,6 +14,14 @@ const path = require('path');
   const open = async (opts = {}) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, acceptDownloads: true, ...opts });
     await ctx.addInitScript(() => localStorage.setItem('circuitgm-advanced-circuittrim', '1'));
+    // Listen in on whatever reaches the speakers.
+    await ctx.addInitScript(() => {
+      const connect = AudioNode.prototype.connect;
+      AudioNode.prototype.connect = function (to, ...a) {
+        if (to instanceof AudioDestinationNode && this.context instanceof AudioContext) { const t = this.context.createAnalyser(); connect.call(this, t); (window.taps ??= []).push(t); }
+        return connect.call(this, to, ...a);
+      };
+    });
     const page = await ctx.newPage();
     page.on('console', (m) => { if (m.type() === 'error' && !/fonts|ERR_/.test(m.text())) errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push(e.message));
@@ -32,6 +40,35 @@ const path = require('path');
   await pick(page);
   const mine = await page.locator('.pick').count(), all = await room(page);
   ok(await page.locator('.pick[aria-pressed="true"]').count() === mine, `all ${mine} projects start chosen, room left: ${all}`);
+  // ▶: the player is fetched at the first press; one project at a time; sound really comes out
+  const deck = () => page.evaluate(() => performance.getEntriesByType('resource').some((r) => /pw\/project\.js|rd\/rproject\.js/.test(r.name)));
+  const on = () => page.$$eval('.hear.on:not(.loading)', (v) => v.map((b) => b.dataset.id));
+  const peak = (p, ms = 1500) => p.evaluate(async (t) => { let m = 0; const b = new Float32Array(2048), end = performance.now() + t; while (performance.now() < end) { for (const a of window.taps ?? []) { a.getFloatTimeDomainData(b); for (const x of b) m = Math.max(m, Math.abs(x)); } await new Promise((r) => setTimeout(r, 25)); } return m; }, ms);
+  const playing = (p) => p.waitForFunction(() => document.querySelector('.hear.on:not(.loading)'));
+  ok(!await deck(), 'no player is loaded with the page');
+  const hears = await page.$$eval('#pick-packs .hear', (v) => v.map((b) => b.dataset.id));
+  ok(hears.length === mine, 'every project has a ▶');
+  const before = await order(page);
+  let loudest = 0;
+  for (const id of hears.slice(0, 4)) {
+    await page.click(`[data-id="${id}"]`); await playing(page);
+    const now = await on(), p = await peak(page);
+    loudest = Math.max(loudest, p);
+    ok(now.length === 2 && now[0] === id && p > 0.01, `${id} plays, on both its buttons: peak ${p.toFixed(2)}`);
+  }
+  ok((await order(page)).join() === before.join() && await deck(), '▶ leaves the choice as it was');
+  await page.click('#pick-order .hear.on'); await page.waitForTimeout(1500);
+  ok(!(await on()).length && await peak(page, 500) < loudest / 10, 'pressing it again in the list stops it');
+  if (hears.length > 1) {                              // pressed quickly one after the other: only the last plays
+    await page.evaluate((ids) => { for (const id of ids) document.querySelector(`[data-id="${id}"]`).click(); }, hears);
+    await playing(page);
+    const now = await on();
+    ok(now[0] === hears.at(-1) && now.length === 2, 'of several quick presses only the last plays');
+    await page.click('[data-id="none-0"]'); await page.click('[data-id="all-0"]');
+    ok((await on()).join() === now.join(), 'choosing projects leaves it playing');
+  } else { await page.click(`[data-id="${hears[0]}"]`); await playing(page); }
+  await page.click('.modeswitch'); await page.click('.modeswitch');
+  ok(!(await on()).length, 'Simple stops it');
   await page.click('[data-id="none-0"]');
   const none = await room(page);
   ok(none !== all && await page.isDisabled('#save'), `none chosen: ${none}, nothing to save`);
@@ -73,7 +110,11 @@ const path = require('path');
   await page.waitForFunction(() => document.querySelectorAll('.pickpack').length === 3);
   ok(await page.$eval('#drop', (d) => d.classList.contains('done')), 'a pack dropped beside the boxes joins the others, and the first stays loaded');
   ok(/Adds no samples/.test(await page.textContent('.pickpack:nth-child(3) .pick .need')), 'the same project again adds no samples');
-  await page.click('[data-id="remove-2"]'); await page.click('[data-id="remove-1"]');
+  await page.click('.pickpack:nth-child(3) .hear'); await playing(page);
+  ok((await on())[0].startsWith('hear-2-') && await peak(page) > 0.01, "the added pack's project plays");
+  await page.click('[data-id="remove-2"]');
+  ok(!(await on()).length, 'removing its pack stops it');
+  await page.click('.pickpack:nth-child(2) .hear'); await playing(page); await page.click('[data-id="remove-1"]');
   ok((await order(page)).length === mine && await room(page) === all, 'removing the packs takes their projects out');
   await page.selectOption('#keep', 'all');
   ok(await page.isHidden('#picker') && await page.isVisible('#projects') && await page.textContent('#save') === 'Download trimmed pack', 'Keep: every project is as before');
@@ -93,7 +134,7 @@ const path = require('path');
   ok(await page.isHidden('#picker') && await page.inputValue('#keep') === 'all', 'loading another pack in step 1 starts again');
 
   const dark = await open({ colorScheme: 'dark' });
-  await pick(dark); await addPack(dark, two); await dark.click('.pickpack:nth-child(2) .pick');
+  await pick(dark); await addPack(dark, two); await dark.click('.pickpack:nth-child(2) .pick'); await dark.click('.pickpack:nth-child(2) .hear'); await playing(dark);
   await dark.screenshot({ path: `${out}/circuittrim-merge-dark.png`, fullPage: true });
   const phone = await open({ viewport: { width: 390, height: 844 }, isMobile: true });
   await pick(phone); await addPack(phone, two); await phone.click('.pickpack:nth-child(2) .pick');

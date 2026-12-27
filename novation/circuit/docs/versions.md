@@ -12,7 +12,7 @@ Each tool page shows its version next to its status badge, so you can tell which
 | MIDI2Rhythm | 0.32.2 | v0.32.2 (Ready on the overview card) |
 | Circuit2MIDI | 0.9.1 | alpha 0.9.1 |
 | Circuit2Circuit | 0.9.2 | For testing · v0.9.2 |
-| CircuitTrim | 0.7.1 | alpha 0.7.1 |
+| CircuitTrim | 0.8 | alpha 0.8 |
 | TracksDECK (was PatchWorker) | 0.39.2 | For testing · v0.39.2 (title line under the menu) |
 | RhythmDECK | 0.11 | For testing · v0.11 (title line under the menu) |
 | TracksMAKER, RhythmMAKER | – | Coming soon (placeholder pages) |
@@ -106,6 +106,7 @@ See `circuit2circuit/help.html` (Versions).
 - 0.1 (8 Nov 2026): first alpha.
 
 ## CircuitTrim (was PackTrim)
+- **0.8** (27 Dec 2026): ▶ on every project, in its pack and in the new pack's list, plays it (Ian): from its first scene, on TracksDECK's or RhythmDECK's player, which is only fetched at the first ▶ (`js/circuittrim-play.js`). A Tracks project's MIDI tracks play stand-in sounds; Grid FX aren't heard. Merged Tracks packs work on the Circuit Tracks (Ian, 27 Dec).
 - **0.7.1** (27 Dec 2026): rename the projects in the new pack (Ian: many are just called User Session): click a name in the list; the name goes in the pack and in the project file. The list shows each project's BPM too. The page says that packs merge only for one machine, Tracks with Tracks or Rhythm with Rhythm (Ian). Page title "Trim and Merge Circuit Tracks or Rhythm packs" (Ian).
 - **0.7** (27 Dec 2026): choose projects and merge packs (Ian), Advanced only. Keep: "Chosen projects, also from other packs" (or Merge with another pack…) turns the project list into buttons, as in Circuit2FM1: click a project in or out, add packs for the same Circuit, set the order with arrows. Shows the sample time and sample slots left on that Circuit and what each project would add, and lists the samples that don't fit. Sounds are placed in new slots, the projects renumbered to match, and the same sample stored once. `js/packmerge.js`, `js/circuittrim-pick.js`; handoff `docs/circuittrim-merge-handoff.md`; tests `tests/packmerge.mjs`, `tests/ui_circuittrim_merge.cjs`. Not yet tried on the hardware. Every project and Only project N are unchanged.
 - **0.6.1** (24 Dec 2026): load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged.

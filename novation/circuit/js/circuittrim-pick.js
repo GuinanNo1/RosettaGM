@@ -3,7 +3,11 @@
 // js/packmerge.js; the page around it is js/circuittrim.js.
 import { loadPack } from './pack.js?v=20261227m';
 import { readSounds, planMerge, addsTo, projectNeeds, chosenName, typedName, PROJECT_SLOTS } from './packmerge.js?v=20261227n';
+import { setupPreview } from './circuittrim-play.js?v=20261227p';
 import { PROJECT_COLOURS } from './convert.js';
+
+const PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
+const STOP = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2h8v8H2z"/></svg>';
 
 /** $: getElementById; el: element maker; changed(): called after every change of the choice. */
 export function setupPicker({ $, el, setStatus, changed }) {
@@ -21,6 +25,27 @@ export function setupPicker({ $, el, setStatus, changed }) {
     if (c) s.style.setProperty('--pc', `rgb(${c.join(',')})`);
     return s;
   };
+
+  // ▶ on a project: the same project's buttons (in its pack and in the new pack) change together.
+  const heard = new WeakMap();    // button -> { pack, slot, name }
+  const preview = setupPreview({
+    changed: () => { for (const b of $('picker').querySelectorAll('.hear')) showHear(b); },
+    failed: (message, pack, slot) => setStatus('add-status', `${projName(pack.projects[slot])} could not be played: ${message}`, true),
+  });
+  function showHear(b) {
+    const { pack, slot, name } = heard.get(b), state = preview.state(pack, slot);
+    b.classList.toggle('on', !!state);
+    b.classList.toggle('loading', state === 'loading');
+    b.innerHTML = state ? STOP : PLAY;
+    b.title = state ? 'Stop' : 'Play this project';
+    b.setAttribute('aria-label', `${state ? 'Stop' : 'Play'} ${name}`);
+  }
+  function hearButton(pack, slot, name, id) {
+    const b = el('button', { type: 'button', class: 'playbtn hear', 'data-id': id, onclick: () => { setStatus('add-status', ''); preview.toggle(pack, slot); } });
+    heard.set(b, { pack, slot, name });
+    showHear(b);
+    return b;
+  }
 
   function update(focus = null) {
     plan = planMerge(packs, chosen);
@@ -51,8 +76,8 @@ export function setupPicker({ $, el, setStatus, changed }) {
               update(`[data-id="none-${n}"]`);
             }),
             tool('None', 'none', !mine, () => { chosen = chosen.filter((c) => c.pack !== pack); update(`[data-id="all-${n}"]`); }),
-            n ? tool('Remove pack', 'remove', false, () => { packs.splice(n, 1); chosen = chosen.filter((c) => c.pack !== pack); update('#add-file'); }) : null)),
-        el('div', { class: 'picks' }, ...list.map((p) => projectButton(pack, p, n))));
+            n ? tool('Remove pack', 'remove', false, () => { if (preview.pack === pack) preview.stop(); packs.splice(n, 1); chosen = chosen.filter((c) => c.pack !== pack); update('#add-file'); }) : null)),
+        el('div', { class: 'picks' }, ...list.map((p) => el('div', { class: 'pickcell' }, projectButton(pack, p, n), p.error ? null : hearButton(pack, p.slot, projName(p), `hear-${n}-${p.slot}`)))));
     }));
   }
 
@@ -106,6 +131,7 @@ export function setupPicker({ $, el, setStatus, changed }) {
       const tool = (text, label, id, off, act) => el('button', { type: 'button', 'data-id': `${id}-${k}`, title: label, 'aria-label': `${label}: ${newName(c)}`, disabled: off, onclick: act }, text);
       return el('li', {}, chip(p, k + 1),
         el('div', { class: 'what' }, box, sub),
+        hearButton(pack, slot, newName(c), `hearnew-${k}`),
         el('div', { class: 'tools' },
           tool('↑', 'Move up', 'move-1', k === 0, () => move(k, -1)),
           tool('↓', 'Move down', 'move1', k === chosen.length - 1, () => move(k, 1)),
@@ -142,6 +168,8 @@ export function setupPicker({ $, el, setStatus, changed }) {
   for (const ev of ['dragleave', 'drop']) drop.addEventListener(ev, () => drop.classList.remove('over'));
   drop.addEventListener('drop', (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) add(f); });
 
+  $('advanced').addEventListener('change', () => preview.stop());   // Simple hides the ▶ buttons
+
   return {
     /** Start with every project of the loaded pack chosen (or `slots`). Resolves false if another pack came in between. */
     async start(pack, slots = null) {
@@ -149,6 +177,7 @@ export function setupPicker({ $, el, setStatus, changed }) {
       setStatus('add-status', '');
       await (ready = readSounds(pack));
       if (mine !== round) return false;
+      preview.stop();
       packs = [pack];
       $('add-label').textContent = `Add another ${pack.info.label} pack: drop it here, or `;
       chosen = usable(pack).filter((p) => !slots || slots.includes(p.slot)).slice(0, PROJECT_SLOTS).map((p) => ({ pack, slot: p.slot }));
@@ -157,7 +186,7 @@ export function setupPicker({ $, el, setStatus, changed }) {
       update();
       return true;
     },
-    stop() { round++; on = false; packs = []; chosen = []; plan = null; $('picker').hidden = true; },
+    stop() { preview.stop(); round++; on = false; packs = []; chosen = []; plan = null; $('picker').hidden = true; },
     get on() { return on; },
     get plan() { return plan; },
     get packs() { return packs; },
