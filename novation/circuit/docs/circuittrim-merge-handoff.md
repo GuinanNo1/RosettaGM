@@ -28,6 +28,6 @@ CircuitTrim 0.8. Ian's idea, by way of the MiniTraxFM project: put projects from
 `node tests/packmerge.mjs` (makes its own packs), or with two or more packs of one kind: every step, track and synth slot must name the same audio as before, and no byte but the slot numbers may change. `tests/ui_circuittrim_merge.cjs` for the page. Run on 27 Dec with RAWM 3 + a second Tracks pack, and Voodoo People + Red Hot Car + Wii Shop (Rhythm).
 
 ## Open
-- Merged Tracks packs load and play correctly on the Circuit Tracks (Ian, 27 Dec: "Everything in the right place"). Rhythm: Ian is testing.
+- Merged packs load and play correctly on the hardware, Circuit Tracks and Circuit Rhythm (Ian, 27 Dec).
 - The preview hasn't been tried in Safari.
 - Ideas not built: leaving out single samples; counting only samples that a step plays.
