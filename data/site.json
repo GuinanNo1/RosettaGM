@@ -37,6 +37,23 @@
    ]
   },
   {
+   "id": "dirtywave",
+   "name": "Dirtywave",
+   "devices": [
+    {
+     "id": "m8",
+     "path": "dirtywave/m8/",
+     "name": "M8",
+     "menu": "M8",
+     "family": "m8_<span class=\"gm\">GM</span>",
+     "status": "alpha",
+     "statusText": "Experimental",
+     "kind": "Dirtywave M8 tracker, and the M8 Music Tracker app for iPhone and iPad",
+     "blurb": "m8_GM: 128 General MIDI instruments and 8 drum kits as M8 instruments. MIDI2m8, Circuit2m8 and Move2m8 turn MIDI files, Circuit Tracks and Rhythm packs and Ableton Move Sets into M8 songs with their samples. First test versions, not yet tried on an M8."
+    }
+   ]
+  },
+  {
    "id": "m-vave",
    "name": "M-Vave",
    "devices": [
@@ -241,6 +258,11 @@
    "id": "mpc",
    "label": "MPC",
    "device": "mpc"
+  },
+  {
+   "id": "m8",
+   "label": "M8",
+   "device": "m8"
   }
  ],
  "deviceMenu": {
@@ -299,6 +321,11 @@
   {
    "name": "MPC_GM",
    "path": "akai/mpc/pack/",
+   "kind": "pack"
+  },
+  {
+   "name": "m8_GM",
+   "path": "dirtywave/m8/pack/",
    "kind": "pack"
   },
   {
@@ -649,6 +676,40 @@
    ],
    "to": [
     "mpc"
+   ]
+  },
+  {
+   "name": "MIDI2m8",
+   "path": "dirtywave/m8/midi2m8/",
+   "kind": "converter",
+   "from": [
+    "midi"
+   ],
+   "to": [
+    "m8"
+   ]
+  },
+  {
+   "name": "Circuit2m8",
+   "path": "dirtywave/m8/circuit2m8/",
+   "kind": "converter",
+   "from": [
+    "circuit-tracks",
+    "circuit-rhythm"
+   ],
+   "to": [
+    "m8"
+   ]
+  },
+  {
+   "name": "Move2m8",
+   "path": "dirtywave/m8/move2m8/",
+   "kind": "converter",
+   "from": [
+    "move"
+   ],
+   "to": [
+    "m8"
    ]
   },
   {
