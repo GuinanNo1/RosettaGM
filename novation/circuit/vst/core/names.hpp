@@ -1,4 +1,4 @@
-// CircuitVST: the words a screen shows for a project: tracks, sounds and knobs. Used by the window and
+// TraxVST: the words a screen shows for a project: tracks, sounds and knobs. Used by the window and
 // by the Maschine+ screens. `sound` is the track's Sound parameter (0 = as saved).
 #pragma once
 #include <string>

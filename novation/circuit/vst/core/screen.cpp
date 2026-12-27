@@ -15,12 +15,12 @@ static std::string packName(const Library::View& v) {
   const size_t c = v.file.find_last_of("/\\"); n = c == std::string::npos ? v.file : v.file.substr(c + 1); return plain(n.substr(0, n.rfind('.')));
 }
 std::string Screen::folder() {
-  if (const char* e = std::getenv("CIRCUITVST_SCREEN")) return e;
-  for (const char* d : {"/dev/shm", "/tmp"}) { const std::string f = std::string(d) + "/circuitvst-0.tmp"; if (FILE* t = std::fopen(f.c_str(), "wb")) { std::fclose(t); std::remove(f.c_str()); return d; } }
+  if (const char* e = std::getenv("TRAXVST_SCREEN")) return e;
+  for (const char* d : {"/dev/shm", "/tmp"}) { const std::string f = std::string(d) + "/traxvst-0.tmp"; if (FILE* t = std::fopen(f.c_str(), "wb")) { std::fclose(t); std::remove(f.c_str()); return d; } }
   return "";
 }
 std::string Screen::text(const Library::View& v, const Engine& e) {
-  std::string o = "circuitvst 1\n"; if (!v.song) return o + "live\nend\n";
+  std::string o = "traxvst 1\n"; if (!v.song) return o + "live\nend\n";
   const Song& s = *v.song; const Project& p = s.p; auto line = [&](const std::string& k, const std::string& x) { o += k; o += ' '; o += x; o += '\n'; };
   auto num = [&](int i) { return (int)std::lround(e.param(i)); }; auto bits = [](auto f, int n) { std::string b; for (int i = 0; i < n; i++) b += f(i) ? '1' : '0'; return b; };
   line("kind", p.rhythm ? "rhythm" : "tracks"); line("pack", packName(v)); line("packs", std::to_string(v.folder.size()));
@@ -51,7 +51,7 @@ void Screen::run() {
   std::string dir, file, last; Library::View v; unsigned seen = ~0u; int link = 0;
   while (!quit_) {
     const int want = clampv((int)std::lround(engine_.param(PR_LINK)), 0, 1000);
-    if (want != link) { if (!file.empty()) std::remove(file.c_str()); file.clear(); last.clear(); link = want; if (link) { if (dir.empty()) dir = folder(); if (!dir.empty()) file = dir + "/circuitvst-" + std::to_string(link) + ".txt"; } }
+    if (want != link) { if (!file.empty()) std::remove(file.c_str()); file.clear(); last.clear(); link = want; if (link) { if (dir.empty()) dir = folder(); if (!dir.empty()) file = dir + "/traxvst-" + std::to_string(link) + ".txt"; } }
     if (!file.empty()) {
       if (seen != library_.version()) { seen = library_.version(); v = library_.view(); }
       std::string now = text(v, engine_);

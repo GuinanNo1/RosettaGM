@@ -1,4 +1,4 @@
-// CircuitVST: small DSP pieces shared by the synth, the sample tracks and the mixer.
+// TraxVST: small DSP pieces shared by the synth, the sample tracks and the mixer.
 #pragma once
 #include <cmath>
 #include <cstdint>

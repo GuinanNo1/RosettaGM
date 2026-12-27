@@ -1,11 +1,11 @@
-// CircuitVST: what DPF needs to know about the plugin.
+// TraxVST: what DPF needs to know about the plugin.
 #ifndef DISTRHO_PLUGIN_INFO_H_INCLUDED
 #define DISTRHO_PLUGIN_INFO_H_INCLUDED
 
 #define DISTRHO_PLUGIN_BRAND "RosettaGM"
-#define DISTRHO_PLUGIN_NAME "CircuitVST"
-#define DISTRHO_PLUGIN_URI "https://github.com/GuinanNo1/RosettaGM/circuitvst"
-#define DISTRHO_PLUGIN_CLAP_ID "com.github.rosettagm.circuitvst"
+#define DISTRHO_PLUGIN_NAME "TraxVST"
+#define DISTRHO_PLUGIN_URI "https://github.com/GuinanNo1/RosettaGM/traxvst"
+#define DISTRHO_PLUGIN_CLAP_ID "com.github.rosettagm.traxvst"
 #define DISTRHO_PLUGIN_BRAND_ID RoGM
 #define DISTRHO_PLUGIN_UNIQUE_ID CcVs
 
