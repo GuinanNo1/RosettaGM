@@ -100,6 +100,18 @@ Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI test
 - Measured on Ian's Rhythm: what was found and what is still assumed is in `docs/circuit-rhythm-calibration.md` "Effects".
 - `js/rd/fxlaws.js` has every law as plain numbers. `js/rd/rmixer.js` (`RhythmMixer`) puts the Rhythm's reverb and delay into the mixer shared with TracksDECK, whose sound is unchanged. `js/rd/gridfx-worklet.js` plays the Grid FX (`GridFxCore`, no Web Audio in it), put in by `mixer.insert()` before the Master Filter the first time a pad is pressed; `js/rd/gridfx.js` has the pads (hold, Latch on pad 16, last pressed of a type counts). Latch is not saved in the project (tail +1064 may be it).
 - **Next:** 1) Ian compares by ear with the Rhythm. 2) TraxVST and TraxMOVE port the DECKs' laws (`docs/traxvst-handoff.md`): give them these. 3) Editing Grid FX on the macros. Keep recordings and summaries out of the repo.
+- **Porting to TraxVST / TraxMOVE** (`vst/core/`; Rhythm packs only, the Tracks keep their own effects):
+  - Laws and tables: `js/rd/fxlaws.js`. Per track: sample, Distortion, HP, LP, then velocity, level, pan and sends (`rplayer.js`). Mix: reverb and delay
+    returns, Grid FX, Master Filter (`rmixer.js` `insert()`).
+  - Distortion's 0.568 is in sample values (full scale 1), before the 0.9 the DECK gives a full-scale sample. The Grid FX core sits after that 0.9 (`FULL`), which
+    matters for Digitise's steps, crackle and hiss.
+  - Reverb: `reverbImpulse()` makes noise with four bands, each with its own fall, and the DECK convolves with it. A plugin that can't afford up to 10 s of convolution
+    needs another tail held to `rhythmReverb()`'s band times and levels.
+  - Delay: feedback is negative. Web Audio's 128-sample loop correction in `rmixer.js` isn't needed in C++.
+  - Grid FX: `GridFxCore` in `js/rd/gridfx-worklet.js` is plain code to port as it stands (`set`, `start`, `stop`, `sync`, `process`). It takes the random
+    source as an argument, so both versions can be compared sample by sample.
+  - Numbers to hold the port to: the recorded values in `tests/rd_fx.mjs`. The two recordings' summaries are in the project files under
+    `circuit/rhythm-fx/` (not for the repo).
 - Tests: `node tests/rd_fx.mjs`; `node tests/ui_rhythmdeck_gridfx.cjs <VoodooFX pack> [out dir]` (repo root on port 8765).
 
 ## Sound: measured and guessed
