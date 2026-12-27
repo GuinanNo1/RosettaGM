@@ -11,6 +11,9 @@ import { parseRhythm, rhythmSampleRefs, RHYTHM_FILE_SIZE } from './rhythm.js';
 const TRACKS_PATCH_SLOTS = [0xcd64, 0xcd6c];   // Synth 1 / Synth 2 patch slot
 const TRACKS_DEFAULT_DRUMS = 0x1a278;          // 4 bytes: default sample per drum track
 
+const TRACKS_DRUM_CONFIGS = 0x26fbc;           // 4 x 11 bytes, byte 0: the track's sample again
+const TRACKS_DRUM_CHOICES = 0xcdb4;            // each drum step's own sample: track x 0x3540, pattern x 0x6a8
+
 export const PRODUCTS = {
   'circuit-tracks': { label: 'Circuit Tracks', ext: '.circuittrackspack', size: NCS_FILE_SIZE },
   'circuit-rhythm': { label: 'Circuit Rhythm', ext: '.circuitrhythmpack', size: RHYTHM_FILE_SIZE },
@@ -70,6 +73,23 @@ export function isEmpty(product, proj) {
     if (product === 'circuit-rhythm' ? s.mask : (s.active || s.mask)) return false;
   }
   return true;
+}
+
+// Point a Circuit Tracks project file at other slots. sample(slot) and patch(slot) return the slot
+// to store. Samples are named in each drum step (0xff = the track's own), the tracks' default
+// samples and the drum configs; patches in the two synths' track info. The project's own copy of
+// each patch (what it plays) is not touched. Returns new bytes. The Rhythm's is rhythmMapBytes.
+export function tracksMapBytes(bytes, { sample = (s) => s, patch = (s) => s }) {
+  const d = bytes.slice();
+  for (const o of TRACKS_PATCH_SLOTS) d[o] = patch(d[o]);
+  for (let t = 0; t < 4; t++) {
+    for (let p = 0; p < 8; p++) for (let i = 0; i < 32; i++) {
+      const o = TRACKS_DRUM_CHOICES + t * 0x3540 + p * 0x6a8 + i;
+      if (d[o] !== 0xff) d[o] = sample(d[o]);
+    }
+    for (const o of [TRACKS_DEFAULT_DRUMS + t, TRACKS_DRUM_CONFIGS + 11 * t]) d[o] = sample(d[o]);
+  }
+  return d;
 }
 
 // Which patches and samples the pack's non-empty projects refer to (or just project `only`).

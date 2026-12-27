@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CircuitGM Circuit Pack Trimmer (CircuitTrim)</title>
-<meta name="description" content="CircuitTrim: trim a Novation Circuit Tracks or Circuit Rhythm pack to the samples and patches its projects use, in your browser.">
+<meta name="description" content="CircuitTrim: trim a Novation Circuit Tracks or Circuit Rhythm pack to the samples and patches its projects use, or merge projects from several packs, in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RosettaGM">
 <meta property="og:title" content="CircuitGM Circuit Pack Trimmer (CircuitTrim)">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
-<link rel="stylesheet" href="../css/circuittrim.css?v=20261117ct">
+<link rel="stylesheet" href="../css/circuittrim.css?v=20261227m">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-circuittrim')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 </head>
 <body>
@@ -144,8 +144,8 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>CircuitTrim <span>Trim Circuit Tracks and Circuit Rhythm packs</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.6.1</em></h1>
-    <p class="lede">Load a pack saved from Novation Components. CircuitTrim looks through every project in it and saves a smaller copy that keeps all of those projects, plus every sample and patch they use, and leaves out the rest. In Advanced mode you can keep just one project and its sounds instead.</p>
+    <h1>CircuitTrim <span>Trim Circuit Tracks and Circuit Rhythm packs</span> <em class="badge" title="Version of this page. If you expect a newer one, refresh with Shift-reload; GitHub Pages can take about 10 minutes to update.">alpha 0.7</em></h1>
+    <p class="lede">Load a pack saved from Novation Components. CircuitTrim looks through every project in it and saves a smaller copy that keeps all of those projects, plus every sample and patch they use, and leaves out the rest. In Advanced mode you can choose the projects to keep, and add projects from other packs for the same Circuit.</p>
     <p class="alpha">Alpha, for testing. Keep your original pack, and please report anything odd on <a href="https://github.com/GuinanNo1/RosettaGM/issues">GitHub</a>.</p>
   </div>
 </header>
@@ -159,8 +159,8 @@
         <input type="checkbox" id="advanced" role="switch" aria-label="Advanced mode">
         <span class="ms-adv">Advanced</span>
       </label>
-      <p class="modenote simple-only">You're in <b>simple mode</b>: CircuitTrim shows how many samples and patches are kept and the trimmed size. Switch on <b>Advanced</b> to also see every sample and patch slot and which projects use each one, or to keep just one project.</p>
-      <p class="modenote adv">You're in <b>Advanced mode</b>: every sample and patch slot is shown, and you can keep just one project. Switch back to Simple at any time; your choice is kept and still applied.</p>
+      <p class="modenote simple-only">You're in <b>simple mode</b>: CircuitTrim shows how many samples and patches are kept and the trimmed size. Switch on <b>Advanced</b> to also see every sample and patch slot and which projects use each one, to choose which projects to keep, or to merge projects from several packs.</p>
+      <p class="modenote adv">You're in <b>Advanced mode</b>: every sample and patch slot is shown, and you can choose which projects to keep, or merge projects from several packs into one. Switch back to Simple at any time; your choice is kept and still applied.</p>
       <p class="modenote changed" id="mode-changed" hidden></p>
     </div>
     <label class="drop" id="drop">
@@ -176,9 +176,26 @@
     <h2><span class="num">2</span> Projects</h2>
     <div class="options adv" id="keep-options">
       <div class="field"><label for="keep">Keep</label><select id="keep"></select></div>
+      <button class="btn" id="merge" type="button">Merge with another pack…</button>
+    </div>
+    <p class="hint simple-only" id="pick-simple" hidden></p>
+    <div class="adv" id="picker" hidden>
+      <p class="hint">Click a project to put it in the new pack or take it out.</p>
+      <p class="hint tip">Load another pack for the same Circuit to add its projects too. Each project brings the samples and patches it uses, and a sample that two projects or packs share is stored once, so <b>Adds</b> counts only what isn't in the new pack yet. The new pack has to fit your Circuit: both the sample slots and the total length of the samples are limited. The number on a project is its slot in its own pack.</p>
+      <div class="rooms" id="pick-room"></div>
+      <div class="warnbox" id="pick-out" role="status" hidden></div>
+      <div id="pick-packs"></div>
+      <label class="drop small" id="add-drop">
+        <input type="file" id="add-file" accept=".circuittrackspack,.circuitrhythmpack,.zip">
+        <span class="drop-main">Add another pack: drop it here, or <u>choose one</u></span>
+      </label>
+      <p class="status" id="add-status" role="status"></p>
+      <h3 class="subhead" id="pick-order-head"></h3>
+      <p class="hint" id="pick-order-hint"></p>
+      <ol class="porder" id="pick-order"></ol>
     </div>
     <p class="hint" id="projects-hint"></p>
-    <div class="ptable-wrap"><table class="ptable" id="projects"></table></div>
+    <div class="ptable-wrap" id="projects-wrap"><table class="ptable" id="projects"></table></div>
   </section>
 
   <section class="panel" id="step-sounds" hidden>
@@ -187,7 +204,7 @@
     <div class="adv">
     <div class="legend" aria-hidden="true">
       <span><i class="sw keep"></i>Kept: a project uses it</span>
-      <span><i class="sw out"></i>Left out: no project uses it</span>
+      <span id="legend-out"><i class="sw out"></i>Left out: no project uses it</span>
       <span><i class="sw empty"></i>Empty slot</span>
     </div>
     <h3 class="subhead">Samples</h3>
@@ -200,7 +217,7 @@
   </section>
 
   <section class="panel" id="step-save" hidden>
-    <h2><span class="num">4</span> Save the trimmed pack</h2>
+    <h2><span class="num">4</span> <span class="t">Save the trimmed pack</span></h2>
     <div class="options">
       <div class="field grow"><label for="name">Pack name</label><input id="name" maxlength="16" autocomplete="off" title="Up to 16 characters, as Components allows"></div>
     </div>
@@ -208,8 +225,9 @@
       <button class="btn" id="save" type="button">Download trimmed pack</button>
       <span class="status" id="save-status" role="status"></span>
     </div>
-    <p class="hint">Open the trimmed pack in Components and send it to your Circuit as usual.</p>
-    <p class="hint tip">Every slot keeps its number, so the projects are copied byte for byte and still find their sounds. A left-out slot is saved the way Components saves an empty one: a blank name and no file. With <b>Keep: only project N</b>, the other project slots are emptied the same way and the project stays in its own slot.</p>
+    <p class="hint">Open the saved pack in Components and send it to your Circuit as usual.</p>
+    <p class="hint tip" id="slots-note">Every slot keeps its number, so the projects are copied byte for byte and still find their sounds. A left-out slot is saved the way Components saves an empty one: a blank name and no file. With <b>Keep: only project N</b>, the other project slots are emptied the same way and the project stays in its own slot.</p>
+    <p class="hint tip" id="merge-note" hidden>The chosen projects go in slots 1, 2, 3 and so on, in the order of step 2. Samples and patches keep their slot where it is free, the first pack's first, and move to another where it isn't; each project is pointed at the new slots, and nothing else in it changes. Synth sounds you changed inside a project stay as they were, because each project carries its own copy. Sounds no chosen project uses are left out.</p>
   </section>
 </main>
 
@@ -217,7 +235,7 @@
   <p>Project-format code and research: <a href="https://github.com/namirsab/circuit-tracks-tools">circuit-tracks-tools</a> by Namir Sayed-Ahmad Baraza, and <a href="https://github.com/Ondrysak/ncstool">ncstool</a>.</p>
   <p>Not affiliated with Novation or Focusrite; "Circuit Tracks", "Circuit Rhythm" and "Components" are their trademarks. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/circuittrim.js?v=20261224ls"></script>
+<script type="module" src="../js/circuittrim.js?v=20261227m"></script>
 <script type="module" src="../../../js/loadstep.js?v=20261224ls"></script>
 </body>
 </html>

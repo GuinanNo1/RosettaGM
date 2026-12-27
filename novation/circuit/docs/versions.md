@@ -12,7 +12,7 @@ Each tool page shows its version next to its status badge, so you can tell which
 | MIDI2Rhythm | 0.32.2 | v0.32.2 (Ready on the overview card) |
 | Circuit2MIDI | 0.9.1 | alpha 0.9.1 |
 | Circuit2Circuit | 0.9.2 | For testing · v0.9.2 |
-| CircuitTrim | 0.6.1 | alpha 0.6.1 |
+| CircuitTrim | 0.7 | alpha 0.7 |
 | TracksDECK (was PatchWorker) | 0.39.2 | For testing · v0.39.2 (title line under the menu) |
 | RhythmDECK | 0.11 | For testing · v0.11 (title line under the menu) |
 | TracksMAKER, RhythmMAKER | – | Coming soon (placeholder pages) |
@@ -106,6 +106,7 @@ See `circuit2circuit/help.html` (Versions).
 - 0.1 (8 Nov 2026): first alpha.
 
 ## CircuitTrim (was PackTrim)
+- **0.7** (27 Dec 2026): choose projects and merge packs (Ian), Advanced only. Keep: "Chosen projects, also from other packs" (or Merge with another pack…) turns the project list into buttons, as in Circuit2FM1: click a project in or out, add packs for the same Circuit, set the order with arrows. Shows the sample time and sample slots left on that Circuit and what each project would add, and lists the samples that don't fit. Sounds are placed in new slots, the projects renumbered to match, and the same sample stored once. `js/packmerge.js`, `js/circuittrim-pick.js`; handoff `docs/circuittrim-merge-handoff.md`; tests `tests/packmerge.mjs`, `tests/ui_circuittrim_merge.cjs`. Not yet tried on the hardware. Every project and Only project N are unchanged.
 - **0.6.1** (24 Dec 2026): load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged.
 - **0.6** (27 Nov 2026): menu's Patch Editors group renamed Decks & Makers (TracksDECK, was PatchWorker; TracksMAKER, RhythmDECK, RhythmMAKER coming soon). Tool unchanged.
 - **0.5** (21 Nov 2026): menu lists the Ableton Move tools (Devices › Ableton Move, MoveGM, MIDI2Move). Tool unchanged.

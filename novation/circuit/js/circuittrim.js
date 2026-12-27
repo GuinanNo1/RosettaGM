@@ -1,10 +1,12 @@
 // CircuitTrim page: load a Circuit Tracks / Circuit Rhythm pack, show which samples and patches
-// its projects use, and save a copy without the rest. Every project is kept, or (Advanced,
-// "Keep: only project N") just one project and its sounds. The trimming itself is
-// compactPack (js/pack.js). Circuit2MIDI and MIDI2Circuit can hand a pack over (js/handoff.js).
+// its projects use, and save a copy without the rest. Every project is kept, or (Advanced) just one
+// ("Keep: only project N"), or chosen ones, also from other packs ("Keep: chosen projects",
+// js/circuittrim-pick.js and js/packmerge.js). The trimming itself is compactPack (js/pack.js). Circuit2MIDI and MIDI2Circuit can hand a pack over (js/handoff.js).
 import { setupMode } from './mode.js';
 import { fitName } from './names.js';
-import { loadPack, compactPack, findUsage } from './pack.js';
+import { loadPack, compactPack, findUsage } from './pack.js?v=20261227m';
+import { writeMerged } from './packmerge.js?v=20261227m';
+import { setupPicker } from './circuittrim-pick.js?v=20261227m';
 import { takeHandoff } from './handoff.js';
 import { PROJECT_COLOURS } from './convert.js';
 
@@ -25,9 +27,11 @@ const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const projName = (p) => p.name || `Project ${p.slot + 1}`;
 
 let pack = null;
+let fileName = '';
 let only = null;              // Keep: null = every project, else the one project slot kept
 const usage = () => (only == null ? pack.usage : findUsage(pack, only));
 setupMode('circuittrim');
+const picker = setupPicker({ $, el, setStatus, changed: showAll });
 
 // ---------- 1. Load ----------
 
@@ -35,7 +39,17 @@ const drop = $('drop');
 $('file').addEventListener('change', (e) => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value = ''; });
 for (const ev of ['dragenter', 'dragover']) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); });
 for (const ev of ['dragleave', 'drop']) drop.addEventListener(ev, () => drop.classList.remove('over'));
-drop.addEventListener('drop', (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) openFile(f); });
+drop.addEventListener('drop', (e) => {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0];
+  // While projects are being chosen, a pack dropped beside the boxes (js/loadstep.js passes it on
+  // here as an event of its own) joins the others instead of replacing them.
+  if (f && picker.on && !e.isTrusted) {
+    picker.add(f);
+    drop.dispatchEvent(new CustomEvent('loaded', { detail: fileName }));   // the first pack is still in: keep its box small
+  }
+  else if (f) openFile(f);
+});
 
 // Opened from "Trim this pack in CircuitTrim" (Circuit2MIDI or MIDI2Circuit): take the pack it handed over.
 const FROM = { circuit2midi: 'Circuit2MIDI', midi2circuit: 'MIDI2Circuit' };
@@ -54,6 +68,7 @@ async function openFile(file) {
   setStatus('load-status', `Reading ${file.name}…`);
   for (const id of ['step-projects', 'step-sounds', 'step-save']) $(id).hidden = true;
   $('packinfo').hidden = true;
+  picker.stop();
   try {
     const buffer = await file.arrayBuffer();
     pack = await loadPack(buffer, file.name);
@@ -63,6 +78,7 @@ async function openFile(file) {
     return;
   }
   setStatus('load-status', '');
+  fileName = file.name;
   only = null;
   $('name').value = fitName(pack.name);     // Components allows 16 characters
   showPackInfo();
@@ -72,6 +88,10 @@ async function openFile(file) {
 }
 
 function showAll() {
+  document.querySelector('#step-save h2 .t').textContent = picker.on ? 'Save the new pack' : 'Save the trimmed pack';
+  $('save').textContent = picker.on ? 'Download new pack' : 'Download trimmed pack';
+  $('slots-note').hidden = $('legend-out').hidden = $('merge').hidden = picker.on;
+  $('merge-note').hidden = !picker.on;
   showProjects();
   showSounds();
   showSave();
@@ -82,15 +102,24 @@ function fillKeep() {
   const sel = $('keep');
   const list = pack.projects.filter((p) => !p.empty);
   sel.replaceChildren(el('option', { value: 'all', text: 'Every project' }),
+    el('option', { value: 'pick', text: 'Chosen projects, also from other packs' }),
     ...list.map((p) => el('option', { value: String(p.slot), text: `Only project ${p.slot + 1}: ${projName(p)}` })));
   sel.value = 'all';
-  $('keep-options').hidden = list.length < 2;
+  $('keep-options').hidden = !list.length;
 }
 
-$('keep').addEventListener('change', () => {
+$('keep').addEventListener('change', async () => {
   if (!pack) return;
-  only = $('keep').value === 'all' ? null : Number($('keep').value);
-  showAll();
+  const v = $('keep').value, was = only;
+  only = v === 'all' || v === 'pick' ? null : Number(v);
+  if (v !== 'pick') { picker.stop(); showAll(); return; }
+  $('save').disabled = true;                          // until the pack's sounds are read
+  try { await picker.start(pack, was == null ? null : [was]); } catch (err) { $('keep').value = 'all'; picker.stop(); showAll(); setStatus('save-status', `The pack's sounds could not be read: ${err.message}`, true); }
+});
+$('merge').addEventListener('click', () => {
+  if (!pack) return;
+  $('add-file').click();                              // (now, while the browser still counts this as the click)
+  if (!picker.on) { $('keep').value = 'pick'; $('keep').dispatchEvent(new Event('change', { bubbles: true })); }
 });
 
 function showPackInfo() {
@@ -109,6 +138,14 @@ function showPackInfo() {
 // ---------- 2. Projects ----------
 
 function showProjects() {
+  $('projects-wrap').hidden = $('projects-hint').hidden = picker.on;
+  $('pick-simple').hidden = !picker.on;
+  if (picker.on) {
+    const { chosen } = picker.plan, from = new Set(chosen.map((c) => c.pack)).size;
+    $('pick-simple').textContent = `You chose ${plural(chosen.length, 'project')}${from > 1 ? ` from ${from} packs` : ''}: ${chosen.map((c) => projName(c.pack.projects[c.slot])).join(', ') || 'none yet'}. Switch on Advanced to change them.`;
+    $('step-projects').hidden = false;
+    return;
+  }
   const tracks = pack.product === 'circuit-tracks';
   const u = usage();
   // Sounds each project uses, from the pack-wide usage map (slot -> Set of project slots).
@@ -151,6 +188,7 @@ function showProjects() {
 // ---------- 3. Samples and patches ----------
 
 function showSounds() {
+  if (picker.on) { showMergedSounds(); return; }
   const tracks = pack.product === 'circuit-tracks';
   const u = usage();
   // With a project unreadable nothing will be left out, so don't show sounds as if they would be.
@@ -182,9 +220,44 @@ function showSounds() {
   $('step-sounds').hidden = false;
 }
 
+// The sounds of the chosen projects, in the slots they get in the new pack.
+function showMergedSounds() {
+  const { plan, packs } = picker, tracks = pack.product === 'circuit-tracks';
+  if (!plan.chosen.length) { $('step-sounds').hidden = true; return; }
+  const sum = $('summary');
+  sum.replaceChildren();
+  const stat = (v, k) => sum.append(el('div', { class: 'stat' }, el('div', { class: 'v', text: v }), el('div', { class: 'k', text: k })));
+  stat(`${plan.samples.length} / ${plan.limit.slots}`, 'sample slots used');
+  if (tracks) stat(String(plan.patches.length), 'patches kept');
+  const zipped = (from, list) => { const { pack: p, slot } = from[0]; return p.zip.sizes.get(p[list][slot].url) ?? 0; };
+  const size = [...plan.samples.map((s) => zipped(s.from, 'samples')), ...plan.patches.map((s) => zipped(s.from, 'patches')),
+    ...plan.chosen.map(({ pack: p, slot }) => p.zip.sizes.get(p.projects[slot].url) ?? 0)].reduce((a, b) => a + b, 0);
+  stat(`about ${mb(size)}`, 'size of the new pack');
+  if (plan.shared) stat(String(plan.shared), 'samples found twice, stored once');
+  const grid = (box, list, n, kind) => {
+    const at = new Map(list.filter((x) => x.slot != null).map((x) => [x.slot, x]));
+    box.replaceChildren(...Array.from({ length: n }, (_, i) => {
+      const x = at.get(i);
+      const title = !x ? `${kind} ${i + 1}: empty` : `${kind} ${i + 1}: ${x.name || '(no name)'}\nUsed by project ${[...x.users].map((k) => k + 1).join(', ')}\nFrom ${x.from.map((f) => `${packs.length > 1 ? `${f.pack.name || f.pack.fileName || 'the first pack'}, ` : ''}slot ${f.slot + 1}`).join('; ')}`;
+      return el('div', { class: `slot ${x ? 'keep' : 'empty'}`, title }, el('span', { class: 'sn', text: String(i + 1) }), el('span', { class: 'st', text: x ? x.name || '(no name)' : '' }));
+    }));
+  };
+  grid($('samples'), plan.samples, plan.limit.slots, 'Sample');
+  $('patches-block').hidden = !tracks;
+  if (tracks) grid($('patches'), plan.patches, pack.patches.length, 'Patch');
+  $('step-sounds').hidden = false;
+}
+
 // ---------- 4. Save ----------
 
 function showSave() {
+  if (picker.on) {
+    const { plan } = picker;
+    $('save').disabled = !plan.fits || !plan.chosen.length;
+    setStatus('save-status', !plan.chosen.length ? 'Choose at least one project.' : plan.fits ? '' : `The samples don't fit on the ${pack.info.label}. Take a project out in step 2 to make room.`, plan.chosen.length > 0 && !plan.fits);
+    $('step-save').hidden = false;
+    return;
+  }
   const u = usage();
   const others = only != null && pack.projects.some((p) => !p.empty && p.slot !== only);
   const nothing = !u.unusedSamples.length && !u.unusedPatches.length && !others;
@@ -201,6 +274,7 @@ $('save').addEventListener('click', async () => {
   if (!pack) return;
   const btn = $('save');
   btn.disabled = true;
+  if (picker.on) { await saveMerged(btn); return; }
   setStatus('save-status', 'Trimming…');
   try {
     const name = fitName($('name').value.trim() || pack.name);
@@ -213,6 +287,21 @@ $('save').addEventListener('click', async () => {
   }
   btn.disabled = false;
 });
+
+async function saveMerged(btn) {
+  const { plan } = picker;
+  setStatus('save-status', 'Putting the pack together…');
+  try {
+    const name = fitName($('name').value.trim() || pack.name), from = new Set(plan.chosen.map((c) => c.pack)).size;
+    const blob = await writeMerged(plan, { name });
+    const file = `${fileSafe(name)} ${from > 1 ? 'merged' : 'trimmed'}${pack.info.ext}`;
+    download(blob, file);
+    if (picker.plan === plan) setStatus('save-status', `Saved ${file}: ${plural(plan.chosen.length, 'project')}${from > 1 ? ` from ${from} packs` : ''}, ${mb(blob.size)}.`);
+  } catch (err) {
+    setStatus('save-status', err.message, true);
+  }
+  btn.disabled = picker.on && !(picker.plan.fits && picker.plan.chosen.length);
+}
 
 // ---------- Helpers ----------
 
