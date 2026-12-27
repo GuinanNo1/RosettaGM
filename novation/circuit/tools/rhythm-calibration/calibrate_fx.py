@@ -149,7 +149,7 @@ def takes():
     fx('order', 'digitise-phaser', 'dg_on', {'dg_bits': 0, 'dg_rate': 112, 'ph_depth': 0, 'ph_fb': 64, 'ph_centre': 64, 'ph_on': 1}, secs=3.5)
     fx('order', 'crackle-vinylfilter', 'vn_on', {**vn, 'vn_crackle': 127, 'vn_filter': 96}, 'none', {}, secs=6)
     # Does the Gater follow the sequencer? The same take with the sequencer started at two different times.
-    for at in (0.4, 0.7): fx('order', f'gater-play{at * 10:.0f}', 'gt_on', {'gt_rate': 8}, secs=6, later=[[at, 'start', 1], [5.6, 'stop', 1]])
+    for at in (0.4, 0.7): fx('order', f'gater-play{at * 10:.0f}', 'gt_on', {'gt_rate': 8}, secs=6, later=[[at, 'seq_start', 1], [5.6, 'seq_stop', 1]])
     return t
 
 
@@ -166,12 +166,14 @@ class Rig:
         if dev is None: sys.exit('STOP: no Flow 8 audio input found. Is it on and connected by USB?')
         self.dev = dev
         self.port = mido.open_output(name)
+        self.set('seq_stop', 1)               # the project has its own hits
         print(f'MIDI: {name} | Audio: {sd.query_devices(dev)["name"]} inputs {INPUTS[0]}/{INPUTS[1]}')
 
     def cc(self, ch, num, val): self.port.send(self.mido.Message('control_change', channel=ch, control=num, value=int(val)))
 
     def set(self, key, val):
-        if key in ('start', 'stop'): self.port.send(self.mido.Message(key))
+        # The sequencer. Not 'start': that is the track's Start macro.
+        if key in ('seq_start', 'seq_stop'): self.port.send(self.mido.Message(key[4:]))
         elif key in NRPN:
             for num, x in ((99, 1), (98, NRPN[key]), (6, val)): self.cc(GLOBAL, num, x)
         elif key in GFX: self.cc(GLOBAL, GFX[key], val)
@@ -213,7 +215,7 @@ class Rig:
         return np.array(buf)
 
     def close(self):
-        self.note(False); self.defaults(); self.port.close()
+        self.set('seq_stop', 1); self.note(False); self.defaults(); self.port.close()
 
 
 db = lambda x: 20 * np.log10(max(float(x), 1e-9))
