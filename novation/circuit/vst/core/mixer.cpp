@@ -9,18 +9,6 @@ float drumDecaySeconds(float v) {
   return v >= 127 ? 0 : interpLog(D, v);
 }
 float drumDrive(float v) { return v <= 0 ? 0 : 1 + 24 * std::pow(clampv(v, 0.f, 127.f) / 127, 5.f); }
-// The Rhythm's Distortion, measured on the hardware (js/rd/fxlaws.js): out = gain * tanh(drive * in). drive 0 = off.
-void rhythmDistortion(float v, float& drive, float& gain) {
-  constexpr float REF = 0.5f;
-  static const float DIST[10][3] = {{0, 0.18f, 1}, {8, 0.363f, 1.045f}, {16, 0.552f, 1.112f}, {32, 0.936f, 1.319f}, {48, 1.426f, 1.664f},   // value, drive, gain for quiet sounds
-    {64, 2.162f, 2.371f}, {80, 3.452f, 3.748f}, {96, 6.261f, 6.912f}, {112, 14.04f, 15.74f}, {127, 42.18f, 47.63f}};
-  if (!(v > 0)) { drive = 0; gain = 1; return; }
-  v = std::min(v, 127.f);
-  int i = 1; while (v > DIST[i][0]) i++;
-  const float *a = DIST[i - 1], *b = DIST[i], f = (v - a[0]) / (b[0] - a[0]);
-  const float d = a[1] * std::pow(b[1] / a[1], f), quiet = a[2] * std::pow(b[2] / a[2], f);
-  drive = d / REF; gain = REF * quiet / d;
-}
 
 // ------------------------------------------------------------------ reverb
 static const float LINE_MS[8] = {13.7f, 17.9f, 21.1f, 25.3f, 29.9f, 34.7f, 39.1f, 43.3f}, AP_MS[4] = {1.7f, 3.1f, 4.9f, 7.3f};
@@ -64,17 +52,20 @@ ReverbSet makeReverb(int type, int decay, int damping, float sr) {
 void Mixer::prepare(float sr) {
   sr_ = sr; rv_.prepare(sr);
   for (auto& l : line_) l.init(int((DELAY_MAX * 2 + 0.05f) * sr));
+  conv_.prepare(sr); rdelay_.prepare(sr); grid_.prepare(sr);
   for (Strip& s : s_) { s.level.snap(1); s.left.snap(1); s.right.snap(1); s.mute.snap(1); }
   clear();
 }
 void Mixer::clear() {
-  rv_.clear(); for (auto& l : line_) l.clear(); for (auto& a : fl_) for (auto& f : a) f.reset();
+  rv_.clear(); for (auto& l : line_) l.clear(); conv_.clear(); rdelay_.clear(); grid_.clear(); for (auto& a : fl_) for (auto& f : a) f.reset();
   for (Strip& s : s_) { for (auto& b : s.low) b.reset(); for (auto& b : s.high) b.reset(); for (auto& o : s.over) o.reset(); s.duck = 1; s.duckStage = 0; }
 }
 static float hold(float v) { static const Pt T[] = {{0,0.015f},{50,0.025f},{110,0.35f},{127,0.6f}}; return interpLog(T, v); }
 static float duckTau(float v) { static const Pt T[] = {{0,0.004f},{20,0.008f},{70,0.044f},{120,0.2f},{127,0.24f}}; return interpLog(T, v); }
-void Mixer::load(const Project& p, const ReverbSet& rv, bool snap) {
-  rhythm_ = p.rhythm; fxOff_ = p.fxOff; rv_.set(rv);
+void Mixer::load(const Project& p, const ReverbSet& rv, const Tail& tail, bool snap) {
+  rhythm_ = p.rhythm; fxOff_ = p.fxOff; path_[0].target = rhythm_ ? 0.f : 1.f; path_[1].target = 1 - path_[0].target;
+  if (!rhythm_) { if (path_[0].v <= 0) { rv_.clear(); for (auto& l : line_) l.clear(); } rv_.set(rv); } else if (path_[1].v <= 0) { rdelay_.clear(); grid_.clear(); }
+  conv_.set(rhythm_ ? &tail : nullptr, snap); if (snap) for (auto& q : path_) q.v = q.target;
   for (int t = 0; t < 8; t++) {
     Strip& s = s_[t]; const TrackMix& m = p.mix[t]; s.drum = p.kind[t] == T_DRUM;
     setKey(t, K_LEVEL, m.level, snap); setKey(t, K_PAN, m.pan, snap); setKey(t, K_REVERB, m.reverb, snap); setKey(t, K_DELAY, m.delay, snap);
@@ -99,6 +90,7 @@ void Mixer::setKey(int t, int key, int v, bool snap) {
   }
 }
 void Mixer::setDelay(bool snap) {
+  if (rhythm_) { rdelay_.set(dl_, clampv(bpm_, 20.f, 400.f), snap || path_[1].v <= 0); return; }
   static const float BEATS[20] = {0, 1/12.f, 1/8.f, 1/6.f, 1/4.f, 1/3.f, 3/8.f, 1/2.f, 2/3.f, 3/4.f, 1, 4/3.f, 3/2.f, 2, 8/3.f, 3, 4, 16/3.f, 6, 8};
   static const Pt FB[] = {{0,0},{64,0.5f},{100,0.79f},{127,0.995f}};
   const int sync = clampv(dl_[1], 0, 127);
@@ -168,16 +160,19 @@ void Mixer::run(const float (*in)[2][CHUNK], const bool* live, float* l, float* 
   for (int c = 0; c < 2; c++) { dTime_[c].step(kt); dGain_[c].step(k); }
   dFb_.step(k); fHz_.step(k); fQ_.step(k); const float w0 = fWet_.v; fWet_.step(k);
   const bool filt = fWet_.v > 1e-5f; const float g = filt ? svfG(std::exp(fHz_.v), sr_) : 0, kq = std::exp(-fQ_.v * 0.11512925f);   // the browser's Q here is a peak in dB
-  for (int i = 0; i < n; i++) {
-    const float f = (i + 1) * g1, wet = fx0[0] + (fx_[0].v - fx0[0]) * f, echo = fx0[1] + (fx_[1].v - fx0[1]) * f;
-    float a, b; rv_.run(rv[0][i], rv[1][i], a, b);
-    float out[2] = {bus[0][i] + a * wet, bus[1][i] + b * wet};
-    for (int c = 0; c < 2; c++) {
-      const float e = line_[c].read(std::max(1.f, (t0[c] + (dTime_[c].v - t0[c]) * f) * sr_) - 1);
-      line_[c].push(dl[i] + e * dFb_.v + 1e-20f); out[c] += e * dGain_[c].v * echo;
-      if (filt) { const float w = w0 + (fWet_.v - w0) * f, y = fl_[c][1].run(fl_[c][0].run(out[c], g, kq, fMode_), g, kq, fMode_); out[c] += (y - out[c]) * w; }
-    }
-    l[i] = out[0]; r[i] = out[1];
+  float out[2][CHUNK]; std::memcpy(out, bus, sizeof out);
+  const float p0[2] = {path_[0].v, path_[1].v}; for (Smooth& q : path_) { q.step(k); if (q.target == 0 && q.v < 1e-4f) q.v = 0; }
+  if (p0[0] > 0 || path_[0].v > 0) for (int i = 0; i < n; i++) {      // the Tracks' reverb and delay
+    const float f = (i + 1) * g1, on = p0[0] + (path_[0].v - p0[0]) * f, wet = (fx0[0] + (fx_[0].v - fx0[0]) * f) * on, echo = (fx0[1] + (fx_[1].v - fx0[1]) * f) * on, feed = rhythm_ ? 0.f : 1.f;
+    float a, b; rv_.run(rv[0][i] * feed, rv[1][i] * feed, a, b); out[0][i] += a * wet; out[1][i] += b * wet;
+    for (int c = 0; c < 2; c++) { const float e = line_[c].read(std::max(1.f, (t0[c] + (dTime_[c].v - t0[c]) * f) * sr_) - 1); line_[c].push(dl[i] * feed + e * dFb_.v + 1e-20f); out[c][i] += e * dGain_[c].v * echo; }
   }
+  if (p0[1] > 0 || path_[1].v > 0) {                                   // the Rhythm's, and its Grid FX. Its samples are mono, so are its sends.
+    static const float none[CHUNK] = {}; float a[2][CHUNK], e[2][CHUNK]; conv_.run(rhythm_ ? rv[0] : none, a[0], a[1], n); rdelay_.run(rhythm_ ? dl : none, e[0], e[1], n);
+    for (int i = 0; i < n; i++) { const float f = (i + 1) * g1, on = p0[1] + (path_[1].v - p0[1]) * f, wet = (fx0[0] + (fx_[0].v - fx0[0]) * f) * on, echo = (fx0[1] + (fx_[1].v - fx0[1]) * f) * on; for (int c = 0; c < 2; c++) out[c][i] += a[c][i] * wet + e[c][i] * echo; }
+    if (rhythm_) grid_.process(out[0], out[1], n);
+  }
+  if (filt) for (int i = 0; i < n; i++) { const float w = w0 + (fWet_.v - w0) * (i + 1) * g1; for (int c = 0; c < 2; c++) { const float y = fl_[c][1].run(fl_[c][0].run(out[c][i], g, kq, fMode_), g, kq, fMode_); out[c][i] += (y - out[c][i]) * w; } }
+  std::copy(out[0], out[0] + n, l); std::copy(out[1], out[1] + n, r);
 }
 }

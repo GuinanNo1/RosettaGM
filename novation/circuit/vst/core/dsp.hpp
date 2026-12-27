@@ -113,7 +113,7 @@ struct DelayLine {
   void clear() { std::fill(b.begin(), b.end(), 0.f); }
   inline void push(float x) { b[w] = x; w = (w + 1) & mask; }
   // d samples before the newest one pushed
-  inline float read(float d) const { const int i = (int)d; const float f = d - i; const float a = b[(w - 1 - i) & mask], c = b[(w - 2 - i) & mask]; return a + (c - a) * f; }
+  template <class T> inline float read(T d) const { const int i = (int)d; const float f = float(d - i); const float a = b[(w - 1 - i) & mask], c = b[(w - 2 - i) & mask]; return a + (c - a) * f; }
 };
 
 // The browser's DynamicsCompressor (its static curve and make-up gain) as TracksDECK uses it,

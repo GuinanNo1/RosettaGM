@@ -87,5 +87,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release upload traxvst-v0.3 *.zip --clobber ||
-          gh release create traxvst-v0.3 *.zip --draft --title "TraxVST 0.3 (for testing)" --notes "Install notes are in each zip."
+          gh release upload traxvst-v0.4 *.zip --clobber ||
+          gh release create traxvst-v0.4 *.zip --draft --title "TraxVST 0.4 (for testing)" --notes "Install notes are in each zip."

@@ -1,4 +1,4 @@
-# TraxVST: handoff (0.3 for testing, 27 Dec 2026)
+# TraxVST: handoff (0.4 for testing, 27 Dec 2026)
 
 **Called CircuitVST until 0.2.1** (Ian, 27 Dec: it emulates a Novation device, so it shouldn't carry its name). Names: TraxVST is this
 plugin, TraxMOVE its engine on the Ableton Move, MiniTrax the FM-1 firmware. Beside the name write "Plays Circuit Tracks and Rhythm packs".
@@ -13,7 +13,8 @@ Code, build and use: `novation/circuit/vst/README.md`. **Nobody has run it in a 
 |---|---|
 | `core/synth.*` | TracksDECK's synth in C++ (6 voices, hardware-measured curves from `js/pw/`) |
 | `core/pack.*` | reads packs, `.ncs`, `.syx`; lays a song out as events, like the site's `pack.js` / `song.js` |
-| `core/mixer.*` | the project mixer: levels, pans, filter, side chain, compressor, reverb, delay |
+| `core/mixer.*` | the project mixer: levels, pans, filter, side chain, compressor, the Tracks' reverb and delay |
+| `core/rhythmfx.*` | the Rhythm's distortion, reverb, delay and Grid FX, as measured |
 | `core/engine.*` | the player (host's or own clock), sample tracks, MIDI keys, knobs |
 | `core/library.*` | loads packs on its own thread, scans the pack folder, saved state |
 | `core/names.*`, `core/screen.*` | track, sound and knob names; the text file the Maschine+ screens read |
@@ -22,7 +23,8 @@ Code, build and use: `novation/circuit/vst/README.md`. **Nobody has run it in a 
 | `core/*.gen.*` | made by `tools/gen_data.mjs` from the site's data (curves, wavetables, TracksGM v2, small kit) |
 
 **The laws are shared with the DECKs by hand.** When TracksDECK's or RhythmDECK's drum, distortion, reverb, delay or side
-chain laws change in JavaScript, change `core/mixer.cpp` / `core/engine.cpp` too. For curves in `js/pw/`, run `gen_data.mjs`.
+chain laws change in JavaScript, change `core/mixer.cpp` / `core/engine.cpp` too
+(`js/rd/fxlaws.js` and `js/rd/gridfx-worklet.js`: `core/rhythmfx.cpp`, then run `tests/fx_check.mjs`). For curves in `js/pw/`, run `gen_data.mjs`.
 
 ## Choices made without Ian (easy to change)
 
@@ -43,8 +45,6 @@ chain laws change in JavaScript, change `core/mixer.cpp` / `core/engine.cpp` too
 - Synth: 128 TracksGM patches within about 0.01 dB (median) of TracksDECK, bands about 1.2 dB (median).
 - Whole songs against the DECKs: Red Hot Car, Apricots, Blue Monday, TEARDROP and Voodoo People within 0.13 dB.
   I Feel Love is 1.1 dB quieter, probably its slow phaser starting elsewhere in its sweep (not proven).
-- Rhythm Distortion follows RhythmDECK 0.11 (PR 166, `js/rd/fxlaws.js`): the three Rhythm songs match it within 0.13 dB, and
-  also with Distortion at 127 on every track. RhythmDECK 0.10 and earlier are up to 5 dB louder where Distortion is used.
 - A host that starts a few milliseconds past the beat still gets the first notes (up to 45 ticks, `Engine::LATE`).
 - Low notes are a little brighter than in the browser: up to 400 harmonics against 96.
 - Sample rates 44.1, 96 and 192 kHz, block sizes, stop, jump, mutes, scene change, missing pack: `tests/engine_check.cpp`.
@@ -55,7 +55,7 @@ chain laws change in JavaScript, change `core/mixer.cpp` / `core/engine.cpp` too
 
 System 2.4.0 loads Linux x86-64 VST3 from `Native Instruments/VST` on the SD card, built for glibc 2.35 or older (the Ubuntu
 22.04 job makes it, and checks that). Custom VSTs on, then RESCAN; LIST says why a plugin failed. Unknown until tried: how
-it shows 98 parameters, whether it sends its transport to plugins, and the CPU load.
+it shows 116 parameters, whether it sends its transport to plugins, and the CPU load.
 
 ### Circuit screens (0.2)
 
@@ -78,6 +78,21 @@ calls with the real plugin core behind them.
 - If the screens misbehave: ADVANCED, Custom Resources off. A script that crashes at start-up is skipped by Maschine itself.
 - The pads play the selected sound. Starting scenes from the pads isn't done; the Scene knob in Project does it.
 
+## The Rhythm's effects (0.4, 27 Dec 2026)
+
+RhythmDECK 0.13's reverb, delay, distortion and seven Grid FX, for Rhythm packs only (`core/rhythmfx.*`). What was measured and what
+is assumed: `circuit-rhythm-calibration.md`, "Effects". A Tracks pack renders exactly as in 0.3.
+
+- Reverb: the same noise tail as the DECK's, convolved in blocks whose work is spread out. No latency, about 0.3 % of a cloud core even with
+  the longest tail (10 s, 8 MB). It is made with the song, off the audio thread (40 ms at most here).
+- Grid FX: 16 on/off parameters after all the others ("Grid FX 1" to "16", the Rhythm's pads 17 to 32), so songs saved with 0.3 keep their
+  settings. Of two pads of one type the last one turned on counts. In the window: two rows of eight under the scenes, for Rhythm packs. Choosing another project there turns them off.
+- The Gater's and the sweeps' clock is the host's song position. From the top that is the hardware: a latched Gater starts open (Ian, 27 Dec).
+  Started partway, it stands where it would have been; the hardware would start it anew.
+- A tempo that wavers by under 1 % keeps the piece Beat Repeat or Reverser holds. The Reverser's pieces are at most 4 s (1/2 under 30 BPM).
+- Checked against RhythmDECK's code: every effect alone within -100 dB (`tests/fx_check.mjs`). Whole songs against RhythmDECK in Chromium
+  (VoodooFX, Red Hot Car): 0.01 dB in level, any second within 0.3 dB; with Grid FX pads on, 0.2 dB. **Ian has not compared either with the Rhythm by ear.**
+
 ## The rename (0.3, 27 Dec 2026)
 
 - The sound is as 0.2.1. The VST3 and Audio Unit codes (`RoGM`, `CcVs`) stayed, so songs saved with CircuitVST 0.2 or 0.2.1 should find
@@ -94,13 +109,13 @@ formula at 48 kHz, and near it at 44.1, 96 and 192 kHz. 0.2's settings carry ove
 
 ## Not done
 
-- MIDI out for the Tracks' MIDI 1 and 2 tracks; one output per track; Grid FX (RhythmDECK 0.11 has three, not yet
-  checked on a Rhythm); recording knob moves; editing.
+- MIDI out for the Tracks' MIDI 1 and 2 tracks; one output per track; recording knob moves; editing.
+- Grid FX on the Maschine+ Circuit screens (they are on the plug-in's own pages 13 to 15), and by the Rhythm's MIDI CCs.
 - A page on the site and a menu entry (after Ian's test). Signed and notarised Mac build (needs an Apple developer account).
 - Circuit2Maschine could put the plugin on groups through the Maschine's MCP server.
 
 ## Downloads
 
 A commit message containing `[traxvst draft]` makes the workflow put the four zips on a draft GitHub release
-(`traxvst-v0.3`), which only the repository's owners see. Publish it when Ian has tested. The same zips and Ian's
-test steps (`how-to-test.md`) are in the project files under `circuit/traxvst-0.3/`.
+(`traxvst-v0.4`), which only the repository's owners see. Publish it when Ian has tested. The same zips and Ian's
+test steps (`how-to-test.md`) are in the project files under `circuit/traxvst-0.4/`.

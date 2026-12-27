@@ -8,7 +8,7 @@ namespace cvst {
 enum Param {
   PR_PACK, PR_PROJECT, PR_PLAY, PR_SCENE, PR_REVERB, PR_DELAY, PR_FILTER, PR_VOLUME,
   PR_LEVEL, PR_KNOB = PR_LEVEL + 8, PR_SOUND = PR_KNOB + 64, PR_MUTE = PR_SOUND + 8,
-  PR_TRACK = PR_MUTE + 8, PR_KEYS, PR_RESO, PR_LINK, PR_COUNT
+  PR_TRACK = PR_MUTE + 8, PR_KEYS, PR_RESO, PR_LINK, PR_GRID, PR_COUNT = PR_GRID + 16   // PR_GRID: the Rhythm's Grid FX pads; last, so that songs saved before 0.4 keep their settings
 };
 struct ParamInfo { std::string name, shortName, symbol, unit; float def, min, max; bool integer, toggle; };
 inline ParamInfo paramInfo(int i) {
@@ -28,6 +28,7 @@ inline ParamInfo paramInfo(int i) {
     case PR_LINK: return {"Screen link", "Link", "link", "", 0, 0, 1000, true, false};   // set by the Maschine+ screen page: see screen.hpp
     default: break;
   }
+  if (i >= PR_GRID) { const int g = i - PR_GRID + 1; return {n("Grid FX %d", g), n("Grid %d", g), n("grid%d", g), "", 0, 0, 1, true, true}; }
   if (i >= PR_KNOB && i < PR_SOUND) { const int k = i - PR_KNOB, t = k / 8 + 1, m = k % 8 + 1; return {n("T%d Knob %d", t, m), n("T%dK%d", t, m), n("t%d_knob%d", t, m), "", 0, -127, 127, false, false}; }
   const int t = i % 8 + 1;
   if (i < PR_KNOB) return {n("Track %d Level", t), n("Lev %d", t), n("level%d", t), "dB", 0, -40, 12, false, false};

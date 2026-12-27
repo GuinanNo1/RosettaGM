@@ -255,6 +255,7 @@ void parseRhythm(const uint8_t* d, Project& p) {
   for (int i = 0; i < 3; i++) p.reverb[i] = t[378 + i];
   for (int i = 0; i < 6; i++) p.delay[i] = t[386 + i];
   p.fxOff = t[393] != 0; p.filterRes = 30;
+  for (int i = 0; i < 16; i++) std::copy(t + 952 + 7 * i, t + 959 + 7 * i, p.grid[i].begin());
 }
 }  // namespace
 

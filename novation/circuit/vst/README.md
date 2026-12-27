@@ -1,7 +1,7 @@
 # TraxVST
 
 Plays Novation Circuit Tracks and Circuit Rhythm packs in a music program: a VST3 and CLAP plugin (and
-an Audio Unit on a Mac), with a windowless build for Maschine+. Version 0.3, for testing.
+an Audio Unit on a Mac), with a windowless build for Maschine+. Version 0.4, for testing.
 Called CircuitVST until 0.2.1; songs saved with that find this one.
 
 It is one plugin for both machines. Open a pack and its projects play in time with the host through the
@@ -20,6 +20,7 @@ same measured synth, samples, mixer and effects as TracksDECK and RhythmDECK.
 - **Song** plays the saved scene chain, or every used scene. A scene number plays that scene, from the next bar.
 - **Keys** play the selected track, or each track on its own MIDI channel (Tracks: synths on 1 and 2, drums on 10 at
   notes 60, 62, 64, 65; Rhythm: tracks on 1 to 8).
+- **Grid FX** (Rhythm packs): click a pad to turn it on or off, or automate the Grid FX parameters. One of each type plays at a time.
 - Knobs move the track's own settings, on top of what the project recorded. Double-click for the saved value.
 - The host's project keeps the pack's path and a copy of the song playing (up to 12 MB), so it opens even when the pack has moved.
 
@@ -40,6 +41,7 @@ Configure with `-DCVST_TESTS=ON`, then:
     node vst/tests/song_check.mjs <build>/dump_song <pack>...        # from novation/circuit/: same notes as the site
     <build>/engine_check <Tracks pack> <Rhythm pack>
     <build>/phaser_check: the phaser against its formula
+    node vst/tests/fx_check.mjs <build>/fx_dump: the Rhythm's effects against RhythmDECK's code (from novation/circuit/)
     <build>/screen_host and lua5.4 tests/maschine_page.lua: the Maschine+ page against made-up Maschine calls (see its first lines)
     node tests/maschine_shot.cjs: pictures of it; node tests/setup_check.cjs <setup page>: the setup page on a made-up card
     <build>/render <pack> <project from 0> <seconds> out.wav

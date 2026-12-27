@@ -16,7 +16,7 @@ std::shared_ptr<const Song> makeSong(std::shared_ptr<const Pack> pack, int slot,
     std::map<int, int> n; for (const Event& e : s->song.ev) if (e.type == Event::NOTE && e.track == t) n[e.sample >= 0 ? e.sample : p.sound[t]]++;
     int best = 0; for (auto& kv : n) if (kv.second > best) { best = kv.second; s->mainSound[t] = kv.first; }
   }
-  s->reverb = makeReverb(p.reverb[0], p.reverb[1], p.reverb[2], sr);
+  if (p.rhythm) s->tail = makeTail(p.reverb[0], p.reverb[1], p.reverb[2], sr); else s->reverb = makeReverb(p.reverb[0], p.reverb[1], p.reverb[2], sr);
   return s;
 }
 
@@ -29,14 +29,14 @@ void Engine::prepare(float sr) {
   sr_ = sr; for (Synth& s : synth_) s.prepare(sr);
   for (auto& t : v_) for (Voice& v : t) v.s = nullptr;
   mix_.prepare(sr); comp_.init(sr, -14, 30, 12, 0.0003f, 0.25f); vol_.snap(dbGain(param(PR_VOLUME)));
-  if (cur_.load()) { const Song* s = cur_.load(); mix_.load(s->p, s->reverb, true); synthSound_[0] = synthSound_[1] = -1; restore(); }
-  run_ = false;
+  if (cur_.load()) { const Song* s = cur_.load(); mix_.load(s->p, s->reverb, s->tail, true); synthSound_[0] = synthSound_[1] = -1; restore(); }
+  run_ = false; gridNew_ = true;
 }
 void Engine::swapSong(const Song* s) {
   for (auto& t : v_) for (Voice& v : t) if (v.s) stopVoice(v, 0.004f);
   for (Synth& y : synth_) y.allNotesOff();
   old_ = cur_.load(); oldLeft_ = int(sr_ * 0.1f); cur_.store(s);
-  mix_.load(s->p, s->reverb, false); synthSound_[0] = synthSound_[1] = -1; std::memset(keyDown_, 0, sizeof keyDown_);
+  mix_.load(s->p, s->reverb, s->tail, false); synthSound_[0] = synthSound_[1] = -1; gridNew_ = true; std::memset(keyDown_, 0, sizeof keyDown_);
   origin_ = 0; scene_ = nextScene_ = (int)std::lround(param(PR_SCENE)); restore();
   if (run_) locate(pos_);
 }
@@ -68,6 +68,15 @@ void Engine::applyMutes(bool atOnce) {
   uint8_t m = sceneMask_; for (int t = 0; t < 8; t++) if (param(PR_MUTE + t) > 0.5f) m |= uint8_t(1 << t);
   muted_ = m; mutedNow.store(m); for (int t = 0; t < 8; t++) mix_.setMute(t, m >> t & 1, atOnce);
 }
+// The Grid FX pads that are on: of two of one type, the one turned on last.
+void Engine::setGrid() {
+  const Song* s = cur_.load(); bool change = gridNew_;
+  for (int i = 0; i < 16; i++) { const bool on = param(PR_GRID + i) > 0.5f; if (on != (gridAt_[i] > 0)) { gridAt_[i] = on ? ++gridCount_ : 0; change = true; } }
+  if (!change || !s->p.rhythm) return;
+  gridNew_ = false; GridSet want[G_TYPES]; int at[G_TYPES] = {};
+  for (int i = 0; i < 16; i++) if (gridAt_[i]) { const int t = s->p.grid[i][0]; if (t < G_TYPES && gridAt_[i] > at[t]) { at[t] = gridAt_[i]; want[t] = gridSettings(s->p.grid[i].data()); want[t].key = i; } }
+  mix_.grid().set(want);
+}
 void Engine::readParams() {
   const Song* s = cur_.load();
   for (int t = 0; t < 8; t++) {
@@ -75,7 +84,7 @@ void Engine::readParams() {
     if (s->p.kind[t] == T_SYNTH && (int)std::lround(param(PR_SOUND + t)) != synthSound_[t]) setSynthPatch(t);
     for (int k = 0; k < 8; k++) if (knobOffset(t, k) != lastOff_[t][k]) apply(t, k);
   }
-  applyMutes();
+  applyMutes(); setGrid();
   mix_.setFilter((int)std::lround(param(PR_FILTER)), clampv(s->p.filterRes + (int)std::lround(param(PR_RESO)) - 64, 0, 127));
   mix_.setFx(param(PR_REVERB) > 0.5f, param(PR_DELAY) > 0.5f); vol_.target = dbGain(param(PR_VOLUME));
   nextScene_ = clampv((int)std::lround(param(PR_SCENE)), 0, 16);
@@ -120,7 +129,7 @@ void Engine::updateVoice(Voice& v, int t, bool fresh) {
   static const Pt RES[] = {{0,-3},{32,2.5f},{64,6},{96,12},{127,24}};
   v.hpOn = v.eff[5] >= 32; if (v.hpOn) v.hpG = svfG(clampv(707 * std::exp2((v.eff[5] - 64) / 10.7f), 20.f, 20000.f), sr_);
   v.lpOn = v.eff[6] < 127 || v.eff[7] > 0; if (v.lpOn) { v.lpG = svfG(v.eff[6] >= 127 ? 20000.f : clampv(420 * std::exp2((v.eff[6] - 64) / 11.f), 20.f, 20000.f), sr_); v.lpK = db2lin(-interp(RES, (float)v.eff[7])); }
-  rhythmDistortion((float)v.eff[4], v.drive, v.norm);
+  v.drive = rhythmDistortion((float)v.eff[4]);
 }
 bool Engine::renderVoice(Voice& v, float* out, int n) {
   const int16_t* d = v.s->d.data(); const long N = (long)v.s->d.size(); constexpr float G = 1 / 32768.f; constexpr float HPK = 0.92183f;   // 0.707 dB, as in the browser
@@ -131,9 +140,9 @@ bool Engine::renderVoice(Voice& v, float* out, int n) {
     const long p = (long)v.pos; const float f = float(v.pos - p), a = at(p - 1), b = at(p), c = at(p + 1), e = at(p + 2);
     float x = b + 0.5f * f * (c - a + f * (2 * a - 5 * b + 4 * c - e + f * (3 * (b - c) + e - a)));
     if (!v.loop && v.end < N) { const double left = (v.end - v.pos) / v.inc; if (left < 64) x *= float(left / 64); }   // a cut end: no click
+    if (v.drive > 0) { const float k = v.drive; x = v.over.run(x, [k](float y) { return distort(k, clampv(y, -1.f, 1.f)); }); }   // straight after the sample, as measured
     if (v.hpOn) x = v.hp.run(x, v.hpG, HPK, 2);
     if (v.lpOn) x = v.lp.run(x, v.lpG, v.lpK, 0);
-    if (v.drive > 0) { const float k = v.drive, g = v.norm; x = v.over.run(x, [k, g](float y) { return std::tanh(k * clampv(y, -1.f, 1.f)) * g; }); }
     if (v.atk < 1) v.atk = std::min(1.f, v.atk + v.atkStep);
     v.env *= v.fadeK; if (v.rel) v.env *= v.relK;
     out[i] += x * v.peak * v.atk * v.env; v.pos += v.inc;
@@ -223,10 +232,10 @@ void Engine::process(float* l, float* r, uint32_t frames, const Transport& tp, c
   const int mode = (int)std::lround(param(PR_PLAY)); const bool follow = mode == 1; const bool run = mode == 2 || (follow && tp.valid && tp.playing);
   bpm_ = clampv(tp.valid && tp.bpm > 0 && mode != 2 ? tp.bpm : (double)s->p.tempo, 20.0, 400.0); bar_ = follow && tp.barBeats > 0 ? tp.barBeats * PPQ : 4.0 * PPQ;
   for (Synth& y : synth_) y.setBpm((float)bpm_);
-  mix_.setBpm((float)bpm_); bpmNow.store((float)bpm_, std::memory_order_relaxed);
+  mix_.setBpm((float)bpm_); mix_.grid().setBpm(bpm_); bpmNow.store((float)bpm_, std::memory_order_relaxed);
   const double hostPos = tp.ppq * PPQ;
-  if (run && !run_) { origin_ = 0; scene_ = nextScene_; locate(follow ? hostPos : 0, LATE); run_ = true; }
-  else if (!run && run_) { run_ = false; for (auto& t : v_) for (Voice& v : t) if (v.s && v.held < 0) stopVoice(v, 0.02f); for (int i = 0; i < 2; i++) synth_[i].allNotesOff(); mix_.releaseDucks(); restore(); }
+  if (run && !run_) { origin_ = 0; scene_ = nextScene_; locate(follow ? hostPos : 0, LATE); run_ = true; mix_.grid().start(); }
+  else if (!run && run_) { run_ = false; for (auto& t : v_) for (Voice& v : t) if (v.s && v.held < 0) stopVoice(v, 0.02f); for (int i = 0; i < 2; i++) synth_[i].allNotesOff(); mix_.releaseDucks(); mix_.grid().stop(); restore(); }
   else if (run && follow) { if (std::fabs(hostPos - pos_) > LATE) { origin_ = 0; for (int i = 0; i < 2; i++) synth_[i].allNotesOff(); locate(hostPos, LATE); } else pos_ = hostPos; }
   running.store(run_, std::memory_order_relaxed);
   const double per = bpm_ * PPQ / 60 / sr_; uint32_t mi = 0;
@@ -247,6 +256,7 @@ void Engine::process(float* l, float* r, uint32_t frames, const Transport& tp, c
         n = std::min(n, std::max(1, (int)std::min(1e6, due / per + 0.5))); break;
       }
     }
+    if (run_) mix_.grid().setBeat(pos_ / PPQ);          // the song's own beat: from the top a latched Gater starts open, as on the hardware
     render(l + i, r + i, n); i += (uint32_t)n; if (run_) pos_ += n * per;
   }
   while (mi < mc) midi(me[mi++]);

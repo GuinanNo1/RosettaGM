@@ -1,7 +1,7 @@
 # TraxMOVE for Schwung: handoff
 
 A module for [Schwung](https://github.com/charlesvestal/schwung) that plays Circuit Tracks and Circuit Rhythm packs on an
-Ableton Move: both synths, samples, mixer, effects, projects and scene chains, in time with Move. Version 0.2, 27 Dec 2026;
+Ableton Move: both synths, samples, mixer, effects, projects and scene chains, in time with Move. Version 0.3, 27 Dec 2026;
 called CircuitGM until 0.1.1 (module id `circuitgm`, now `traxmove`: Schwung sees a new module, so take the old one out).
 **Nothing here has run on a real Move yet.** The study before it: `tracks-synth-schwung.md`.
 
@@ -10,8 +10,8 @@ called CircuitGM until 0.1.1 (module id `circuitgm`, now `traxmove`: Schwung see
 - Code: `novation/circuit/vst/schwung/` (`module.cpp` is all of it), on TraxVST's engine in `../core/`. Sound changes made
   in `core/` reach both.
 - Build: `schwung/build.sh`; `.github/workflows/traxmove.yml` builds it in Debian 11 (needs glibc 2.29) and checks it on
-  an ARM server. `[traxmove draft]` in a commit message puts the file on the draft release `traxmove-v0.2`.
-- Ian's file and steps: project files `ableton/traxmove-0.2/`.
+  an ARM server. `[traxmove draft]` in a commit message puts the file on the draft release `traxmove-v0.3`.
+- Ian's file and steps: project files `ableton/traxmove-0.3/`.
 
 ## How it works
 
@@ -24,6 +24,12 @@ called CircuitGM until 0.1.1 (module id `circuitgm`, now `traxmove`: Schwung see
   MIDI channel) or Drums (pads from C1). Track knobs show 0-127; choosing another project puts them back.
 - The state Schwung saves with a Set: pack path, project and what was changed. A missing pack is named on the screen and
   its path kept.
+
+## The Rhythm's effects (0.3, 27 Dec 2026)
+
+RhythmDECK 0.13's reverb, delay, distortion and Grid FX, from TraxVST 0.4's core (`traxvst-handoff.md`, "The Rhythm's effects"). A Rhythm project
+with Grid FX has a "Grid FX" page: one Off/On per filled pad, named by its effect. Turning one on turns the others of its type off; another
+project turns all off; the Set keeps them. The clock is Move's position, so a Gater left on starts open when Move starts.
 
 ## Checked (24 Dec, not on a Move)
 
@@ -42,7 +48,7 @@ called CircuitGM until 0.1.1 (module id `circuitgm`, now `traxmove`: Schwung see
 
 - Ian's test on a Move: does it load, does it click, CPU, is it in time, do the pads and screen pages feel right.
 - Real Move clock behaviour: the half-tick correction in `render()` was set against a made-up clock.
-- MIDI tracks of a Tracks project play nothing. Rhythm Grid FX and side chain: as TraxVST.
+- MIDI tracks of a Tracks project play nothing. Side chain: as TraxVST.
 - Loud projects reach full scale, as in TraxVST; use Volume.
 - Next, if it works: Circuit2Move's option to route a Set's tracks here (see the study), then a public release and a site page.
 - Schwung also has its own Song Mode tool, which steps through Move's clips; a Circuit2Move Set could use that instead.
