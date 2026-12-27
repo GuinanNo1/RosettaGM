@@ -5,6 +5,7 @@
 // J-6 and P-6 buttons are placeholders for later machines.
 import { parseMidi, alignToMeter, GM_NAMES } from '../../../novation/circuit/js/midifile.js?v=20261220mt';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
+import { markZip } from './deck-song.js?v=20261227a';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { patternPicker, viewSwitch, patternFollower, startPicker } from '../../../js/patview.js?v=20261212bk';
 import { createPlayer } from '../../t-8/js/t8-play.js?v=20261220oc';
@@ -15,7 +16,7 @@ setupMode('m2a');
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const state = { song: null, file: '', drums: [], bass: '', s1: [], s1r: null, s1backup: null, map: {}, r: null, backup: null, orig: {}, edStep: 0, undo: [], clip: null };
-const VERSION_AIRA = '0.10.1';                                    // MIDI2t8 0.6 + S-1
+const VERSION_AIRA = '0.11';                                      // MIDI2t8 0.6 + S-1
 $('#version').textContent = `v${VERSION_AIRA}`;
 const startPick = startPicker($('#start-bank'), $('#start-num'), () => { if (state.song) update(); });
 startPick.fill(Array(SLOTS).fill(''));
@@ -491,7 +492,9 @@ renderS1Sound();
 const baseName = () => state.file.replace(/\.(mid|midi|rmi|kar)$/i, '');
 function saveZip(list, name) {
   const enc = new TextEncoder();
-  const blob = writeZip(list.map((f) => ({ name: f.name, data: enc.encode(f.text) })));
+  // The song's range (without the silent pattern after it) and tempo, for AiraDECK.
+  const { pats, tempo } = state.r, count = pats.filter((p) => !p.silence).length;
+  const blob = markZip(writeZip(list.map((f) => ({ name: f.name, data: enc.encode(f.text) }))), { start: pats[0].slot, count, tempo });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name;
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);

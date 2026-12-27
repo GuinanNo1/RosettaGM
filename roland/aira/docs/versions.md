@@ -2,6 +2,8 @@
 
 | Tool | Version | Date | Notes |
 |---|---|---|---|
+| AiraDECK | 0.1 | 27 Dec 2026 | First version, tried against pretend machines only. Finds the T-8, S-1, J-6 and P-6 on USB, others added by hand on MIDI cables with their pattern change channel; reads MIDI2Aira's zips for the pattern range, lengths and tempo; sends clock, Start, Stop and the pattern changes to all of them. Handoff `airadeck-handoff.md`. |
+| MIDI2Aira | 0.11 | 27 Dec 2026 | Each zip carries the song's first pattern, pattern count and tempo as its zip comment, for AiraDECK. The pattern files are unchanged. |
 | s1DECK, s1_2MIDI | 0.1.1 | 24 Dec 2026 | The BACKUP folder or .PRM files can be dropped anywhere on the page; a wrong kind of file gets a message with links; how to get the backup is behind an i button (`docs/load-step-handoff.md`). Patterns and MIDI are unchanged. |
 | s1DECK | 0.1 | 24 Dec 2026 | First version, untested on hardware. S-1 patterns from blank or a backup (or single .PRM files): piano roll (notes, ties, gate as note length), velocity and probability rows, length, step size, tempo, shuffle, the main sound settings, copy / paste / paste sound only, undo/redo, stand-in preview, MIDI out to a real S-1 (off by default), download of the changed patterns or all 64, one pattern as MIDI. Motions and sub steps are kept, not edited. |
 | s1_2MIDI | 0.1 | 24 Dec 2026 | First version. One pattern or a run as a MIDI file; ties joined (also across patterns), pitch as heard (range, transpose, chord mode) or as in the steps, tempo changes, pitch bend, knob motions as controllers if wanted. |

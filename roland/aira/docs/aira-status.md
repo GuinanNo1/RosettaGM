@@ -14,6 +14,10 @@ patterns run side by side: same slot numbers, same lengths, so a future Deck can
 - Ian's S-1 files: `~/Documents/Claude/Roland/S-1/` (BACKUP, manual). The "S-1 ULTIMATE PATCHES" folder is a
   commercial pack: format examples only, never in the repo.
 
+## AiraDECK 0.1 (27 Dec 2026)
+
+`roland/aira/airadeck/` plays a MIDI2Aira song on all connected machines together. Its own handoff: `airadeck-handoff.md`.
+
 ## s1DECK 0.1 and s1_2MIDI 0.1 (24 Dec 2026, start here)
 
 Built while Ian was away; the choices marked (default) are Claude's and his to change.
@@ -61,4 +65,4 @@ Built while Ian was away; the choices marked (default) are Claude's and his to c
   header already holds them (`DELAY_SW`, `DELAY_LEVEL`, `DELAY_TIME`/`DELAY_TEMPO`, `DELAY_FEEDBACK`, `REVERB_TYPE`, `REVERB_LEVEL`,
   `REVERB_TIME`, … see s1-file-format.md); today they come unchanged from the chosen sound. Idea: an "S-1 effects" choice (keep the
   sound's / none / a little reverb / a little delay), checked by ear on Ian's S-1.
-- S-1 step editing in MIDI2Aira's editor (or a hand-over to s1DECK); per-pattern sound choice; an AIRA Deck that chains the machines.
+- S-1 step editing in MIDI2Aira's editor (or a hand-over to s1DECK); per-pattern sound choice.
