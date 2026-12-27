@@ -1,4 +1,9 @@
-# Circuit2MiniTrax handoff (24 Dec 2026)
+# Circuit2MiniTrax handoff (24 Dec 2026, retired 27 Dec 2026)
+
+**Retired on 27 Dec 2026 at Ian's request.** The page, its scripts (`c2mt-app.js`, `c2mt-core.js`, `mtx-knit.js`, `mtx-samples.js`)
+and its tests are gone from the site; the last commit with them is `93aed94`. The old address redirects to the FM-1 page: it is listed
+under `retired` in `data/site.json`. To use the address again, delete that entry, put the new page in the folder, and add the tool to
+`tools`. Nothing on the site links to a replacement; that is Ian's call. The notes below describe 0.1 as it was.
 
 Stage C of Ian's order (GM sound set, MIDI2MiniTrax, **Circuit Tracks packs**). **Built as 0.1, for testing.** Checked in the
 firmware's simulator with made-up projects and the repo's test packs; not tried on an FM-1, with Ian's own packs, or by ear.

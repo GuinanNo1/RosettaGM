@@ -10,7 +10,8 @@ Pack Trimming), and regenerates:
 - the grid on the Converter finder (between <!-- grid --> markers),
 - one page per manufacturer (<maker>/index.html),
 - placeholder pages for planned devices ("placeholder": true),
-- redirect pages at every old address listed under "moved".
+- redirect pages at every old address listed under "moved" (a folder and all its pages) and "retired"
+  (one page taken off the site: its address leads to the page given).
 To add a device or tool: add it to data/site.json and run this again.
 """
 import html, json, os, re, subprocess, posixpath as pp
@@ -292,7 +293,7 @@ def placeholder_page(d):
     return apply_menu(page, head(page, title, d["blurb"]) + body + foot(page, m["name"]), "Devices")
 
 
-def redirect_page(old, new):
+def redirect_page(old, new, says="has moved to"):
     target = rel(new, old) if new.endswith("/") else rel(new, old)
     src = open(new + ("index.html" if new.endswith("/") else ""), encoding="utf-8").read()
     og = "\n".join(re.findall(r'^<meta (?:property="og:[^"]+"|name="twitter:card"|name="description").*>$', src, re.M))
@@ -311,7 +312,7 @@ def redirect_page(old, new):
 <meta http-equiv="refresh" content="0; url={esc(target)}">
 <script>location.replace({q} + location.search + location.hash);</script>
 </head>
-<body><p>This page has moved to <a href="{esc(target)}">{esc(SITE + new)}</a>.</p></body>
+<body><p>This page {says} <a href="{esc(target)}">{esc(SITE + new)}</a>.</p></body>
 </html>
 """
 
@@ -343,6 +344,8 @@ def main():
                     continue
                 new = f[:-len("index.html")] if f.endswith("/index.html") else f
                 changed += write(old, redirect_page(old, new))
+    for old, new in DATA.get("retired", {}).items():
+        changed += write(old + "index.html", redirect_page(old + "index.html", new, "has been retired. See"))
     # menus, home, finder
     tracked = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "*.html"], capture_output=True, text=True).stdout.split()
     for f in tracked:
