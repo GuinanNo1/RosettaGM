@@ -136,6 +136,17 @@ def takes():
     fx('order', 'hiss-masterfilter', 'vn_on', {**vn, 'vn_hiss': 127, 'mfilt': 24}, 'none', {})
     add('order', 'delay-gater', 'hit', 6, {**burst, 'dly': 127}, dict(zip(keys, (16, 0, 120, 127, 0, 5))), {'gt_rate': 5}, on='gt_on')
     fx('order', 'repeat-gater', 'br_on', {'br_rate': 7, 'gt_rate': 5}, 'stairs', {}, 6, later=[[2.5, 'gt_on', 1], [4.5, 'gt_on', 0]])
+    # Vinyl's hiss under each of the others, and Digitise under the filter and the phaser: which one comes last?
+    hiss = {**vn, 'vn_hiss': 127}
+    fx('order', 'hiss-vinylfilter', 'vn_on', {**hiss, 'vn_filter': 96}, 'none', {})
+    fx('order', 'hiss-digitise', 'vn_on', {**hiss, 'dg_rate': 127, 'dg_on': 1}, 'none', {})
+    fx('order', 'hiss-phaser', 'vn_on', {**hiss, 'ph_depth': 0, 'ph_fb': 64, 'ph_centre': 64, 'ph_on': 1}, 'none', {})
+    fx('order', 'hiss-filter', 'vn_on', {**hiss, 'af_amount': 64, 'af_freq': 32, 'af_res': 0, 'af_on': 1}, 'none', {})
+    fx('order', 'hiss-gater', 'vn_on', {**hiss, 'gt_rate': 7, 'gt_on': 1}, 'none', {})
+    fx('order', 'hiss-repeat', 'vn_on', {**hiss, 'br_rate': 0, 'br_on': 1}, 'none', {})
+    fx('order', 'digitise-filter', 'dg_on', {'dg_bits': 0, 'dg_rate': 112, 'af_amount': 64, 'af_freq': 48, 'af_res': 0, 'af_on': 1}, secs=3.5)
+    fx('order', 'digitise-phaser', 'dg_on', {'dg_bits': 0, 'dg_rate': 112, 'ph_depth': 0, 'ph_fb': 64, 'ph_centre': 64, 'ph_on': 1}, secs=3.5)
+    fx('order', 'crackle-vinylfilter', 'vn_on', {**vn, 'vn_crackle': 127, 'vn_filter': 96}, 'none', {}, secs=6)
     # Does the Gater follow the sequencer? The same take with the sequencer started at two different times.
     for at in (0.4, 0.7): fx('order', f'gater-play{at * 10:.0f}', 'gt_on', {'gt_rate': 8}, secs=6, later=[[at, 'start', 1], [5.6, 'stop', 1]])
     return t
