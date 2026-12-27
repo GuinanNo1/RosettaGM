@@ -10,7 +10,7 @@ General MIDI as a common language for grooveboxes. Like the Rosetta Stone, every
 | **EP_GM**: Teenage Engineering EP-40, EP-133 and EP-1320 (tested on an EP-40) | EP_GM pack; MIDI2EP, Rhythm2EP, Tracks2EP, EP2EP, EP2MIDI: see [`teenage-engineering/ep/README.md`](teenage-engineering/ep/README.md) | For testing |
 | **MaschineGM**: Native Instruments Maschine and Maschine+ | MaschineGM pack; Maschine2MIDI, MIDI2Maschine, Circuit2Maschine, EP2Maschine, Move2Maschine: see [`native-instruments/maschine/README.md`](native-instruments/maschine/README.md) | For testing |
 | **SH4dGM**: Roland SH-4d | SH4dGM tones; MIDI2SH4d, Circuit2SH4d, Move2SH4d, SH4d2MIDI; SH4dDECK: see [`roland/sh-4d/docs/sh4d-handoff.md`](roland/sh-4d/docs/sh4d-handoff.md) | For testing |
-| **Roland AIRA Compact**: T-8 and S-1 | MIDI2Aira (both machines); s1DECK, s1_2MIDI; t8DECK, t82MIDI: see [`roland/aira/docs/aira-status.md`](roland/aira/docs/aira-status.md) and [`roland/t-8/README.md`](roland/t-8/README.md) | For testing |
+| **Roland AIRA Compact**: T-8 and S-1 | MIDI2Aira (both machines); AiraDECK; s1DECK, s1_2MIDI; t8DECK, t82MIDI: see [`roland/aira/docs/aira-status.md`](roland/aira/docs/aira-status.md) and [`roland/t-8/README.md`](roland/t-8/README.md) | For testing |
 | **SeqtrakGM**: Yamaha SEQTRAK | SEQTRAK Probe, Seqtrak2MIDI; MIDI2Seqtrak, Tracks2Seqtrak (drafts): see [`yamaha/seqtrak/README.md`](yamaha/seqtrak/README.md) | Early research |
 | **M-Vave FM-1** with the MiniTraxFM firmware | MiniTraxGM sounds, MIDI2MiniTrax, Circuit2MiniTrax: see the handoffs in [`m-vave/fm-1/docs/`](m-vave/fm-1/docs/) | For testing |
 | **TrackerGM**: Polyend Tracker, Tracker+ and Tracker Mini (Community Edition firmware) | TrackerGM pack; MIDI2Tracker: see [`polyend/tracker/README.md`](polyend/tracker/README.md) | Experimental, not yet tried on a Tracker |
@@ -51,7 +51,7 @@ Each device family has its own folder with its pages, code, data, docs and tests
 | `polyend/tracker/` | TrackerGM: Polyend Tracker file formats, reader and writer ([README](polyend/tracker/README.md)). |
 | `akai/mpc/` | MPC_GM: Akai MPC programs, project writer and converters ([README](akai/mpc/README.md)). |
 | `roland/t-8/` | T8GM: Roland T-8 pattern files, t8DECK and t82MIDI ([README](roland/t-8/README.md)). |
-| `roland/aira/` | Roland AIRA Compact: MIDI2Aira (T-8 and S-1), s1DECK, s1_2MIDI. |
+| `roland/aira/` | Roland AIRA Compact: MIDI2Aira (T-8 and S-1), AiraDECK, s1DECK, s1_2MIDI. |
 | `roland/sh-4d/` | SH4dGM: Roland SH-4d tones, converters and SH4dDECK. |
 | `m-vave/fm-1/` | M-Vave FM-1 with MiniTraxFM: sounds and converters. |
 | `yamaha/seqtrak/` | SeqtrakGM: Yamaha SEQTRAK Probe and live USB tools ([README](yamaha/seqtrak/README.md)). |
