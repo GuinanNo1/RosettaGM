@@ -12,5 +12,5 @@
 | Move2m8 | 0.2 | 28 Dec 2026 | As MIDI2m8, for its reverb and delay sends. |
 | MIDI2m8 | 0.2.1 | 28 Dec 2026 | A little less reverb on the drums (REVERB is a tenth lower). |
 | m8_GM | 0.2.1 | 28 Dec 2026 | Instrument files now match the ones an M8 saves (they carried a song's mark and an unused EQ, and loading one crashed the M8 app). Download 0.1 and 0.2 again. |
-| Tracker2m8 | 0.1 | 28 Dec 2026 | First version: Polyend Tracker projects to M8 song bundles, and M8 songs to Tracker projects, on one page. Untested on an M8 and on a Tracker. |
+| Tracker2m8 | 0.1 | 28 Dec 2026 | First version: Polyend Tracker projects to M8 song bundles, and M8 songs to Tracker projects, on one page. To the M8: plays in the M8 app (29 Dec), untested on an M8. To the Tracker: untested. |
 | EP2m8 | 0.1 | 28 Dec 2026 | First version: EP-40, EP-133 and EP-1320 projects to M8 song bundles, and M8 songs to EP projects, on one page. Untested on an M8 and on an EP. |
