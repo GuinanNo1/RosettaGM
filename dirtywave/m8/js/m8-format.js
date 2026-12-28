@@ -77,7 +77,6 @@ export function writeInstrument(template, ins) {
   for (let r = 0; r < 16; r++) table.set([0, 0xff, 0xff, 0, 0xff, 0, 0xff, 0], r * 8);
   out.set(template.subarray(0, HEAD)); out.set(sampler(ins), HEAD); out.set(table, HEAD + INS);
   out[13] = 0x10;                                    // the kind of file: 00 a song, 10 an instrument. 0.2 left it 00 and loading one crashed the M8 app
-  out[HEAD + 62] = 0xff;                             // no EQ, as instrument files write it (songs: 80)
   return out;
 }
 

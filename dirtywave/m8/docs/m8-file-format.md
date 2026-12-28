@@ -41,9 +41,9 @@ We write over an empty song an M8 saved (`data/m8-template.json`), so all we don
 - **Loops:** the M8 uses the loop saved in a WAV (`smpl` chunk) when play is a loop mode and loop start and length are at 00 and FF.
 - **Slices:** `cue ` points in the WAV with slice 01 (FILE); slice 1 is on C-1, up to 128.
 
-An instrument file (`.m8i`) is 357 bytes: the 14-byte version, the instrument (EQ byte FF for none) and a table (128). One with an EQ has its 18 bytes after that (375).
+An instrument file (`.m8i`) is 357 bytes: the 14-byte version, the instrument (EQ byte 80 for none; files from before firmware 4.1 have FF) and a table (128). One with an EQ has its 18 bytes after that (375).
 
-**Byte 13, the last of the version, is the kind of file:** 00 a song, 10 an instrument, 20 a theme, 30 a scale (the same in all 183 instruments, 94 songs, 2 themes and 1 scale we have). Our 0.1/0.2 instruments were marked 00, had EQ 80 and an EQ block, and crashed the M8 app.
+**Byte 13, the last of the version, is the kind of file:** 00 a song, 10 an instrument, 20 a theme, 30 a scale (the same in all 183 instruments, 94 songs, 2 themes and 1 scale we have). Our 0.1/0.2 instruments were marked 00 and had an EQ block, and crashed the M8 app; marked 10 but with EQ FF it says "failed to load instrument".
 
 ## Bundles
 
