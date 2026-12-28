@@ -24,7 +24,7 @@ async function phrase(x) {
 }
 
 // ---------- downloads ----------
-const HOW = 'Copy the Instruments and Samples folders onto the M8\'s microSD card (or the M8 app\'s folder in Files), over the folders already there.\r\nIn the Instrument view, LOAD, pick a .m8i from /Instruments/M8_GM. Its sample must stay in /Samples/M8_GM.\r\n';
+const HOW = 'Copy the Instruments and Samples folders onto the M8\'s microSD card (or the M8 app\'s folder in Files), over the folders already there.\r\nIn the Instrument view, LOAD, pick a .m8i from /Instruments/M8_GM. The instrument is silent without its sample, which must be in /Samples/M8_GM.\r\n';
 async function one(x) {
   const files = G.packFiles(await getTemplate(), x, await getFile(x.file));
   save(`${x.starts ? G.kitName(x) : G.programName(x)} (m8_GM).zip`, writeZip([...files, { name: 'README.txt', data: text(HOW) }, await licence()]));

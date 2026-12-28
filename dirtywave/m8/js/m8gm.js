@@ -7,7 +7,7 @@ import { homeZone } from '../../../polyend/tracker/js/tgm.js?v=20261228d';
 import * as F from './m8-format.js?v=20261228e';
 import { Sounds, audioOf, pcmOf } from './m8-song.js?v=20261228e';
 
-export const PACK_VERSION = '0.2';
+export const PACK_VERSION = '0.2.1';
 export { kitFor, programName, kitName, DRUM_NAMES, FAMILIES, familyFolder };
 export const HATS = [42, 44, 46];
 /** The sound of a program, as the converters' sounds: { at: the note C-4 plays, … }. */
