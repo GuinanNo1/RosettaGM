@@ -34,6 +34,13 @@ MPC_GM 0.1, MIDI2MPC 0.2 and Circuit2MPC 0.4, with pages.
   mutes applied as notes come up (`skip` and `hush` in `mpc-page.js`), and `song`, built again without the muted parts, which is saved. Its level is measured again,
   so after muting a loud part the rest is louder in the project than in the preview.
 
+- **Circuit Rhythm levels, 0.4.2 (and Circuit2m8 0.2.1):** the Rhythm's track level and velocity are straight gains (`novation/circuit/docs/circuit-rhythm-calibration.md`), but
+  both were squared, so level 40 beside 100 was 8 dB too quiet and velocity 48 beside 100 another 6 dB. `buildSong` now uses 20 log for the level, and gives a Rhythm note the
+  velocity that is as loud under a squared law (`rhythmVelocity`), so the previews, `mpc-level.js` and `m8-song.js` need no change. Made with Voodoo People, waiting for Ian's ears.
+  **Assumed:** that an MPC squares the velocity. `Velocity test` in the test zip measures it: if MPC 3 turns out to be linear, write the Rhythm's own velocities and change the model.
+- **Circuit Tracks, still open:** `c2ms-core.js` gives every Tracks track level 100 and centre pan, so the project's mixer (`mixerLevels`, `mixerPans`, `drumConfigs`) is not carried.
+  `pw/mixlaws.js` also has the drums' velocity as linear (calibration set 7), while the converters square it: soft drum hits are too quiet. The synths do square it (set 3).
+
 Not covered yet: tempo changes, other meters, a full 16 tracks.
 
 What else was checked:

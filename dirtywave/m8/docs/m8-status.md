@@ -8,6 +8,7 @@ Started 27 Dec 2026 (Ian's idea, overnight). Four tools, 0.2 on 28 Dec 2026: m8_
 - **One note at a time per track.** Chords go on free tracks first. What doesn't fit is recorded as a "chord sample"; the same shape within 3 semitones reuses the recording. Over 128 instruments, the least used chords become their top note.
 - **Pitch.** An M8 instrument has no root note, so each recording is moved to a C and its notes keep their names (perhaps in another octave).
 - **Levels.** Each sample is written so its loudest note is at V 7F and the whole dry song peaks 0.6 dB below full scale. The M8's laws (V, sends, release) are in `m8-format.js`, as measured (`m8-file-format.md`).
+- **Circuit Rhythm levels** (Circuit2m8 0.2.1): fixed in `buildSong`, see "Circuit Rhythm levels" in `akai/mpc/docs/mpc-status.md`. `gainOf` in `m8-song.js` still squares the velocity: Move2m8, EP2m8 and the Tracks need it as it is.
 - **Song view.** One row per scene (Circuit, Move) or four bars (MIDI). A song with more than 255 phrases becomes several songs in one bundle.
 - Drums: each drum is an instrument of its own in songs; a kit of the pack is one sample with 47 slices.
 - `polyend/tracker/js/m2tr-core.js` passes a note's `chord` through for MIDI2m8; MIDI2Tracker doesn't use it.
