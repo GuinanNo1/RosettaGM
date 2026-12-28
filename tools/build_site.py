@@ -114,7 +114,12 @@ def build_menu(page, ind, current):
 MENU = re.compile(r'^([ \t]*)<ul class="navgroups">\n.*?\n\1</ul>', re.S | re.M)
 
 
+BRAND = re.compile(r'(<img class="brand-mark" src=")(?:\.\./)*(?=img/brand/)')
+
+
 def apply_menu(page, s, current=None):
+    # the logo's path too: a new page copied from another folder level keeps the old one
+    s = BRAND.sub(lambda b: b.group(1) + "../" * page.count("/"), s, count=1)
     m = MENU.search(s)
     if not m:
         return s
