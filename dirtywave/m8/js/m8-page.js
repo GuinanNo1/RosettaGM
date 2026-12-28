@@ -4,11 +4,11 @@
 // and the sound files come from the MPC pages' mpc-page.js.
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { $, esc, some, mb, save, LICENCE, PLAY_ICON } from '../../../akai/mpc/js/mpc-page.js?v=20261226f';
-import { readTemplate, writeWav, m8Name } from './m8-format.js?v=20261227a';
-import { audioOf, timeline, gainOfMix, finish, bundleFiles } from './m8-song.js?v=20261227a';
+import { readTemplate, writeWav, m8Name } from './m8-format.js?v=20261228a';
+import { audioOf, timeline, gainOfMix, finish, bundleFiles } from './m8-song.js?v=20261228a';
 
 export { $, esc, some, say, mb, save, LICENCE, PLAY_ICON, getSounds, getFile, Player, Buttons } from '../../../akai/mpc/js/mpc-page.js?v=20261226f';
-const V = '20261227a';
+const V = '20261228a';
 let template = null;
 export function getTemplate() {
   template ??= fetch(`../data/m8-template.json?v=${V}`).then((r) => { if (!r.ok) throw new Error('the empty M8 song could not be loaded; reload the page.'); return r.json(); }).then(readTemplate);
@@ -92,7 +92,7 @@ export function counts(arr) {
 export async function download(arr, { title, tool, version, about = [] }) {
   await breathe();
   const done = finish(arr), { folder, files } = bundleFiles(await getTemplate(), done, title), many = done.songs.length > 1;
-  const readme = [`${tool} ${version} (RosettaGM): ${folder}`, '', 'Experimental: not yet tried on an M8.', '', 'An M8 song bundle: a song with its samples. Needs M8 firmware 6.2 or later.',
+  const readme = [`${tool} ${version} (RosettaGM): ${folder}`, '', 'Experimental: tried in the M8 Music Tracker app, not yet on an M8.', '', 'An M8 song bundle: a song with its samples. Needs M8 firmware 6.2 or later.',
     'Copy the folder inside Bundles to the Bundles folder of the M8\'s microSD card (or of the M8 app, in Files).', `On the M8: Project view, LOAD, go up to /Bundles/${folder} and pick the song. PLAY in Song view starts it.`,
     ...(many ? ['', `The song is too long for one M8 song file, so it comes in ${done.songs.length} parts. Load and play them in order.`] : []),
     '', 'Instruments:', ...done.instruments.map((x, i) => `  ${i.toString(16).toUpperCase().padStart(2, '0')}  ${x.name}`), '', ...about, 'https://guinanno1.github.io/RosettaGM/', ''].join('\r\n');

@@ -6,3 +6,7 @@
 | MIDI2m8 | 0.1 | 28 Dec 2026 | First version: MIDI file to an M8 song bundle. Untested on an M8. |
 | Circuit2m8 | 0.1 | 28 Dec 2026 | First version: Circuit Tracks and Rhythm projects to M8 song bundles. Untested on an M8. |
 | Move2m8 | 0.1 | 28 Dec 2026 | First version: Ableton Move Sets to M8 song bundles. Untested on an M8. |
+| m8_GM | 0.2 | 28 Dec 2026 | Notes fade as long as they should (the envelope's release is now as measured in the M8 app). |
+| MIDI2m8 | 0.2 | 28 Dec 2026 | From recordings of the M8 app: soft notes, note fades and reverb at the right level, and songs 7 dB louder. |
+| Circuit2m8 | 0.2 | 28 Dec 2026 | As MIDI2m8, and the delay is heard, with the project's delay time and feedback. |
+| Move2m8 | 0.2 | 28 Dec 2026 | As MIDI2m8, for its reverb and delay sends. |

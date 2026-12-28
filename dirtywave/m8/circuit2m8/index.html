@@ -24,7 +24,7 @@
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-c2m8')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 <link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
-<link rel="stylesheet" href="../css/m8.css?v=20261227a">
+<link rel="stylesheet" href="../css/m8.css?v=20261228a">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -153,7 +153,7 @@
     <h1>Circuit2m8 <span>Circuit Tracks or Rhythm → Dirtywave M8 song</span> <em class="badge" title="Version of the Circuit2m8 code running in this page">Experimental · <span id="version"></span></em></h1>
     <p class="lede">Take a project from a Circuit Tracks or Circuit Rhythm pack to an M8, with its samples, its synth sounds and its scenes.</p>
     <p class="lede tip">Circuit tracks 1 to 8 become M8 tracks 1 to 8. Each scene becomes a row (or a few) of the Song view, in the order of the scene chain. The two synths are recorded from their own patches by TracksDECK's synth engine, or you can pick a General MIDI sound.</p>
-    <p class="alpha"><b>Not yet tried on an M8.</b> The songs follow the file format of firmware 6.2, but nobody has loaded one yet. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <p class="alpha"><b>Tried in the M8 app, not yet on an M8.</b> A first song loads and plays in the M8 Music Tracker app; the levels and effects were then set from recordings of it. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
@@ -225,15 +225,15 @@
     <p class="hint tip">Needs M8 firmware 6.2 or later. A bundle holds the song and its samples together, so you can keep it anywhere on the card.</p>
     <h3 class="m8-sub">What comes across</h3>
     <ul class="hint">
-      <li>Every scene in playing order, notes with their velocity, gate and micro-timing (the Circuit's six micro steps are the M8's six ticks), the tempo, and each track's sound, level, pan and reverb and delay sends.</li>
-      <li><b>Not carried:</b> the settings of the reverb and delay, side chain, filters, drum pitch, distortion and EQ, and recorded knob movements.</li>
+      <li>Every scene in playing order, notes with their velocity, gate and micro-timing (the Circuit's six micro steps are the M8's six ticks), the tempo, and each track's sound, level, pan and reverb and delay sends, and the delay's time and feedback.</li>
+      <li><b>Not carried:</b> the reverb's type and length, side chain, filters, drum pitch, distortion and EQ, and recorded knob movements.</li>
     </ul>
   </section>
 </main>
 <footer class="wrap sitefoot">
   <p>Not affiliated with Dirtywave; "M8" is their product. The General MIDI sounds are from GeneralUser GS by S. Christian Collins. File-format facts come from the <a href="https://github.com/Twinside/m8-file-parser">m8-file-parser</a> project by Alex Charlton and Twinside (MIT licence). Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/c2m8-app.js?v=20261227a"></script>
+<script type="module" src="../js/c2m8-app.js?v=20261228a"></script>
 <script type="module" src="../../../js/loadstep.js?v=20261224mt"></script>
 </body>
 </html>

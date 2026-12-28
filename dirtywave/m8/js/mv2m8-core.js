@@ -8,10 +8,10 @@ import { padForNote, PPQ } from '../../../akai/mpc/js/mpc-format.js?v=20261226f'
 import { tidy } from '../../../akai/mpc/js/mpc-song.js?v=20261226f';
 import { barsFor } from '../../../akai/mpc/js/c2mpc-core.js?v=20261226ph';
 import * as S from '../../../akai/mpc/js/mpc-sounds.js?v=20261226f';
-import { readWav } from './m8-format.js?v=20261227a';
-import { fitSong } from './m8-song.js?v=20261227a';
+import { readWav } from './m8-format.js?v=20261228a';
+import { fitSong } from './m8-song.js?v=20261228a';
 
-export const VERSION = '0.1';
+export const VERSION = '0.2';
 export { readSet, analyse };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Move2Maschine's effect amounts are on the Maschine's aux curve; back to a linear send, 0 to 127.

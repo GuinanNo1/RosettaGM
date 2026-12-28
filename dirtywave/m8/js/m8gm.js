@@ -4,10 +4,10 @@
 // that the notes keep their names. A kit is one sample cut into 47 slices, one per General MIDI drum. No DOM here: the page and the test share it.
 import { kitFor, programName, kitName, programZones, kitPads, DRUM_NAMES, FAMILIES, familyFolder } from '../../../akai/mpc/js/mpc-sounds.js?v=20261226f';
 import { homeZone } from '../../../polyend/tracker/js/tgm.js?v=20261224a';
-import * as F from './m8-format.js?v=20261227a';
-import { Sounds, audioOf, pcmOf } from './m8-song.js?v=20261227a';
+import * as F from './m8-format.js?v=20261228a';
+import { Sounds, audioOf, pcmOf } from './m8-song.js?v=20261228a';
 
-export const PACK_VERSION = '0.1';
+export const PACK_VERSION = '0.2';
 export { kitFor, programName, kitName, DRUM_NAMES, FAMILIES, familyFolder };
 export const HATS = [42, 44, 46];
 /** The sound of a program, as the converters' sounds: { at: the note C-4 plays, … }. */
@@ -29,7 +29,7 @@ export function packFiles(template, x, wav) {
   if (kit) { data = F.writeWav(kitAudio(x, wav)); ins.slices = true; } else {
     const s = programSound(x, wav), a = audioOf(s);
     data = F.writeWav(a);
-    Object.assign(ins, { loop: !!a.loop, held: true, release: s.release * 48 });          // ticks at 120 BPM
+    Object.assign(ins, { loop: !!a.loop, held: true, release: s.release });
   }
   return [{ name: `Instruments/M8_GM/${kit ? 'Drum Kits' : familyFolder(x.program)}/${name}.m8i`, data: F.writeInstrument(template, ins) }, { name: sample, data }];
 }

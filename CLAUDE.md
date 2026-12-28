@@ -122,8 +122,8 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
 
 ## Dirtywave M8: where things are
 
-- Family folder `dirtywave/m8/` (m8_GM, names MIDI2m8 / Circuit2m8 / Move2m8 with a lower-case m, as Ian wrote them), started 27 Dec 2026. Nothing is
-  tried on an M8 yet; Ian tests with the M8 Music Tracker iOS app. Handoff `dirtywave/m8/docs/m8-status.md`; format `dirtywave/m8/docs/m8-file-format.md`.
+- Family folder `dirtywave/m8/` (m8_GM, names MIDI2m8 / Circuit2m8 / Move2m8 with a lower-case m, as Ian wrote them), started 27 Dec 2026. Tried only in
+  the M8 Music Tracker iOS app (Ian has it, no M8); levels and times were measured from its renders. Handoff `dirtywave/m8/docs/m8-status.md`; format `dirtywave/m8/docs/m8-file-format.md`.
 - Arranger `js/m8-song.js`, writer `js/m8-format.js`; tests `node dirtywave/m8/tests/m8_check.mjs [song.mid | pack@n | set.ablbundle]`,
   `m8_page_check.cjs <song.mid> <pack> <set>` (port 8765). Dirtywave's licence forbids emulating or reverse-engineering the firmware: use the
   MIT m8-file-parser only. m8convert and rem8xer have no licence: never copy code.

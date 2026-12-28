@@ -6,11 +6,11 @@
 // An arrangement: { name, tempo, steps, blocks: [first step of each song row], tempos: [{ step, bpm }], cells: [Map(step -> cell)] for 8 tracks, stats }
 // A cell: { step, tick 0..5, x: { sound, semis, amp }, len (ticks; undefined: let it ring) } ; len is cut by the next note on its track.
 // A sound: { key, name, kind: 'zone' | 'chord', src (sample), root, held, release (s), pan, reverb, delay }. No DOM here.
-import * as F from './m8-format.js?v=20261227a';
+import * as F from './m8-format.js?v=20261228a';
 import { padForNote, PPQ } from '../../../akai/mpc/js/mpc-format.js?v=20261226f';
 import { zoneFor, usedParts } from '../../../akai/mpc/js/mpc-song.js?v=20261226f';
 
-export const VERSION = '0.1';
+export const VERSION = '0.2';
 const T = F.TICKS, RATE = 44100, PER_TICK = PPQ / 24;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const FOLLOW = 3;                                    // semitones: how far one chord sample is played from where it was recorded
@@ -292,9 +292,9 @@ export function finish(arr) {
     names.add(name);
     const file = `${i.toString(16).toUpperCase().padStart(2, '0')} ${F.fileName(name, 12)}.wav`;
     samples.push({ file, sound: s, gain: u.max * gain, uses: u.count });
-    return { name, path: `Samples/${file}`, loop: !!audioOf(s).loop, held: s.held, release: (s.release * arr.tempo * 24) / 60, pan: s.pan, reverb: s.reverb, delay: s.delay };
+    return { name, path: `Samples/${file}`, loop: !!audioOf(s).loop, held: s.held, release: s.release, pan: s.pan, reverb: s.reverb, delay: s.delay };
   });
-  const v = (x) => clamp(Math.round((x.amp / used.get(x.sound).max) * F.MAX_V), 1, F.MAX_V);
+  const v = (x) => F.vFor(x.amp / used.get(x.sound).max);
   // Each track's rows: notes, and an OFF where a held note ends before the next one.
   const rows = arr.cells.map((cells) => {
     const out = new Map(), own = [...cells.values()].sort((a, b) => a.step - b.step);
@@ -326,7 +326,7 @@ export function finish(arr) {
     if (song.rows.length && (song.phrases.length + fresh > F.MAX_PHRASES || song.chains.length + F.TRACKS > F.MAX_CHAINS || song.rows.length >= F.SONG_ROWS)) { open(); song.from = start; song.tempo = arr.tempos.findLast((x) => x.step <= start)?.bpm ?? arr.tempo; }
     song.rows.push(tracks.map((c) => (c ? keep(song.ck, song.chains, c.map((p) => keep(song.pk, song.phrases, p))) : null)));
   }
-  return { songs: songs.map((s) => ({ name: arr.name, tempo: Math.round(s.tempo * 100) / 100, instruments, phrases: s.phrases, chains: s.chains, rows: s.rows, from: s.from })), samples, gain, instruments };
+  return { songs: songs.map((s) => ({ name: arr.name, tempo: Math.round(s.tempo * 100) / 100, instruments, echo: arr.echo, phrases: s.phrases, chains: s.chains, rows: s.rows, from: s.from })), samples, gain, instruments };
 }
 /** The bundle's files: one folder for the card's Bundles folder, with the song (or songs) and Samples. */
 export function bundleFiles(template, done, title) {
