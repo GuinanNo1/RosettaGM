@@ -4,10 +4,10 @@
 // that the notes keep their names. A kit is one sample cut into 47 slices, one per General MIDI drum. No DOM here: the page and the test share it.
 import { kitFor, programName, kitName, programZones, kitPads, DRUM_NAMES, FAMILIES, familyFolder } from '../../../akai/mpc/js/mpc-sounds.js?v=20261226f';
 import { homeZone } from '../../../polyend/tracker/js/tgm.js?v=20261224a';
-import * as F from './m8-format.js?v=20261228b';
-import { Sounds, audioOf, pcmOf } from './m8-song.js?v=20261228b';
+import * as F from './m8-format.js?v=20261228c';
+import { Sounds, audioOf, pcmOf } from './m8-song.js?v=20261228c';
 
-export const PACK_VERSION = '0.2';
+export const PACK_VERSION = '0.2.1';
 export { kitFor, programName, kitName, DRUM_NAMES, FAMILIES, familyFolder };
 export const HATS = [42, 44, 46];
 /** The sound of a program, as the converters' sounds: { at: the note C-4 plays, … }. */

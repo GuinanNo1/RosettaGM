@@ -4,11 +4,11 @@
 // and the sound files come from the MPC pages' mpc-page.js.
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { $, esc, some, mb, save, LICENCE, PLAY_ICON } from '../../../akai/mpc/js/mpc-page.js?v=20261226f';
-import { readTemplate, writeWav, m8Name } from './m8-format.js?v=20261228b';
-import { audioOf, timeline, gainOfMix, finish, bundleFiles } from './m8-song.js?v=20261228b';
+import { readTemplate, writeWav, m8Name } from './m8-format.js?v=20261228c';
+import { audioOf, timeline, gainOfMix, finish, bundleFiles } from './m8-song.js?v=20261228c';
 
 export { $, esc, some, say, mb, save, LICENCE, PLAY_ICON, getSounds, getFile, Player, Buttons } from '../../../akai/mpc/js/mpc-page.js?v=20261226f';
-const V = '20261228b';
+const V = '20261228c';
 let template = null;
 export function getTemplate() {
   template ??= fetch(`../data/m8-template.json?v=${V}`).then((r) => { if (!r.ok) throw new Error('the empty M8 song could not be loaded; reload the page.'); return r.json(); }).then(readTemplate);

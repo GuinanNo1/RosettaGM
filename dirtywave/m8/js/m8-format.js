@@ -71,11 +71,13 @@ export function sampler(ins) {
   put(b, 0x57, 128, ins.path);
   return b;
 }
-/** An instrument file (.m8i): the version, the instrument, an empty table and an EQ. */
+/** An instrument file (.m8i) as the M8 saves one without an EQ: the version, the instrument and an empty table. */
 export function writeInstrument(template, ins) {
-  const table = new Uint8Array(128), out = new Uint8Array(HEAD + INS + 128 + 18);
+  const table = new Uint8Array(128), out = new Uint8Array(HEAD + INS + 128);
   for (let r = 0; r < 16; r++) table.set([0, 0xff, 0xff, 0, 0xff, 0, 0xff, 0], r * 8);
-  out.set(template.subarray(0, HEAD)); out.set(sampler(ins), HEAD); out.set(table, HEAD + INS); out.set(template.subarray(AT.eq, AT.eq + 18), HEAD + INS + 128);
+  out.set(template.subarray(0, HEAD)); out.set(sampler(ins), HEAD); out.set(table, HEAD + INS);
+  out[13] = 0x10;                                    // the kind of file: 00 a song, 10 an instrument. 0.2 left it 00 and loading one crashed the M8 app
+  out[HEAD + 62] = 0xff;                             // no EQ, as instrument files write it (songs: 80)
   return out;
 }
 

@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
-<link rel="stylesheet" href="../css/m8.css?v=20261228b">
+<link rel="stylesheet" href="../css/m8.css?v=20261228c">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -151,7 +151,7 @@
   <div class="wrap">
     <h1>m8_<span class="gm">GM</span> <span>General MIDI instruments for the Dirtywave M8</span> <em class="badge" title="Version of the m8_GM code running in this page">Experimental · <span id="version"></span></em></h1>
     <p class="lede">128 instruments and 8 drum kits as M8 instruments (<code>.m8i</code>), ready to load from the card.</p>
-    <p class="alpha"><b>Not yet tried on an M8.</b> The instruments follow the file format of firmware 6.2, and songs made the same way play in the M8 Music Tracker app, but nobody has loaded one of these yet. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <p class="alpha"><b>Not yet tried on an M8.</b> The instruments follow the file format of firmware 6.2, and songs made the same way play in the M8 Music Tracker app, but the instruments themselves are still being tested there. If you downloaded 0.1 or 0.2, please download again: those instruments could crash the app. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
@@ -163,7 +163,7 @@
     <div class="buildrow"><button class="btn primary" type="button" id="all">Download the pack (136 instruments)</button></div>
     <p class="status" id="pack-status" role="status"></p>
     <ol class="hint steps">
-      <li>Unzip it and copy the <code>Instruments</code> and <code>Samples</code> folders onto the M8's microSD card, over the folders already there. On an iPhone or iPad, use the M8 app's folder in Files.</li>
+      <li>Unzip it and copy the <code>Instruments</code> and <code>Samples</code> folders onto the M8's microSD card, over the folders already there. Both are needed: an instrument is silent without its sample. On an iPhone or iPad, use the M8 app's folder in Files.</li>
       <li>On the M8, go to the <b>Instrument</b> view, pick <b>LOAD</b> and open <code>/Instruments/M8_GM</code>. Leave the samples in <code>/Samples/M8_GM</code>, where the instruments look for them.</li>
     </ol>
   </section>
@@ -185,7 +185,7 @@
 <footer class="wrap sitefoot">
   <p>Not affiliated with Dirtywave; "M8" is their product. The General MIDI sounds are from GeneralUser GS by S. Christian Collins. File-format facts come from the <a href="https://github.com/Twinside/m8-file-parser">m8-file-parser</a> project by Alex Charlton and Twinside (MIT licence). Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m8gm-pack.js?v=20261228b"></script>
+<script type="module" src="../js/m8gm-pack.js?v=20261228c"></script>
 <script type="module" src="../../../js/loadstep.js?v=20261224mt"></script>
 </body>
 </html>
