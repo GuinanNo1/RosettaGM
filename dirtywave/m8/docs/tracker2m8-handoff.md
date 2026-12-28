@@ -2,7 +2,7 @@
 
 28 Dec 2026, 0.1. Polyend Tracker project ⇄ Dirtywave M8 song, on one page (`dirtywave/m8/tracker2m8/`). Ian asked for one two-way page for each pair of devices, as with Circuit2Circuit, to keep the number of tools down. The loaded file sets the direction.
 
-**State:** checked by computer only. Tracker to M8 is ready for Ian's M8 app: `M8-test4.zip` in the project files, `dirtywave/tests/`. M8 to Tracker needs somebody with a Tracker, and [Tracker hardware test 2](../../../polyend/tracker/docs/tracker-hw-test-2.md) should pass first, since both write projects with the same code.
+**State:** merged 28 Dec (PR 202). Tracker to M8 plays in the M8 app (Ian, 29 Dec: both songs of `M8-test4.zip`, project files, `dirtywave/tests/`). RGM TEST 2 sounds odd on purpose: the snare is about 57 ms late in every second bar of the band parts, and at bar 17 the tempo drops from 110 to 80 BPM for a run through all the drums. Its note times match the Tracker project to half a tick (about 11 ms). M8 to Tracker needs somebody with a Tracker, and [Tracker hardware test 2](../../../polyend/tracker/docs/tracker-hw-test-2.md) should pass first, since both write projects with the same code.
 
 ## How it works
 
@@ -42,6 +42,5 @@ The first makes a Tracker project with one of everything, checks what it plays a
 
 ## Next
 
-1. Ian's listen to `M8-test4.zip`. Fix from it, then say on the page that it works in the app.
-2. A real project from a Tracker (stock and Community Edition firmware), and a try of an M8 song on one.
-3. EP and M8, both ways: built, `ep2m8-handoff.md`.
+1. A real project from a Tracker (stock and Community Edition firmware), and a try of an M8 song on one.
+2. EP and M8, both ways: built, `ep2m8-handoff.md`.
