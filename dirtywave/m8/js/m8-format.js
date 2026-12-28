@@ -7,12 +7,27 @@ export const TRACKS = 8, ROWS = 16, MAX_PHRASES = 255, MAX_CHAINS = 255, MAX_INS
 export const TICKS = 6;                              // a step of the default groove, 24 ticks a quarter note
 export const C4 = 36;                                // the M8's C-4: a sample plays at its own speed
 export const NOTE_OFF = 0x80, NONE = 0xff, MAX_V = 0x7f, DRY = 0xc0;
-// How loud V plays, measured in the M8 app (docs/m8-file-format.md): V 60, 40 and 20 are 5.6, 13.6 and 26.8 dB below 7F.
-const V_LAW = 2.28;
-export const vFor = (gain) => Math.max(1, Math.min(MAX_V, Math.round(gain ** (1 / V_LAW) * MAX_V)));
-export const gainOfV = (v) => (v / MAX_V) ** V_LAW;
+
+// ---------- levels and times, measured in the M8 app on 28 Dec 2026 (docs/m8-file-format.md) ----------
+// V: dB below 7F at every eighth step. Under 8 it is a straight gain.
+const V_DB = [-43.65, -37.62, -31.71, -26.76, -22.66, -19.2, -16.21, -13.61, -11.29, -9.2, -7.31, -5.58, -3.99, -2.51, -1.13, 0].map((db, i) => [i === 15 ? 127 : (i + 1) * 8, db]);
+export const gainOfV = (v) => {
+  if (v <= 8) return (v / 8) * 10 ** (V_DB[0][1] / 20);
+  const i = Math.max(1, V_DB.findIndex(([x]) => x >= v)), [a, da] = V_DB[i - 1], [b, db] = V_DB[i];
+  return 10 ** ((da + ((db - da) * (v - a)) / (b - a)) / 20);
+};
+const V_GAIN = Array.from({ length: MAX_V + 1 }, (_, v) => gainOfV(v));
+export const vFor = (gain) => { let best = 1; for (let v = 2; v <= MAX_V; v++) if (Math.abs(V_GAIN[v] - gain) < Math.abs(V_GAIN[best] - gain)) best = v; return best; };
+// DRY, the sends and the mixer's volumes: 0.24 dB a step.
+const STEP_DB = 0.2397;
+// A full send (127) gives a held sound a reverb about as strong as the Circuit's, and a first echo as loud as the dry sound.
+const FULL = { reverb: 0xc0, delay: 0xe6 };
+export const sendFor = (kind, v) => (v > 0 ? Math.max(1, Math.min(0xff, Math.round(FULL[kind] + (20 * Math.log10(Math.min(127, v) / 127)) / STEP_DB))) : 0);
+// An envelope's release falls evenly in dB, 60 dB in 0.2 s at 0x60 and 3.68 times as long every 48 steps, whatever the tempo.
+// Our sounds' releases are straight fades; one of 3.5 times the length to -60 dB sounds as long.
+export const releaseFor = (sec) => Math.max(1, Math.min(0xff, Math.round(96 + (48 * Math.log(Math.max(1e-4, sec * 3.5) / 0.2)) / Math.log(3.68))));
 export const FX = { DEL: 0x02, KIL: 0x05, TPO: 0x18, OFF: 0x1a };
-const AT = { groove: 0xee, song: 0x2ee, phrases: 0xaee, chains: 0x9a5e, tables: 0xba3e, instruments: 0x13a3e, eq: 0x1ad5e };
+const AT = { groove: 0xee, song: 0x2ee, phrases: 0xaee, chains: 0x9a5e, tables: 0xba3e, instruments: 0x13a3e, eq: 0x1ad5e, master: 206, delay: 0x1a5ca };
 const INS = 215, STEP = 9, HEAD = 14;
 const PLAY = { once: 0, loop: 2 };
 const NOTES = ['C-', 'C#', 'D-', 'D#', 'E-', 'F-', 'F#', 'G-', 'G#', 'A-', 'A#', 'B-'];
@@ -34,8 +49,8 @@ export async function readTemplate(json) {
 }
 
 /**
- * A sampler instrument's 215 bytes. ins: { name, path, loop, slices, release (ticks), held, pan 0..1, reverb, delay 0..127 }
- * held: an ADSR on the volume, so that OFF fades the sound over `release` ticks; else no envelope and the sample rings out.
+ * A sampler instrument's 215 bytes. ins: { name, path, loop, slices, release (seconds), held, pan 0..1, reverb, delay 0..127 }
+ * held: an ADSR on the volume, so that OFF fades the sound over its release; else no envelope and the sample rings out.
  * The loop and the slices themselves are markers in the WAV: the M8 uses a file's loop only with LOOP ST and LENGTH at 00 and FF.
  */
 export function sampler(ins) {
@@ -47,10 +62,9 @@ export function sampler(ins) {
   b.set([1, 1, 0, 0, 0x80, ins.loop ? PLAY.loop : PLAY.once, ins.slices ? 1 : 0, 0, 0, 0xff, 0], 13);
   // filter off, cutoff FF, res 00, amp 00, limit CLIP
   b.set([0, 0xff, 0, 0, 0], 24);
-  const send = (v) => Math.max(0, Math.min(0xff, Math.round(((v ?? 0) / 127) * DRY)));
-  b.set([Math.max(0, Math.min(0xff, Math.round((ins.pan ?? 0.5) * 256))), DRY, 0, send(ins.delay), send(ins.reverb)], 29);
+  b.set([Math.max(0, Math.min(0xff, Math.round((ins.pan ?? 0.5) * 256))), DRY, 0, sendFor('delay', ins.delay), sendFor('reverb', ins.reverb)], 29);
   b[62] = 0x80;                                      // no EQ
-  const off = (at) => b.set([0, 0xff, 0, 0, 0x80, 0xff], at), rel = Math.max(1, Math.min(0xff, Math.round(ins.release ?? 1)));
+  const off = (at) => b.set([0, 0xff, 0, 0, 0x80, 0xff], at), rel = releaseFor(ins.release ?? 0.02);
   if (ins.held) b.set([0x11, 0xff, 0, 0, 0xff, rel], 63); else off(63);     // ADSR to VOLUME: attack 0, decay 0, sustain FF
   off(69);
   b.set([0x30, 0xff, 0, 0, 0x10, 0xff], 75); b.set([0x30, 0xff, 0, 0, 0x10, 0xff], 81);      // two LFOs that go nowhere
@@ -67,7 +81,7 @@ export function writeInstrument(template, ins) {
 
 /**
  * A song file. s: { name, directory, tempo, instruments: [sampler()'s spec], phrases: [[{ row, note, v, ins, fx: [[cmd, value]] }]],
- * chains: [[phrase]], rows: [[chain or null, for each track]] }
+ * chains: [[phrase]], rows: [[chain or null, for each track]], echo: { steps, feedback 0..1 } or nothing for the M8's own }
  */
 export function writeSong(template, s) {
   if (s.phrases.length > MAX_PHRASES || s.chains.length > MAX_CHAINS || s.rows.length > SONG_ROWS || s.instruments.length > MAX_INSTRUMENTS) throw new Error('the song is too big for one M8 song file.');
@@ -75,6 +89,9 @@ export function writeSong(template, s) {
   put(b, 14, 128, s.directory);
   dv.setFloat32(143, s.tempo, true);
   put(b, 148, 12, m8Name(s.name));
+  b[AT.master] = 0xff;                               // 7.4 dB more than an empty song's E0: our mix then peaks 1.7 dB below full scale
+  // The echoes go left, right, left…, one each `steps`; feedback is what is left after two of them.
+  if (s.echo) { const time = Math.max(1, Math.min(0xff, Math.round(s.echo.steps * 16))); b.set([time, time, Math.min(0xf0, Math.round(s.echo.feedback ** 2 * 256))], AT.delay); }
   b.fill(NONE, AT.song, AT.song + SONG_ROWS * TRACKS);
   s.rows.forEach((row, r) => row.forEach((c, t) => { b[AT.song + r * TRACKS + t] = c ?? NONE; }));
   s.phrases.forEach((p, i) => {
@@ -102,7 +119,7 @@ export function readSong(b) {
   const rows = Array.from({ length: SONG_ROWS }, (_, r) => Array.from({ length: TRACKS }, (__, t) => { const c = b[AT.song + r * TRACKS + t]; return c === NONE ? null : c; }));
   while (rows.length && rows.at(-1).every((c) => c === null)) rows.pop();
   const instruments = Array.from({ length: MAX_INSTRUMENTS }, (_, i) => { const at = AT.instruments + i * INS; return { type: b[at], name: text(b, at + 1, 12), play: b[at + 18], slice: b[at + 19], start: b[at + 20], loopStart: b[at + 21], length: b[at + 22], pan: b[at + 29], dry: b[at + 30], delay: b[at + 32], reverb: b[at + 33], eq: b[at + 62], mod: [...b.subarray(at + 63, at + 69)], path: b[at] === 2 ? text(b, at + 0x57, 128) : '' }; });
-  return { version, directory: text(b, 14, 128), tempo: dv.getFloat32(143, true), name: text(b, 148, 12), phrases, chains, rows, instruments };
+  return { version, directory: text(b, 14, 128), tempo: dv.getFloat32(143, true), name: text(b, 148, 12), master: b[AT.master], echo: [...b.subarray(AT.delay, AT.delay + 3)], phrases, chains, rows, instruments };
 }
 
 // ---------- WAV ----------

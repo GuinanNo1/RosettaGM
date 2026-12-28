@@ -49,7 +49,7 @@
      "status": "alpha",
      "statusText": "Experimental",
      "kind": "Dirtywave M8 tracker, and the M8 Music Tracker app for iPhone and iPad",
-     "blurb": "m8_GM: 128 General MIDI instruments and 8 drum kits as M8 instruments. MIDI2m8, Circuit2m8 and Move2m8 turn MIDI files, Circuit Tracks and Rhythm packs and Ableton Move Sets into M8 songs with their samples. First test versions, not yet tried on an M8."
+     "blurb": "m8_GM: 128 General MIDI instruments and 8 drum kits as M8 instruments. MIDI2m8, Circuit2m8 and Move2m8 turn MIDI files, Circuit Tracks and Rhythm packs and Ableton Move Sets into M8 songs with their samples. Early versions, tried in the M8 app, not yet on an M8."
     }
    ]
   },

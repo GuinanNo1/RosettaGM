@@ -13,7 +13,7 @@ put('Samples/tone 48.wav', F.writeWav({ ch: [sine(48000, 441, 1)], rate: 48000 }
 put('Samples/loop.wav', F.writeWav({ ch: [sine(44100, 441, 0.5)], rate: 44100, loop: [4410, 13230] }));
 // Five slices of a tenth of a second, each a third higher than the one before.
 put('Samples/slices.wav', F.writeWav({ ch: [Float32Array.from([441, 551.25, 661.5, 827, 992].flatMap((hz) => [...sine(44100, hz, 0.1, true)]))], rate: 44100, cues: [0, 1, 2, 3, 4].map((i) => i * 4410) }));
-const instruments = [{ name: 'TONE 44K' }, { name: 'TONE 48K' }, { name: 'LOOP', loop: true, held: true, release: 24 }, { name: 'LOOP NO ENV', loop: true }, { name: 'SLICES', slices: true }, { name: 'LOOP REVERB', loop: true, held: true, release: 2, reverb: 64 }, { name: 'PAN LEFT', pan: 0.25 }]
+const instruments = [{ name: 'TONE 44K' }, { name: 'TONE 48K' }, { name: 'LOOP', loop: true, held: true, release: 0.0081 }, { name: 'LOOP NO ENV', loop: true }, { name: 'SLICES', slices: true }, { name: 'LOOP REVERB', loop: true, held: true, release: 0.00446, reverb: 127 }, { name: 'PAN LEFT', pan: 0.25 }]
   .map((x, i) => ({ ...x, path: `Samples/${['tone 44', 'tone 48', 'loop', 'loop', 'slices', 'loop', 'tone 44'][i]}.wav` }));
 const n = (row, ins, v = 127, note = 36, fx = []) => ({ row, note, v, ins, fx }), off = (row, fx = []) => ({ row, note: F.NOTE_OFF, fx }), kil = (row) => ({ row, fx: [[F.FX.KIL, 0]] });
 const phrases = [
@@ -26,4 +26,6 @@ const phrases = [
   [n(0, 5), off(2)],                                                                         // 7 the reverb send
   [n(0, 6), kil(8), n(9, 0), n(12, 0, 127, 36, [[F.FX.DEL, 3]])],                            // 8 pan, and a delay of half a step
 ];
-put('RGM TEST 1.m8s', F.writeSong(T, { name: 'RGM TEST 1', directory: '/Bundles/RGM TEST 1/', tempo: 120, instruments, phrases, chains: [phrases.map((_, i) => i)], rows: [[0, null, null, null, null, null, null, null]] }));
+const song = F.writeSong(T, { name: 'RGM TEST 1', directory: '/Bundles/RGM TEST 1/', tempo: 120, instruments, phrases, chains: [phrases.map((_, i) => i)], rows: [[0, null, null, null, null, null, null, null]] });
+song[206] = 0xe0; song[0x13a3e + 5 * 215 + 33] = 0x61;        // the mixer's master volume and the reverb send as they were when it was measured
+put('RGM TEST 1.m8s', song);

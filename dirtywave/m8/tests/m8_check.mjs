@@ -81,6 +81,8 @@ function both(arr, title) {
   check(s.version[0] === 6 && !s.rows.length && s.phrases.every((p) => !p.length) && s.instruments.every((x) => x.type === 0xff), 'the template is an empty song');
   // V as measured in the M8 app: dB below 7F.
   for (const [v, db] of [[96, -5.6], [64, -13.6], [32, -26.8]]) { check(Math.abs(20 * Math.log10(F.gainOfV(v)) - db) < 0.8, `V ${v} is ${db} dB`); check(F.vFor(F.gainOfV(v)) === v, `V ${v} there and back`); }
+  check(F.releaseFor(0.2 / 3.5) === 96 && F.releaseFor(0.732 / 3.5) === 144 && F.releaseFor(15 / 3.5) === 255, 'the releases measured in the app');
+  check(F.sendFor('reverb', 0) === 0 && F.sendFor('reverb', 127) === 0xc0 && F.sendFor('delay', 64) === 0xe6 - 25, 'the sends');
   const spec = { name: 'Test 1', directory: '/Songs/', tempo: 123.5, instruments: [{ name: 'Kick', path: 'Samples/a.wav' }, { name: 'Pad', path: 'Samples/b.wav', loop: true, held: true, release: 20 }], phrases: [[{ row: 0, note: 36, v: 127, ins: 0, fx: [] }, { row: 15, note: 0x80, fx: [[2, 3]] }]], chains: [[0, 0]], rows: [[0, null, null, null, null, null, null, null]] };
   const b = F.writeSong(T, spec), r = F.readSong(b);
   let diff = 0; for (let i = 0; i < b.length; i++) if (b[i] !== T[i]) diff++;

@@ -49,16 +49,22 @@ A folder in `/Bundles` with the song and a `Samples` folder. Its paths are relat
 
 ## Measured in the M8 app (28 Dec 2026)
 
-From Ian's WAV of RGM TEST 1 (`tests/make_test_song.mjs`; reverb on, limiter and other effects said to be off):
+From Ian's renders of RGM TEST 1 and 2 (`tests/make_test_song.mjs`, `make_test_song2.mjs`; limiter said to be off). A render of a whole song (VOODOO PEOPL 0.1) then followed our model of it within a fraction of a dB, with no drift.
 
 - A 48 kHz sample plays at the right pitch, a C-5 an octave up, and cue slices load.
-- V is not a straight gain: 60, 40 and 20 are 5.6, 13.6 and 26.8 dB below 7F, about (V / 7F) ^ 2.28 (`vFor()`).
-- OFF ends a sample without an envelope, with a fade of some 5 ms. OFF's value counts from the delayed note. KIL and DEL do as expected.
-- An envelope's release of 0x18 lasts about 27 ms, so it is **not** in ticks (0.1 wrote ticks: too short).
-- Pan 0x40: the near side stays at full level, the far side is at half (a straight line), as our preview has it.
-- A sample at full scale with V 7F comes out 9.2 dB down (DRY C0, mixer as the empty song has it).
-- A reverb send of 0x61 is quiet: its tail starts some 18 dB below the dry sound and falls 60 dB in about 2 s.
+- **V**, dB below 7F: 08 -43.7, 10 -37.6, 20 -26.8, 30 -19.2, 40 -13.6, 50 -9.2, 60 -5.6, 70 -2.5 (all 16 steps are in `m8-format.js`).
+- **DRY, the reverb and delay sends and the mixer's track volumes: 0.24 dB a step.** A reverb send of FF gave 6 dB less than that, so we stay at C0 or below.
+- **Level:** a full-scale sample at V 7F with DRY C0 and the mixer at E0 comes out 9.2 dB down. We set the master volume to FF, for 7.4 dB more. That the master follows the same law as the tracks is a guess.
+- **Envelope release** falls evenly in dB. To -60 dB: 18 28 ms, 30 55 ms, 60 0.2 s, 90 0.73 s, C0 2.7 s, FF 15 s (3.68 times as long every 48 steps). It is in real time: the same at 120 and 240 BPM.
+- OFF ends a sample without an envelope with a fade of some 5 ms. OFF's value counts from the delayed note. KIL and DEL do as expected.
+- **Pan** 40: the near side stays at full level, the far side is at half (a straight line).
+- **Reverb** (empty song's settings): 60 dB in about 3 s. With a send of C0 a held sound's reverb would be some 3 dB below its dry sound.
+- **Delay** (empty song's settings): with a send of C0 the first echo is 9.2 dB below the dry sound. Echoes go left (3 steps), right (6), left (9)…, halving every two.
+- AMP 20 adds 7.5 dB, 40 8.2 dB, on a tone at half scale (it clips).
+
+At 0x1A5CA the empty song has 30 30 80. We take these for the delay's left and right time (10 a step) and feedback (80 = half), which fits both the measurement and the order in m8-file-parser. Circuit2m8 writes them; a render of its song will show if that's right.
 
 ## Not known yet
 
-RGM TEST 2 (`tests/make_test_song2.mjs`, comments say what each bar is for) measures V in 16 steps, the release from 8 to FF, DRY, AMP, the mixer's track volume, and the reverb and delay sends.
+- The delay bytes and the master volume above. The reverb's size, so all songs have the empty song's 3 s.
+- Whether the hardware sounds as the app does.

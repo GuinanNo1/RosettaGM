@@ -1,13 +1,13 @@
 # Dirtywave M8: handoff
 
-Started 27 Dec 2026 (Ian's idea, overnight). First versions of four tools, 28 Dec 2026: m8_GM, MIDI2m8, Circuit2m8, Move2m8. **Nothing has been loaded on an M8 or in the app yet.** Ian has no M8; they can test with Dirtywave's own app, **M8 Music Tracker** (iPhone and iPad), whose songs and bundles work on the hardware too. "M8C" is only a remote display.
+Started 27 Dec 2026 (Ian's idea, overnight). Four tools, 0.2 on 28 Dec 2026: m8_GM, MIDI2m8, Circuit2m8, Move2m8. **RGM TEST 1 and 2 and Circuit2m8's VOODOO PEOPL (0.1) load and play in the M8 app** (Ian: "plays perfectly", but no reverb or delay heard); 0.2 corrects the levels, note fades and effects from their renders and hasn't been heard yet. Ian has no M8; they test with Dirtywave's own app, **M8 Music Tracker** (iPhone and iPad), whose songs and bundles work on the hardware too. "M8C" is only a remote display.
 
 ## How it works
 
 - `js/m8-format.js`: songs, instruments and WAVs. `js/m8-song.js`: the shared arranger. Its input is Circuit2MPC's song of parts and sequences (`fitSong`), or cells made straight from MIDI2Tracker's arranger (`m2m8-core.js`). Its output is phrases, chains, at most 128 instruments and their samples (`finish`, `bundleFiles`).
 - **One note at a time per track.** Chords go on free tracks first. What doesn't fit is recorded as a "chord sample"; the same shape within 3 semitones reuses the recording. Over 128 instruments, the least used chords become their top note.
 - **Pitch.** An M8 instrument has no root note, so each recording is moved to a C and its notes keep their names (perhaps in another octave).
-- **Levels.** Each sample is written so its loudest note is at V 7F and the whole song peaks at full scale.
+- **Levels.** Each sample is written so its loudest note is at V 7F and the whole dry song peaks 1.7 dB below full scale. The M8's laws (V, sends, release) are in `m8-format.js`, as measured (`m8-file-format.md`).
 - **Song view.** One row per scene (Circuit, Move) or four bars (MIDI). A song with more than 255 phrases becomes several songs in one bundle.
 - Drums: each drum is an instrument of its own in songs; a kit of the pack is one sample with 47 slices.
 - `polyend/tracker/js/m2tr-core.js` passes a note's `chord` through for MIDI2m8; MIDI2Tracker doesn't use it.
@@ -22,7 +22,7 @@ See `../README.md`. The song files are played back from their bytes and compared
 
 ## Next
 
-1. Ian's test of `M8-test1.zip` (project files, `dirtywave/tests/`). RGM TEST 1 is for measuring: a rendered WAV answers the open questions in `m8-file-format.md`.
-2. Fix what it shows: the V law, sends, OFF.
+1. Ian's test of 0.2: `M8-test3.zip` (project files, `dirtywave/tests/`). A render of its VOODOO PEOPL shows whether the delay time (2 steps, 0.2 s), feedback and master volume are right. To render in the app: Project, RENDER, the last song row, REVERB and DELAY on, CHORUS and LIMITER off, cursor on MIXED, press EDIT.
+2. The Circuit's reverb type and length: needs the M8's reverb size measured.
 3. Maschine2m8 with the project's own samples: the reader (`mxprj.js`) gives sample names but not zones or levels. Until then Maschine2MIDI, then MIDI2m8.
-4. EP2m8 and Tracker2m8; effects settings (reverb, delay) from the Circuit; m82MIDI.
+4. EP2m8 and Tracker2m8; m82MIDI.

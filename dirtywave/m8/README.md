@@ -16,7 +16,7 @@ Tests, from the repo root:
 ```
 node dirtywave/m8/tests/m8_check.mjs [song.mid | pack@n | set.ablbundle ...] [--out FOLDER]
 node dirtywave/m8/tests/m8_page_check.cjs <song.mid> <Circuit pack> <Move Set> [screenshot folder] [light | dark | phone]   # repo root on port 8765
-node dirtywave/m8/tests/make_test_song.mjs <folder>     # RGM TEST 1, the measuring song
+node dirtywave/m8/tests/make_test_song.mjs <folder>     # RGM TEST 1 and (make_test_song2.mjs) 2, the measuring songs
 ```
 
 The empty song in `data/m8-template.json` and the byte layout come from [m8-file-parser](https://github.com/Twinside/m8-file-parser) (MIT, © 2023 Alex Charlton). The sounds are from GeneralUser GS by S. Christian Collins.

@@ -13,7 +13,7 @@ let seed = 1; const noise = () => { seed = (seed * 16807) % 2147483647; return s
 put('Samples/noise.wav', F.writeWav({ ch: [Float32Array.from({ length: RATE / 10 }, () => 0.5 * noise())], rate: RATE }));
 
 // bytes: written over the instrument (offsets in the format notes: 27 amp, 30 dry, 32 delay, 33 reverb, 68 the envelope's release).
-const instruments = [], bytes = [], ins = (name, file, set = {}) => { instruments.push({ name, path: `Samples/${file}.wav`, loop: file === 'loop', held: file === 'loop', release: 2 }); bytes.push(set); return instruments.length - 1; };
+const instruments = [], bytes = [], ins = (name, file, set = {}) => { instruments.push({ name, path: `Samples/${file}.wav`, loop: file === 'loop', held: file === 'loop', release: 0.00446 }); bytes.push(set); return instruments.length - 1; };
 const tone = ins('TONE', 'loop'), noises = ins('NOISE', 'noise');
 const release = (v) => ins(`RELEASE ${v}`, 'loop', { 68: v }), dry = (v) => ins(`DRY ${v}`, 'loop', { 30: v }), amp = (v) => ins(`AMP ${v}`, 'loop', { 27: v });
 const reverb = (v) => ins(`REVERB ${v}`, 'noise', { 33: v }), delay = (v) => ins(`DELAY ${v}`, 'noise', { 32: v });
@@ -35,9 +35,7 @@ const empty = phrases.push([]) - 1, two = phrases.push([n(0, tone), off(4)]) - 1
 const first = Array.from({ length: 16 }, (_, i) => i), chains = [first, first.map((i) => (i === 9 ? two : empty)), first.map((i) => (i === 9 ? three : empty)), [16, 17, 18, 19, 20]];
 const song = F.writeSong(T, { name: 'RGM TEST 2', directory: '/Bundles/RGM TEST 2/', tempo: 120, instruments, phrases, chains, rows: [[0, 1, 2, null, null, null, null, null], [3, null, null, null, null, null, null, null]] });
 bytes.forEach((set, i) => { for (const [at, v] of Object.entries(set)) song[0x13a3e + i * 215 + +at] = v; });
-// The mixer: master volume, limit, then the eight tracks' volumes (E0 as the M8 starts).
-const mixer = song.subarray(0, 0xee).findIndex((x, i) => x === 0xe0 && song[i + 1] === 0 && song.subarray(i + 2, i + 10).every((v) => v === 0xe0));
-if (mixer < 0) throw new Error('the mixer was not found in the empty song');
-song[mixer + 3] = 0xff; song[mixer + 4] = 0x80;
+// The mixer: master volume (E0 as the M8 starts), limit, then the eight tracks' volumes.
+song[206] = 0xe0; song[209] = 0xff; song[210] = 0x80;
 put('RGM TEST 2.m8s', song);
-console.log(`mixer at ${mixer}, ${instruments.length} instruments, ${phrases.length} phrases`);
+console.log(`${instruments.length} instruments, ${phrases.length} phrases`);

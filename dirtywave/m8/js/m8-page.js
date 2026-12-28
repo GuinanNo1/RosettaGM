@@ -92,7 +92,7 @@ export function counts(arr) {
 export async function download(arr, { title, tool, version, about = [] }) {
   await breathe();
   const done = finish(arr), { folder, files } = bundleFiles(await getTemplate(), done, title), many = done.songs.length > 1;
-  const readme = [`${tool} ${version} (RosettaGM): ${folder}`, '', 'Experimental: not yet tried on an M8.', '', 'An M8 song bundle: a song with its samples. Needs M8 firmware 6.2 or later.',
+  const readme = [`${tool} ${version} (RosettaGM): ${folder}`, '', 'Experimental: tried in the M8 Music Tracker app, not yet on an M8.', '', 'An M8 song bundle: a song with its samples. Needs M8 firmware 6.2 or later.',
     'Copy the folder inside Bundles to the Bundles folder of the M8\'s microSD card (or of the M8 app, in Files).', `On the M8: Project view, LOAD, go up to /Bundles/${folder} and pick the song. PLAY in Song view starts it.`,
     ...(many ? ['', `The song is too long for one M8 song file, so it comes in ${done.songs.length} parts. Load and play them in order.`] : []),
     '', 'Instruments:', ...done.instruments.map((x, i) => `  ${i.toString(16).toUpperCase().padStart(2, '0')}  ${x.name}`), '', ...about, 'https://guinanno1.github.io/RosettaGM/', ''].join('\r\n');

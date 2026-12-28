@@ -8,7 +8,7 @@ import { zoneFor } from '../../../akai/mpc/js/mpc-song.js?v=20261226f';
 import * as F from './m8-format.js?v=20261228a';
 import { Sounds, limitSounds, evenBlocks } from './m8-song.js?v=20261228a';
 
-export const VERSION = '0.1';
+export const VERSION = '0.2';
 export { withNotes, doubles, defaultLevel, defaultTracks };
 const TU = 48 / F.TICKS;                              // the Tracker's 48 units a step in M8 ticks
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
