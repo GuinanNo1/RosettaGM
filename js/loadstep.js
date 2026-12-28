@@ -14,16 +14,17 @@ const ROOT = new URL('../', import.meta.url);
 const NAMES = {
   midi: 'a MIDI file', 'circuit-tracks': 'a Circuit Tracks pack', 'circuit-rhythm': 'a Circuit Rhythm pack', move: 'an Ableton Move Set',
   ep: 'an EP project backup', maschine: 'a Maschine project', 'sh-4d': 'an SH-4d backup',
-  minitrax: 'a MiniTraxFM backup',
+  minitrax: 'a MiniTraxFM backup', m8: 'an M8 song',
 };
 const KINDS = {
   mid: 'midi', midi: 'midi', rmi: 'midi', kar: 'midi', circuittrackspack: 'circuit-tracks', circuitrhythmpack: 'circuit-rhythm',
-  ablbundle: 'move', ppak: 'ep', mxprj: 'maschine', svd: 'sh-4d', mtx: 'minitrax',
+  ablbundle: 'move', ppak: 'ep', mxprj: 'maschine', svd: 'sh-4d', mtx: 'minitrax', m8s: 'm8',
 };
 // Files people try that no page converts.
 const OTHER = {
   pak: 'is a full EP backup. Save a single project (.ppak) from the EP sample tool instead.',
   prm: 'is one pattern of a Roland AIRA Compact backup. Pages that read those take the whole BACKUP folder, with their own button.',
+  ...Object.fromEntries(['mt', 'mtp', 'pti'].map((e) => [e, 'is one file of a Polyend Tracker project. Tracker2m8 takes the whole project folder, or a zip of it.'])),
   als: 'is an Ableton Live Set. Export its MIDI from Live (File › Export MIDI Clip) and use that file.',
   ...Object.fromEntries(['wav', 'aif', 'aiff', 'mp3', 'm4a', 'flac', 'ogg'].map((e) => [e, 'is a sound recording. The converters need notes: a MIDI file or a project from your groovebox.'])),
 };
@@ -31,10 +32,12 @@ const extOf = (name) => (/\.([a-z0-9]{2,20})$/i.exec(name)?.[1] ?? '').toLowerCa
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
 // ---------- load boxes ----------
-const zones = [...document.querySelectorAll('label.drop')].map((box) => ({ box, input: box.querySelector('input[type=file]') })).filter((z) => z.input);
+const zones = [...document.querySelectorAll('label.drop')].filter((box) => !box.closest('[data-drop]')).map((box) => ({ box, input: box.querySelector('input[type=file]') })).filter((z) => z.input);
 // The S-1 pages load a folder or many small files with buttons: <p data-drop> round the pickers. The page takes a drop with
 //   $('[data-drop]').addEventListener('files', (e) => load(e.detail));   // Files, with webkitRelativePath set
 for (const box of document.querySelectorAll('[data-drop]')) zones.push({ box, input: box.querySelector('input[type=file][accept]'), many: true });
+// Such a box can hold a label.drop as well, which then shows the hover and, after 'loaded', the file's name.
+const face = (z) => (z.many ? z.box.querySelector('label.drop') : null) ?? z.box;
 const shown = (z) => z.box.getClientRects().length > 0;
 const takes = (z) => (z.input.accept.toLowerCase().match(/\.[a-z0-9]+/g) ?? []).map((e) => e.slice(1));
 const hasFiles = (e) => [...(e.dataTransfer?.types ?? [])].includes('Files');
@@ -106,11 +109,11 @@ async function allFiles(dt) {
 const droppedFolder = (dt) => [...(dt.items ?? [])].some((i) => i.webkitGetAsEntry?.()?.isDirectory);
 
 let passing = false;
-const unlight = () => zones.forEach((z) => z.box.classList.remove('over'));
+const unlight = () => zones.forEach((z) => face(z).classList.remove('over'));
 if (zones.length) {
   window.addEventListener('dragover', (e) => {
     if (!hasFiles(e)) return;
-    if (!e.defaultPrevented) { e.preventDefault(); for (const z of zones) if (shown(z)) z.box.classList.add('over'); }
+    if (!e.defaultPrevented) { e.preventDefault(); for (const z of zones) if (shown(z)) face(z).classList.add('over'); }
   });
   window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) unlight(); });
   // Before the page's own drop handler: turn away the wrong kind of file.
@@ -119,7 +122,7 @@ if (zones.length) {
     const z = zones.find((x) => x.box.contains(e.target));
     if (!f || !z) return;
     clearNote(z);
-    z.box.classList.remove('done');
+    face(z).classList.remove('done');
     const bad = e.dataTransfer.files.length === 1 && !droppedFolder(e.dataTransfer) && wrongKind(z, f.name);
     if (!bad) return;
     e.preventDefault(); e.stopPropagation(); unlight();
@@ -149,19 +152,20 @@ if (zones.length) {
     z.input.addEventListener('click', () => { z.input.value = ''; });
     z.input.addEventListener('change', (e) => {
       clearNote(z);
-      z.box.classList.remove('done');   // until the page says this one is in
+      face(z).classList.remove('done');   // until the page says this one is in
       const f = z.input.files[0];
       const bad = f && z.input.files.length === 1 && wrongKind(z, f.name);
       if (bad) { e.stopImmediatePropagation(); tell(z, bad); z.input.value = ''; }
     }, true);
-    if (z.many) { z.box.addEventListener('change', () => clearNote(z), true); continue; }
+    if (z.many) z.box.addEventListener('change', () => clearNote(z), true);
+    if (z.many && face(z) === z.box) continue;
     z.box.addEventListener('loaded', (e) => {
       clearNote(z);
-      z.done ??= z.box.appendChild(el('span', 'drop-done'));
+      z.done ??= face(z).appendChild(el('span', 'drop-done'));
       const u = el('u', '', 'choose another');
       z.done.replaceChildren(el('b', '', e.detail), el('span', 'drop-again', ''));
       z.done.lastChild.append('Drop another file anywhere on the page, or ', u);
-      z.box.classList.add('done');
+      face(z).classList.add('done');
     });
   }
 }

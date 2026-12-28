@@ -4,9 +4,12 @@
 //     tracks, and what doesn't fit is recorded as one sample ("chord sample"), as tracker musicians do.
 //   finish(arr): sets the levels, cuts the samples and writes the bundle's songs.
 // An arrangement: { name, tempo, steps, blocks: [first step of each song row], tempos: [{ step, bpm }], cells: [Map(step -> cell)] for 8 tracks, stats }
-// A cell: { step, tick 0..5, x: { sound, semis, amp }, len (ticks; undefined: let it ring) } ; len is cut by the next note on its track.
+// A cell: { step, tick 0..5, x: { sound, semis, amp }, len (ticks; undefined: let it ring), kill } ; len is cut by the next note on its track,
+//   and kill ends it at once, without the sound's release.
 // A sound: { key, name, kind: 'zone' | 'chord', src (sample), root, held, release (s), pan, reverb, delay }. No DOM here.
-import * as F from './m8-format.js?v=20261228c';
+// A sound can be one slice of a longer sample: slice = { of, n }, where `of` = { key, name, kind: 'slices', audio, cues, held, release, pan, reverb,
+//   delay } becomes one M8 instrument, played with note n.
+import * as F from './m8-format.js?v=20261228d';
 import { padForNote, PPQ } from '../../../akai/mpc/js/mpc-format.js?v=20261226f';
 import { zoneFor, usedParts } from '../../../akai/mpc/js/mpc-song.js?v=20261226f';
 
@@ -30,6 +33,11 @@ export function pcmOf(s) {
   return decoded.get(s);
 }
 const TAPS = 12;
+/** The same audio at another rate. */
+export function resampled(a, rate = RATE) {
+  if (a.rate === rate) return a;
+  return zoneAudio({ src: { pcm: { ch: a.ch, rate: a.rate }, loop: a.loop }, root: 60, at: 60, exact: rate });
+}
 /** Reads p (looping if it has a loop) at `step` frames a frame, n frames from `from`, adding gain * it into out[c][at...]. Windowed sinc. */
 function addInto(out, p, { from = 0, step, n, at = 0, gain = 1, env = null }) {
   const cut = Math.min(1, 1 / step), [a, b] = p.loop ?? [0, 0], size = b - a, w = Math.ceil(TAPS / cut);
@@ -54,17 +62,18 @@ const HOME = (root) => Math.floor(root / 12) * 12;
  */
 function zoneAudio(sound) {
   const p = pcmOf(sound.src);
-  if (sound.root === sound.at) return { ch: p.ch.map((x) => x.slice()), rate: p.rate, loop: p.loop };
-  let r = 2 ** ((sound.root - sound.at) / 12) * (RATE / p.rate), loop = null, n = Math.ceil(p.frames * r);
+  if (sound.root === sound.at && !sound.exact) return { ch: p.ch.map((x) => x.slice()), rate: p.rate, loop: p.loop };
+  const to = sound.exact ?? RATE;
+  let r = 2 ** ((sound.root - sound.at) / 12) * (to / p.rate), loop = null, n = Math.ceil(p.frames * r);
   if (p.loop) {
-    const [a, b] = p.loop, times = Math.max(1, Math.ceil(4096 / (b - a))), size = Math.round((b - a) * times * r);
+    const [a, b] = p.loop, times = Math.max(1, Math.ceil(4096 / ((b - a) * Math.min(1, r)))), size = Math.round((b - a) * times * r);
     r = size / ((b - a) * times);                    // a whole number of frames, so the loop stays seamless
     const start = Math.ceil(a * r) + 1;
     loop = [start, start + size]; n = start + size + 8;
   }
   const ch = p.ch.map(() => new Float32Array(n));
   addInto(ch, p, { step: 1 / r, n });
-  return { ch, rate: RATE, loop };
+  return { ch, rate: to, loop };
 }
 /** Several notes as one recording. notes: [{ src, root, note, amp, at, len, release, held }], times in seconds. */
 function chordAudio(sound) {
@@ -92,7 +101,7 @@ export class Sounds {
   /** A sample as an instrument. keys: its notes have pitches, so it is moved to a C. */
   zone(z, { name, pan = 0.5, reverb = 0, delay = 0, held = true, keys = false }) {
     const key = `z${this.id(z.sample)}:${Math.round(pan * 32)}:${send(reverb)}:${send(delay)}:${held}`;
-    if (!this.map.has(key)) this.map.set(key, { key, name, kind: 'zone', src: z.sample, root: z.root, at: keys ? HOME(z.root) : z.root, held, release: z.release ?? 0.02, pan, reverb: send(reverb), delay: send(delay), looped: !!z.sample.loop });
+    if (!this.map.has(key)) this.map.set(key, { key, name, kind: 'zone', src: z.sample, root: z.root, at: z.at ?? (keys ? HOME(z.root) : z.root), held, release: z.release ?? 0.02, pan, reverb: send(reverb), delay: send(delay), looped: z.looped ?? !!z.sample.loop });
     return this.map.get(key);
   }
   /** Notes that start together (nearly) as one sample. notes: [{ z, note, amp, at, len, held, cut }]; returns { sound, semis, amp }. */
@@ -215,18 +224,20 @@ function drumLanes(clusters, n) {
   }
   return new Map([...pads].map(([pad, k]) => [pad, at.get(k)]));
 }
-/** Song rows of at most 16 phrases. */
-export function evenBlocks(starts, steps) {
+/** Song rows of at most 16 phrases (or `most` steps). */
+export function evenBlocks(starts, steps, most = F.ROWS * 16) {
   const out = [], list = [...new Set([0, ...starts])].sort((a, b) => a - b);
-  list.forEach((s, i) => { const end = list[i + 1] ?? steps; for (let x = s; x < end; x += F.ROWS * 16) out.push(x); });
+  list.forEach((s, i) => { const end = list[i + 1] ?? steps; for (let x = s; x < end; x += most) out.push(x); });
   return out;
 }
-/** At most 128 instruments: the least played chord samples become their top note. */
-export function limitSounds(arr) {
-  const all = () => { const by = new Map(); for (const t of arr.cells) for (const c of t.values()) by.set(c.x.sound, (by.get(c.x.sound) ?? 0) + 1); return by; };
+/** What a sound is an instrument of: itself, or the sample it is a slice of. */
+export const headOf = (sound) => sound.slice?.of ?? sound;
+/** At most 128 instruments (or `most`): the least played chord samples become their top note. */
+export function limitSounds(arr, most = F.MAX_INSTRUMENTS) {
+  const all = () => { const by = new Map(); for (const t of arr.cells) for (const c of t.values()) { const h = headOf(c.x.sound); by.set(h, (by.get(h) ?? 0) + 1); } return by; };
   arr.stats.simplified = 0;
-  for (let by = all(); by.size > F.MAX_INSTRUMENTS; by = all()) {
-    const chords = [...by].filter(([s]) => s.kind === 'chord').sort((a, b) => a[1] - b[1]).slice(0, Math.max(1, by.size - F.MAX_INSTRUMENTS)).map(([s]) => s);
+  for (let by = all(); by.size > most; by = all()) {
+    const chords = [...by].filter(([s]) => s.kind === 'chord').sort((a, b) => a[1] - b[1]).slice(0, Math.max(1, by.size - most)).map(([s]) => s);
     if (!chords.length) break;
     const sounds = arr.zones ??= new Sounds();
     for (const t of arr.cells) for (const c of t.values()) {
@@ -250,7 +261,7 @@ export function timeline(arr) {
   const when = (tick) => { const s = Math.min(arr.steps - 1, Math.floor(tick / T)); return times[s] + ((times[s + 1] - times[s]) * (tick - s * T)) / T; };
   const list = arr.cells.flatMap((cells, track) => {
     const own = [...cells.values()].sort((a, b) => a.step - b.step);
-    return own.map((c, i) => { const start = c.step * T + c.tick, next = own[i + 1] ? own[i + 1].step * T + own[i + 1].tick : Infinity, end = Math.min(next, c.len === undefined ? Infinity : start + c.len); return { at: when(start), dur: end === Infinity ? Infinity : when(Math.min(end, arr.steps * T)) - when(start), cut: end === next, track, x: c.x, step: c.step }; });
+    return own.map((c, i) => { const start = c.step * T + c.tick, next = own[i + 1] ? own[i + 1].step * T + own[i + 1].tick : Infinity, end = Math.min(next, c.len === undefined ? Infinity : start + c.len); return { at: when(start), dur: end === Infinity ? Infinity : when(Math.min(end, arr.steps * T)) - when(start), cut: end === next || !!c.kill, track, x: c.x, step: c.step }; });
   });
   return { list: list.sort((a, b) => a.at - b.at), times, end: times[arr.steps] };
 }
@@ -263,10 +274,10 @@ export function mixdown(arr, { rate = 22050, tracks = null } = {}) {
     const gl = x.amp * Math.min(1, 2 * (1 - s.pan)), gr = x.amp * Math.min(1, 2 * s.pan), stop = Math.min(n - from, hold + rel);
     for (let i = 0, p = 0; i < stop; i++, p += step) {
       if (a.loop && p >= a.loop[1]) p = a.loop[0] + ((p - a.loop[0]) % (a.loop[1] - a.loop[0]));
-      const k = p | 0;
-      if (k >= len - 1) break;
+      const k = p | 0, q = a.loop && k + 1 >= a.loop[1] ? a.loop[0] : k + 1;
+      if (q >= len) break;
       const e = i > hold ? 1 - (i - hold) / rel : 1, f = p - k;
-      L[from + i] += (l[k] + (l[k + 1] - l[k]) * f) * gl * e; R[from + i] += (r[k] + (r[k + 1] - r[k]) * f) * gr * e;
+      L[from + i] += (l[k] + (l[q] - l[k]) * f) * gl * e; R[from + i] += (r[k] + (r[q] - r[k]) * f) * gr * e;
     }
   }
   return [L, R];
@@ -279,7 +290,7 @@ export const gainOfMix = (arr) => { arr.gain ??= 1 / (peakOf(mixdown(arr)) || 1)
 /** Everything the bundle needs. Returns { songs: [writeSong()'s spec], samples: [{ file, sound, gain, uses }], gain, instruments } */
 export function finish(arr) {
   const used = new Map();                            // sound -> { max, count }
-  for (const t of arr.cells) for (const c of t.values()) { const u = used.get(c.x.sound) ?? { max: 0, count: 0, track: arr.cells.indexOf(t) }; u.max = Math.max(u.max, c.x.amp); u.count++; used.set(c.x.sound, u); }
+  for (const t of arr.cells) for (const c of t.values()) { const s = headOf(c.x.sound), u = used.get(s) ?? { max: 0, count: 0, track: arr.cells.indexOf(t) }; u.max = Math.max(u.max, c.x.amp); u.count++; used.set(s, u); }
   if (used.size > F.MAX_INSTRUMENTS) throw new Error(`the song needs ${used.size} instruments and an M8 song has 128. Leave out a part.`);
   // Levels: each sample carries its instrument's level, so that its loudest note is at V 7F; the mix then peaks at full scale.
   let gain = gainOfMix(arr);
@@ -292,22 +303,22 @@ export function finish(arr) {
     names.add(name);
     const file = `${i.toString(16).toUpperCase().padStart(2, '0')} ${F.fileName(name, 12)}.wav`;
     samples.push({ file, sound: s, gain: u.max * gain, uses: u.count });
-    return { name, path: `Samples/${file}`, loop: !!audioOf(s).loop, held: s.held, release: s.release, pan: s.pan, reverb: s.reverb, delay: s.delay };
+    return { name, path: `Samples/${file}`, loop: !!audioOf(s).loop, held: s.held, release: s.release, pan: s.pan, reverb: s.reverb, delay: s.delay, slices: s.kind === 'slices' };
   });
-  const v = (x) => F.vFor(x.amp / used.get(x.sound).max);
+  const v = (x) => F.vFor(x.amp / used.get(headOf(x.sound)).max);
   // Each track's rows: notes, and an OFF where a held note ends before the next one.
   const rows = arr.cells.map((cells) => {
     const out = new Map(), own = [...cells.values()].sort((a, b) => a.step - b.step);
     own.forEach((c, i) => {
       const s = c.x.sound, start = c.step * T + c.tick, next = own[i + 1] ? own[i + 1].step * T + own[i + 1].tick : Infinity, fx = [];
       if (c.tick) fx.push([F.FX.DEL, c.tick]);
-      out.set(c.step, { note: clamp(F.C4 + c.x.semis, 0, 0x7f), v: v(c.x), ins: index.get(s), fx });
+      out.set(c.step, { note: s.slice ? s.slice.n : clamp(F.C4 + c.x.semis, 0, 0x7f), v: v(c.x), ins: index.get(headOf(s)), fx });
       if (c.len === undefined || !s.held) return;
       const end = start + c.len, a = audioOf(s);
       if (end >= next || (!a.loop && s.kind === 'zone' && (a.ch[0].length / a.rate) * 2 ** (-c.x.semis / 12) < (c.len * 60) / arr.tempo / 24)) return;
       const last = Math.min(end, arr.steps * T - 1), step = Math.floor(last / T);
-      if (step === c.step) fx.push([F.FX.OFF, Math.max(1, last - start)]);
-      else if (!cells.has(step)) out.set(step, { note: F.NOTE_OFF, fx: last % T ? [[F.FX.DEL, last % T]] : [] });
+      if (step === c.step) fx.push([c.kill ? F.FX.KIL : F.FX.OFF, Math.max(1, last - start)]);
+      else if (!cells.has(step)) out.set(step, c.kill ? { fx: [[F.FX.KIL, last % T]] } : { note: F.NOTE_OFF, fx: last % T ? [[F.FX.DEL, last % T]] : [] });
     });
     return out;
   });
@@ -335,6 +346,6 @@ export function bundleFiles(template, done, title) {
     const name = many ? `${folder.slice(0, 10).trim()} ${i + 1}` : folder;
     files.push({ name: `Bundles/${folder}/${name}.m8s`, data: F.writeSong(template, { ...s, name, directory: `/Bundles/${folder}/` }) });
   });
-  for (const s of done.samples) { const a = audioOf(s.sound); files.push({ name: `Bundles/${folder}/Samples/${s.file}`, data: F.writeWav({ ch: a.ch.map((c) => c.map((x) => x * s.gain)), rate: a.rate, loop: a.loop && a.loop[1] <= a.ch[0].length ? a.loop : null }) }); }
+  for (const s of done.samples) { const a = audioOf(s.sound); files.push({ name: `Bundles/${folder}/Samples/${s.file}`, data: F.writeWav({ ch: a.ch.map((c) => c.map((x) => x * s.gain)), rate: a.rate, loop: a.loop && a.loop[1] <= a.ch[0].length ? a.loop : null, cues: s.sound.cues ?? null }) }); }
   return { folder, files };
 }

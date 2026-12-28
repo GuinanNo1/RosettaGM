@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // TrackerGM page: lists the sounds, plays them as the Tracker would and makes the .pti files in the browser (tgm.js).
-import * as G from './tgm.js?v=20261224a';
-import { getFile, toVoice, playPhrase } from './tgm-play.js?v=20261224a';
+import * as G from './tgm.js?v=20261228d';
+import { getFile, toVoice, playPhrase } from './tgm-play.js?v=20261228d';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 
 const V = '20261224a';

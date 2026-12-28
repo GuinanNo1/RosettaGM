@@ -14,7 +14,7 @@ Started 27 Dec 2026 (Ian's idea, overnight). Four tools, 0.2 on 28 Dec 2026: m8_
 
 ## Overlap with the Polyend Tracker
 
-Both are eight-track sample trackers, and MIDI2m8 uses MIDI2Tracker's arranger. We found no converter between the two (quick search, 27 Dec). With `polyend/tracker/js/ptfile.js` reading and `m8-song.js` writing, a Tracker2m8 is a small step.
+Both are eight-track sample trackers, and MIDI2m8 uses MIDI2Tracker's arranger. We found no converter between the two (quick search, 27 Dec). **Tracker2m8** (28 Dec) goes both ways: `tracker2m8-handoff.md`.
 
 ## Tests
 
@@ -25,4 +25,4 @@ See `../README.md`. The song files are played back from their bytes and compared
 1. The `.m8i` files in `M8-test1.zip` crash the app; use `M8_GM-instrument-test-3.zip` (project files, `dirtywave/tests/`). To render a song in the app: Project, RENDER, the last song row, REVERB and DELAY on, CHORUS, LIMITER and MIX EQ off, cursor on MIXED, press EDIT.
 2. The Circuit's reverb type and length: needs the M8's reverb size measured.
 3. Maschine2m8 with the project's own samples: the reader (`mxprj.js`) gives sample names but not zones or levels. Until then Maschine2MIDI, then MIDI2m8.
-4. EP2m8 and Tracker2m8; m82MIDI.
+4. EP and M8, both ways on one page like Tracker2m8 (Ian, 28 Dec); m82MIDI.

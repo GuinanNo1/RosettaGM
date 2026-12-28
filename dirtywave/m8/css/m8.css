@@ -63,3 +63,10 @@ h3.m8-sub { margin: 16px 0 6px; font: 600 1rem var(--head); }
 .m8-slices { list-style: none; margin: 0; padding: 0; columns: 4 190px; font-size: 0.92rem; }
 .m8-slices li { padding: 2px 0; break-inside: avoid; }
 .m8-slices .n { display: inline-block; width: 3em; font: 400 0.8rem var(--mono); color: var(--muted); }
+
+/* Tracker2m8 */
+.m8 .t2-folder { margin: 10px 0 0; }
+.t2-folder input:focus-visible { outline: none; }
+.t2-folder:focus-within .btn { outline: 2px solid var(--accent); outline-offset: 2px; }
+.m8 .t2-names { font-size: 0.92rem; }
+.m8 [data-way][hidden], .m8 label[hidden] { display: none; }

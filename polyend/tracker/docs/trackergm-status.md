@@ -38,6 +38,9 @@ How MIDI2Tracker decides:
 - **Dense songs lose notes:** 9 to 23% on the GeneralUser demo songs, mostly inside chords. The page counts them per part.
 - MIDI files have no pattern repeats when played by hand, so most songs use one pattern per 4 bars.
 
+**Tracker2m8** (28 Dec 2026, `dirtywave/m8/tracker2m8/`) converts projects to Dirtywave M8 songs and back; handoff
+`dirtywave/m8/docs/tracker2m8-handoff.md`. Its `playThrough()` (every pattern, roll, chance and swing, as notes in time) is most of what Tracker2MIDI needs.
+
 Next: the friend's test; pitch bend (glide and slide effects); Tracker2MIDI (plan below); Circuit packs as a source.
 
 ## Done (8 Dec 2026)
@@ -54,9 +57,8 @@ Next: the friend's test; pitch bend (glide and slide effects); Tracker2MIDI (pla
 ## Not known yet (needs the friend's Tracker)
 
 - Whether a project written by us opens without errors on hardware (all three models).
-- Whether stock-firmware projects (`project.mt` structure version below 18) load in our reader:
-  `readProject()` only reads the 2324-byte CE layout so far. Older layouts are in
-  `mtFileManagerOldVersionRecovery.cpp`.
+- Whether stock-firmware projects load in our reader. Since 28 Dec `readProject()` takes structure versions 12 to 18
+  (the older ones only lack fields at the end), but no real older project has been tried.
 - Loop behaviour with snap to zero on (see the format notes), and the frame accuracy of loop points.
 - Memory: how many GM instruments fit on the original Tracker (11.25 MB) with and without streaming.
 

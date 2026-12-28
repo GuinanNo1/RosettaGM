@@ -49,7 +49,7 @@
      "status": "alpha",
      "statusText": "Experimental",
      "kind": "Dirtywave M8 tracker, and the M8 Music Tracker app for iPhone and iPad",
-     "blurb": "m8_GM: 128 General MIDI instruments and 8 drum kits as M8 instruments. MIDI2m8, Circuit2m8 and Move2m8 turn MIDI files, Circuit Tracks and Rhythm packs and Ableton Move Sets into M8 songs with their samples. Early versions, tried in the M8 app, not yet on an M8."
+     "blurb": "m8_GM: 128 General MIDI instruments and 8 drum kits as M8 instruments. MIDI2m8, Circuit2m8 and Move2m8 turn MIDI files, Circuit Tracks and Rhythm packs and Ableton Move Sets into M8 songs with their samples, and Tracker2m8 swaps songs with the Polyend Tracker, both ways. Early versions, tried in the M8 app, not yet on an M8."
     }
    ]
   },
@@ -116,7 +116,7 @@
      "status": "alpha",
      "statusText": "Experimental",
      "kind": "Polyend Tracker, Tracker+ and Tracker Mini",
-     "blurb": "TrackerGM: 128 General MIDI instruments and 8 drum kits for the Tracker. MIDI2Tracker turns MIDI files into projects on them. Made from the public source of Polyend's Tracker Community Edition firmware and not yet tried on a real Tracker."
+     "blurb": "TrackerGM: 128 General MIDI instruments and 8 drum kits for the Tracker. MIDI2Tracker turns MIDI files into projects on them, and Tracker2m8 swaps songs with the Dirtywave M8, both ways. Made from the public source of Polyend's Tracker Community Edition firmware and not yet tried on a real Tracker."
     }
    ]
   },
@@ -388,6 +388,7 @@
    "name": "Circuit2Circuit",
    "path": "novation/circuit/circuit2circuit/",
    "kind": "converter",
+   "twoWay": true,
    "from": [
     "circuit-tracks",
     "circuit-rhythm"
@@ -710,6 +711,20 @@
    ],
    "to": [
     "m8"
+   ]
+  },
+  {
+   "name": "Tracker2m8",
+   "path": "dirtywave/m8/tracker2m8/",
+   "kind": "converter",
+   "twoWay": true,
+   "from": [
+    "tracker",
+    "m8"
+   ],
+   "to": [
+    "m8",
+    "tracker"
    ]
   },
   {

@@ -3,9 +3,9 @@
 import { parseMidi, inMainMeter, meterWarnings, collapsedNote, meterName, barQuarters, noteName } from '../../../novation/circuit/js/midifile.js?v=20261224tr';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
-import * as G from './tgm.js?v=20261224a';
-import * as M from './m2tr-core.js?v=20261224a';
-import { getFile, toVoice, SongPlayer, timeline } from './tgm-play.js?v=20261224a';
+import * as G from './tgm.js?v=20261228d';
+import * as M from './m2tr-core.js?v=20261228d';
+import { getFile, toVoice, SongPlayer, timeline } from './tgm-play.js?v=20261228d';
 
 const V = '20261224a';
 const PLAY_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';

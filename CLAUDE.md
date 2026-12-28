@@ -127,6 +127,9 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
 - Arranger `js/m8-song.js`, writer `js/m8-format.js`; tests `node dirtywave/m8/tests/m8_check.mjs [song.mid | pack@n | set.ablbundle]`,
   `m8_page_check.cjs <song.mid> <pack> <set>` (port 8765). Dirtywave's licence forbids emulating or reverse-engineering the firmware: use the
   MIT m8-file-parser only. m8convert and rem8xer have no licence: never copy code.
+- Tracker2m8 (`tracker2m8/`, 0.1, 28 Dec 2026): Polyend Tracker <-> M8 on one page (Ian: one two-way page per pair of devices). Cores `js/t2m8-core.js`,
+  `js/m82t-core.js`; handoff `dirtywave/m8/docs/tracker2m8-handoff.md`; tests `t2m8_check.mjs [files]`, `t2m8_page_check.cjs <project.zip> <bundle.zip>` (port 8765).
+  A two-way tool in `data/site.json` has both formats in `from` and `to`, and `"twoWay": true`.
 
 ## Roland T-8: where things are
 

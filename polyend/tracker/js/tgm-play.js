@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 // Plays TrackerGM instruments in the browser as the Tracker would: the same cut samples and loops, one voice a track,
 // the step's volume and the instrument's pan and release. Used by the TrackerGM page and MIDI2Tracker's preview.
-import { pointToFrame } from './ptfile.js?v=20261224t';
-import { volumeGain, kitNote, PACK_REF, volumeFor } from './tgm.js?v=20261224a';
-import { gateTicks } from './m2tr-core.js?v=20261224a';
+import { pointToFrame } from './ptfile.js?v=20261228d';
+import { volumeGain, kitNote, PACK_REF, volumeFor } from './tgm.js?v=20261228d';
+import { gateTicks } from './m2tr-core.js?v=20261228d';
 
 const RATE = 44100;
 let ac = null;

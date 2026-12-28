@@ -3,7 +3,7 @@
 // (one WAV per GM program, with key ranges and loops) and from TrackerGM's own drum kits (pack/kits/).
 // data/trackergm.json (tools/make_trackergm.py) has each key range and its level. No DOM here: the pages and tests share it.
 import { readWav } from '../../../teenage-engineering/ep/js/epproject.js?v=20261204c';
-import { writePti, frameToPoint, pointToFrame, defaultInstrument, PLAY_MODE, FIRST_BEAT_SLICE_NOTE, ROOT_NOTE } from './ptfile.js?v=20261224t';
+import { writePti, frameToPoint, pointToFrame, defaultInstrument, PLAY_MODE, FIRST_BEAT_SLICE_NOTE, ROOT_NOTE } from './ptfile.js?v=20261228d';
 
 export const PACK_VERSION = '0.1';
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];

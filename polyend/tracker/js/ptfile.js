@@ -9,7 +9,7 @@
 //
 // Part of RosettaGM (MPL-2.0). No Tracker code is copied; offsets and defaults are facts read from it.
 
-export const VERSION = '0.1.1';
+export const VERSION = '0.1.2';
 
 export const PROJECT_FILE_VERSION = 18;
 export const INSTRUMENT_FILE_VERSION = 9;
@@ -298,6 +298,9 @@ export function readPti(bytes) {
   if (h.size !== L.instrument && h.size !== L.instrument - 4) throw new Error(`Unknown instrument size ${h.size}.`);
   if (h.size !== L.instrument) throw new Error('Instrument files older than version 8 are not supported.');
   const instrument = decodeInstrument(b.subarray(16, 16 + L.instrument));
+  // Before version 9 the volume scale was half as steep; the firmware moves old values the same way when it loads them.
+  if (h.structVersion < 9 && instrument.volume)
+    instrument.volume = Math.max(1, Math.min(100, Math.round(50.5 + 2 * (instrument.volume - 50.5))));
   const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
   const dataOffset = b.length > 16 + h.size ? L.ptiHeader : 16 + h.size;
   const stored = b.length >= L.ptiHeader ? dv.getUint32(L.ptiHeader - 4, true) : 0;
@@ -488,34 +491,38 @@ export function writeProject(p) {
   return out;
 }
 
-/** Read project.mt (version 18 layout). */
+/**
+ * Read project.mt. The firmware only ever added to the end of the values, so files of structure version 12 (stock firmware 1.4)
+ * and later are read too: what they don't have gets the firmware's default. In a shorter file the project's name isn't read.
+ */
 export function readProject(bytes) {
   const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   const h = readHeader(b);
   if (h.id !== 'MT') throw new Error('Not a Tracker project (project.mt) file.');
-  if (b.length < L.projectFile || h.size !== L.projectFile)
-    throw new Error(`project.mt is ${b.length} bytes (structure version ${h.structVersion}); ` +
-      `only the ${L.projectFile}-byte CE layout (version ${PROJECT_FILE_VERSION}) is read so far.`);
+  const whole = h.size === L.projectFile;
+  if (b.length < h.size || h.size > L.projectFile || h.size < 16 + R.values + V.sendsMode || h.structVersion < 12)
+    throw new Error(h.size > L.projectFile ? 'project.mt is from newer Tracker firmware than this page knows.'
+      : `project.mt is from an old firmware (structure version ${h.structVersion}). Open and save the project on a Tracker with newer firmware first.`);
   const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
   const r = 16, v = r + R.values;
   const playlist = [];
   for (let i = 0; i < SONG_SLOTS && b[r + i]; i++) playlist.push(b[r + i]);
-  const stored = dv.getUint32(L.projectData, true);
+  const stored = dv.getUint32(h.size - 4, true), since = (version, x, or) => (h.structVersion >= version ? x() : or);
   return {
-    header: h, crcOk: stored === 0 ? null : stored === crc32(b, 0, L.projectData),
-    name: getStr(b, r + R.projectName, 33), path: getStr(b, r + R.projectPath, 222),
+    header: h, crcOk: stored === 0 ? null : stored === crc32(b, 0, h.size - 4),
+    name: whole ? getStr(b, r + R.projectName, 33) : '', path: whole ? getStr(b, r + R.projectPath, 222) : '',
     tempo: dv.getFloat32(v + V.globalTempo, true), patternLength: dv.getUint16(v + V.patternLength, true),
     playlist,
     trackNames: Array.from({ length: 8 }, (_, t) => getStr(b, v + V.trackNames + 21 * t, 21)),
-    midiTrackNames: Array.from({ length: 8 }, (_, t) => getStr(b, v + V.midiTrackNames + 8 * t, 8)),
+    midiTrackNames: Array.from({ length: 8 }, (_, t) => since(16, () => getStr(b, v + V.midiTrackNames + 8 * t, 8), `Midi ${t + 9}`)),
     trackVolume: [...b.subarray(v + V.trackVolume, v + V.trackVolume + 8)],
     trackMute: [...b.subarray(v + 28, v + 36)],
     reverb: { size: dv.getFloat32(v + V.reverb, true), damp: dv.getFloat32(v + V.reverb + 4, true),
       predelay: dv.getFloat32(v + V.reverb + 8, true), diffusion: dv.getFloat32(v + V.reverb + 12, true) },
     delay: { feedback: b[v + V.delayFeedback], time: dv.getUint16(v + V.delayTime, true), params: b[v + 14] },
     reverbVolume: b[v + V.reverbVolume], delayVolume: b[v + V.delayVolume], dryMixVolume: b[v + V.dryMixVolume],
-    snapToZero: b[v + V.isSnapToZeroEnabled], maxTracksMode: b[v + V.maxTracksMode],
-    raw: b.slice(0, L.projectFile),
+    snapToZero: since(15, () => b[v + V.isSnapToZeroEnabled], 0), maxTracksMode: since(18, () => b[v + V.maxTracksMode], 3),
+    sendsMode: b[v + V.sendsMode], raw: whole ? b.slice(0, L.projectFile) : null,
   };
 }
 

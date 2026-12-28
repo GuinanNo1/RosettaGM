@@ -4,11 +4,11 @@
 // and the sound files come from the MPC pages' mpc-page.js.
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { $, esc, some, mb, save, LICENCE, PLAY_ICON } from '../../../akai/mpc/js/mpc-page.js?v=20261226f';
-import { readTemplate, writeWav, m8Name } from './m8-format.js?v=20261228c';
-import { audioOf, timeline, gainOfMix, finish, bundleFiles } from './m8-song.js?v=20261228c';
+import { readTemplate, writeWav, m8Name } from './m8-format.js?v=20261228d';
+import { audioOf, timeline, gainOfMix, finish, bundleFiles, headOf } from './m8-song.js?v=20261228d';
 
 export { $, esc, some, say, mb, save, LICENCE, PLAY_ICON, getSounds, getFile, Player, Buttons } from '../../../akai/mpc/js/mpc-page.js?v=20261226f';
-const V = '20261228c';
+const V = '20261228d';
 let template = null;
 export function getTemplate() {
   template ??= fetch(`../data/m8-template.json?v=${V}`).then((r) => { if (!r.ok) throw new Error('the empty M8 song could not be loaded; reload the page.'); return r.json(); }).then(readTemplate);
@@ -45,12 +45,12 @@ export function playList(arr) {
 }
 
 // ---------- the song map: a column for each song row, a row for each of the M8's tracks ----------
-export function drawMap(arr, names, label) {
+export function drawMap(arr, names, label, unit = 'Bar') {
   const box = $('#map'), on = arr.cells.map((c) => c.size > 0);
   box.hidden = !on.some(Boolean);
   if (box.hidden) return;
   const cols = arr.blocks.map((b, i) => [b, arr.blocks[i + 1] ?? arr.steps]);
-  let h = `<span class="lab">Bar</span>${cols.map(([b], i) => `<span class="top" data-at="${i}">${esc(label(b, i))}</span>`).join('')}`;
+  let h = `<span class="lab">${unit}</span>${cols.map(([b], i) => `<span class="top" data-at="${i}">${esc(label(b, i))}</span>`).join('')}`;
   arr.cells.forEach((cells, t) => {
     if (!on[t]) return;
     const all = [...cells.values()].sort((a, b) => a.step - b.step), notes = all.map((c) => (c.x.sound.kind === 'chord' ? c.x.sound.root : c.x.sound.at) + c.x.semis), lo = Math.min(...notes), hi = Math.max(lo + 1, ...notes);
@@ -62,7 +62,7 @@ export function drawMap(arr, names, label) {
         const next = all[k + 1]?.step ?? Infinity, end = Math.min(next, to, c.len === undefined ? c.step + 0.8 : c.step + (c.tick + c.len) / 6);
         d += `M${c.step - from} ${(19 - ((notes[k] - lo) / (hi - lo)) * 18).toFixed(1)}h${Math.max(0.4, end - c.step - 0.2).toFixed(1)}`;
       });
-      h += `<button type="button" tabindex="-1" data-at="${i}" title="Track ${t + 1}, from bar ${esc(label(from, i))}"><svg viewBox="0 0 ${to - from} 20" preserveAspectRatio="none" aria-hidden="true"><path class="${all.filter((c) => c.x.sound.keys || c.len !== undefined).length * 2 >= all.length ? 't' : 'd'}" d="${d}"/></svg></button>`;
+      h += `<button type="button" tabindex="-1" data-at="${i}" title="Track ${t + 1}, from ${unit.toLowerCase()} ${esc(label(from, i))}"><svg viewBox="0 0 ${to - from} 20" preserveAspectRatio="none" aria-hidden="true"><path class="${all.filter((c) => c.x.sound.keys || c.len !== undefined).length * 2 >= all.length ? 't' : 'd'}" d="${d}"/></svg></button>`;
     });
   });
   box.innerHTML = `<div class="m8-grid" style="--n:${cols.length}">${h}</div>`;
@@ -84,20 +84,19 @@ export function follower(arr) {
 }
 /** "14 of 128 instruments, 8 of them recorded chords". */
 export function counts(arr) {
-  const used = new Set(arr.cells.flatMap((c) => [...c.values()].map((x) => x.x.sound))), chords = [...used].filter((s) => s.kind === 'chord').length, tracks = arr.cells.filter((c) => c.size).length;
+  const used = new Set(arr.cells.flatMap((c) => [...c.values()].map((x) => headOf(x.x.sound)))), chords = [...used].filter((s) => s.kind === 'chord').length, tracks = arr.cells.filter((c) => c.size).length;
   return `${some(tracks, 'track')}, ${used.size} of 128 instruments${chords ? `, ${chords} of them recorded chords or rolls` : ''}, ${some(arr.blocks.length, 'song row')} at ${Math.round(arr.tempo * 100) / 100} BPM.`;
 }
 
 // ---------- saving ----------
-export async function download(arr, { title, tool, version, about = [] }) {
+export async function download(arr, { title, tool, version, about = [], licence = true }) {
   await breathe();
   const done = finish(arr), { folder, files } = bundleFiles(await getTemplate(), done, title), many = done.songs.length > 1;
   const readme = [`${tool} ${version} (RosettaGM): ${folder}`, '', 'Experimental: tried in the M8 Music Tracker app, not yet on an M8.', '', 'An M8 song bundle: a song with its samples. Needs M8 firmware 6.2 or later.',
     'Copy the folder inside Bundles to the Bundles folder of the M8\'s microSD card (or of the M8 app, in Files).', `On the M8: Project view, LOAD, go up to /Bundles/${folder} and pick the song. PLAY in Song view starts it.`,
     ...(many ? ['', `The song is too long for one M8 song file, so it comes in ${done.songs.length} parts. Load and play them in order.`] : []),
     '', 'Instruments:', ...done.instruments.map((x, i) => `  ${i.toString(16).toUpperCase().padStart(2, '0')}  ${x.name}`), '', ...about, 'https://guinanno1.github.io/RosettaGM/', ''].join('\r\n');
-  const licence = new Uint8Array(await (await fetch(LICENCE)).arrayBuffer());
-  const zip = writeZip([...files, { name: 'README.txt', data: new TextEncoder().encode(readme) }, { name: 'LICENSE-GeneralUser-GS.txt', data: licence }]), file = `${folder} (M8).zip`;
+  const zip = writeZip([...files, { name: 'README.txt', data: new TextEncoder().encode(readme) }, ...(licence ? [{ name: 'LICENSE-GeneralUser-GS.txt', data: new Uint8Array(await (await fetch(LICENCE)).arrayBuffer()) }] : [])]), file = `${folder} (M8).zip`;
   save(file, zip);
   return `Saved ${file}, ${mb(zip.size)} MB: ${some(done.songs.reduce((n, s) => n + s.phrases.length, 0), 'phrase')}, ${some(done.instruments.length, 'instrument')}.${many ? ` The song needs more than 255 phrases, so it comes as ${done.songs.length} songs to play in order.` : ''}`;
 }

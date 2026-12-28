@@ -4,8 +4,8 @@
 // instruments (one per key range used) within the Tracker's 48 slots and memory; buildProject() writes the folder.
 // The page is m2tr-app.js, the files ptfile.js, the sounds tgm.js. No DOM here: tests/m2tr_check.mjs runs it.
 import { barQuarters } from '../../../novation/circuit/js/midifile.js?v=20261224tr';
-import * as T from './ptfile.js?v=20261224t';
-import * as G from './tgm.js?v=20261224a';
+import * as T from './ptfile.js?v=20261228d';
+import * as G from './tgm.js?v=20261228d';
 
 export const VERSION = '0.1';
 export const TRACKS = T.SAMPLE_TRACKS, U = T.USTEPS_PER_STEP;     // 48 ticks a step

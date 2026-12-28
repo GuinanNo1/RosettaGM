@@ -2,7 +2,7 @@
 // MPC_GM: General MIDI sounds as MPC programs, made in the browser from the EP_GM recordings of GeneralUser GS (one WAV per
 // GM program, with key ranges and loops) and TrackerGM's drum kits. polyend/tracker/data/trackergm.json has the key ranges
 // and the level of each. No DOM here: the pack page, the converters and the tests share it.
-import { readEpgm, readKit, cutZone, zonesOf, kitFor, programName, kitName, KIT_FIRST, KIT_LAST } from '../../../polyend/tracker/js/tgm.js?v=20261224a';
+import { readEpgm, readKit, cutZone, zonesOf, kitFor, programName, kitName, KIT_FIRST, KIT_LAST } from '../../../polyend/tracker/js/tgm.js?v=20261228d';
 import { noteName } from '../../../novation/circuit/js/midifile.js?v=20261224tr';
 import { padForNote, safeName, programFiles } from './mpc-format.js?v=20261226f';
 
