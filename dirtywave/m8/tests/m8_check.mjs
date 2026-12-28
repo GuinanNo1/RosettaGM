@@ -10,12 +10,12 @@ import { writeSMF } from '../../../novation/circuit/js/midiwrite.js';
 import { loadPack } from '../../../novation/circuit/js/pack.js';
 import { renderJobs } from '../../../novation/circuit/js/c2c/render.js';
 import { analyse, wavInfo, planRenders, useRenders } from '../../../native-instruments/maschine/js/c2ms-core.js';
-import * as F from '../js/m8-format.js?v=20261228b';
-import * as G from '../js/m8-song.js?v=20261228b';
-import * as M from '../js/m2m8-core.js?v=20261228b';
-import * as C from '../js/c2m8-core.js?v=20261228b';
-import * as V from '../js/mv2m8-core.js?v=20261228b';
-import * as P from '../js/m8gm.js?v=20261228b';
+import * as F from '../js/m8-format.js?v=20261228c';
+import * as G from '../js/m8-song.js?v=20261228c';
+import * as M from '../js/m2m8-core.js?v=20261228c';
+import * as C from '../js/c2m8-core.js?v=20261228c';
+import * as V from '../js/mv2m8-core.js?v=20261228c';
+import * as P from '../js/m8gm.js?v=20261228c';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.join(here, '../../..');
 const args = process.argv.slice(2), outAt = args.indexOf('--out'), out = outAt < 0 ? null : args[outAt + 1], files = args.filter((a, i) => !a.startsWith('--') && (outAt < 0 || i !== outAt + 1));
@@ -87,7 +87,8 @@ function both(arr, title) {
   const b = F.writeSong(T, spec), r = F.readSong(b);
   let diff = 0; for (let i = 0; i < b.length; i++) if (b[i] !== T[i]) diff++;
   check(b.length === T.length && r.tempo === 123.5 && r.name === 'TEST 1' && r.chains[0].length === 2 && r.phrases[0].length === 2 && r.instruments[1].play === 2 && r.instruments[1].mod[0] === 0x11 && diff < 700, `a song written and read (${diff} bytes differ from an empty one)`);
-  check(F.m8Note(36) === 'C-4' && F.m8Note(45) === 'A-4' && F.writeInstrument(T, spec.instruments[0]).length === 375, 'notes and instrument files');
+  check(F.m8Note(36) === 'C-4' && F.m8Note(45) === 'A-4' && F.writeInstrument(T, spec.instruments[0]).length === 357, 'notes and instrument files');
+  check(F.writeInstrument(T, spec.instruments[0]).subarray(10, 14).join() === '2,6,0,16' && F.writeInstrument(T, spec.instruments[0])[76] === 0x80 && F.writeSong(T, spec)[13] === 0, 'instrument and song files carry their own version and file kind');
   const w = F.readWav(F.writeWav({ ch: [new Float32Array(200).fill(0.5)], loop: [20, 180], cues: [0, 50] }));
   check(w.loop[0] === 20 && w.loop[1] === 180 && w.frames === 200, 'a WAV with a loop and slices');
   // A sine at G4, moved to a C: its G must still be a G, and the loop seamless.
@@ -105,7 +106,7 @@ function both(arr, title) {
   for (const x of [...gm.programs, ...gm.kits]) {
     const files = P.packFiles(T, x, await get(x.file)), ins = files[0].data.subarray(14, 14 + 215), w = F.readWav(files[1].data), at = [...ins.subarray(0x57)].map((c) => (c ? String.fromCharCode(c) : '')).join('');
     n++; bytes += files[1].data.length;
-    if (files[0].data.length !== 375 || at !== `/${files[1].name}`) errors.push(`${x.name}: path ${at}`);
+    if (files[0].data.length !== 357 || at !== `/${files[1].name}`) errors.push(`${x.name}: path ${at}`);
     for (const f of files) { if (names.has(f.name.toLowerCase())) errors.push(`${f.name} twice`); names.add(f.name.toLowerCase()); }
     if (x.starts ? ins[18] !== 0 || ins[19] !== 1 : ins[19] !== 0 || (ins[18] === 2) !== !!w.loop) errors.push(`${x.name}: play or slice`);
     if (x.starts) { const k = P.kitAudio(x, await get(x.file)); if (k.cues.length !== 47 || k.cues.at(-1) >= w.frames) errors.push(`${x.name}: slices`); }

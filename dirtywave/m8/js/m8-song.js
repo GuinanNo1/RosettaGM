@@ -6,7 +6,7 @@
 // An arrangement: { name, tempo, steps, blocks: [first step of each song row], tempos: [{ step, bpm }], cells: [Map(step -> cell)] for 8 tracks, stats }
 // A cell: { step, tick 0..5, x: { sound, semis, amp }, len (ticks; undefined: let it ring) } ; len is cut by the next note on its track.
 // A sound: { key, name, kind: 'zone' | 'chord', src (sample), root, held, release (s), pan, reverb, delay }. No DOM here.
-import * as F from './m8-format.js?v=20261228b';
+import * as F from './m8-format.js?v=20261228c';
 import { padForNote, PPQ } from '../../../akai/mpc/js/mpc-format.js?v=20261226f';
 import { zoneFor, usedParts } from '../../../akai/mpc/js/mpc-song.js?v=20261226f';
 
