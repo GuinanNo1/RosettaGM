@@ -9,6 +9,7 @@
 //   $('#drop').dispatchEvent(new CustomEvent('loaded', { detail: file.name }));
 // A page without that line keeps the big box. No other script depends on this one.
 import { infoTip } from './infotip.js?v=20261224a';
+import { acceptOf, extsOf } from './filepick.js?v=20261229ip';
 
 const ROOT = new URL('../', import.meta.url);
 const NAMES = {
@@ -35,11 +36,11 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const zones = [...document.querySelectorAll('label.drop')].filter((box) => !box.closest('[data-drop]')).map((box) => ({ box, input: box.querySelector('input[type=file]') })).filter((z) => z.input);
 // The S-1 pages load a folder or many small files with buttons: <p data-drop> round the pickers. The page takes a drop with
 //   $('[data-drop]').addEventListener('files', (e) => load(e.detail));   // Files, with webkitRelativePath set
-for (const box of document.querySelectorAll('[data-drop]')) zones.push({ box, input: box.querySelector('input[type=file][accept]'), many: true });
+for (const box of document.querySelectorAll('[data-drop]')) zones.push({ box, input: box.querySelector('input[type=file]:is([accept], [data-accept])'), many: true });
 // Such a box can hold a label.drop as well, which then shows the hover and, after 'loaded', the file's name.
 const face = (z) => (z.many ? z.box.querySelector('label.drop') : null) ?? z.box;
 const shown = (z) => z.box.getClientRects().length > 0;
-const takes = (z) => (z.input.accept.toLowerCase().match(/\.[a-z0-9]+/g) ?? []).map((e) => e.slice(1));
+const takes = (z) => extsOf(acceptOf(z.input));
 const hasFiles = (e) => [...(e.dataTransfer?.types ?? [])].includes('Files');
 
 const note = (z) => (z.note ??= (() => { const p = el('p', 'status error droperr'); p.setAttribute('role', 'alert'); p.hidden = true; z.box.after(p); return p; })());
