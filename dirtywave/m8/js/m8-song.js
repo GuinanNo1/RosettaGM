@@ -6,7 +6,7 @@
 // An arrangement: { name, tempo, steps, blocks: [first step of each song row], tempos: [{ step, bpm }], cells: [Map(step -> cell)] for 8 tracks, stats }
 // A cell: { step, tick 0..5, x: { sound, semis, amp }, len (ticks; undefined: let it ring) } ; len is cut by the next note on its track.
 // A sound: { key, name, kind: 'zone' | 'chord', src (sample), root, held, release (s), pan, reverb, delay }. No DOM here.
-import * as F from './m8-format.js?v=20261227a';
+import * as F from './m8-format.js?v=20261228a';
 import { padForNote, PPQ } from '../../../akai/mpc/js/mpc-format.js?v=20261226f';
 import { zoneFor, usedParts } from '../../../akai/mpc/js/mpc-song.js?v=20261226f';
 
@@ -294,7 +294,7 @@ export function finish(arr) {
     samples.push({ file, sound: s, gain: u.max * gain, uses: u.count });
     return { name, path: `Samples/${file}`, loop: !!audioOf(s).loop, held: s.held, release: (s.release * arr.tempo * 24) / 60, pan: s.pan, reverb: s.reverb, delay: s.delay };
   });
-  const v = (x) => clamp(Math.round((x.amp / used.get(x.sound).max) * F.MAX_V), 1, F.MAX_V);
+  const v = (x) => F.vFor(x.amp / used.get(x.sound).max);
   // Each track's rows: notes, and an OFF where a held note ends before the next one.
   const rows = arr.cells.map((cells) => {
     const out = new Map(), own = [...cells.values()].sort((a, b) => a.step - b.step);

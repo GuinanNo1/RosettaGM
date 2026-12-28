@@ -10,12 +10,12 @@ import { writeSMF } from '../../../novation/circuit/js/midiwrite.js';
 import { loadPack } from '../../../novation/circuit/js/pack.js';
 import { renderJobs } from '../../../novation/circuit/js/c2c/render.js';
 import { analyse, wavInfo, planRenders, useRenders } from '../../../native-instruments/maschine/js/c2ms-core.js';
-import * as F from '../js/m8-format.js?v=20261227a';
-import * as G from '../js/m8-song.js?v=20261227a';
-import * as M from '../js/m2m8-core.js?v=20261227a';
-import * as C from '../js/c2m8-core.js?v=20261227a';
-import * as V from '../js/mv2m8-core.js?v=20261227a';
-import * as P from '../js/m8gm.js?v=20261227a';
+import * as F from '../js/m8-format.js?v=20261228a';
+import * as G from '../js/m8-song.js?v=20261228a';
+import * as M from '../js/m2m8-core.js?v=20261228a';
+import * as C from '../js/c2m8-core.js?v=20261228a';
+import * as V from '../js/mv2m8-core.js?v=20261228a';
+import * as P from '../js/m8gm.js?v=20261228a';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.join(here, '../../..');
 const args = process.argv.slice(2), outAt = args.indexOf('--out'), out = outAt < 0 ? null : args[outAt + 1], files = args.filter((a, i) => !a.startsWith('--') && (outAt < 0 || i !== outAt + 1));
@@ -63,7 +63,7 @@ function both(arr, title) {
   });
   const best = new Map(); for (const t of arr.cells) for (const c of t.values()) best.set(c.x.sound, Math.max(best.get(c.x.sound) ?? 0, c.x.amp));
   const pathOf = new Map(f.samples.map((s) => [s.sound, `Samples/${s.file}`]));
-  const want = arr.cells.flatMap((m, t) => [...m.values()].map((c) => `${c.step * 6 + c.tick}|${t}|${36 + c.x.semis}|${Math.min(127, Math.max(1, Math.round((c.x.amp / best.get(c.x.sound)) * 127)))}|${pathOf.get(c.x.sound)}`));
+  const want = arr.cells.flatMap((m, t) => [...m.values()].map((c) => `${c.step * 6 + c.tick}|${t}|${36 + c.x.semis}|${F.vFor(c.x.amp / best.get(c.x.sound))}|${pathOf.get(c.x.sound)}`));
   check(got.sort().join('\n') === want.sort().join('\n'), `${title}: ${got.length} notes in the file, ${want.length} in the arrangement`);
   let top = 0;
   for (const [n, d] of wavs) { const w = F.readWav(d); let pk = 0; for (const c of w.ch) for (const v of c) pk = Math.max(pk, Math.abs(v)); top = Math.max(top, pk); if (w.loop && !(w.loop[1] <= w.frames && w.loop[0] < w.loop[1])) check(false, `${title}: loop of ${n}`); if (pk < 0.0005) check(false, `${title}: ${n} is silent`); }
@@ -79,6 +79,8 @@ function both(arr, title) {
 {
   const s = F.readSong(T);
   check(s.version[0] === 6 && !s.rows.length && s.phrases.every((p) => !p.length) && s.instruments.every((x) => x.type === 0xff), 'the template is an empty song');
+  // V as measured in the M8 app: dB below 7F.
+  for (const [v, db] of [[96, -5.6], [64, -13.6], [32, -26.8]]) { check(Math.abs(20 * Math.log10(F.gainOfV(v)) - db) < 0.8, `V ${v} is ${db} dB`); check(F.vFor(F.gainOfV(v)) === v, `V ${v} there and back`); }
   const spec = { name: 'Test 1', directory: '/Songs/', tempo: 123.5, instruments: [{ name: 'Kick', path: 'Samples/a.wav' }, { name: 'Pad', path: 'Samples/b.wav', loop: true, held: true, release: 20 }], phrases: [[{ row: 0, note: 36, v: 127, ins: 0, fx: [] }, { row: 15, note: 0x80, fx: [[2, 3]] }]], chains: [[0, 0]], rows: [[0, null, null, null, null, null, null, null]] };
   const b = F.writeSong(T, spec), r = F.readSong(b);
   let diff = 0; for (let i = 0; i < b.length; i++) if (b[i] !== T[i]) diff++;

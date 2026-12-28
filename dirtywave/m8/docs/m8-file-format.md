@@ -2,7 +2,7 @@
 
 What `js/m8-format.js` writes and reads. Source: the MIT-licensed [m8-file-parser](https://github.com/Twinside/m8-file-parser), Dirtywave's manual and changelog, and real songs in that repository. **Don't get facts by running or taking apart Dirtywave's firmware:** its licence forbids reverse engineering and running it in an emulator. Copy no code from m8convert, rem8xer or other repositories without a licence.
 
-Numbers are hexadecimal where they start with 0x. "Checked" means seen in a real song; nothing here has been loaded back into an M8 yet.
+Numbers are hexadecimal where they start with 0x. "Checked" means seen in a real song; songs load and play in the M8 app (28 Dec 2026).
 
 ## Song (.m8s), version 6.1 (written by firmware 6.2)
 
@@ -47,15 +47,18 @@ An instrument file (`.m8i`) is 375 bytes: the 14-byte version, the instrument, a
 
 A folder in `/Bundles` with the song and a `Samples` folder. Its paths are relative, so it can be moved anywhere.
 
+## Measured in the M8 app (28 Dec 2026)
+
+From Ian's WAV of RGM TEST 1 (`tests/make_test_song.mjs`; reverb on, limiter and other effects said to be off):
+
+- A 48 kHz sample plays at the right pitch, a C-5 an octave up, and cue slices load.
+- V is not a straight gain: 60, 40 and 20 are 5.6, 13.6 and 26.8 dB below 7F, about (V / 7F) ^ 2.28 (`vFor()`).
+- OFF ends a sample without an envelope, with a fade of some 5 ms. OFF's value counts from the delayed note. KIL and DEL do as expected.
+- An envelope's release of 0x18 lasts about 27 ms, so it is **not** in ticks (0.1 wrote ticks: too short).
+- Pan 0x40: the near side stays at full level, the far side is at half (a straight line), as our preview has it.
+- A sample at full scale with V 7F comes out 9.2 dB down (DRY C0, mixer as the empty song has it).
+- A reverb send of 0x61 is quiet: its tail starts some 18 dB below the dry sound and falls 60 dB in about 2 s.
+
 ## Not known yet
 
-RGM TEST 1 (`tests/make_test_song.mjs`) has one bar (2 s) for each:
-
-1. Does a 48 kHz sample play at the right pitch?
-2. How loud is V 60, 40 and 20 beside 7F? (We assume V/7F as a gain.)
-3. Does the loop hold, and is the release 24 ticks long?
-4. What does OFF do to a sample without an envelope?
-5. Is OFF's value counted from the delayed note or from the step?
-6. Do cue slices load, and does C-5 play an octave up?
-7. How much reverb is a send of 0x60?
-8. The pan law, and a delay of 3 ticks.
+RGM TEST 2 (`tests/make_test_song2.mjs`, comments say what each bar is for) measures V in 16 steps, the release from 8 to FF, DRY, AMP, the mixer's track volume, and the reverb and delay sends.

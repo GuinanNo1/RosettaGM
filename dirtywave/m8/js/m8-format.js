@@ -7,6 +7,10 @@ export const TRACKS = 8, ROWS = 16, MAX_PHRASES = 255, MAX_CHAINS = 255, MAX_INS
 export const TICKS = 6;                              // a step of the default groove, 24 ticks a quarter note
 export const C4 = 36;                                // the M8's C-4: a sample plays at its own speed
 export const NOTE_OFF = 0x80, NONE = 0xff, MAX_V = 0x7f, DRY = 0xc0;
+// How loud V plays, measured in the M8 app (docs/m8-file-format.md): V 60, 40 and 20 are 5.6, 13.6 and 26.8 dB below 7F.
+const V_LAW = 2.28;
+export const vFor = (gain) => Math.max(1, Math.min(MAX_V, Math.round(gain ** (1 / V_LAW) * MAX_V)));
+export const gainOfV = (v) => (v / MAX_V) ** V_LAW;
 export const FX = { DEL: 0x02, KIL: 0x05, TPO: 0x18, OFF: 0x1a };
 const AT = { groove: 0xee, song: 0x2ee, phrases: 0xaee, chains: 0x9a5e, tables: 0xba3e, instruments: 0x13a3e, eq: 0x1ad5e };
 const INS = 215, STEP = 9, HEAD = 14;

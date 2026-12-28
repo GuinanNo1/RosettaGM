@@ -2,11 +2,11 @@
 // MIDI2M8: a parsed MIDI file (novation/circuit/js/midifile.js) to an M8 song on M8_GM sounds. MIDI2Tracker's arrange() spreads
 // the parts over eight tracks of one voice each; here chords that don't fit become chord samples, and the notes get M8
 // instruments. m8-song.js writes the song. No DOM here: tests/m8_check.mjs runs it.
-import { arrange, defaultTracks, withNotes, doubles, defaultLevel, gateTicks, patternSizes } from '../../../polyend/tracker/js/m2tr-core.js?v=20261227a';
+import { arrange, defaultTracks, withNotes, doubles, defaultLevel, gateTicks, patternSizes } from '../../../polyend/tracker/js/m2tr-core.js?v=20261228a';
 import * as S from '../../../akai/mpc/js/mpc-sounds.js?v=20261226f';
 import { zoneFor } from '../../../akai/mpc/js/mpc-song.js?v=20261226f';
-import * as F from './m8-format.js?v=20261227a';
-import { Sounds, limitSounds, evenBlocks } from './m8-song.js?v=20261227a';
+import * as F from './m8-format.js?v=20261228a';
+import { Sounds, limitSounds, evenBlocks } from './m8-song.js?v=20261228a';
 
 export const VERSION = '0.1';
 export { withNotes, doubles, defaultLevel, defaultTracks };
