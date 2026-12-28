@@ -4,10 +4,10 @@
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 import * as S from '../../../akai/mpc/js/mpc-sounds.js?v=20261226f';
-import * as C from './t2m8-core.js?v=20261228d';
-import * as M from './m82t-core.js?v=20261228d';
-import { timeline } from './m8-song.js?v=20261228d';
-import { $, esc, some, mb, say, save, LICENCE, PLAY_ICON, getSounds, getFile, Player, Buttons, playList, drawMap, follower, counts, download, title, breathe } from './m8-page.js?v=20261228d';
+import * as C from './t2m8-core.js?v=20261228e';
+import * as M from './m82t-core.js?v=20261228e';
+import { timeline } from './m8-song.js?v=20261228e';
+import { $, esc, some, mb, say, save, LICENCE, PLAY_ICON, getSounds, getFile, Player, Buttons, playList, drawMap, follower, counts, download, title, breathe, M8_LOST, M8_LOST_SETS } from './m8-page.js?v=20261228e';
 
 $('#version').textContent = `v${C.VERSION}`;
 setupMode('t2m8');
@@ -165,10 +165,9 @@ const LOST = {
   glide: (n) => `${some(n, 'glide')}: notes start at their own pitch`, slide: (n) => `${some(n, 'pitch slide or vibrato', 'pitch slides and vibratos')}`, lfo: (n) => `${some(n, 'LFO effect')}`, drive: (n) => `${some(n, 'overdrive effect')}`,
   env: (n) => `${some(n, 'envelope effect')}`, grain: (n) => `${some(n, 'granular effect')}`, random: (n) => `${some(n, 'random effect')}: these notes always play the same`,
   moves: (n) => `${some(n, 'change', 'changes')} made while a note sounds (volume, filter and so on, on a step without a note)`, midi: (n) => `${some(n, 'MIDI note')}`,
-  arp: (n) => `${some(n, 'arpeggio')} (ARP)`, repeat: (n) => `${some(n, 'command repeat')} (REP)`, chance: (n) => `${some(n, 'NTH command')}: these notes always play`, song: (n) => `${some(n, 'song jump or transpose command')} (SNG, TSP)`,
-  tables: (n) => `${some(n, 'table command')}`, params: (n) => `${some(n, 'command')} that ${n === 1 ? 'changes' : 'change'} an instrument's settings`, mixer: (n) => `${some(n, 'mixer or effect command')}`,
+  ...M8_LOST,
 };
-const LOST_SETS = { moving: 'envelopes and LFOs on anything but volume', driven: 'overdrive', gliding: 'glide', grains: 'granular play (the sample plays plainly)', tableIns: 'their tables', filters: 'their filter type', stretched: 'time-stretching (they play at their pitch)', stereo: 'stereo (the Tracker project is in mono)' };
+const LOST_SETS = { gliding: 'glide', grains: 'granular play (the sample plays plainly)', ...M8_LOST_SETS, stereo: 'stereo (the Tracker project is in mono)' };
 function showLost(lost) {
   const id = (n) => (state.toM8 ? n : hex(n)), l = Object.entries(lost).filter(([k, v]) => LOST[k] && v).map(([k, v]) => LOST[k](v));
   for (const [k, what] of Object.entries(LOST_SETS)) if (lost[k]?.size) { const n = [...lost[k]].sort((a, b) => a - b); l.push(`Instrument${n.length > 1 ? 's' : ''} ${n.slice(0, 8).map(id).join(', ')}${n.length > 8 ? ` and ${n.length - 8} more` : ''}: ${what}`); }

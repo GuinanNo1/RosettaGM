@@ -6,10 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as T from '../../../polyend/tracker/js/ptfile.js?v=20261228d';
-import * as F from '../js/m8-format.js?v=20261228d';
-import * as G from '../js/m8-song.js?v=20261228d';
-import * as C from '../js/t2m8-core.js?v=20261228d';
-import * as M from '../js/m82t-core.js?v=20261228d';
+import * as F from '../js/m8-format.js?v=20261228e';
+import * as G from '../js/m8-song.js?v=20261228e';
+import * as C from '../js/t2m8-core.js?v=20261228e';
+import * as M from '../js/m82t-core.js?v=20261228e';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.join(here, '../../..');
 const args = process.argv.slice(2), outAt = args.indexOf('--out'), out = outAt < 0 ? null : args[outAt + 1], extra = args.filter((a, i) => a !== '--out' && (outAt < 0 || i !== outAt + 1));

@@ -7,8 +7,8 @@
 import { readZip } from '../../../novation/circuit/js/vendor/zip.js';
 import * as T from '../../../polyend/tracker/js/ptfile.js?v=20261228d';
 import { volumeGain } from '../../../polyend/tracker/js/tgm.js?v=20261228d';
-import * as F from './m8-format.js?v=20261228d';
-import { Sounds, evenBlocks, limitSounds, headOf } from './m8-song.js?v=20261228d';
+import * as F from './m8-format.js?v=20261228e';
+import { Sounds, evenBlocks, limitSounds, headOf } from './m8-song.js?v=20261228e';
 
 export const VERSION = '0.1';
 const U = T.USTEPS_PER_STEP, RATE = 44100, TICKS = F.TICKS, X = T.FX, MODE = T.PLAY_MODE;
@@ -130,7 +130,7 @@ export function playThrough(pr, { muted = new Set() } = {}) {
 }
 
 // ---------- the samples ----------
-const biquad = ({ type, cut, res }) => {                               // the firmware's state-variable filter: 0 low, 1 high, 2 band
+export const biquad = ({ type, cut, res }) => {                               // the firmware's state-variable filter: 0 low, 1 high, 2 band
   const w = (2 * Math.PI * clamp(20 * 2 ** ((477 * cut) / 50), 20, 17640)) / RATE, q = clamp(res + 0.7, 0.7, 5);
   return { type, w, q };
 };

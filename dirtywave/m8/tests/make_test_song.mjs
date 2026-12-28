@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as F from '../js/m8-format.js?v=20261228d';
+import * as F from '../js/m8-format.js?v=20261228e';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), T = await F.readTemplate(JSON.parse(fs.readFileSync(path.join(here, '../data/m8-template.json'), 'utf8')));
 const sine = (rate, hz, sec, fade = false) => { const n = Math.round(rate * sec); return Float32Array.from({ length: n }, (_, i) => 0.5 * Math.sin((2 * Math.PI * hz * i) / rate) * (fade ? Math.exp((-6 * i) / n) : 1)); };

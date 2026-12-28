@@ -10,7 +10,7 @@ let bad = 0;
 const check = (ok, what) => { console.log(`${ok ? 'ok    ' : 'FAILED'} ${what}`); if (!ok) bad++; };
 
 (async () => {
-  const { readZip } = await import('../../../novation/circuit/js/vendor/zip.js'), C = await import('../js/t2m8-core.js?v=20261228d'), M = await import('../js/m82t-core.js?v=20261228d');
+  const { readZip } = await import('../../../novation/circuit/js/vendor/zip.js'), C = await import('../js/t2m8-core.js?v=20261228e'), M = await import('../js/m82t-core.js?v=20261228e');
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   for (const [scheme, width] of out ? [['light', 1180], ['dark', 1180], ['light', 390]] : [['light', 1180]]) {
     const tag = width < 600 ? 'phone' : scheme;
