@@ -10,9 +10,9 @@ import * as S from '../../../akai/mpc/js/mpc-sounds.js?v=20261226f';
 import { zoneFor } from '../../../akai/mpc/js/mpc-song.js?v=20261226f';
 import { padForNote } from '../../../akai/mpc/js/mpc-format.js?v=20261226f';
 import { guessProgram } from '../../../novation/circuit/js/song.js';
-import * as F from './m8-format.js?v=20261228d';
-import { Sounds, evenBlocks, limitSounds, headOf, audioOf, resampled, gainOfMix, timeline } from './m8-song.js?v=20261228d';
-import { toCells, shape, flatten, isJunk, dice, SEND_DB } from './t2m8-core.js?v=20261228d';
+import * as F from './m8-format.js?v=20261228e';
+import { Sounds, evenBlocks, limitSounds, headOf, audioOf, resampled, gainOfMix, timeline } from './m8-song.js?v=20261228e';
+import { toCells, shape, flatten, isJunk, dice, SEND_DB } from './t2m8-core.js?v=20261228e';
 
 export { MODELS };
 const U = T.USTEPS_PER_STEP, RATE = 44100;
@@ -125,7 +125,7 @@ export function guessFor(ins, use) {
 // ---------- the sounds ----------
 // An envelope's times: evenly falling in dB, measured for the release (docs/m8-file-format.md) and taken to be the same for the others.
 const envSec = (b) => (b ? 0.2 * 3.68 ** ((b - 96) / 48) : 0);
-function envOf(x) {
+export function envOf(x) {
   for (let k = 0; k < 4; k++) {
     const [head, amount, a, b, c, d] = x.mods.slice(k * 6, k * 6 + 6), type = head >> 4;
     if ((head & 15) !== 1) continue;
@@ -136,14 +136,14 @@ function envOf(x) {
   }
   return { env: null, release: 0.005 };
 }
-const FILTERS = { 1: 0, 2: 1, 3: 2, 6: 0, 7: 1 };                       // M8 filter type -> Tracker's low, high, band
+export const FILTERS = { 1: 0, 2: 1, 3: 2, 6: 0, 7: 1 };                       // M8 filter type -> Tracker's low, high, band
 const REVERSED = new Set([1, 3, 5, 7, 10, 13]), LOOPS = { 2: 'forward', 3: 'forward', 4: 'ping', 5: 'ping', 6: 'forward', 7: 'forward', 8: 'ping' };
-/** A sampler's audio as it plays: from its start, looping its way, with its envelope. slice: which one, or null. */
-function sampleFor(x, wav, { sta, slice }, env, speed, name) {
+/** A sampler's audio as it plays: from its start, looping its way, with its envelope. slice: which one, or null. more: { stereo: keep it, filter: worked in } */
+export function sampleFor(x, wav, { sta, slice }, env, speed, name, { stereo = false, filter = null } = {}) {
   let made = null;
   const make = () => {
     if (made) return made;
-    const n = wav.frames, mono = wav.mono ??= wav.ch.length < 2 ? wav.ch[0] : wav.ch[0].map((v, i) => (v + wav.ch[1][i]) / 2);
+    const n = wav.frames, mono = wav.mono ??= wav.ch.length < 2 ? wav.ch[0] : wav.ch[0].map((v, i) => (v + wav.ch[1][i]) / 2), chs = stereo ? wav.ch.slice(0, 2) : [mono];
     let from = 0, to = n, loop = null, kind = LOOPS[x.play];
     if (slice !== null) { const c = cuesOf(x, wav); from = c[slice]; to = c[slice + 1] ?? n; } else {
       const start = (x.start + sta) & 255;
@@ -151,13 +151,14 @@ function sampleFor(x, wav, { sta, slice }, env, speed, name) {
       if (kind) loop = !start && !x.loopStart && x.length === 255 && wav.loop && wav.loop[1] <= n ? [...wav.loop] : [Math.max(0, Math.floor((x.loopStart / 256) * n) - from), to - from];
       if (loop && loop[1] - loop[0] < 32) loop = null;
     }
-    let part = mono.slice(from, Math.max(from + 2, to));
-    if (REVERSED.has(x.play)) { part.reverse(); if (loop) loop = [part.length - loop[1], part.length - loop[0]].map((v) => clamp(v, 0, part.length)); }
-    return (made = shape(loop ? flatten(part, loop, kind) : { ch: [part], loop: null }, { env, speed: (speed * wav.rate) / RATE }));
+    const parts = chs.map((c) => c.slice(from, Math.max(from + 2, to))), size = parts[0].length;
+    if (REVERSED.has(x.play)) { parts.forEach((p) => p.reverse()); if (loop) loop = [size - loop[1], size - loop[0]].map((v) => clamp(v, 0, size)); }
+    const flat = loop ? parts.map((p) => flatten(p, loop, kind)) : null;
+    return (made = shape(flat ? { ch: flat.map((f) => f.ch[0]), loop: flat[0].loop } : { ch: parts, loop: null }, { env, filter, speed: (speed * wav.rate) / RATE }));
   };
   return { name, rate: wav.rate, get pcm() { return { ch: make().ch, rate: wav.rate }; }, get loop() { return make().loop; } };
 }
-const cuesOf = (x, wav) => (x.slice === 1 ? (wav.cues?.length ? [...(wav.cues[0] ? [0] : []), ...wav.cues.filter((c) => c < wav.frames)] : [0]) : Array.from({ length: x.slice }, (_, i) => Math.floor((i * wav.frames) / x.slice)));
+export const cuesOf = (x, wav) => (x.slice === 1 ? (wav.cues?.length ? [...(wav.cues[0] ? [0] : []), ...wav.cues.filter((c) => c < wav.frames)] : [0]) : Array.from({ length: x.slice }, (_, i) => Math.floor((i * wav.frames) / x.slice)));
 
 /**
  * opts: { row (first song row), muted: Set of tracks, sounds: { instrument: '<program>' | 'k<kit>' | 'off' }, effects, name, gm, get }

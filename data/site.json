@@ -49,7 +49,7 @@
      "status": "alpha",
      "statusText": "Experimental",
      "kind": "Dirtywave M8 tracker, and the M8 Music Tracker app for iPhone and iPad",
-     "blurb": "m8_GM: 128 General MIDI instruments and 8 drum kits as M8 instruments. MIDI2m8, Circuit2m8 and Move2m8 turn MIDI files, Circuit Tracks and Rhythm packs and Ableton Move Sets into M8 songs with their samples, and Tracker2m8 swaps songs with the Polyend Tracker, both ways. Early versions, tried in the M8 app, not yet on an M8."
+     "blurb": "m8_GM: 128 General MIDI instruments and 8 drum kits as M8 instruments. MIDI2m8, Circuit2m8 and Move2m8 turn MIDI files, Circuit Tracks and Rhythm packs and Ableton Move Sets into M8 songs with their samples, and Tracker2m8 and EP2m8 swap songs with the Polyend Tracker and the EP-40, EP-133 and EP-1320, both ways. Early versions, tried in the M8 app, not yet on an M8."
     }
    ]
   },
@@ -171,7 +171,7 @@
      "status": "alpha",
      "statusText": "For testing",
      "kind": "EP-133 K.O. II, EP-40 Riddim, EP-1320 Medieval",
-     "blurb": "Converters that turn Circuit projects and MIDI files into EP projects with their samples, ready for TE's EP sample tool, and EP projects back into MIDI. The EP_GM sound set gives MIDI parts General MIDI instruments as multisamples with sustain loops. Tested on an EP-40."
+     "blurb": "Converters that turn Circuit projects and MIDI files into EP projects with their samples, ready for TE's EP sample tool, and EP projects back into MIDI. EP2m8 swaps songs with the Dirtywave M8, both ways. The EP_GM sound set gives MIDI parts General MIDI instruments as multisamples with sustain loops. Tested on an EP-40."
     }
    ]
   },
@@ -711,6 +711,20 @@
    ],
    "to": [
     "m8"
+   ]
+  },
+  {
+   "name": "EP2m8",
+   "path": "dirtywave/m8/ep2m8/",
+   "kind": "converter",
+   "twoWay": true,
+   "from": [
+    "ep",
+    "m8"
+   ],
+   "to": [
+    "m8",
+    "ep"
    ]
   },
   {

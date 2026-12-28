@@ -5,8 +5,8 @@
 import { arrange, defaultTracks, withNotes, doubles, defaultLevel, gateTicks, patternSizes } from '../../../polyend/tracker/js/m2tr-core.js?v=20261228d';
 import * as S from '../../../akai/mpc/js/mpc-sounds.js?v=20261226f';
 import { zoneFor } from '../../../akai/mpc/js/mpc-song.js?v=20261226f';
-import * as F from './m8-format.js?v=20261228d';
-import { Sounds, limitSounds, evenBlocks } from './m8-song.js?v=20261228d';
+import * as F from './m8-format.js?v=20261228e';
+import { Sounds, limitSounds, evenBlocks } from './m8-song.js?v=20261228e';
 
 export const VERSION = '0.2.1';
 const DRUM_REVERB = 0.29;                            // of the file's reverb. Ian, by ear in the M8 app: a tenth less on the REVERB knob than 0.4 gave

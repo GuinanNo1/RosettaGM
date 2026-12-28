@@ -3,9 +3,9 @@
 import { parseMidi, inMainMeter, meterWarnings, collapsedNote, meterName, barQuarters, noteName } from '../../../novation/circuit/js/midifile.js?v=20261224tr';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import * as S from '../../../akai/mpc/js/mpc-sounds.js?v=20261226f';
-import * as M from './m2m8-core.js?v=20261228d';
-import { timeline } from './m8-song.js?v=20261228d';
-import { $, esc, some, say, PLAY_ICON, getSounds, getFile, Player, Buttons, playList, drawMap, follower, counts, download, title, breathe } from './m8-page.js?v=20261228d';
+import * as M from './m2m8-core.js?v=20261228e';
+import { timeline } from './m8-song.js?v=20261228e';
+import { $, esc, some, say, PLAY_ICON, getSounds, getFile, Player, Buttons, playList, drawMap, follower, counts, download, title, breathe } from './m8-page.js?v=20261228e';
 
 $('#version').textContent = `v${M.VERSION}`;
 setupMode('m2m8');

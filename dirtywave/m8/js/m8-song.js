@@ -9,7 +9,7 @@
 // A sound: { key, name, kind: 'zone' | 'chord', src (sample), root, held, release (s), pan, reverb, delay }. No DOM here.
 // A sound can be one slice of a longer sample: slice = { of, n }, where `of` = { key, name, kind: 'slices', audio, cues, held, release, pan, reverb,
 //   delay } becomes one M8 instrument, played with note n.
-import * as F from './m8-format.js?v=20261228d';
+import * as F from './m8-format.js?v=20261228e';
 import { padForNote, PPQ } from '../../../akai/mpc/js/mpc-format.js?v=20261226f';
 import { zoneFor, usedParts } from '../../../akai/mpc/js/mpc-song.js?v=20261226f';
 
@@ -38,18 +38,35 @@ export function resampled(a, rate = RATE) {
   if (a.rate === rate) return a;
   return zoneAudio({ src: { pcm: { ch: a.ch, rate: a.rate }, loop: a.loop }, root: 60, at: 60, exact: rate });
 }
+const PHASES = 512, tables = new Map();
+/** A windowed sinc's values at every 512th of a frame; cut: 1, or less when a sound is played faster. */
+function sincTable(cut, w) {
+  const key = cut.toFixed(5);
+  if (!tables.has(key)) {
+    const t = new Float64Array((PHASES + 1) * 2 * w);
+    for (let r = 0; r <= PHASES; r++) for (let j = 0; j < 2 * w; j++) { const x = (j + 1 - w - r / PHASES) * cut, y = Math.PI * x; t[r * 2 * w + j] = Math.abs(x) >= TAPS ? 0 : cut * (Math.abs(x) < 1e-9 ? 1 : (Math.sin(y) / y) * (0.5 + 0.5 * Math.cos(y / TAPS))); }
+    if (tables.size > 64) tables.clear();
+    tables.set(key, t);
+  }
+  return tables.get(key);
+}
 /** Reads p (looping if it has a loop) at `step` frames a frame, n frames from `from`, adding gain * it into out[c][at...]. Windowed sinc. */
 function addInto(out, p, { from = 0, step, n, at = 0, gain = 1, env = null }) {
   const cut = Math.min(1, 1 / step), [a, b] = p.loop ?? [0, 0], size = b - a, w = Math.ceil(TAPS / cut);
   const plain = step === 1 && Number.isInteger(from);
+  const sinc = plain ? null : sincTable(cut, w), rows = 2 * w;
   for (let c = 0; c < out.length; c++) {
-    const s = p.ch[Math.min(c, p.ch.length - 1)], d = out[c], get = (i) => (i < 0 ? 0 : p.loop && i >= b ? s[a + ((i - a) % size)] : i < p.frames ? s[i] : 0);
+    const s = p.ch[Math.min(c, p.ch.length - 1)], d = out[c], safe = p.loop ? b : p.frames, get = (i) => (i < 0 ? 0 : p.loop && i >= b ? s[a + ((i - a) % size)] : i < p.frames ? s[i] : 0);
     for (let i = 0; i < n; i++) {
       const pos = from + i * step, k = Math.floor(pos), fr = pos - k;
       if (!p.loop && k >= p.frames + w) break;
       let v = 0;
       if (plain || (fr < 1e-9 && cut === 1)) v = get(k);
-      else for (let j = 1 - w; j <= w; j++) { const x = (j - fr) * cut, y = Math.PI * x; v += get(k + j) * cut * (Math.abs(x) < 1e-9 ? 1 : (Math.sin(y) / y) * (0.5 + 0.5 * Math.cos(y / TAPS))); }
+      else {                                         // the table's two nearest rows, blended
+        const q = fr * PHASES, r = q | 0, g = q - r, t0 = r * rows, t1 = t0 + rows, i0 = k + 1 - w;
+        if (i0 >= 0 && i0 + rows <= safe) for (let j = 0; j < rows; j++) v += s[i0 + j] * (sinc[t0 + j] + (sinc[t1 + j] - sinc[t0 + j]) * g);
+        else for (let j = 0; j < rows; j++) v += get(i0 + j) * (sinc[t0 + j] + (sinc[t1 + j] - sinc[t0 + j]) * g);
+      }
       if (at + i < d.length) d[at + i] += v * gain * (env ? env(i) : 1);
     }
   }
@@ -169,12 +186,12 @@ export function fitSong(song, opts = {}) {
       cells[tracks[i]].set(cell.step, cell);
       held[i] = { end: len === undefined ? 0 : start + len, held: len !== undefined };
     };
-    const single = (n) => { const s = sounds.zone(n.z, { ...look, pan: n.z.pan ?? look.pan, name: soundName(p, n.z), held: n.held, keys: p.kind === 'keys' && !p.raw }); return { sound: s, semis: n.drum ? n.z.tune ?? 0 : n.note - s.at, amp: n.amp }; };
+    const single = (n) => { const s = sounds.zone(n.z, { ...look, ...(n.z.sends ?? {}), pan: n.z.pan ?? look.pan, name: soundName(p, n.z), held: n.held, keys: p.kind === 'keys' && !p.raw }); return { sound: s, semis: n.drum ? n.z.tune ?? 0 : n.note - s.at, amp: n.amp }; };
     const several = (ns, c) => {
       if (ns.length === 1 && ns[0].tick === c.tick) return single(ns[0]);
       stats.chords += ns.length;
-      return sounds.chord(ns.map((n) => { const after = ns.find((m) => m !== n && m.tick > n.tick && (p.mono || (n.drum && n.group && m.group === n.group))); return { z: n.z, note: n.drum ? n.z.sample.root ?? 60 : n.note, amp: n.amp, at: (n.tick - c.tick) * tickSec, len: (n.end - n.tick) * tickSec, held: n.held, cut: after ? (after.tick - n.tick) * tickSec : undefined }; }).map((n, i) => (ns[i].drum ? { ...n, z: { ...n.z, root: n.note - (ns[i].z.tune ?? 0) } } : n)),
-        { ...look, name: chordName(p, ns), keys: p.kind === 'keys' && !p.raw, long: p.kind === 'keys' });
+      return sounds.chord(ns.map((n) => { const after = ns.find((m) => m !== n && m.tick > n.tick && (p.mono || (n.drum && n.group && m.group === n.group))); return { z: n.z, note: n.drum ? n.z.sample.root ?? 60 : n.note, amp: n.amp, at: (n.tick - c.tick) * tickSec, len: (n.end - n.tick) * tickSec, held: n.held, cut: after ? (after.tick - n.tick) * tickSec : undefined }; }).map((n, i) => (ns[i].drum ? { ...n, z: { ...n.z, root: n.note - (ns[i].z.exact ?? ns[i].z.tune ?? 0) } } : n)),
+        { ...look, ...loudest(ns), name: chordName(p, ns), keys: p.kind === 'keys' && !p.raw, long: p.kind === 'keys' });
     };
     for (const c of clusters.get(p)) {
       const length = (ns) => (ns.some((n) => n.held) ? Math.max(...ns.map((n) => n.end)) - c.tick : undefined);
@@ -198,6 +215,9 @@ export function fitSong(song, opts = {}) {
   return limitSounds({ name: song.name, tempo: song.tempo, steps: Math.ceil(total / F.ROWS) * F.ROWS, played: total, blocks: evenBlocks(blocks, Math.ceil(total / F.ROWS) * F.ROWS), tempos: [], cells, stats, tracks: use.map((p) => ({ id: p.id, from: p.track, name: p.name, tracks: mine.get(p) })) });
 }
 const short = (s, n) => String(s).trim().slice(0, n).trim();
+// A pad can carry its own sends and pan, `lane` (pads with the same one share a track) and `exact` (its tuning from the sample as recorded).
+const laneOf = (z) => z.lane ?? z.pad;
+const loudest = (ns) => { const z = ns.reduce((a, b) => (b.amp > a.amp ? b : a)).z; return { ...(z.sends ?? {}), ...(z.sends && z.pan !== undefined ? { pan: z.pan } : {}) }; };
 const soundName = (p, z) => (p.kind === 'drum' ? short(z.sample.name.replace(/^\d+ /, ''), 12) : short(p.name.replace(/^\d+ /, ''), 12));
 const chordName = (p, ns) => (p.kind === 'drum' ? (p.pads.length === 1 ? `${short(p.name, 7)} ROLL` : short(ns.map((n) => short(n.z.sample.name.replace(/^\d+ /, ''), 5)).join('+'), 12)) : `${short(p.name.replace(/^\d+ /, ''), 6)} ${ns.every((n) => n.tick === ns[0].tick) ? 'CHD' : 'RUN'}`);
 /** Notes of a part that share a step. */
@@ -211,10 +231,10 @@ function group(list) {
     return { tick: left[0].tick, notes: left };
   });
 }
-const busy = (p, c) => (p.mono ? 1 : p.kind === 'drum' ? new Set(c.notes.map((n) => (n.group ? `g${n.group}` : n.z.pad))).size : c.notes.length);
+const busy = (p, c) => (p.mono ? 1 : p.kind === 'drum' ? new Set(c.notes.map((n) => (n.group ? `g${n.group}` : laneOf(n.z)))).size : c.notes.length);
 /** Which of a kit's lanes each pad plays on: pads that sound together apart, a choke group together. */
 function drumLanes(clusters, n) {
-  const key = (x) => (x.group ? `g${x.group}` : `p${x.z.pad}`), count = new Map(), pair = new Map(), pads = new Map();
+  const key = (x) => (x.group ? `g${x.group}` : `p${laneOf(x.z)}`), count = new Map(), pair = new Map(), pads = new Map();
   for (const c of clusters) { const ks = [...new Set(c.notes.map(key))]; c.notes.forEach((x) => pads.set(x.z.pad, key(x))); ks.forEach((k) => { count.set(k, (count.get(k) ?? 0) + 1); ks.forEach((m) => { if (m !== k) pair.set(`${k}|${m}`, (pair.get(`${k}|${m}`) ?? 0) + 1); }); }); }
   const lanes = Array.from({ length: n }, () => []), at = new Map();
   for (const [k, uses] of [...count].sort((a, b) => b[1] - a[1])) {

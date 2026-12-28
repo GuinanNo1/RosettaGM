@@ -44,4 +44,4 @@ The first makes a Tracker project with one of everything, checks what it plays a
 
 1. Ian's listen to `M8-test4.zip`. Fix from it, then say on the page that it works in the app.
 2. A real project from a Tracker (stock and Community Edition firmware), and a try of an M8 song on one.
-3. EP and M8, both ways, in a fresh thread. The arrangement, `writeTracker()`-style output and the page's structure can be copied from here.
+3. EP and M8, both ways: built, `ep2m8-handoff.md`.

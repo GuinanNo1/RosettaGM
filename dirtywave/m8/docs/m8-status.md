@@ -25,4 +25,4 @@ See `../README.md`. The song files are played back from their bytes and compared
 1. Ian to try an m8_GM instrument (`M8-test1.zip`, project files, `dirtywave/tests/`). To render a song in the app: Project, RENDER, the last song row, REVERB and DELAY on, CHORUS, LIMITER and MIX EQ off, cursor on MIXED, press EDIT.
 2. The Circuit's reverb type and length: needs the M8's reverb size measured.
 3. Maschine2m8 with the project's own samples: the reader (`mxprj.js`) gives sample names but not zones or levels. Until then Maschine2MIDI, then MIDI2m8.
-4. EP and M8, both ways on one page like Tracker2m8 (Ian, 28 Dec); m82MIDI.
+4. m82MIDI. (EP and M8, both ways: EP2m8, 28 Dec, `ep2m8-handoff.md`.)

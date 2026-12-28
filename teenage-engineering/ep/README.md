@@ -10,6 +10,7 @@ Teenage Engineering EP series support for RosettaGM, starting with the EP-40 Rid
 | **EP_GM pack** | 128 GM instruments as EP-40 multisamples with loops, 8 drum kits, a full backup and a custom project builder | For testing, sound set v0.5: web page [`pack/`](pack/); handoff [`docs/epgm-status.md`](docs/epgm-status.md) |
 | **EP2MIDI** | An EP project backup to a General MIDI file (song mode as one song, EP_GM sounds back to their GM programs and drum notes), optionally zipped with its samples | Experimental, v0.3.1: web page [`ep2midi/`](ep2midi/) and `tools/ep2midi.mjs`; handoff [`docs/ep2midi-status.md`](docs/ep2midi-status.md) |
 | **EP2EP** | An EP-133, EP-1320 or EP-40 project backup saved for another EP model (EP-133 to EP-40 confirmed on hardware; the rest experimental) | Experimental, v0.2.1: web page [`ep2ep/`](ep2ep/) and `tools/ep2ep.mjs` |
+| **EP2m8** | An EP project to a Dirtywave M8 song, or an M8 song to an EP project | Experimental, v0.1: web page [`../../dirtywave/m8/ep2m8/`](../../dirtywave/m8/ep2m8/); handoff [`ep2m8-handoff.md`](../../dirtywave/m8/docs/ep2m8-handoff.md) |
 
 Format notes: [`docs/ep-file-formats.md`](docs/ep-file-formats.md). Latest handoff for the family: [`docs/ep-handoff-2026-12-05.md`](docs/ep-handoff-2026-12-05.md); Rhythm2EP: [`docs/rhythm2ep-status.md`](docs/rhythm2ep-status.md). Versions: [`docs/versions.md`](docs/versions.md).
 

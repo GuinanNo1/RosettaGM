@@ -105,7 +105,7 @@ export async function readProject(buffer) {
     const d = files.get(`pads/${g}/p${String(i + 1).padStart(2, '0')}`);
     if (!d || d.length < 25) return null;
     const p = readPad(d);
-    return p.sound ? { ...p, pitch: (d[17] << 24) >> 24 } : null;
+    return p.sound ? { ...p, pitch: (d[17] << 24) >> 24, raw: d } : null;
   }));
   const patterns = new Map();
   for (const [name, data] of files) {
@@ -119,6 +119,7 @@ export async function readProject(buffer) {
     tempo: settings ? readTempo(settings) : 120,
     fx: files.get('fx_settings') ? readFx(files.get('fx_settings')) : 0,
     fxSends: GROUPS.map((_, g) => (settings ? readGroupParam(settings, g, GROUP_PARAM.fxSend) : -1)),
+    levels: GROUPS.map((_, g) => (settings ? readGroupParam(settings, g, GROUP_PARAM.level) : -1)),   // -1: never moved
   };
 }
 

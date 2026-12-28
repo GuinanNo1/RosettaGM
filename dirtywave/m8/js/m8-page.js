@@ -4,8 +4,8 @@
 // and the sound files come from the MPC pages' mpc-page.js.
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { $, esc, some, mb, save, LICENCE, PLAY_ICON } from '../../../akai/mpc/js/mpc-page.js?v=20261226f';
-import { readTemplate, writeWav, m8Name } from './m8-format.js?v=20261228d';
-import { audioOf, timeline, gainOfMix, finish, bundleFiles, headOf } from './m8-song.js?v=20261228d';
+import { readTemplate, writeWav, m8Name } from './m8-format.js?v=20261228e';
+import { audioOf, timeline, gainOfMix, finish, bundleFiles, headOf } from './m8-song.js?v=20261228e';
 
 export { $, esc, some, say, mb, save, LICENCE, PLAY_ICON, getSounds, getFile, Player, Buttons } from '../../../akai/mpc/js/mpc-page.js?v=20261226f';
 const V = '20261228d';
@@ -101,3 +101,10 @@ export async function download(arr, { title, tool, version, about = [], licence 
   return `Saved ${file}, ${mb(zip.size)} MB: ${some(done.songs.reduce((n, s) => n + s.phrases.length, 0), 'phrase')}, ${some(done.instruments.length, 'instrument')}.${many ? ` The song needs more than 255 phrases, so it comes as ${done.songs.length} songs to play in order.` : ''}`;
 }
 export const title = (s) => m8Name(s, 12);
+
+// ---------- what an M8 song uses that the converters from the M8 don't carry (m82t-core.js counts it) ----------
+export const M8_LOST = {
+  arp: (n) => `${some(n, 'arpeggio')} (ARP)`, repeat: (n) => `${some(n, 'command repeat')} (REP)`, chance: (n) => `${some(n, 'NTH command')}: these notes always play`, song: (n) => `${some(n, 'song jump or transpose command')} (SNG, TSP)`,
+  tables: (n) => `${some(n, 'table command')}`, params: (n) => `${some(n, 'command')} that ${n === 1 ? 'changes' : 'change'} an instrument's settings`, mixer: (n) => `${some(n, 'mixer or effect command')}`,
+};
+export const M8_LOST_SETS = { moving: 'envelopes and LFOs on anything but volume', driven: 'overdrive', tableIns: 'their tables', filters: 'their filter type', stretched: 'time-stretching (they play at their pitch)' };
