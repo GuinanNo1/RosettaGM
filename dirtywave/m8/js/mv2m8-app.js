@@ -3,8 +3,8 @@
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import * as S from '../../../akai/mpc/js/mpc-sounds.js?v=20261226f';
 import { PPQ } from '../../../akai/mpc/js/mpc-format.js?v=20261226f';
-import * as C from './mv2m8-core.js?v=20261228a';
-import { $, esc, some, say, PLAY_ICON, getSounds, getFile, Player, Buttons, playList, counts, download, title, breathe } from './m8-page.js?v=20261228a';
+import * as C from './mv2m8-core.js?v=20261228b';
+import { $, esc, some, say, PLAY_ICON, getSounds, getFile, Player, Buttons, playList, counts, download, title, breathe } from './m8-page.js?v=20261228b';
 
 $('#version').textContent = `v${C.VERSION}`;
 setupMode('mv2m8');

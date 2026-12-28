@@ -10,3 +10,4 @@
 | MIDI2m8 | 0.2 | 28 Dec 2026 | From recordings of the M8 app: soft notes, note fades and reverb at the right level, and songs 7 dB louder. |
 | Circuit2m8 | 0.2 | 28 Dec 2026 | As MIDI2m8, and the delay is heard, with the project's delay time and feedback. |
 | Move2m8 | 0.2 | 28 Dec 2026 | As MIDI2m8, for its reverb and delay sends. |
+| MIDI2m8 | 0.2.1 | 28 Dec 2026 | A little less reverb on the drums (REVERB is a tenth lower). |

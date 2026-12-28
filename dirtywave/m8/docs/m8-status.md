@@ -1,6 +1,6 @@
 # Dirtywave M8: handoff
 
-Started 27 Dec 2026 (Ian's idea, overnight). Four tools, 0.2 on 28 Dec 2026: m8_GM, MIDI2m8, Circuit2m8, Move2m8. **RGM TEST 1 and 2 and Circuit2m8's VOODOO PEOPL (0.1) load and play in the M8 app** (Ian: "plays perfectly", but no reverb or delay heard); 0.2 corrects the levels, note fades and effects from their renders and hasn't been heard yet. Ian has no M8; they test with Dirtywave's own app, **M8 Music Tracker** (iPhone and iPad), whose songs and bundles work on the hardware too. "M8C" is only a remote display.
+Started 27 Dec 2026 (Ian's idea, overnight). Four tools, 0.2 on 28 Dec 2026: m8_GM, MIDI2m8, Circuit2m8, Move2m8. **Tried in the M8 app by Ian:** 0.2 of Circuit2m8 (VOODOO V2: "sounds great") and MIDI2m8 (MPC V2: "works"; the drums' reverb a tenth lower since, 0.2.1). DANCE V2 (Circuit Tracks), MOVE V2 (Move2m8) and the m8_GM instruments haven't been heard. Ian has no M8; they test with Dirtywave's own app, **M8 Music Tracker** (iPhone and iPad), whose songs and bundles work on the hardware too. "M8C" is only a remote display.
 
 ## How it works
 
@@ -22,7 +22,7 @@ See `../README.md`. The song files are played back from their bytes and compared
 
 ## Next
 
-1. Ian's test of 0.2: `M8-test3.zip` (project files, `dirtywave/tests/`). A render of its VOODOO PEOPL shows whether the delay time (2 steps, 0.2 s), feedback and master volume are right. To render in the app: Project, RENDER, the last song row, REVERB and DELAY on, CHORUS, LIMITER and MIX EQ off, cursor on MIXED, press EDIT.
+1. Ian to try DANCE V2, MOVE V2 (`M8-test3.zip`, project files, `dirtywave/tests/`) and an m8_GM instrument. To render a song in the app: Project, RENDER, the last song row, REVERB and DELAY on, CHORUS, LIMITER and MIX EQ off, cursor on MIXED, press EDIT.
 2. The Circuit's reverb type and length: needs the M8's reverb size measured.
 3. Maschine2m8 with the project's own samples: the reader (`mxprj.js`) gives sample names but not zones or levels. Until then Maschine2MIDI, then MIDI2m8.
 4. EP2m8 and Tracker2m8; m82MIDI.

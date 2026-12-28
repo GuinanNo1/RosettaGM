@@ -2,13 +2,14 @@
 // MIDI2M8: a parsed MIDI file (novation/circuit/js/midifile.js) to an M8 song on M8_GM sounds. MIDI2Tracker's arrange() spreads
 // the parts over eight tracks of one voice each; here chords that don't fit become chord samples, and the notes get M8
 // instruments. m8-song.js writes the song. No DOM here: tests/m8_check.mjs runs it.
-import { arrange, defaultTracks, withNotes, doubles, defaultLevel, gateTicks, patternSizes } from '../../../polyend/tracker/js/m2tr-core.js?v=20261228a';
+import { arrange, defaultTracks, withNotes, doubles, defaultLevel, gateTicks, patternSizes } from '../../../polyend/tracker/js/m2tr-core.js?v=20261228b';
 import * as S from '../../../akai/mpc/js/mpc-sounds.js?v=20261226f';
 import { zoneFor } from '../../../akai/mpc/js/mpc-song.js?v=20261226f';
-import * as F from './m8-format.js?v=20261228a';
-import { Sounds, limitSounds, evenBlocks } from './m8-song.js?v=20261228a';
+import * as F from './m8-format.js?v=20261228b';
+import { Sounds, limitSounds, evenBlocks } from './m8-song.js?v=20261228b';
 
-export const VERSION = '0.2';
+export const VERSION = '0.2.1';
+const DRUM_REVERB = 0.29;                            // of the file's reverb. Ian, by ear in the M8 app: a tenth less on the REVERB knob than 0.4 gave
 export { withNotes, doubles, defaultLevel, defaultTracks };
 const TU = 48 / F.TICKS;                              // the Tracker's 48 units a step in M8 ticks
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -57,7 +58,7 @@ export async function build(c, gm, get, cache = new Map()) {
     for (const x of list) {
       const tick = Math.min(F.TICKS - 1, Math.round((x.micro ?? 0) / TU));
       if (x.off) { if (was && was.len === null) was.len = Math.max(1, x.step * F.TICKS + tick - (was.step * F.TICKS + was.tick)); continue; }
-      const look = { pan: clamp((x.s.cc?.[10] ?? 64) / 128, 0, 1), reverb: reverb ? (x.s.cc?.[91] ?? 40) * (x.gm != null ? 0.4 : 0.75) : 0 }, amp = 10 ** (x.vol / 20);
+      const look = { pan: clamp((x.s.cc?.[10] ?? 64) / 128, 0, 1), reverb: reverb ? (x.s.cc?.[91] ?? 40) * (x.gm != null ? DRUM_REVERB : 0.75) : 0 }, amp = 10 ** (x.vol / 20);
       const cell = { step: x.step, tick, len: undefined };
       if (x.gm != null) { const pad = pads.get(x.s.program).find((p) => p.note === x.gm); cell.x = { sound: sounds.zone({ sample: pad.sample, root: 60 }, { ...look, name: S.drumName(x.gm), held: false }), semis: 0, amp }; } else {
         const prog = clamp(x.s.program, 0, 127), z = zones.get(prog), title = gm.programs[prog].name;
