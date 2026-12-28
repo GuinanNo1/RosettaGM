@@ -22,7 +22,7 @@ See `../README.md`. The song files are played back from their bytes and compared
 
 ## Next
 
-1. Ian's test of 0.2: `M8-test3.zip` (project files, `dirtywave/tests/`). A render of its VOODOO PEOPL shows whether the delay time (2 steps, 0.2 s), feedback and master volume are right. To render in the app: Project, RENDER, the last song row, REVERB and DELAY on, CHORUS and LIMITER off, cursor on MIXED, press EDIT.
+1. Ian's test of 0.2: `M8-test3.zip` (project files, `dirtywave/tests/`). A render of its VOODOO PEOPL shows whether the delay time (2 steps, 0.2 s), feedback and master volume are right. To render in the app: Project, RENDER, the last song row, REVERB and DELAY on, CHORUS, LIMITER and MIX EQ off, cursor on MIXED, press EDIT.
 2. The Circuit's reverb type and length: needs the M8's reverb size measured.
 3. Maschine2m8 with the project's own samples: the reader (`mxprj.js`) gives sample names but not zones or levels. Until then Maschine2MIDI, then MIDI2m8.
 4. EP2m8 and Tracker2m8; m82MIDI.
