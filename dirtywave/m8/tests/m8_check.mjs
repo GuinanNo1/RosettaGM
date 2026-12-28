@@ -88,7 +88,7 @@ function both(arr, title) {
   let diff = 0; for (let i = 0; i < b.length; i++) if (b[i] !== T[i]) diff++;
   check(b.length === T.length && r.tempo === 123.5 && r.name === 'TEST 1' && r.chains[0].length === 2 && r.phrases[0].length === 2 && r.instruments[1].play === 2 && r.instruments[1].mod[0] === 0x11 && diff < 700, `a song written and read (${diff} bytes differ from an empty one)`);
   check(F.m8Note(36) === 'C-4' && F.m8Note(45) === 'A-4' && F.writeInstrument(T, spec.instruments[0]).length === 357, 'notes and instrument files');
-  check(F.writeInstrument(T, spec.instruments[0])[13] === 0x10 && F.writeInstrument(T, spec.instruments[0])[76] === 0x80 && F.writeSong(T, spec)[13] === 0, 'instrument and song files carry their own file kind');
+  check(F.writeInstrument(T, spec.instruments[0]).subarray(10, 14).join() === '2,6,0,16' && F.writeInstrument(T, spec.instruments[0])[76] === 0x80 && F.writeSong(T, spec)[13] === 0, 'instrument and song files carry their own version and file kind');
   const w = F.readWav(F.writeWav({ ch: [new Float32Array(200).fill(0.5)], loop: [20, 180], cues: [0, 50] }));
   check(w.loop[0] === 20 && w.loop[1] === 180 && w.frames === 200, 'a WAV with a loop and slices');
   // A sine at G4, moved to a C: its G must still be a G, and the loop seamless.

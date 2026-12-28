@@ -76,7 +76,9 @@ export function writeInstrument(template, ins) {
   const table = new Uint8Array(128), out = new Uint8Array(HEAD + INS + 128);
   for (let r = 0; r < 16; r++) table.set([0, 0xff, 0xff, 0, 0xff, 0, 0xff, 0], r * 8);
   out.set(template.subarray(0, HEAD)); out.set(sampler(ins), HEAD); out.set(table, HEAD + INS);
-  out[13] = 0x10;                                    // the kind of file: 00 a song, 10 an instrument. 0.2 left it 00 and loading one crashed the M8 app
+  // The version the M8 app itself puts on instruments (the template's 11 06 is a song's), then the kind of file: 00 a song, 10 an instrument.
+  // 0.2 wrote the song's kind, and loading one crashed the app.
+  out.set([0x02, 0x06, 0x00, 0x10], 10);
   return out;
 }
 
