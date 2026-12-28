@@ -10,12 +10,12 @@ import { writeSMF } from '../../../novation/circuit/js/midiwrite.js';
 import { loadPack } from '../../../novation/circuit/js/pack.js';
 import { renderJobs } from '../../../novation/circuit/js/c2c/render.js';
 import { analyse, wavInfo, planRenders, useRenders } from '../../../native-instruments/maschine/js/c2ms-core.js';
-import * as F from '../js/m8-format.js?v=20261228b';
-import * as G from '../js/m8-song.js?v=20261228b';
-import * as M from '../js/m2m8-core.js?v=20261228b';
-import * as C from '../js/c2m8-core.js?v=20261228b';
-import * as V from '../js/mv2m8-core.js?v=20261228b';
-import * as P from '../js/m8gm.js?v=20261228b';
+import * as F from '../js/m8-format.js?v=20261228d';
+import * as G from '../js/m8-song.js?v=20261228d';
+import * as M from '../js/m2m8-core.js?v=20261228d';
+import * as C from '../js/c2m8-core.js?v=20261228d';
+import * as V from '../js/mv2m8-core.js?v=20261228d';
+import * as P from '../js/m8gm.js?v=20261228d';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.join(here, '../../..');
 const args = process.argv.slice(2), outAt = args.indexOf('--out'), out = outAt < 0 ? null : args[outAt + 1], files = args.filter((a, i) => !a.startsWith('--') && (outAt < 0 || i !== outAt + 1));

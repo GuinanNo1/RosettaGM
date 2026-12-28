@@ -3,7 +3,7 @@
 // scene, the scene chain as the order) goes on the M8's eight tracks, one for one; m8-song.js writes it. No DOM here.
 import { tracksOf, buildSong, defaultName, samplesUsed } from '../../../akai/mpc/js/c2mpc-core.js?v=20261226ph';
 import { delaySeconds, delayFeedback } from '../../../novation/circuit/js/pw/mixlaws.js?v=20261219rc';
-import { fitSong } from './m8-song.js?v=20261228b';
+import { fitSong } from './m8-song.js?v=20261228d';
 
 export const VERSION = '0.2';
 export { tracksOf, defaultName, samplesUsed };

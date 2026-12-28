@@ -189,7 +189,7 @@ def finder_grid(page, ind):
     for r in rows:
         cells = []
         for c in cols:
-            hit = [t for t in conv if r in t["from"] and c in t["to"]]
+            hit = [t for t in conv if r in t["from"] and c in t["to"] and not (r == c and t.get("twoWay"))]
             if hit:
                 cells.append("<td>" + "<br>".join(f'<a href="{rel(t["path"], page)}">{esc(t["name"])}</a>' + (" (soon)" if t.get("soon") else "") + (f'<small>{esc(t["note"])}</small>' if t.get("note") else "") for t in hit) + "</td>")
             elif r == c:

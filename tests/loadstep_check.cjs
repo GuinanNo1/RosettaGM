@@ -56,12 +56,14 @@ async function run(ctx, page) {
   await p.goto(BASE + page);
   await p.waitForTimeout(700);
   const name = page.split('/')[2], shot = async (what) => { if (out) await p.screenshot({ path: path.join(out, `${name}-${what}.png`), fullPage: true }); };
-  const boxes = await p.$$eval('label.drop', (l) => l.filter((b) => b.getClientRects().length).map((b) => ({ id: b.id, exts: b.querySelector('input').accept.toLowerCase().match(/\.[a-z0-9]+/g).map((e) => e.slice(1)) })));
+  const boxes = await p.$$eval('label.drop', (l) => l.filter((b) => b.getClientRects().length).map((b) => ({ id: b.id, exts: b.querySelector('input').accept.toLowerCase().match(/\.[a-z0-9]+/g)?.map((e) => e.slice(1)) ?? [] })));
   let loaded = 0;
   if (boxes.length) {
     // the wrong kind
     const all = boxes.flatMap((b) => b.exts);
-    const wrong = ['ppak', 'mid', 'svd'].find((e) => !all.includes(e));
+    // (a page whose box takes any file says itself what is wrong with one)
+    const wrong = all.length && ['ppak', 'mid', 'svd'].find((e) => !all.includes(e));
+    if (wrong) {
     check(await dropBeside(p, `my.${wrong}`, 'x'), `${name}: a drop beside the box is taken by the page`);
     await p.waitForTimeout(400);
     const msg = await p.locator('.droperr:visible').innerText().catch(() => '');
@@ -69,6 +71,7 @@ async function run(ctx, page) {
     if (name === 'midi2maschine') console.log(`     "${msg}"`);
     await dropBeside(p, 'a recording.wav', 'x');
     check(/sound recording/.test(await p.locator('.droperr:visible').innerText()), `${name}: a sound file`);
+    }
     // the right kinds, each beside its box
     for (const b of boxes) {
       const ext = b.exts.find((e) => FIX[e] && files && fs.existsSync(path.join(files, FIX[e])));
@@ -85,8 +88,8 @@ async function run(ctx, page) {
     await p.waitForTimeout(500);
     await shot('loaded');
   }
-  // pages that take a folder or many small files
-  if (await p.locator('[data-drop]').count()) {
+  // the S-1 pages, which take a folder or many small files (Tracker2m8's folders: dirtywave/m8/tests/t2m8_page_check.cjs)
+  if (/^roland\/aira\/s1/.test(page) && await p.locator('[data-drop]').count()) {
     const said = () => p.locator('[data-drop] .status').innerText(), dir = await s1Backup(p);
     await dragIn(p, [path.join(ROOT, 'favicon.svg')]); await p.waitForTimeout(400);
     check(/No S-1 pattern files/.test(await said()), `${name}: a file that isn't a pattern (${await said()})`);

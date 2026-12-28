@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as F from '../js/m8-format.js?v=20261228b';
+import * as F from '../js/m8-format.js?v=20261228d';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), T = await F.readTemplate(JSON.parse(fs.readFileSync(path.join(here, '../data/m8-template.json'), 'utf8')));
 const RATE = 44100, dir = path.join(process.argv[2], 'Bundles/RGM TEST 2'), put = (f, d) => { const p = path.join(dir, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, d); };

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 // m8_GM page: lists the sounds, plays them as the M8 should and makes the .m8i files in the browser (m8gm.js).
-import * as G from './m8gm.js?v=20261228b';
-import { m8Note } from './m8-format.js?v=20261228b';
-import { $, esc, mb, say, save, PLAY_ICON, LICENCE, getSounds, getTemplate, getFile, Player, Buttons, sampleOf } from './m8-page.js?v=20261228b';
+import * as G from './m8gm.js?v=20261228d';
+import { m8Note } from './m8-format.js?v=20261228d';
+import { $, esc, mb, say, save, PLAY_ICON, LICENCE, getSounds, getTemplate, getFile, Player, Buttons, sampleOf } from './m8-page.js?v=20261228d';
 import { kitPads } from '../../../akai/mpc/js/mpc-sounds.js?v=20261226f';
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 

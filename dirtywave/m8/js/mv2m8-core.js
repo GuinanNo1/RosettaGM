@@ -8,8 +8,8 @@ import { padForNote, PPQ } from '../../../akai/mpc/js/mpc-format.js?v=20261226f'
 import { tidy } from '../../../akai/mpc/js/mpc-song.js?v=20261226f';
 import { barsFor } from '../../../akai/mpc/js/c2mpc-core.js?v=20261226ph';
 import * as S from '../../../akai/mpc/js/mpc-sounds.js?v=20261226f';
-import { readWav } from './m8-format.js?v=20261228b';
-import { fitSong } from './m8-song.js?v=20261228b';
+import { readWav } from './m8-format.js?v=20261228d';
+import { fitSong } from './m8-song.js?v=20261228d';
 
 export const VERSION = '0.2';
 export { readSet, analyse };

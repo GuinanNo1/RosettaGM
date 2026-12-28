@@ -29,6 +29,7 @@ export const releaseFor = (sec) => Math.max(1, Math.min(0xff, Math.round(96 + (4
 export const FX = { DEL: 0x02, KIL: 0x05, TPO: 0x18, OFF: 0x1a };
 const AT = { groove: 0xee, song: 0x2ee, phrases: 0xaee, chains: 0x9a5e, tables: 0xba3e, instruments: 0x13a3e, eq: 0x1ad5e, master: 206, delay: 0x1a5ca };
 const INS = 215, STEP = 9, HEAD = 14;
+const MIX = { 0: 23, 1: 23, 2: 24, 4: 51, 5: 30 };      // where each kind of instrument (wave, macro, sampler, FM, hyper) has its filter, amp and mixer
 const PLAY = { once: 0, loop: 2 };
 const NOTES = ['C-', 'C#', 'D-', 'D#', 'E-', 'F-', 'F#', 'G-', 'G#', 'A-', 'A#', 'B-'];
 export const m8Note = (n) => `${NOTES[n % 12]}${(Math.floor(n / 12) + 1).toString(16).toUpperCase()}`;
@@ -117,9 +118,13 @@ export function readSong(b) {
   }).filter((x) => x.note !== NONE || x.v !== NONE || x.ins !== NONE || x.fx.length));
   const chains = Array.from({ length: MAX_CHAINS }, (_, i) => { const out = []; for (let k = 0; k < ROWS; k++) { const p = b[AT.chains + (i * ROWS + k) * 2]; if (p === NONE) break; out.push(p); } return out; });
   const rows = Array.from({ length: SONG_ROWS }, (_, r) => Array.from({ length: TRACKS }, (__, t) => { const c = b[AT.song + r * TRACKS + t]; return c === NONE ? null : c; }));
+  // How a player moves through it: a chain's transposes go with its phrases; grooves are ticks a row; tables are the rows that do something.
+  const transposes = chains.map((c, i) => c.map((_, k) => dv.getInt8(AT.chains + (i * ROWS + k) * 2 + 1)));
+  const grooves = Array.from({ length: 32 }, (_, i) => [...b.subarray(AT.groove + i * ROWS, AT.groove + (i + 1) * ROWS)]);
+  const tables = Array.from({ length: MAX_INSTRUMENTS }, (_, i) => { for (let r = 0; r < ROWS; r++) { const at = AT.tables + (i * ROWS + r) * 8; if (b[at] || b[at + 1] !== NONE || b[at + 2] !== NONE || b[at + 4] !== NONE || b[at + 6] !== NONE) return true; } return false; });
   while (rows.length && rows.at(-1).every((c) => c === null)) rows.pop();
-  const instruments = Array.from({ length: MAX_INSTRUMENTS }, (_, i) => { const at = AT.instruments + i * INS; return { type: b[at], name: text(b, at + 1, 12), play: b[at + 18], slice: b[at + 19], start: b[at + 20], loopStart: b[at + 21], length: b[at + 22], pan: b[at + 29], dry: b[at + 30], delay: b[at + 32], reverb: b[at + 33], eq: b[at + 62], mod: [...b.subarray(at + 63, at + 69)], path: b[at] === 2 ? text(b, at + 0x57, 128) : '' }; });
-  return { version, directory: text(b, 14, 128), tempo: dv.getFloat32(143, true), name: text(b, 148, 12), master: b[AT.master], echo: [...b.subarray(AT.delay, AT.delay + 3)], phrases, chains, rows, instruments };
+  const instruments = Array.from({ length: MAX_INSTRUMENTS }, (_, i) => { const at = AT.instruments + i * INS, mix = at + (MIX[b[at]] ?? MIX[2]); return { type: b[at], name: text(b, at + 1, 12), transpose: !!(b[at + 13] & 1), pitch: dv.getInt8(at + 16), fine: b[at + 17], play: b[at + 18], slice: b[at + 19], start: b[at + 20], loopStart: b[at + 21], length: b[at + 22], pan: b[mix + 5], dry: b[mix + 6], delay: b[mix + 8], reverb: b[mix + 9], eq: b[at + 62], filter: [...b.subarray(mix, mix + 3)], amp: b[mix + 3], mod: [...b.subarray(at + 63, at + 69)], mods: [...b.subarray(at + 63, at + 87)], path: b[at] === 2 ? text(b, at + 0x57, 128) : '' }; });
+  return { version, directory: text(b, 14, 128), tempo: dv.getFloat32(143, true), name: text(b, 148, 12), master: b[AT.master], echo: [...b.subarray(AT.delay, AT.delay + 3)], transpose: dv.getInt8(142), mixer: [...b.subarray(AT.master + 2, AT.master + 10)], phrases, chains, transposes, grooves, tables, rows, instruments };
 }
 
 // ---------- WAV ----------
@@ -144,11 +149,11 @@ export function writeWav({ ch, rate = 44100, loop = null, cues = null }) {
   }
   return out;
 }
-/** Any WAV as { ch: [Float32Array, …], rate, frames, loop }; null if it can't be read. PCM of 8 to 32 bits, or 32-bit float. */
+/** Any WAV as { ch: [Float32Array, …], rate, frames, loop, cues }; null if it can't be read. PCM of 8 to 32 bits, or 32-bit float. */
 export function readWav(b) {
   if (!b || b.length < 44) return null;
   const dv = new DataView(b.buffer, b.byteOffset, b.byteLength), tag = (o) => String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
-  let f = null, ch = null, loop = null;
+  let f = null, ch = null, loop = null, cues = null;
   for (let p = 12; p + 8 <= b.length;) {
     const id = tag(p), size = dv.getUint32(p + 4, true), at = p + 8;
     if (id === 'fmt ') { let kind = dv.getUint16(at, true); if (kind === 0xfffe && size >= 40) kind = dv.getUint16(at + 24, true); f = { kind, n: dv.getUint16(at + 2, true), rate: dv.getUint32(at + 4, true), bits: dv.getUint16(at + 14, true) }; }
@@ -159,7 +164,8 @@ export function readWav(b) {
       ch = Array.from({ length: f.n }, (_, c) => { const x = new Float32Array(frames); for (let i = 0; i < frames; i++) x[i] = get(at + (i * f.n + c) * w); return x; });
     }
     if (id === 'smpl' && size >= 60 && dv.getUint32(at + 28, true)) loop = [dv.getUint32(at + 44, true), dv.getUint32(at + 48, true) + 1];
+    if (id === 'cue ') { const n = Math.min(dv.getUint32(at, true), Math.floor((size - 4) / 24)); cues = Array.from({ length: n }, (_, i) => dv.getUint32(at + 24 + i * 24, true)).sort((x, y) => x - y); }
     p = at + size + (size & 1);
   }
-  return ch && { ch, rate: f.rate, frames: ch[0].length, loop };
+  return ch && { ch, rate: f.rate, frames: ch[0].length, loop, cues };
 }
