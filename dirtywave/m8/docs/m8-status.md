@@ -1,6 +1,6 @@
 # Dirtywave M8: handoff
 
-Started 27 Dec 2026 (Ian's idea, overnight). Four tools, 0.2 on 28 Dec 2026: m8_GM, MIDI2m8, Circuit2m8, Move2m8. **Tried in the M8 app by Ian:** 0.2 of Circuit2m8 (VOODOO V2: "sounds great") and MIDI2m8 (MPC V2: "works"; the drums' reverb a tenth lower since, 0.2.1). Move2m8's MOVE V2 plays: its render follows the song note for note in level and time. DANCE V2 (a Circuit Tracks project with chords) plays, and its render matches too. Loading an m8_GM 0.1/0.2 instrument (`.m8i`) crashed the app: its header had a song's file kind, with an unused EQ block. 0.2.1 follows an instrument saved by the app itself, not yet tried in the app; the pack's WAVs play when loaded by hand. If only one track plays in the app, it is a playback setting, not the file: start from the Mixer or Song view, or clear mutes and solos (OPTION + SHIFT + PLAY). Ian has no M8; they test with Dirtywave's own app, **M8 Music Tracker** (iPhone and iPad), whose songs and bundles work on the hardware too. "M8C" is only a remote display.
+Started 27 Dec 2026 (Ian's idea, overnight). Four tools, 0.2 on 28 Dec 2026: m8_GM, MIDI2m8, Circuit2m8, Move2m8. **Tried in the M8 app by Ian:** 0.2 of Circuit2m8 (VOODOO V2: "sounds great") and MIDI2m8 (MPC V2: "works"; the drums' reverb a tenth lower since, 0.2.1). Move2m8's MOVE V2 plays: its render follows the song note for note in level and time. DANCE V2 (a Circuit Tracks project with chords) plays, and its render matches too. Loading an m8_GM 0.1/0.2 instrument (`.m8i`) crashed the app: its header had a song's file kind, with an unused EQ block. 0.2.1 follows an instrument saved by the app itself, and loads and plays there (28 Dec). If only one track plays in the app, it is a playback setting, not the file: start from the Mixer or Song view, or clear mutes and solos (OPTION + SHIFT + PLAY). Ian has no M8; they test with Dirtywave's own app, **M8 Music Tracker** (iPhone and iPad), whose songs and bundles work on the hardware too. "M8C" is only a remote display.
 
 ## How it works
 
@@ -22,7 +22,7 @@ See `../README.md`. The song files are played back from their bytes and compared
 
 ## Next
 
-1. Ian to try the 0.2.1 instruments (`M8_GM-instrument-test-3.zip`, project files, `dirtywave/tests/`; the `.m8i` files in `M8-test1.zip` crash the app). To render a song in the app: Project, RENDER, the last song row, REVERB and DELAY on, CHORUS, LIMITER and MIX EQ off, cursor on MIXED, press EDIT.
+1. The `.m8i` files in `M8-test1.zip` crash the app; use `M8_GM-instrument-test-3.zip` (project files, `dirtywave/tests/`). To render a song in the app: Project, RENDER, the last song row, REVERB and DELAY on, CHORUS, LIMITER and MIX EQ off, cursor on MIXED, press EDIT.
 2. The Circuit's reverb type and length: needs the M8's reverb size measured.
 3. Maschine2m8 with the project's own samples: the reader (`mxprj.js`) gives sample names but not zones or levels. Until then Maschine2MIDI, then MIDI2m8.
 4. EP2m8 and Tracker2m8; m82MIDI.
