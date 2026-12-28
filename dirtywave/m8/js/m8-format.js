@@ -89,7 +89,7 @@ export function writeSong(template, s) {
   put(b, 14, 128, s.directory);
   dv.setFloat32(143, s.tempo, true);
   put(b, 148, 12, m8Name(s.name));
-  b[AT.master] = 0xff;                               // 7.4 dB more than an empty song's E0: our mix then peaks 1.7 dB below full scale
+  b[AT.master] = 0xff;                               // 8.6 dB more than an empty song's E0 (measured): our mix then peaks 0.6 dB below full scale
   // The echoes go left, right, left…, one each `steps`; feedback is what is left after two of them.
   if (s.echo) { const time = Math.max(1, Math.min(0xff, Math.round(s.echo.steps * 16))); b.set([time, time, Math.min(0xf0, Math.round(s.echo.feedback ** 2 * 256))], AT.delay); }
   b.fill(NONE, AT.song, AT.song + SONG_ROWS * TRACKS);

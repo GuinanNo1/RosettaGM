@@ -54,7 +54,7 @@ From Ian's renders of RGM TEST 1 and 2 (`tests/make_test_song.mjs`, `make_test_s
 - A 48 kHz sample plays at the right pitch, a C-5 an octave up, and cue slices load.
 - **V**, dB below 7F: 08 -43.7, 10 -37.6, 20 -26.8, 30 -19.2, 40 -13.6, 50 -9.2, 60 -5.6, 70 -2.5 (all 16 steps are in `m8-format.js`).
 - **DRY, the reverb and delay sends and the mixer's track volumes: 0.24 dB a step.** A reverb send of FF gave 6 dB less than that, so we stay at C0 or below.
-- **Level:** a full-scale sample at V 7F with DRY C0 and the mixer at E0 comes out 9.2 dB down. We set the master volume to FF, for 7.4 dB more. That the master follows the same law as the tracks is a guess.
+- **Level:** a full-scale sample at V 7F with DRY C0 and the mixer at E0 comes out 9.2 dB down. We set the master volume to FF. 
 - **Envelope release** falls evenly in dB. To -60 dB: 18 28 ms, 30 55 ms, 60 0.2 s, 90 0.73 s, C0 2.7 s, FF 15 s (3.68 times as long every 48 steps). It is in real time: the same at 120 and 240 BPM.
 - OFF ends a sample without an envelope with a fade of some 5 ms. OFF's value counts from the delayed note. KIL and DEL do as expected.
 - **Pan** 40: the near side stays at full level, the far side is at half (a straight line).
@@ -62,9 +62,10 @@ From Ian's renders of RGM TEST 1 and 2 (`tests/make_test_song.mjs`, `make_test_s
 - **Delay** (empty song's settings): with a send of C0 the first echo is 9.2 dB below the dry sound. Echoes go left (3 steps), right (6), left (9)…, halving every two.
 - AMP 20 adds 7.5 dB, 40 8.2 dB, on a tone at half scale (it clips).
 
-At 0x1A5CA the empty song has 30 30 80. We take these for the delay's left and right time (10 a step) and feedback (80 = half), which fits both the measurement and the order in m8-file-parser. Circuit2m8 writes them; a render of its song will show if that's right.
+- **Delay time and feedback** are at 0x1A5CA: left time, right time (10 a step), feedback (80 = half; the value is inferred, not measured). In the render of VOODOO V2 the leads' echoes come 0.2 s later on the left and 0.4 s on the right, as written (20 20).
+- **Master volume** (offset 206): FF is 8.6 dB louder than E0, from the renders of VOODOO and MOVE V2 (0.6 dB below our model at full scale). With reverb and delay on top, VOODOO V2 just reaches full scale (5 samples in 2½ minutes).
 
 ## Not known yet
 
-- The delay bytes and the master volume above. The reverb's size, so all songs have the empty song's 3 s.
+- The reverb's size, so all songs have the empty song's 3 s.
 - Whether the hardware sounds as the app does.
