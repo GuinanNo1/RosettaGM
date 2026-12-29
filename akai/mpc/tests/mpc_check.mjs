@@ -237,6 +237,20 @@ async function circuit(file, only, rendered = true) {
     check(G.timeline(song).starts.length === an.sections.length && spots(less, () => true) === spots(song, (x) => x.track !== gone && !(x.play === at && x.track === off)), `${name}: muting a cell and a track`);
   }
 }
+{ // A Circuit Tracks project's mixer: levels are straight gains, pans go left to right.
+  const pack = await open(path.join(repo, 'novation/circuit/undefined/ui.circuittrackspack')), wavs = new Map(), e = pack.projects.find((p) => !p.empty && !p.error);
+  for (const s of pack.samples) if (s.present) wavs.set(s.slot, new Uint8Array(await pack.zip.get(s.url)()));
+  const L = [50, 100, 25, 80, 100, 64, 0, 127], X = [0, 64, 32, 64, 127, 64, 96, 64];
+  e.project.mixerLevels = L.slice(0, 4); e.project.mixerPans = X.slice(0, 4); e.project.drumConfigs.forEach((d, i) => { d.level = L[4 + i]; d.pan = X[4 + i]; });
+  const info = (slot) => wavInfo(wavs.get(slot)), an = analyse(pack, e), r = C.tracksOf(an, info, gm, {});
+  for (const kit of [false, true]) {
+    const { song, warnings } = await C.buildSong(an, r, { info, wav: (s) => wavs.get(s), get, gm, kit }), got = new Map();
+    for (const p of song.parts) if (p.id === 'drums') for (const x of p.pads) got.set(x.track, [p.gain + x.gain, x.pan]); else got.set(p.track, [p.gain, p.pan]);
+    const base = got.get(4)[0];
+    for (const [t, [gain, pan]] of got) check(Math.abs(gain - base - (L[t] ? 20 * Math.log10(L[t] / 100) : -40)) < 0.05 || gain === -40, `Tracks mixer: level of track ${t + 1}${kit ? ', one kit' : ''} (${(gain - base).toFixed(1)} dB)`), check(Math.abs(pan - X[t] / 127) < 1e-6, `Tracks mixer: pan of track ${t + 1}`);
+    check(got.size === 7 && warnings.some((w) => w.startsWith('Drum 3 is at level 0')), `Tracks mixer: ${got.size} tracks and a warning`);
+  }
+}
 for (let v = 8; v < 128; v++) check(Math.abs(40 * Math.log10(C.rhythmVelocity(v) / 127) - 20 * Math.log10(v / 127)) < 0.25, `Rhythm velocity ${v} is as loud`);
 const extra = files.length ? files : [];
 for (const f of [path.join(repo, 'novation/circuit/undefined/ui.circuittrackspack'), path.join(repo, 'novation/circuit/undefined/mutes.circuittrackspack')]) if (fs.existsSync(f)) await circuit(f);

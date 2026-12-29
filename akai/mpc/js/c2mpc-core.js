@@ -4,12 +4,13 @@
 // for unpitched samples, else keygroups. The unpitched tracks can share one drum kit instead. mpc-song.js fits it to an MPC 3 or an MPC Sample. No DOM here.
 import { arrange as readTracks, defaultName, samplesUsed } from '../../../native-instruments/maschine/js/c2ms-core.js?v=20261224dc';
 import { PPQ as CPPQ } from '../../../novation/circuit/js/song.js';
+import { sourceMix } from '../../../novation/circuit/js/m2r/mix.js?v=20261116mix1';
 import * as S from './mpc-sounds.js?v=20261226f';
 import { PPQ, noteForPad, safeName } from './mpc-format.js?v=20261226f';
 import { tidy } from './mpc-song.js?v=20261226f';
 import { levelTo, limiterFor } from './mpc-level.js?v=20261226f';
 
-export const VERSION = '0.4.3';
+export const VERSION = '0.4.4';
 export { defaultName, samplesUsed };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // The groups start here; then the whole mix is measured and every group moves by the same amount, to peak at PEAK dBFS.
@@ -48,10 +49,13 @@ export async function buildSong(an, r, { info, wav, get, gm, muted = new Set(), 
     }
     return packSample.get(key);
   };
+  // c2ms-core reads a Rhythm track's own level and pan; a Circuit Tracks project keeps them in its mixer.
+  const mixer = an.rhythm ? null : sourceMix(an.entry.project, 'circuit-tracks');
   const shared = { id: 'drums', name: 'Drums', kind: 'drum', pads: [], gain: GROUP_DB, pan: 0.5 };
   for (const [i, g] of r.groups.entries()) {
     if (!g.notes.length || muted.has(i)) continue;
-    const tr = g.track, level = clamp(20 * Math.log10(Math.max(1, tr.level) / 100), -40, 4), pan = clamp((tr.pan ?? 64) / 127, 0, 1);
+    const tr = g.track, own = mixer?.tracks[tr.index] ?? tr, level = clamp(20 * Math.log10(Math.max(1, own.level ?? 100) / 100), -40, 4), pan = clamp((own.pan ?? 64) / 127, 0, 1);
+    if (own.level === 0) warnings.push(`${tr.label} is at level 0 in the Circuit's mixer, so it is almost silent here.`);
     const flat = !g.gm && !g.rendered && g.notes.every((n) => g.blocks.some((b) => b.root === n[1]));
     if (flat) {
       // On a track of its own the Circuit's level and pan are the MPC track's; in a shared kit they are the pads'.
