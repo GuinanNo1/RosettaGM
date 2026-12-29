@@ -6,7 +6,7 @@ import { renderJobs } from '../../../novation/circuit/js/c2c/render.js?v=2026122
 import { analyse, wavInfo, planRenders, useRenders, MODES } from '../../../native-instruments/maschine/js/c2ms-core.js?v=20261224dc';
 import { PPQ as CPPQ } from '../../../novation/circuit/js/song.js';
 import * as S from './mpc-sounds.js?v=20261226f';
-import * as C from './c2mpc-core.js?v=20261229lv';
+import * as C from './c2mpc-core.js?v=20261229mx';
 import { timeline, usedParts } from './mpc-song.js?v=20261226f';
 import { $, esc, some, say, PLAY_ICON, getSounds, getFile, Player, Buttons, showTarget, download } from './mpc-page.js?v=20261226f';
 
