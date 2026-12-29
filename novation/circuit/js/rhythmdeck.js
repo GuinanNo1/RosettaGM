@@ -11,6 +11,7 @@ import { buildPanel } from './rd/rpanel.js?v=20261227b';
 import { MACRO_KEYS, MACRO_DEFAULTS, hpHz, lpHz } from './rd/rplayer.js?v=20261227b';
 import { rhythmTuneSemis } from './c2c/macros.js';
 import { MidiKeys } from './pw/keys.js?v=20261122a';
+import '../../../js/filepick.js?v=20261229ip';   // iPad: packs greyed out in the file picker
 import { infoTip } from './pw/infotip.js?v=20261222i';
 import { soundingNow } from './pw/sounding.js?v=20261222o';
 import { MidiOut } from './pw/midiout.js?v=20261219mo';
