@@ -223,6 +223,10 @@ void Synth::updateShaper(bool drive) {
   float* c = drive ? drive_ : dist_;
   for (int i = 0; i < 4096; i++) {
     const float x = ((i / 4095.f) * 2 - 1) * HEADROOM / ref;
+    if (drive && type == 5) {   // the bit reducer's own law, as TracksDECK's bitReducer (js/pw/engine.js)
+      const float w = 0.01024f * level, h = w * (1 - 0.00255f * level);
+      c[i] = (std::floor(std::min(std::fabs(x), 1.f) / w) + 0.5f) * (x < 0 ? -h : h) * ref; continue;
+    }
     float v;
     if (x > 1) v = y[M] + sTop * 3 * std::tanh((x - 1) / 3);
     else if (x < -1) v = y[0] - sBot * 3 * std::tanh((-1 - x) / 3);

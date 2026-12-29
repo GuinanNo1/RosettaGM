@@ -13,7 +13,7 @@ import { analyse, wavInfo, planRenders, useRenders } from '../../../native-instr
 import * as F from '../js/m8-format.js?v=20261228e';
 import * as G from '../js/m8-song.js?v=20261228e';
 import * as M from '../js/m2m8-core.js?v=20261228e';
-import * as C from '../js/c2m8-core.js?v=20261229mx';
+import * as C from '../js/c2m8-core.js?v=20261229mb';
 import * as V from '../js/mv2m8-core.js?v=20261228e';
 import * as P from '../js/m8gm.js?v=20261228e';
 

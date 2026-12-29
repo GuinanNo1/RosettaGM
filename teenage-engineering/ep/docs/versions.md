@@ -7,11 +7,15 @@ Each tool page shows its version next to its status badge. Rhythm2EP takes its b
 | Tool | Current | Shown as |
 |---|---|---|
 | Rhythm2EP | 0.23.1 | For testing · v0.23.1 |
-| Tracks2EP | 0.12.2 | Experimental · v0.12.2 |
+| Tracks2EP | 0.12.3 | Experimental · v0.12.3 |
 | MIDI2EP | 0.6 | Experimental · v0.6 |
 | EP2EP | 0.2.1 | Experimental · v0.2.1 |
 | EP2MIDI | 0.3.1 | Experimental · v0.3.1 |
 | EP_GM pack page | 0.4 | v0.4 in the footer; the badge shows the sound set's version (0.5) |
+
+## Tracks2EP 0.12.3 (29 Dec 2026)
+
+- Renders of Circuit Tracks patches with the Bit Reducer as filter drive use TracksDECK 0.39.4's, which follows a recording of the hardware. The rest is unchanged.
 
 ## Tracks2EP 0.12.2 (26 Dec 2026)
 

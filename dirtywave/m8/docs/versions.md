@@ -15,4 +15,5 @@
 | Tracker2m8 | 0.1 | 28 Dec 2026 | First version: Polyend Tracker projects to M8 song bundles, and M8 songs to Tracker projects, on one page. To the M8: plays in the M8 app (29 Dec), untested on an M8. To the Tracker: untested. |
 | EP2m8 | 0.1 | 28 Dec 2026 | First version: EP-40, EP-133 and EP-1320 projects to M8 song bundles, and M8 songs to EP projects, on one page. Untested on an M8 and on an EP. |
 | Circuit2m8 | 0.2.1 | 29 Dec 2026 | Circuit Rhythm projects: quiet tracks and soft notes are as loud beside the others as on the Rhythm (they were too quiet: a track at level 40 by 8 dB). Circuit Tracks projects are unchanged. |
-| Circuit2m8 | 0.2.2 | 29 Dec 2026 | Circuit Tracks projects: each track's level and pan come from the project's mixer (every track was at level 100, centred). Projects that leave the mixer alone, and Circuit Rhythm projects, are unchanged. |
+| Circuit2m8 | 0.2.2 | 29 Dec 2026 | Renders of Circuit Tracks patches with the Bit Reducer as filter drive use TracksDECK 0.39.4's, which follows a recording of the hardware. The rest is unchanged. |
+| Circuit2m8 | 0.2.3 | 29 Dec 2026 | Circuit Tracks projects: each track's level and pan come from the project's mixer (every track was at level 100, centred). Projects that leave the mixer alone, and Circuit Rhythm projects, are unchanged. |

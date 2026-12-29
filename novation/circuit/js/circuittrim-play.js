@@ -5,7 +5,7 @@
 // The same ?v= as js/tracksdeck.js and js/rhythmdeck.js use, so a browser keeps one copy.
 const PLAYERS = {
   'circuit-tracks': async (onChange) => {
-    const [{ ProjectPlayer }, { initPatch }] = await Promise.all([import('./pw/project.js?v=20261226ph'), import('./pw/params.js?v=20261114s')]);
+    const [{ ProjectPlayer }, { initPatch }] = await Promise.all([import('./pw/project.js?v=20261229br'), import('./pw/params.js?v=20261114s')]);
     // No `original` patch: each synth plays the project's own copy of its patch, as the hardware does.
     const init = initPatch();
     return new ProjectPlayer({ patchBytes: () => init, patchName: () => '', original: () => null, onChange });
