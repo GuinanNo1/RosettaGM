@@ -195,8 +195,8 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
   MIDI2MiniTrax 0.1 (`midi2minitrax/`): the `.mtx` layout is all in `js/mtx-format.js`, arranger `js/m2mt-core.js`; handoff
   `m-vave/fm-1/docs/midi2minitrax-handoff.md`; tests `node m-vave/fm-1/tests/m2mt_check.mjs [song.mid]` (simulator from a built
   fm1-minitrax checkout), `m2mt_page_check.cjs` (port 8765). Only three drum tracks sound at once.
-  Circuit2MiniTrax 0.1 was retired on 27 Dec 2026 at Ian's request; its address redirects to `m-vave/fm-1/` ("retired" in `data/site.json`).
-  Don't link its replacement here unless Ian asks. Code in git history: `m-vave/fm-1/docs/circuit2minitrax-handoff.md`.
+  Circuit2MiniTrax (`circuit2minitrax/`, 1.5, 29 Dec 2026) is made in fm1-minitrax (`web-converter/`): don't edit it here. To update it, run
+  `node web-converter/rosettagm.mjs <this repo>` there, then `python3 tools/build_site.py` here. It replaced the retired 0.1.
 
 ## Circuit: check the official guides before reverse-engineering
 
