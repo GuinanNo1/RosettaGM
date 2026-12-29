@@ -11,6 +11,7 @@ import { openPack, buildPack, bankSyx, slotEdited, slotBlank, editedSlots, proje
   fileSafe, session, PATCH_SLOTS } from './pw/packio.js?v=20261127g';
 import { buildPanel } from './pw/panel.js?v=20261224f';
 import { MidiKeys, SYNTH_CHANNELS } from './pw/keys.js?v=20261122a';
+import '../../../js/filepick.js?v=20261229ip';   // iPad: packs greyed out in the file picker
 import { infoTip } from './pw/infotip.js?v=20261222i';
 import { soundingNow } from './pw/sounding.js?v=20261222o';
 import { MidiOut } from './pw/midiout.js?v=20261219mo';

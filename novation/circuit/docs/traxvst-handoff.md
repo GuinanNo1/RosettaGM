@@ -103,7 +103,7 @@ is assumed: `circuit-rhythm-calibration.md`, "Effects". A Tracks pack renders ex
 
 ## Bit Reducer (0.4.1, 29 Dec 2026)
 
-The filter drive's type 5 has a law instead of the measured curves, as TracksDECK 0.39.3's `bitReducer`: `Synth::updateShaper` in
+The filter drive's type 5 has a law instead of the measured curves, as TracksDECK 0.39.4's `bitReducer`: `Synth::updateShaper` in
 `core/synth.cpp`. Against Ian's recording of a Circuit Tracks (drive 103, Pre FX +3 dB) the two synths' balance is within half a dB and
 the even harmonics are gone. TraxMOVE 0.3.1 uses the same core. Change both together. **Not yet tried by Ian in the plugin.**
 

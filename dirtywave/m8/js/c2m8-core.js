@@ -5,7 +5,7 @@ import { tracksOf, buildSong, defaultName, samplesUsed } from '../../../akai/mpc
 import { delaySeconds, delayFeedback } from '../../../novation/circuit/js/pw/mixlaws.js?v=20261219rc';
 import { fitSong } from './m8-song.js?v=20261228e';
 
-export const VERSION = '0.2.1';
+export const VERSION = '0.2.2';
 export { tracksOf, defaultName, samplesUsed };
 /** The project's delay as the M8 takes it: steps between echoes, and the feedback. */
 export function echoOf(project, tempo) {

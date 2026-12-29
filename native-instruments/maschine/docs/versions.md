@@ -17,7 +17,7 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 
 ## Circuit2Maschine 0.6.6 (29 Dec 2026)
 
-- Renders of Circuit Tracks patches with the Bit Reducer as filter drive use TracksDECK 0.39.3's, which follows a recording of the hardware. The rest is unchanged.
+- Renders of Circuit Tracks patches with the Bit Reducer as filter drive use TracksDECK 0.39.4's, which follows a recording of the hardware. The rest is unchanged.
 
 ## Circuit2Maschine 0.6.5 (26 Dec 2026)
 
