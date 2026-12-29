@@ -13,13 +13,14 @@ Each tool page shows its version next to its status badge, so you can tell which
 | Circuit2MIDI | 0.9.1 | alpha 0.9.1 |
 | Circuit2Circuit | 0.9.2 | For testing · v0.9.2 |
 | CircuitTrim | 0.8 | alpha 0.8 |
-| TracksDECK (was PatchWorker) | 0.39.2 | For testing · v0.39.2 (title line under the menu) |
-| RhythmDECK | 0.13 | For testing · v0.13 (title line under the menu) |
+| TracksDECK (was PatchWorker) | 0.39.3 | For testing · v0.39.3 (title line under the menu) |
+| RhythmDECK | 0.13.1 | For testing · v0.13.1 (title line under the menu) |
 | TracksMAKER, RhythmMAKER | – | Coming soon (placeholder pages) |
 
 Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 
 ## RhythmDECK
+- **0.13.1** (29 Dec 2026): on an iPad or iPhone, packs can be picked again (`js/filepick.js`). Nothing else changed.
 - **0.13** (27 Dec 2026): Auto Filter plays, so all seven Grid FX do (four filter types, resonance, three sweep shapes, 14 rates). From the same second recording: Vinyl Sim's hiss and crackle come after its filter, the Phaser's slowest rates are 4, 6, 8 and 16 bars, and the reverb is right at its longest decays and lowest damping. Tests as 0.12.
 - **0.12** (27 Dec 2026): the effects follow a recording of a Circuit Rhythm (`docs/circuit-rhythm-calibration.md` "Effects", `js/rd/fxlaws.js`). Reverb and delay are the Rhythm's own (`js/rd/rmixer.js`), no longer the Circuit Tracks'. Distortion has a new curve (the old one had too few high harmonics) and sits before the track's filters. Grid FX (`js/rd/gridfx-worklet.js`): Digitise, Phaser and Vinyl Sim are new; Reverser's pieces are twice as long; the Gater keeps to the project's beat and not to the press; Wet/Dry 127 is fully dry; they now come before the Master Filter. Auto Filter waits for a repeated recording. TracksDECK sounds as before. Tests `tests/rd_fx.mjs`, `tests/ui_rhythmdeck_gridfx.cjs`.
 - **0.11** (24 Dec 2026): Distortion follows the Circuit Rhythm recordings, in level (within 0.15 dB) and harmonics (`js/rd/fxlaws.js`); it was the Circuit Tracks drums' and up to 5 dB too loud. Grid FX view plays Beat Repeat, Reverser and Gater on the whole mix: hold a pad, or light Latch (pad 16) to keep them on; pads show their rate. They follow the User Guide's description and aren't compared with the hardware yet; the other four types need the recording first (`tools/rhythm-calibration/calibrate_fx.py`). Tests `tests/rd_fx.mjs`, `tests/ui_rhythmdeck_gridfx.cjs`.
@@ -120,6 +121,7 @@ See `circuit2circuit/help.html` (Versions).
 - 0.1 (10 Nov 2026): first alpha.
 
 ## TracksDECK (was PatchWorker)
+- **0.39.3** (29 Dec 2026): on an iPad or iPhone, packs and `.syx` files can be picked again (`js/filepick.js`). Nothing else changed.
 - **0.39.2** (26 Dec 2026): the phaser matches recordings of a Circuit Tracks: six all-passes a side with feedback, the left and right sides swept against each other. The old one swept four times too fast (0.0013 × Rate² Hz, read off a level wobble with four peaks a cycle), on four stages, without feedback and the same on both sides. The rate is now 0.0003177 × Rate² Hz, as the chorus; 0 stands still. `js/pw/phaser-worklet.js` (an AudioWorklet, loaded when a patch uses the phaser), `phaserShape()` in `js/pw/engine.js`; test `tests/phaser_check.mjs`. How Delay moves the sweep was only recorded at Depth 64; elsewhere it is assumed.
 - **0.39.1** (24 Dec 2026): a Circuit Rhythm pack dropped on the page gets a message naming RhythmDECK.
 Called PatchWorker up to 0.29; the entries below 0.30 use the old name and paths (`patchworker/`, `js/patchworker.js`, `css/patchworker.css`).

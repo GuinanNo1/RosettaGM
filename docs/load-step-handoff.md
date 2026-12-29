@@ -26,6 +26,14 @@ page, t8DECK, and since the second PR of 24 Dec SH4dDECK, s1DECK and s1_2MIDI).
 `js/infotip.js` is the DECKs' i button, moved to the root; `novation/circuit/js/pw/infotip.js` hands it on. TracksDECK and
 RhythmDECK don't use `loadstep.js`; both take a pack dropped anywhere and name the other DECK for the other kind of pack.
 
+## iPhone and iPad (29 Dec 2026)
+
+Ian's iPad greyed out `.circuittrackspack` files in TracksDECK. Every iOS browser is WebKit, which turns `accept` into system
+file types and drops endings it doesn't know; `.circuittrackspack,.zip` became "zips only". `js/filepick.js` takes such a list off
+the input on iOS and keeps it in `data-accept`, which `loadstep.js` reads for its messages. Computers keep the filter. Both DECKs
+import it themselves. A new page without `loadstep.js` has to as well. Circuit2m8 and Circuit2MPC never had
+a list, so their pages weren't touched. Test: `node tests/filepick_check.cjs` (imitates an iPad; the real picker is Ian's to try).
+
 ## A new tool page
 
 Use `<label class="drop" id="drop"><input type="file" accept="..."> ...`, add the script tag, send `loaded` after a good load, and
