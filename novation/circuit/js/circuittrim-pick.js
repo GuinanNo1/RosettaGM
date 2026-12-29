@@ -3,7 +3,7 @@
 // js/packmerge.js; the page around it is js/circuittrim.js.
 import { loadPack } from './pack.js?v=20261227m';
 import { readSounds, planMerge, addsTo, projectNeeds, chosenName, typedName, PROJECT_SLOTS } from './packmerge.js?v=20261227n';
-import { setupPreview } from './circuittrim-play.js?v=20261227p';
+import { setupPreview } from './circuittrim-play.js?v=20261229br';
 import { PROJECT_COLOURS } from './convert.js';
 
 const PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';

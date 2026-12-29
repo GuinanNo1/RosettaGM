@@ -2,11 +2,11 @@
 // Circuit2m8 page. The conversion is in c2m8-core.js and m8-song.js (tests/m8_check.mjs), the player and download in m8-page.js.
 import { loadPack } from '../../../novation/circuit/js/pack.js';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
-import { renderJobs } from '../../../novation/circuit/js/c2c/render.js?v=20261226ph';
+import { renderJobs } from '../../../novation/circuit/js/c2c/render.js?v=20261229br';
 import { analyse, wavInfo, planRenders, useRenders, MODES } from '../../../native-instruments/maschine/js/c2ms-core.js?v=20261224dc';
 import { PPQ as CPPQ } from '../../../novation/circuit/js/song.js';
 import * as S from '../../../akai/mpc/js/mpc-sounds.js?v=20261226f';
-import * as C from './c2m8-core.js?v=20261229lv';
+import * as C from './c2m8-core.js?v=20261229br';
 import { $, esc, some, say, PLAY_ICON, getSounds, getFile, Player, Buttons, playList, counts, download, title, breathe } from './m8-page.js?v=20261228e';
 
 $('#version').textContent = `v${C.VERSION}`;
@@ -95,7 +95,7 @@ async function update() {
     const jobs = planRenders(an, new Set(an.tracks.filter(fromPatch).map((t) => t.index)));
     let renders = null;
     if (jobs.length) {
-      engine ??= await import('../../../novation/circuit/js/pw/engine.js?v=20261226ph');
+      engine ??= await import('../../../novation/circuit/js/pw/engine.js?v=20261229br');
       renders = useRenders(jobs, await renderJobs(jobs, { engine, cache, onProgress: (d, n) => { if (mine === turn) say('#play-status', `Rendering the synths from their patches: ${d} of ${n}…`); } }));
       if (mine !== turn) return;
     }

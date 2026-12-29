@@ -265,6 +265,7 @@ const tableDb = (rows, v) => {
 // hardware (js/pw/shapers.js). The engine's signal at the shaper peaks at `ref` for one full-level
 // sine voice, which is where the measured curve reaches its ends; louder signals (chords, Pre FX
 // boost) carry on past them along the curve's end slope, levelling off.
+// The filter drive's bit reducer (type 5) is stairs, so it has a law instead (bitReducer below).
 // Distortion Compensation only changes the level (calibration set 4, diode at 96: +10.9 dB at 0,
 // +4.8 at 64, -7.2 at 127, against the default 100). Measured at one setting only: scaled with
 // the distortion level here.
@@ -273,8 +274,17 @@ const COMP_DB = [[0, 10.9], [64, 4.8], [100, 0], [127, -7.2]];
 // hardware has headroom (calibration set 6: valve drive at 25 with Pre FX +8 dB adds no loss). The
 // signal goes in at 1 / SHAPER_HEADROOM and the curve is stretched to match.
 const SHAPER_HEADROOM = 4;
+// The filter drive's bit reducer at a setting of 1 to 127, for an input that peaks at 1 for one
+// full-level sine: it clips there, then goes to steps of 0.01024 a setting. It gives the steps of
+// calibration set 4 (32, 64, 96, 127) and, at 103 with Pre FX +3 dB, the square wave of a recorded
+// Circuit Tracks (29 Dec 2026). Blending two measured stairs, or carrying on along the slope of a
+// step, does neither. TraxVST has the same law (vst/core/synth.cpp updateShaper).
+export function bitReducer(x, level) {
+  const w = 0.01024 * level;
+  return Math.sign(x) * (Math.floor(Math.min(Math.abs(x), 1) / w) + 0.5) * w * (1 - 0.00255 * level);
+}
 const curveCache = new Map();
-function shaperCurve(kind, type, level, ref, gainDb = 0) {
+export function shaperCurve(kind, type, level, ref, gainDb = 0) {
   const key = `${kind}|${type}|${level}|${ref}|${gainDb.toFixed(2)}`;
   if (curveCache.has(key)) return curveCache.get(key);
   const rows = SHAPERS[kind][type] ?? SHAPERS[kind][0];
@@ -298,6 +308,7 @@ function shaperCurve(kind, type, level, ref, gainDb = 0) {
   const n = 4096, c = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const x = (((i / (n - 1)) * 2 - 1) * SHAPER_HEADROOM) / ref;
+    if (kind === 'drive' && Number(type) === 5 && level > 0) { c[i] = bitReducer(x, level) * ref * g; continue; }
     let v = at(x);
     // Past the measured range carry on along the end slope (calibration set 5: the valve drive
     // at 25 stays this straight with Pre FX +8 dB), levelling off well beyond it.
