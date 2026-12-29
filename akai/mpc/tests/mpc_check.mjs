@@ -247,11 +247,15 @@ async function circuit(file, only, rendered = true) {
     const { song, warnings } = await C.buildSong(an, r, { info, wav: (s) => wavs.get(s), get, gm, kit }), got = new Map();
     for (const p of song.parts) if (p.id === 'drums') for (const x of p.pads) got.set(x.track, [p.gain + x.gain, x.pan]); else got.set(p.track, [p.gain, p.pan]);
     const base = got.get(4)[0];
+    if (!kit) for (const t of got.keys()) {
+      const vels = new Set(song.sequences.flatMap((q) => q.notes[`t${t}`].map((n) => n.velocity))), want = new Set(r.groups[t].notes.map((n) => (t < 4 ? n[2] : C.sampleVelocity(n[2]))));
+      check(vels.size > 0 && [...vels].every((v) => want.has(v)), `Tracks velocities of track ${t + 1}: ${[...vels]}`);
+    }
     for (const [t, [gain, pan]] of got) check(Math.abs(gain - base - (L[t] ? 20 * Math.log10(L[t] / 100) : -40)) < 0.05 || gain === -40, `Tracks mixer: level of track ${t + 1}${kit ? ', one kit' : ''} (${(gain - base).toFixed(1)} dB)`), check(Math.abs(pan - X[t] / 127) < 1e-6, `Tracks mixer: pan of track ${t + 1}`);
     check(got.size === 7 && warnings.some((w) => w.startsWith('Drum 3 is at level 0')), `Tracks mixer: ${got.size} tracks and a warning`);
   }
 }
-for (let v = 8; v < 128; v++) check(Math.abs(40 * Math.log10(C.rhythmVelocity(v) / 127) - 20 * Math.log10(v / 127)) < 0.25, `Rhythm velocity ${v} is as loud`);
+for (let v = 8; v < 128; v++) check(Math.abs(40 * Math.log10(C.sampleVelocity(v) / 127) - 20 * Math.log10(v / 127)) < 0.25, `a sample at velocity ${v} is as loud`);
 const extra = files.length ? files : [];
 for (const f of [path.join(repo, 'novation/circuit/undefined/ui.circuittrackspack'), path.join(repo, 'novation/circuit/undefined/mutes.circuittrackspack')]) if (fs.existsSync(f)) await circuit(f);
 for (const f of extra) {

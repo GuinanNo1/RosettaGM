@@ -2,6 +2,7 @@
 
 | Tool | Version | Date | What changed |
 |---|---|---|---|
+| Circuit2MPC | 0.4.5 | 29 Dec 2026 | Circuit Tracks projects: soft drum hits are as loud as on the Tracks (they were too quiet: velocity 64 by 6 dB beside 127). Synth and MIDI tracks, and Circuit Rhythm projects, are unchanged. |
 | Circuit2MPC | 0.4.4 | 29 Dec 2026 | Circuit Tracks projects: each track's level and pan come from the project's mixer (every track was at level 100, centred). Projects that leave the mixer alone, and Circuit Rhythm projects, are unchanged. |
 | Circuit2MPC | 0.4.3 | 29 Dec 2026 | Renders of Circuit Tracks patches with the Bit Reducer as filter drive use TracksDECK 0.39.4's, which follows a recording of the hardware. The rest is unchanged. |
 | Circuit2MPC | 0.4.2 | 29 Dec 2026 | Circuit Rhythm projects: quiet tracks and soft notes are as loud beside the others as on the Rhythm (they were too quiet: a track at level 40 by 8 dB). Circuit Tracks projects are unchanged. |

@@ -10,7 +10,7 @@ import { PPQ, noteForPad, safeName } from './mpc-format.js?v=20261226f';
 import { tidy } from './mpc-song.js?v=20261226f';
 import { levelTo, limiterFor } from './mpc-level.js?v=20261226f';
 
-export const VERSION = '0.4.4';
+export const VERSION = '0.4.5';
 export { defaultName, samplesUsed };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // The groups start here; then the whole mix is measured and every group moves by the same amount, to peak at PEAK dBFS.
@@ -31,15 +31,16 @@ const gmNames = (gm) => Object.fromEntries(gm.programs.map((p) => [String(p.prog
 export const tracksOf = (an, info, gm, opts = {}) => readTracks(an, info, { ...opts, zones: gmNames(gm) });
 
 const RELEASE_CUT = 0.03;
-// On a Circuit Rhythm level and velocity are both straight gains (docs/circuit-rhythm-calibration.md). An MPC's velocity is taken as squared, as are
-// the previews, mpc-level.js and m8-song.js, so a Rhythm note gets the velocity that is as loud there: 48 becomes 78. Tracks notes stay as they are.
-export const rhythmVelocity = (v) => clamp(Math.round(127 * Math.sqrt(v / 127)), 1, 127);
+// A sample's velocity is a straight gain, on the Circuit Rhythm and on the Tracks' drums (docs/circuit-rhythm-calibration.md, pw/mixlaws.js). An MPC's
+// is taken as squared, as are the previews, mpc-level.js and m8-song.js, so these notes get the velocity that is as loud there: 64 becomes 90.
+// The Tracks' synths do square it (pw/engine.js), so their notes, and the MIDI tracks', stay as they are.
+export const sampleVelocity = (v) => clamp(Math.round(127 * Math.sqrt(v / 127)), 1, 127);
 /**
  * -> a song for mpc-song.js. r: tracksOf()'s result; wav(slot): a pack sample's bytes; get(file): an EP_GM WAV; muted: Set of tracks;
  * kit: the unpitched tracks share one drum program, instead of one each as on the Circuit.
  */
 export async function buildSong(an, r, { info, wav, get, gm, muted = new Set(), kit = false, name }) {
-  const { pack } = an, vel = an.rhythm ? rhythmVelocity : (v) => v, parts = [], notesOf = new Map(), packSample = new Map(), gmZones = new Map(), warnings = [...r.warnings];
+  const { pack } = an, parts = [], notesOf = new Map(), packSample = new Map(), gmZones = new Map(), warnings = [...r.warnings];
   const sampleOf = (slot, loop, root) => {
     const key = `${slot}:${loop}:${root}`;
     if (!packSample.has(key)) {
@@ -54,7 +55,7 @@ export async function buildSong(an, r, { info, wav, get, gm, muted = new Set(), 
   const shared = { id: 'drums', name: 'Drums', kind: 'drum', pads: [], gain: GROUP_DB, pan: 0.5 };
   for (const [i, g] of r.groups.entries()) {
     if (!g.notes.length || muted.has(i)) continue;
-    const tr = g.track, own = mixer?.tracks[tr.index] ?? tr, level = clamp(20 * Math.log10(Math.max(1, own.level ?? 100) / 100), -40, 4), pan = clamp((own.pan ?? 64) / 127, 0, 1);
+    const tr = g.track, vel = g.gm || g.rendered ? (v) => v : sampleVelocity, own = mixer?.tracks[tr.index] ?? tr, level = clamp(20 * Math.log10(Math.max(1, own.level ?? 100) / 100), -40, 4), pan = clamp((own.pan ?? 64) / 127, 0, 1);
     if (own.level === 0) warnings.push(`${tr.label} is at level 0 in the Circuit's mixer, so it is almost silent here.`);
     const flat = !g.gm && !g.rendered && g.notes.every((n) => g.blocks.some((b) => b.root === n[1]));
     if (flat) {
