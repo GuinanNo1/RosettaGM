@@ -1,4 +1,4 @@
-# TraxVST: handoff (0.4 for testing, 27 Dec 2026)
+# TraxVST: handoff (0.4.1 for testing, 29 Dec 2026)
 
 **Called CircuitVST until 0.2.1** (Ian, 27 Dec: it emulates a Novation device, so it shouldn't carry its name). Names: TraxVST is this
 plugin, TraxMOVE its engine on the Ableton Move, MiniTrax the FM-1 firmware. Beside the name write "Plays Circuit Tracks and Rhythm packs".
@@ -100,6 +100,12 @@ is assumed: `circuit-rhythm-calibration.md`, "Effects". A Tracks pack renders ex
 - `CircuitVST Packs` folders still work, after `TraxVST Packs`. A saved pack that isn't where it was is looked for by name in the pack folder.
 - The Maschine+ setup page takes out the CircuitVST screens and plugin when it adds the new ones.
 - The code still says `cvst` / `CVST_` inside. It shows nowhere.
+
+## Bit Reducer (0.4.1, 29 Dec 2026)
+
+The filter drive's type 5 has a law instead of the measured curves, as TracksDECK 0.39.3's `bitReducer`: `Synth::updateShaper` in
+`core/synth.cpp`. Against Ian's recording of a Circuit Tracks (drive 103, Pre FX +3 dB) the two synths' balance is within half a dB and
+the even harmonics are gone. TraxMOVE 0.3.1 uses the same core. Change both together. **Not yet tried by Ian in the plugin.**
 
 ## Phaser (0.2.1, 27 Dec 2026)
 

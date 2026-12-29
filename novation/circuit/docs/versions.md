@@ -8,12 +8,12 @@ Each tool page shows its version next to its status badge, so you can tell which
 
 | Tool | Current | Shown as |
 |---|---|---|
-| MIDI2Circuit | 0.22 | alpha 0.22 |
+| MIDI2Circuit | 0.22.1 | alpha 0.22.1 |
 | MIDI2Rhythm | 0.32.2 | v0.32.2 (Ready on the overview card) |
-| Circuit2MIDI | 0.9.1 | alpha 0.9.1 |
-| Circuit2Circuit | 0.9.2 | For testing · v0.9.2 |
-| CircuitTrim | 0.8 | alpha 0.8 |
-| TracksDECK (was PatchWorker) | 0.39.2 | For testing · v0.39.2 (title line under the menu) |
+| Circuit2MIDI | 0.9.2 | alpha 0.9.2 |
+| Circuit2Circuit | 0.9.3 | For testing · v0.9.3 |
+| CircuitTrim | 0.8.1 | alpha 0.8.1 |
+| TracksDECK (was PatchWorker) | 0.39.3 | For testing · v0.39.3 (title line under the menu) |
 | RhythmDECK | 0.13 | For testing · v0.13 (title line under the menu) |
 | TracksMAKER, RhythmMAKER | – | Coming soon (placeholder pages) |
 
@@ -49,6 +49,7 @@ Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 - **0.1** (18 Dec 2026): first version (`rhythmdeck/`, `js/rhythmdeck.js`, `js/rd/`, `css/rhythmdeck.css`; test `tests/ui_rhythmdeck.cjs`; handoff `docs/rhythmdeck-handoff.md`). Opens a .circuitrhythmpack (RhythmDrumGM by default), plays its projects through the eight macros, playback modes, Reverse, Choke, mixer, FX and side chains, on a panel labelled like the Circuit Rhythm; Sample, Sample Mode, Note, Expanded Note, Velocity, Gate, Micro Step, Probability, Pattern Settings, Patterns, Mixer (Grid FX shown), FX, Side Chain, Tempo, Projects and Drum Pads views; Record; Save into the pack and Download pack (`writeRhythm` in `js/rhythm.js`, byte-identical on unedited projects). Shared changes: `js/song.js` `songOf(..., { sampleLocks })`, `js/pw/mixer.js` `rhythmShape` and 8-track mixes (TracksDECK and Circuit2MIDI unchanged).
 
 ## MIDI2Circuit
+- **0.22.1** (29 Dec 2026): the preview, with a pack's own patches: the filter drive's Bit Reducer follows a recording of a Circuit Tracks, as in TracksDECK 0.39.3. TracksGM's patches don't use it.
 - **0.22** (24 Dec 2026): bars follow the time signature most of the song is in, not the first one in the file (Ian's Wii Shop: 3/4 + 3/4 + 2/4, then 4/4); a note says so, and another says when the meter changes later in the song. See `docs/meter-handoff.md`.
 - **0.21.1** (24 Dec 2026): load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged.
 - **0.21** (16 Dec 2026): TracksGM v2 (`tracksgm/TracksGM_v2.circuittrackspack`: v1 with every mono patch set to poly) is the default pack; v1 stays downloadable on the TracksGM page.
@@ -82,6 +83,7 @@ Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:
 See `midi2rhythm/help.html` (Versions). 0.1–0.6 on 14 Nov 2026; 0.7 (15 Nov): Circuit packs as the song; 0.8: pack projects keep their layout; 0.9: drum Pitch to Tune, project colours; 0.10: scale-root fix for Tracks notes, scene mute recall copied; 0.11: pack colour names (wrong guess); 0.12: Components' real colour names; 0.13: Pack colour setting removed; 0.14: effects (presets and sends); 0.15: preset names; 0.16: preset tables shared with MIDI2Circuit (`js/fx.js`), packs unchanged; 0.17: Effects as step 5 with send sliders; 0.18: sidechain for all 8 tracks; 0.19: a kept layout keeps the source project's mix (FX, levels, pans, sends, sidechain); 0.20 (21 Nov): moved into RosettaGM, menu changes only; 0.21: Move tools in the menu; 0.22 (27 Nov): Decks & Makers in the menu; 0.23 (2 Dec): packs fit the 228.1 s sample limit, leaving out unused samples; 0.24 (2 Dec): a kept layout keeps a note repeated on several micro-steps of one step; 0.25 (3 Dec): a Tracks drum's Pitch reaches the Rhythm's Tune by semitones (`js/c2c/macros.js` `pitchToTune`), preview drum Pitch/Decay as measured (see help.html). 0.26 (10 Dec): every MIDI part shows its channel; Track column with 1-8 buttons pins a part to a Rhythm track (`cfg.track` in `js/m2r/engine.js` planTracks). 0.27 (10 Dec): re-arranged projects mute each track that has no notes in a scene (scene header byte 1) and switch Mute Recall on (tail +950). 0.28 (10 Dec): Track column moved next to Part, smaller buttons (shared `.trackbtns` in `css/app.css`), narrower activity and menus so the table fits in Advanced mode. 0.29 (10 Dec): shared MIDI reader fixes from MIDI2Circuit 0.19 (region tracks join; timing-less regions left out, named in the red box); with no hi-hat notes and at least an eighth of the drum hits on note 51, note 51 plays as a closed hi-hat (Ian chose Circuit Tracks and Rhythm only). 0.30 (18 Dec): Advanced base packs: another Rhythm pack in place of RhythmInstGM (slot N = GM program N, its slots 113-128 offered as a kit) and an added drum pack whose 16-slot blocks become kits, GM notes guessed from names (`js/m2r/basepack.js`). 0.31 (18 Dec): notes keep their timing by default (`arrangeRhythm` moveLimit 0); Advanced box "Let a few notes (up to 2%) move" restores the old 2% allowance; Auto rate keeps it (Ian heard Wii Shop notes off the beat, 1% moved).
 
 ## Circuit2Circuit
+- **0.9.3** (29 Dec 2026): Tracks → Rhythm renders and the preview: the filter drive's Bit Reducer follows a recording of a Circuit Tracks, as in TracksDECK 0.39.3. The rest is unchanged.
 - **0.9.2** (26 Dec 2026): Tracks → Rhythm renders of phaser patches use TracksDECK 0.39.2's measured phaser. The rest is unchanged.
 - **0.9.1** (24 Dec 2026): load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged.
 - **0.9** (19 Dec 2026): Tracks → Rhythm render coverage `pitchvel` (Advanced, 'One render per pitch, velocity and note length'; `coverage.js` VEL_BAND 16, a render per gate length (ms) held for exactly it, synth tracks One Shot via `prep.gatedTracks`; widens to `pitch`, also when renders run out of sample slots). All coverages: step velocity = 127 × ampVel(step) / ampVel(render) / scale (`coverage.js` ampVel = engine.js envVel for Env 1 Velocity; the Rhythm's velocity is linear), `scale` lifts a render whose loudest step is above its render velocity (`render.js` renderJobs). Prompted by Ian's Red Hot Car organ sounding different from TracksDECK. Untested on hardware.
@@ -96,6 +98,7 @@ See `circuit2circuit/help.html` (Versions).
 - **0.1** (2 Dec 2026): first test version: Circuit Tracks → Circuit Rhythm (layout and mix kept, drums with the pack's own samples, synth patches rendered in the browser with TracksDECK's engine and played Gated, coverage per octave / patch / pitch, mono line with Tune locks, sample-limit fitting).
 
 ## Circuit2MIDI
+- **0.9.2** (29 Dec 2026): the preview: the filter drive's Bit Reducer follows a recording of a Circuit Tracks, as in TracksDECK 0.39.3. The rest is unchanged.
 - **0.9.1** (24 Dec 2026): load step and help, see `docs/load-step-handoff.md`: a file dropped anywhere on the page loads, a wrong kind of file gets a message with links, the load box shrinks to one line after a load, long help is behind i buttons. The conversion is unchanged.
 - **0.9** (3 Dec 2026): the preview: Circuit Tracks drums play with their Pitch and Decay as measured in calibration set 9 (3 Dec 2026): Pitch is a playback speed of 0.25 + 0.75 × value / 64 (−24 to +9.55 semitones; the old curve put −12 at 32, the real figure is −8.1), Decay the measured fade times on a sine (the old figures came from a kick that fades by itself). `js/pw/mixlaws.js` `drumRate`, `drumDecaySeconds`. Automation recorded in patterns shorter than 32 steps now plays on the right steps: a position is a sixth of a step in every pattern (confirmed on the Tracks, 3 Dec 2026; `js/vendor/ncs.js` assumed 192 / length positions per step). The MIDI file is unchanged.
 - **0.8** (27 Nov 2026): menu's Patch Editors group renamed Decks & Makers (TracksDECK, was PatchWorker; TracksMAKER, RhythmDECK, RhythmMAKER coming soon). Tool unchanged.
@@ -108,6 +111,7 @@ See `circuit2circuit/help.html` (Versions).
 - 0.1 (8 Nov 2026): first alpha.
 
 ## CircuitTrim (was PackTrim)
+- **0.8.1** (29 Dec 2026): playing a project: the filter drive's Bit Reducer follows a recording of a Circuit Tracks, as in TracksDECK 0.39.3. The rest is unchanged.
 - **0.8** (27 Dec 2026): ▶ on every project, in its pack and in the new pack's list, plays it (Ian): from its first scene, on TracksDECK's or RhythmDECK's player, which is only fetched at the first ▶ (`js/circuittrim-play.js`). A Tracks project's MIDI tracks play stand-in sounds; Grid FX aren't heard. Merged packs work on the Circuit Tracks and the Circuit Rhythm (Ian, 27 Dec).
 - **0.7.1** (27 Dec 2026): rename the projects in the new pack (Ian: many are just called User Session): click a name in the list; the name goes in the pack and in the project file. The list shows each project's BPM too. The page says that packs merge only for one machine, Tracks with Tracks or Rhythm with Rhythm (Ian). Page title "Trim and Merge Circuit Tracks or Rhythm packs" (Ian).
 - **0.7** (27 Dec 2026): choose projects and merge packs (Ian), Advanced only. Keep: "Chosen projects, also from other packs" (or Merge with another pack…) turns the project list into buttons, as in Circuit2FM1: click a project in or out, add packs for the same Circuit, set the order with arrows. Shows the sample time and sample slots left on that Circuit and what each project would add, and lists the samples that don't fit. Sounds are placed in new slots, the projects renumbered to match, and the same sample stored once. `js/packmerge.js`, `js/circuittrim-pick.js`; handoff `docs/circuittrim-merge-handoff.md`; tests `tests/packmerge.mjs`, `tests/ui_circuittrim_merge.cjs`. Not yet tried on the hardware. Every project and Only project N are unchanged.
@@ -120,6 +124,7 @@ See `circuit2circuit/help.html` (Versions).
 - 0.1 (10 Nov 2026): first alpha.
 
 ## TracksDECK (was PatchWorker)
+- **0.39.3** (29 Dec 2026): the filter drive's Bit Reducer (type 5) matches a recording of a Circuit Tracks. It clips at one full-level sine, then has steps of 0.01024 × the setting (`bitReducer` in `js/pw/engine.js`). Before, a setting between two measured ones mixed two staircases, and louder signals (Pre FX boost, chords) carried on up the slope of a step: too loud, with even harmonics the Circuit doesn't have. The Distortion effect and the other drive types are unchanged. Test `tests/bitreducer_check.mjs`. TraxVST 0.4.1 and TraxMOVE 0.3.1 have the same law.
 - **0.39.2** (26 Dec 2026): the phaser matches recordings of a Circuit Tracks: six all-passes a side with feedback, the left and right sides swept against each other. The old one swept four times too fast (0.0013 × Rate² Hz, read off a level wobble with four peaks a cycle), on four stages, without feedback and the same on both sides. The rate is now 0.0003177 × Rate² Hz, as the chorus; 0 stands still. `js/pw/phaser-worklet.js` (an AudioWorklet, loaded when a patch uses the phaser), `phaserShape()` in `js/pw/engine.js`; test `tests/phaser_check.mjs`. How Delay moves the sweep was only recorded at Depth 64; elsewhere it is assumed.
 - **0.39.1** (24 Dec 2026): a Circuit Rhythm pack dropped on the page gets a message naming RhythmDECK.
 Called PatchWorker up to 0.29; the entries below 0.30 use the old name and paths (`patchworker/`, `js/patchworker.js`, `css/patchworker.css`).

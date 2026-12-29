@@ -9,7 +9,7 @@ import {
 import { writeSMF } from './midiwrite.js';
 import { GM_NAMES } from './midifile.js';
 import { PROJECT_COLOURS } from './convert.js';
-import { Player } from './player.js?v=20261203drum';
+import { Player } from './player.js?v=20261229br';
 import { putHandoff } from './handoff.js';
 
 const $ = (id) => document.getElementById(id);

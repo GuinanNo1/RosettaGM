@@ -1,7 +1,7 @@
 # TraxMOVE for Schwung: handoff
 
 A module for [Schwung](https://github.com/charlesvestal/schwung) that plays Circuit Tracks and Circuit Rhythm packs on an
-Ableton Move: both synths, samples, mixer, effects, projects and scene chains, in time with Move. Version 0.3, 27 Dec 2026;
+Ableton Move: both synths, samples, mixer, effects, projects and scene chains, in time with Move. Version 0.3.1, 29 Dec 2026;
 called CircuitGM until 0.1.1 (module id `circuitgm`, now `traxmove`: Schwung sees a new module, so take the old one out).
 **Nothing here has run on a real Move yet.** The study before it: `tracks-synth-schwung.md`.
 
@@ -24,6 +24,10 @@ called CircuitGM until 0.1.1 (module id `circuitgm`, now `traxmove`: Schwung see
   MIDI channel) or Drums (pads from C1). Track knobs show 0-127; choosing another project puts them back.
 - The state Schwung saves with a Set: pack path, project and what was changed. A missing pack is named on the screen and
   its path kept.
+
+## Bit Reducer (0.3.1, 29 Dec 2026)
+
+The Tracks synths' Bit Reducer filter drive follows a recording of the hardware (`traxvst-handoff.md`).
 
 ## The Rhythm's effects (0.3, 27 Dec 2026)
 

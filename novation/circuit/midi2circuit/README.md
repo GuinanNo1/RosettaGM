@@ -1,4 +1,4 @@
-# CircuitGM MIDI to Circuit Converter (MIDI2Circuit), alpha 0.22
+# CircuitGM MIDI to Circuit Converter (MIDI2Circuit), alpha 0.22.1
 
 **Try it:** https://guinanno1.github.io/RosettaGM/novation/circuit/midi2circuit/
 
