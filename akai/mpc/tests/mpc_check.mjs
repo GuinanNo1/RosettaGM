@@ -217,6 +217,8 @@ async function circuit(file, only, rendered = true) {
     if (!song.parts.length) continue;
     const total = song.order.reduce((n, o) => n + o.repeats * Object.values(song.sequences[o.sequence].notes).reduce((k, x) => k + x.length, 0), 0), all = r.groups.reduce((n, g) => n + g.notes.length, 0);
     const { peak, loud } = measure(song);
+    // A Rhythm's levels and velocities are straight gains, and a velocity counts as squared in our projects.
+    if (an.rhythm) for (const p of song.parts) check(Math.abs(p.gain - song.parts[0].gain - 20 * Math.log10(Math.max(1, an.tracks[p.track].level) / Math.max(1, an.tracks[song.parts[0].track].level))) < 0.05, `${name}: ${p.name} is as loud as on the Rhythm`);
     check(peak <= -2.9 && (peak > -3.1 || song.parts.some((p) => p.gain > 5.9)), `${name}: the mix peaks at ${peak.toFixed(1)} dBFS`);
     console.log(`${name}: peak ${peak.toFixed(1)}, loudest 3 s ${loud.toFixed(1)} dBFS, limiter +${song.limiter.gain} dB`);
     check(total >= all * 0.98 && total <= all, `${name}: ${total} of ${all} notes in the sequences`);
@@ -235,6 +237,7 @@ async function circuit(file, only, rendered = true) {
     check(G.timeline(song).starts.length === an.sections.length && spots(less, () => true) === spots(song, (x) => x.track !== gone && !(x.play === at && x.track === off)), `${name}: muting a cell and a track`);
   }
 }
+for (let v = 8; v < 128; v++) check(Math.abs(40 * Math.log10(C.rhythmVelocity(v) / 127) - 20 * Math.log10(v / 127)) < 0.25, `Rhythm velocity ${v} is as loud`);
 const extra = files.length ? files : [];
 for (const f of [path.join(repo, 'novation/circuit/undefined/ui.circuittrackspack'), path.join(repo, 'novation/circuit/undefined/mutes.circuittrackspack')]) if (fs.existsSync(f)) await circuit(f);
 for (const f of extra) {
