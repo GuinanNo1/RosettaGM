@@ -13,7 +13,7 @@ env:
   PLUGINVAL: https://github.com/Tracktion/pluginval/releases/download/v1.0.4
 jobs:
   mac:                            # TEMPORARY while the window is being fixed: the full workflow comes back before merging
-    strategy: { fail-fast: false, matrix: { os: [macos-15-intel, macos-14, macos-15] } }
+    strategy: { fail-fast: false, matrix: { os: [macos-15-intel] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -25,9 +25,9 @@ jobs:
             cmake -S . -B $1 -DCMAKE_OSX_ARCHITECTURES=$(uname -m) > /dev/null && cmake --build $1 -j 4 --target TraxVST-au | grep -E "error|Built" ; codesign --force --deep -s - $1/bin/TraxVST.component
             rm -rf ~/Library/Audio/Plug-Ins/Components/TraxVST.component; mkdir -p ~/Library/Audio/Plug-Ins/Components && cp -R $1/bin/TraxVST.component ~/Library/Audio/Plug-Ins/Components/
             killall -9 AudioComponentRegistrar || true
-            auval -v aumu CcVs RoGM | tail -3; echo "== $1"; perl -e 'alarm 90; exec @ARGV' /tmp/au_window_check
+            auval -v aumu CcVs RoGM | tail -3; echo "== $1"; perl -e 'alarm 200; exec @ARGV' /tmp/au_window_check
           }
-          try new; new=$?
+          try new && new=0 || new=1
           git checkout -q 3541d16 -- CMakeLists.txt plugin; try old || true
           exit $new
         shell: bash

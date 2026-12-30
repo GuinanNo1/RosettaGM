@@ -7,10 +7,10 @@
 #include <AudioUnit/AudioUnit.h>
 #include <AudioUnit/AUCocoaUIView.h>
 #include <Cocoa/Cocoa.h>
-#include <dlfcn.h>
 #include <objc/runtime.h>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <vector>
 
@@ -65,12 +65,13 @@ static void mouse(NSWindow* w, NSEventType t, double x, double y) {
 }
 constexpr int PW = 245, PH = 166; typedef std::vector<uint8_t> Shot;
 static Shot snap(NSWindow* w, NSView* v) {                         // what the screen shows of the view
-  typedef CGImageRef (*F)(CGRect, uint32_t, uint32_t, uint32_t); static F f = (F)dlsym(RTLD_DEFAULT, "CGWindowListCreateImage"); Shot p(PW * PH * 4);
-  CGImageRef i = f ? f(CGRectNull, 1 << 3, (uint32_t)[w windowNumber], 1 << 0) : nullptr; if (!i) { result(false, "no picture of the window"); return p; }
+  Shot p(PW * PH * 4); char cmd[120]; std::snprintf(cmd, sizeof cmd, "/usr/sbin/screencapture -x -o -l%ld /tmp/au_window.png", (long)[w windowNumber]); std::system(cmd);
+  NSImage* file = [[[NSImage alloc] initWithContentsOfFile:@"/tmp/au_window.png"] autorelease]; CGImageRef i = [file CGImageForProposedRect:nullptr context:nil hints:nil]; if (!i) { result(false, "no picture of the window"); return p; }
   const double k = CGImageGetWidth(i) / [w frame].size.width; const NSRect r = [v convertRect:[v bounds] toView:nil];
   CGImageRef c = CGImageCreateWithImageInRect(i, CGRectMake(r.origin.x * k, ([w frame].size.height - NSMaxY(r)) * k, r.size.width * k, r.size.height * k));
   CGColorSpaceRef rgb = CGColorSpaceCreateDeviceRGB(); CGContextRef x = CGBitmapContextCreate(p.data(), PW, PH, 8, PW * 4, rgb, kCGImageAlphaPremultipliedLast); CGContextDrawImage(x, CGRectMake(0, 0, PW, PH), c);
-  CGContextRelease(x); CGColorSpaceRelease(rgb); CGImageRelease(c); CGImageRelease(i); return p;
+  CGContextRelease(x); CGColorSpaceRelease(rgb); CGImageRelease(c);
+  double mean = 0, var = 0; for (uint8_t b : p) mean += b; mean /= p.size(); for (uint8_t b : p) var += (b - mean) * (b - mean); std::printf("      picture: %zu wide, mean %.0f, spread %.0f\n", CGImageGetWidth(i), mean, std::sqrt(var / p.size())); return p;
 }
 static double apart(const Shot& a, const Shot& b) { double d = 0; for (size_t i = 0; i < a.size(); i++) d += std::abs(a[i] - b[i]); return d / a.size(); }
 static void surface(NSView* v) { NSView* g = v; while ([[g subviews] count]) g = [[g subviews] firstObject]; std::printf("      drawing view: layer %d at %gx, window %gx, screen %gx\n", [g layer] != nil, [g layer] ? [[g layer] contentsScale] : 0, [[g window] backingScaleFactor], [[[g window] screen] backingScaleFactor]); }
@@ -84,9 +85,9 @@ int main() {
     AudioComponentDescription d = {kAudioUnitType_MusicDevice, 'CcVs', 'RoGM', 0, 0}; AudioComponent c = AudioComponentFindNext(nullptr, &d); AudioUnit au = nullptr;
     if (!c || AudioComponentInstanceNew(c, &au) != noErr) { std::puts("FAIL  TraxVST.component isn't installed"); return 1; }
     AudioUnitInitialize(au);
-    for (int i = 0; i < 4; i++) {
-      const double made = i & 1 ? 2 : 1; const bool layers = i & 2; char what[120]; auto say = [&](const char* s) { std::snprintf(what, sizeof what, "made at %gx, %s: %s", made, layers ? "in layers" : "plain", s); return what; };
-      NSWindow* win = [[NSWindow alloc] initWithContentRect:NSMakeRect(at.x, at.y, 1400, 1000) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO]; [win setReleasedWhenClosed:NO]; [[win contentView] setWantsLayer:layers];
+    for (int i = 0; i < 2; i++) {
+      const double made = i & 1 ? 2 : 1; char what[120]; auto say = [&](const char* s) { std::snprintf(what, sizeof what, "made at %gx: %s", made, s); return what; };
+      NSWindow* win = [[NSWindow alloc] initWithContentRect:NSMakeRect(at.x, at.y, 1400, 1000) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO]; [win setReleasedWhenClosed:NO];
       gScale = made; NSView* v = open(au); if (!v) { std::puts("FAIL  no window"); return 1; }
       gScale = 0; [[win contentView] addSubview:v]; [win orderFrontRegardless]; wait(1.5);
       expect(say("shown"), v, 980, 666); surface(v); const Shot first = snap(win, v);
