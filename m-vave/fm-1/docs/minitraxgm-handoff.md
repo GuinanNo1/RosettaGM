@@ -28,6 +28,10 @@ Needs a `fm1-minitrax` checkout with submodules, built with `./build.sh --host`;
 
 Bump the version in the data, the page and `js/minitraxgm-pack.js` (`V` is the cache tag of clips and data).
 
+**0.2 (30 Dec 2026):** 57 sounds were on engines MiniTraxFM left out and are remade on knit: `make_minitraxgm_knit.py`, then
+`refresh_minitrax_base.mjs` (the user presets), `make_minitraxgm_previews.py --only ...` and the demo. Don't run `make_minitraxgm.py`
+for those again: its recipes still name the old engines. A sound can have `more`: [parameter number, value] pairs past `order`.
+
 ## Found out
 
 - **Only three drum tracks sound at once.** `NDL` is 3 in `app/engine.c`: a fourth kit track is silent, with no message. A ct2mtx

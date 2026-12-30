@@ -26,18 +26,17 @@ def lib():
             sys.exit(f"no host build in {MINITRAX}: run ./build.sh --host there (or set MINITRAX)")
         so = os.path.join(tempfile.mkdtemp(), "mtx.so")
         src = [os.path.join(HERE, "mtx_synth.c")] + [os.path.join(app, "dsp", f + ".c") for f in (
-            "synth", "drumline", "d909", "digisophie", "sample", "bass303")]
+            "synth", "circuit", "efx", "drumline", "d909", "digisophie", "sample", "bass303")]
+        src = [f for f in src if os.path.exists(f)]    # (a firmware has some of these: MiniTraxFM left the last ones out)
         subprocess.run(["cc", "-O2", "-w", "-std=gnu11", "-shared", "-fPIC", "-DPLAT_HOST", "-I" + os.path.join(app, "dsp"),
                         "-I" + app, "-I" + os.path.join(MINITRAX, "base", "include"),
                         "-I" + os.path.join(app, "build", "gen"), "-o", so, *src, "-lm"], check=True)
         _lib = ctypes.CDLL(so)
-        _lib.preset_name.restype = ctypes.c_char_p
-        _lib.preset_par.restype = ctypes.POINTER(ctypes.c_uint8)
     return _lib
 
 
-def render(par, notes, secs, o2fine=64):
-    """par: the sound's bytes; notes: (start s, length s, note, velocity); (frames, 2) floats, dry"""
+def render(par, notes, secs, o2fine=64, more=()):
+    """par: the sound's bytes; more: (parameter, value) pairs on top; notes: (start s, length s, note, velocity); (frames, 2) floats, dry"""
     ev = []
     for t, d, n, v in notes:
         ev += [(int(t * SR), 1, n, v), (int((t + d) * SR), 0, n, 0)]
@@ -45,8 +44,9 @@ def render(par, notes, secs, o2fine=64):
     a = np.array([(t, n, v) for t, _, n, v in ev], dtype=np.int32)
     fr = int(secs * SR)
     l, r = np.zeros(fr, np.float32), np.zeros(fr, np.float32)
-    p = np.asarray(par, dtype=np.uint8)
+    p, x = np.asarray(par, dtype=np.uint8), np.array(more, dtype=np.int32).reshape(-1, 2)
     f = ctypes.POINTER(ctypes.c_float)
-    lib().render(p.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)), int(o2fine),
+    lib().render(p.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)), len(p),
+                 x.ctypes.data_as(ctypes.POINTER(ctypes.c_int)), len(x), int(o2fine),
                  a.ctypes.data_as(ctypes.POINTER(ctypes.c_int)), len(a), l.ctypes.data_as(f), r.ctypes.data_as(f), fr)
     return np.stack([l, r], 1)

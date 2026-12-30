@@ -12,14 +12,16 @@ const check = (ok, what) => { console.log(`${ok ? 'ok    ' : 'FAILED'} ${what}`)
 
 (async () => {
   const F = await import('../js/mtx-format.js');
+  const { Firmware } = await import('../circuit2minitrax/js/firmware.js'), S = await import('../circuit2minitrax/js/standard.js');
+  const wasm = fs.readFileSync(path.join(__dirname, '../circuit2minitrax/standard.wasm'));
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   for (const scheme of out ? ['light', 'dark'] : ['light']) {
     const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: 1180, height: 900 }, deviceScaleFactor: out ? 2 : 1 }), p = await ctx.newPage(), errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
     p.on('response', (r) => { if (r.status() >= 400 && r.url().includes('localhost')) errors.push(`${r.status()} ${r.url()}`); });
     const save = async () => { const [d] = await Promise.all([p.waitForEvent('download'), p.click('#build')]); return { name: d.suggestedFilename(), at: await d.path() }; };
-    const read = (f) => F.readMtx(new Uint8Array(fs.readFileSync(f)).buffer);
-    const has = (m) => [0, 1, 2].map((s) => (F.hasProject(m, s) ? 1 : 0)).join('');
+    const read = (f) => Firmware.start(wasm, S.readMtx(new Uint8Array(fs.readFileSync(f))));     // the file on a fresh FM-1
+    const names = (m) => [1, 2, 3].map((s) => m.project(s)).filter((x) => x !== null);
     await p.goto('http://localhost:8765/m-vave/fm-1/midi2minitrax/');
     await p.setInputFiles('#file', mids[0]);
     await p.waitForSelector('#step-save:not([hidden])');
@@ -29,27 +31,32 @@ const check = (ok, what) => { console.log(`${ok ? 'ok    ' : 'FAILED'} ${what}`)
     if (out) { await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: path.join(out, `page-${scheme}.png`), fullPage: true }); }
     await p.click('#play');
     await p.waitForSelector('#map .now', { timeout: 20000 });
+    const loud = await p.evaluate(async () => { const { Sound } = await import('../circuit2minitrax/js/player.js'); return Sound.ctx.state; });
+    check(loud === 'running', 'the firmware plays it');
     check((await p.textContent('#play')) === 'Stop', 'the preview plays and shows where it is');
     await p.click('#play');
     check(await p.locator('#map .now').count() === 0, 'the preview stops');
     await p.locator('[data-sound]').first().click();
     check(await p.locator('[data-sound].on').count() === 1, 'a sound plays');
-    const one = await save(), m = read(one.at), n = [0, 1, 2].filter((s) => F.hasProject(m, s)).length;
-    check(n >= 1 && Math.abs(new DataView(m.objects[1].buffer, m.objects[1].byteOffset).getUint16(20, true) / 10 - +(await p.inputValue('#tempo'))) < 0.06, `${one.name}: ${n} project(s), the tempo`);
+    await p.waitForFunction(() => !document.querySelector('.error:not(:empty)'), null, { timeout: 3000 });
+    await p.click('[data-sound].on');
+    await p.selectOption('[data-engine]', '0');
+    check(await p.locator('[data-engine]').first().inputValue() === '0', 'the basic synth can be picked');
+    await p.selectOption('[data-engine]', '1');
+    const one = await save(), m = await read(one.at), n = names(m).length;
+    check(/\.mtxpack$/.test(one.name) && n >= 1, `${one.name}: ${names(m).join(', ')}`);
     if (n < 3) {
       await p.click('#another');
       await p.setInputFiles('#file', mids[1] ?? mids[0]);
       await p.waitForSelector('#step-save:not([hidden])');
       check(+(await p.inputValue('#slot')) === n, 'the second song goes to the first empty project');
-      const two = await save(), m2 = read(two.at);
-      check(has(m2).startsWith('11'), `${two.name}: ${has(m2)}`);
-      check(Buffer.compare(Buffer.from(m.objects[2]), Buffer.from(m2.objects[2])) === 0, 'the first song is unchanged');
-      fs.copyFileSync(two.at, '/tmp/two-songs.mtx');
-      await p.reload();
-      await p.setInputFiles('#basefile', '/tmp/two-songs.mtx');
-      await p.waitForSelector('#drop-base.done');
-      check(/Holds projects 1/.test(await p.textContent('#base-status')), 'the file loads as a backup');
+      const two = await save(), m2 = await read(two.at);
+      check(names(m2).length > n && names(m2)[0] === names(m)[0], `${two.name}: ${names(m2).join(', ')}`);
     }
+    const old = path.join(__dirname, '../data/minitrax-base.mtx');                       // (a backup from an early MiniTraxFM)
+    await p.setInputFiles('#basefile', old);
+    await p.waitForSelector('#drop-base.done');
+    check(/Holds project 1/.test(await p.textContent('#base-status')), 'an .mtx file loads as a backup');
     await p.setInputFiles('#basefile', mids[0]);
     await p.waitForSelector('.droperr:not([hidden])');
     check(/MIDI file/.test(await p.locator('.droperr:not([hidden])').first().textContent()), 'a MIDI file in the backup box is turned away');

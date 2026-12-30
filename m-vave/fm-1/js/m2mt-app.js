@@ -3,10 +3,12 @@
 import { parseMidi, inMainMeter, meterWarnings, collapsedNote, meterName, barQuarters, noteName, GM_NAMES } from '../../../novation/circuit/js/midifile.js?v=20261224mt';
 import { setupMode } from '../../../novation/circuit/js/mode.js';
 import { SongPreview } from '../../../native-instruments/maschine/js/m2mid/preview.js?v=20261207s';
-import { VERSION, SYNTHS, DRUMS, defaultAssign, defaultProgram, defaultMix, partsOn, drumTarget, arrange, arrangedEvents, buildMtx, emptyBase, cloneMtx } from './m2mt-core.js?v=20261230a';
-import { readMtx, writeMtx, hasProject, bankOf } from './mtx-format.js?v=20261224b';
+import { VERSION, SYNTHS, DRUMS, defaultAssign, defaultProgram, defaultMix, partsOn, drumTarget, arrange, fromBlock, buildMtx, emptyBase, cloneMtx } from './m2mt-core.js?v=20261230b';
+import { finish, trackPairs, patchBytes, projectName, CIRCUIT_TRACKS } from './m2mt-fw.js?v=20261230b';
+import { Sound } from '../circuit2minitrax/js/player.js';
+import { readMtx, hasProject, bankOf } from './mtx-format.js?v=20261230b';
 
-const V = '20261224a';
+const V = '20261230b';
 const PLAY_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
 const STOP_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8"/></svg>';
 const COLOURS = ['--s1', '--s2', '--m1', '--m2', '--dr', '--dr', '--dr'];
@@ -19,19 +21,24 @@ const some = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 $('#version').textContent = `v${VERSION}`;
 setupMode('m2mt');
 
-const state = { song: null, name: '', assign: {}, picked: [null, null, null, null], mix: null, drumMap: {}, base: null, baseName: '', blank: null, r: null, songs: {} };
+const state = { song: null, name: '', assign: {}, picked: [null, null, null, null], mix: null, drumMap: {}, circuit: [true, true, false, false], base: null, baseName: '', blank: null, r: null, songs: {}, made: {} };
 const get = (f) => fetch(`../data/${f}?v=${V}`).then((r) => { if (!r.ok) throw new Error(`${f} could not be loaded; reload the page.`); return r; });
 const ready = Promise.all([get('minitraxgm.json').then((r) => r.json()), get('minitraxgm-kit.json').then((r) => r.json()), get('minitrax-base.mtx').then((r) => r.arrayBuffer())])
   .then(([gm, kit, blank]) => { state.gm = gm; state.kit = kit; state.blank = readMtx(blank); });
+// The firmware and the Circuit patches: only once a song is there.
+let engine = null;
+const firmware = () => engine ??= Promise.all([get('../circuit2minitrax/standard.wasm').then((r) => r.arrayBuffer()), get('../../../novation/circuit/tracksgm/tracksgm_v2_patches.json').then((r) => r.json())])
+  .then(([wasm, p]) => { state.patches = p.patches.map((x) => patchBytes(x.data)); return wasm; }).catch((e) => { engine = null; throw e; });
 ready.catch((e) => fail('#load-status', e.message));
 function fail(where, text) { const p = $(where); p.textContent = text; p.classList.add('error'); }
 function say(where, text) { const p = $(where); p.textContent = text; p.classList.remove('error'); }
 
 // ---------- one sound at a time ----------
 const preview = new SongPreview();
-let clip = null, lit = null;
+let clip = null, lit = null, fm1 = null, clock = 0;
 function stopAll() {
   preview.stop();
+  clearInterval(clock); fm1?.stop(); fm1 = null;
   if (clip) { clip.pause(); clip = null; }
   if (lit) { if (lit.id === 'play') lit.textContent = 'Play preview'; else { lit.innerHTML = PLAY_ICON; lit.classList.remove('on'); } }
   lit = null;
@@ -51,6 +58,45 @@ async function playNotes(btn, tracks, ppq, tempo, opts = {}) {
   const mine = lit, beats = Math.max(1, ...tracks.flatMap((t) => t.events.map((e) => e.tick + e.dur))) / ppq + 1;
   const ok = await preview.start({ ppq, beats, tracks }, { tempo, ...opts, onEnd: () => { if (lit === mine) stopAll(); } }).catch(() => false);
   if (lit !== mine) { if (!lit) preview.stop(); } else if (!ok) stopAll();
+}
+// The projects of an arranged song with today's sounds on them. preview: alone in an empty FM-1, played once
+async function made(r, { preview = false } = {}) {
+  const wasm = await firmware(), at = preview ? r.projects.map((_, i) => i) : slots().slice(0, r.projects.length), sounds = [0, 1, 2, 3].map((k) => state.gm.sounds[programOf(k)]);
+  const { mtx, freed } = buildMtx(state.base && !preview ? cloneMtx(state.base) : emptyBase(state.blank), state.blank, { r, slots: at, sounds, order: state.gm.order, mix: state.mix, tempo: tempo(), loop: !preview && $('#loop').checked });
+  const tracks = sounds.map((sound, k) => (r.notes[k] ? trackPairs({ sound, patch: onCircuit(k) ? state.patches[programOf(k)] : null, level: state.mix[k].level }) : []));
+  const songs = { ...(preview ? {} : state.made), ...Object.fromEntries(at.map((s, i) => [s, { name: projectName(state.name, r.projects.length > 1 ? i + 1 : 0), tracks }])) };
+  return { ...await finish(wasm, mtx, songs, at[0]), mtx, freed, songs, at };
+}
+// Plays them on the firmware, one project after the other. onBlock: called with the song part it is at
+async function playMade(btn, r, onBlock = () => {}) {
+  light(btn);
+  const mine = lit, secs = (r.block * 15) / tempo();
+  if (btn.id === 'play') btn.textContent = 'Getting ready…';
+  let sound = fm1 = new Sound();
+  const gone = () => lit !== mine || fm1 !== sound;
+  try {
+    sound.wake();                                              // (from the click itself, or the browser keeps it silent)
+    const parts = await made(r, { preview: true });
+    for (const [i, p] of r.projects.entries()) {
+      if (gone()) return;
+      if (i) { sound.stop(); sound = fm1 = new Sound(); }
+      await sound.start({ wasm: parts.wasm, bank: parts.bank, windows: parts.windows, backup: parts.backup, slot: i + 1, master: 3000 });
+      if (gone()) { sound.stop(); return; }
+      if (btn.id === 'play') btn.textContent = 'Stop';
+      sound.play();
+      const start = Sound.ctx.currentTime, end = p.play.length * secs + (i === r.projects.length - 1 ? 2 : 0.2);
+      await new Promise((done) => {
+        clearInterval(clock);
+        clock = setInterval(() => {
+          if (gone()) { clearInterval(clock); done(); return; }
+          const t = Sound.ctx.currentTime - start, b = Math.floor(t / secs);
+          if (b < p.play.length) onBlock(p.from + b);
+          if (t >= end) { clearInterval(clock); done(); }
+        }, 50);
+      });
+    }
+    if (!gone()) stopAll();
+  } catch (e) { if (!gone()) { stopAll(); fail('#play-status', `Couldn't play it: ${e.message}`); } }
 }
 const playBtn = (data, label) => `<button class="playbtn" type="button" ${data} aria-label="${esc(label)}" title="${esc(label)}">${PLAY_ICON}</button>`;
 
@@ -76,6 +122,7 @@ dropZone($('#drop'), $('#file'), async (file) => {
     $('#source').innerHTML = `<dl class="m2mt-sum"><dt>Tempo</dt><dd>${song.tempo.toFixed(1)} BPM</dd><dt>Length</dt><dd>${some(Math.ceil(song.lengthTicks / bar), 'bar')} of ${meterName(song.timeSig)}</dd><dt>Parts</dt><dd>${song.sources.filter((s) => s.notes.length).length}</dd></dl>`;
     say('#load-status', ''); say('#build-status', ''); $('#another').hidden = true;
     renderParts(); loaded('#drop', file.name);
+    firmware().catch(() => {});                                // (asked for again when it is needed)
   } catch (e) { state.song = null; $('#source').innerHTML = ''; fail('#load-status', `Couldn't read ${file.name}: ${e.message}`); }
   document.querySelectorAll('.after-load').forEach((e) => { e.hidden = !state.song; });
 });
@@ -86,7 +133,7 @@ dropZone($('#drop-base'), $('#basefile'), async (file) => {
     await ready;
     const m = readMtx(await file.arrayBuffer()), n = bankOf(m).length;
     setBase(m, file.name.replace(/\.mtx$/i, ''));
-    state.songs = {};
+    state.songs = {}; state.made = {};
     const full = [0, 1, 2].filter((s) => hasProject(m, s)).map((s) => s + 1);
     say('#base-status', `${full.length ? `Holds ${full.length > 1 ? 'projects' : 'project'} ${list(full)}` : 'Holds no projects'} and ${some(n, 'sample')}.${n ? '' : " If your FM-1 has samples, they aren't in this backup: restoring would replace them."}`);
     loaded('#drop-base', file.name);
@@ -129,20 +176,29 @@ $('#parts').addEventListener('click', (ev) => {
 
 // ---------- step 3: the sounds ----------
 const programOf = (k) => state.picked[k] ?? defaultProgram(state.song, state.assign, k);
+const onCircuit = (k) => k < CIRCUIT_TRACKS && state.circuit[k];
+const engineBox = (k) => (k < CIRCUIT_TRACKS ? ` <select data-engine="${k}" aria-label="Synth on track ${k + 1}"><option value="1"${onCircuit(k) ? ' selected' : ''}>Circuit synth</option><option value="0"${onCircuit(k) ? '' : ' selected'}>Basic synth</option></select>` : ' <span class="m2mt-note">Basic synth</span>');
 function renderSounds() {
   const names = (k) => partsOn(state.song, state.assign, k).map((s) => esc(s.name)).join(', ');
   const box = (k, what, v) => `<td class="adv"><input type="number" min="0" max="127" value="${v}" data-mix="${k}" data-what="${what}" aria-label="${what === 'pan' ? 'Pan (64 is the middle)' : 'Level'}, ${k === DRUMS ? 'drums' : `track ${k + 1}`}"></td>`;
   $('#sounds tbody').innerHTML = [0, 1, 2, 3].map((k) => {
     const on = names(k), pc = programOf(k);
-    return `<tr><td><span class="m2mt-dot" style="--c:var(${COLOURS[k]})"></span>${k + 1}</td><td>${on || '<span class="m2mt-note">Nothing</span>'}</td>${on ? `<td>${playBtn(`data-sound="${k}"`, `Play the sound on track ${k + 1}`)}<select data-k="${k}" aria-label="Sound on track ${k + 1}">${state.gm.sounds.map((s, i) => `<option value="${i}"${i === pc ? ' selected' : ''}>${num(i + 1)} ${esc(s.name)}</option>`).join('')}</select></td>${box(k, 'level', state.mix[k].level)}${box(k, 'pan', state.mix[k].pan)}` : '<td></td><td class="adv"></td><td class="adv"></td>'}</tr>`;
+    return `<tr><td><span class="m2mt-dot" style="--c:var(${COLOURS[k]})"></span>${k + 1}</td><td>${on || '<span class="m2mt-note">Nothing</span>'}</td>${on ? `<td>${playBtn(`data-sound="${k}"`, `Play the sound on track ${k + 1}`)}<select data-k="${k}" aria-label="Sound on track ${k + 1}">${state.gm.sounds.map((s, i) => `<option value="${i}"${i === pc ? ' selected' : ''}>${num(i + 1)} ${esc(s.name)}</option>`).join('')}</select>${engineBox(k)}</td>${box(k, 'level', state.mix[k].level)}${box(k, 'pan', state.mix[k].pan)}` : '<td></td><td class="adv"></td><td class="adv"></td>'}</tr>`;
   }).join('') + (names(DRUMS) ? `<tr><td><span class="m2mt-dot" style="--c:var(--dr)"></span>5–7</td><td>${names(DRUMS)}</td><td>MiniTraxGM Standard Kit</td>${box(DRUMS, 'level', state.mix[DRUMS].level)}<td class="adv"></td></tr>` : '');
   renderDrums();
   update();
 }
-$('#sounds').addEventListener('click', (ev) => { const b = ev.target.closest('[data-sound]'); if (b) playClip(b, `../audio/${num(programOf(+b.dataset.sound) + 1)}.mp3?v=${V}`); });
+$('#sounds').addEventListener('click', (ev) => { const b = ev.target.closest('[data-sound]'); if (b) playTrack(b, +b.dataset.sound); });
+// a track by itself, the first four bars it plays in
+function playTrack(b, k) {
+  if (lit === b) { stopAll(); return; }
+  const { song } = state, on = partsOn(song, state.assign, k), bar = song.ppq * barQuarters(song.timeSig), first = Math.min(...on.map((s) => s.notes[0].tick));
+  playMade(b, arrange(song, { assign: Object.fromEntries(on.map((s) => [s.id, k])), kit: state.kit, half: $('#grid').value === '32', fromBar: Math.floor((first + song.ppq / 8) / bar) + 1, bars: 4, max: 1 }));
+}
 $('#sounds').addEventListener('change', (ev) => {
   const t = ev.target;
   if (t.dataset.k) state.picked[+t.dataset.k] = +t.value;
+  if (t.dataset.engine) state.circuit[+t.dataset.engine] = t.value === '1';
   if (t.dataset.mix) { const v = t.value = Math.max(0, Math.min(127, Math.round(+t.value) || 0)); state.mix[t.dataset.mix][t.dataset.what] = v; }
   update();
 });
@@ -192,7 +248,7 @@ function update() {
   if (r.lost.chord) warn.push(`${some(r.lost.chord, 'note')} left out of chords of more than 4 notes (the lowest, the highest and the two loudest others stay).`);
   if (r.lost.drums.length) warn.push(`Drum ${r.lost.drums.length > 1 ? 'notes' : 'note'} ${list(r.lost.drums)} left out: ${r.lost.drums.some((n) => state.kit.notes[n]) ? 'the drum tracks are full' : 'not General MIDI drums. Pick a sound for them in step 3'}.`);
   if (song.tempoChanges) warn.push(`The tempo changes ${some(song.tempoChanges, 'time')} during the song; MiniTraxFM keeps one tempo.`);
-  const leads = [0, 1, 2, 3].filter((k) => r.notes[k] && r.poly[k] && state.gm.sounds[programOf(k)].par.VMODE !== 0);
+  const leads = [0, 1, 2, 3].filter((k) => r.notes[k] && !onCircuit(k) && r.poly[k] && state.gm.sounds[programOf(k)].par.VMODE !== 0);
   if (leads.length) warn.push(`Track ${list(leads.map((k) => k + 1))} ${leads.length > 1 ? 'have' : 'has'} chords on a one-note lead sound, so it is switched to play chords.`);
   $('#warnings').innerHTML = warn.map((w) => `<li>${esc(w)}</li>`).join('');
   $('#play').disabled = $('#build').disabled = !r.count;
@@ -221,47 +277,46 @@ function renderMap(barOf) {
   map.innerHTML = `<div class="m2mt-grid" style="--n:${cols.length}">${h}</div>`;
 }
 function playFrom(at) {
-  const { r } = state, secs = (r.block * 15) / tempo();
   let now = -1;
-  const tracks = arrangedEvents(r, state.kit, [0, 1, 2, 3].map(programOf), state.drumMap).filter((t) => t.events.length);
-  playNotes($('#play'), tracks, 96, tempo(), { from: Math.max(0, at * secs - 0.02), onPosition: (s) => {
-    const b = Math.floor((s + 0.02) / secs);
+  playMade($('#play'), fromBlock(state.r, at), (b) => {
     if (b === now) return;
     now = b;
     document.querySelectorAll('#map .now').forEach((e) => e.classList.remove('now'));
     const cells = document.querySelectorAll(`#map [data-at="${b}"]`), map = $('#map');
     cells.forEach((e) => e.classList.add('now'));
     if (cells[0]) { const x = cells[0].offsetLeft, w = cells[0].offsetWidth; if (x - 110 < map.scrollLeft || x + w > map.scrollLeft + map.clientWidth) map.scrollLeft = x - 110; }
-  } });
+  });
 }
 $('#play').addEventListener('click', () => { if (lit === $('#play')) stopAll(); else playFrom(0); });
 $('#map').addEventListener('click', (ev) => { const b = ev.target.closest('[data-at]'); if (b) playFrom(+b.dataset.at); });
 
 // ---------- step 5: save ----------
 let built = null;
-$('#build').addEventListener('click', () => {
+$('#build').addEventListener('click', async () => {
   const { r, song } = state;
   if (!song || !r?.count) return;
+  $('#build').disabled = true;
+  say('#build-status', 'Making the file…');
   try {
-    const at = slots().slice(0, r.projects.length);
-    const { mtx, freed, roomToSave } = buildMtx(state.base ? cloneMtx(state.base) : emptyBase(state.blank), state.blank, { r, slots: at, sounds: [0, 1, 2, 3].map((k) => state.gm.sounds[programOf(k)]), order: state.gm.order, mix: state.mix, tempo: tempo(), loop: $('#loop').checked });
-    const name = `${(state.base ? `${state.baseName} + ${state.name}` : state.name).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 80) || 'song'}.mtx`, bytes = writeMtx(mtx);
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' })), download: name });
+    const { file, mtx, freed, songs, at } = await made(r);
+    if (state.r !== r) { say('#build-status', ''); return; }     // (something was changed meanwhile)
+    const name = `${(state.base ? `${state.baseName} + ${state.name}` : state.name).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 80) || 'song'}.mtxpack`;
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([file], { type: 'application/octet-stream' })), download: name });
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    built = { mtx: readMtx(bytes.buffer), name: name.replace(/\.mtx$/, ''), songs: { ...state.songs, ...Object.fromEntries(at.map((s) => [s, state.name])) } };
-    say('#build-status', `Saved ${name} (${Math.round(bytes.length / 1024)} KB). The FM-1 opens project ${at[0] + 1} first.${freed.length ? ` To make room for the drums, samples that nothing played were taken out: ${list([...new Set(freed)])}.` : ''}${roomToSave ? '' : ' The three projects nearly fill the FM-1, so it may say MEMORY FULL when you save changes there.'}`);
+    built = { mtx, made: songs, name: name.replace(/\.mtxpack$/, ''), songs: { ...state.songs, ...Object.fromEntries(at.map((s) => [s, state.name])) } };
+    say('#build-status', `Saved ${name} (${Math.round(file.length / 1024)} KB). The FM-1 opens project ${at[0] + 1} first.${freed.length ? ` To make room for the drums, samples that nothing played were taken out: ${list([...new Set(freed)])}.` : ''}`);
     $('#another').hidden = [0, 1, 2].every((s) => hasProject(mtx, s));
-  } catch (e) { fail('#build-status', `Couldn't make the file: ${e.message}`); }
+  } catch (e) { fail('#build-status', `Couldn't make the file: ${e.message}`); } finally { $('#build').disabled = !state.r?.count; }
 });
 $('#another').addEventListener('click', () => {
   stopAll();
-  state.songs = built.songs; state.song = null;
+  state.songs = built.songs; state.made = built.made; state.song = null;
   setBase(built.mtx, built.name);
   document.querySelectorAll('.after-load').forEach((e) => { e.hidden = true; });
   $('#source').innerHTML = ''; $('#drop').classList.remove('done');
   say('#load-status', 'Now load the next MIDI file.');
   say('#base-status', `Adding to ${built.name}: ${Object.entries(built.songs).map(([s, n]) => `project ${+s + 1} is ${n}`).join(', ')}.`);
-  loaded('#drop-base', `${built.name}.mtx`);
+  loaded('#drop-base', `${built.name}.mtxpack`);
   $('#step-load').scrollIntoView({ block: 'start' });
 });
