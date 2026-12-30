@@ -25,6 +25,10 @@ class TraxUI : public UI {
   Tab tab_ = SONGS; float scroll_[2] = {0, 0}; int rows_ = 0; float listH_ = 0; Rect list_{};
   float meter_[8] = {}, flash_[8] = {}, master_ = 0; uint32_t hits_[8] = {}; int octave_ = 3, keyNote_ = -1, keyChan_ = 0; bool keyDrag_ = false; float mx_ = -1, my_ = -1; bool moving_ = true; int litNote_ = -1;
   float grip_ = -1; double screen_ = 1; uint32_t gripClick_ = 0; bool gripOver_ = false;
+  int kept_ = 100, still_ = 0; float fitWas_ = 0;
+  float fit() const { return std::min(getWidth() / W, getHeight() / H); }                 // the whole picture, in the middle of any window
+  float left() const { return (getWidth() - W * fit()) / 2; }
+  float top() const { return (getHeight() - H * fit()) / 2; }
   int track() const { return clampv((int)std::lround(v_[PR_TRACK]) - 1, 0, 7); }
   bool rhythm() const { return view_.song && view_.song->p.rhythm; }
 
@@ -88,7 +92,7 @@ class TraxUI : public UI {
 
   // ---- the parts of the window
   void header() {
-    box({0, 0, W, 54}, k_.well, 0); say(16, 21, "TraxVST", 19, rgb(0xf4f5f7)); say(16, 40, "0.4.2 for testing", 11, rgb(0xa3a8b1));
+    box({0, 0, W, 54}, k_.well, 0); say(16, 21, "TraxVST", 19, rgb(0xf4f5f7)); say(16, 40, "0.4.3 for testing", 11, rgb(0xa3a8b1));
     button({128, 12, 92, 30}, "Open pack…", false, [this] { browse(); });
     arrow({226, 12, 28, 30}, false, [this] { choosePack(-1); }); arrow({258, 12, 28, 30}, true, [this] { choosePack(1); });
     const Pack& p = *view_.song->pack; const std::string name = view_.file.empty() ? "Built-in sounds" : p.name.empty() ? fileName(view_.file) : strip(p.name);
@@ -188,7 +192,7 @@ class TraxUI : public UI {
   static Rect corner() { return {W - 16, H - 16, 16, 16}; }
   void grip() { strokeColor(gripOver_ || grip_ >= 0 ? k_.text : k_.dim); strokeWidth(1.5f); for (float d : {5.f, 9.f, 13.f}) { beginPath(); moveTo(W - 2 - d, H - 2); lineTo(W - 2, H - 2 - d); stroke(); } }
   void resizeTo(float size) { size = clampv(size, SMALLEST, LARGEST); setSize(uint(std::lround(W * size * screen_)), uint(std::lround(H * size * screen_))); }
-  void keepSize(float size) { if (plug_ && audioUnit()) setState("window", std::to_string((int)std::lround(clampv(size, SMALLEST, LARGEST) * 100)).c_str()); }   // other formats' hosts keep it themselves
+  void keepSize(float size) { const int v = (int)std::lround(clampv(size, SMALLEST, LARGEST) * 100); if (plug_ && audioUnit() && v != kept_) { kept_ = v; setState("window", std::to_string(v).c_str()); } }   // other formats' hosts keep it themselves
   static bool audioUnit() { return std::strcmp(getPluginFormatName(), "AudioUnit") == 0; }
   void limits() { setGeometryConstraints(uint(W * SMALLEST * screen_), uint(H * SMALLEST * screen_), true, false); }
   Rect kb_{};
@@ -204,7 +208,7 @@ class TraxUI : public UI {
 
 public:
   TraxUI() : UI(DISTRHO_UI_DEFAULT_WIDTH, DISTRHO_UI_DEFAULT_HEIGHT), plug_(static_cast<TraxVST*>(getPluginInstancePointer())) {
-    loadSharedResources(); screen_ = getScaleFactor(); limits(); const float size = plug_ && audioUnit() ? plug_->windowSize.load() : 1; if (screen_ != 1 || size != 1) resizeTo(size);
+    loadSharedResources(); screen_ = getScaleFactor(); limits(); const float size = plug_ && audioUnit() ? plug_->windowSize.load() : 1; kept_ = (int)std::lround(size * 100); if (screen_ != 1 || size != 1) resizeTo(size);
     for (int i = 0; i < PR_COUNT; i++) v_[i] = plug_ ? plug_->engine.param(i) : paramInfo(i).def;
     if (plug_) for (int t = 0; t < 8; t++) hits_[t] = plug_->engine.hits[t];
   }
@@ -214,6 +218,7 @@ protected:
   void uiFileBrowserSelected(const char* f) override { if (f && *f) openFile(f); }
   void uiIdle() override {
     if (const double s = getScaleFactor(); s > 0 && s != screen_) { screen_ = s; limits(); moving_ = true; }        // moved to another screen
+    if (const float f = fit(); f != fitWas_) { fitWas_ = f; still_ = 0; } else if (grip_ < 0 && ++still_ == 60) keepSize(float(f / screen_));     // the host resized it
     if (!plug_) return; Engine& e = plug_->engine; bool show = moving_ || e.running;
     if (plug_->library.version() != seen_) { seen_ = plug_->library.version(); view_ = plug_->library.view(); show = true; }
     for (int t = 0; t < 8; t++) {
@@ -224,18 +229,18 @@ protected:
     if (show) { moving_ = false; repaint(); }
   }
   void onNanoDisplay() override {
-    const float s = getWidth() / W; k_ = skin(); hots_.clear(); beginPath(); rect(0, 0, getWidth(), getHeight()); fillColor(k_.panel); fill(); save(); scale(s, s); fontFace(NANOVG_DEJAVU_SANS_TTF);
+    const float s = fit(); k_ = skin(); hots_.clear(); beginPath(); rect(0, 0, getWidth(), getHeight()); fillColor(k_.panel); fill(); save(); translate(left(), top()); scale(s, s); fontFace(NANOVG_DEJAVU_SANS_TTF);
     if (!plug_ || !view_.song) { say(W / 2, H / 2, plug_ ? "Loading…" : "This host keeps the window apart from the sound, so it can't be shown.", 15, k_.text, ALIGN_CENTER | ALIGN_MIDDLE); grip(); restore(); return; }
     songList(); tracks(); macros(); scenes(); if (rhythm()) gridFx(); keyboard(); header();
     if (!view_.message.empty()) { box({226, 58, W - 236, 26}, rgb(0xfff1cc)); say(236, 71, view_.message, 13, rgb(0x17181a), ALIGN_LEFT | ALIGN_MIDDLE, W - 260); }
     grip(); restore();
   }
   bool onMouse(const MouseEvent& ev) override {
-    if (ev.button != 1) return false; const float s = getWidth() / W, x = ev.pos.getX() / s, y = ev.pos.getY() / s; mx_ = x; my_ = y; moving_ = true;
-    if (!ev.press) { if (grip_ >= 0) { grip_ = -1; keepSize(float(getWidth() / (W * screen_))); return true; } if (keyDrag_) { keyDrag_ = false; playKey(-1); return true; } if (drag_ >= 0) { editParameter((uint32_t)drag_, false); drag_ = -1; return true; } return false; }
+    if (ev.button != 1) return false; const float s = fit(), x = (ev.pos.getX() - left()) / s, y = (ev.pos.getY() - top()) / s; mx_ = x; my_ = y; moving_ = true;
+    if (!ev.press) { if (grip_ >= 0) { grip_ = -1; keepSize(float(fit() / screen_)); return true; } if (keyDrag_) { keyDrag_ = false; playKey(-1); return true; } if (drag_ >= 0) { editParameter((uint32_t)drag_, false); drag_ = -1; return true; } return false; }
     if (corner().has(x, y)) {                                                   // double-click: back to 100 %
       if (ev.time - gripClick_ < 350) { gripClick_ = 0; resizeTo(1); keepSize(1); return true; }
-      gripClick_ = ev.time; grip_ = float(getWidth() - ev.pos.getX()); return true;
+      gripClick_ = ev.time; grip_ = float(left() + W * s - ev.pos.getX()); return true;
     }
     if (!view_.message.empty() && Rect{226, 58, W - 236, 26}.has(x, y)) { view_.message.clear(); return true; }
     const int key = keyAt(x, y); if (key >= 0 && view_.song) { keyDrag_ = true; playKey(key); return true; }
@@ -247,7 +252,7 @@ protected:
     return false;
   }
   bool onMotion(const MotionEvent& ev) override {
-    const float s = getWidth() / W, x = ev.pos.getX() / s, y = ev.pos.getY() / s; mx_ = x; my_ = y; moving_ = true;
+    const float s = fit(), x = (ev.pos.getX() - left()) / s, y = (ev.pos.getY() - top()) / s; mx_ = x; my_ = y; moving_ = true;
     if (grip_ >= 0) { resizeTo(float((ev.pos.getX() + grip_) / (W * screen_))); return true; }      // across only: the height follows
     if (const bool on = corner().has(x, y) && !keyDrag_ && drag_ < 0; on != gripOver_) { gripOver_ = on; setCursor(on ? kMouseCursorUpLeftDownRight : kMouseCursorArrow); }
     if (keyDrag_) { const int k = keyAt(x, y); if (k >= 0) playKey(k); return true; }
@@ -255,7 +260,7 @@ protected:
     return false;
   }
   bool onScroll(const ScrollEvent& ev) override {
-    const float s = getWidth() / W, x = ev.pos.getX() / s, y = ev.pos.getY() / s; moving_ = true; if (list_.has(x, y)) { scroll_[tab_] -= (float)ev.delta.getY() * 24; return true; }
+    const float s = fit(), x = (ev.pos.getX() - left()) / s, y = (ev.pos.getY() - top()) / s; moving_ = true; if (list_.has(x, y)) { scroll_[tab_] -= (float)ev.delta.getY() * 24; return true; }
     for (size_t i = hots_.size(); i-- > 0;) if (hots_[i].param >= 0 && hots_[i].r.has(x, y)) { const Hot& h = hots_[i]; set(h.param, clampv(v_[h.param] + (float)ev.delta.getY() * (h.hi - h.lo) / 127, h.lo, h.hi)); return true; }
     return false;
   }
