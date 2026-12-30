@@ -21,6 +21,7 @@ def sound(t, s, order, level=100, pan=64):
     p = s["par"]
     first = ["ENGINE", "LTYPE"]
     out = [f"param {t} {order.index(k)} {p[k]}" for k in first + [k for k in order if k not in first]]
+    out += [f"param {t} {k} {v}" for k, v in s.get("more", [])]
     return out + [f"param {t} {TP_LEVEL} {level}", f"param {t} {TP_PAN} {pan}", f"mtname {t} {s['short'].replace(' ', '_')}"]
 
 

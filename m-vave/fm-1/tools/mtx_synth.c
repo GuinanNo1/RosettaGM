@@ -9,17 +9,15 @@ static _Alignas(16) uint8_t mem[SYNTH_BYTES];
 static float s1[BLK], s2[BLK];
 int ntp_sound(void) { return NTP_SOUND; }
 int tp_o2fine(void) { return TP_O2FINE; }
-int npresets(void) { return NPRESETS; }
-const char *preset_name(int k) { return PRESETS[k].name; }
-const uint8_t *preset_par(int k) { return PRESETS[k].par; }
 void defaults(uint8_t *out, int engine)
 {
     uint8_t p[NTP];
     sound_default(p, engine);
     memcpy(out, p, NTP_SOUND);
 }
-/* ev: n rows of {sample, note, velocity (0 = off)} in time order; l, r: frames each */
-int render(const uint8_t *sound, int o2fine, const int *ev, int n, float *l, float *r, int frames)
+/* sound: ns bytes of a track's parameters (0: NTP_SOUND), what is past them as a new sound has it, but np pairs of
+ * {parameter, value} in more. ev: n rows of {sample, note, velocity (0 = off)} in time order; l, r: frames each */
+int render(const uint8_t *sound, int ns, const int *more, int np, int o2fine, const int *ev, int n, float *l, float *r, int frames)
 {
     synth_t *s = (synth_t *)mem;
     int t = 0, e = 0, i;
@@ -28,8 +26,10 @@ int render(const uint8_t *sound, int o2fine, const int *ev, int n, float *l, flo
     for (i = 0; i <= NTRK; i++)
         sound_default(par[i], EG_KNIT);
     par[NTRK][TP_LTYPE] = 0;
-    memcpy(par[1], sound, NTP_SOUND);
+    memcpy(par[1], sound, (size_t)(ns ? ns : NTP_SOUND));
     par[1][TP_O2FINE] = (uint8_t)o2fine;
+    for (i = 0; i < np; i++)
+        par[1][more[2 * i]] = (uint8_t)more[2 * i + 1];
     par[1][TP_LEVEL] = 100;
     par[1][TP_PAN] = 64;
     par[1][TP_BRAIN] = 0;

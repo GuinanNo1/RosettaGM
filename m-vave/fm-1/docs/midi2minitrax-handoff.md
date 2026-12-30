@@ -3,7 +3,21 @@
 Stage B of Ian's order (GM sound set, **MIDI2MiniTrax**, Circuit Tracks packs). **Built as 0.1, for testing.** Checked with the
 firmware's own code in its simulator; not yet tried on an FM-1 and not judged by ear.
 
-## Findings, 30 Dec 2026 (0.1.1 changes the page's text only)
+## 0.2, 30 Dec 2026: today's sounds, and a preview through the firmware
+
+- `js/m2mt-fw.js`: the `.mtx` that `m2mt-core.js` writes (project format 21) is restored in MiniTraxFM itself
+  (`circuit2minitrax/standard.wasm`, brought by Circuit2MiniTrax), which gets the sounds as `param` commands, saves each project and
+  makes the backup: the download is an `.mtxpack` (backup version 3). The song preview and the ▶ of step 3 play that same file.
+- Tracks 1 and 2 play the TracksGM patch of the instrument on the firmware's Circuit engine; "Basic synth" beside it goes back to
+  MiniTraxGM. The Circuit engine is 12.7 dB louder, taken off the track's level. By EP_GM's spectrum the basic sounds are the closer
+  ones (6.8 against 11.5 dB on the 71 that always worked); Circuit is the default because Ian chose it. By ear: not judged yet.
+- The 57 sounds that were silent are remade on knit by `tools/make_minitraxgm_knit.py` (MiniTraxGM 0.2). Effects such as Agogo, Bird
+  Tweet and Applause are the weakest.
+- Not yet: `.mtxpack` files as the backup to add to, one of this page's own included ("Add another song" works within a visit); more
+  than three projects; a choice of drum set.
+- Tests: `node m-vave/fm-1/tests/m2mt_fw_check.mjs [song.mid]` (every sound on both synths, whole files) needs no firmware checkout.
+
+## Findings, 30 Dec 2026 (0.1.1, before 0.2)
 
 Ian played a song from the page on their FM-1: it works, but sounds quite different from the preview.
 

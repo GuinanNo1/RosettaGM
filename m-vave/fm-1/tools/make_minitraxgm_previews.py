@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 AUDIO = os.path.join(HERE, "..", "audio")
 GM = json.load(open(os.path.join(HERE, "..", "data", "minitraxgm.json")))
 BPM = 100
-GAIN = 10.0                                              # dB on every clip alike: the loudest peak just under full scale
+GAIN = -2.0                                              # dB on every clip alike (10 with the firmware of the first 71 clips, whose output was lower)
 
 
 def line(notes, step=2, ln=1.8, last=8, vel=96):
@@ -100,7 +100,7 @@ def main():
     if a.demos:
         for f in sorted(glob.glob(os.path.join(a.demos, "[1-3] *.wav"))):
             out = os.path.join(AUDIO, "demo-" + os.path.basename(f)[2:-4].lower() + ".mp3")
-            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", f, "-af", "volume=9dB,alimiter=limit=0.95",
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", f, "-af", "volume=-5.4dB,alimiter=limit=0.95",
                             "-c:a", "libmp3lame", "-b:a", "128k", out], check=True)
 
 

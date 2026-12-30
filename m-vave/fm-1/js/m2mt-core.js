@@ -5,9 +5,9 @@
 // the file's layout mtx-format.js. No DOM here: tests/m2mt_check.mjs runs it.
 import { stepsPerBar, barQuarters } from '../../../novation/circuit/js/midifile.js?v=20261224mt';
 import { LAYOUT as L, BANK, readProject, cloneProject, writeProject, clearProject, openFirst, hasProject, sectorsOf, setTempo, setName, setPar, drumPar,
-  setPattern, setVelocityLanes, setSong, lenCode, bankOf, writeBank, setBank, projectSamples, presetSamples } from './mtx-format.js?v=20261224b';
+  setPattern, setVelocityLanes, setSong, lenCode, bankOf, writeBank, setBank, projectSamples, presetSamples } from './mtx-format.js?v=20261230b';
 
-export const VERSION = '0.1.1';
+export const VERSION = '0.2';
 export const SYNTHS = 4, DRUMS = 'D', DRUM_TRACK = 4;           // tracks 1-4; the kit's three from track 5 (4 from 0)
 const TICKS = 24;                                                // a sixteenth
 const PANS = { 'closed hat': 74, 'pedal hat': 74, 'open hat': 74, ride: 52, crash: 50, tambourine: 48, cabasa: 82 };
@@ -165,7 +165,20 @@ export function arrange(song, opts) {
   return { projects, needed: best.length, level, block, perBlock, half, onBars, count, done: projects.at(-1)?.to ?? 0, lost, plan, poly, notes: events.map((e) => e.length), fromBar, barTicks };
 }
 
-// The arranged song as written, for the preview: [{ key, kind, program, events: [{ tick, dur, note, vel }] }], ppq 96
+// The arranged song from block `at` on, for the preview: the same patterns and scenes, the parts from there.
+export function fromBlock(r, at) {
+  const bars = r.block / 16, projects = r.projects.filter((p) => p.to > at).map((p) => {
+    const play = p.play.slice(Math.max(0, at - p.from)), parts = [];
+    for (const row of play) {
+      const scene = p.scenes.findIndex((x) => x.every((v, t) => v === row[t])), last = parts.at(-1);
+      if (last?.scene === scene && last.bars + bars <= L.slotBars) last.bars += bars; else parts.push({ scene, bars });
+    }
+    return { ...p, from: Math.max(p.from, at), play, parts };
+  });
+  return { ...r, projects };
+}
+
+// The arranged song as written, for the tests: [{ key, kind, program, events: [{ tick, dur, note, vel }] }], ppq 96
 export function arrangedEvents(r, kit, programs, drumMap = {}) {
   const T = r.half ? TICKS / 2 : TICKS, out = Array.from({ length: SYNTHS + 3 }, (_, t) => ({ key: t, kind: t < SYNTHS ? 'inst' : 'drums', gmProgram: (programs[t] ?? 0) + 1, events: [] }));
   const gmOf = [[], [], []];
