@@ -17,9 +17,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -S . -B build -DCMAKE_OSX_ARCHITECTURES=arm64 && cmake --build build -j 4 --target TraxVST-au
+        with: { fetch-depth: 0 }
+      - run: clang++ -std=c++17 tests/au_window_check.mm -framework Cocoa -framework AudioToolbox -framework AudioUnit -framework OpenGL -o /tmp/au_window_check
       - run: |
-          codesign --force --deep -s - build/bin/TraxVST.component; mkdir -p ~/Library/Audio/Plug-Ins/Components && cp -R build/bin/TraxVST.component ~/Library/Audio/Plug-Ins/Components/
-          killall -9 AudioComponentRegistrar || true
-          auval -v aumu CcVs RoGM | tail -3
-          clang++ -std=c++17 tests/au_window_check.mm -framework Cocoa -framework AudioToolbox -framework AudioUnit -framework OpenGL -o /tmp/au_window_check && /tmp/au_window_check
+          try() {
+            cmake -S . -B $1 -DCMAKE_OSX_ARCHITECTURES=arm64 > /dev/null && cmake --build $1 -j 4 --target TraxVST-au | grep -E "error|Built" ; codesign --force --deep -s - $1/bin/TraxVST.component
+            rm -rf ~/Library/Audio/Plug-Ins/Components/TraxVST.component; mkdir -p ~/Library/Audio/Plug-Ins/Components && cp -R $1/bin/TraxVST.component ~/Library/Audio/Plug-Ins/Components/
+            killall -9 AudioComponentRegistrar || true
+            auval -v aumu CcVs RoGM | tail -3; echo "== $1"; perl -e 'alarm 90; exec @ARGV' /tmp/au_window_check
+          }
+          try new; new=$?
+          git checkout -q 3541d16 -- CMakeLists.txt plugin; try old || true
+          exit $new
+        shell: bash

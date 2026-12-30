@@ -63,16 +63,16 @@ static NSView* open(AudioUnit au) {
 static void mouse(NSWindow* w, NSEventType t, double x, double y) {
   [w sendEvent:[NSEvent mouseEventWithType:t location:NSMakePoint(x, y) modifierFlags:0 timestamp:[[NSProcessInfo processInfo] systemUptime] windowNumber:[w windowNumber] context:nil eventNumber:0 clickCount:1 pressure:1]]; wait(0.1);
 }
-constexpr int PW = 245, PH = 166; typedef std::vector<uint8_t> Picture;
-static Picture snap(NSWindow* w, NSView* v) {                         // what the screen shows of the view
-  typedef CGImageRef (*F)(CGRect, uint32_t, uint32_t, uint32_t); static F f = (F)dlsym(RTLD_DEFAULT, "CGWindowListCreateImage"); Picture p(PW * PH * 4);
+constexpr int PW = 245, PH = 166; typedef std::vector<uint8_t> Shot;
+static Shot snap(NSWindow* w, NSView* v) {                         // what the screen shows of the view
+  typedef CGImageRef (*F)(CGRect, uint32_t, uint32_t, uint32_t); static F f = (F)dlsym(RTLD_DEFAULT, "CGWindowListCreateImage"); Shot p(PW * PH * 4);
   CGImageRef i = f ? f(CGRectNull, 1 << 3, (uint32_t)[w windowNumber], 1 << 0) : nullptr; if (!i) { result(false, "no picture of the window"); return p; }
   const double k = CGImageGetWidth(i) / [w frame].size.width; const NSRect r = [v convertRect:[v bounds] toView:nil];
   CGImageRef c = CGImageCreateWithImageInRect(i, CGRectMake(r.origin.x * k, ([w frame].size.height - NSMaxY(r)) * k, r.size.width * k, r.size.height * k));
   CGColorSpaceRef rgb = CGColorSpaceCreateDeviceRGB(); CGContextRef x = CGBitmapContextCreate(p.data(), PW, PH, 8, PW * 4, rgb, kCGImageAlphaPremultipliedLast); CGContextDrawImage(x, CGRectMake(0, 0, PW, PH), c);
   CGContextRelease(x); CGColorSpaceRelease(rgb); CGImageRelease(c); CGImageRelease(i); return p;
 }
-static double apart(const Picture& a, const Picture& b) { double d = 0; for (size_t i = 0; i < a.size(); i++) d += std::abs(a[i] - b[i]); return d / a.size(); }
+static double apart(const Shot& a, const Shot& b) { double d = 0; for (size_t i = 0; i < a.size(); i++) d += std::abs(a[i] - b[i]); return d / a.size(); }
 static void surface(NSView* v) { NSView* g = v; while ([[g subviews] count]) g = [[g subviews] firstObject]; std::printf("      drawing view: layer %d at %gx, window %gx, screen %gx\n", [g layer] != nil, [g layer] ? [[g layer] contentsScale] : 0, [[g window] backingScaleFactor], [[[g window] screen] backingScaleFactor]); }
 
 int main() {
@@ -89,9 +89,9 @@ int main() {
       NSWindow* win = [[NSWindow alloc] initWithContentRect:NSMakeRect(at.x, at.y, 1400, 1000) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO]; [win setReleasedWhenClosed:NO]; [[win contentView] setWantsLayer:layers];
       gScale = made; NSView* v = open(au); if (!v) { std::puts("FAIL  no window"); return 1; }
       gScale = 0; [[win contentView] addSubview:v]; [win orderFrontRegardless]; wait(1.5);
-      expect(say("shown"), v, 980, 666); surface(v); const Picture first = snap(win, v);
-      [v setFrame:NSMakeRect(0, 0, 1176, 799)]; wait(0.5); expect(say("the host made it bigger"), v, 1176, 799); surface(v); const Picture big = snap(win, v);
-      [v setFrame:NSMakeRect(0, 0, 980, 666)]; wait(0.5); expect(say("and smaller"), v, 980, 666); const Picture back = snap(win, v);
+      expect(say("shown"), v, 980, 666); surface(v); const Shot first = snap(win, v);
+      [v setFrame:NSMakeRect(0, 0, 1176, 799)]; wait(0.5); expect(say("the host made it bigger"), v, 1176, 799); surface(v); const Shot big = snap(win, v);
+      [v setFrame:NSMakeRect(0, 0, 980, 666)]; wait(0.5); expect(say("and smaller"), v, 980, 666); const Shot back = snap(win, v);
       std::snprintf(what, sizeof what, "      the first picture against the later ones: %.1f, %.1f", apart(first, big), apart(first, back)); std::puts(what); result(apart(first, big) < 8 && apart(first, back) < 3, "the picture filled the window from the start");
       mouse(win, NSEventTypeLeftMouseDown, 974, 6); for (int k = 1; k <= 7; k++) mouse(win, NSEventTypeLeftMouseDragged, 974 + 28 * k, 6); mouse(win, NSEventTypeLeftMouseUp, 974 + 196, 6);
       expect(say("corner dragged 196 points out"), v, 1176, 799);
