@@ -156,7 +156,7 @@
     <h1>MIDI2MiniTrax <span>MIDI file → M-Vave FM&#8209;1 with MiniTraxFM</span> <em class="badge" title="Version of the MIDI2MiniTrax code running in this page">For testing · <span id="version"></span></em></h1>
     <p class="lede">Turn a Standard MIDI File into a song for an FM-1 running the <a href="https://guinanno1.github.io/fm1-minitrax/">MiniTraxFM</a> firmware: up to four instrument parts on <a href="../pack/">MiniTraxGM</a> sounds, and the drums.</p>
     <p class="lede tip">The song is cut into patterns, the ones that repeat are used again, and scenes and the song mode play them in order. The FM-1's own firmware can't read these files.</p>
-    <p class="alpha"><b>For testing.</b> Checked in the firmware's simulator, not yet on an FM-1. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
+    <p class="alpha"><b>For testing.</b> A song from this page has been played on one FM-1 so far. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
 </header>
 
@@ -181,7 +181,7 @@
     <p class="status" id="load-status"></p>
     <div class="summary" id="source"></div>
     <h3 class="m2mt-sub">Keep what's on your FM-1 (optional)</h3>
-    <p class="hint">Restoring replaces everything on the FM-1. Add your backup here and the song goes into a copy of it.</p>
+    <p class="hint">Restoring replaces everything on the FM-1, the other projects too. With a <code>.mtx</code> backup added here, the song goes into a copy of it. The <code>.mtxpack</code> backups that MiniTraxFM makes since 0.2 can't be added yet.</p>
     <p class="hint tip">Make the backup on MiniTraxFM's <a href="https://guinanno1.github.io/fm1-minitrax/backup/">backup page</a>. Your other projects, user presets and kits stay as they are. The drum samples are added after yours; if they don't fit, they take the place of samples that nothing in the backup plays. A file saved by this page works too.</p>
     <label class="drop m2mt-base" id="drop-base">
       <input type="file" id="basefile" accept=".mtx">
@@ -205,7 +205,8 @@
 
   <section class="panel after-load" id="step-sounds" hidden>
     <h2><span class="num">3</span> Pick the sounds</h2>
-    <p class="hint">Each track starts on the <a href="../pack/">MiniTraxGM</a> sound for its instrument. ▶ plays it as MiniTraxFM does.</p>
+    <p class="hint">Each track starts on the <a href="../pack/">MiniTraxGM</a> sound for its instrument. ▶ plays it as an earlier MiniTraxFM did.</p>
+    <p class="hint"><b>Some sounds are silent on today's MiniTraxFM.</b> 57 of the 128, such as electric pianos, organs, mallets, acoustic guitars and voices, were made for synth engines it no longer has. Pick another sound for those.</p>
     <p class="hint tip adv">Level and pan start from the file's volume and pan (CC 7, 11 and 10), with the loudest track at 100.</p>
     <div class="tablewrap">
       <table class="tracks" id="sounds">
@@ -215,7 +216,7 @@
     </div>
     <div id="drum-box" hidden>
       <h3 class="m2mt-sub">Drum sounds</h3>
-      <p class="hint tip">Kicks and snares go to track 5, hats and cymbals to 6, toms and percussion to 7. Each track holds 11 sounds. MiniTraxFM plays three drum tracks at once, so track 8 stays empty.</p>
+      <p class="hint tip">Kicks and snares go to track 5, hats and cymbals to 6, toms and percussion to 7. Each track holds 11 sounds. Track 8 stays empty.</p>
       <div class="tablewrap">
         <table class="tracks" id="drummap">
           <thead><tr><th>General MIDI drum</th><th class="c-num">Hits</th><th>MiniTraxGM drum</th></tr></thead>
@@ -240,8 +241,8 @@
       <span class="status" id="play-status"></span>
     </div>
     <ul class="warnings" id="warnings"></ul>
-    <p class="hint">Each column is one part of the song; the number is the pattern the track plays there. Click to play from that part.</p>
-    <p class="hint tip">The preview plays the notes as they will be written, with stand-in General MIDI sounds. A track has 8 patterns of up to 64 steps. When a song needs more, patterns with the same notes but slightly different velocities, lengths or timing are shared, and if that isn't enough the song carries on in the next project. Off-grid notes keep their timing: MiniTraxFM can nudge a step by up to half a step.</p>
+    <p class="hint">Each column is one part of the song; the number is the pattern the track plays there. Click to play from that part. The preview uses General MIDI stand-ins, so the FM-1 sounds different.</p>
+    <p class="hint tip">The preview plays the notes as they will be written. A track has 8 patterns of up to 64 steps. When a song needs more, patterns with the same notes but slightly different velocities, lengths or timing are shared, and if that isn't enough the song carries on in the next project. Off-grid notes keep their timing: MiniTraxFM can nudge a step by up to half a step.</p>
     <div class="m2mt-map" id="map" tabindex="0" aria-label="Song map"></div>
   </section>
 
@@ -257,7 +258,7 @@
       <button class="btn" id="another" type="button" hidden>Add another song to this file</button>
     </div>
     <p class="status" id="build-status" role="status"></p>
-    <ul class="warnings errors big-warn"><li><b>Restoring replaces all three projects, the user presets and the samples on the FM-1.</b> Make a backup first on the <a href="https://guinanno1.github.io/fm1-minitrax/backup/">MiniTraxFM backup page</a>.</li></ul>
+    <ul class="warnings errors big-warn"><li><b>Restoring replaces every project, the user presets and the samples on the FM-1.</b> Make a backup first on the <a href="https://guinanno1.github.io/fm1-minitrax/backup/">MiniTraxFM backup page</a>.</li></ul>
     <ol class="hint steps">
       <li>Connect the FM-1 by USB, press stop, and open the <a href="https://guinanno1.github.io/fm1-minitrax/backup/">backup page</a> in Chrome or Edge.</li>
       <li>Choose the <code>.mtx</code> file and press <b>Restore</b>. When the FM-1 asks, press <b>SEL</b>. The samples follow; that takes about 20 seconds.</li>
@@ -275,7 +276,7 @@
 <footer class="wrap sitefoot">
   <p>Not affiliated with M-Vave; product names are trademarks of their owners. The drum samples and preview sounds are from GeneralUser GS by S. Christian Collins. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2mt-app.js?v=20261224b"></script>
+<script type="module" src="../js/m2mt-app.js?v=20261230a"></script>
 <script type="module" src="../../../js/loadstep.js?v=20261229ip"></script>
 </body>
 </html>
