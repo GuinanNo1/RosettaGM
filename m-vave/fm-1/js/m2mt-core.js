@@ -7,7 +7,7 @@ import { stepsPerBar, barQuarters } from '../../../novation/circuit/js/midifile.
 import { LAYOUT as L, BANK, readProject, cloneProject, writeProject, clearProject, openFirst, hasProject, sectorsOf, setTempo, setName, setPar, drumPar,
   setPattern, setVelocityLanes, setSong, lenCode, bankOf, writeBank, setBank, projectSamples, presetSamples } from './mtx-format.js?v=20261224b';
 
-export const VERSION = '0.1';
+export const VERSION = '0.1.1';
 export const SYNTHS = 4, DRUMS = 'D', DRUM_TRACK = 4;           // tracks 1-4; the kit's three from track 5 (4 from 0)
 const TICKS = 24;                                                // a sixteenth
 const PANS = { 'closed hat': 74, 'pedal hat': 74, 'open hat': 74, ride: 52, crash: 50, tambourine: 48, cabasa: 82 };

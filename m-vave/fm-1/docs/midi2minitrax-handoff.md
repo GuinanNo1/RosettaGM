@@ -3,6 +3,20 @@
 Stage B of Ian's order (GM sound set, **MIDI2MiniTrax**, Circuit Tracks packs). **Built as 0.1, for testing.** Checked with the
 firmware's own code in its simulator; not yet tried on an FM-1 and not judged by ear.
 
+## Findings, 30 Dec 2026 (0.1.1 changes the page's text only)
+
+Ian played a song from the page on their FM-1: it works, but sounds quite different from the preview.
+
+- **The song preview never used the FM-1's sounds.** It plays General MIDI samples (GeneralUser GS).
+- **57 of the 128 MiniTraxGM sounds are wrong on today's firmware.** They use LOOM-8's rayon (28), bellows (4), cane (13) and voile (12),
+  which MiniTraxFM left out; `eg_synth()` in `app/dsp/synth.h` refuses them and the track plays knit with the other engine's
+  values. The 64 knit and 7 jacquard sounds keep their engine. The page's sound clips were made with the old engines.
+- **"Keep what's on your FM-1" can't read today's backups**: they are `.mtxpack`, backup version 3 with eight projects; `readMtx` takes
+  version 1 with three only. So a sent song replaces every project.
+- The kit has one drum set (Standard). Every track can be a kit now (`NDL` 8 in the standard build), so track 8 is free to use.
+- The firmware's Circuit engine plays Circuit Tracks patches on tracks 1 and 2 only (`CT_NTRK`). `circuit2minitrax/` here already runs the
+  firmware as WebAssembly for its preview and writes `.mtxpack` files that keep other projects.
+
 ## What it does
 
 `m-vave/fm-1/midi2minitrax/`: a MIDI file becomes a `.mtx` for the
