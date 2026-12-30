@@ -108,10 +108,27 @@ In Logic, 0.4's window opened at twice its size with the picture in the bottom l
 - DPF kept the screen scale it saw when it made the window. Made at 1x and shown on a Retina screen, it asked the host for 1960 x 1332 points
   instead of 980 x 666 (the other way round: 490 x 332). `cvst_fix_dpf` in `CMakeLists.txt` changes one DPF function, on a Mac only, to ask for
   the scale of the screen the window is on. Check it when DPF is updated: the build stops if that function has changed.
-- Logic doesn't resize an Audio Unit's window, so the window has a corner handle: 70 to 250 %, double-click for 100 %. An Audio Unit saves its size with
+- Logic doesn't resize an Audio Unit's window, so the window has a corner handle in 0.4.2: 70 to 250 %, double-click for 100 %. An Audio Unit saves its size with
   the song (state `window`); other formats leave that to the host.
 - `tests/au_window_check.mm` runs in the Mac build. It swaps the screen scale, and drags the corner. 0.4.1 fails it with the sizes above.
-- **Not yet tried by Ian in Logic.**
+
+### Open: what Ian saw with 0.4.2 in Logic (31 Dec) and what to do next
+
+PR 217 (branch `claude/project-thread-i4tzau`) is **not finished; don't merge it yet**. The 0.4.2 zips are in the project files, `circuit/traxvst-0.4.2/`.
+
+- The window opens at the right size, but the picture is drawn at exactly twice its size (bottom left part seen, top and right cut off). One drag that
+  resizes it puts it right. Ian also wants Logic's own window edges and corner to resize it; only our corner does.
+- Cause, from the screenshots (not yet reproduced): the OpenGL surface stays at 1x while the plugin draws for 2x, until a real resize makes macOS renew it.
+  0.4 hid this because its wrong size was itself a resize.
+- Fix to try, all by patching DPF in `cvst_fix_dpf` (Mac only):
+  1. `PuglOpenGLView` (`dgl/src/pugl-upstream/src/mac_gl.m`): on `viewDidMoveToWindow` and `viewDidChangeBackingProperties`, set the layer's `contentsScale`
+     to the window's `backingScaleFactor`, call `[[self openGLContext] update]`, then `[self reshape]` and redraw. If that isn't enough, make the view a point smaller and back.
+  2. The Audio Unit's view (`distrho/src/DistrhoUIAU.mm`): `setAutoresizingMask:` width and height (that is how clap-wrapper's Audio Units let the host resize
+     them), and in `setFrameSize:` give the views inside it the same size.
+  3. `plugin/ui.cpp`: scale by the smaller of width / 980 and height / 666 and centre the picture, so any window shape shows all of it.
+- `tests/au_window_check.mm` now makes a Retina screen for itself and compares the first picture with the one after a resize. The workflow
+  is **cut down to a quick Mac job for now**: restore `.github/workflows/traxvst.yml` from commit `3541d16` (add `-framework OpenGL` to the test's line) before merging.
+- After that: 0.4.3, `[traxvst draft]` in the commit message for the zips, and Ian's test in Logic with two instances (Tracks and Rhythm).
 
 ## Bit Reducer (0.4.1, 29 Dec 2026)
 
