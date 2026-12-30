@@ -8,9 +8,8 @@ firmware's own code in its simulator; not yet tried on an FM-1 and not judged by
 Ian played a song from the page on their FM-1: it works, but sounds quite different from the preview.
 
 - **The song preview never used the FM-1's sounds.** It plays General MIDI samples (GeneralUser GS).
-- **57 of the 128 MiniTraxGM sounds are wrong on today's firmware.** They use LOOM-8's rayon (28), bellows (4), cane (13) and voile (12),
-  which MiniTraxFM left out; `eg_synth()` in `app/dsp/synth.h` refuses them and the track plays knit with the other engine's
-  values. The 64 knit and 7 jacquard sounds keep their engine. The page's sound clips were made with the old engines.
+- **57 of the 128 MiniTraxGM sounds are silent on today's firmware.** They use LOOM-8's rayon (28), bellows (4), cane (13) and voile (12),
+  which MiniTraxFM left out; `synth_note_on` in `app/dsp/synth.c` starts no voice for them (rendered in the firmware: no sound at all). The 64 knit and 7 jacquard sounds keep their engine. The page's sound clips were made with the old engines.
 - **"Keep what's on your FM-1" can't read today's backups**: they are `.mtxpack`, backup version 3 with eight projects; `readMtx` takes
   version 1 with three only. So a sent song replaces every project.
 - The kit has one drum set (Standard). Every track can be a kit now (`NDL` 8 in the standard build), so track 8 is free to use.
