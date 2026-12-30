@@ -30,7 +30,7 @@ static std::vector<std::string> packFolders() {
   return out;
 }
 
-TraxVST::TraxVST() : Plugin(PR_COUNT, 0, 2), library(engine, packFolders()) {
+TraxVST::TraxVST() : Plugin(PR_COUNT, 0, 3), library(engine, packFolders()) {
   ready((float)getSampleRate());
 }
 TraxVST::~TraxVST() {
@@ -74,15 +74,18 @@ void TraxVST::setParameterValue(uint32_t i, float v) {
   if (i == PR_PACK) library.wantPack((int)std::lround(v)); else if (i == PR_PROJECT) library.wantProject((int)std::lround(v));
 }
 void TraxVST::initState(uint32_t i, State& s) {
+  if (i == 2) { s.key = "window"; s.label = "Window size"; s.defaultValue = "100"; s.hints = kStateIsHostReadable | kStateIsHostWritable; return; }
   s.key = i ? "song" : "pack"; s.label = i ? "Copy of the song" : "Pack"; s.defaultValue = ""; s.hints = kStateIsHostReadable | kStateIsHostWritable;
 }
 String TraxVST::getState(const char* key) const {
+  if (std::strcmp(key, "window") == 0) return String((int)std::lround(windowSize * 100));
   auto& lib = const_cast<Library&>(library);
   return String((std::strcmp(key, "song") == 0 ? lib.saveSong() : lib.saveWhich()).c_str());
 }
 void TraxVST::setState(const char* key, const char* value) {
   if (std::strcmp(key, "song") == 0) library.restoreSong(value);
   else if (std::strcmp(key, "pack") == 0) library.restoreWhich(value);
+  else if (std::strcmp(key, "window") == 0) { const int v = std::atoi(value); if (v > 0) windowSize = clampv(v / 100.f, 0.7f, 2.5f); }
 }
 void TraxVST::activate() { if (!isDummyInstance()) library.wait(4000); }
 void TraxVST::sampleRateChanged(double r) { ready((float)r); }

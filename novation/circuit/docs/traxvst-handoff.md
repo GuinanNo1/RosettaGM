@@ -1,11 +1,11 @@
-# TraxVST: handoff (0.4.1 for testing, 29 Dec 2026)
+# TraxVST: handoff (0.4.2 for testing, 31 Dec 2026)
 
 **Called CircuitVST until 0.2.1** (Ian, 27 Dec: it emulates a Novation device, so it shouldn't carry its name). Names: TraxVST is this
 plugin, TraxMOVE its engine on the Ableton Move, MiniTrax the FM-1 firmware. Beside the name write "Plays Circuit Tracks and Rhythm packs".
 
 One plugin for Circuit Tracks and Circuit Rhythm packs (Ian, 24 Dec: "Go for the VST too … I'd like it to load Tracks and
 Rhythm packs too if it can"). VST3 and CLAP, an Audio Unit on the Mac, and a windowless VST3 for Maschine+.
-Code, build and use: `novation/circuit/vst/README.md`. **Nobody has run it in a real host or on a Maschine+ yet.**
+Code, build and use: `novation/circuit/vst/README.md`. **Ian ran 0.4 in Logic Pro on his Mac Studio on 31 Dec: "Sounds great. Works well", no crackles or dropouts. Not yet tried on a Maschine+.**
 
 ## How it is made
 
@@ -100,6 +100,18 @@ is assumed: `circuit-rhythm-calibration.md`, "Effects". A Tracks pack renders ex
 - `CircuitVST Packs` folders still work, after `TraxVST Packs`. A saved pack that isn't where it was is looked for by name in the pack folder.
 - The Maschine+ setup page takes out the CircuitVST screens and plugin when it adds the new ones.
 - The code still says `cvst` / `CVST_` inside. It shows nowhere.
+
+## The window in Logic (0.4.2, 31 Dec 2026)
+
+In Logic, 0.4's window opened at twice its size with the picture in the bottom left quarter, and couldn't be resized.
+
+- DPF kept the screen scale it saw when it made the window. Made at 1x and shown on a Retina screen, it asked the host for 1960 x 1332 points
+  instead of 980 x 666 (the other way round: 490 x 332). `cvst_fix_dpf` in `CMakeLists.txt` changes one DPF function, on a Mac only, to ask for
+  the scale of the screen the window is on. Check it when DPF is updated: the build stops if that function has changed.
+- Logic doesn't resize an Audio Unit's window, so the window has a corner handle: 70 to 250 %, double-click for 100 %. An Audio Unit saves its size with
+  the song (state `window`); other formats leave that to the host.
+- `tests/au_window_check.mm` runs in the Mac build. It swaps the screen scale, and drags the corner. 0.4.1 fails it with the sizes above.
+- **Not yet tried by Ian in Logic.**
 
 ## Bit Reducer (0.4.1, 29 Dec 2026)
 

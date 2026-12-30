@@ -3,10 +3,12 @@
 // and changes things only through the plugin's parameters and state, so a host can save and
 // automate everything.
 #include "DistrhoUI.hpp"
+#include "DistrhoPluginUtils.hpp"
 #include "plugin.hpp"
 #include "../core/names.hpp"
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <functional>
 
 START_NAMESPACE_DISTRHO
@@ -22,6 +24,7 @@ class TraxUI : public UI {
   std::vector<Hot> hots_; int drag_ = -1; float dragY_ = 0, dragV_ = 0; Hot dragHot_; uint32_t lastClick_ = 0; int lastParam_ = -1;
   Tab tab_ = SONGS; float scroll_[2] = {0, 0}; int rows_ = 0; float listH_ = 0; Rect list_{};
   float meter_[8] = {}, flash_[8] = {}, master_ = 0; uint32_t hits_[8] = {}; int octave_ = 3, keyNote_ = -1, keyChan_ = 0; bool keyDrag_ = false; float mx_ = -1, my_ = -1; bool moving_ = true; int litNote_ = -1;
+  float grip_ = -1; double screen_ = 1; uint32_t gripClick_ = 0; bool gripOver_ = false;
   int track() const { return clampv((int)std::lround(v_[PR_TRACK]) - 1, 0, 7); }
   bool rhythm() const { return view_.song && view_.song->p.rhythm; }
 
@@ -85,7 +88,7 @@ class TraxUI : public UI {
 
   // ---- the parts of the window
   void header() {
-    box({0, 0, W, 54}, k_.well, 0); say(16, 21, "TraxVST", 19, rgb(0xf4f5f7)); say(16, 40, "0.4.1 for testing", 11, rgb(0xa3a8b1));
+    box({0, 0, W, 54}, k_.well, 0); say(16, 21, "TraxVST", 19, rgb(0xf4f5f7)); say(16, 40, "0.4.2 for testing", 11, rgb(0xa3a8b1));
     button({128, 12, 92, 30}, "Open pack…", false, [this] { browse(); });
     arrow({226, 12, 28, 30}, false, [this] { choosePack(-1); }); arrow({258, 12, 28, 30}, true, [this] { choosePack(1); });
     const Pack& p = *view_.song->pack; const std::string name = view_.file.empty() ? "Built-in sounds" : p.name.empty() ? fileName(view_.file) : strip(p.name);
@@ -180,6 +183,14 @@ class TraxUI : public UI {
     for (int i = 0; i < N; i++) { const int note = 12 * (octave_ + 1 + i / 7) + S[i % 7]; const Rect r{kb_.x + i * kw, kb_.y, kw - 1.5f, kb_.h}; box(r, note == down ? k_.accent : rgb(0xf1f2f4), 3); if (i % 7 == 0) say(r.x + r.w / 2, r.y + r.h - 9, "C" + std::to_string(octave_ + i / 7), 10, rgb(0x4a4e55), ALIGN_CENTER | ALIGN_MIDDLE); }
     for (int i = 0; i < N - 1; i++) { const int d = i % 7; if (d == 2 || d == 6) continue; const int note = 12 * (octave_ + 1 + i / 7) + S[d] + 1; box({kb_.x + (i + 1) * kw - kw * 0.3f, kb_.y, kw * 0.6f, kb_.h * 0.6f}, note == down ? k_.accent : rgb(0x17181a), 2); }
   }
+  // ---- the corner that resizes the window: Logic has no resizing of its own for an Audio Unit
+  static constexpr float SMALLEST = 0.7f, LARGEST = 2.5f;
+  static Rect corner() { return {W - 16, H - 16, 16, 16}; }
+  void grip() { strokeColor(gripOver_ || grip_ >= 0 ? k_.text : k_.dim); strokeWidth(1.5f); for (float d : {5.f, 9.f, 13.f}) { beginPath(); moveTo(W - 2 - d, H - 2); lineTo(W - 2, H - 2 - d); stroke(); } }
+  void resizeTo(float size) { size = clampv(size, SMALLEST, LARGEST); setSize(uint(std::lround(W * size * screen_)), uint(std::lround(H * size * screen_))); }
+  void keepSize(float size) { if (plug_ && audioUnit()) setState("window", std::to_string((int)std::lround(clampv(size, SMALLEST, LARGEST) * 100)).c_str()); }   // other formats' hosts keep it themselves
+  static bool audioUnit() { return std::strcmp(getPluginFormatName(), "AudioUnit") == 0; }
+  void limits() { setGeometryConstraints(uint(W * SMALLEST * screen_), uint(H * SMALLEST * screen_), true, false); }
   Rect kb_{};
   int keyAt(float x, float y) const {
     if (!kb_.has(x, y)) return -1; static const int S[7] = {0, 2, 4, 5, 7, 9, 11}; const float kw = kb_.w / 22, p = (x - kb_.x) / kw; int i = clampv((int)p, 0, 21);
@@ -193,7 +204,7 @@ class TraxUI : public UI {
 
 public:
   TraxUI() : UI(DISTRHO_UI_DEFAULT_WIDTH, DISTRHO_UI_DEFAULT_HEIGHT), plug_(static_cast<TraxVST*>(getPluginInstancePointer())) {
-    loadSharedResources(); const double s = getScaleFactor(); setGeometryConstraints(uint(W * 0.7f * s), uint(H * 0.7f * s), true, false); if (s != 1) setSize(uint(W * s), uint(H * s));
+    loadSharedResources(); screen_ = getScaleFactor(); limits(); const float size = plug_ && audioUnit() ? plug_->windowSize.load() : 1; if (screen_ != 1 || size != 1) resizeTo(size);
     for (int i = 0; i < PR_COUNT; i++) v_[i] = plug_ ? plug_->engine.param(i) : paramInfo(i).def;
     if (plug_) for (int t = 0; t < 8; t++) hits_[t] = plug_->engine.hits[t];
   }
@@ -202,6 +213,7 @@ protected:
   void stateChanged(const char*, const char*) override { moving_ = true; }
   void uiFileBrowserSelected(const char* f) override { if (f && *f) openFile(f); }
   void uiIdle() override {
+    if (const double s = getScaleFactor(); s > 0 && s != screen_) { screen_ = s; limits(); moving_ = true; }        // moved to another screen
     if (!plug_) return; Engine& e = plug_->engine; bool show = moving_ || e.running;
     if (plug_->library.version() != seen_) { seen_ = plug_->library.version(); view_ = plug_->library.view(); show = true; }
     for (int t = 0; t < 8; t++) {
@@ -213,14 +225,18 @@ protected:
   }
   void onNanoDisplay() override {
     const float s = getWidth() / W; k_ = skin(); hots_.clear(); beginPath(); rect(0, 0, getWidth(), getHeight()); fillColor(k_.panel); fill(); save(); scale(s, s); fontFace(NANOVG_DEJAVU_SANS_TTF);
-    if (!plug_ || !view_.song) { say(W / 2, H / 2, plug_ ? "Loading…" : "This host keeps the window apart from the sound, so it can't be shown.", 15, k_.text, ALIGN_CENTER | ALIGN_MIDDLE); restore(); return; }
+    if (!plug_ || !view_.song) { say(W / 2, H / 2, plug_ ? "Loading…" : "This host keeps the window apart from the sound, so it can't be shown.", 15, k_.text, ALIGN_CENTER | ALIGN_MIDDLE); grip(); restore(); return; }
     songList(); tracks(); macros(); scenes(); if (rhythm()) gridFx(); keyboard(); header();
     if (!view_.message.empty()) { box({226, 58, W - 236, 26}, rgb(0xfff1cc)); say(236, 71, view_.message, 13, rgb(0x17181a), ALIGN_LEFT | ALIGN_MIDDLE, W - 260); }
-    restore();
+    grip(); restore();
   }
   bool onMouse(const MouseEvent& ev) override {
     if (ev.button != 1) return false; const float s = getWidth() / W, x = ev.pos.getX() / s, y = ev.pos.getY() / s; mx_ = x; my_ = y; moving_ = true;
-    if (!ev.press) { if (keyDrag_) { keyDrag_ = false; playKey(-1); return true; } if (drag_ >= 0) { editParameter((uint32_t)drag_, false); drag_ = -1; return true; } return false; }
+    if (!ev.press) { if (grip_ >= 0) { grip_ = -1; keepSize(float(getWidth() / (W * screen_))); return true; } if (keyDrag_) { keyDrag_ = false; playKey(-1); return true; } if (drag_ >= 0) { editParameter((uint32_t)drag_, false); drag_ = -1; return true; } return false; }
+    if (corner().has(x, y)) {                                                   // double-click: back to 100 %
+      if (ev.time - gripClick_ < 350) { gripClick_ = 0; resizeTo(1); keepSize(1); return true; }
+      gripClick_ = ev.time; grip_ = float(getWidth() - ev.pos.getX()); return true;
+    }
     if (!view_.message.empty() && Rect{226, 58, W - 236, 26}.has(x, y)) { view_.message.clear(); return true; }
     const int key = keyAt(x, y); if (key >= 0 && view_.song) { keyDrag_ = true; playKey(key); return true; }
     for (size_t i = hots_.size(); i-- > 0;) if (hots_[i].r.has(x, y)) {
@@ -232,6 +248,8 @@ protected:
   }
   bool onMotion(const MotionEvent& ev) override {
     const float s = getWidth() / W, x = ev.pos.getX() / s, y = ev.pos.getY() / s; mx_ = x; my_ = y; moving_ = true;
+    if (grip_ >= 0) { resizeTo(float((ev.pos.getX() + grip_) / (W * screen_))); return true; }      // across only: the height follows
+    if (const bool on = corner().has(x, y) && !keyDrag_ && drag_ < 0; on != gripOver_) { gripOver_ = on; setCursor(on ? kMouseCursorUpLeftDownRight : kMouseCursorArrow); }
     if (keyDrag_) { const int k = keyAt(x, y); if (k >= 0) playKey(k); return true; }
     if (drag_ >= 0) { const float fine = ev.mod & kModifierShift ? 0.2f : 1; dragV_ = clampv(dragV_ + (dragY_ - y) * dragHot_.perPixel * fine, dragHot_.lo, dragHot_.hi); dragY_ = y; const float v = drag_ >= PR_KNOB && drag_ < PR_SOUND ? std::round(dragV_) : dragV_; if (v != v_[drag_]) { v_[drag_] = v; setParameterValue((uint32_t)drag_, v); } return true; }
     return false;
