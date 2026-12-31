@@ -13,7 +13,7 @@ env:
   PLUGINVAL: https://github.com/Tracktion/pluginval/releases/download/v1.0.4
 jobs:
   mac:
-    runs-on: macos-15
+    runs-on: macos-15-intel     # the Apple silicon ones are often all taken
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +29,8 @@ jobs:
           mkdir -p ~/Library/Audio/Plug-Ins/Components && cp -R build/bin/TraxVST.component ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
           auval -v aumu CcVs RoGM
+      - name: Check the Audio Unit's window
+        run: clang++ -std=c++17 tests/au_window_check.mm -framework Cocoa -framework AudioToolbox -framework AudioUnit -framework OpenGL -o /tmp/au_window_check && /tmp/au_window_check
       - run: cp INSTALL.txt THIRD-PARTY-LICENSES.txt build/bin && cd build/bin && zip -qry ../../TraxVST-mac.zip INSTALL.txt THIRD-PARTY-LICENSES.txt TraxVST.vst3 TraxVST.clap TraxVST.component
       - uses: actions/upload-artifact@v4
         with: { name: TraxVST-mac, path: novation/circuit/vst/TraxVST-mac.zip }

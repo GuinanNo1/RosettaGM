@@ -1,5 +1,6 @@
 #pragma once
 #include "DistrhoPlugin.hpp"
+#include <atomic>
 #include "../core/library.hpp"
 #ifdef CVST_HEADLESS
 #include "../core/screen.hpp"
@@ -9,6 +10,7 @@ START_NAMESPACE_DISTRHO
 class TraxVST : public Plugin {
 public:
   TraxVST(); ~TraxVST() override;
+  std::atomic<float> windowSize{1};                 // 1 = 980 x 666; the window keeps it here for the Audio Unit
   cvst::Engine engine; cvst::Library library;      // the window reads these directly
 protected:
   const char* getLabel() const override { return "TraxVST"; }
@@ -16,7 +18,7 @@ protected:
   const char* getMaker() const override { return "RosettaGM"; }
   const char* getHomePage() const override { return "https://github.com/GuinanNo1/RosettaGM"; }
   const char* getLicense() const override { return "MPL-2.0"; }
-  uint32_t getVersion() const override { return d_version(0, 4, 1); }
+  uint32_t getVersion() const override { return d_version(0, 4, 3); }
   void initAudioPort(bool input, uint32_t index, AudioPort& port) override;
   void initParameter(uint32_t index, Parameter& p) override;
   float getParameterValue(uint32_t index) const override { return engine.param((int)index); }

@@ -5,7 +5,7 @@ if(APPLE)
   set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "")
   set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")
 endif()
-project(TraxVST VERSION 0.4.1 LANGUAGES C CXX)
+project(TraxVST VERSION 0.4.3 LANGUAGES C CXX)
 option(CVST_HEADLESS "No window and no graphics libraries (Maschine+)" OFF)
 option(CVST_TESTS "Build the test programs" OFF)
 set(CVST_DPF "" CACHE PATH "A copy of DPF (github.com/DISTRHO/DPF, ISC licence); fetched when empty")
@@ -15,7 +15,100 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
+# Changes to DPF for the window on a Mac (Logic, 31 Dec 2026; docs/traxvst-handoff.md). The build stops if DPF's code no longer matches.
+function(cvst_patch file old new)
+  file(READ "${file}" src)
+  string(FIND "${src}" "${new}" done)
+  if(done EQUAL -1)
+    string(FIND "${src}" "${old}" at)
+    if(at EQUAL -1)
+      message(FATAL_ERROR "${file} has changed: check cvst_fix_dpf")
+    endif()
+    string(REPLACE "${old}" "${new}" src "${src}")
+    file(WRITE "${file}" "${src}")
+  endif()
+endfunction()
+function(cvst_fix_dpf dir)
+  if(NOT APPLE)
+    return()
+  endif()
+  # The scale of the screen the window is on, not of the one it was made for: the host was told twice or half the size.
+  cvst_patch("${dir}/dgl/src/Window.cpp" [==[double Window::getScaleFactor() const noexcept
+{
+    return]==] [==[double Window::getScaleFactor() const noexcept
+{
+    if (pData->view != nullptr) { const double now = puglGetScaleFactor(pData->view); if (now > 0) return now; }
+    return]==])
+  # The picture's surface follows that scale too, by a real change of size: else it is drawn twice too big until the first resize.
+  cvst_patch("${dir}/dgl/src/pugl-upstream/src/mac_gl.m" [==[- (void)drawRect:(NSRect)rect
+{]==] [==[static double viewScaleNow(NSView* const v)      // as puglGetScaleFactor
+{
+  const double s = [[[v window] screen] backingScaleFactor];
+  return s > 0 ? s : [[v window] backingScaleFactor];
+}
+
+- (void)renewSurface
+{
+  if (![self window]) return;
+  if ([self layer]) [[self layer] setContentsScale:viewScaleNow(self)];
+  const NSSize size = [self frame].size;
+  [self setFrameSize:NSMakeSize(size.width, size.height - 1)];
+  [self setFrameSize:size];
+  [[self openGLContext] update];
+  [self reshape];
+  [self setNeedsDisplay:YES];
+}
+
+- (void)viewDidMoveToWindow
+{
+  [super viewDidMoveToWindow];
+  [self renewSurface];
+}
+
+- (void)viewDidChangeBackingProperties
+{
+  [super viewDidChangeBackingProperties];
+  [self renewSurface];
+}
+
+- (void)drawRect:(NSRect)rect
+{
+  if ([self layer] && [self window] && [[self layer] contentsScale] != viewScaleNow(self) && puglview->impl->renewals < 20) {
+    ++puglview->impl->renewals;
+    [self performSelector:@selector(renewSurface) withObject:nil afterDelay:0];
+  }]==])
+  cvst_patch("${dir}/dgl/src/pugl-upstream/src/mac.h" [==[struct PuglInternalsImpl {]==] [==[struct PuglInternalsImpl {
+  unsigned renewals;]==])
+  # The host may resize the Audio Unit's view, and what is in it follows.
+  cvst_patch("${dir}/distrho/src/DistrhoUIAU.mm" [==[    [self setHidden:YES];
+    return self;]==] [==[    [self setHidden:YES];
+    [self setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable];
+    return self;]==])
+  cvst_patch("${dir}/distrho/src/DistrhoUIAU.mm" [==[- (BOOL) isFlipped
+{]==] [==[- (void) setFrameSize:(NSSize)size
+{
+    [super setFrameSize:size];
+    for (NSView* v in [self subviews])
+    {
+        [v setFrame:[self bounds]];
+        for (NSView* w in [v subviews])
+            [w setFrame:[v bounds]];
+    }
+}
+
+- (BOOL) isFlipped
+{]==])
+  cvst_patch("${dir}/distrho/src/DistrhoUIAU.mm" [==[        const NSSize size = NSMakeSize(width / scaleFactor, height / scaleFactor);
+
+        [fParentView]==] [==[        const NSSize size = NSMakeSize(width / scaleFactor, height / scaleFactor);
+        const NSSize now = [fParentView frame].size;
+        if (std::abs(now.width - size.width) < 1 && std::abs(now.height - size.height) < 1) return;    // the host's own size, rounded
+
+        [fParentView]==])
+endfunction()
+
 if(CVST_DPF)
+  cvst_fix_dpf("${CVST_DPF}")
   add_subdirectory("${CVST_DPF}" dpf EXCLUDE_FROM_ALL)
 else()
   include(FetchContent)
@@ -23,6 +116,7 @@ else()
   FetchContent_GetProperties(dpf)
   if(NOT dpf_POPULATED)
     FetchContent_Populate(dpf)
+    cvst_fix_dpf("${dpf_SOURCE_DIR}")
     add_subdirectory(${dpf_SOURCE_DIR} ${dpf_BINARY_DIR} EXCLUDE_FROM_ALL)
   endif()
 endif()
