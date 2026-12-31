@@ -123,8 +123,11 @@ In Logic, 0.4's window opened at twice its size with the picture in the bottom l
 - `tests/au_window_check.mm` makes a Retina screen for itself and holds the plugin to all of this. 0.4.2 fails it on the host's resize and on reopening a resized
   window. The double-size picture itself was **not** reproduced: the test puts the surface at 1x by hand. A GitHub Mac's window pictures come out blank.
 - The Mac build runs on GitHub's Intel Macs: the Apple silicon ones were taken for hours on 31 Dec. The zip is for both.
-- **Next:** Ian's test of 0.4.3 in Logic with two instances (Tracks and Rhythm), then merge PR 217. If the picture still opens too large, ask for a
-  Remote Control session on his Mac and look at the view there instead of guessing again.
+- **Ian on 0.4.3 in Logic (31 Dec): "Almost there. Resizes ok".** TraxVST's own corner handle works. Logic's outer edges and corner show
+  resize arrows but do nothing, though the view now says it can be resized (`setAutoresizingMask:`). Why Logic ignores that isn't known.
+  Logic's strip with the plugin's name lies below the picture, so the handle can't reach the window's outer corner: a plugin can't draw or take clicks there.
+- **Recommended:** settle for the inner handle. If someone wants Logic's edges later, look at the view inside Logic in a Remote Control session on
+  Ian's Mac, or compare with an Audio Unit whose edges do work there, before building again. The host's own resizing is tested only in `au_window_check.mm`.
 
 ## Bit Reducer (0.4.1, 29 Dec 2026)
 
