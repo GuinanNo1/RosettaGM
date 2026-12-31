@@ -12,22 +12,82 @@ defaults:
 env:
   PLUGINVAL: https://github.com/Tracktion/pluginval/releases/download/v1.0.4
 jobs:
-  mac:                            # TEMPORARY while the window is being fixed: the full workflow comes back before merging
-    strategy: { fail-fast: false, matrix: { os: [macos-15-intel] } }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+  mac:
+    runs-on: macos-15-intel     # the Apple silicon ones are often all taken
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - run: clang++ -std=c++17 tests/au_window_check.mm -framework Cocoa -framework AudioToolbox -framework AudioUnit -framework OpenGL -o /tmp/au_window_check
-      - run: |
-          try() {
-            cmake -S . -B $1 -DCMAKE_OSX_ARCHITECTURES=$(uname -m) > /dev/null && cmake --build $1 -j 4 --target TraxVST-au | grep -E "error|Built" ; codesign --force --deep -s - $1/bin/TraxVST.component
-            rm -rf ~/Library/Audio/Plug-Ins/Components/TraxVST.component; mkdir -p ~/Library/Audio/Plug-Ins/Components && cp -R $1/bin/TraxVST.component ~/Library/Audio/Plug-Ins/Components/
-            killall -9 AudioComponentRegistrar || true
-            auval -v aumu CcVs RoGM | tail -3; echo "== $1"; perl -e 'alarm 200; exec @ARGV' /tmp/au_window_check
-          }
-          try new && new=0 || new=1
-          git checkout -q 3541d16 -- CMakeLists.txt plugin; try old || true
-          exit $new
+      - run: cmake -S . -B build && cmake --build build -j 4
+      - name: Sign for this machine only (no Apple account)
+        run: for b in build/bin/TraxVST.*; do codesign --force --deep -s - "$b"; codesign --verify --deep "$b"; done; lipo -info build/bin/TraxVST.vst3/Contents/MacOS/TraxVST
+      - name: Check
+        run: |
+          curl -sL -o pv.zip $PLUGINVAL/pluginval_macOS.zip && unzip -q pv.zip -d /tmp/pv
+          /tmp/pv/pluginval.app/Contents/MacOS/pluginval --strictness-level 8 --validate-in-process --validate "$PWD/build/bin/TraxVST.vst3"
+      - name: Check the Audio Unit
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components && cp -R build/bin/TraxVST.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          auval -v aumu CcVs RoGM
+      - name: Check the Audio Unit's window
+        run: clang++ -std=c++17 tests/au_window_check.mm -framework Cocoa -framework AudioToolbox -framework AudioUnit -framework OpenGL -o /tmp/au_window_check && /tmp/au_window_check
+      - run: cp INSTALL.txt THIRD-PARTY-LICENSES.txt build/bin && cd build/bin && zip -qry ../../TraxVST-mac.zip INSTALL.txt THIRD-PARTY-LICENSES.txt TraxVST.vst3 TraxVST.clap TraxVST.component
+      - uses: actions/upload-artifact@v4
+        with: { name: TraxVST-mac, path: novation/circuit/vst/TraxVST-mac.zip }
+  linux:
+    runs-on: ubuntu-22.04        # glibc 2.35: no newer than Maschine+ has
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq libgl1-mesa-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libdbus-1-dev xvfb
+      - run: cmake -S . -B plus -DCVST_HEADLESS=ON && cmake --build plus -j 4
+      - run: cmake -S . -B build && cmake --build build -j 4
+      - name: The Maschine+ build needs nothing but the C library
+        run: |
+          f=plus/bin/TraxVST.vst3/Contents/x86_64-linux/TraxVST.so; ldd $f
+          if ldd $f | grep -E 'libGL|libX|libstdc'; then exit 1; fi
+          objdump -T $f | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
+      - name: Check
+        run: |
+          curl -sL -o pv.zip $PLUGINVAL/pluginval_Linux.zip && unzip -q pv.zip -d /tmp/pv
+          xvfb-run -a /tmp/pv/pluginval --strictness-level 8 --skip-gui-tests --validate-in-process --validate "$PWD/plus/bin/TraxVST.vst3"
+          xvfb-run -a -s '-screen 0 1600x1000x24' /tmp/pv/pluginval --strictness-level 8 --validate-in-process --validate "$PWD/build/bin/TraxVST.vst3"
+      - run: cp INSTALL.txt THIRD-PARTY-LICENSES.txt plus/bin && cp INSTALL.txt THIRD-PARTY-LICENSES.txt build/bin && python3 maschine/build_setup.py "plus/bin/TraxVST setup.html" plus/bin/TraxVST.vst3 && cd plus/bin && zip -qry ../../TraxVST-MaschinePlus.zip INSTALL.txt THIRD-PARTY-LICENSES.txt "TraxVST setup.html" TraxVST.vst3 && cd ../../build/bin && zip -qry ../../TraxVST-linux.zip INSTALL.txt THIRD-PARTY-LICENSES.txt TraxVST.vst3 TraxVST.clap
+      - uses: actions/upload-artifact@v4
+        with: { name: TraxVST-MaschinePlus, path: novation/circuit/vst/TraxVST-MaschinePlus.zip }
+      - uses: actions/upload-artifact@v4
+        with: { name: TraxVST-linux, path: novation/circuit/vst/TraxVST-linux.zip }
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 4
+      - name: Check
         shell: bash
+        run: |
+          curl -sL -o pv.zip $PLUGINVAL/pluginval_Windows.zip && 7z x -opv pv.zip > /dev/null
+          pv/pluginval.exe --strictness-level 8 --validate-in-process --validate "$(cygpath -w "$PWD/build/bin/TraxVST.vst3")"
+      - shell: bash
+        run: cp INSTALL.txt THIRD-PARTY-LICENSES.txt build/bin && cd build/bin && 7z a ../../TraxVST-windows.zip INSTALL.txt THIRD-PARTY-LICENSES.txt TraxVST.vst3 TraxVST.clap > /dev/null
+      - uses: actions/upload-artifact@v4
+        with: { name: TraxVST-windows, path: novation/circuit/vst/TraxVST-windows.zip }
+  draft:                          # a draft release, seen only by the repository's owners, when a commit message asks for one
+    if: contains(github.event.head_commit.message, '[traxvst draft]')
+    needs: [mac, linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release upload traxvst-v0.4 *.zip --clobber ||
+          gh release create traxvst-v0.4 *.zip --draft --title "TraxVST 0.4 (for testing)" --notes "Install notes are in each zip."

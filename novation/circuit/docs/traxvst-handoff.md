@@ -1,4 +1,4 @@
-# TraxVST: handoff (0.4.2 for testing, 31 Dec 2026)
+# TraxVST: handoff (0.4.3 for testing, 31 Dec 2026)
 
 **Called CircuitVST until 0.2.1** (Ian, 27 Dec: it emulates a Novation device, so it shouldn't carry its name). Names: TraxVST is this
 plugin, TraxMOVE its engine on the Ableton Move, MiniTrax the FM-1 firmware. Beside the name write "Plays Circuit Tracks and Rhythm packs".
@@ -101,34 +101,30 @@ is assumed: `circuit-rhythm-calibration.md`, "Effects". A Tracks pack renders ex
 - The Maschine+ setup page takes out the CircuitVST screens and plugin when it adds the new ones.
 - The code still says `cvst` / `CVST_` inside. It shows nowhere.
 
-## The window in Logic (0.4.2, 31 Dec 2026)
+## The window in Logic (0.4.2 and 0.4.3, 31 Dec 2026)
 
 In Logic, 0.4's window opened at twice its size with the picture in the bottom left quarter, and couldn't be resized.
 
 - DPF kept the screen scale it saw when it made the window. Made at 1x and shown on a Retina screen, it asked the host for 1960 x 1332 points
   instead of 980 x 666 (the other way round: 490 x 332). `cvst_fix_dpf` in `CMakeLists.txt` changes one DPF function, on a Mac only, to ask for
   the scale of the screen the window is on. Check it when DPF is updated: the build stops if that function has changed.
-- Logic doesn't resize an Audio Unit's window, so the window has a corner handle in 0.4.2: 70 to 250 %, double-click for 100 %. An Audio Unit saves its size with
+- The window has a corner handle: 70 to 250 %, double-click for 100 %. An Audio Unit saves its size with
   the song (state `window`); other formats leave that to the host.
 - `tests/au_window_check.mm` runs in the Mac build. It swaps the screen scale, and drags the corner. 0.4.1 fails it with the sizes above.
 
-### Open: what Ian saw with 0.4.2 in Logic (31 Dec) and what to do next
+### 0.4.3: what Ian saw with 0.4.2 in Logic, and the fix (31 Dec)
 
-PR 217 (branch `claude/project-thread-i4tzau`) is **not finished; don't merge it yet**. The 0.4.2 zips are in the project files, `circuit/traxvst-0.4.2/`.
-
-- The window opens at the right size, but the picture is drawn at exactly twice its size (bottom left part seen, top and right cut off). One drag that
-  resizes it puts it right. Ian also wants Logic's own window edges and corner to resize it; only our corner does.
-- Cause, from the screenshots (not yet reproduced): the OpenGL surface stays at 1x while the plugin draws for 2x, until a real resize makes macOS renew it.
-  0.4 hid this because its wrong size was itself a resize.
-- Fix to try, all by patching DPF in `cvst_fix_dpf` (Mac only):
-  1. `PuglOpenGLView` (`dgl/src/pugl-upstream/src/mac_gl.m`): on `viewDidMoveToWindow` and `viewDidChangeBackingProperties`, set the layer's `contentsScale`
-     to the window's `backingScaleFactor`, call `[[self openGLContext] update]`, then `[self reshape]` and redraw. If that isn't enough, make the view a point smaller and back.
-  2. The Audio Unit's view (`distrho/src/DistrhoUIAU.mm`): `setAutoresizingMask:` width and height (that is how clap-wrapper's Audio Units let the host resize
-     them), and in `setFrameSize:` give the views inside it the same size.
-  3. `plugin/ui.cpp`: scale by the smaller of width / 980 and height / 666 and centre the picture, so any window shape shows all of it.
-- `tests/au_window_check.mm` now makes a Retina screen for itself and compares the first picture with the one after a resize. The workflow
-  is **cut down to a quick Mac job for now**: restore `.github/workflows/traxvst.yml` from commit `3541d16` (add `-framework OpenGL` to the test's line) before merging.
-- After that: 0.4.3, `[traxvst draft]` in the commit message for the zips, and Ian's test in Logic with two instances (Tracks and Rhythm).
+- **0.4.2:** the window opened at the right size with the picture at twice its size, until one resize. Logic's own edges didn't resize it. The same day's
+  zips (`circuit/traxvst-0.4.2/` in the project files) are replaced.
+- **Cause, from his screenshots:** the OpenGL surface stayed at 1x while the plugin drew for 2x. 0.4 hid this, as its wrong size was itself a resize.
+- **0.4.3, by patching DPF on a Mac (`cvst_fix_dpf`):** the surface takes the screen's scale when the view gets a window, when that scale changes, and before
+  drawing if it is still wrong. The Audio Unit's view says it can be resized, and the views in it take its size.
+- **Window:** the picture is scaled to fit and centred in a window of any shape. An Audio Unit saves a size the host gave it, too.
+- `tests/au_window_check.mm` makes a Retina screen for itself and holds the plugin to all of this. 0.4.2 fails it on the host's resize and on reopening a resized
+  window. The double-size picture itself was **not** reproduced: the test puts the surface at 1x by hand. A GitHub Mac's window pictures come out blank.
+- The Mac build runs on GitHub's Intel Macs: the Apple silicon ones were taken for hours on 31 Dec. The zip is for both.
+- **Next:** Ian's test of 0.4.3 in Logic with two instances (Tracks and Rhythm), then merge PR 217. If the picture still opens too large, ask for a
+  Remote Control session on his Mac and look at the view there instead of guessing again.
 
 ## Bit Reducer (0.4.1, 29 Dec 2026)
 

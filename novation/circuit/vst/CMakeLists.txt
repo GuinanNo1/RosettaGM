@@ -41,10 +41,16 @@ function(cvst_fix_dpf dir)
     return]==])
   # The picture's surface follows that scale too, by a real change of size: else it is drawn twice too big until the first resize.
   cvst_patch("${dir}/dgl/src/pugl-upstream/src/mac_gl.m" [==[- (void)drawRect:(NSRect)rect
-{]==] [==[- (void)renewSurface
+{]==] [==[static double viewScaleNow(NSView* const v)      // as puglGetScaleFactor
+{
+  const double s = [[[v window] screen] backingScaleFactor];
+  return s > 0 ? s : [[v window] backingScaleFactor];
+}
+
+- (void)renewSurface
 {
   if (![self window]) return;
-  if ([self layer]) [[self layer] setContentsScale:[[self window] backingScaleFactor]];
+  if ([self layer]) [[self layer] setContentsScale:viewScaleNow(self)];
   const NSSize size = [self frame].size;
   [self setFrameSize:NSMakeSize(size.width, size.height - 1)];
   [self setFrameSize:size];
@@ -66,7 +72,13 @@ function(cvst_fix_dpf dir)
 }
 
 - (void)drawRect:(NSRect)rect
-{]==])
+{
+  if ([self layer] && [self window] && [[self layer] contentsScale] != viewScaleNow(self) && puglview->impl->renewals < 20) {
+    ++puglview->impl->renewals;
+    [self performSelector:@selector(renewSurface) withObject:nil afterDelay:0];
+  }]==])
+  cvst_patch("${dir}/dgl/src/pugl-upstream/src/mac.h" [==[struct PuglInternalsImpl {]==] [==[struct PuglInternalsImpl {
+  unsigned renewals;]==])
   # The host may resize the Audio Unit's view, and what is in it follows.
   cvst_patch("${dir}/distrho/src/DistrhoUIAU.mm" [==[    [self setHidden:YES];
     return self;]==] [==[    [self setHidden:YES];

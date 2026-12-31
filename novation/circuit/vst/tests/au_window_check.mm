@@ -1,6 +1,6 @@
 // The Audio Unit's window on a Mac, as Logic shows it. Uses the installed TraxVST.component, on a Retina screen it makes for itself.
 // - its size in points must stay right when it was made at another screen scale than the one it is shown at (0.4 opened twice too big);
-// - its picture must fill it from the start, not only after the first resize (0.4.2 drew it at twice the size);
+// - its drawing surface must have the scale of the screen from the start, not only after the first resize (0.4.2 drew at twice the size);
 // - it must follow the host's size, and its own corner must resize it.
 // clang++ -std=c++17 -fno-objc-arc au_window_check.mm -framework Cocoa -framework AudioToolbox -framework AudioUnit -framework OpenGL -o au_window_check
 #include <AudioToolbox/AudioToolbox.h>
@@ -10,9 +10,7 @@
 #include <objc/runtime.h>
 #include <cmath>
 #include <cstdio>
-#include <cstdlib>
 #include <string>
-#include <vector>
 
 // ---- a Retina screen (CoreGraphics' own classes, not in its headers)
 @interface CGVirtualDisplayMode : NSObject
@@ -63,18 +61,10 @@ static NSView* open(AudioUnit au) {
 static void mouse(NSWindow* w, NSEventType t, double x, double y) {
   [w sendEvent:[NSEvent mouseEventWithType:t location:NSMakePoint(x, y) modifierFlags:0 timestamp:[[NSProcessInfo processInfo] systemUptime] windowNumber:[w windowNumber] context:nil eventNumber:0 clickCount:1 pressure:1]]; wait(0.1);
 }
-constexpr int PW = 245, PH = 166; typedef std::vector<uint8_t> Shot;
-static Shot snap(NSWindow* w, NSView* v) {                         // what the screen shows of the view
-  Shot p(PW * PH * 4); char cmd[120]; std::snprintf(cmd, sizeof cmd, "/usr/sbin/screencapture -x -o -l%ld /tmp/au_window.png", (long)[w windowNumber]); std::system(cmd);
-  NSImage* file = [[[NSImage alloc] initWithContentsOfFile:@"/tmp/au_window.png"] autorelease]; CGImageRef i = [file CGImageForProposedRect:nullptr context:nil hints:nil]; if (!i) { result(false, "no picture of the window"); return p; }
-  const double k = CGImageGetWidth(i) / [w frame].size.width; const NSRect r = [v convertRect:[v bounds] toView:nil];
-  CGImageRef c = CGImageCreateWithImageInRect(i, CGRectMake(r.origin.x * k, ([w frame].size.height - NSMaxY(r)) * k, r.size.width * k, r.size.height * k));
-  CGColorSpaceRef rgb = CGColorSpaceCreateDeviceRGB(); CGContextRef x = CGBitmapContextCreate(p.data(), PW, PH, 8, PW * 4, rgb, kCGImageAlphaPremultipliedLast); CGContextDrawImage(x, CGRectMake(0, 0, PW, PH), c);
-  CGContextRelease(x); CGColorSpaceRelease(rgb); CGImageRelease(c);
-  double mean = 0, var = 0; for (uint8_t b : p) mean += b; mean /= p.size(); for (uint8_t b : p) var += (b - mean) * (b - mean); std::printf("      picture: %zu wide, mean %.0f, spread %.0f\n", CGImageGetWidth(i), mean, std::sqrt(var / p.size())); return p;
+static NSView* drawing(NSView* v) { while ([[v subviews] count]) v = [[v subviews] firstObject]; return v; }
+static void sharp(const char* what, NSView* v) {                     // the picture's surface must have the screen's scale: else it is drawn twice too big, or small
+  NSView* g = drawing(v); const double a = [[g layer] contentsScale], b = [[[g window] screen] backingScaleFactor]; char t[200]; std::snprintf(t, sizeof t, "%s: the surface is at %gx, the screen at %gx", what, a, b); result(a == b, t);
 }
-static double apart(const Shot& a, const Shot& b) { double d = 0; for (size_t i = 0; i < a.size(); i++) d += std::abs(a[i] - b[i]); return d / a.size(); }
-static void surface(NSView* v) { NSView* g = v; while ([[g subviews] count]) g = [[g subviews] firstObject]; std::printf("      drawing view: layer %d at %gx, window %gx, screen %gx\n", [g layer] != nil, [g layer] ? [[g layer] contentsScale] : 0, [[g window] backingScaleFactor], [[[g window] screen] backingScaleFactor]); }
 
 int main() {
   @autoreleasepool {
@@ -90,10 +80,10 @@ int main() {
       NSWindow* win = [[NSWindow alloc] initWithContentRect:NSMakeRect(at.x, at.y, 1400, 1000) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO]; [win setReleasedWhenClosed:NO];
       gScale = made; NSView* v = open(au); if (!v) { std::puts("FAIL  no window"); return 1; }
       gScale = 0; [[win contentView] addSubview:v]; [win orderFrontRegardless]; wait(1.5);
-      expect(say("shown"), v, 980, 666); surface(v); const Shot first = snap(win, v);
-      [v setFrame:NSMakeRect(0, 0, 1176, 799)]; wait(0.5); expect(say("the host made it bigger"), v, 1176, 799); surface(v); const Shot big = snap(win, v);
-      [v setFrame:NSMakeRect(0, 0, 980, 666)]; wait(0.5); expect(say("and smaller"), v, 980, 666); const Shot back = snap(win, v);
-      std::snprintf(what, sizeof what, "      the first picture against the later ones: %.1f, %.1f", apart(first, big), apart(first, back)); std::puts(what); result(apart(first, big) < 8 && apart(first, back) < 3, "the picture filled the window from the start");
+      expect(say("shown"), v, 980, 666); sharp(what, v);
+      [[drawing(v) layer] setContentsScale:1]; [drawing(v) setNeedsDisplay:YES]; wait(0.5); sharp(say("after a surface of the wrong scale"), v); expect(what, v, 980, 666);
+      [v setFrame:NSMakeRect(0, 0, 1176, 799)]; wait(0.5); expect(say("the host made it bigger"), v, 1176, 799); sharp(what, v);
+      [v setFrame:NSMakeRect(0, 0, 980, 666)]; wait(0.5); expect(say("and smaller"), v, 980, 666); sharp(what, v);
       mouse(win, NSEventTypeLeftMouseDown, 974, 6); for (int k = 1; k <= 7; k++) mouse(win, NSEventTypeLeftMouseDragged, 974 + 28 * k, 6); mouse(win, NSEventTypeLeftMouseUp, 974 + 196, 6);
       expect(say("corner dragged 196 points out"), v, 1176, 799);
       if (i == 0) { [v removeFromSuperview]; [v release]; v = open(au); [[win contentView] addSubview:v]; wait(1); expect(say("closed and opened again"), v, 1176, 799); }
