@@ -65,7 +65,7 @@
      "status": "alpha",
      "statusText": "For testing",
      "kind": "M-Vave FM-1 with MiniTraxFM",
-     "blurb": "MiniTraxGM: 128 General MIDI sounds and a drum kit for the FM-1 running the MiniTraxFM firmware, with a preview of each. MIDI2MiniTrax turns MIDI files into songs on them, and Circuit2MiniTrax turns Circuit Tracks and Rhythm packs into Song Packs."
+     "blurb": "MiniTraxGM: 128 General MIDI sounds and a drum kit for the FM-1 running the MiniTraxFM firmware, with a preview of each. MIDI2MiniTrax turns MIDI files into songs on them, and Circuit2MiniTrax turns Circuit Tracks and Rhythm packs into MiniTrax Packs."
     }
    ]
   },
