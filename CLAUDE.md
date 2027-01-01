@@ -196,7 +196,7 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
   WebAssembly (from `circuit2minitrax/`: sounds, saving, preview) `js/m2mt-fw.js`, test `m2mt_fw_check.mjs`; handoff
   `m-vave/fm-1/docs/midi2minitrax-handoff.md`; tests `node m-vave/fm-1/tests/m2mt_check.mjs [song.mid]` (simulator from a built
   fm1-minitrax checkout), `m2mt_page_check.cjs` (port 8765). Only three drum tracks sound at once.
-  Circuit2MiniTrax (`circuit2minitrax/`, 1.6.2, 1 Jan 2027) is made in fm1-minitrax (`web-converter/`): don't edit it here. To update it, run
+  Circuit2MiniTrax (`circuit2minitrax/`, 2.0, 1 Jan 2027) is made in fm1-minitrax (`web-converter/`): don't edit it here. To update it, run
   `node web-converter/rosettagm.mjs <this repo>` there, then `python3 tools/build_site.py` here. It replaced the retired 0.1.
 
 ## Circuit: check the official guides before reverse-engineering

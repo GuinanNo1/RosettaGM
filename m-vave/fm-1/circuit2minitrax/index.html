@@ -150,9 +150,10 @@
 </nav>
 <header class="wrap">
   <h1>Circuit2MiniTrax <span>Circuit Tracks and Rhythm projects on the FM-1</span></h1>
-  <p class="version">Version <b id="version">1.6.2</b>, made <time id="made" datetime="2027-01-01T10:26Z">2027-01-01, 10:26 UTC</time></p>
+  <p class="version">Version <b id="version">2.0</b>, made <time id="made" datetime="2027-01-01T11:26Z">2027-01-01, 11:26 UTC</time></p>
   <p class="lede">Open a Circuit Tracks or Circuit Rhythm pack, choose up to eight of its projects, and play them below as an FM-1 with the <a href="https://guinanno1.github.io/fm1-minitrax/">MiniTraxFM</a> firmware would. The page runs the real firmware, so what it saves is what your FM-1 would open.</p>
   <p class="tried">MiniTrax Packs of up to eight Circuit Tracks projects and Rhythm projects made here load and play on a real FM-1. They need MiniTraxFM on the FM-1 (<a href="https://guinanno1.github.io/fm1-minitrax/install/">install it</a>), not the firmware it comes with. For testing: please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report problems</a>.</p>
+  <p class="tried" id="new2"><b>New in version 2:</b> MiniTrax Packs made here need MiniTraxFM 1.0 or newer, so update the FM-1 first. They also bring the Circuit pack's synth patches, for PRESET on Synth 1, Synth 2, MIDI 1 and MIDI 2.</p>
 </header>
 <main class="wrap">
   <section>
@@ -204,7 +205,7 @@
       <div id="room"></div>
     </div>
     <details class="standard adv" id="keep"><summary>Keep what's on your FM-1</summary>
-      <p class="hint">Loading a MiniTrax Pack replaces the projects, presets and samples on the FM-1. To put projects beside the ones already there instead, open what's there first. <span class="usb">Connect the FM-1 by USB and stop it, then press Download from the FM-1. </span><span class="nousb">Download it on MiniTraxFM's <a href="https://guinanno1.github.io/fm1-minitrax/backup/">loading page</a>, in Chrome or Edge, then open that file here.</span></p>
+      <p class="hint">Loading a MiniTrax Pack replaces the projects, presets and samples on the FM-1. To put projects beside the ones already there instead, open what's there first. If this pack has synth patches, they replace the ones on the FM-1. <span class="usb">Connect the FM-1 by USB and stop it, then press Download from the FM-1. </span><span class="nousb">Download it on MiniTraxFM's <a href="https://guinanno1.github.io/fm1-minitrax/backup/">Load a Pack page</a>, in Chrome or Edge, then open that file here.</span></p>
       <div class="row"><button class="btn usb" id="readfm1" type="button">Download from the FM-1</button><label class="btn file" for="basefile">Open a saved MiniTrax Pack</label><input type="file" id="basefile" accept=".mtx,.mtxpack" class="away">
         <button class="btn" id="baseoff" type="button" hidden>Don't keep it</button>
         <button class="btn" id="basesave" type="button" hidden>Save a copy</button></div>
@@ -238,6 +239,11 @@
       <p class="status" id="hearstate2" role="status"></p>
     </div>
     <ul class="samples" id="samples"></ul>
+    <details class="standard adv" id="patches" hidden><summary>Choose the synth patches</summary>
+      <p class="hint">The projects and samples go in first, then the patches the projects play, then as many of the others as fit. Untick any you don't want on the FM-1.</p>
+      <div class="row"><button class="btn" id="patchall" type="button">Tick all</button><button class="btn" id="patchnone" type="button">Untick all</button></div>
+      <div class="patchlist" id="patchlist"></div>
+    </details>
     <ul class="notes" id="notes"></ul>
   </section>
 
@@ -269,11 +275,11 @@
     </ol>
     <ol class="hint nousb">
       <li>Connect the FM-1 by USB and stop it.</li>
-      <li>Open this page, or MiniTraxFM's <a href="https://guinanno1.github.io/fm1-minitrax/backup/">loading page</a>, in Chrome or Edge on a computer, choose the file you downloaded and press Load.</li>
+      <li>Open this page, or MiniTraxFM's <a href="https://guinanno1.github.io/fm1-minitrax/backup/">Load a Pack page</a>, in Chrome or Edge on a computer, choose the file you downloaded and press Load.</li>
       <li>When the FM-1 asks, press SEL. When the page says Done, press PLAY.</li>
     </ol>
     <p class="hint" id="replaces"></p>
-    <p class="hint">The FM-1 needs MiniTraxFM standard 0.2 or newer. The page checks this before it loads anything. Leave the cable in until this page says Done: a big MiniTrax Pack can take the old one's place while it arrives, so if it is cut off, load it again.</p>
+    <p class="hint">The FM-1 needs MiniTraxFM 1.0 or newer. The page checks this before it loads anything. Leave the cable in until this page says Done: a big MiniTrax Pack can take the old one's place while it arrives, so if it is cut off, load it again.</p>
   </section>
 
   <section class="sd" id="s-card" hidden>
@@ -289,7 +295,7 @@
     <p class="hint">The FM-1 needs the MiniTraxFM SD test package of 26 December 2026 or later. Older ones don't have the Circuit synth engine. Tied notes hold from the 27 December package on; before it, they are struck again.</p>
   </section>
 </main>
-<footer class="wrap"><p>MiniTraxFM is built on LOOM-8 and fm1-base by Charles Vestal. The converter is MPL-2.0. The firmware that runs in the page is under the GPL, version 3: its <a href="https://github.com/GuinanNo1/fm1-minitrax/tree/4bbc31a7e7de0716e3e3b9ad1a13998efce36b7c">source</a> and <a href="https://github.com/GuinanNo1/fm1-minitrax/blob/4bbc31a7e7de0716e3e3b9ad1a13998efce36b7c/LICENSING.md">licences</a>. <span id="build"></span></p>
+<footer class="wrap"><p>MiniTraxFM is built on LOOM-8 and fm1-base by Charles Vestal. The converter is MPL-2.0. The firmware that runs in the page is under the GPL, version 3: its <a href="https://github.com/GuinanNo1/fm1-minitrax/tree/aa8e865e87a8bac5bed4b986f6cf0b4d4ae8f03f">source</a> and <a href="https://github.com/GuinanNo1/fm1-minitrax/blob/aa8e865e87a8bac5bed4b986f6cf0b4d4ae8f03f/LICENSING.md">licences</a>. <span id="build"></span></p>
 <p>Not affiliated with M-Vave, Novation or Focusrite; product names are trademarks of their owners. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/fm1-minitrax">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p></footer>
 <script type="module" src="../../../js/filepick.js?v=20261229ip"></script>
 <script type="module" src="js/page.js"></script>
