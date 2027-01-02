@@ -117,7 +117,7 @@ hits. The log shows all 16 Patterns and Scenes, the Timeline and the save as ask
 State on 2 Jan 2027: the layout, the sound, the CPU load and editing in Maschine's own step mode all work on Ian's Maschine+ with one song. Ask Ian before starting; not asked for yet.
 
 1. **PANEL shows and edits Maschine's own steps** (the file is `novation/circuit/vst/maschine/`'s Lua page). In "Host's patterns" it should draw the steps of the focused Pattern for the
-   chosen track instead of the Project's, and a pad should add or remove one. The calls are in "What the page can do"; they take the Sound, so TraxVST can stay in focus.
+   chosen track instead of the Project's, and a pad should add or remove one. "What the page can do" says what is possible; the calls' names are in the project memory (traxvst-hybrid). They take the Sound, so TraxVST can stay in focus.
    NI's exported scripts, where they were read, are on Ian's Mac (`Documents/Claude/Maschine/panel-crash.tgz`): private, never in the repo.
    Never use `setFloatParameter...` on a plug-in's parameter: it crashes Maschine (TraxVST handoff, "PANEL crash").
 2. **Then** macro locks, and the Note, Velocity, Gate and Chance views.
