@@ -16,7 +16,7 @@ inline ParamInfo paramInfo(int i) {
   switch (i) {
     case PR_PACK: return {"Pack", "Pack", "pack", "", 0, 0, 128, true, false};
     case PR_PROJECT: return {"Project", "Project", "project", "", 0, 0, 64, true, false};
-    case PR_PLAY: return {"Play", "Play", "play", "", 1, 0, 2, true, false};
+    case PR_PLAY: return {"Play", "Play", "play", "", 3, 0, 3, true, false};
     case PR_SCENE: return {"Scene", "Scene", "scene", "", 0, 0, 16, true, false};
     case PR_TRACK: return {"Track", "Track", "track", "", 1, 1, 8, true, false};
     case PR_KEYS: return {"Keys play", "Keys", "keys", "", 0, 0, 1, true, false};

@@ -47,6 +47,8 @@ jobs:
           f=plus/bin/TraxVST.vst3/Contents/x86_64-linux/TraxVST.so; ldd $f
           if ldd $f | grep -E 'libGL|libX|libstdc'; then exit 1; fi
           objdump -T $f | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
+      - name: Maschine+ finds its parameters first
+        run: g++ -std=c++17 -I plus/_deps/dpf-src/distrho/src tests/vst3_params_check.cpp -ldl -o /tmp/params && /tmp/params plus/bin/TraxVST.vst3/Contents/x86_64-linux/TraxVST.so
       - name: Check
         run: |
           curl -sL -o pv.zip $PLUGINVAL/pluginval_Linux.zip && unzip -q pv.zip -d /tmp/pv

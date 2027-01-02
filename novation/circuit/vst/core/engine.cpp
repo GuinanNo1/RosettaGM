@@ -228,15 +228,17 @@ void Engine::process(float* l, float* r, uint32_t frames, const Transport& tp, c
   if (!s) { std::fill(l, l + frames, 0.f); std::fill(r, r + frames, 0.f); return; }
   if (panic_.exchange(false)) { for (auto& t : v_) for (Voice& v : t) if (v.s) stopVoice(v, 0.004f); for (Synth& y : synth_) y.allNotesOff(); std::memset(keyDown_, 0, sizeof keyDown_); }
   readParams();
-  // Where are we? Play: 0 off, 1 with the host, 2 on its own.
-  const int mode = (int)std::lround(param(PR_PLAY)); const bool follow = mode == 1; const bool run = mode == 2 || (follow && tp.valid && tp.playing);
-  bpm_ = clampv(tp.valid && tp.bpm > 0 && mode != 2 ? tp.bpm : (double)s->p.tempo, 20.0, 400.0); bar_ = follow && tp.barBeats > 0 ? tp.barBeats * PPQ : 4.0 * PPQ;
+  // Where are we? Play: 0 off, 1 with the host at its tempo, 2 on its own, 3 with the host at the Project's tempo.
+  // At another tempo than the host's, 3 runs on by itself once started: a loop in the host would cut it in odd places.
+  const int mode = (int)std::lround(param(PR_PLAY)); const double own = s->p.tempo, theirs = tp.valid && tp.bpm > 0 ? tp.bpm : own;
+  const bool apart = mode == 3 && std::fabs(theirs - own) > 0.01, follow = mode == 1 || mode == 3; const bool run = mode == 2 || (follow && tp.valid && tp.playing);
+  bpm_ = clampv(mode == 1 ? theirs : own, 20.0, 400.0); bar_ = follow && !apart && tp.barBeats > 0 ? tp.barBeats * PPQ : 4.0 * PPQ;
   for (Synth& y : synth_) y.setBpm((float)bpm_);
   mix_.setBpm((float)bpm_); mix_.grid().setBpm(bpm_); bpmNow.store((float)bpm_, std::memory_order_relaxed);
-  const double hostPos = tp.ppq * PPQ;
+  const double hostPos = tp.ppq * PPQ * (apart ? own / theirs : 1);
   if (run && !run_) { origin_ = 0; scene_ = nextScene_; locate(follow ? hostPos : 0, LATE); run_ = true; mix_.grid().start(); }
   else if (!run && run_) { run_ = false; for (auto& t : v_) for (Voice& v : t) if (v.s && v.held < 0) stopVoice(v, 0.02f); for (int i = 0; i < 2; i++) synth_[i].allNotesOff(); mix_.releaseDucks(); mix_.grid().stop(); restore(); }
-  else if (run && follow) { if (std::fabs(hostPos - pos_) > LATE) { origin_ = 0; for (int i = 0; i < 2; i++) synth_[i].allNotesOff(); locate(hostPos, LATE); } else pos_ = hostPos; }
+  else if (run && follow && !apart) { if (std::fabs(hostPos - pos_) > LATE) { origin_ = 0; for (int i = 0; i < 2; i++) synth_[i].allNotesOff(); locate(hostPos, LATE); } else pos_ = hostPos; }
   running.store(run_, std::memory_order_relaxed);
   const double per = bpm_ * PPQ / 60 / sr_; uint32_t mi = 0;
   for (uint32_t i = 0; i < frames;) {

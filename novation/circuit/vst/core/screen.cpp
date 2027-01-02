@@ -24,7 +24,7 @@ std::string Screen::text(const Library::View& v, const Engine& e) {
   const Song& s = *v.song; const Project& p = s.p; auto line = [&](const std::string& k, const std::string& x) { o += k; o += ' '; o += x; o += '\n'; };
   auto num = [&](int i) { return (int)std::lround(e.param(i)); }; auto bits = [](auto f, int n) { std::string b; for (int i = 0; i < n; i++) b += f(i) ? '1' : '0'; return b; };
   line("kind", p.rhythm ? "rhythm" : "tracks"); line("pack", packName(v)); line("packs", std::to_string(v.folder.size()));
-  line("project", std::to_string(s.slot + 1) + " " + plain(p.name)); if (!v.message.empty()) line("message", plain(v.message));
+  line("project", std::to_string(s.slot + 1) + " " + plain(p.name)); line("tempo", std::to_string((int)p.tempo)); if (!v.message.empty()) line("message", plain(v.message));
   line("scenes", bits([&](int i) { return p.scene[i].used; }, 16));
   for (int t = 0; t < 8; t++) {
     const std::string n = std::to_string(t + 1); const int sound = num(PR_SOUND + t);
