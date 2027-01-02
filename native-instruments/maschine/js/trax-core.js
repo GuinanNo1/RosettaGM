@@ -7,6 +7,7 @@
 // - Chance is Maschine's own chance per note. The project's recorded knob moves are played by TraxVST, told which scene begins.
 // - The project file holds a copy of the pack with this one project, so no pack file is needed.
 import { renderSong, sceneTicks, PPQ as CPPQ } from '../../../novation/circuit/js/song.js';
+import { compactPack } from '../../../novation/circuit/js/pack.js';
 import { PPQ } from './m2ms-core.js?v=20261224ls';
 import { safeName } from './c2ms-core.js?v=20270102tx';
 
@@ -166,6 +167,18 @@ function concat(list) {
   let o = 0;
   for (const x of list) { out.set(x, o); o += x.length; }
   return out;
+}
+
+// The state for this song: a copy of the pack with this one project, and the parameters that pick it. The path is one no card has, so
+// TraxVST plays the copy even when a pack of that name is there too.
+export async function traxState(state, an) {
+  const { pack, entry } = an;
+  const zip = await compactPack(pack, { only: entry.slot });
+  const file = `${safeName(pack.name) || 'Song'}.${an.rhythm ? 'circuitrhythmpack' : 'circuittrackspack'}`;
+  return editState(state, {
+    states: { pack: `1|/in this Maschine project/${entry.slot + 1} ${file}`, song: base64(new Uint8Array(await new Response(zip).arrayBuffer())) },
+    params: { pack: 1, project: entry.slot + 1, keys: 2, scene: 0 },
+  });
 }
 
 export async function buildTrax(template, plan, an, opts) { throw new Error('not built yet'); }
