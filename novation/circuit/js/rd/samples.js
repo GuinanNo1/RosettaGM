@@ -6,7 +6,7 @@ import { rhythmMapBytes, rhythmMapRefs, rhythmPatchBytes, rhythmPatchProject, pa
 import { regionChanges, originalRegion } from './regions.js?v=20261224x';
 import { wavSeconds, SAMPLE_LIMIT } from '../m2r/build.js';
 
-export { SAMPLE_LIMIT };
+export { SAMPLE_LIMIT, wavSeconds };
 export const SLOTS = 128;
 export const MAX_SECONDS = 32;            // the Rhythm's longest sample (Components guide)
 const MAX_UNDO = 100;

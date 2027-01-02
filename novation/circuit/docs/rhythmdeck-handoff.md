@@ -59,7 +59,17 @@ Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI test
 - Hardware checks still to do: a pack with a cropped sample whose track has Start and Length set plays the same part on the Rhythm.
 - Ideas left: slice playback and editing (slice table, `circuit-rhythm-format.md` tail +438), auto slicing, a cross-fade at the loop point, then TracksDECK's 64 samples.
 
-## After the editor: resampling (Ian, 23 Dec 2026; ideas, not started)
+## Resampling (0.14, 2 Jan 2027)
+- `js/rd/resample.js`: `takeChoices` (pattern, chain, scene), `takeEvents` (hits through `renderSong`), `renderTake` (the player's own `drum()` in an OfflineAudioContext), `Take` (a recording and its undo). Page side: "resampling" in `js/rhythmdeck.js`; button `takeBtn` in `rpanel.js`; the bar `.wv-take` in `waveed.js`.
+- A recording is `S.take`, shown by the waveform editor under the slot name `'take'` (`TAKE`): every `waveApi` function checks `isTake`. It is not kept over a reload (the page asks before closing).
+- In it: notes, velocity, the eight knobs and their locks, playback mode, Reverse, Choke (in a scene), recorded level movements relative to the track's level. Left out: level, pan, sends, side chain, Grid FX. Steps with a probability always play, as in the DECK.
+- Level: divided by the 0.9 `rplayer.js` gives a full-scale sample, so velocity 127 on a plain track gives the same sound (test: -87 dB difference). Turned down only if it would clip.
+- Save is off when the pack would pass `SAMPLE_LIMIT`, counting the replaced slot's own seconds as free.
+- Test: `node tests/ui_rhythmdeck_resample.cjs <pack with a project> [out dir] [light|dark]` (port 8765). Not yet tried on the hardware.
+- **Put on track (0.15, 3 Jan 2027):** `trackPicker` and `saveTake(true)` in `js/rhythmdeck.js`, `putTake` in `js/rd/rproject.js`, `fitPattern` in `resample.js` (the recording's ticks as up to 32 steps; longer than 8 bars can't be placed). A track with no other hits gets the sample as its own and the source's level, pan, sends and side chain; otherwise the step carries its own sample and the mix is left alone. Recorded pan and send movements aren't carried over. The project edit and the slot have separate undos. The source track is not muted; the message says so.
+- Next: the tape track below.
+
+## After the editor: resampling (Ian, 23 Dec 2026; 1 is built, 2 not started)
 1. **Resample a track** (Ian: "like bouncing down a track"). Render the chosen track's pattern or scene with its knobs and recorded locks, open it in the waveform editor to trim and edit, and only then save it to a slot.
 2. **Tape track.** Long samples stitched end to end on one track, so the track plays back whole as a mono recording that follows the pattern chains and scenes: one sample per stretch, each started by a single One Shot hit.
 - Limits: 32 s a sample and 228.1 s a pack, mono, shared with every other sample. A track has eight patterns, each holding the same hits every time it plays, and each hit can start another sample (sample flips); a scene that repeats can reuse its sample.

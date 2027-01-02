@@ -151,7 +151,7 @@
   <h1>RhythmDECK help</h1>
   <p>RhythmDECK plays and edits Novation Circuit Rhythm packs in the browser, with no hardware needed. It opens with the <a href="../rhythmgm/">RhythmDrumGM</a> pack. What you make goes out as a whole <code>.circuitrhythmpack</code> to load with Novation Components. Nothing is uploaded: files stay on your computer.</p>
   <p>It works offline only: it doesn't edit a connected Circuit Rhythm. That is planned as a separate page, <a href="../rhythmmaker/">RhythmMAKER</a> (coming soon).</p>
-  <p><a href="#quickstart">Quick start</a> · <a href="#saving">Saving</a> · <a href="#panel">The panel</a> · <a href="#editing">Editing steps</a> · <a href="#grid">Drum grid, piano roll, Tracker</a> · <a href="#record">Recording</a> · <a href="#mixer">Mixer, scenes, FX</a> · <a href="#samples">Samples</a> · <a href="#wave">Waveform editor</a> · <a href="#midikeys">MIDI</a> · <a href="#files">Files</a> · <a href="#sound">Sound</a> · <a href="#trouble">Problems</a></p>
+  <p><a href="#quickstart">Quick start</a> · <a href="#saving">Saving</a> · <a href="#panel">The panel</a> · <a href="#editing">Editing steps</a> · <a href="#grid">Drum grid, piano roll, Tracker</a> · <a href="#record">Recording</a> · <a href="#mixer">Mixer, scenes, FX</a> · <a href="#samples">Samples</a> · <a href="#wave">Waveform editor</a> · <a href="#resample">Resample</a> · <a href="#midikeys">MIDI</a> · <a href="#files">Files</a> · <a href="#sound">Sound</a> · <a href="#trouble">Problems</a></p>
 
   <h2 id="quickstart">Quick start</h2>
   <ul>
@@ -264,6 +264,16 @@
     <tr><th>Go back</th><td><b>Undo</b> takes back one edit. <b>Back to original</b> brings back the sample as it was before its first edit, even at a later visit.</td></tr>
   </table>
   <p>After a cut, Start and Length are moved on the tracks that play the sample, so they play the same part as closely as 128 steps allow. A message names any track to check yourself.</p>
+
+  <h2 id="resample">Resample a track</h2>
+  <p><b>Resample</b>, beside Waveform, records the chosen track into a new sample.</p>
+  <ol>
+    <li>Choose a pattern, the patterns chained now, or a scene, and press <b>Record</b>. The box shows its length and how much of the pack's sample time it needs. One recording is 32 seconds at most.</li>
+    <li>It opens in the waveform editor. Edit it as any sample; it is not in the pack yet.</li>
+    <li><b>Put on track…</b> saves it to a slot and plays it from a track: one hit at the start of the pattern you choose, in a pattern as long as the recording. The first track with no hits is offered, and takes the level, pan, sends and side chain of the track you recorded. Mute that track to hear only the recording. <b>Undo</b> under the pads takes it off the track; the sample stays in its slot.</li>
+    <li><b>Save to slot…</b> only puts it in the slot you choose. If the pack would go over 228.1 seconds, both are off: crop it, save over a longer sample, or delete one.</li>
+  </ol>
+  <p>The track's notes, velocities, eight knobs and recorded movements are in the recording. Its level, pan, sends and side chain are not, so they don't count twice. Recorded pan and send movements are not either. To place a saved recording by hand, play it at velocity 127 on a track with its eight knobs at their defaults. The tempo is fixed once recorded, and the sound is RhythmDECK's, not the hardware's. Closing the page loses a recording you haven't saved.</p>
 
   <h2 id="midikeys">Playing from a MIDI keyboard</h2>
   <ul>
