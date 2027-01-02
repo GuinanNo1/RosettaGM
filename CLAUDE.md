@@ -190,7 +190,7 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
 ## M-Vave FM-1 with MiniTraxFM: where things are
 
 - Family folder `m-vave/fm-1/` (24 Dec 2026) for Ian's MiniTraxFM firmware (GuinanNo1/fm1-minitrax; firmware changes don't
-  belong in this repo). MiniTraxGM 0.2.1 = `pack/` (page), `data/minitraxgm*.json`, made with the firmware's simulator by `tools/`.
+  belong in this repo). MiniTraxGM 0.3 = `pack/` (page), `data/minitraxgm*.json`, made with the firmware's simulator by `tools/` (sampled set: `make_sampled_previews.mjs`; page test `mtg_page_check.cjs`).
   Handoff `m-vave/fm-1/docs/minitraxgm-handoff.md`; test `python3 m-vave/fm-1/tests/mtx_restore_check.py <file.mtx>`.
   MIDI2MiniTrax 0.3 (`midi2minitrax/`; sampled set `js/m2mt-sampled.js`, tests `m2mt_sampled_check.mjs`, `m2mt_sampled_page_check.cjs`): the `.mtx` layout is all in `js/mtx-format.js`, arranger `js/m2mt-core.js`, the firmware as
   WebAssembly (from `circuit2minitrax/`: sounds, saving, preview) `js/m2mt-fw.js`, test `m2mt_fw_check.mjs`; handoff

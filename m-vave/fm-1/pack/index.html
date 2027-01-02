@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
-<link rel="stylesheet" href="../css/fm1.css?v=20261224a">
+<link rel="stylesheet" href="../css/fm1.css?v=20270102b">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -152,12 +152,24 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1>MiniTrax<span class="gm">GM</span> <span>General MIDI sounds for the M-Vave FM-1</span> <em class="badge" title="Version of the MiniTraxGM sounds and of this page">Experimental · v0.2.1</em></h1>
-    <p class="lede">128 General MIDI sounds and a drum kit for an FM-1 running the <a href="https://guinanno1.github.io/fm1-minitrax/">MiniTraxFM</a> firmware. Press ▶ to hear any of them.</p>
+    <h1>MiniTrax<span class="gm">GM</span> <span>General MIDI sounds for the M-Vave FM-1</span> <em class="badge" title="Version of the MiniTraxGM sounds and of this page">Experimental · v0.3</em></h1>
+    <p class="lede">128 General MIDI sounds, synthesised and sampled, and a drum kit for an FM-1 running the <a href="https://guinanno1.github.io/fm1-minitrax/">MiniTraxFM</a> firmware. Press ▶ to hear any of them.</p>
   </div>
 </header>
 
 <main class="wrap mtg">
+  <section class="panel" id="sets">
+    <h2>Two sound sets</h2>
+    <div class="m2mt-opts" role="radiogroup" aria-label="Sound set">
+      <span>Play and show</span>
+      <label><input type="radio" name="set" value="synth" checked> Synthesised</label>
+      <label><input type="radio" name="set" value="sampled"> Sampled</label>
+    </div>
+    <p data-set="synth">The FM-1's own synth engines make these sounds, so they take none of its sample memory.</p>
+    <p data-set="sampled" hidden>These are recordings of the instruments, played by the FM-1's sample engine, with chords and held notes. All 128 don't fit on it at once. Convert a MIDI file in <a href="../midi2minitrax/">MIDI2MiniTrax</a> and pick <b>Sampled</b>: the MiniTrax Pack you download holds just the samples that file needs.</p>
+    <p class="hint tip">Both sets use the same sampled drum kit. In MIDI2MiniTrax you can also pick synthesised or sampled for one track at a time, hear each sample, lower its quality or leave it out.</p>
+  </section>
+
   <section class="panel" id="demos">
     <h2>Hear it in a song</h2>
     <div class="mtg-demos" id="demolist"></div>
@@ -166,22 +178,24 @@
 
   <section class="panel" id="sounds">
     <h2>The 128 sounds</h2>
-    <p class="hint tip">The coloured name after a sound is the MiniTraxFM engine it uses. Leads 081 to 088 play one note at a time and glide; the rest play chords. The FM-1 plays 16 notes at once in all.</p>
+    <p class="hint tip" id="sounds-tip">The coloured name after a sound is the MiniTraxFM engine it uses. Leads 081 to 088 play one note at a time and glide; the rest play chords. The FM-1 plays 16 notes at once in all. In the sampled set, the number after a sound is the sample memory it takes at 22 kHz. An instrument plays one recording at every pitch, so notes far from it sound less natural.</p>
     <p class="mtg-engines" id="engines"></p>
     <div class="mtg-fams" id="instruments"></div>
   </section>
 
   <section class="panel" id="kit">
     <h2>The drum kit</h2>
-    <p class="hint tip">The 47 General MIDI drums play from 24 short samples, some of them tuned up or down. The kit takes 114 KB of the 214 KB that MiniTraxFM has for samples. MiniTraxFM can sound three drum tracks at once, with 11 sounds on each, so a song brings the percussion it uses.</p>
+    <p class="hint tip">The 47 General MIDI drums play from 24 short samples, some of them tuned up or down. The kit takes 114 KB of the 230 KB that MiniTraxFM has for samples. MiniTraxFM can sound three drum tracks at once, with 11 sounds on each, so a song brings the percussion it uses.</p>
     <div class="mtg-fams mtg-kit" id="drums"></div>
   </section>
 
   <section class="panel" id="try">
     <h2>Try it on MiniTraxFM</h2>
-    <p>The demo file holds the three songs above as projects 1 to 3, the drum samples, and 16 of the sounds as user presets.</p>
+    <p data-set="synth">The demo file holds the three songs above as projects 1 to 3, the drum samples, and 16 of the sounds as user presets.</p>
+    <p data-set="sampled" hidden>The sampled demo file holds the three songs above as projects 1 to 3, with the samples they play. Its 12 instruments are at 16 kHz so that all three songs fit.</p>
     <ul class="warnings errors big-warn"><li><b>This replaces every project, your user presets and your samples on the FM-1.</b> Make a backup first on the <a href="https://guinanno1.github.io/fm1-minitrax/backup/">MiniTraxFM backup page</a>.</li></ul>
-    <p class="btnrow"><a class="btn primary" href="MiniTraxGM-demo-0.2.1.mtxpack" download>Download the demo (.mtxpack)</a></p>
+    <p class="btnrow" data-set="synth"><a class="btn primary" href="MiniTraxGM-demo-0.2.1.mtxpack" download>Download the synthesised demo (.mtxpack)</a></p>
+    <p class="btnrow" data-set="sampled" hidden><a class="btn primary" href="MiniTraxGM-sampled-demo.mtxpack" download>Download the sampled demo (.mtxpack)</a></p>
     <ol class="steps">
       <li>Connect the FM-1 by USB, press stop, and open the <a href="https://guinanno1.github.io/fm1-minitrax/backup/">backup page</a> in Chrome or Edge.</li>
       <li>Choose the demo file and press <b>Restore</b>. When the FM-1 asks, press <b>SEL</b>. The samples follow; that takes about 20 seconds.</li>
@@ -189,13 +203,12 @@
     </ol>
     <p>No FM-1? Open the <a href="https://guinanno1.github.io/fm1-minitrax/emu/">emulator</a>, switch it on, and press <b>Load a pack…</b> to load the same file.</p>
     <details><summary>The 16 user presets</summary><ol class="mtg-presets" id="presets"></ol></details>
-    <p>A second, <b>sampled</b> set of the same 128 instruments is in <a href="../midi2minitrax/">MIDI2MiniTrax</a>: pick <b>Sampled</b> there, and the file you download holds the samples its instruments need.</p>
   </section>
 </main>
 <footer class="wrap sitefoot">
-  <p>Not affiliated with M-Vave; product names are trademarks of their owners. The drum samples are cut from GeneralUser GS by S. Christian Collins. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+  <p>Not affiliated with M-Vave; product names are trademarks of their owners. The samples are cut from GeneralUser GS by S. Christian Collins. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/minitraxgm-pack.js?v=20270102a"></script>
+<script type="module" src="../js/minitraxgm-pack.js?v=20270102b"></script>
 <script type="module" src="../../../js/loadstep.js?v=20261229ip"></script>
 </body>
 </html>

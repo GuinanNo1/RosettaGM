@@ -36,6 +36,10 @@ for those again: its recipes still name the old engines. A sound can have `more`
 not 16). Mended by setting those parameters in the old demo with the WebAssembly firmware, and its songs recorded again. The sampled set is in MIDI2MiniTrax
 0.3: see `midi2minitrax-handoff.md`.
 
+**0.3 (2 Jan 2027):** the page shows both sets, switched at the top. The sampled set's clips, demo songs, sizes
+(`data/minitraxgm-sampled.json`) and `pack/MiniTraxGM-sampled-demo.mtxpack` come from `tools/make_sampled_previews.mjs` (needs a fm1-minitrax
+checkout only for the Python tools' phrases; nothing to build). Run it again when `js/m2mt-sampled.js` changes the sound. Page test: `tests/mtg_page_check.cjs` (port 8765).
+
 ## Found out
 
 - **Only three drum tracks sound at once.** `NDL` is 3 in `app/engine.c`: a fourth kit track is silent, with no message. A ct2mtx

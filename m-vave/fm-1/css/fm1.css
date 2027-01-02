@@ -14,7 +14,7 @@
 .mtg-fams .n { font: 400 0.8rem var(--mono); color: var(--muted); }
 .mtg-fams .playbtn { width: 28px; height: 28px; }
 .mtg .eng { font-size: 0.76rem; font-weight: 600; color: var(--c); }
-.mtg-kit .smp { font-size: 0.76rem; color: var(--muted); }
+.mtg-fams .smp { font-size: 0.76rem; color: var(--muted); }
 .mtg-presets { columns: 2 220px; margin: 8px 0 0; }
 @media (min-width: 900px) {
   .mtg-kit { grid-template-columns: repeat(4, minmax(0, 1fr)); }
