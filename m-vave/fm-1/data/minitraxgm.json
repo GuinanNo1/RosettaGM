@@ -1,6 +1,6 @@
 {
  "name": "MiniTraxGM",
- "version": "0.2.1",
+ "version": "0.3",
  "order": ["ENGINE", "E1", "E2", "E3", "E4", "VMODE", "PORTA", "BEND", "VOLUME", "A", "D", "S", "R", "FA", "FD", "FS", "FR", "CUT", "RES", "FENV", "KTRK", "FTYPE", "SEND1", "SEND2", "LTYPE", "LSPEED", "LAMT", "LDEST", "LX", "LX2", "CTYPE", "CAMT", "CTONE", "CMIX", "X1", "X2", "X3", "X4", "OCT"],
  "sounds": [
   {"program":1,"name":"Acoustic Grand Piano","short":"001 piano1","par":{"ENGINE":0,"VMODE":0,"PORTA":0,"BEND":2,"VOLUME":66,"E1":15,"E2":8,"E3":2,"E4":40,"X1":76,"X2":6,"X3":0,"X4":0,"A":0,"D":121,"S":0,"R":77,"FA":0,"FD":102,"FS":0,"FR":79,"FENV":91,"CUT":61,"RES":0,"KTRK":56,"FTYPE":2,"SEND1":0,"SEND2":16,"OCT":2,"O2FINE":64,"LTYPE":0,"LSPEED":3,"LAMT":64,"LDEST":2,"LX":0,"LX2":1,"CTYPE":0,"CAMT":64,"CTONE":64,"CMIX":127}},
