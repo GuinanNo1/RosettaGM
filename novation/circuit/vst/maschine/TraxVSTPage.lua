@@ -505,7 +505,7 @@ function TraxVSTPage:cvDrawKnobs(View, Track, Params)
             elseif Index == 2 then
                 Value = Head.project or tostring(whole(At * 64))
             elseif Index == 3 then
-                Value = ({ "Off", "With host", "On its own" })[whole(At * 2) + 1]
+                Value = ({ "Off", "Host tempo", "On its own", "Project tempo" })[whole(At * 3) + 1]
             elseif Index == 4 then
                 local Scene = whole(At * 16)
                 Value = Scene == 0 and "Project" or tostring(Scene)
@@ -585,7 +585,7 @@ function TraxVSTPage:cvDraw()
     self:cvLook("Back1", ATTR_SKIN, "Skin", self.CvSkin)
     self:cvLook("Back2", ATTR_SKIN, "Skin", self.CvSkin)
 
-    local Title = View == "mixer" and "Mixer: the buttons mute" or View == "project" and "Project" or View == "sounds" and "Sounds"
+    local Title = View == "mixer" and "Mixer: the buttons mute" or View == "project" and (Head.project and Head.tempo and clip(Head.project, 40)..", "..Head.tempo.." BPM" or "Project") or View == "sounds" and "Sounds"
         or Head["sound"..Track] or "Macros"
     if View == "macros" and Head["sound"..Track] == "MIDI only" then
         Title = "MIDI tracks play other gear: no sound here"

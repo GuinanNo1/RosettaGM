@@ -109,7 +109,7 @@ button(5); settle(); ok(find("Track").v == 4 / 7 and focusPage == HIDDEN + 6, "b
 button(3); settle(); ok(not by("Name1").visible, "a MIDI track has none"); shot("tracks-midi")
 button(1); page.ParameterHandler.PrevNextPageFunc(1); settle(); button(8); settle(); ok(find("Track 8 Mute").v == 1 and by("Value8").text == "Muted", "in the mixer button 8 mutes Drum 4"); set(find("Track 2 Level"), 37 / 52); settle(); shot("tracks-mixer")
 button(8); settle(); ok(find("Track 8 Mute").v == 0 and by("Value8").text == "+0.0 dB", "and again: not muted")
-page.ParameterHandler.PrevNextPageFunc(1); settle(); shot("tracks-project"); page.ParameterHandler.PrevNextPageFunc(1); settle(); shot("tracks-sounds"); ok(focusPage == HIDDEN + 10, "then the sounds")
+page.ParameterHandler.PrevNextPageFunc(1); settle(); ok(by("Info1").text:match(", 142 BPM$") and by("Value3").text == "Project tempo", "the Project's tempo: "..by("Info1").text); shot("tracks-project"); page.ParameterHandler.PrevNextPageFunc(1); settle(); shot("tracks-sounds"); ok(focusPage == HIDDEN + 10, "then the sounds")
 page.ParameterHandler.PrevNextPageFunc(1); settle(); ok(focusPage == HIDDEN + 10, "and no further")
 for _ = 1, 3 do page.ParameterHandler.PrevNextPageFunc(-1) end; button(1)
 set(find("Pack"), 2 / 128); tell("play 5.1"); wait(1.2); settle(); ok(page.CvSkin == "rhythm", "a Rhythm pack turns the page grey"); shot("rhythm-macros")

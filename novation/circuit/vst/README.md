@@ -1,7 +1,7 @@
 # TraxVST
 
 Plays Novation Circuit Tracks and Circuit Rhythm packs in a music program: a VST3 and CLAP plugin (and
-an Audio Unit on a Mac), with a windowless build for Maschine+. Version 0.4.5, for testing.
+an Audio Unit on a Mac), with a windowless build for Maschine+. Version 0.4.6, for testing.
 Called CircuitVST until 0.2.1; songs saved with that find this one.
 
 It is one plugin for both machines. Open a pack and its projects play in time with the host through the
@@ -16,7 +16,8 @@ same measured synth, samples, mixer and effects as TracksDECK and RhythmDECK.
   the SD card. Settings > SYSTEM > ADVANCED: VSTs tile on, RESCAN, then restart the Maschine+. Choose packs with the **Pack** knob.
 - **Circuit screens on the Maschine+**: `TraxVST setup.html` in the Maschine+ zip adds a page that looks like the Circuit. The 8
   buttons are the tracks, the page arrows change between Macros and steps, Mixer, Project and Sounds. See `maschine/`.
-- **Play**: Off, Host (follows the host's transport and tempo) or Free (starts at once, at the project's tempo).
+- **Play**: Off, Project (starts and stops with the host, at the Project's own tempo: the default), Host (follows the host's transport and
+  tempo) or Free (starts at once, at the Project's tempo). With the host set to the Project's tempo, Project also follows its loops and jumps.
 - **Project** plays the saved scene chain, or every used scene. A scene number plays that scene, from the next bar.
 - **Keys** play the selected track, or each track on its own MIDI channel (Tracks: synths on 1 and 2, drums on 10 at
   notes 60, 62, 64, 65; Rhythm: tracks on 1 to 8).

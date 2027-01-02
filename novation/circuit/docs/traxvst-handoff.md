@@ -1,4 +1,4 @@
-# TraxVST: handoff (0.4.5 for testing, 2 Jan 2027)
+# TraxVST: handoff (0.4.6 for testing, 2 Jan 2027)
 
 **Called CircuitVST until 0.2.1** (Ian, 27 Dec: it emulates a Novation device, so it shouldn't carry its name). Names: TraxVST is this
 plugin, TraxMOVE its engine on the Ableton Move, MiniTrax the FM-1 firmware. Beside the name write "Plays Circuit Tracks and Rhythm packs".
@@ -28,7 +28,9 @@ chain laws change in JavaScript, change `core/mixer.cpp` / `core/engine.cpp` too
 
 ## Choices made without Ian (easy to change)
 
-- Play follows the host by default. Song = the saved scene chain, or every used scene when there is none.
+- Play starts and stops with the host, by default at the Project's own tempo (0.4.6, Ian: the samples are cut to it). A plugin can't set the host's tempo. At
+  another tempo than the host's it runs on through host loops; at the same tempo it follows them. Value 3; 1 is still "at the host's tempo", so older songs
+  and TraxMOVE keep that. Song = the saved scene chain, or every used scene when there is none.
 - Scene changes wait for the next bar. Steps with a chance play as `(p + 1) / 8`.
 - The two MIDI tracks are silent: they only play other gear.
 - Knobs are offsets added to the saved and recorded values, so 0 is always "as saved".
@@ -69,7 +71,7 @@ it shows 116 parameters, whether it sends its transport to plugins, and the CPU 
   The start-up alone is over 5,000 lines, so give times (UTC), not a line count. NI's exported scripts are on Ian's Mac in
   `Documents/Claude/Maschine/panel-crash.tgz` (private: never in the repo); they show how each call is made.
 
-### Parameters out of reach (0.4.5, 2 Jan 2027; **not yet tried on the Maschine+**)
+### Parameters out of reach (fixed in 0.4.5; Ian, 2 Jan 2027: Red Hot Car plays on the Maschine+)
 
 - With PANEL open, Ian's photo showed "MIDI Ch. 1 CC 0" and so on where Pack and Project belong, and "Waiting for the plug-in". No pack could be picked.
 - DPF's VST3 lists 2080 hidden MIDI controllers before a plugin's own parameters. Maschine ignores "hidden", and doesn't reach past them.

@@ -92,16 +92,16 @@ class TraxUI : public UI {
 
   // ---- the parts of the window
   void header() {
-    box({0, 0, W, 54}, k_.well, 0); say(16, 21, "TraxVST", 19, rgb(0xf4f5f7)); say(16, 40, "0.4.5 for testing", 11, rgb(0xa3a8b1));
+    box({0, 0, W, 54}, k_.well, 0); say(16, 21, "TraxVST", 19, rgb(0xf4f5f7)); say(16, 40, "0.4.6 for testing", 11, rgb(0xa3a8b1));
     button({128, 12, 92, 30}, "Open pack…", false, [this] { browse(); });
     arrow({226, 12, 28, 30}, false, [this] { choosePack(-1); }); arrow({258, 12, 28, 30}, true, [this] { choosePack(1); });
     const Pack& p = *view_.song->pack; const std::string name = view_.file.empty() ? "Built-in sounds" : p.name.empty() ? fileName(view_.file) : strip(p.name);
     say(298, 20, name, 15, rgb(0xf4f5f7), ALIGN_LEFT | ALIGN_MIDDLE, 230);
     const std::string kind = p.rhythm ? "Circuit Rhythm pack" : "Circuit Tracks pack"; const int at = (int)std::lround(v_[PR_PACK]);
     say(298, 39, at > 0 ? kind + ", " + std::to_string(at) + " of " + std::to_string(view_.folder.size()) + " in the folder" : kind, 11, rgb(0xa3a8b1), ALIGN_LEFT | ALIGN_MIDDLE, 230);
-    static const char* const M[3] = {"Off", "Host", "Free"}; const int mode = (int)std::lround(v_[PR_PLAY]);
-    say(545, 27, "Play", 12, rgb(0xa3a8b1)); for (int i = 0; i < 3; i++) button({576.f + i * 46, 12, 44, 30}, M[i], mode == i, [this, i] { set(PR_PLAY, (float)i); });
-    char b[32]; const bool run = plug_->engine.running; std::snprintf(b, sizeof b, "%.0f", mode == 2 || !run ? (double)view_.song->p.tempo : (double)plug_->engine.bpmNow.load()); say(745, 20, b, 15, rgb(0xf4f5f7), ALIGN_CENTER | ALIGN_MIDDLE); say(745, 39, "BPM", 11, rgb(0xa3a8b1), ALIGN_CENTER | ALIGN_MIDDLE);
+    struct Mode { const char* name; int value; float x, w; }; static const Mode M[4] = {{"Off", 0, 564, 30}, {"Project", 3, 596, 54}, {"Host", 1, 652, 36}, {"Free", 2, 690, 34}}; const int mode = (int)std::lround(v_[PR_PLAY]);
+    say(537, 27, "Play", 12, rgb(0xa3a8b1)); for (const Mode& m : M) button({m.x, 12, m.w, 30}, m.name, mode == m.value, [this, i = m.value] { set(PR_PLAY, (float)i); });
+    char b[32]; const bool run = plug_->engine.running; std::snprintf(b, sizeof b, "%.0f", mode != 1 || !run ? (double)view_.song->p.tempo : (double)plug_->engine.bpmNow.load()); say(745, 20, b, 15, rgb(0xf4f5f7), ALIGN_CENTER | ALIGN_MIDDLE); say(745, 39, "BPM", 11, rgb(0xa3a8b1), ALIGN_CENTER | ALIGN_MIDDLE);
     small(800, PR_FILTER, "Filter", 0, 127, 64, 0.5f, [](float v) { return std::string(std::fabs(v - 64) < 0.5f ? "Filter" : v < 64 ? "Low-pass" : "High-pass"); });
     button({834, 12, 40, 30}, "FX", v_[PR_REVERB] > 0.5f || v_[PR_DELAY] > 0.5f, [this] { const float on = v_[PR_REVERB] > 0.5f || v_[PR_DELAY] > 0.5f ? 0 : 1; set(PR_REVERB, on); set(PR_DELAY, on); });
     small(908, PR_VOLUME, "Volume", -40, 12, 0, -1, [](float v) { char q[24]; std::snprintf(q, sizeof q, v <= -39.9f ? "Off" : "%+.1f dB", (double)v); return std::string(std::fabs(v) < 0.05f ? "Volume" : q); });

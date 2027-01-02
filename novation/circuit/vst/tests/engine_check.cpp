@@ -34,6 +34,9 @@ int main(int argc, char** argv) {
       g.playing = false; g.run(6); ok(g.run(1) < -70, "silent after the host stops", g.run(0.1)); }
     { Rig g; g.bpm = s->p.tempo; g.e->offer(s.get()); g.playing = true; const double x = g.run(0.1); Rig h; h.bpm = s->p.tempo; h.e->offer(s.get()); h.playing = true; h.ppq = 20.0 / PPQ; const double y = h.run(0.1); ok(x > -60 && std::fabs(x - y) < 1.5, "a start just past the beat keeps the first notes", x, y); }
     { Rig g; g.bpm = s->p.tempo; g.e->offer(s.get()); g.playing = true; for (int i = 0; i < 60; i++) { g.ppq = (i * 7919 % 97) * 0.37; g.run(0.11); } g.playing = false; g.run(6); ok(g.run(1) < -70, "no hanging notes after jumping about", g.run(0.1)); }
+    { const float own = s->p.tempo; Rig g, h; std::vector<float> p, q; for (Rig* z : {&g, &h}) { z->e->offer(s.get()); z->playing = true; } g.bpm = own; h.bpm = own > 110 ? 90 : 150; for (double sec : {1.0, 2.0}) { h.ppq = 0; g.run(sec, &p); h.run(sec, &q); } ok(p == q, "at the Project's tempo whatever the host's, and through its loop");
+      Rig k; k.e->setParam(PR_PLAY, 1); k.e->offer(s.get()); k.playing = true; k.bpm = h.bpm; k.run(1); ok(std::fabs(k.e->bpmNow - h.bpm) < 0.01 && std::fabs(h.e->bpmNow - own) < 0.01, "or at the host's when asked", k.e->bpmNow, h.e->bpmNow);
+      h.playing = false; h.run(6); ok(h.run(1) < -70, "stops with the host"); }
     { Rig g; g.e->setParam(PR_PLAY, 2); g.e->offer(s.get()); const double x = g.run(4); ok(x > -45, "plays on its own", x); for (int t = 0; t < 8; t++) g.e->setParam(PR_MUTE + t, 1); g.run(1); g.run(6); ok(g.run(1) < -70, "all muted: silent", g.run(0.1));
       for (int t = 0; t < 8; t++) g.e->setParam(PR_MUTE + t, 0);
       g.e->setParam(PR_PLAY, 0); g.run(4); ok(g.run(1) < -70, "Play off: silent", g.run(0.1)); }
