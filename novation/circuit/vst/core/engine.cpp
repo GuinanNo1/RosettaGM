@@ -171,7 +171,7 @@ void Engine::fire(const Event& e, const Timeline& tl) {
 // milliseconds past the beat: notes up to `late` ticks back still play.
 void Engine::locate(double pos, double late) {
   const Timeline& tl = timeline(scene_); pos_ = pos; for (int& c : chanceStep_) c = -1;
-  restore(); lap_ = 0; cursor_ = 0; if (tl.length <= 0) return;
+  restore(); lap_ = 0; cursor_ = 0; if (tl.length <= 0 || hostNotes()) return;
   const double at = pos - origin_; lap_ = at > 0 ? (int)(at / tl.length) : 0; const double in = at - (double)lap_ * tl.length;
   while (cursor_ < tl.ev.size() && tl.ev[cursor_].tick < in - late) cursor_++;
   auto catchUp = [&](size_t a, size_t b) { for (size_t i = a; i < b; i++) if (tl.ev[i].type != Event::NOTE) fire(tl.ev[i], tl); };
@@ -183,7 +183,8 @@ void Engine::keyOn(int t, int note, int vel) {
   if (s->p.kind[t] == T_MIDI) return;
   keyDown_[t][note] = 1;
   if (s->p.kind[t] == T_SYNTH) { synth_[t].noteOff(note); synth_[t].noteOn(note, vel, -1); hits[t].fetch_add(1, std::memory_order_relaxed); lit[t].store(note, std::memory_order_relaxed); return; }
-  const int want = (int)std::lround(param(PR_SOUND + t)); hit(t, note, vel, want > 0 ? want - 1 : s->mainSound[t], nullptr, 0, note);
+  const int want = (int)std::lround(param(PR_SOUND + t)); if (hostNotes() && s->p.kind[t] == T_DRUM) { hit(t, 60, vel, want > 0 && note == s->mainSound[t] ? want - 1 : note, nullptr, 0, -1); return; }
+  hit(t, note, vel, want > 0 ? want - 1 : s->mainSound[t], nullptr, 0, note);
 }
 void Engine::keyOff(int t, int note) {
   if (note < 0 || note > 127 || !keyDown_[t][note]) return;
@@ -196,7 +197,7 @@ void Engine::midi(const MidiEvent& m) {
   const int st = m.d[0] & 0xf0, ch = m.d[0] & 15; const Song* s = cur_.load(); const bool chans = param(PR_KEYS) > 0.5f;
   int t = clampv((int)std::lround(param(PR_TRACK)) - 1, 0, 7), note = m.d[1];
   if (chans) {
-    if (s->p.rhythm) { if (ch > 7) return; t = ch; }
+    if (s->p.rhythm || hostNotes()) { if (ch > 7) return; t = ch; }   // the host's patterns: a channel for each track, and a drum's note is its sample's slot
     else if (ch < 2) t = ch;
     else if (ch == 9) { if (st == 0x90 || st == 0x80) { switch (note) { case 60: case 36: case 35: t = 4; break; case 62: case 38: case 40: t = 5; break; case 64: case 42: case 44: t = 6; break; case 65: case 46: t = 7; break; default: return; } note = 60; } }
     else return;
@@ -229,8 +230,9 @@ void Engine::process(float* l, float* r, uint32_t frames, const Transport& tp, c
   if (panic_.exchange(false)) { for (auto& t : v_) for (Voice& v : t) if (v.s) stopVoice(v, 0.004f); for (Synth& y : synth_) y.allNotesOff(); std::memset(keyDown_, 0, sizeof keyDown_); }
   readParams();
   // Where are we? Play: 0 off, 1 with the host at its tempo, 2 on its own, 3 with the host at the Project's tempo.
+  // With the notes in the host's patterns (hosted) its sequencer is off, and the host's tempo counts.
   // At another tempo than the host's, 3 runs on by itself once started: a loop in the host would cut it in odd places.
-  const int mode = (int)std::lround(param(PR_PLAY)); const double own = s->p.tempo, theirs = tp.valid && tp.bpm > 0 ? tp.bpm : own;
+  const bool hosted = hostNotes(); const int mode = hosted ? 1 : (int)std::lround(param(PR_PLAY)); const double own = s->p.tempo, theirs = tp.valid && tp.bpm > 0 ? tp.bpm : own;
   const bool apart = mode == 3 && std::fabs(theirs - own) > 0.01, follow = mode == 1 || mode == 3; const bool run = mode == 2 || (follow && tp.valid && tp.playing);
   bpm_ = clampv(mode == 1 ? theirs : own, 20.0, 400.0); bar_ = follow && !apart && tp.barBeats > 0 ? tp.barBeats * PPQ : 4.0 * PPQ;
   for (Synth& y : synth_) y.setBpm((float)bpm_);
@@ -244,7 +246,7 @@ void Engine::process(float* l, float* r, uint32_t frames, const Transport& tp, c
   for (uint32_t i = 0; i < frames;) {
     while (mi < mc && me[mi].frame <= i) midi(me[mi++]);
     int n = (int)std::min<uint32_t>(CHUNK, frames - i); if (mi < mc) n = (int)std::min<uint32_t>((uint32_t)n, me[mi].frame - i);
-    if (run_) {
+    if (run_ && !hosted) {
       if (nextScene_ != scene_) {                       // a scene starts at the next bar line
         const double line = std::ceil((pos_ - per * 0.5) / bar_) * bar_;
         if (line - pos_ < per) { for (int k = 0; k < 2; k++) synth_[k].allNotesOff(); scene_ = nextScene_; origin_ = scene_ ? line : 0; locate(pos_); }
@@ -265,7 +267,7 @@ void Engine::process(float* l, float* r, uint32_t frames, const Transport& tp, c
   if (old_ && (oldLeft_ -= (int)frames) <= 0) { const Song* none = nullptr; for (auto& t : v_) for (Voice& v : t) if (v.s) for (const Sample& q : old_->pack->samples) if (v.s == &q && old_->pack != s->pack) v.s = nullptr; if (garbage_.compare_exchange_strong(none, old_)) old_ = nullptr; }
   for (int t = 0; t < 8; t++) { const float p = mix_.takePeak(t); if (p > peak[t].load(std::memory_order_relaxed)) peak[t].store(p, std::memory_order_relaxed); }
   int now = -1; float where = 0;
-  if (run_) { const Timeline& tl = timeline(scene_); if (tl.length > 0) { const double in = std::fmod(std::max(0.0, pos_ - origin_), (double)tl.length); for (auto& a : tl.starts) if (in >= a.tick) { now = a.scene; where = a.len ? float((in - a.tick) / a.len) : 0; } } }
+  if (run_ && !hosted) { const Timeline& tl = timeline(scene_); if (tl.length > 0) { const double in = std::fmod(std::max(0.0, pos_ - origin_), (double)tl.length); for (auto& a : tl.starts) if (in >= a.tick) { now = a.scene; where = a.len ? float((in - a.tick) / a.len) : 0; } } }
   sceneNow.store(now, std::memory_order_relaxed); sceneAt.store(where, std::memory_order_relaxed);
 }
 }
