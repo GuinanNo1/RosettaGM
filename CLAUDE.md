@@ -229,7 +229,7 @@ hardware recordings stay local; the repo only describes the method.
   `novation/circuit/docs/circuit-rhythm-format.md`: file formats, byte offsets, what
   has been confirmed on the hardware.
 - `novation/circuit/docs/traxvst-handoff.md`: TraxVST (`novation/circuit/vst/`, 0.4.6, 2 Jan 2027, was CircuitVST; Maschine+ screens in `vst/maschine/`), the C++ plugin for
-  Tracks and Rhythm packs. Its mixer, drum and sample laws are a port of the DECKs': change both together.
+  Tracks and Rhythm packs; site page `novation/circuit/traxvst/` (new version: its handoff, "The site page"). Its mixer, drum and sample laws are a port of the DECKs': change both together.
 - `novation/circuit/docs/time-signature-handoff.md`: 12/8 and odd meters in MIDI2Circuit and
   MIDI2Rhythm (already bar-aligned), project switching on the Tracks, the parked "one pattern
   per project" option.

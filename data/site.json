@@ -776,6 +776,11 @@
    "soon": true
   },
   {
+   "name": "TraxVST",
+   "path": "novation/circuit/traxvst/",
+   "kind": "deck"
+  },
+  {
    "name": "t8DECK",
    "path": "roland/t-8/t8deck/",
    "kind": "deck"

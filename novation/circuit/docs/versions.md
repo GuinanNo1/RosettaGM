@@ -15,6 +15,7 @@ Each tool page shows its version next to its status badge, so you can tell which
 | CircuitTrim | 0.8.1 | alpha 0.8.1 |
 | TracksDECK (was PatchWorker) | 0.39.4 | For testing · v0.39.4 (title line under the menu) |
 | RhythmDECK | 0.13.1 | For testing · v0.13.1 (title line under the menu) |
+| TraxVST (plug-in, `vst/`) | 0.5.0 | For testing · v0.5.0 (`RELEASE` in `traxvst/index.html`) |
 | TracksMAKER, RhythmMAKER | – | Coming soon (placeholder pages) |
 
 Numbering started on 14 Nov 2026. Earlier changes are grouped roughly:

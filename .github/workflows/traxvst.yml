@@ -85,11 +85,19 @@ jobs:
       run:
         working-directory: .
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { merge-multiple: true }
+        with: { merge-multiple: true, path: zips }
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: |
-          gh release upload traxvst-v0.4 *.zip --clobber ||
-          gh release create traxvst-v0.4 *.zip --draft --title "TraxVST 0.4 (for testing)" --notes "Install notes are in each zip."
+        run: |                    # each version has its own draft; one that is already public is left alone
+          v=$(sed -n 's/^project(TraxVST VERSION \([0-9.]*\).*/\1/p' novation/circuit/vst/CMakeLists.txt); tag=traxvst-v$v
+          notes=novation/circuit/docs/traxvst-release-notes.md
+          grep -q "TraxVST $v" $notes || echo "::warning::$notes doesn't name TraxVST $v yet"
+          draft=$(gh release view $tag --json isDraft --jq .isDraft || echo none)
+          case $draft in
+            none) gh release create $tag zips/*.zip --draft --title "TraxVST $v (for testing)" --notes-file $notes ;;
+            true) gh release upload $tag zips/*.zip --clobber && gh release edit $tag --draft --notes-file $notes ;;
+            *) echo "::warning::$tag is already public, so its downloads stay as they are. Give the new build a new version." ;;
+          esac
