@@ -37,7 +37,7 @@ void Engine::swapSong(const Song* s) {
   for (Synth& y : synth_) y.allNotesOff();
   old_ = cur_.load(); oldLeft_ = int(sr_ * 0.1f); cur_.store(s);
   mix_.load(s->p, s->reverb, s->tail, false); synthSound_[0] = synthSound_[1] = -1; gridNew_ = true; std::memset(keyDown_, 0, sizeof keyDown_);
-  origin_ = 0; scene_ = nextScene_ = (int)std::lround(param(PR_SCENE)); restore();
+  origin_ = 0; scene_ = nextScene_ = (int)std::lround(param(PR_SCENE)); moveScene_ = moveWas_ = 0; std::memset(pickDown_, 0, sizeof pickDown_); std::fill(pick_, pick_ + 8, -1); restore();
   if (run_) locate(pos_);
 }
 void Engine::restore() {
@@ -183,7 +183,8 @@ void Engine::keyOn(int t, int note, int vel) {
   if (s->p.kind[t] == T_MIDI) return;
   keyDown_[t][note] = 1;
   if (s->p.kind[t] == T_SYNTH) { synth_[t].noteOff(note); synth_[t].noteOn(note, vel, -1); hits[t].fetch_add(1, std::memory_order_relaxed); lit[t].store(note, std::memory_order_relaxed); return; }
-  const int want = (int)std::lround(param(PR_SOUND + t)); if (hostNotes() && s->p.kind[t] == T_DRUM) { hit(t, 60, vel, want > 0 && note == s->mainSound[t] ? want - 1 : note, nullptr, 0, -1); return; }
+  const int want = (int)std::lround(param(PR_SOUND + t)); if (hostNotes() && s->p.kind[t] == T_DRUM) { hit(t, 60, vel, want > 0 && note == s->mainSound[t] ? want - 1 : note, locksNow(t), 0, -1); return; }
+  if (hostNotes() && s->p.rhythm) { const int slot = pick_[t] >= 0 ? pick_[t] : s->p.sound[t]; hit(t, note, vel, want > 0 && slot == s->mainSound[t] ? want - 1 : slot, locksNow(t), 0, note); return; }
   hit(t, note, vel, want > 0 ? want - 1 : s->mainSound[t], nullptr, 0, note);
 }
 void Engine::keyOff(int t, int note) {
@@ -192,6 +193,43 @@ void Engine::keyOff(int t, int note) {
   keyDown_[t][note] = 0;
   if (t < 2 && cur_.load()->p.kind[t] == T_SYNTH) synth_[t].noteOff(note);
   else for (Voice& v : v_[t]) if (v.s && v.held == note) v.rel = true;
+}
+// A Rhythm pack in the host's patterns: a note held on channel 8 + t is the sample slot track t's hits play.
+void Engine::pick(int t, int slot, bool down) {
+  pickDown_[t][slot] = down; if (down) { pick_[t] = slot; return; }
+  if (pick_[t] == slot) { pick_[t] = -1; for (int k = 0; k < 128; k++) if (pickDown_[t][k]) pick_[t] = k; }
+}
+// The messages of one moment. The slots come first, whatever order the host sent them in: what ends, what starts, then the hits.
+void Engine::midiAt(const MidiEvent* me, uint32_t mc, uint32_t& mi, uint32_t frame) {
+  uint32_t end = mi; while (end < mc && me[end].frame <= frame) end++;
+  const bool picks = hostNotes() && cur_.load()->p.rhythm;
+  if (picks) for (int down = 0; down < 2; down++) for (uint32_t i = mi; i < end; i++) { const uint8_t* d = me[i].d; const int st = d[0] & 0xf0; if ((d[0] & 15) > 7 && (st == 0x90 || st == 0x80) && (st == 0x90 && d[2]) == (down == 1)) pick(d[0] & 7, d[1] & 127, down); }
+  for (; mi < end; mi++) midi(me[mi]);
+}
+// The host's patterns with the Scene knob: when it moves to a scene while the host plays, that scene's recorded knob moves
+// play from there, round and round, until another scene or Stop. The notes and mutes stay the host's.
+void Engine::startMoves(int scene) {
+  restore(); moveScene_ = scene; moveLap_ = 0; moveCursor_ = 0;
+  const double step = PPQ / 4.0, line = std::round(pos_ / step) * step; moveOrigin_ = std::fabs(line - pos_) < LATE ? line : pos_;   // a pattern starts on a step, a block may not
+}
+int Engine::moves(int n, double per) {                 // plays what is due, and says how long until the next
+  if (!moveScene_) return n;
+  const Timeline& tl = timeline(moveScene_); if (tl.length <= 0 || tl.ev.empty()) return n;
+  for (;;) {
+    if (moveCursor_ >= tl.ev.size()) { moveLap_++; moveCursor_ = 0; }
+    const Event& e = tl.ev[moveCursor_]; const double due = moveOrigin_ + (double)moveLap_ * tl.length + e.tick - pos_;
+    if (due >= 3) return std::min(n, std::max(1, (int)std::min(1e6, (due - 3) / per + 1)));   // 3 ticks early: before the note it belongs to, which the host rounds to its own ticks
+    if (e.type == Event::KNOB) fire(e, tl);
+    moveCursor_++;
+  }
+}
+// The recorded knobs of a sample track's hit: those of the last hit the scene has up to here.
+const int16_t* Engine::locksNow(int t) const {
+  if (!run_ || !moveScene_) return nullptr;
+  const Timeline& tl = timeline(moveScene_); if (tl.length <= 0) return nullptr;
+  const double in = std::fmod(std::max(0.0, pos_ - moveOrigin_ + 3), (double)tl.length); const Event* last = nullptr;
+  for (const Event& e : tl.ev) { if (e.tick > in) break; if (e.type == Event::NOTE && e.track == t) last = &e; }
+  return last && last->locks >= 0 ? tl.locks[last->locks].data() : nullptr;
 }
 void Engine::midi(const MidiEvent& m) {
   const int st = m.d[0] & 0xf0, ch = m.d[0] & 15; const Song* s = cur_.load(); const bool chans = param(PR_KEYS) > 0.5f;
@@ -227,7 +265,7 @@ void Engine::process(float* l, float* r, uint32_t frames, const Transport& tp, c
   if (!old_) if (const Song* s = pending_.exchange(nullptr)) swapSong(s);
   const Song* s = cur_.load();
   if (!s) { std::fill(l, l + frames, 0.f); std::fill(r, r + frames, 0.f); return; }
-  if (panic_.exchange(false)) { for (auto& t : v_) for (Voice& v : t) if (v.s) stopVoice(v, 0.004f); for (Synth& y : synth_) y.allNotesOff(); std::memset(keyDown_, 0, sizeof keyDown_); }
+  if (panic_.exchange(false)) { for (auto& t : v_) for (Voice& v : t) if (v.s) stopVoice(v, 0.004f); for (Synth& y : synth_) y.allNotesOff(); std::memset(keyDown_, 0, sizeof keyDown_); std::memset(pickDown_, 0, sizeof pickDown_); std::fill(pick_, pick_ + 8, -1); }
   readParams();
   // Where are we? Play: 0 off, 1 with the host at its tempo, 2 on its own, 3 with the host at the Project's tempo.
   // With the notes in the host's patterns (hosted) its sequencer is off, and the host's tempo counts.
@@ -237,15 +275,19 @@ void Engine::process(float* l, float* r, uint32_t frames, const Transport& tp, c
   bpm_ = clampv(mode == 1 ? theirs : own, 20.0, 400.0); bar_ = follow && !apart && tp.barBeats > 0 ? tp.barBeats * PPQ : 4.0 * PPQ;
   for (Synth& y : synth_) y.setBpm((float)bpm_);
   mix_.setBpm((float)bpm_); mix_.grid().setBpm(bpm_); bpmNow.store((float)bpm_, std::memory_order_relaxed);
+  if (hosted != wasHosted_) { wasHosted_ = hosted; moveScene_ = 0; if (run_) { for (int i = 0; i < 2; i++) synth_[i].allNotesOff(); scene_ = nextScene_; origin_ = 0; locate(pos_); } }
+  bool moved = false;
   const double hostPos = tp.ppq * PPQ * (apart ? own / theirs : 1);
-  if (run && !run_) { origin_ = 0; scene_ = nextScene_; locate(follow ? hostPos : 0, LATE); run_ = true; mix_.grid().start(); }
-  else if (!run && run_) { run_ = false; for (auto& t : v_) for (Voice& v : t) if (v.s && v.held < 0) stopVoice(v, 0.02f); for (int i = 0; i < 2; i++) synth_[i].allNotesOff(); mix_.releaseDucks(); mix_.grid().stop(); restore(); }
-  else if (run && follow && !apart) { if (std::fabs(hostPos - pos_) > LATE) { origin_ = 0; for (int i = 0; i < 2; i++) synth_[i].allNotesOff(); locate(hostPos, LATE); } else pos_ = hostPos; }
+  if (run && !run_) { origin_ = 0; scene_ = nextScene_; locate(follow ? hostPos : 0, LATE); run_ = moved = true; moveScene_ = 0; mix_.grid().start(); }
+  else if (!run && run_) { run_ = false; for (auto& t : v_) for (Voice& v : t) if (v.s && v.held < 0) stopVoice(v, 0.02f); for (int i = 0; i < 2; i++) synth_[i].allNotesOff(); mix_.releaseDucks(); mix_.grid().stop(); moveScene_ = 0; restore(); }
+  else if (run && follow && !apart) { if (std::fabs(hostPos - pos_) > LATE) { origin_ = 0; for (int i = 0; i < 2; i++) synth_[i].allNotesOff(); locate(hostPos, LATE); moved = true; } else pos_ = hostPos; }
+  if (hosted) { if (run_ && nextScene_ && (moved || nextScene_ != moveWas_)) startMoves(nextScene_); else if (moved && moveScene_) startMoves(moveScene_); moveWas_ = nextScene_; }
   running.store(run_, std::memory_order_relaxed);
   const double per = bpm_ * PPQ / 60 / sr_; uint32_t mi = 0;
   for (uint32_t i = 0; i < frames;) {
-    while (mi < mc && me[mi].frame <= i) midi(me[mi++]);
-    int n = (int)std::min<uint32_t>(CHUNK, frames - i); if (mi < mc) n = (int)std::min<uint32_t>((uint32_t)n, me[mi].frame - i);
+    int n = (int)std::min<uint32_t>(CHUNK, frames - i); if (run_ && hosted) n = moves(n, per);
+    midiAt(me, mc, mi, i);
+    if (mi < mc) n = (int)std::min<uint32_t>((uint32_t)n, me[mi].frame - i);
     if (run_ && !hosted) {
       if (nextScene_ != scene_) {                       // a scene starts at the next bar line
         const double line = std::ceil((pos_ - per * 0.5) / bar_) * bar_;
@@ -263,11 +305,12 @@ void Engine::process(float* l, float* r, uint32_t frames, const Transport& tp, c
     if (run_) mix_.grid().setBeat(pos_ / PPQ);          // the song's own beat: from the top a latched Gater starts open, as on the hardware
     render(l + i, r + i, n); i += (uint32_t)n; if (run_) pos_ += n * per;
   }
-  while (mi < mc) midi(me[mi++]);
+  midiAt(me, mc, mi, UINT32_MAX);
   if (old_ && (oldLeft_ -= (int)frames) <= 0) { const Song* none = nullptr; for (auto& t : v_) for (Voice& v : t) if (v.s) for (const Sample& q : old_->pack->samples) if (v.s == &q && old_->pack != s->pack) v.s = nullptr; if (garbage_.compare_exchange_strong(none, old_)) old_ = nullptr; }
   for (int t = 0; t < 8; t++) { const float p = mix_.takePeak(t); if (p > peak[t].load(std::memory_order_relaxed)) peak[t].store(p, std::memory_order_relaxed); }
   int now = -1; float where = 0;
   if (run_ && !hosted) { const Timeline& tl = timeline(scene_); if (tl.length > 0) { const double in = std::fmod(std::max(0.0, pos_ - origin_), (double)tl.length); for (auto& a : tl.starts) if (in >= a.tick) { now = a.scene; where = a.len ? float((in - a.tick) / a.len) : 0; } } }
+  if (run_ && hosted && moveScene_) { const Timeline& tl = timeline(moveScene_); now = moveScene_ - 1; if (tl.length > 0) where = (float)(std::fmod(std::max(0.0, pos_ - moveOrigin_), (double)tl.length) / tl.length); }
   sceneNow.store(now, std::memory_order_relaxed); sceneAt.store(where, std::memory_order_relaxed);
 }
 }

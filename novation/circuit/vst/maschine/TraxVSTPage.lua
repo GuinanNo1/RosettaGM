@@ -431,7 +431,7 @@ function TraxVSTPage:cvReadFile()
 end
 
 ------------------------------------------------------------------------------------------------------------------------
--- Maschine's own steps (TraxVST 0.5.0's "Keys play: Host's patterns")
+-- Maschine's own steps (TraxVST's "Keys play: Host's patterns")
 --
 -- The Pattern in focus, on the Sound with the track's number: Sound 1 is TraxVST, Sounds 2 to 8 send their notes to it.
 -- Every call here is made as Native Instruments' own step pages make it (StepHelper, EventsHelper, Jam's StepPage), and

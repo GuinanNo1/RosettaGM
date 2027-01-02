@@ -58,7 +58,8 @@ private:
   void updateVoice(Voice& v, int t, bool fresh);
   void stopVoice(Voice& v, float tau);
   bool renderVoice(Voice& v, float* out, int n);
-  void midi(const MidiEvent& m); void keyOn(int t, int note, int vel); void keyOff(int t, int note);
+  void midi(const MidiEvent& m); void midiAt(const MidiEvent* me, uint32_t mc, uint32_t& mi, uint32_t frame); void pick(int t, int slot, bool down); void keyOn(int t, int note, int vel); void keyOff(int t, int note);
+  void startMoves(int scene); int moves(int n, double per); const int16_t* locksNow(int t) const;
   void render(float* l, float* r, int n);
   const Timeline& timeline(int scene) const { const Song* s = cur_.load(); return scene ? s->scene[scene - 1] : s->song; }
 
@@ -69,6 +70,8 @@ private:
   // the sequencer; positions are in ticks (1440 a quarter note)
   bool run_ = false; double pos_ = 0, origin_ = 0; int scene_ = 0, nextScene_ = 0; int lap_ = 0; size_t cursor_ = 0; double bpm_ = 120, bar_ = 5760; int startAt_ = -1;
   int chanceStep_[8] = {}; bool chanceOk_[8] = {}; uint32_t rnd_ = 12345;
+  // the host's patterns: the scene whose recorded knob moves play, and the sample slots held on channels 9 to 16 (Rhythm)
+  int moveScene_ = 0, moveWas_ = 0, moveLap_ = 0; size_t moveCursor_ = 0; double moveOrigin_ = 0; bool wasHosted_ = false; int pick_[8] = {-1, -1, -1, -1, -1, -1, -1, -1}; uint8_t pickDown_[8][128] = {};
   int gridAt_[16] = {}, gridCount_ = 0; bool gridNew_ = true;   // when each Grid FX pad was turned on: the last one of a type counts
   bool sustain_ = false; uint8_t keyDown_[8][128] = {};   // 1 held, 2 kept by the pedal
   float buf_[8][2][CHUNK];
