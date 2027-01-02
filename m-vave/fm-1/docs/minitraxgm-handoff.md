@@ -32,6 +32,10 @@ Bump the version in the data, the page and `js/minitraxgm-pack.js` (`V` is the c
 `refresh_minitrax_base.mjs` (the user presets), `make_minitraxgm_previews.py --only ...` and the demo. Don't run `make_minitraxgm.py`
 for those again: its recipes still name the old engines. A sound can have `more`: [parameter number, value] pairs past `order`.
 
+**0.2.1 (2 Jan 2027):** the demo file and its three clips had every drum one sample off (`FIRST_USER_SAMPLE` in `mtx_host.py` is 17,
+not 16). Mended by setting those parameters in the old demo with the WebAssembly firmware, and its songs recorded again. The sampled set is in MIDI2MiniTrax
+0.3: see `midi2minitrax-handoff.md`.
+
 ## Found out
 
 - **Only three drum tracks sound at once.** `NDL` is 3 in `app/engine.c`: a fourth kit track is silent, with no message. A ct2mtx

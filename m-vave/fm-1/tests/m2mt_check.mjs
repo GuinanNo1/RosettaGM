@@ -30,14 +30,15 @@ const equal = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
   const m = blank();
   check(equal(F.writeMtx(m), baseBytes), 'a file read and written is the same');
   const bank = m.sections[0].data;
-  check(equal(F.writeBank(F.readBank(bank)), bank), 'the sample bank rebuilt is the firmware tool\'s, byte for byte');
+  const sized = bank.slice(); new DataView(sized.buffer).setUint32(16, F.BANK.bytes + 2048, true);      // (this file is from before the bank's third window grew)
+  check(equal(F.writeBank(F.readBank(bank)), sized), 'the sample bank rebuilt is the firmware tool\'s, byte for byte');
   const p = F.readProject(m, 0), noise = Uint8Array.from({ length: 90000 }, (_, i) => (i % 700 < 300 ? (i * 7919) >> 5 : i % 3));
   F.writeProject(m, 1, p);
   const q = F.readProject(m, 1);
   check(equal(q.pats, p.pats) && q.trk.every((t, i) => equal(t, p.trk[i])), 'a project written reads back');
   check(equal(F.lzUnpack(F.lzPack(noise), noise.length), noise), 'LZ round trip');
   // A full bank: samples nothing plays make way, the others keep their places.
-  const kb = F.readBank(bank), big = { ...kb[0], name: 'mine', n: 68000, adp: new Uint8Array(34000).fill(17), ck: new Uint8Array(532 * 4) };
+  const kb = F.readBank(bank), big = { ...kb[0], name: 'mine', n: 72000, adp: new Uint8Array(36000).fill(17), ck: new Uint8Array(563 * 4) };
   const full = Array.from({ length: 6 }, (_, i) => ({ ...big, name: `mine ${i}` }));
   check(M.planBank(full, kb, [0, 2, 6], null) === null, 'a full bank that must be kept refuses the kit');
   const plan = M.planBank(full, kb, [0, 2, 6, 11], new Set([1, 2, 5]));
