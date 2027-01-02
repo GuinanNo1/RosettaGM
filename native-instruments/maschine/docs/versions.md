@@ -9,11 +9,16 @@ Each tool page shows its version next to its status badge. Maschine2MIDI takes i
 |---|---|---|
 | Maschine2MIDI | 0.3.4 | For testing · v0.3.4 |
 | MIDI2Maschine | 0.9.1 | For testing · v0.9.1 |
-| Circuit2Maschine | 0.6.6 | For testing · v0.6.6 |
+| Circuit2Maschine | 0.7.0 | For testing · v0.7.0 |
 | EP2Maschine | 0.2.3 | For testing · v0.2.3 |
 | Move2Maschine | 0.2.3 | For testing · v0.2.3 |
 | mxprj.js reader | 0.2.3 | (not shown) |
 | MaschineGM pack | 0.2 | For testing · v0.2 (pack page, overview card) |
+
+## Circuit2Maschine 0.7.0 (2 Jan 2027)
+
+- New choice under "Check the tracks": TraxVST plug-in. One `.mxprj`, no zip: the notes are in Maschine's Patterns and Scenes, and one TraxVST, which holds a copy of the project's patches and samples,
+  plays them. Maschine's own Samplers stay the default and are unchanged. Needs TraxVST 0.5.1. Not tried on a Maschine+ yet. `docs/traxvst-mode-handoff.md`.
 
 ## Circuit2Maschine 0.6.6 (29 Dec 2026)
 

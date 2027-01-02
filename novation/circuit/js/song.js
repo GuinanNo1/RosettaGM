@@ -210,7 +210,7 @@ const HIT_LOCK_KEYS = new Set(['pitch', 'decay']);
 const SAMPLE_HIT_KEYS = new Set(['tune', 'start', 'length', 'slope', 'distortion', 'hp', 'lp', 'resonance']);
 
 // opts: { order: [scene indices], swing: bool, chance: 'keep' | 'drop', sceneMutes: bool }
-// Returns hits in ticks at PPQ: { tick, dur, track, note, vel, sample, auto? }, and autos:
+// Returns hits in ticks at PPQ: { tick, dur, track, note, vel, sample, prob (0-7), auto? }, and autos:
 // [{ tick, track, key, value }] for every recorded knob movement the arrangement passes.
 export function renderSong(song, opts = {}) {
   const order = opts.order ?? sceneOrder(song, defaultOrderKind(song));
@@ -246,7 +246,7 @@ export function renderSong(song, opts = {}) {
                 if (h.gate == null) dur = h.multi ? micro : st / 2;
                 else dur = Math.max(1, h.gate) * micro;
                 if (h.multi) dur = Math.min(dur, micro);
-                const hit = { tick: at + t + h.micro * micro, dur, track: tr.index, note: h.note, vel: Math.max(1, Math.min(127, h.vel)), sample: h.sample, tie: h.tie };
+                const hit = { tick: at + t + h.micro * micro, dur, track: tr.index, note: h.note, vel: Math.max(1, Math.min(127, h.vel)), sample: h.sample, tie: h.tie, prob: step.prob };
                 if (tr.kind === 'drum' || tr.kind === 'sample') {
                   const keys = tr.kind === 'drum' ? HIT_LOCK_KEYS : SAMPLE_HIT_KEYS;
                   const auto = {};
