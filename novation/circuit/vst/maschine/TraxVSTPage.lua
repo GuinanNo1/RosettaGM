@@ -271,16 +271,19 @@ function TraxVSTPage:cvGoToPage(Page)
 
 end
 
--- Sets a parameter (0..1) that isn't on a knob. Setting it at once is tried first; if the value doesn't arrive, the
--- timer turns it there in steps, as a knob would, measuring how far one step goes.
+-- Turns a parameter as a knob would. This is the only way to change a plug-in's parameter from here: the calls named
+-- setFloatParameter... take Maschine's own float parameters, get nothing when handed a plug-in's, and then Maschine
+-- itself crashes (segfault at 0, Maschine 3.7.3, 2 Jan 2027). No pcall catches that.
+local function turn(Param, Delta)
+    NI.DATA.ParameterAccess.addParameterWheelDelta(App, Param, Delta, true, false)
+end
+
+-- Sets a parameter (0..1) that isn't on a knob. The timer turns it there in steps, measuring how far one step goes.
 function TraxVSTPage:cvSetParameter(Page, Column, Value)
 
-    local Param = self:cvParameter(Page, Column)
-    if not Param then
-        return
+    if self:cvParameter(Page, Column) then
+        self.CvGoals[Page * 8 + Column] = { Page = Page, Column = Column, Value = Value, Tries = 0 }
     end
-    self.CvGoals[Page * 8 + Column] = { Page = Page, Column = Column, Value = Value, Tries = 0 }
-    pcall(function() NI.DATA.ParameterAccess.setFloatParameterNoUndo(App, Param, Value) end)
 
 end
 
@@ -288,15 +291,20 @@ function TraxVSTPage:cvFollowGoals()
 
     for Key = PAGE_MUTES * 8, PAGE_MORE * 8 + 7 do
         local Goal = self.CvGoals[Key]
-        if Goal then
+        -- after a turn, two ticks for the value to arrive
+        if Goal and Goal.Wait and Goal.Wait > 0 then
+            Goal.Wait = Goal.Wait - 1
+        elseif Goal then
             local Param = self:cvParameter(Goal.Page, Goal.Column)
             local Now = Param and normalized(Param) or Goal.Value
             local Away = Goal.Value - Now
-            Goal.Tries = Goal.Tries + 1
-            if math.abs(Away) < 0.0004 or Goal.Tries > 60 then
+            if math.abs(Away) < 0.0004 or Goal.Tries >= 25 then
                 self.CvGoals[Key] = nil
-            elseif Goal.Tries > 3 then
-                -- the first tries wait for the value to arrive
+                if Param and Key == PAGE_MORE * 8 + COLUMN_LINK then
+                    -- any number will do, so keep the one it stopped at
+                    self.CvLink = whole(Now * LINK_COUNT)
+                end
+            else
                 local Unit = Goal.Sent and (Now - Goal.From) / Goal.Sent or 0
                 if Unit <= 0 then
                     -- first step, or it was too small to move a parameter with few values
@@ -304,11 +312,13 @@ function TraxVSTPage:cvFollowGoals()
                 end
                 Goal.Unit = Unit
                 Goal.From = Now
-                Goal.Sent = math.max(-1000, math.min(1000, Away / Unit))
+                Goal.Sent = math.max(-4000, math.min(4000, Away / Unit))
                 if math.abs(Goal.Sent) < 1 then
                     Goal.Sent = Away > 0 and 1 or -1
                 end
-                NI.DATA.ParameterAccess.addParameterWheelDelta(App, Param, Goal.Sent, true, false)
+                Goal.Tries = Goal.Tries + 1
+                Goal.Wait = 2
+                turn(Param, Goal.Sent)
             end
         end
     end
@@ -606,19 +616,9 @@ function TraxVSTPage:onShow(Show)
             self.CvGoals = {}
             self.CvLinkRetries = 0
             self.CvLink = nil
+            self.CvBaseFound = false
+            self.CvStarted = false      -- the timer does the rest, once Maschine has finished opening the page
             self:cvPlaceWidgets()
-            local Module = focusModule()
-            if Module then
-                self:cvFindBase(Module)
-                self:cvNewLink()
-                -- start where the plug-in was left, or on the macros of its track
-                local View, Track = self:cvView()
-                if not View then
-                    self:cvGoToPage(PAGE_KNOBS + Track - 1)
-                elseif View == "macros" then
-                    self:cvSetParameter(PAGE_MORE, COLUMN_TRACK, (Track - 1) / 7)
-                end
-            end
             self.ParameterHandler.PrevNextPageFunc = function(Inc)
                 self:cvGuarded(function() self:cvChangeView(Inc) end)
             end
@@ -636,7 +636,7 @@ function TraxVSTPage:onShow(Show)
         pcall(function()
             local Param = self:cvParameter(PAGE_MORE, COLUMN_LINK)
             if Param then
-                NI.DATA.ParameterAccess.setFloatParameterNoUndo(App, Param, 0)
+                turn(Param, -4000)
             end
         end)
         self.CvGoals = {}
@@ -739,12 +739,16 @@ function TraxVSTPage:onControllerTimer()
         if not self.CvLink then
             self:cvNewLink()
         end
+        -- start where the plug-in was left, or on the macros of its track
+        local View, Track = self:cvView()
+        if not View then
+            self:cvGoToPage(PAGE_KNOBS + Track - 1)
+        elseif View == "macros" and not self.CvStarted then
+            self:cvSetParameter(PAGE_MORE, COLUMN_TRACK, (Track - 1) / 7)
+        end
+        self.CvStarted = true
         self:cvFollowGoals()
         self:cvReadFile()
-        if not self:cvView() then
-            local _, Track = self:cvView()
-            self:cvGoToPage(PAGE_KNOBS + Track - 1)
-        end
         local Params = self:cvCollectParameters()
         for Index = 1, 8 do
             self.ParameterHandler.Parameters[Index] = Params[Index]

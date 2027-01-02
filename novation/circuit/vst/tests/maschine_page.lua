@@ -1,8 +1,9 @@
 -- Runs maschine/TraxVSTPage.lua without a Maschine+: made-up versions of the few things it calls, the real plug-in
 -- core behind it (tests/screen_host.cpp), and the screens written out as data for tests/maschine_shot.cjs.
---   lua5.4 tests/maschine_page.lua <screen_host> <parameter list> <folder with packs> <out folder> [nofloat]
--- The parameter list: one "name|default|min|max|integer" per line. With "nofloat", setting a parameter at once does nothing.
-local HOST, LIST, PACKS, OUT, MODE = arg[1], arg[2], arg[3], arg[4], arg[5]
+--   lua5.4 tests/maschine_page.lua <screen_host> <parameter list> <folder with packs> <out folder> [step of one turn] [ticks until it arrives]
+-- The parameter list: one "name|default|min|max|integer" per line. How far one turn goes on a Maschine+ isn't known: try 0.0005, 0.004 and 0.05.
+local HOST, LIST, PACKS, OUT, UNIT, LAG = arg[1], arg[2], arg[3], arg[4], tonumber(arg[5] or 0.004), tonumber(arg[6] or 1)
+local late = {}
 local DIR = OUT.."/link"
 os.execute("mkdir -p '"..DIR.."'")
 local host = assert(io.popen("TRAXVST_SCREEN='"..DIR.."' '"..HOST.."' '"..PACKS.."'", "w"))
@@ -56,8 +57,8 @@ NI = strict("NI", {
         ParameterCache = strict("ParameterCache", { getFocusPage = function() return focusPage end,
             advanceFocusPage = function(_, up) focusPage = math.max(0, math.min(pages - 1, focusPage + (up and 1 or -1))) end,
             getParameterByPosition = function(_, i) return at(focusPage, i) end }),
-        ParameterAccess = strict("ParameterAccess", { setFloatParameterNoUndo = function(_, p, v) if MODE ~= "nofloat" then set(p, v) end end,
-            addParameterWheelDelta = function(_, p, d) set(p, p.v + d * 0.004) end }) }) })
+        ParameterAccess = strict("ParameterAccess", { setFloatParameterNoUndo = function() print("FAIL setFloatParameterNoUndo on a plug-in's parameter crashes Maschine"); os.exit(1) end,
+            addParameterWheelDelta = function(_, p, d) late[#late + 1] = { p, d * UNIT } end }) }) })
 App = {}
 local stack = { popPage = function() popped = true end, getTopPage = function() return 99 end, pushPage = function() end }
 NHLController = strict("NHLController", { getPageStack = function() return stack end, setEncoderMode = function() end, setPadMode = function() end })
@@ -81,7 +82,8 @@ local controller = { getShiftPressed = function() return shift end, updateScreen
 local page = setmetatable({}, { __index = Page })
 page:__init(controller)
 
-local function tick(n) for _ = 1, n or 10 do page:onControllerTimer() end; ok(not page.CvFailed, "no script error") end
+local age = 0
+local function tick(n) for _ = 1, n or 10 do page:onControllerTimer(); age = age + 1; if age >= LAG then age = 0; local l = late; late = {}; for _, x in ipairs(l) do set(x[1], x[1].v + x[2]) end end end; ok(not page.CvFailed, "no script error") end
 local function settle() for _ = 1, 8 do tick(20); wait(0.05) end end
 local function by(name) for _, w in ipairs(widgets) do if w.d.name == "Cv"..name then return w.d end end error(name) end
 local function find(name) for _, p in ipairs(params) do if p.name == name then return p end end error(name) end
@@ -93,7 +95,7 @@ local function shot(name)
 end
 local function button(i) page:onScreenButton(i, true); page:onScreenButton(i, false) end
 
-print("-- "..(MODE or "Tracks and Rhythm"))
+print("-- one turn = "..UNIT..", after "..LAG.." ticks")
 ok(Page.hasFocus(), "finds the plug-in")
 page:onShow(true); page:updateParameters(true); page:updateScreenButtons(true); settle()
 ok(page.CvBase == HIDDEN, "finds the plug-in's first page behind hidden parameters")
@@ -112,7 +114,7 @@ for _ = 1, 3 do page.ParameterHandler.PrevNextPageFunc(-1) end; button(1)
 set(find("Pack"), 2 / 128); tell("play 5.1"); wait(1.2); settle(); ok(page.CvSkin == "rhythm", "a Rhythm pack turns the page grey"); shot("rhythm-macros")
 page.ParameterHandler.PrevNextPageFunc(1); settle(); shot("rhythm-mixer"); page.ParameterHandler.PrevNextPageFunc(1); settle(); shot("rhythm-project")
 shift = true; settle(); ok(by("TabText1").text == "BACK", "SHIFT shows BACK"); button(1); ok(popped, "and leaves"); shift = false
-page:onShow(false); if MODE ~= "nofloat" then ok(find("Screen link").v == 0, "the plug-in may stop writing") end; wait(0.4)
+page:onShow(false); for _, x in ipairs(late) do set(x[1], x[1].v + x[2]) end; late = {}; if UNIT >= 0.001 then ok(find("Screen link").v == 0, "the plug-in may stop writing") end; wait(0.4)
 page:onShow(true); find("Screen link").v = 0; page.CvGoals = {}; tell("set 99 0"); wait(0.2); tick(10); ok(true, "no link: plain names"); 
 slotName = "Something else"; popped = false; page:onControllerTimer(); page:onControllerTimer(); ok(popped and not Page.hasFocus(), "closes when another plug-in has the focus")
 host:close(); print(bad == 0 and "all passed" or bad.." FAILED"); os.exit(bad == 0 and 0 or 1)

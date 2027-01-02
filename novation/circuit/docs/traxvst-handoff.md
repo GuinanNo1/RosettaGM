@@ -1,11 +1,11 @@
-# TraxVST: handoff (0.4.3 for testing, 31 Dec 2026)
+# TraxVST: handoff (0.4.4 for testing, 2 Jan 2027)
 
 **Called CircuitVST until 0.2.1** (Ian, 27 Dec: it emulates a Novation device, so it shouldn't carry its name). Names: TraxVST is this
 plugin, TraxMOVE its engine on the Ableton Move, MiniTrax the FM-1 firmware. Beside the name write "Plays Circuit Tracks and Rhythm packs".
 
 One plugin for Circuit Tracks and Circuit Rhythm packs (Ian, 24 Dec: "Go for the VST too … I'd like it to load Tracks and
 Rhythm packs too if it can"). VST3 and CLAP, an Audio Unit on the Mac, and a windowless VST3 for Maschine+.
-Code, build and use: `novation/circuit/vst/README.md`. **Ian ran 0.4 in Logic Pro on his Mac Studio on 31 Dec: "Sounds great. Works well", no crackles or dropouts. Not yet tried on a Maschine+.**
+Code, build and use: `novation/circuit/vst/README.md`. **Ian ran 0.4 in Logic Pro on his Mac Studio on 31 Dec: "Sounds great. Works well", no crackles or dropouts. On his Maschine+ (2 Jan 2027) it scans and loads; PANEL crashed Maschine until 0.4.4, see "PANEL crash".**
 
 ## How it is made
 
@@ -57,11 +57,23 @@ System 2.4.0 loads Linux x86-64 VST3 from `Native Instruments/VST` on the SD car
 22.04 job makes it, and checks that). Custom VSTs on, RESCAN, then restart (without it TraxVST is in LIST but not in a sound's plug-in list; Ian, 2 Jan 2027); LIST says why a plugin failed. Unknown until tried: how
 it shows 116 parameters, whether it sends its transport to plugins, and the CPU load.
 
+### PANEL crash (fixed in 0.4.4, 2 Jan 2027; **fix not yet tried on the Maschine+**)
+
+- Ian pressed PANEL twice with 0.4.x; `maschine-headless` segfaulted at address 0 both times, at the same instruction. Not a script that ran too long.
+- **Cause:** `NI.DATA.ParameterAccess.setFloatParameterNoUndo(App, Param, Value)` on a VST parameter (tag `TAG_PLUGIN`). The kernel log's code bytes are
+  a function of (something, parameter, float) that reads a null second argument before anything else, and that was the page's only call of that shape.
+  NI's own scripts use it only on Maschine's float parameters. `pcall` can't catch it. The page made the call as soon as it opened.
+- **Fix:** only `addParameterWheelDelta`, which NI's Mikro scripts use on any parameter. How far one turn goes isn't known, so the page measures it.
+  The work at opening moved from `onShow` to the timer. `tests/maschine_page.lua` now fails on `setFloatParameterNoUndo`.
+- To look into another crash, before the Maschine+ is switched off: `ssh root@maschine-plus.local 'journalctl --no-pager --since ... --until ...'`.
+  The start-up alone is over 5,000 lines, so give times (UTC), not a line count. NI's exported scripts are on Ian's Mac in
+  `Documents/Claude/Maschine/panel-crash.tgz` (private: never in the repo); they show how each call is made.
+
 ### Circuit screens (0.2)
 
 Ian chose layout A (24 Dec): the 8 buttons are the 8 tracks; the page arrows change the view (Macros and steps, Mixer, Project,
-and Sounds, which I added). Black for Tracks, grey for Rhythm. **Not run on a Maschine+ yet**, only against made-up Maschine
-calls with the real plugin core behind them.
+and Sounds, which I added). Black for Tracks, grey for Rhythm. Tested against made-up Maschine
+calls with the real plugin core behind them; on the Maschine+ see "PANEL crash".
 
 - A plugin can't draw there. `maschine/TraxVSTPage.lua` is a page of Maschine's own scripts (Custom Resources), opened with
   button 4 (PANEL) of the plug-in page. SHIFT + button 1 goes back.
@@ -69,8 +81,8 @@ calls with the real plugin core behind them.
   `/dev/shm/traxvst-<number>.txt` (else `/tmp`) every 30 ms when something changed. 0 stops it. Maschine+ build only.
 - The page relies on the parameter order in `core/params.hpp`: Project, Mixer, T1 to T8 knobs, Sounds, Mutes, the rest. 0.2
   changed that order (and split Reverb and Delay), so songs saved with 0.1 don't keep their settings.
-- Tracks, mutes and the link are set with `setFloatParameterNoUndo`. If Maschine ignores that, the page turns them there with
-  `addParameterWheelDelta`, the call Creative Cave's panels use.
+- Tracks, mutes and the link are turned with `addParameterWheelDelta`, in measured steps (`cvFollowGoals`). Never use `setFloatParameter...` for a
+  plugin's parameter: see "PANEL crash".
 - `maschine/draw.py` draws the pictures and writes the stylesheet. `build_setup.py` packs it all with the plugin into one setup page.
 - The setup page adds marked blocks to three of Native Instruments' files from the user's own EXPORT. Those files must never go
   in the repo or a download. It keeps other panels (Creative Cave), and Remove takes everything out again. Creative Cave's
