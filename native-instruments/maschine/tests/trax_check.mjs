@@ -1,11 +1,12 @@
 // Circuit2Maschine's TraxVST mode. Notes against TraxVST's own reader:
 //   node native-instruments/maschine/tests/trax_check.mjs <pack[@project]> [song.json from novation/circuit/vst/tests/host_notes.cpp]
 //   node native-instruments/maschine/tests/trax_check.mjs <pack[@project]> --out <folder>      (then trax_play.cpp plays it)
+// --out also writes the project as the page does, and project.json, what it should hold: tests/trax_project_check.py reads it back.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadPack } from '../../../novation/circuit/js/pack.js';
 import { analyse } from '../js/c2ms-core.js';
-import { arrangeTrax, traxEntry, traxState } from '../js/trax-core.js';
+import { arrangeTrax, buildTrax, traxEntry, traxState } from '../js/trax-core.js';
 
 const [arg, second, out] = process.argv.slice(2);
 const json = second === '--out' ? null : second;
@@ -35,7 +36,9 @@ if (json) {
 
 export const eventsText = (r) => [`tempo ${r.tempo}`, ...r.order.flatMap((k) => { const p = r.patterns[k]; return [`scene ${p.length}`, `cue ${p.scene + 1}`, ...p.notes.flatMap((l, ch) => l.map(([at, note, vel, len]) => `note ${at} ${len} ${ch} ${note} ${vel}`))]; })].join('\n');
 if (out) {
-  const blank = ['__dpf_state_begin__', 'pack', '', 'song', '', 'window', '100', '__dpf_state_end__', '__dpf_parameters_begin__', 'pack', '1', 'project', '1', 'keys', '2', '__dpf_parameters_end__'];
-  fs.writeFileSync(`${out}/state.bin`, await traxState(Buffer.from(blank.join('\0') + '\0\xfe\0', 'latin1'), an));
-  fs.writeFileSync(`${out}/events.txt`, eventsText(r));
+  const data = new URL('../data/', import.meta.url);
+  const p = await buildTrax(new Uint8Array(fs.readFileSync(new URL('trax-template.mxprj', data))), JSON.parse(fs.readFileSync(new URL('trax-plan.json', data))), an, {});
+  fs.writeFileSync(`${out}/project.mxprj`, p.bytes);
+  fs.writeFileSync(`${out}/project.json`, JSON.stringify({ name: p.name, tempo: p.tempo, sounds: p.sounds, patterns: p.patterns, order: p.order, length: p.length, project: entry.slot + 1, warnings: p.warnings }));
+  fs.writeFileSync(`${out}/events.txt`, eventsText(p));
 }

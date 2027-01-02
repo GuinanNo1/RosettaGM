@@ -75,8 +75,7 @@ export function sceneNotes(an, scene, off = 0) {
 }
 
 // Recorded knob moves and sample settings per hit that only TraxVST can play.
-export function knobMoves(an) {
-  const order = an.order.length ? an.order : [0];
+export function knobMoves(an, order = an.order.length ? an.order : [0]) {
   let n = 0;
   for (const tr of an.song.tracks) {
     const used = new Set();
@@ -181,4 +180,137 @@ export async function traxState(state, an) {
   });
 }
 
-export async function buildTrax(template, plan, an, opts) { throw new Error('not built yet'); }
+// The project: data/trax-template.mxprj (made on a Maschine+, its note lists cut out) with this song written in. plan: trax-plan.json,
+// both made by tools/make_trax_plan.py, which describes the note lists.
+const CAPS = [1024, 1024, 512, 512, 512, 512, 512, 512, 128, 128, 128, 128, 128, 128, 128, 128];
+const TEMPLATE_LEN = 122880;                    // a template Pattern's length, 32 bars: longer than any Circuit scene (8 patterns of 32 steps); spare notes wait after it
+const CUE = 240;                                // Scene goes to n at the start of Pattern n, and back to 0 after a 16th
+const NOTE = [0x01, 0x71], MOVE = [0x01, 0x75], NONE = [0xff, 0x01], SEEN = [0x01, 0x01, 0x00];
+function enc(v) {
+  const b = [];
+  for (; v > 0; v = Math.floor(v / 256)) b.push(v & 255);
+  return [b.length, ...b];
+}
+const pstr = (t) => { const b = te.encode(t); return [...enc(b.length), ...b]; };
+const f32 = (v) => [...new Uint8Array(new Float32Array([v]).buffer)];
+const classDef = (name) => [...pstr(`NI::MASCHINE::DATA::${name}`), 1, 1, 1, 1];
+
+// One Sound's notes in one Pattern. events: [[position, note, velocity, length, chance] | [position, { value }]] in order; id: the first
+// object id; shared: the ids of the small objects that events share, filled by the first list; inline: 2 = this is that list, 1 = its
+// last event brings its own, 0 = none do; last: the list ends by naming its last event (the last knob move, if it has any).
+export function noteList({ events, id, shared, inline, last }) {
+  const out = [];
+  const put = (...b) => { for (const x of b) out.push(x); };
+  const next = () => put(...enc(id++));
+  const first = inline === 2;
+  const fresh = { note: first, move: first };
+  let named = null, namedMove = false;
+  events.forEach((e, k) => {
+    const move = e.length === 2;
+    // a spare note's position is never the number of the id after it (and is between 0x1e000 and 0x1ffff), which would mislead mxprj.js and other readers
+    put(...enc(e[0] === id && e[0] >= TEMPLATE_LEN ? e[0] + 1 : e[0]), ...(move ? MOVE : NOTE));
+    if (!named || move || !namedMove) { named = id; namedMove = move; }
+    if (move) {
+      if (fresh.move) put(...classDef('FloatModulationEvent'));
+      next(); if (fresh.move) put(0, 0);
+      next(); put(0x00, 0x01, 0x4a, 0x02, 0x25, 0x04, ...(fresh.move ? [0, 0, 0, 0] : []), 0x01, 0x04, 0, 0, 0, 0, 0x00, 0x00, 0x80, 0x3f, 0, 0, 0, 0, 0, 0, 0, 0, 0x01, 0x04, ...f32(e[1].value), ...Array(12).fill(0));
+      fresh.move = false;
+    } else {
+      const [, note, vel, len, chance] = e;
+      if (fresh.note) put(...classDef('NoteEvent'));
+      next(); if (fresh.note) put(...SEEN);
+      next(); if (fresh.note) put(...SEEN);
+      next(); put(0x00, ...enc(len), ...(fresh.note ? [0x00, 0x01, 0x01] : []), chance, ...enc(note), ...enc(vel));
+      if (fresh.note) put(...SEEN);
+      fresh.note = false;
+    }
+    if (first || (inline === 1 && k === events.length - 1)) { if (first) shared.push(id); next(); } else put(...enc(shared[k]));
+  });
+  if (first) { shared.push(id); next(); } else put(...enc(shared[0]));
+  put(...NONE, ...(last ? [...(namedMove ? MOVE : NOTE), ...enc(named)] : NONE));
+  return out;
+}
+
+export async function buildTrax(template, plan, an, opts = {}) {
+  const r = arrangeTrax(an, { ...opts, cap: (s) => CAPS[s] });
+  const spans = [];
+  const put = (span, bytes) => spans.push([span[0], span[1], bytes]);
+  const at = (o, bytes) => put([o, o + bytes.length], bytes);
+
+  at(plan.tempo, [...f32(r.tempo), ...f32(r.tempo)]);
+  put(plan.name, pstr(r.name));
+  put(plan.group, pstr(r.name));
+  at(plan.loop, [...new Uint8Array(new Float64Array([r.length / PPQ]).buffer)]);
+  plan.sounds.forEach((s, n) => { put(s.name, pstr(r.sounds[n].name)); put(s.key, [...enc(r.sounds[n].key), ...enc(r.sounds[n].key)]); });
+  plan.patterns.forEach((p, k) => {
+    const len = enc(r.patterns[k]?.length ?? 4 * PPQ);
+    put(p.name, pstr(r.patterns[k]?.name ?? `Pattern ${k + 1}`));
+    put(p.lengths, [...len, ...len]);
+  });
+
+  const shared = [];
+  for (const [where, k, s, id, inline, last] of plan.lists) {          // the first one fills `shared`
+    const pat = r.patterns[k];
+    const events = (pat?.notes[s] ?? []).map(([pos, note, vel, len, chance]) => [pos, note, Math.max(1, Math.min(127, vel)), len, chance]);
+    for (let j = 0; events.length < CAPS[s]; j++) events.push([TEMPLATE_LEN + 7 * j, 60, 1, 5, 100]);
+    if (s === 0) {
+      const cue = [[0, { value: ((pat?.scene ?? k) + 1) / SLOTS }], [CUE, { value: 0 }]];
+      // The file's first event has to be a note. If Synth 1 starts later than Pattern 1 does, a scene without recorded knob moves gets
+      // its (then useless) cue after that note; with them the note stands before the cue at 0. Maschine keeps events by position, so
+      // that order shouldn't matter (not tried on a Maschine).
+      const late = inline === 2 && events[0][0] > 0;
+      if (late && !knobMoves(an, [pat?.scene ?? k])) cue.forEach((c) => { c[0] = Math.max(c[0], events[0][0]); c[1].value = 0; });
+      events.push(...cue);
+      events.sort((a, b) => a[0] - b[0] || b.length - a.length);
+      if (late && events[0].length === 2) { const n = events.findIndex((e) => e.length > 2); events.unshift(...events.splice(n, 1)); }
+    }
+    at(where, []);
+    spans.at(-1)[2] = noteList({ events, id, shared, inline, last });
+  }
+
+  plan.refs.forEach(([o, k]) => at(o, enc(shared[k])));
+
+  const spare = r.patterns.findIndex((p) => !p);                        // the sections after the song play an empty Scene
+  plan.scenes.forEach((sc, k) => {
+    put(sc.name, pstr(r.patterns[k]?.name ?? `Scene ${k + 1}`));
+    put(sc.slot, r.patterns[k] ? [0x01, 0x80, ...enc(plan.patterns[k].object)] : NONE);
+  });
+  plan.sections.forEach((s, i) => put(s, enc(plan.scenes[r.order[i] ?? spare].object)));
+  put(plan.selected, enc(plan.scenes[r.order[0]].object));
+
+  const { project } = plan.params;                                      // Maschine's own copy of the plug-in's Project parameter
+  at(project.at, [...f32((an.entry.slot + 1) / project.of), ...f32((an.entry.slot + 1) / project.of)]);
+  const state = await traxState(template.subarray(...plan.state.data), an);
+  put(plan.state.span, stateBlob(template.subarray(plan.state.id, plan.state.id + 32), state));
+
+  const bytes = splice(template, spans);
+  const dv = new DataView(bytes.buffer);
+  const grown = bytes.length - plan.full;                               // every size field is before the first span
+  if (plan.sizes.some(([o]) => o >= Math.min(...spans.map((s) => s[0])))) throw new Error('a size field after the first change');
+  for (const [o, n] of plan.sizes) {
+    if (n === 4) dv.setUint32(o, dv.getUint32(o, true) + grown, true);
+    else dv.setBigUint64(o, dv.getBigUint64(o, true) + BigInt(grown), true);
+  }
+  return { bytes, ...r };
+}
+
+// The VST3 preset around the state: a length, a header, the state, and a list of what is where.
+function stateBlob(id, state) {
+  const n = state.length;
+  const num = (v, size) => { const b = new Uint8Array(size); new DataView(b.buffer).setUint32(0, v, true); return b; };
+  const body = concat([num(1, 4), num(1, 4), num(n + 96, 4), te.encode('VST3'), num(1, 4), id, num(n + 48, 8), state,
+    te.encode('List'), num(2, 4), te.encode('Comp'), num(48, 8), num(n, 8), te.encode('Cont'), num(n + 48, 8), num(0, 8)]);
+  return concat([Uint8Array.from(enc(body.length)), body]);
+}
+
+function splice(template, spans) {
+  spans.sort((a, b) => a[0] - b[0]);
+  const parts = [];
+  let last = 0;
+  for (const [s, e, b] of spans) {
+    if (s < last) throw new Error(`overlapping changes at ${s}`);
+    parts.push(template.subarray(last, s), b instanceof Uint8Array ? b : Uint8Array.from(b));
+    last = e;
+  }
+  return concat([...parts, template.subarray(last)]);
+}

@@ -193,3 +193,18 @@ Still not seen: tuning, gain and pan values other than the defaults, and the mea
   (C2M Base / Template 3 also have it on.) Row 3 byte 12 (`01 01` / `01 02`) is not the lock.
 - Selected scene (Template 4): the row after the last scene block ends `... 00 00 01 95 <scene object>`;
   the project opens on that scene. Base A pointed at its only scene; Template 4 at Scene 16.
+
+## Plug-ins, note lists and the timeline (2 Jan 2027, Maschine+ 3.7.3)
+
+From projects made over MCP (`tools/mplus_traxvst_template.py`) and decoded in full by `tools/make_trax_plan.py`; `js/trax-core.js` writes them. Nothing written from this is tried on a Maschine+ yet.
+
+- **VST3 plug-in's state**: in the row with its id (`RosettaGM:VST3:INSTR:<class id>`): a portable int with the length of what follows, u32 1, u32 1, u32 length, `VST3`, u32 1, the class id as 32 hex
+  characters, u64 offset of the list, the state, then `List` u32 2, `Comp` u64 48 u64 length, `Cont` u64 offset u64 0. Five lengths change with the state's.
+- **Its parameters** are also kept beside it, in the plug-in's order, one row each: the value 0 to 1 as a float, twice. Keep them the same as the state.
+- **Chance**: the raw byte after a note's length, 100 in every note seen (so 100% is certain, other values are a **guess**).
+- **Note lists**: count, then position and class per event, then the event's objects: three for a `NoteEvent`, two for a `FloatModulationEvent` (the modulation's value is a float near its end). After
+  each event comes one of a pool of small shared objects, written out in the first list and named by id later; Maschine picks them anew at every save, each once per list. Empty lists name one too.
+  The list ends with another, `ff 01`, and a pointer to one event or `ff 01`.
+- **A Sound's base key** is the row 571 before its name, twice.
+- **Sections**: after the scenes, `01 98 <scene object>` per section. Rewriting the scene changes the timeline's order.
+- A position can look like the next object id, which misleads a reader that splits rows by searching for ids (`mxprj.js`, `mxprj_dump.py`). Maschine reads in order and isn't affected.
