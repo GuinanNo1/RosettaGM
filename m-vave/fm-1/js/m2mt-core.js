@@ -5,9 +5,9 @@
 // the file's layout mtx-format.js. No DOM here: tests/m2mt_check.mjs runs it.
 import { stepsPerBar, barQuarters } from '../../../novation/circuit/js/midifile.js?v=20261224mt';
 import { LAYOUT as L, BANK, readProject, cloneProject, writeProject, clearProject, openFirst, hasProject, sectorsOf, setTempo, setName, setPar, drumPar,
-  setPattern, setVelocityLanes, setSong, lenCode, bankOf, writeBank, setBank, projectSamples, presetSamples } from './mtx-format.js?v=20261230b';
+  setPattern, setVelocityLanes, setSong, lenCode, bankOf, writeBank, setBank, projectSamples, presetSamples } from './mtx-format.js?v=20270102a';
 
-export const VERSION = '0.2';
+export const VERSION = '0.3';
 export const SYNTHS = 4, DRUMS = 'D', DRUM_TRACK = 4;           // tracks 1-4; the kit's three from track 5 (4 from 0)
 const TICKS = 24;                                                // a sixteenth
 const PANS = { 'closed hat': 74, 'pedal hat': 74, 'open hat': 74, ride: 52, crash: 50, tambourine: 48, cabasa: 82 };
@@ -216,24 +216,33 @@ export function planBank(bank, kitBank, need, keep) {
 }
 
 // ---------- writing ----------
-// base: readMtx() of the user's backup, or of data/minitrax-base.mtx; blank: readMtx() of the latter. Changes `base`.
-// opts: { r (arrange's result), slots: [project for each of r.projects], sounds: [minitraxgm.json entry x4], order, mix, tempo, loop, kitUsed }
-export function buildMtx(base, blank, opts) {
-  const { r, slots, sounds, order, mix, tempo, loop = false } = opts;
-  const need = [...new Set(r.plan.keys.flat().map((k) => k.sample))];
+// The places in a backup's bank that something outside `slots` plays (null: nobody knows, so all of them), and those samples.
+function placesKept(base, slots) {
   let keep = presetSamples(base);
   for (let s = 0; s < L.projects && keep; s++) {
     if (slots.includes(s) || !hasProject(base, s)) continue;
     try { projectSamples(readProject(base, s)).forEach((x) => keep.add(x)); } catch { keep = null; }   // (saved by another version: keep every sample)
   }
+  return keep;
+}
+export function samplesKept(base, slots) { const keep = placesKept(base, slots), bank = bankOf(base); return keep ? bank.filter((_, i) => keep.has(i)) : bank; }
+// base: readMtx() of the user's backup, or of data/minitrax-base.mtx; blank: readMtx() of the latter. Changes `base`.
+// opts: { r (arrange's result), slots: [project for each of r.projects], sounds: [minitraxgm.json entry x4], order, mix, tempo, loop,
+//   kitBank (the kit's samples as they are to be stored; default: blank's), sampled: { track: { smp (stored), pairs: (place) => [[parameter, value]] } } }
+// -> { mtx, freed, roomToSave, at: { place in kitBank, then the sampled tracks' samples in order: place in the bank }, pairs: { track: [[parameter, value]] } }
+export function buildMtx(base, blank, opts) {
+  const { r, slots, sounds, order, mix, tempo, loop = false, kitBank = bankOf(blank), sampled = {} } = opts;
+  const own = Object.keys(sampled).map(Number).filter((t) => r.notes[t]), pool = [...kitBank, ...own.map((t) => sampled[t].smp)];
+  const need = [...new Set(r.plan.keys.flat().map((k) => k.sample)), ...own.map((_, i) => kitBank.length + i)];
+  const keep = placesKept(base, slots);
   let at = {}, freed = [];
   if (need.length) {
-    const kitBank = bankOf(blank), plan = planBank(bankOf(base), kitBank, need, keep);
-    if (!plan) throw new Error('the drum samples do not fit beside the samples in your backup. Start without a backup, or leave the drums out.');
+    const plan = planBank(bankOf(base), pool, need, keep);
+    if (!plan) throw new Error('the samples do not fit on the FM-1. Pick a lower quality for some in step 3, or leave some out.');
     ({ at, freed } = plan);
     setBank(base, writeBank(plan.list));
   }
-  const start = readProject(blank, 0);
+  const start = readProject(blank, 0), pairs = Object.fromEntries(own.map((t, i) => [t, sampled[t].pairs(at[kitBank.length + i])]));
   r.projects.forEach((pr, i) => {
     const p = cloneProject(start), used = pr.pats.map((x) => x.length > 0), lanes = [];
     setTempo(p, tempo);
@@ -243,6 +252,7 @@ export function buildMtx(base, blank, opts) {
       order.forEach((name, k) => setPar(p, t, k, s.par[name]));
       if (mono) { setPar(p, t, L.TP.VMODE, 0); setPar(p, t, L.TP.PORTA, 0); }          // chords on a lead: poly, no glide
       setPar(p, t, L.TP.LEVEL, mix[t].level); setPar(p, t, L.TP.PAN, mix[t].pan); setName(p, t, s.short);
+      for (const [par, v] of pairs[t] ?? []) setPar(p, t, par, v);
     }
     r.plan.keys.forEach((keys, d) => {
       const t = DRUM_TRACK + d;
@@ -272,8 +282,8 @@ export function buildMtx(base, blank, opts) {
   const sectors = [0, 1, 2].map((s) => sectorsOf(base, s)), total = sectors.reduce((a, b) => a + b, 0);
   if (total > L.sectors) throw new Error('the three projects together are too big for the FM-1. Clear one of them on the FM-1, or use fewer parts.');
   openFirst(base, slots[0]);
-  return { mtx: base, freed, roomToSave: total + Math.max(...sectors) <= L.sectors };
+  return { mtx: base, freed, roomToSave: total + Math.max(...sectors) <= L.sectors, at, pairs };
 }
-// The file to start from without a backup: the 16 GM presets, the kit's samples and no projects.
-export function emptyBase(blank) { const m = { ids: blank.ids, objects: [...blank.objects], sections: blank.sections.map((s) => ({ ...s })) }; for (let s = 0; s < L.projects; s++) clearProject(m, s); return m; }
+// The file to start from without a backup: the 16 GM presets, no samples (a song brings those it plays) and no projects.
+export function emptyBase(blank) { const m = { ids: blank.ids, objects: [...blank.objects], sections: blank.sections.filter((s) => s.tag !== 'LSMP').map((s) => ({ ...s })) }; for (let s = 0; s < L.projects; s++) clearProject(m, s); return m; }
 export const cloneMtx = (m) => ({ ids: m.ids, objects: m.objects.map((b) => b.slice()), sections: m.sections.map((s) => ({ tag: s.tag, data: s.data })) });

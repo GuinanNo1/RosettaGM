@@ -6,8 +6,8 @@ import { Firmware } from '../circuit2minitrax/js/firmware.js';
 import { patchParams } from '../circuit2minitrax/js/patch.js';
 import { TP } from '../circuit2minitrax/js/consts.js';
 import { REGIONS } from '../circuit2minitrax/js/vendor/loom_samples.js';
-import { writeMtx, crc32 } from './mtx-format.js?v=20261230b';
-import { SYNTHS } from './m2mt-core.js?v=20261230b';
+import { writeMtx, crc32 } from './mtx-format.js?v=20270102a';
+import { SYNTHS } from './m2mt-core.js?v=20270102a';
 
 export const CIRCUIT_TRACKS = 2;                 // (app/dsp/circuit.h CT_NTRK: the engine plays on tracks 1 and 2 only)
 // The Circuit engine plays its patches about 12.7 dB louder than MiniTraxGM's sounds are levelled (all 128 rendered in the

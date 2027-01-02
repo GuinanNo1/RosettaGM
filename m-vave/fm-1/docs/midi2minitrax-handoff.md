@@ -3,6 +3,29 @@
 Stage B of Ian's order (GM sound set, **MIDI2MiniTrax**, Circuit Tracks packs). **Built as 0.1, for testing.** Checked with the
 firmware's own code in its simulator; not yet tried on an FM-1 and not judged by ear.
 
+## 0.3, 2 Jan 2027: the sampled sound set
+
+Ian's idea: a sampled GM set beside the synthesised one, only the samples a song needs in its `.mtxpack`. Simulator-tested; not on an
+FM-1, not judged by ear.
+
+- Step 3 has "Sound set": Synthesised (0.2's) or Sampled, and each track can be switched on its own (Circuit synth, Basic synth, Sampled).
+  The samples table plays each sample as stored and as it was, sets its quality (32 to 8 kHz), leaves it out (an instrument goes back to
+  its synth, a drum goes silent) and shows the room; "Make them all fit" lowers the qualities. The download stops while they don't fit.
+- **Not on the rytm engine** (Ian's suggestion): its keys are 11 pads with one pitch each, a sample plays once, a chord needs a pad a note, and
+  tracks 1 to 4 can only be kits when all eight are. LOOM-8's own **sample** engine (`EG_SAMPLE` 6) is still in MiniTraxFM 1.0: one bank
+  sample at any note, in chords, round its loop, with an amp envelope. No firmware change. But 1.0's ENGINE lists leave it out: after
+  picking another synth on such a track, only loading the project again brings the samples back. Worth adding to a later firmware.
+- Sounds: EP_GM's WAVs (GeneralUser GS) with TrackerGM's program list and release times. **One recording per part**, the one nearest
+  the part's notes: far from it the sound gets thin or dull. Sample locks per step could pick a second recording later.
+- `js/m2mt-sampled.js`: choose, cut, store (a loop is fitted to whole samples by shifting the rate), and the track's parameters.
+- The bank holds 230 KB, 32 samples; a second at 22 kHz is 11.7 KB, a typical instrument 18 KB, a long decaying one 32 KB.
+- **Fixed: every drum played the wrong sample** on MiniTraxFM 1.0 in 0.2 (and MiniTraxGM 0.2's demo and its three clips): user samples
+  start at 17 (`SMP_NFROWS` in `app/dsp/sample.h`), not 16. The kick was the firmware's own last sample, the snare kick 2, the closed hat
+  the clap. Since which firmware: not known. Files made with 0.2 must be converted again.
+- A file without a backup now holds only the samples it plays, not the whole kit.
+- Tests: `node m-vave/fm-1/tests/m2mt_sampled_check.mjs [out.wav]` (also writes `out.mtxpack`), `m2mt_sampled_page_check.cjs <song.mid>
+  [shots dir]` (port 8765); `sampled-song.mjs` is their song.
+
 ## 0.2, 30 Dec 2026: today's sounds, and a preview through the firmware
 
 - `js/m2mt-fw.js`: the `.mtx` that `m2mt-core.js` writes (project format 21) is restored in MiniTraxFM itself

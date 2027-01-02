@@ -13,7 +13,7 @@ from mtx_synth import MINITRAX
 HOST = os.path.join(MINITRAX, "app", "build", "host", "minitrax_host")
 TP_LEVEL, TP_PAN, TP_DRUM0, DP_N = 48, 49, 52, 20
 DP = dict(MODEL=0, SAMPLE=1, PITCH=2, PAN=6, VOLUME=7, MODE=8, DECAY=11, SEND1=18, SEND2=19)
-DM_SAMPLE, PM_ONESHOT, PM_CHOKE1, FIRST_USER_SAMPLE = 10, 0, 3, 16
+DM_SAMPLE, PM_ONESHOT, PM_CHOKE1, FIRST_USER_SAMPLE = 10, 0, 3, 17      # (sample.h SMP_NFROWS: the firmware's own come first)
 
 
 def sound(t, s, order, level=100, pan=64):

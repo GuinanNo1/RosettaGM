@@ -20,7 +20,7 @@ export const LAYOUT = {
   TP: { ENGINE: 0, E1: 1, VMODE: 5, PORTA: 6, SEND1: 22, SEND2: 23, LEVEL: 48, PAN: 49, DRUM0: 52, DRUMX0: 272, O2FINE: 316 },
   DP: { N: 20, MODEL: 0, SAMPLE: 1, PITCH: 2, PAN: 6, VOLUME: 7, MODE: 8, DECAY: 11, SEND1: 18, SEND2: 19 },
   EG_SAMPLE: 6, EG_SLICE: 7, EG_DRUMLINE: 8, DM_SAMPLE: 10, PM_ONESHOT: 0, PM_CHOKE1: 3,
-  LANE_VEL0: 0xff00, LANE_HIT0: 0xff10, TS_HALF: 0, TS_1: 1, TS_2: 2, TS_4: 4, SC_MULTIPLY: 3, keys: 11, firstSample: 16,
+  LANE_VEL0: 0xff00, LANE_HIT0: 0xff10, TS_HALF: 0, TS_1: 1, TS_2: 2, TS_4: 4, SC_MULTIPLY: 3, keys: 11, firstSample: 17,      // (the bank's first sample, after the firmware's own 17: sample.h SMP_NFROWS)
   presetLen: 12 + 1 + 39 + 1, presets: 16, kits: 8, kitKeysAt: 12 + 39,
 };
 const L = LAYOUT;
@@ -218,8 +218,8 @@ export function setSong(p, scenes, parts, loop) {
 }
 
 // ---------- the sample bank ----------
-const REGIONS = [0x1b000, 0x17000, 0x4000], HDR = 2048, ENT0 = 64, ENT = 40, BANK_MAGIC = 0x504d534c, MARK = 0xf06;
-const STARTS = [0, 0x1b000, 0x32000, 0x36000];
+const REGIONS = [0x1b000, 0x17000, 0x8000], HDR = 2048, ENT0 = 64, ENT = 40, BANK_MAGIC = 0x504d534c, MARK = 0xf06;
+const STARTS = [0, 0x1b000, 0x32000, 0x3a000];
 export const BANK = { samples: 32, bytes: STARTS[3] - HDR };
 const regionOf = (v) => STARTS.findIndex((s, r) => v >= s && v < (STARTS[r + 1] ?? Infinity));
 export const samplesBytes = (list) => list.reduce((n, s) => n + s.ck.length + Math.ceil(s.adp.length / 4) * 4, 0);

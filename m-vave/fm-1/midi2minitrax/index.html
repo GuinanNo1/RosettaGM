@@ -24,7 +24,7 @@
 <link rel="manifest" href="../../../site.webmanifest?v=2">
 <script>(function(){var r=document.documentElement;try{if(localStorage.getItem('circuitgm-advanced-m2mt')!=='1')r.classList.add('simple')}catch(e){r.classList.add('simple')}})();</script>
 <link rel="stylesheet" href="../../../css/app.css?v=20261224ls">
-<link rel="stylesheet" href="../css/fm1.css?v=20261224c">
+<link rel="stylesheet" href="../css/fm1.css?v=20270102a">
 </head>
 <body>
 <nav class="sitenav" aria-label="RosettaGM">
@@ -154,7 +154,7 @@
 <header class="masthead">
   <div class="wrap">
     <h1>MIDI2MiniTrax <span>MIDI file → M-Vave FM&#8209;1 with MiniTraxFM</span> <em class="badge" title="Version of the MIDI2MiniTrax code running in this page">Experimental · <span id="version"></span></em></h1>
-    <p class="lede">Turn a Standard MIDI File into a song for an FM-1 running the <a href="https://guinanno1.github.io/fm1-minitrax/">MiniTraxFM</a> firmware: up to four instrument parts on <a href="../pack/">MiniTraxGM</a> sounds, and the drums.</p>
+    <p class="lede">Turn a Standard MIDI File into a song for an FM-1 running the <a href="https://guinanno1.github.io/fm1-minitrax/">MiniTraxFM</a> firmware: up to four instrument parts on <a href="../pack/">MiniTraxGM</a> sounds, synthesised or sampled, and the drums.</p>
     <p class="lede tip">The song is cut into patterns, the ones that repeat are used again, and scenes and the song mode play them in order. The FM-1's own firmware can't read these files.</p>
     <p class="alpha"><b>Experimental.</b> A song from this page has been played on one FM-1 so far. Please <a href="https://github.com/GuinanNo1/RosettaGM/issues">report back</a>.</p>
   </div>
@@ -206,13 +206,32 @@
   <section class="panel after-load" id="step-sounds" hidden>
     <h2><span class="num">3</span> Pick the sounds</h2>
     <p class="hint">Each track starts on the <a href="../pack/">MiniTraxGM</a> sound for its instrument. ▶ plays the track alone, as the FM-1 does.</p>
-    <p class="hint tip">Tracks 1 and 2 can play the Circuit Tracks synth, with the <a href="../../../novation/circuit/tracksgm/">TracksGM</a> sounds. Tracks 3 and 4 have the basic synth only, so put the parts that matter most on 1 and 2.</p>
+    <div class="m2mt-opts" role="radiogroup" aria-label="Sound set">
+      <span>Sound set</span>
+      <label><input type="radio" name="soundset" value="synth" checked> Synthesised</label>
+      <label><input type="radio" name="soundset" value="sampled"> Sampled</label>
+    </div>
+    <p class="hint tip"><b>Sampled</b> plays a recording of each instrument, and puts it in the file with the song. You can also pick it for one track at a time. A part uses one recording at every pitch, so very high or low notes sound less natural.</p>
+    <p class="hint tip">Tracks 1 and 2 can play the Circuit Tracks synth, with the <a href="../../../novation/circuit/tracksgm/">TracksGM</a> sounds. Tracks 3 and 4 have the basic synth or a sample.</p>
     <p class="hint tip adv">Level and pan start from the file's volume and pan (CC 7, 11 and 10), with the loudest track at 100.</p>
     <div class="tablewrap">
       <table class="tracks" id="sounds">
         <thead><tr><th>Track</th><th>MIDI parts</th><th>Sound</th><th class="adv">Level</th><th class="adv">Pan</th></tr></thead>
         <tbody></tbody>
       </table>
+    </div>
+    <div id="sample-box" hidden>
+      <h3 class="m2mt-sub">Samples in the file</h3>
+      <p class="hint">Listen to each one, choose its quality, or untick it to leave it out.</p>
+      <p class="hint tip">The first ▶ plays a sample as the FM-1 stores it, the second the original. Lower quality sounds duller and takes less room. An instrument left out plays on the track's synth instead; a drum left out is silent.</p>
+      <div class="tablewrap">
+        <table class="tracks" id="samples">
+          <thead><tr><th>Sample</th><th>Plays on</th><th>Quality</th><th>Original</th><th class="c-num">Size</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <meter id="room-meter" min="0" aria-label="Sample room used"></meter>
+      <div class="m2mt-opts"><span class="status" id="room" role="status"></span><button class="btn" id="fit" type="button" hidden>Make them all fit</button></div>
     </div>
     <div id="drum-box" hidden>
       <h3 class="m2mt-sub">Drum sounds</h3>
@@ -274,9 +293,9 @@
   </section>
 </main>
 <footer class="wrap sitefoot">
-  <p>Not affiliated with M-Vave; product names are trademarks of their owners. The drum samples and preview sounds are from GeneralUser GS by S. Christian Collins. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+  <p>Not affiliated with M-Vave; product names are trademarks of their owners. The samples and preview sounds are from GeneralUser GS by S. Christian Collins. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM">Source on GitHub</a> · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
 </footer>
-<script type="module" src="../js/m2mt-app.js?v=20261230b"></script>
+<script type="module" src="../js/m2mt-app.js?v=20270102a"></script>
 <script type="module" src="../../../js/loadstep.js?v=20261229ip"></script>
 </body>
 </html>

@@ -40,9 +40,9 @@ const check = (ok, what) => { console.log(`${ok ? 'ok    ' : 'FAILED'} ${what}`)
     check(await p.locator('[data-sound].on').count() === 1, 'a sound plays');
     await p.waitForFunction(() => !document.querySelector('.error:not(:empty)'), null, { timeout: 3000 });
     await p.click('[data-sound].on');
-    await p.selectOption('[data-engine]', '0');
-    check(await p.locator('[data-engine]').first().inputValue() === '0', 'the basic synth can be picked');
-    await p.selectOption('[data-engine]', '1');
+    await p.selectOption('[data-engine]', 'basic');
+    check(await p.locator('[data-engine]').first().inputValue() === 'basic', 'the basic synth can be picked');
+    await p.selectOption('[data-engine]', 'circuit');
     const one = await save(), m = await read(one.at), n = names(m).length;
     check(/\.mtxpack$/.test(one.name) && n >= 1, `${one.name}: ${names(m).join(', ')}`);
     if (n < 3) {

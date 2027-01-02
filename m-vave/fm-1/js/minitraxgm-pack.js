@@ -2,8 +2,8 @@
 // MiniTraxGM page: the 128 sounds (clips from audio/, made by tools/make_minitraxgm_previews.py), the drum kit (its
 // samples, at each General MIDI drum's pitch and level) and the demo songs. One clip plays at a time.
 
-export const VERSION = '0.2';
-const V = '20261230b';
+export const VERSION = '0.2.1';
+const V = '20270102a';
 const FAMILIES = ['Piano', 'Chromatic Percussion', 'Organ', 'Guitar', 'Bass', 'Strings', 'Ensemble', 'Brass',
   'Reed', 'Pipe', 'Synth Lead', 'Synth Pad', 'Synth Effects', 'Ethnic', 'Percussive', 'Sound Effects'];
 const ENGINES = ['Knit', 'Rayon', 'Jacquard', 'Bellows', 'Cane', 'Voile'];
