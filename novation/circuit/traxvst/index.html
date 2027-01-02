@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TraxVST: plays Circuit Tracks and Rhythm packs</title>
+<meta name="description" content="TraxVST, a free plug-in (VST3, CLAP, Audio Unit) for Mac, Windows, Linux and the Maschine+ that plays Circuit Tracks and Circuit Rhythm packs in your music program.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RosettaGM">
+<meta property="og:title" content="TraxVST: plays Circuit Tracks and Rhythm packs">
+<meta property="og:description" content="TraxVST, a free plug-in (VST3, CLAP, Audio Unit) for Mac, Windows, Linux and the Maschine+ that plays Circuit Tracks and Circuit Rhythm packs in your music program.">
+<meta property="og:url" content="https://guinanno1.github.io/RosettaGM/novation/circuit/traxvst/">
+<meta property="og:image" content="https://guinanno1.github.io/RosettaGM/img/brand/rosetta-gm-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RosettaGM logo: the words rosetta GM on a dark stone tablet">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../../../favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../../../site.webmanifest?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../../css/app.css?v=20261212maker2">
+<style>
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; }
+.shots figure { margin: 0; }
+.shots img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+.shots figcaption { margin-top: 6px; color: var(--muted); font-size: 0.9rem; }
+.panel p { margin: 0; }
+.panel ol, .panel ul { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; max-width: 78ch; }
+.system { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.system h3 { font: 600 1.12rem/1.3 var(--head); margin: 0; }
+.systems:not([hidden]) ~ .system h3 { display: none; }
+.systems .btn[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: transparent; }
+.system pre { margin: 8px 0; padding: 10px 12px; background: var(--soft); border: 1px solid var(--line); border-radius: 7px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.system code { overflow-wrap: anywhere; }
+.tested { width: 100%; border-collapse: collapse; }
+.tested th, .tested td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.tested th[scope="row"] { font-weight: 600; min-width: 9em; }
+.tested tr:last-child > * { border-bottom: 0; }
+.tested th[scope="col"] { font-size: 0.82rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<nav class="sitenav" aria-label="RosettaGM">
+  <div class="wrap">
+    <a class="brand" href="../../../" title="RosettaGM home: all devices, packs and tools"><img class="brand-mark" src="../../../img/brand/rosetta-gm-stone.svg?v=2" alt="" width="22" height="22">rosetta<b>GM</b></a>
+    <ul class="navgroups">
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Devices</button>
+        <ul class="navconv">
+          <li class="navhead"><a href="../../../ableton/">Ableton</a></li>
+          <li><a href="../../../ableton/move/">Move</a></li>
+          <li class="navhead"><a href="../../../akai/">Akai Professional</a></li>
+          <li><a href="../../../akai/mpc/">MPC</a></li>
+          <li class="navhead"><a href="../../../dirtywave/">Dirtywave</a></li>
+          <li><a href="../../../dirtywave/m8/">M8</a></li>
+          <li class="navhead"><a href="../../../m-vave/">M-Vave</a></li>
+          <li><a href="../../../m-vave/fm-1/">FM-1</a></li>
+          <li class="navhead"><a href="../../../native-instruments/">Native Instruments</a></li>
+          <li><a href="../../../native-instruments/maschine/">Maschine and Maschine+</a></li>
+          <li class="navhead"><a href="../../">Novation</a></li>
+          <li><a href="../">Circuit Tracks and Rhythm</a></li>
+          <li class="navhead"><a href="../../../polyend/">Polyend</a></li>
+          <li><a href="../../../polyend/tracker/">Tracker</a></li>
+          <li class="navhead"><a href="../../../roland/">Roland</a></li>
+          <li><a href="../../../roland/aira/">AIRA Compact (T-8, S-1)</a></li>
+          <li><a href="../../../roland/t-8/">T-8</a></li>
+          <li><a href="../../../roland/sh-4d/">SH-4d</a></li>
+          <li class="navhead"><a href="../../../teenage-engineering/">Teenage Engineering</a></li>
+          <li><a href="../../../teenage-engineering/ep/">EP-133, EP-40 and EP-1320</a></li>
+          <li class="navhead"><a href="../../../yamaha/">Yamaha</a></li>
+          <li><a href="../../../yamaha/seqtrak/">SEQTRAK</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">General MIDI Packs</button>
+        <ul>
+          <li><a href="../tracksgm/">TracksGM</a></li>
+          <li><a href="../rhythmgm/">RhythmGM</a></li>
+          <li><a href="../../../ableton/move/pack/">MoveGM</a></li>
+          <li><a href="../../../teenage-engineering/ep/pack/">EP_GM</a></li>
+          <li><a href="../../../native-instruments/maschine/pack/">MaschineGM</a></li>
+          <li><a href="../../../roland/sh-4d/pack/">SH4dGM</a></li>
+          <li><a href="../../../m-vave/fm-1/pack/">MiniTraxGM</a></li>
+          <li><a href="../../../polyend/tracker/pack/">TrackerGM</a></li>
+          <li><a href="../../../akai/mpc/pack/">MPC_GM</a></li>
+          <li><a href="../../../dirtywave/m8/pack/">m8_GM</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">MIDI Converters</button>
+        <ul class="navconv">
+          <li><a href="../../../converters/">Converter finder</a></li>
+          <li class="navhead">Make a MIDI file</li>
+          <li><a href="../circuit2midi/">Circuit2MIDI</a></li>
+          <li><a href="../../../teenage-engineering/ep/ep2midi/">EP2MIDI</a></li>
+          <li><a href="../../../native-instruments/maschine/maschine2midi/">Maschine2MIDI</a></li>
+          <li><a href="../../../roland/t-8/t82midi/">t82MIDI</a></li>
+          <li><a href="../../../roland/aira/s1-2midi/">s1_2MIDI</a></li>
+          <li><a href="../../../roland/sh-4d/sh4d2midi/">SH4d2MIDI</a></li>
+          <li><a href="../../../yamaha/seqtrak/seqtrak2midi/">Seqtrak2MIDI</a></li>
+          <li class="navhead">Make for Move</li>
+          <li><a href="../../../ableton/move/midi2move/">MIDI2Move</a></li>
+          <li><a href="../../../ableton/move/circuit2move/">Circuit2Move</a></li>
+          <li><a href="../../../ableton/move/ep2move/">EP2Move</a></li>
+          <li class="navhead">Make for MPC</li>
+          <li><a href="../../../akai/mpc/midi2mpc/">MIDI2MPC</a></li>
+          <li><a href="../../../akai/mpc/circuit2mpc/">Circuit2MPC</a></li>
+          <li class="navhead">Make for M8</li>
+          <li><a href="../../../dirtywave/m8/midi2m8/">MIDI2m8</a></li>
+          <li><a href="../../../dirtywave/m8/circuit2m8/">Circuit2m8</a></li>
+          <li><a href="../../../dirtywave/m8/move2m8/">Move2m8</a></li>
+          <li><a href="../../../dirtywave/m8/ep2m8/">EP2m8</a></li>
+          <li><a href="../../../dirtywave/m8/tracker2m8/">Tracker2m8</a></li>
+          <li class="navhead">Make for FM-1 (MiniTraxFM)</li>
+          <li><a href="../../../m-vave/fm-1/midi2minitrax/">MIDI2MiniTrax</a></li>
+          <li><a href="../../../m-vave/fm-1/circuit2minitrax/">Circuit2MiniTrax</a></li>
+          <li class="navhead">Make for Maschine</li>
+          <li><a href="../../../native-instruments/maschine/midi2maschine/">MIDI2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/circuit2maschine/">Circuit2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/ep2maschine/">EP2Maschine</a></li>
+          <li><a href="../../../native-instruments/maschine/move2maschine/">Move2Maschine</a></li>
+          <li class="navhead">Make for Circuit</li>
+          <li><a href="../midi2circuit/">MIDI2Circuit</a></li>
+          <li><a href="../midi2rhythm/">MIDI2Rhythm</a></li>
+          <li><a href="../circuit2circuit/">Circuit2Circuit</a></li>
+          <li class="navhead">Make for Tracker</li>
+          <li><a href="../../../polyend/tracker/midi2tracker/">MIDI2Tracker</a></li>
+          <li class="navhead">Make for AIRA Compact (T-8, S-1)</li>
+          <li><a href="../../../roland/aira/midi2aira/">MIDI2Aira</a></li>
+          <li class="navhead">Make for SH-4d</li>
+          <li><a href="../../../roland/sh-4d/midi2sh4d/">MIDI2SH4d</a></li>
+          <li><a href="../../../roland/sh-4d/circuit2sh4d/">Circuit2SH4d</a></li>
+          <li><a href="../../../roland/sh-4d/move2sh4d/">Move2SH4d</a></li>
+          <li class="navhead">Make for EP</li>
+          <li><a href="../../../teenage-engineering/ep/midi2ep/">MIDI2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/tracks2ep/">Tracks2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/rhythm2ep/">Rhythm2EP</a></li>
+          <li><a href="../../../teenage-engineering/ep/ep2ep/">EP2EP</a></li>
+          <li class="navhead">Make for SEQTRAK</li>
+          <li><a href="../../../yamaha/seqtrak/midi2seqtrak/">MIDI2Seqtrak</a></li>
+          <li><a href="../../../yamaha/seqtrak/tracks2seqtrak/">Tracks2Seqtrak</a></li>
+        </ul>
+      </li>
+      <li class="navgroup current">
+        <button type="button" aria-haspopup="true">Decks &amp; Makers</button>
+        <ul>
+          <li><a href="../tracksdeck/">TracksDECK</a></li>
+          <li><a href="../tracksmaker/">TracksMAKER (soon)</a></li>
+          <li><a href="../rhythmdeck/">RhythmDECK</a></li>
+          <li><a href="../rhythmmaker/">RhythmMAKER (soon)</a></li>
+          <li><a href="./" aria-current="page">TraxVST</a></li>
+          <li><a href="../../../roland/t-8/t8deck/">t8DECK</a></li>
+          <li><a href="../../../roland/aira/airadeck/">AiraDECK</a></li>
+          <li><a href="../../../roland/aira/s1deck/">s1DECK</a></li>
+          <li><a href="../../../roland/sh-4d/sh4ddeck/">SH4dDECK</a></li>
+        </ul>
+      </li>
+      <li class="navgroup">
+        <button type="button" aria-haspopup="true">Pack Trimming</button>
+        <ul>
+          <li><a href="../circuittrim/">CircuitTrim</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>TraxVST <span>Plays Circuit Tracks and Rhythm packs</span> <em class="badge">For testing<span data-v></span></em></h1>
+    <p class="lede">A plug-in for your music program, and for the Maschine+. Open a <code>.circuittrackspack</code> or <code>.circuitrhythmpack</code> and its Projects play with their own synths, samples, mixer and effects. No Circuit needed.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="shots">
+    <figure><a href="img/window-tracks.png"><img src="img/window-tracks.png" width="1960" height="1332" alt="The TraxVST window with a Circuit Tracks pack: eight tracks with faders, eight macro knobs, scenes and a keyboard, in black"></a><figcaption>With a Circuit Tracks pack</figcaption></figure>
+    <figure><a href="img/window-rhythm.png"><img src="img/window-rhythm.png" width="1960" height="1332" alt="The TraxVST window with a Circuit Rhythm pack: the same layout in grey, with the Rhythm's 16 Grid FX under the scenes"></a><figcaption>With a Circuit Rhythm pack</figcaption></figure>
+  </div>
+
+  <section class="panel" id="download">
+    <h2>Download</h2>
+    <p id="soon"><b>The download isn't out yet.</b> The links will appear here.</p>
+    <div class="btnrow" id="files" hidden></div>
+    <p class="hint">Free and open source. VST3 and CLAP for Mac, Windows and Linux, an Audio Unit for Logic and GarageBand, and a build for the Maschine+.</p>
+  </section>
+
+  <section class="panel" id="install">
+    <h2>Install</h2>
+    <div class="btnrow systems" role="group" aria-label="Your system" hidden></div>
+    <div class="system" id="mac" data-name="Mac">
+      <h3>Mac</h3>
+      <p class="hint">macOS 10.15 or later, Apple or Intel.</p>
+      <ol>
+        <li>Unzip the download. In Finder choose <b>Go › Go to Folder…</b> and enter <code>~/Library/Audio/Plug-Ins</code></li>
+        <li>Copy <b>TraxVST.component</b> into <b>Components</b> for Logic and GarageBand, or <b>TraxVST.vst3</b> into <b>VST3</b> for most other programs. <b>TraxVST.clap</b> goes into <b>CLAP</b>. Make the folder if it isn't there.</li>
+        <li>TraxVST isn't signed with an Apple account, so macOS blocks it until you paste this into Terminal. "No such file" is fine for the ones you didn't copy.
+          <pre><code id="cmd">cd ~/Library/Audio/Plug-Ins &amp;&amp; xattr -dr com.apple.quarantine VST3/TraxVST.vst3 Components/TraxVST.component CLAP/TraxVST.clap</code></pre>
+          <button class="btn small" type="button" id="copy" hidden>Copy the command</button></li>
+        <li>Restart your music program. TraxVST is an instrument, by RosettaGM.</li>
+      </ol>
+    </div>
+    <div class="system" id="windows" data-name="Windows">
+      <h3>Windows</h3>
+      <p class="hint">64-bit.</p>
+      <ol>
+        <li>Unzip the download and copy <b>TraxVST.vst3</b> into <code>C:\Program Files\Common Files\VST3</code></li>
+        <li>For CLAP, copy <b>TraxVST.clap</b> into <code>C:\Program Files\Common Files\CLAP</code></li>
+        <li>Restart your music program, or have it scan for plug-ins. TraxVST is an instrument, by RosettaGM.</li>
+      </ol>
+    </div>
+    <div class="system" id="linux" data-name="Linux">
+      <h3>Linux</h3>
+      <p class="hint">64-bit Intel or AMD, as new as Ubuntu 22.04.</p>
+      <ol>
+        <li>Unzip the download and copy <b>TraxVST.vst3</b> into <code>~/.vst3</code></li>
+        <li>For CLAP, copy <b>TraxVST.clap</b> into <code>~/.clap</code></li>
+        <li>Restart your music program, or have it scan for plug-ins. TraxVST is an instrument, by RosettaGM.</li>
+      </ol>
+    </div>
+    <div class="system" id="maschine" data-name="Maschine+">
+      <h3>Maschine+</h3>
+      <p class="hint">System 2.4.0 or later. You need Chrome or Edge and an SD card reader. This adds the plug-in and the PANEL page, which shows the Circuit's tracks, knobs and steps on the two screens.</p>
+      <ol>
+        <li><b>On the Maschine+:</b> save your project. In <b>Settings › SYSTEM › ADVANCED</b> select the <b>Custom Resources</b> tile (it may say Scripts) with the 4-D encoder, switch it on with button 5 and press <b>EXPORT</b>.</li>
+        <li>Switch the Maschine+ off and put its SD card in your computer.</li>
+        <li><b>On the computer:</b> unzip the download and open <b>TraxVST setup.html</b> in Chrome or Edge. Choose the card's <b>Native Instruments</b> folder, then <b>Add the screens</b>.</li>
+        <li>Put your packs in <b>Native Instruments/VST/TraxVST Packs</b> on the card. Eject it, put it back and switch on.</li>
+        <li><b>In ADVANCED again:</b> switch the <b>VSTs</b> tile on and press <b>RESCAN</b>, then <b>Custom Resources</b> and <b>RELOAD</b>.</li>
+        <li><b>Restart the Maschine+.</b> TraxVST isn't in the plug-in list until you do.</li>
+        <li>Load TraxVST on a sound, press <b>PLUG-IN</b>, then button 4, <b>PANEL</b>. Turn <b>Pack</b> to your pack and press Play.</li>
+      </ol>
+      <p class="hint">Always switch the Maschine+ off before you take the card out. Without PANEL: copy only TraxVST.vst3 into Native Instruments/VST, then do the VSTs part of step 5 and step 6.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="packs">
+    <h2>Add your packs</h2>
+    <ul>
+      <li><b>One pack:</b> press <b>Open pack…</b> in the TraxVST window.</li>
+      <li><b>All of them:</b> make a folder called <b>TraxVST Packs</b> in Documents and put your packs in it. The arrows beside Open pack… step through them. On the Maschine+ the folder is on the card, beside the plug-in.</li>
+    </ul>
+    <p class="hint">Save packs from Novation Components, or make one here with <a href="../midi2circuit/">MIDI2Circuit</a> or <a href="../midi2rhythm/">MIDI2Rhythm</a>. <a href="../tracksgm/">TracksGM</a> is built in, so the keys play before you open a pack.</p>
+  </section>
+
+  <section class="panel" id="play">
+    <h2>Play</h2>
+    <ul>
+      <li><b>Project</b> starts and stops with your music program, at the Project's own tempo. <b>Host</b> follows your program's tempo too. <b>Free</b> plays at once.</li>
+      <li>Your keyboard plays the selected track, over the Project or on its own.</li>
+      <li>Knobs start where the Project saved them. Double-click one to put it back.</li>
+      <li>TraxVST plays packs but doesn't edit them: use <a href="../tracksdeck/">TracksDECK</a> or <a href="../rhythmdeck/">RhythmDECK</a> for that. The Tracks' two MIDI tracks are silent, as they play other gear.</li>
+    </ul>
+  </section>
+
+  <section class="panel" id="tested">
+    <h2>Where it has been tested</h2>
+    <div class="tablewrap"><table class="tested">
+      <tr><th scope="col">Where</th><th scope="col">Result</th></tr>
+      <tr><th scope="row">Logic Pro on a Mac</th><td><b>Works</b> (0.4.3). To resize the window drag the corner inside it: Logic's own edges do nothing.</td></tr>
+      <tr><th scope="row">Maschine+</th><td><b>Works</b> with a Circuit Tracks pack (0.5.0). A Circuit Rhythm pack hasn't been tried there.</td></tr>
+      <tr><th scope="row">Other programs on a Mac</th><td><b>Not tried yet.</b></td></tr>
+      <tr><th scope="row">Windows</th><td><b>Not tried yet.</b></td></tr>
+      <tr><th scope="row">Linux</th><td><b>Not tried yet.</b></td></tr>
+    </table></div>
+    <p class="hint">Every VST3 and Audio Unit build passes an automatic plug-in check. The CLAP hasn't been checked. If you try one, <a href="https://github.com/GuinanNo1/RosettaGM/issues">tell us how it went</a>.</p>
+  </section>
+</main>
+<footer class="wrap sitefoot">
+  <p>The synth's design comes from <a href="https://github.com/namirsab/circuit-tracks-tools">circuit-tracks-tools</a> by Namir Sayed-Ahmad Baraza. Built with <a href="https://github.com/DISTRHO/DPF">DPF</a> by Filipe Coelho. Built-in drum samples: <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> by S. Christian Collins. The idea of a Circuit-like page on the Maschine+ came from <a href="https://photogeen.github.io/creativecave-plugins/">Creative Cave</a>.</p>
+  <p>Not affiliated with Novation, Focusrite or Native Instruments; "Circuit Tracks", "Circuit Rhythm", "Components" and "Maschine+" are their trademarks. VST is a trademark of Steinberg Media Technologies GmbH. Part of <a href="../../../">RosettaGM</a>. <a href="https://github.com/GuinanNo1/RosettaGM/tree/main/novation/circuit/vst">Source on GitHub</a> (MPL-2.0) · <a href="https://github.com/GuinanNo1/RosettaGM/issues">Report a problem</a></p>
+</footer>
+<script>
+// A new version: change this line. isPublic: true only once its release is published on GitHub (docs/traxvst-handoff.md, "Downloads").
+const RELEASE = { version: '0.5.0', isPublic: false };
+
+const FILES = [['Mac', 'mac', '7 MB'], ['Windows', 'windows', '4 MB'], ['Linux', 'linux', '4 MB'], ['Maschine+', 'MaschinePlus', '3 MB']];
+const $ = (id) => document.getElementById(id);
+document.querySelector('[data-v]').textContent = ` · v${RELEASE.version}`;
+if (RELEASE.isPublic) {
+  for (const [name, file, size] of FILES) {
+    const a = document.createElement('a');
+    a.className = 'btn primary';
+    a.href = `https://github.com/GuinanNo1/RosettaGM/releases/download/traxvst-v${RELEASE.version}/TraxVST-${file}.zip`;
+    a.textContent = `${name} (${size})`;
+    $('files').append(a);
+  }
+  $('files').hidden = false;
+  $('soon').hidden = true;
+}
+// Install: one system at a time, the visitor's own first (#maschine opens that one)
+const systems = [...document.querySelectorAll('.system')], row = document.querySelector('.systems');
+const show = (id) => {
+  for (const s of systems) s.hidden = s.id !== id;
+  for (const b of row.children) b.setAttribute('aria-pressed', String(b.dataset.id === id));
+};
+for (const s of systems) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'btn'; b.dataset.id = s.id; b.textContent = s.dataset.name;
+  b.onclick = () => show(s.id);
+  row.append(b);
+}
+row.hidden = false;
+const fromHash = () => systems.find((s) => '#' + s.id === location.hash)?.id;
+const ua = navigator.userAgent;
+show(fromHash() ?? (/Windows/.test(ua) ? 'windows' : /Linux/.test(ua) && !/Android/.test(ua) ? 'linux' : 'mac'));
+addEventListener('hashchange', () => { const id = fromHash(); if (id) show(id); });
+if (navigator.clipboard) {
+  $('copy').hidden = false;
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText($('cmd').textContent); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Select the line and copy it'; }
+    setTimeout(() => { $('copy').textContent = 'Copy the command'; }, 2000);
+  };
+}
+</script>
+</body>
+</html>

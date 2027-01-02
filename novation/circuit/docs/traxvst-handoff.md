@@ -185,11 +185,24 @@ formula at 48 kHz, and near it at 44.1, 96 and 192 kHz. 0.2's settings carry ove
 
 - MIDI out for the Tracks' MIDI 1 and 2 tracks; one output per track; recording knob moves; editing.
 - Grid FX on the Maschine+ Circuit screens (they are on the plug-in's own pages 13 to 15), and by the Rhythm's MIDI CCs.
-- A page on the site and a menu entry (after Ian's test). Signed and notarised Mac build (needs an Apple developer account).
+- Signed and notarised Mac build (needs an Apple developer account).
 - Circuit2Maschine could put the plugin on groups through the Maschine's MCP server.
+
+## The site page (2 Jan 2027)
+
+`novation/circuit/traxvst/index.html`, in the menu under Decks & Makers, with cards on the Circuit and Maschine overviews. **For a new version:**
+
+1. `RELEASE` in the page's script: the version. The badge and the download links follow it.
+2. The version on the two overview cards (`novation/circuit/index.html`, `native-instruments/maschine/index.html`) and in `versions.md`.
+3. `traxvst-release-notes.md`, and the page's "Where it has been tested" table, which names the version each result is from.
+
+`isPublic` in `RELEASE` is false until the release with that version is published; then the page shows the four downloads instead of "isn't out yet".
+With a later version not published yet, keep the published one in `RELEASE`.
+The pictures are the real window, built with `TARGETS jack` instead of `vst3 clap au` in `CMakeLists.txt` and run under Xvfb with `jackd -d dummy` and
+`DPF_SCALE_FACTOR=2`. The packs in them hold a song made for the picture: no packs or songs of Ian's on the site.
 
 ## Downloads
 
-A commit message containing `[traxvst draft]` makes the workflow put the four zips on a draft GitHub release
-(`traxvst-v0.4`), which only the repository's owners see. Publish it when Ian has tested. The same zips and Ian's
-test steps (`how-to-test.md`) are in the project files under `circuit/traxvst-0.4.6/`.
+A commit message containing `[traxvst draft]` makes the workflow put the four zips on a draft GitHub release named after the version in `CMakeLists.txt`
+(`traxvst-v0.5.0`), with `traxvst-release-notes.md` as its text. Only the repository's owners see it. Ian publishes it; the workflow never changes a
+published one. Older drafts (`traxvst-v0.4` holds 0.5.0's first build, `traxvst-v0.3`, `circuitvst-*`) can be deleted.
