@@ -56,8 +56,8 @@ chain laws change in JavaScript, change `core/mixer.cpp` / `core/engine.cpp` too
 ## Maschine+
 
 System 2.4.0 loads Linux x86-64 VST3 from `Native Instruments/VST` on the SD card, built for glibc 2.35 or older (the Ubuntu
-22.04 job makes it, and checks that). Custom VSTs on, RESCAN, then restart (without it TraxVST is in LIST but not in a sound's plug-in list; Ian, 2 Jan 2027); LIST says why a plugin failed. Unknown until tried: how
-it shows 116 parameters, whether it sends its transport to plugins, and the CPU load.
+22.04 job makes it, and checks that). Custom VSTs on, RESCAN, then restart (without it TraxVST is in LIST but not in a sound's plug-in list; Ian, 2 Jan 2027); LIST says why a plugin failed.
+It sends its transport to plugins. Results are below.
 
 ### Maschine+ results (Ian, 2 Jan 2027, Maschine 3.7.3, system 2.4.0)
 
@@ -189,4 +189,4 @@ formula at 48 kHz, and near it at 44.1, 96 and 192 kHz. 0.2's settings carry ove
 
 A commit message containing `[traxvst draft]` makes the workflow put the four zips on a draft GitHub release
 (`traxvst-v0.4`), which only the repository's owners see. Publish it when Ian has tested. The same zips and Ian's
-test steps (`how-to-test.md`) are in the project files under `circuit/traxvst-0.4/`.
+test steps (`how-to-test.md`) are in the project files under `circuit/traxvst-0.4.6/`.
