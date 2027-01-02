@@ -1,13 +1,14 @@
-# MPC_GM, MIDI2MPC and Circuit2MPC: handoff (26 Dec 2026)
+# MPC_GM and the MPC converters: handoff (2 Jan 2027)
 
 ## State
-MPC_GM 0.1, MIDI2MPC 0.2 and Circuit2MPC 0.4, with pages.
+MPC_GM 0.1, MIDI2MPC 0.2, Circuit2MPC 0.4, EP2MPC 0.1 and Move2MPC 0.1, with pages.
 
 | | MPC 3 Beats (Mac) | MPC hardware |
 |---|---|---|
 | MIDI2MPC, MPC 3 project | **Works** (Ian, 26 Dec 2026, version 0.1, the test song below) | Untested |
-| Circuit2MPC, MPC 3 project | **Works** (Ian, 26 Dec 2026, versions 0.1 and 0.2, Red Hot Car and Dance_1 from the Tracks); 0.3's limiter works there too | Untested |
-| Either converter, MPC Sample project | Doesn't apply | Untested |
+| Circuit2MPC, MPC 3 project | **Works** (Ian, 26 Dec 2026, versions 0.1 and 0.2, Red Hot Car and Dance_1 from the Tracks); 0.3's limiter and 0.4's separate drum tracks work there too | Untested |
+| EP2MPC and Move2MPC, MPC 3 project | Not yet opened (test projects made 2 Jan 2027) | Untested |
+| Any converter, MPC Sample project | Doesn't apply | Untested |
 | MPC_GM `.xpm` programs loaded on their own | Untested | Untested |
 
 - **MIDI2MPC 0.1:** loads, sounds good, all 3 sequences are there, and Song mode plays the whole song in order.
@@ -29,7 +30,7 @@ MPC_GM 0.1, MIDI2MPC 0.2 and Circuit2MPC 0.4, with pages.
 - **Drum tracks, 0.4, Circuit2MPC:** each Circuit track is an MPC track, in the Circuit's order, so never more than 8 of MPC 3 Beats' 16. An unpitched track is a drum
   program with its samples from pad A01, and the Circuit's level and pan on its fader. Advanced has "one drum kit on one track", the layout up to 0.3 (`buildSong`'s `kit`).
   Ian chose both on 26 Dec. An MPC Sample project has one program anyway, so its pads are the same either way (`planPads` keeps drum parts on one bank).
-  Checked with our reader, not yet opened in MPC 3 Beats.
+  **Confirmed in MPC 3 Beats** (Ian, 26 Dec): 0.4 "works very well", and +8 dB on Dance 1 is a good level.
 - **Preview, 0.4, Circuit2MPC:** Circuit2Maschine's grid (the same `analyse()` sections and `cellMutes`, `"section|track"`). The page holds two songs: `full`, which plays, with
   mutes applied as notes come up (`skip` and `hush` in `mpc-page.js`), and `song`, built again without the muted parts, which is saved. Its level is measured again,
   so after muting a loud part the rest is louder in the project than in the preview.
@@ -43,6 +44,23 @@ MPC_GM 0.1, MIDI2MPC 0.2 and Circuit2MPC 0.4, with pages.
 - **Circuit Tracks, still open:** `pw/mixlaws.js` has the drums' velocity as linear (calibration set 7), while the converters square it: soft drum hits are too quiet (64 by 6 dB).
   The synths do square it (set 3).
 
+## EP2MPC and Move2MPC 0.1 (2 Jan 2027)
+One way only, to the MPC. Each has its own core and a page laid out like EP2m8's, so the other direction can become a second core and a second half of the same page.
+
+- **EP2MPC** (`js/e2mpc-core.js`, page script `js/e2mpc-app.js`): EP2m8's reader (`readEp`, `scenesOf`). Each EP group is a drum program with its pads in the EP's places
+  (the three left columns of A01 to A15), on a track with the group's fader. A pad played at more than one pitch gets a keygroup track of its own; Advanced can put its
+  notes on the group's pads from bank B instead (`layout: 'groups'`), which makes four tracks at most. Pads in the EP's mute group share MPC mute group 1. A scene is a sequence.
+  Not carried: effects, fader recordings, attack. Time-stretched pads are rendered at the project's tempo. The EP's built-in sounds aren't in a backup, so they get General MIDI ones.
+- **Move2MPC** (`js/mv2mpc-core.js`, `js/mv2mpc-app.js`): Move2m8's reader with `songOf(..., { exact: true, effects: false })`, which adds what the MPC can hold: a pad's sample start
+  and length, pan, choke group and detune, the Sampler's attack and release, and the Set's time signature. Scenes that are the same become one sequence with repeats.
+  Not carried: Drift and Wavetable sounds (General MIDI ones are picked by name), effects, filters, automation, a Sampler's decay and sustain.
+- `js/mpc-samples.js` is shared: 16-bit samples with unique names and tunings, one copy of a sample two parts share, and Circuit2MPC's level rule (peak -3 dBFS, then the limiter).
+- **Guesses:** the EP's release times and its stretch settings (as in EP2m8); the Move's `Voice_PlaybackLength` read as a share of what is left after the start; the MPC squaring velocity.
+- **Checked** with our own reader only, as sound (pitch, length, place, level) on made-up songs, and on 14 real EP projects and Move Sets. To listen for in MPC 3 Beats: right pitch
+  (EP samples are 46875 Hz, Move's 44100 or 48000), pads in their places, loops without clicks, choke, level, and a repeated scene in Song mode.
+- **Left over:** Move2m8 and Move2Maschine still ignore a pad's sample start and length, choke group and pan. For Move2m8 the data is there with `exact`.
+
+## Not covered and how it was checked
 Not covered yet: tempo changes, other meters, a full 16 tracks.
 
 What else was checked:
@@ -56,6 +74,8 @@ MPC Sample project, apart from the song list (those projects had no song; ours f
 
 Tests, from the repo root: `node akai/mpc/tests/mpc_check.mjs [song.mid | pack@n ...] [--out FOLDER]`; with the root on port 8765,
 `node akai/mpc/tests/mpc_page_check.cjs <song.mid> <pack> [screenshots] [light | dark | phone]`. `tests/make_test_song.mjs` writes the test song.
+EP and Move: `node akai/mpc/tests/ep_move_check.mjs [project.ppak | set.ablbundle ...] [--out FOLDER]` and, on port 8765,
+`node akai/mpc/tests/ep_move_page_check.cjs <project.ppak> <set.ablbundle> [screenshots] [light | dark | phone]`.
 
 ## How to test without an MPC
 The song is "MPC test song" from `tests/make_test_song.mjs`.
@@ -75,6 +95,6 @@ If a project is refused, save a small one from that software (one drum track, on
 - **FM-1 firmware on the MPC Sample:** sunskiefer/FM1EXXLSAMPLE, juanjiant-bit/JIANT, yarikfansen/MPC-FM-1. An idea for later: MiniTraxFM or GIO there.
 
 ## Next
-1. Circuit2MPC 0.4 with its separate drum tracks (a song that gets +8 dB, such as Dance 1; a repeated scene) and an MPC_GM `.xpm` in MPC 3 Beats; then a real MPC and an MPC Sample when someone has one.
+1. EP2MPC and Move2MPC in MPC 3 Beats, with a repeated scene, and an MPC_GM `.xpm` there; then a real MPC and an MPC Sample when someone has one.
 2. MPC2MIDI (the reader is there: `readContainer`).
-3. Send effects and filters for Circuit2MPC; velocity layers; EP2MPC and Move2MPC on the same writer.
+3. Send effects and filters for Circuit2MPC; velocity layers; MPC to EP and MPC to Move on the same pages as EP2MPC and Move2MPC.

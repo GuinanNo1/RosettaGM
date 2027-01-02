@@ -48,7 +48,7 @@ const URL0 = 'http://localhost:8765/akai/mpc/';
     };
 
     await p.goto(URL0);
-    check(await p.locator('.card').count() === 4 && await wide(), 'the overview fits the window');
+    check(await p.locator('.card').count() === 6 && await wide(), 'the overview fits the window');
     await shot('overview');
     await p.goto(`${URL0}pack/`);
     await p.waitForSelector('[data-play="p128"]');

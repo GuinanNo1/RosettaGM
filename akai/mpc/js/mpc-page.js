@@ -3,7 +3,7 @@
 // the "Save for" step and the download. The conversions are in m2mpc-core.js, c2mpc-core.js and mpc-song.js.
 import { writeZip } from '../../../novation/circuit/js/vendor/zip.js';
 import { projectFiles, projectName, padForNote } from './mpc-format.js?v=20261226f';
-import { TARGETS, forTarget, timeline, zoneFor, usedParts } from './mpc-song.js?v=20261226f';
+import { TARGETS, forTarget, timeline, zoneFor, usedParts, semitones } from './mpc-song.js?v=20270102ep';
 
 export const V = '20261226f';
 export const PLAY_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
@@ -47,7 +47,7 @@ function bufferOf(s) {
   if (!buffers.has(s)) {
     let p;
     if (s.wav) p = audio().decodeAudioData(s.wav.slice().buffer).catch(() => null);
-    else { const b = audio().createBuffer(1, s.audio.length, s.rate), ch = b.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = s.audio[i] / 32768; p = Promise.resolve(b); }
+    else { const n = s.channels ?? 1, b = audio().createBuffer(n, s.audio.length / n, s.rate); for (let c = 0; c < n; c++) { const ch = b.getChannelData(c); for (let i = 0; i < ch.length; i++) ch[i] = s.audio[i * n + c] / 32768; } p = Promise.resolve(b); }
     buffers.set(s, p);
   }
   return buffers.get(s);
@@ -79,7 +79,7 @@ export class Player {
     if (!buf) return;
     const drum = x.part.kind === 'drum', when = Math.max(ac.currentTime, s.t0 + x.at), src = ac.createBufferSource(), g = ac.createGain(), pan = ac.createStereoPanner(), loop = z.sample.loop;
     src.buffer = buf;
-    if (!drum) src.playbackRate.value = 2 ** ((x.note - z.root) / 12);
+    src.playbackRate.value = 2 ** (semitones(drum, z, x.note) / 12);
     if (loop) { src.loop = true; src.loopStart = loop[0] / z.sample.rate; src.loopEnd = loop[1] / z.sample.rate; }
     g.gain.setValueAtTime((x.velocity / 127) ** 2 * 10 ** (((x.part.gain ?? 0) + (z.gain ?? 0)) / 20), when);
     pan.pan.value = Math.max(-1, Math.min(1, ((z.pan ?? x.part.pan ?? 0.5) - 0.5) * 2));
@@ -174,13 +174,14 @@ export function showTarget(song) {
   return { ...f, target, ok: song.sequences.length <= 128 && !f.tooLong && n > 0 };
 }
 const TESTED = { mpc3: 'Experimental: tried in MPC 3 Beats on a Mac, not yet on an MPC.', sample: 'Experimental: not yet tried on an MPC Sample.' };
-export async function download(song, f, { tool, version, about = [] }) {
+/** tested: what to say about testing, for a tool that hasn't had the tests the others had. */
+export async function download(song, f, { tool, version, about = [], tested }) {
   const { target, spec, plan } = f, files = await projectFiles(await getTemplate(target), spec), name = projectName(spec.name), text = new TextEncoder();
   const what = target === 'mpc3'
     ? ['Tracks:', ...spec.tracks.map((t, i) => `  ${String(i + 1).padStart(2)}  ${t.program.name} (${t.program.kind === 'drum' ? `${t.program.pads.length} pads` : some(t.program.zones.length, 'keygroup')})`)]
     : ['Pads (all on one drum program):', ...plan.pads.map((p) => `  ${'ABCDEFGH'[p.pad >> 4]}${String((p.pad & 15) + 1).padStart(2, '0')}  ${p.part.name}: ${p.sample.name}${p.coarse ? ` ${p.coarse > 0 ? '+' : ''}${p.coarse}` : ''}`)];
   const how = target === 'mpc3' ? 'Copy the .xpj file and its _[ProjectData] folder, side by side, to the MPC\'s drive or SD card, or to your computer for the\r\nMPC 3 software. Then load the .xpj. It opens on the\r\nfirst sequence; Song mode plays the whole song. Needs MPC 3.10 or later.' : 'Copy the .xpj file and its _[ProjectData] folder, side by side, to the MPC Sample\'s microSD card. Then load it with\r\nSHIFT + PAD 16 (Project). Needs firmware 1.3 or later.';
-  const readme = [`${tool} ${version} (RosettaGM), project: ${spec.name}`, '', TESTED[target], how, '', ...what, '', 'Sequences:', ...spec.sequences.map((s, i) => `  ${String(i + 1).padStart(3)}  ${s.name}, ${some(s.bars, 'bar')} of ${s.timeSig.join('/')}`), 'Song 1: ' + spec.song.map((x) => `${x.sequence + 1}${x.repeats > 1 ? ` x${x.repeats}` : ''}`).join(', '), ...(spec.limiter ? ['', `AIR Limiter on the main output (Out 1/2) adds ${spec.limiter.gain} dB. Turn its Gain down if you want more punch, or up for more level.`] : []), '', ...about, 'https://guinanno1.github.io/RosettaGM/', ''].join('\r\n');
+  const readme = [`${tool} ${version} (RosettaGM), project: ${spec.name}`, '', tested ?? TESTED[target], how, '', ...what, '', 'Sequences:', ...spec.sequences.map((s, i) => `  ${String(i + 1).padStart(3)}  ${s.name}, ${some(s.bars, 'bar')} of ${s.timeSig.join('/')}`), 'Song 1: ' + spec.song.map((x) => `${x.sequence + 1}${x.repeats > 1 ? ` x${x.repeats}` : ''}`).join(', '), ...(spec.limiter ? ['', `AIR Limiter on the main output (Out 1/2) adds ${spec.limiter.gain} dB. Turn its Gain down if you want more punch, or up for more level.`] : []), '', ...about, 'https://guinanno1.github.io/RosettaGM/', ''].join('\r\n');
   const licence = new Uint8Array(await (await fetch(LICENCE)).arrayBuffer());
   const zip = writeZip([...files, { name: 'README.txt', data: text.encode(readme) }, { name: 'LICENSE-GeneralUser-GS.txt', data: licence }]);
   const file = `${name} (${TARGETS[target].name}).zip`;

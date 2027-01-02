@@ -91,7 +91,7 @@ export function stretched(ch, ratio) {
   return out;
 }
 /** What a pad plays from its own sample: [{ lo, hi, root, sample, release }], one for each key range of a multisample. */
-function ownZones(x, tempo) {
+export function ownZones(x, tempo) {
   const { wav } = x, release = releaseSec(x.release), up = x.pitch + x.fine / 100, cut = (from, to) => wav.ch.slice(0, 2).map((c) => c.slice(from, Math.max(from + 2, to)));
   if (x.regions) return x.regions.map((r) => {
     const from = clamp(r['sample.start'] ?? 0, 0, wav.frames), to = clamp(r['sample.end'] ?? wav.frames, from, wav.frames), a = r['sound.loopstart'], b = r['sound.loopend'], loop = !x.once && a >= from && b > a && b <= to ? [a - from, b - from] : null;
@@ -109,7 +109,7 @@ function speedOf(x, seconds, tempo) {
   return v > 0.24 && v < 4.1 ? v : 1;
 }
 /** Seconds until a sample has died away (40 dB below its peak). */
-function heardFor(s) {
+export function heardFor(s) {
   const { ch, rate } = s.pcm ?? { ch: [Float32Array.from(s.audio, (v) => v / 32768)], rate: s.rate };
   let top = 0;
   for (const c of ch) for (const v of c) top = Math.max(top, Math.abs(v));

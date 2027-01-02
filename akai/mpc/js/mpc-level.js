@@ -2,7 +2,7 @@
 // Mixes a song down as the MPC should play it, to measure how loud it is, and sets its faders to match. No DOM here.
 // The mix is a model: velocity squared, faders in dB, balance panning, no effects. It is good for comparing songs with each other.
 import { padForNote } from './mpc-format.js?v=20261226f';
-import { timeline, usedParts, zoneFor } from './mpc-song.js?v=20261226f';
+import { timeline, usedParts, zoneFor, semitones } from './mpc-song.js?v=20270102ep';
 
 const RATE = 22050;
 /** Any sample as { rate, frames, ch: [Float32Array, ...] }: made ones have audio, ready WAVs have wav (16 or 24 bit PCM, or float). */
@@ -39,7 +39,7 @@ export function measure(song) {
       jobs.push(job);
     }
     for (const { x, z, drum, cut, hold } of jobs) {
-      const s = pcm(z.sample), a = s.ch[0], b = s.ch[1] ?? a, loop = z.sample.loop, step = ((drum ? 1 : 2 ** ((x.note - z.root) / 12)) * s.rate) / RATE;
+      const s = pcm(z.sample), a = s.ch[0], b = s.ch[1] ?? a, loop = z.sample.loop, step = (2 ** (semitones(drum, z, x.note) / 12) * s.rate) / RATE;
       const g = (x.velocity / 127) ** 2 * 10 ** (((x.part.gain ?? 0) + (z.gain ?? 0)) / 20), pan = z.pan ?? x.part.pan ?? 0.5, gl = g * Math.min(1, 2 * (1 - pan)), gr = g * Math.min(1, 2 * pan);
       const from = Math.round(x.at * RATE), held = hold * RATE, rel = Math.max(1, (z.release ?? 0.02) * RATE), stop = Math.min(n - from, cut * RATE, held + rel);
       for (let i = 0, p = 0; i < stop; i++, p += step) {
