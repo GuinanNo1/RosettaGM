@@ -1,7 +1,7 @@
 # Circuit2Maschine with TraxVST as the sound: feasibility study (2 Jan 2027)
 
 Ian's idea: a Circuit2Maschine mode that uses Maschine's own Scenes and Patterns, with TraxVST making the sound, and a PANEL page close to
-the Circuit's own views. **Verdict: feasible, one link to try first (test 1 below).** Nothing is built.
+the Circuit's own views. **Verdict: feasible. Test 1, the link it all rests on, passed on Ian's Maschine+ the same day.** Nothing is built.
 
 Words used here: **manual** = in NI's Maschine+ manual; **scripts** = NI's own hardware scripts make the same call (read from Ian's private
 export, never in the repo); **guess** = not shown by either.
@@ -17,8 +17,9 @@ export, never in the repo); **guess** = not shown by either.
 | Project tempo | the Circuit Project's tempo, written by the converter |
 
 - **Manual:** the other Sounds of a Group can send MIDI to a multitimbral plug-in in that Group (Output, MIDI, Dest.). Sound n sends on channel n by
-  default. Not across Groups. Whether Maschine counts TraxVST as one is test 1.
-- One copy of the plug-in, so the CPU load is what TraxVST costs now, and side chain, reverb, delay and master filter stay shared, as on the Circuit.
+  default. Not across Groups. Maschine counts TraxVST as one, and passes the channel on (test 1).
+- One copy of the plug-in, so the CPU load should be near what TraxVST costs now: with Red Hot Car playing in 0.4.6, the Maschine process used 28.7 % of one core of
+  four (`top` over SSH, 2 Jan), no crackles. And side chain, reverb, delay and master filter stay shared, as on the Circuit.
   One per track would lose the shared effects.
 - It settles the tempo question: Maschine runs at the Project's tempo, so Maschine and TraxVST agree.
 
@@ -81,16 +82,17 @@ Editing copies: the page could offer "change every repeat", by writing the same 
 
 ## Order of work
 
-1. **Test 1 (Ian, a few minutes, with the TraxVST already installed):** does TraxVST show up in another Sound's Dest., and does the right track play? Also note the CPU meter.
+1. **Done: test 1 (Ian, 2 Jan 2027).** TraxVST shows up in another Sound's Dest., and the right track plays.
 2. "Notes from Maschine" mode, and one project built on the unit by script: listen, before any file writing.
 3. Page: pads toggle steps, then macro locks, then Note, Velocity, Gate, Chance.
 4. Template 6 and the Circuit2Maschine mode on the site.
 
-If test 1 fails, look first at how the plug-in's MIDI input is declared. The fallback is the last layout above.
+### Test 1: passed (Ian, 2 Jan 2027)
 
-### Test 1
+Dest. lists "S1- Trax VST". With "By MIDI channel", pad 1 played Synth 1 and pad 2 played Synth 2. Tried with played pads only: not with notes in a Pattern,
+not with drums, and not with a Rhythm pack.
 
-1. TraxVST on Sound 1 with a **Tracks** pack and a Project. Press PLUG-IN, page right to the page with "Keys play", and turn it to "By MIDI channel".
+1. TraxVST on Sound 1 with a **Tracks** pack and a Project. Press PLUG-IN, page right to page 13 (not in PANEL), and turn knob 2, "Keys play", to "By MIDI channel".
 2. Press pad 2, then CHANNEL, button 3 (SOUND). Choose Output with the 4-D encoder, page right to MIDI.
 3. Turn Dest. Is there an entry for TraxVST or Sound 1? Choose it, leave Channel at 2.
-4. Play pad 2. Right: Synth 2 sounds.
+4. Play pad 2. Right: Synth 2 sounds. If it is silent, look for a line through Synth 2 in PANEL: it is muted (Mixer view, button 2).
