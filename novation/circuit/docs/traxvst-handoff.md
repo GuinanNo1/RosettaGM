@@ -1,4 +1,7 @@
-# TraxVST: handoff (0.4.6 for testing, 2 Jan 2027)
+# TraxVST: handoff (0.5.0 for testing, 2 Jan 2027)
+
+**0.5.0** adds "Keys play: Host's patterns": the notes come from Maschine's Patterns and TraxVST's sequencer is off. Why, how and what is untested:
+`native-instruments/maschine/docs/traxvst-hybrid-study.md`, "The first song".
 
 **Called CircuitVST until 0.2.1** (Ian, 27 Dec: it emulates a Novation device, so it shouldn't carry its name). Names: TraxVST is this
 plugin, TraxMOVE its engine on the Ableton Move, MiniTrax the FM-1 firmware. Beside the name write "Plays Circuit Tracks and Rhythm packs".

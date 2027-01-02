@@ -1,7 +1,7 @@
 # TraxVST
 
 Plays Novation Circuit Tracks and Circuit Rhythm packs in a music program: a VST3 and CLAP plugin (and
-an Audio Unit on a Mac), with a windowless build for Maschine+. Version 0.4.6, for testing.
+an Audio Unit on a Mac), with a windowless build for Maschine+. Version 0.5.0, for testing.
 Called CircuitVST until 0.2.1; songs saved with that find this one.
 
 It is one plugin for both machines. Open a pack and its projects play in time with the host through the

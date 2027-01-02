@@ -97,8 +97,8 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
   core `native-instruments/maschine/js/mv2ms-core.js`, handoff `native-instruments/maschine/docs/move2maschine-design.md`, test `node native-instruments/maschine/tests/mv2ms_build.mjs <set>`.
 - Ian's sample projects are in `~/Documents/Claude/Maschine/Maschine Projects/` on his Mac
   (read only; keep them and their samples out of the repo).
-- Circuit2Maschine with TraxVST as the sound (Maschine Scenes and Patterns, Circuit-like PANEL page): study of 2 Jan 2027, nothing built,
-  `native-instruments/maschine/docs/traxvst-hybrid-study.md`.
+- Circuit2Maschine with TraxVST as the sound (Maschine Scenes and Patterns, Circuit-like PANEL page): study of 2 Jan 2027 and a first song to try,
+  `native-instruments/maschine/docs/traxvst-hybrid-study.md`; builder `tools/mplus_traxvst_song.py`, tests `tests/traxvst_song_check.py`, `novation/circuit/vst/tests/host_notes.cpp`.
 - ConvertWithMoss (LGPL-3.0) was read for the NI container layout; never copy its code.
 
 ## Polyend Tracker: where things are

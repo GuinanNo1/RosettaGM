@@ -1,7 +1,7 @@
 # Circuit2Maschine with TraxVST as the sound: feasibility study (2 Jan 2027)
 
 Ian's idea: a Circuit2Maschine mode that uses Maschine's own Scenes and Patterns, with TraxVST making the sound, and a PANEL page close to
-the Circuit's own views. **Verdict: feasible. Test 1, the link it all rests on, passed on Ian's Maschine+ the same day.** Nothing is built.
+the Circuit's own views. **Verdict: feasible. Test 1, the link it all rests on, passed on Ian's Maschine+ the same day.** Ian then chose to build one song to try: see "The first song".
 
 Words used here: **manual** = in NI's Maschine+ manual; **scripts** = NI's own hardware scripts make the same call (read from Ian's private
 export, never in the repo); **guess** = not shown by either.
@@ -96,3 +96,15 @@ not with drums, and not with a Rhythm pack.
 2. Press pad 2, then CHANNEL, button 3 (SOUND). Choose Output with the 4-D encoder, page right to MIDI.
 3. Turn Dest. Is there an entry for TraxVST or Sound 1? Choose it, leave Channel at 2.
 4. Play pad 2. Right: Synth 2 sounds. If it is silent, look for a line through Synth 2 in PANEL: it is muted (Mixer view, button 2).
+
+## The first song (2 Jan 2027, for Ian's test)
+
+Steps 1 and 2 of "Order of work", with Red Hot Car (Ian's own pack: never in the repo). **Not yet run on the Maschine+.**
+
+- **TraxVST 0.5.0:** "Keys play" has a third value, "Host's patterns". The Project's own sequencer is off, channels 1 to 8 are the tracks, a drum's note is its
+  sample's slot (from 0), and the tempo is Maschine's. PANEL's steps still show the Project's own, not Maschine's. The plug-in window's own keys don't play drums in this mode.
+- **`novation/circuit/vst/tests/host_notes.cpp`** writes a Project's scenes as notes and checks them: Red Hot Car's 16 scenes come out within 0.01 dB of TraxVST's own sequencer.
+  It counts what isn't carried: recorded knob moves and chance. Red Hot Car has neither. Tracks packs only.
+- **`tools/mplus_traxvst_song.py`** (on Ian's Mac, MCP Server on) builds the song in a new project: TraxVST, names, routing, a Pattern and a Scene per Circuit scene, the Timeline.
+  `tests/traxvst_song_check.py` runs it against a made-up Maschine with the real tools' argument lists. Replies for plug-in and routing calls are guesses: read `traxvst-song-log.json`.
+- **Knob moves, an idea:** a note on a spare Sound (channel 16) could tell TraxVST which Circuit scene begins, and it would play that scene's recorded moves itself.
