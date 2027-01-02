@@ -259,3 +259,10 @@
 .ct .wv .btn.on { background: #e6e2ff; color: #12111a; border-color: transparent; }
 .ct .wv .btn:disabled { opacity: .4; cursor: default; }
 .ct .wv .wv-levels { display: inline-flex; gap: 6px; margin-left: auto; }
+/* A recording not saved yet (0.14): its line and buttons above the selection's numbers. */
+.ct .rgrid .wv-take { padding-bottom: 6px; margin-bottom: 2px; border-bottom: 1px solid #ffffff1f; }
+.ct .rgrid .wv-take[hidden] { display: none; }
+.ct .wv .wv-taketext { flex: 1 1 260px; color: #e6e2ff; }
+.ct .wv .wv-take.over .wv-taketext { color: #ffc46b; font-weight: 600; }
+.ct .wv .btn.primary { background: #5b4bd0; border-color: #7a6bf0; color: #fff; }
+#dlg label.check { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }

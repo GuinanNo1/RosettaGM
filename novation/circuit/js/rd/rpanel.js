@@ -47,7 +47,7 @@ import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 import { SceneChainPick } from '../pw/scenechain.js?v=20261224c';
 import { PLAYBACK_MODES } from './rplayer.js?v=20261227b';
 import { GRID_FX_TYPES as GRID_FX, gridFxSettings } from './fxlaws.js?v=20261227b';
-import { buildWave } from './waveed.js?v=20261224x';
+import { buildWave } from './waveed.js?v=20270102r';
 import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261224f';
 
 function h(tag, attrs = {}, ...kids) {
@@ -249,8 +249,11 @@ export function buildPanel(root, api) {
     if (slot == null) document.activeElement?.blur?.();
   }
   const waveSlot = () => st.waveSlot ?? activeSample(st.track);
+  const takeShown = () => st.view === 'wave' && api.wave.take.is(waveSlot());
   const waveBtn = h('button', { type: 'button', class: 'btn small rollbtn', 'data-mode': 'wave', title: 'Show the chosen track\'s sample as a waveform to hear, trim and edit it, instead of the pads', onclick: () => openWave() });
-  const tools = h('div', { class: 'pad-tools' }, gridBtn, pianoBtn, trackerBtn, waveBtn, info.btn, undoPair, h('span', { class: 'grow' }), projRevertBtn);
+  // Resample (0.14): a dialog of the page's, or back to a recording not saved yet.
+  const takeBtn = h('button', { type: 'button', class: 'btn small rollbtn', 'data-mode': 'take', text: 'Resample', onclick: () => api.resample() });
+  const tools = h('div', { class: 'pad-tools' }, gridBtn, pianoBtn, trackerBtn, waveBtn, takeBtn, info.btn, undoPair, h('span', { class: 'grow' }), projRevertBtn);
   // The chosen step's values under the LCD in the step views (0.6), as under the drum grid.
   const PAD_INSP_VIEWS = ['sample', 'note', 'velocity', 'gate', 'probability', 'micro'];
   const padLen = () => { const tg = editTarget(); return tg && isLong(tg.set) ? 32 : 16; };
@@ -917,11 +920,14 @@ export function buildPanel(root, api) {
     const projEdit = !!pp?.loaded && pp.edited;
     const gridable = !!pp?.loaded && (stepView || st.view === 'grid' || st.view === 'wave');
     projRevertBtn.hidden = !projEdit;
-    gridBtn.hidden = pianoBtn.hidden = trackerBtn.hidden = waveBtn.hidden = !gridable;
+    gridBtn.hidden = pianoBtn.hidden = trackerBtn.hidden = waveBtn.hidden = takeBtn.hidden = !gridable;
     gridBtn.textContent = st.view === 'grid' && dgrid.mode === 'grid' ? 'Pads' : 'Drum grid';
     pianoBtn.textContent = st.view === 'grid' && dgrid.mode === 'piano' ? 'Pads' : 'Piano roll';
     trackerBtn.textContent = st.view === 'grid' && dgrid.mode === 'tracker' ? 'Pads' : 'Tracker';
     waveBtn.textContent = st.view === 'wave' ? 'Pads' : 'Waveform';
+    const waiting = api.takeWaiting() && !takeShown();
+    takeBtn.textContent = waiting ? 'Unsaved recording' : 'Resample';
+    takeBtn.title = waiting ? 'Go back to the recording that is not in a slot yet' : 'Record the chosen track\'s pattern or scene into a new sample';
     copyBtn.classList.toggle('on', st.mode === 'dup');
     copyBtn.classList.toggle('idle', !((stepView || st.view === 'mixer') && pp?.loaded));
     clearBtn.classList.toggle('on', st.mode === 'clear');
@@ -970,7 +976,8 @@ export function buildPanel(root, api) {
     if ((st.view === 'note' || st.view === 'expand')) text += ` · octave C${api.octave()} · next step ${noteName(st.lastNote)}`;
     if (st.view === 'velocity' && st.fixedVel) text += ' · Fixed Velocity';
     if (st.view === 'grid') text = text.replace('Drum grid', dgrid.mode === 'piano' ? 'Piano roll' : dgrid.mode === 'tracker' ? `Tracker · track ${st.track + 1}` : 'Drum grid');
-    if (st.view === 'wave') { const i = waveSlot(), by = api.usedBy?.(i); text = `Waveform · ${pad3(i + 1)} ${api.sampleName(i) || '(empty)'}${wave.slot === i ? ` · ${(wave.length / 48000).toFixed(3)} s` : ''}${by ? ` · played by ${by}` : ''}`; }
+    if (takeShown()) text = `Recording · ${api.wave.take.from()}${wave.length ? ` · ${(wave.length / 48000).toFixed(3)} s` : ''}`;
+    else if (st.view === 'wave') { const i = waveSlot(), by = api.usedBy?.(i); text = `Waveform · ${pad3(i + 1)} ${api.sampleName(i) || '(empty)'}${wave.slot === i ? ` · ${(wave.length / 48000).toFixed(3)} s` : ''}${by ? ` · played by ${by}` : ''}`; }
     if (st.view === 'grid' && pp?.loaded) {
       const fp = st.gridFocus?.t === st.track ? st.gridFocus.p : viewPattern(st.track)?.index;
       text += ` · pattern ${fp != null ? fp + 1 : '-'}${st.gridFocus?.t === st.track ? ' (chosen in Patterns)' : ''}${st.sel != null ? ` · step ${st.sel + 1}` : ''}`;
@@ -1406,7 +1413,8 @@ export function buildPanel(root, api) {
       return;
     }
     if (v === 'wave') {
-      setHint('Drag to select, or move the white handles; click for the whole sample. Wheel: zoom; Shift + wheel: move along. Enter plays, Delete takes the selection out, ←→ nudge the last handle. With nothing selected, fades, Reverse and levels change the whole sample. After a cut, Start and Length follow on the tracks that play it.', `${prompt} ${api.wave.kept()}`);
+      if (takeShown()) setHint('Edit the recording as any sample, then Save to slot. The track\'s knobs, notes and velocities are in it; its level, pan, sends and side chain are not. To hear it the same, play it at velocity 127 on a track with its eight knobs at their defaults.', `${prompt} Not in the pack yet.`);
+      else setHint('Drag to select, or move the white handles; click for the whole sample. Wheel: zoom; Shift + wheel: move along. Enter plays, Delete takes the selection out, ←→ nudge the last handle. With nothing selected, fades, Reverse and levels change the whole sample. After a cut, Start and Length follow on the tracks that play it.', `${prompt} ${api.wave.kept()}`);
       wave.show(waveSlot());
       wave.paint();
       return;
@@ -1496,6 +1504,7 @@ export function buildPanel(root, api) {
     keyPress: (n) => { if (['note', 'expand'].includes(st.view)) keyPress(n); else hitTrack(st.track, { note: n }); },
     keyRelease: (n) => keyRelease(n),
     openWave, wave, waveSlot,
+    pattern: () => (st.gridFocus?.t === st.track ? st.gridFocus.p : viewPattern(st.track)?.index ?? 0),
     selectTrack: (i) => { if (i >= 0 && i < 8) selectTrack(i); },
     selectView: (id) => { if (VIEWS.some((v) => v.id === id)) selectView(id); } };
 }

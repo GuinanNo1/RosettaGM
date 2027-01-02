@@ -22,7 +22,9 @@ function el(tag, cls, text, attrs = {}) {
 // o: { sample(slot) -> { name, bytes }, canonical(bytes) -> promise of 48 kHz mono 16-bit bytes,
 //   audio() -> { ctx, out }, commit(slot, bytes, label, region, text, n), edited(slot), restore(slot), saveNew(slot, bytes), history(redo),
 //   canUndo(), canRedo(), region(slot) -> { track, from, to } (fractions the chosen track plays) or
-//   null, quiet() (stop other previews), changed() (the LCD) }
+//   null, quiet() (stop other previews), changed() (the LCD),
+//   take: { is(slot), line() -> { text, over }, save(), again(), discard() } (0.14, js/rd/resample.js): a
+//   recording shown under a slot name of its own, not in the pack until it is saved }
 export function buildWave(o) {
   const btn = (cls, text, title, fn) => { const b = el('button', `btn small rg-tool ${cls}`, text, { type: 'button', title }); b.addEventListener('click', () => { fn(); if (document.activeElement === b) b.blur(); }); return b; };
   let doc = null;        // { slot, bytes, x (audio), buf (for the preview) }
@@ -93,8 +95,15 @@ export function buildWave(o) {
   const levels = el('span', 'wv-levels');
   levels.append(normB, downB, upB);
   row1.append(levels);
+  // A recording not in the pack yet: what it is, what saving it would use, and the way into a slot.
+  const takeText = el('span', 'wv-taketext', null, { role: 'status' });
+  const saveB = btn('wv-save primary', 'Save to slot…', 'Put this recording in a sample slot of the pack', () => { stop(); o.take.save(); });
+  const takeBar = el('div', 'ri-row wv-take');
+  takeBar.append(takeText, saveB, btn('wv-again', 'Record again…', 'Record another pattern or scene instead', () => { stop(); o.take.again(); }),
+    btn('wv-discard', 'Discard', 'Throw this recording away', () => { stop(); o.take.discard(); }));
+  takeBar.hidden = true;
   const box = el('div', 'rg-insp wv-box');
-  box.append(row1, row2);
+  box.append(takeBar, row1, row2);
   const root = el('div', 'rgrid wv');
   root.hidden = true;
   root.append(tools, over, stage, box);
@@ -111,6 +120,7 @@ export function buildWave(o) {
   function show(slot) {
     const { bytes } = o.sample(slot);
     if (doc && doc.slot === slot && doc.bytes === bytes) return;
+    if (doc && doc.slot !== slot && o.take.is(doc.slot)) { stop(); doc = null; }   // saved or left: no edits to it from here
     if (!bytes) { stop(); doc = null; reading = null; none.textContent = 'This slot is empty. Choose Samples in the pack column to load a file into it.'; return; }
     if (reading === bytes) return;
     reading = bytes;
@@ -134,7 +144,7 @@ export function buildWave(o) {
     if (!doc?.x.length) return;
     const n = doc.x.length, r = fn(range(), n);
     if (!r.x) { o.say(r.say); return; }
-    if (r.x.length < 2) { o.say('That would leave nothing: use Delete in the Samples list to empty the slot.'); return; }
+    if (r.x.length < 2) { o.say(o.take.is(doc.slot) ? 'That would leave nothing: use Discard to throw the recording away.' : 'That would leave nothing: use Delete in the Samples list to empty the slot.'); return; }
     const bytes = W.bytesOf(r.x), slot = doc.slot;
     put(slot, bytes, W.waveOf(bytes));
     o.commit(slot, bytes, label, r.region ?? null, r.say, n);
@@ -373,6 +383,10 @@ export function buildWave(o) {
   function paint() {
     if (root.hidden) return;
     paintTools();
+    const take = !!doc && o.take.is(doc.slot);
+    takeBar.hidden = !take;
+    newB.hidden = take;
+    if (take) { const l = o.take.line(); takeText.textContent = l.text; takeBar.classList.toggle('over', l.over); saveB.disabled = l.over; }
     none.hidden = !!doc;
     if (doc) {
       const [a, b] = range();
