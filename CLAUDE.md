@@ -120,7 +120,8 @@ tool = an entry under `tools` (converters with `from`/`to` formats). Handoff:
 - Family folder `akai/mpc/` (MPC_GM), started 25 Dec 2026: MPC_GM pack, MIDI2MPC 0.2 and Circuit2MPC 0.4, for MPC 3 and the MPC Sample. Ian has no
   MPC; MIDI2MPC and Circuit2MPC projects play in MPC 3 Beats on their Mac (26 Dec), nothing else is tried. Handoff `akai/mpc/docs/mpc-status.md`; format `akai/mpc/docs/mpc-file-format.md`.
 - Writer `js/mpc-format.js` (templates in `data/`), targets `js/mpc-song.js`; tests `node akai/mpc/tests/mpc_check.mjs [song.mid | pack@n]`,
-  `mpc_page_check.cjs <song.mid> <pack>` (port 8765). Melodee (AGPL) and ConvertWithMoss (LGPL): never copy code.
+  `mpc_page_check.cjs <song.mid> <pack>` (port 8765). EP2MPC and Move2MPC (`ep2mpc/`, `move2mpc/`, 0.1, 2 Jan 2027, on EP2m8's and Move2m8's readers):
+  `js/e2mpc-core.js`, `js/mv2mpc-core.js`; tests `ep_move_check.mjs [files]`, `ep_move_page_check.cjs <ppak> <ablbundle>`. Melodee (AGPL) and ConvertWithMoss (LGPL): never copy code.
 
 ## Dirtywave M8: where things are
 

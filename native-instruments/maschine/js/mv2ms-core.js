@@ -169,6 +169,7 @@ function walk(devs, out = []) {
   }
   return out;
 }
+const regionOf = (p) => ({ start: num(p.Voice_PlaybackStart, 0), part: num(p.Voice_PlaybackLength, 1) });
 const MGM_RE = /^MGM_(\d{3})_/i, MGK_RE = /^MGM_K(\d{3})_(\d+)_/i;
 
 // One Move clip -> { length (ticks), notes: [[pos, note, vel, dur]], name, sample? }
@@ -239,7 +240,7 @@ export function analyse(set) {
       : devs.find((d) => d.kind === 'melodicSampler') ? 'sampler' : devs.find((d) => d.kind === 'drift') ? 'drift'
         : devs.find((d) => d.kind === 'wavetable') ? 'wavetable' : 'none';
     const tr = { index, kind, name: t.name || '', preset: preset.name || top?.name || '', folder: preset.folder, muted: t.mixer?.speakerOn === false,
-      volume: num(t.mixer?.volume, 0) + num((t.devices || [])[0]?.chains?.[0]?.mixer?.volume, 0) };
+      volume: num(t.mixer?.volume, 0) + num((t.devices || [])[0]?.chains?.[0]?.mixer?.volume, 0), pan: num(t.mixer?.pan, 0) };
     tr.label = `Track ${index + 1}`;
     tr.title = t.name || tr.preset || { drums: 'Drum kit', sampler: 'Sampler', drift: 'Drift', wavetable: 'Wavetable', audio: 'Audio', none: '' }[kind];
     // effects: the track's inserts (outside the drum rack), and the kit's return effect
@@ -263,7 +264,9 @@ export function analyse(set) {
         const p = cell.parameters || {};
         tr.pads.push({ note, uri, file: uriName(uri), transpose: Math.round(num(p.Voice_Transpose)), mode: pv(p.Voice_Envelope_Mode) || 'A-H-D',
           level: num(p.Volume, 0) + gainDb(num(p.Voice_Gain, 1)) + num(ch.mixer?.volume, 0),
-          hold: num(p.Voice_Envelope_Hold, 0), decay: num(p.Voice_Envelope_Decay, 10), send: num(ch.mixer?.sends?.[0]?.amount, -70), present: !!sampleBytes(set, uri) });
+          hold: num(p.Voice_Envelope_Hold, 0), decay: num(p.Voice_Envelope_Decay, 10), send: num(ch.mixer?.sends?.[0]?.amount, -70), present: !!sampleBytes(set, uri),
+          // read by Move2MPC only: the part of the sample that plays (fractions), pan (-1 to 1), fine tuning (semitones), mute group
+          ...regionOf(p), pan: num(p.Pan, 0) + num(ch.mixer?.pan, 0), detune: num(p.Voice_Detune, 0), choke: ch.drumZoneSettings?.chokeGroup ?? 0 });
       }
       tr.pads.sort((a, b) => a.note - b.note);
       const ret = (rack.returnChains || []).flatMap((c) => c.devices || []).find((d) => d.kind === 'reverb' || d.kind === 'delay');
@@ -280,7 +283,8 @@ export function analyse(set) {
       const s = devs.find((d) => d.kind === 'melodicSampler');
       const uri = s.deviceData?.sampleUri || null;
       tr.sample = uri ? { uri, file: uriName(uri), transpose: Math.round(num(s.parameters?.Voice_Transpose)), present: !!sampleBytes(set, uri),
-        level: num(s.parameters?.Volume, 0) + gainDb(num(s.parameters?.Voice_Gain, 1)) } : null;
+        level: num(s.parameters?.Volume, 0) + gainDb(num(s.parameters?.Voice_Gain, 1)), ...regionOf(s.parameters ?? {}), detune: num(s.parameters?.Voice_Detune, 0),
+        ...Object.fromEntries(['Attack', 'Decay', 'Sustain', 'Release'].map((k) => [k.toLowerCase(), pv(s.parameters?.[`Voice_AmplitudeEnvelope_${k}`])])) } : null;
       const m = uri && MGM_RE.exec(uriName(uri));
       tr.mgm = m ? Number(m[1]) : null;
     }

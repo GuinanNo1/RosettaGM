@@ -12,6 +12,8 @@ export const TARGETS = { mpc3: { name: 'MPC 3', file: 'mpc3-template.json', bars
 export const MAX_SEQUENCES = 128, MAX_PADS = 128;
 const COLOURS = [0xe0443a, 0x3f7fd9, 0xf2a93b, 0x8a5bd1, 0x2fa8a0, 0xd95f9d, 0x7a9a2e, 0x4b5bd6];
 
+/** How far a note's sample is tuned from the way it was recorded, in semitones. z: the keygroup or pad that plays it. */
+export const semitones = (drum, z, note) => (drum ? 0 : note - z.root) + (z.coarse ?? 0) + (z.fine ?? 0) / 100;
 export const usedParts = (song) => song.parts.filter((p) => song.sequences.some((s) => s.notes[p.id]?.length));
 export const zoneFor = (zones, note) => { const d = (z) => Math.max(0, z.lo - note, note - z.hi); return zones.reduce((a, b) => (d(b) < d(a) ? b : a)); };
 /** Ends a note where the same note starts again; of two at once, the louder. */
@@ -55,8 +57,8 @@ export function planPads(song) {
     for (const s of song.sequences) for (const n of s.notes[p.id] ?? []) count.set(n.note, (count.get(n.note) ?? 0) + 1);
     const items = [...count].sort((a, b) => a[0] - b[0]).map(([note, uses]) => {
       if (p.kind === 'drum') { const x = p.pads.find((q) => q.pad === padForNote(note)); return x && { p, note, uses, pad: { ...x } }; }
-      const z = zoneFor(p.zones, note), tune = note - z.root, coarse = Math.max(-24, Math.min(24, tune));
-      return { p, note, uses, far: Math.abs(tune) > 24, pad: { sample: z.sample, coarse, held: true, release: z.release, attack: z.attack, gain: z.gain } };
+      const z = zoneFor(p.zones, note), tune = note - z.root + (z.coarse ?? 0), coarse = Math.max(-24, Math.min(24, tune));
+      return { p, note, uses, far: Math.abs(tune) > 24, pad: { sample: z.sample, coarse, ...(z.fine ? { fine: z.fine } : {}), held: true, release: z.release, attack: z.attack, gain: z.gain } };
     }).filter(Boolean);
     if (items.length) want.push({ p, items });
   }
