@@ -83,8 +83,8 @@ Editing copies: the page could offer "change every repeat", by writing the same 
 ## Order of work
 
 1. **Done: test 1 (Ian, 2 Jan 2027).** TraxVST shows up in another Sound's Dest., and the right track plays.
-2. "Notes from Maschine" mode, and one project built on the unit by script: listen, before any file writing.
-3. Page: pads toggle steps, then macro locks, then Note, Velocity, Gate, Chance.
+2. **Done: "Notes from Maschine" mode**, and one project built on the unit by script ("The first song" below).
+3. **Next.** Page: pads toggle steps, then macro locks, then Note, Velocity, Gate, Chance.
 4. Template 6 and the Circuit2Maschine mode on the site.
 
 ### Test 1: passed (Ian, 2 Jan 2027)
@@ -100,8 +100,8 @@ not with drums, and not with a Rhythm pack.
 ## The first song (2 Jan 2027, for Ian's test)
 
 Steps 1 and 2 of "Order of work", with Red Hot Car (Ian's own pack: never in the repo). **Built and played on Ian's Maschine+ the same evening:**
-"Playing great. Peak CPU at about 14%, mainly below 10%" (Ian's reading; how it was measured isn't noted). The log shows all 16 Patterns and Scenes, the
-Timeline and the save as asked. Not yet confirmed: the drums in detail, and editing a step in Maschine's own step mode.
+"Playing great. Peak CPU at about 14%, mainly below 10%" (Maschine's own CPU meter: press PAD MODE, it is near the top of the left screen). In Maschine's step mode Ian can remove hits, undo that, and add
+hits. The log shows all 16 Patterns and Scenes, the Timeline and the save as asked. Nobody has compared the drums with the original one by one.
 
 - **TraxVST 0.5.0:** "Keys play" has a third value, "Host's patterns". The Project's own sequencer is off, channels 1 to 8 are the tracks, a drum's note is its
   sample's slot (from 0), and the tempo is Maschine's. PANEL's steps still show the Project's own, not Maschine's. The plug-in window's own keys don't play drums in this mode.
@@ -111,3 +111,17 @@ Timeline and the save as asked. Not yet confirmed: the drums in detail, and edit
   `tests/traxvst_song_check.py` runs it against a made-up Maschine with the real tools' argument lists. The log of a run is `traxvst-song-log.json`. Maschine names the MIDI destination "S1",
   not after the plug-in. `set_loop` sets the loop's range but leaves the loop off.
 - **Knob moves, an idea:** a note on a spare Sound (channel 16) could tell TraxVST which Circuit scene begins, and it would play that scene's recorded moves itself.
+
+## Next stage: start here
+
+State on 2 Jan 2027: the layout, the sound, the CPU load and editing in Maschine's own step mode all work on Ian's Maschine+ with one song. Ask Ian before starting; not asked for yet.
+
+1. **PANEL shows and edits Maschine's own steps** (the file is `novation/circuit/vst/maschine/`'s Lua page). In "Host's patterns" it should draw the steps of the focused Pattern for the
+   chosen track instead of the Project's, and a pad should add or remove one. The calls are in "What the page can do"; they take the Sound, so TraxVST can stay in focus.
+   NI's exported scripts, where they were read, are on Ian's Mac (`Documents/Claude/Maschine/panel-crash.tgz`): private, never in the repo.
+   Never use `setFloatParameter...` on a plug-in's parameter: it crashes Maschine (TraxVST handoff, "PANEL crash").
+2. **Then** macro locks, and the Note, Velocity, Gate and Chance views.
+3. **Then** Template 6 and the Circuit2Maschine mode on the site, with Rhythm packs and recorded knob moves. The plug-in's saved state in a project file isn't decoded.
+
+Open: whether TraxVST stays a sound module or becomes a TracksDECK clone with its own editor is Ian's choice ("I'll let you know"). To build another song: `host_notes <pack> [project] song.json`,
+then `mplus_traxvst_song.py song.json "Name"` (`--discard` throws away unsaved changes in the open project). Builds and Ian's copies: project files `circuit/traxvst-0.5.0/`.

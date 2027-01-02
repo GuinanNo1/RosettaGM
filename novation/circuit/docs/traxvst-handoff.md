@@ -1,6 +1,6 @@
 # TraxVST: handoff (0.5.0 for testing, 2 Jan 2027)
 
-**0.5.0** adds "Keys play: Host's patterns": the notes come from Maschine's Patterns and TraxVST's sequencer is off. Why, how and what is untested:
+**0.5.0** (plays Red Hot Car on Ian's Maschine+, 2 Jan) adds "Keys play: Host's patterns": the notes come from Maschine's Patterns and TraxVST's sequencer is off. Why, how and what is untested:
 `native-instruments/maschine/docs/traxvst-hybrid-study.md`, "The first song".
 
 **Called CircuitVST until 0.2.1** (Ian, 27 Dec: it emulates a Novation device, so it shouldn't carry its name). Names: TraxVST is this
