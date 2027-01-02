@@ -92,16 +92,16 @@ class TraxUI : public UI {
 
   // ---- the parts of the window
   void header() {
-    box({0, 0, W, 54}, k_.well, 0); say(16, 21, "TraxVST", 19, rgb(0xf4f5f7)); say(16, 40, "0.4.3 for testing", 11, rgb(0xa3a8b1));
+    box({0, 0, W, 54}, k_.well, 0); say(16, 21, "TraxVST", 19, rgb(0xf4f5f7)); say(16, 40, "0.4.6 for testing", 11, rgb(0xa3a8b1));
     button({128, 12, 92, 30}, "Open pack…", false, [this] { browse(); });
     arrow({226, 12, 28, 30}, false, [this] { choosePack(-1); }); arrow({258, 12, 28, 30}, true, [this] { choosePack(1); });
     const Pack& p = *view_.song->pack; const std::string name = view_.file.empty() ? "Built-in sounds" : p.name.empty() ? fileName(view_.file) : strip(p.name);
     say(298, 20, name, 15, rgb(0xf4f5f7), ALIGN_LEFT | ALIGN_MIDDLE, 230);
     const std::string kind = p.rhythm ? "Circuit Rhythm pack" : "Circuit Tracks pack"; const int at = (int)std::lround(v_[PR_PACK]);
     say(298, 39, at > 0 ? kind + ", " + std::to_string(at) + " of " + std::to_string(view_.folder.size()) + " in the folder" : kind, 11, rgb(0xa3a8b1), ALIGN_LEFT | ALIGN_MIDDLE, 230);
-    static const char* const M[3] = {"Off", "Host", "Free"}; const int mode = (int)std::lround(v_[PR_PLAY]);
-    say(545, 27, "Play", 12, rgb(0xa3a8b1)); for (int i = 0; i < 3; i++) button({576.f + i * 46, 12, 44, 30}, M[i], mode == i, [this, i] { set(PR_PLAY, (float)i); });
-    char b[32]; const bool run = plug_->engine.running; std::snprintf(b, sizeof b, "%.0f", mode == 2 || !run ? (double)view_.song->p.tempo : (double)plug_->engine.bpmNow.load()); say(745, 20, b, 15, rgb(0xf4f5f7), ALIGN_CENTER | ALIGN_MIDDLE); say(745, 39, "BPM", 11, rgb(0xa3a8b1), ALIGN_CENTER | ALIGN_MIDDLE);
+    struct Mode { const char* name; int value; float x, w; }; static const Mode M[4] = {{"Off", 0, 564, 30}, {"Project", 3, 596, 54}, {"Host", 1, 652, 36}, {"Free", 2, 690, 34}}; const int mode = (int)std::lround(v_[PR_PLAY]);
+    say(537, 27, "Play", 12, rgb(0xa3a8b1)); for (const Mode& m : M) button({m.x, 12, m.w, 30}, m.name, mode == m.value, [this, i = m.value] { set(PR_PLAY, (float)i); });
+    char b[32]; const bool run = plug_->engine.running; std::snprintf(b, sizeof b, "%.0f", mode != 1 || !run ? (double)view_.song->p.tempo : (double)plug_->engine.bpmNow.load()); say(745, 20, b, 15, rgb(0xf4f5f7), ALIGN_CENTER | ALIGN_MIDDLE); say(745, 39, "BPM", 11, rgb(0xa3a8b1), ALIGN_CENTER | ALIGN_MIDDLE);
     small(800, PR_FILTER, "Filter", 0, 127, 64, 0.5f, [](float v) { return std::string(std::fabs(v - 64) < 0.5f ? "Filter" : v < 64 ? "Low-pass" : "High-pass"); });
     button({834, 12, 40, 30}, "FX", v_[PR_REVERB] > 0.5f || v_[PR_DELAY] > 0.5f, [this] { const float on = v_[PR_REVERB] > 0.5f || v_[PR_DELAY] > 0.5f ? 0 : 1; set(PR_REVERB, on); set(PR_DELAY, on); });
     small(908, PR_VOLUME, "Volume", -40, 12, 0, -1, [](float v) { char q[24]; std::snprintf(q, sizeof q, v <= -39.9f ? "Off" : "%+.1f dB", (double)v); return std::string(std::fabs(v) < 0.05f ? "Volume" : q); });
@@ -122,7 +122,7 @@ class TraxUI : public UI {
       else if (s.p.kind[t] != T_MIDI) for (int i = 0; i < (int)p.samples.size(); i++) if (!p.samples[i].d.empty()) rows.push_back({std::to_string(i + 1) + "  " + strip(p.samples[i].name), now == i + 1, pick(i + 1)});
     }
     constexpr float R = 22; rows_ = (int)rows.size(); listH_ = rows_ * R; float& sc = scroll_[tab_]; sc = clampv(sc, 0.f, std::max(0.f, listH_ - list_.h));
-    if (rows.empty()) say(all.x + 14, 122, tab_ == SONGS ? "No songs in this pack." : "This track has no sound here.", 12, rgb(0xa3a8b1));
+    if (rows.empty()) say(all.x + 14, 122, tab_ == SONGS ? "No Projects in this pack." : "This track has no sound here.", 12, rgb(0xa3a8b1));
     save(); intersectScissor(list_.x, list_.y, list_.w, list_.h);
     for (int i = 0; i < rows_; i++) { const Rect r{list_.x, list_.y + i * R - sc, list_.w - 6, R - 1}; if (r.y + R < list_.y || r.y > list_.y + list_.h) continue;
       if (rows[i].on) box(r, k_.on, 3); else if (over(r) && list_.has(mx_, my_)) box(r, rgb(0x3a3e46), 3); say(r.x + 6, r.y + R / 2, rows[i].text, 12.5f, rows[i].on ? k_.onText : rgb(0xe6e8eb), ALIGN_LEFT | ALIGN_MIDDLE, r.w - 10);
@@ -164,7 +164,7 @@ class TraxUI : public UI {
   }
   void scenes() {
     const float x0 = 226, y = 416, w = W - x0 - 10; box({x0, y, w, 62}, k_.well); const int want = (int)std::lround(v_[PR_SCENE]), now = plug_->engine.sceneNow; const float at = plug_->engine.sceneAt; const Song& s = *view_.song;
-    button({x0 + 8, y + 10, 62, 42}, "Song", want == 0, [this] { set(PR_SCENE, 0); }, 14); const float cw = (w - 86) / 16;
+    button({x0 + 8, y + 10, 62, 42}, "Project", want == 0, [this] { set(PR_SCENE, 0); }, 14); const float cw = (w - 86) / 16;
     for (int i = 0; i < 16; i++) { const Rect r{x0 + 78 + i * cw, y + 10, cw - 5, 42}; const bool used = s.p.scene[i].used;
       if (used) button(r, std::to_string(i + 1), want == i + 1, [this, i] { set(PR_SCENE, v_[PR_SCENE] == i + 1 ? 0.f : (float)(i + 1)); }, 14); else { edge(r, k_.line); say(r.x + r.w / 2, r.y + r.h / 2, std::to_string(i + 1), 12, k_.line, ALIGN_CENTER | ALIGN_MIDDLE); }
       if (now == i) { edge({r.x - 2, r.y - 2, r.w + 4, r.h + 4}, k_.accent, 2.5f, 5); box({r.x + 3, r.y + r.h - 7, (r.w - 6) * at, 4}, k_.accent, 2); } }

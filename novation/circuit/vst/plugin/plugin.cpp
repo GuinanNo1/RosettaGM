@@ -61,9 +61,9 @@ void TraxVST::initParameter(uint32_t i, Parameter& p) {
   p.ranges.def = f.def; p.ranges.min = f.min; p.ranges.max = f.max;
   switch (i) {
     case PR_PACK: choices(p, {"Opened file"}, false); break;
-    case PR_PROJECT: choices(p, {"First song"}, false); break;
-    case PR_SCENE: choices(p, {"Song"}, false); break;
-    case PR_PLAY: choices(p, {"Off", "With the host", "On its own"}, true); break;
+    case PR_PROJECT: choices(p, {"First Project"}, false); break;
+    case PR_SCENE: choices(p, {"Project"}, false); break;
+    case PR_PLAY: choices(p, {"Off", "With the host, its tempo", "On its own", "With the host, Project's tempo"}, true); break;
     case PR_KEYS: choices(p, {"Selected track", "By MIDI channel"}, true); break;
     default: if (i >= PR_SOUND && i < PR_SOUND + 8) choices(p, {"As saved"}, false);
   }
@@ -75,7 +75,7 @@ void TraxVST::setParameterValue(uint32_t i, float v) {
 }
 void TraxVST::initState(uint32_t i, State& s) {
   if (i == 2) { s.key = "window"; s.label = "Window size"; s.defaultValue = "100"; s.hints = kStateIsHostReadable | kStateIsHostWritable; return; }
-  s.key = i ? "song" : "pack"; s.label = i ? "Copy of the song" : "Pack"; s.defaultValue = ""; s.hints = kStateIsHostReadable | kStateIsHostWritable;
+  s.key = i ? "song" : "pack"; s.label = i ? "Copy of the Project" : "Pack"; s.defaultValue = ""; s.hints = kStateIsHostReadable | kStateIsHostWritable;
 }
 String TraxVST::getState(const char* key) const {
   if (std::strcmp(key, "window") == 0) return String((int)std::lround(windowSize * 100));

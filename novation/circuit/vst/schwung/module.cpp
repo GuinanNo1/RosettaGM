@@ -173,7 +173,7 @@ void Module::step() {
 // ------------------------------------------------------------------ what Schwung calls
 void* create(const char* moduleDir, const char*) {
   try {
-    keys(); auto* m = new Module; m->dir = moduleDir ? moduleDir : ".";
+    keys(); auto* m = new Module; m->e.setParam(PR_PLAY, 1); m->dir = moduleDir ? moduleDir : ".";
     if (char* r = realpath(m->dir.c_str(), nullptr)) { m->dir = r; std::free(r); }                    // Schwung hands over ".../chain/../sound_generators/..."
     mkdir(PACK_DIR, 0775);   // so that there is somewhere to put packs
     for (int t = 0; t < 2; t++) m->e.synth(t).wavesInBackground();

@@ -236,23 +236,24 @@ end
 -- Pages of parameters, and parameters that aren't on a knob
 ------------------------------------------------------------------------------------------------------------------------
 
--- Which page starts with "Pack": the first one, unless this Maschine lists other parameters before the plug-in's own
+-- Which page starts with "Pack": the first one, unless this Maschine lists other parameters before the plug-in's own.
+-- TraxVST before 0.4.5 had 2080 MIDI controllers there, and Maschine didn't get past them.
 function TraxVSTPage:cvFindBase(Module)
 
-    self.CvBaseFound = true
-    self.CvBase = 0
     for Page = 0, math.min(400, Module:getNumPages(0)) - 1 do
         if parameterName(Module:getParameter(0, Page, 0)) == "Pack" and parameterName(Module:getParameter(0, Page, 1)) == "Project" then
             self.CvBase = Page
+            self.CvBaseFound = true
             return
         end
     end
 
 end
 
+-- nil until the plug-in's own parameters are found: never turn somebody else's
 function TraxVSTPage:cvParameter(Page, Column)
 
-    local Module = focusModule()
+    local Module = self.CvBaseFound and focusModule()
     return Module and Module:getParameter(0, self.CvBase + Page, Column) or nil
 
 end
@@ -271,16 +272,19 @@ function TraxVSTPage:cvGoToPage(Page)
 
 end
 
--- Sets a parameter (0..1) that isn't on a knob. Setting it at once is tried first; if the value doesn't arrive, the
--- timer turns it there in steps, as a knob would, measuring how far one step goes.
+-- Turns a parameter as a knob would. This is the only way to change a plug-in's parameter from here: the calls named
+-- setFloatParameter... take Maschine's own float parameters, get nothing when handed a plug-in's, and then Maschine
+-- itself crashes (segfault at 0, Maschine 3.7.3, 2 Jan 2027). No pcall catches that.
+local function turn(Param, Delta)
+    NI.DATA.ParameterAccess.addParameterWheelDelta(App, Param, Delta, true, false)
+end
+
+-- Sets a parameter (0..1) that isn't on a knob. The timer turns it there in steps, measuring how far one step goes.
 function TraxVSTPage:cvSetParameter(Page, Column, Value)
 
-    local Param = self:cvParameter(Page, Column)
-    if not Param then
-        return
+    if self:cvParameter(Page, Column) then
+        self.CvGoals[Page * 8 + Column] = { Page = Page, Column = Column, Value = Value, Tries = 0 }
     end
-    self.CvGoals[Page * 8 + Column] = { Page = Page, Column = Column, Value = Value, Tries = 0 }
-    pcall(function() NI.DATA.ParameterAccess.setFloatParameterNoUndo(App, Param, Value) end)
 
 end
 
@@ -288,15 +292,20 @@ function TraxVSTPage:cvFollowGoals()
 
     for Key = PAGE_MUTES * 8, PAGE_MORE * 8 + 7 do
         local Goal = self.CvGoals[Key]
-        if Goal then
+        -- after a turn, two ticks for the value to arrive
+        if Goal and Goal.Wait and Goal.Wait > 0 then
+            Goal.Wait = Goal.Wait - 1
+        elseif Goal then
             local Param = self:cvParameter(Goal.Page, Goal.Column)
             local Now = Param and normalized(Param) or Goal.Value
             local Away = Goal.Value - Now
-            Goal.Tries = Goal.Tries + 1
-            if math.abs(Away) < 0.0004 or Goal.Tries > 60 then
+            if math.abs(Away) < 0.0004 or Goal.Tries >= 25 then
                 self.CvGoals[Key] = nil
-            elseif Goal.Tries > 3 then
-                -- the first tries wait for the value to arrive
+                if Param and Key == PAGE_MORE * 8 + COLUMN_LINK then
+                    -- any number will do, so keep the one it stopped at
+                    self.CvLink = whole(Now * LINK_COUNT)
+                end
+            else
                 local Unit = Goal.Sent and (Now - Goal.From) / Goal.Sent or 0
                 if Unit <= 0 then
                     -- first step, or it was too small to move a parameter with few values
@@ -304,11 +313,13 @@ function TraxVSTPage:cvFollowGoals()
                 end
                 Goal.Unit = Unit
                 Goal.From = Now
-                Goal.Sent = math.max(-1000, math.min(1000, Away / Unit))
+                Goal.Sent = math.max(-4000, math.min(4000, Away / Unit))
                 if math.abs(Goal.Sent) < 1 then
                     Goal.Sent = Away > 0 and 1 or -1
                 end
-                NI.DATA.ParameterAccess.addParameterWheelDelta(App, Param, Goal.Sent, true, false)
+                Goal.Tries = Goal.Tries + 1
+                Goal.Wait = 2
+                turn(Param, Goal.Sent)
             end
         end
     end
@@ -494,10 +505,10 @@ function TraxVSTPage:cvDrawKnobs(View, Track, Params)
             elseif Index == 2 then
                 Value = Head.project or tostring(whole(At * 64))
             elseif Index == 3 then
-                Value = ({ "Off", "With host", "On its own" })[whole(At * 2) + 1]
+                Value = ({ "Off", "Host tempo", "On its own", "Project tempo" })[whole(At * 3) + 1]
             elseif Index == 4 then
                 local Scene = whole(At * 16)
-                Value = Scene == 0 and "Song" or tostring(Scene)
+                Value = Scene == 0 and "Project" or tostring(Scene)
             elseif Index == 5 or Index == 6 then
                 Value = At > 0.5 and "On" or "Off"
             elseif Index == 7 then
@@ -560,6 +571,10 @@ end
 
 function TraxVSTPage:cvDraw()
 
+    if not self.CvBaseFound then
+        return
+    end
+
     local View, Track = self:cvView()
     if not View then
         return
@@ -570,7 +585,7 @@ function TraxVSTPage:cvDraw()
     self:cvLook("Back1", ATTR_SKIN, "Skin", self.CvSkin)
     self:cvLook("Back2", ATTR_SKIN, "Skin", self.CvSkin)
 
-    local Title = View == "mixer" and "Mixer: the buttons mute" or View == "project" and "Project" or View == "sounds" and "Sounds"
+    local Title = View == "mixer" and "Mixer: the buttons mute" or View == "project" and (Head.project and Head.tempo and clip(Head.project, 40)..", "..Head.tempo.." BPM" or "Project") or View == "sounds" and "Sounds"
         or Head["sound"..Track] or "Macros"
     if View == "macros" and Head["sound"..Track] == "MIDI only" then
         Title = "MIDI tracks play other gear: no sound here"
@@ -606,19 +621,10 @@ function TraxVSTPage:onShow(Show)
             self.CvGoals = {}
             self.CvLinkRetries = 0
             self.CvLink = nil
+            self.CvBaseFound = false
+            self.CvLooked = false
+            self.CvStarted = false      -- the timer does the rest, once Maschine has finished opening the page
             self:cvPlaceWidgets()
-            local Module = focusModule()
-            if Module then
-                self:cvFindBase(Module)
-                self:cvNewLink()
-                -- start where the plug-in was left, or on the macros of its track
-                local View, Track = self:cvView()
-                if not View then
-                    self:cvGoToPage(PAGE_KNOBS + Track - 1)
-                elseif View == "macros" then
-                    self:cvSetParameter(PAGE_MORE, COLUMN_TRACK, (Track - 1) / 7)
-                end
-            end
             self.ParameterHandler.PrevNextPageFunc = function(Inc)
                 self:cvGuarded(function() self:cvChangeView(Inc) end)
             end
@@ -636,7 +642,7 @@ function TraxVSTPage:onShow(Show)
         pcall(function()
             local Param = self:cvParameter(PAGE_MORE, COLUMN_LINK)
             if Param then
-                NI.DATA.ParameterAccess.setFloatParameterNoUndo(App, Param, 0)
+                turn(Param, -4000)
             end
         end)
         self.CvGoals = {}
@@ -649,6 +655,10 @@ function TraxVSTPage:onShow(Show)
 end
 
 function TraxVSTPage:cvChangeView(Inc)
+
+    if not self.CvBaseFound then
+        return
+    end
 
     local View, Track = self:cvView()
     local At = 1
@@ -734,17 +744,29 @@ function TraxVSTPage:onControllerTimer()
         end
 
         if not self.CvBaseFound then
-            self:cvFindBase(focusModule())
+            if self.CvTicks % 50 == 0 or not self.CvLooked then
+                self.CvLooked = true
+                self:cvFindBase(focusModule())
+            end
+            if not self.CvBaseFound then
+                self:cvText("Info1", "Maschine doesn't list TraxVST's knobs")
+                self:cvText("Info2", "Install TraxVST 0.4.5 or later")
+                return
+            end
         end
         if not self.CvLink then
             self:cvNewLink()
         end
+        -- start where the plug-in was left, or on the macros of its track
+        local View, Track = self:cvView()
+        if not View then
+            self:cvGoToPage(PAGE_KNOBS + Track - 1)
+        elseif View == "macros" and not self.CvStarted then
+            self:cvSetParameter(PAGE_MORE, COLUMN_TRACK, (Track - 1) / 7)
+        end
+        self.CvStarted = true
         self:cvFollowGoals()
         self:cvReadFile()
-        if not self:cvView() then
-            local _, Track = self:cvView()
-            self:cvGoToPage(PAGE_KNOBS + Track - 1)
-        end
         local Params = self:cvCollectParameters()
         for Index = 1, 8 do
             self.ParameterHandler.Parameters[Index] = Params[Index]
@@ -775,7 +797,7 @@ function TraxVSTPage:onScreenButton(Index, Pressed)
             end
         else
             self:cvSetParameter(PAGE_MORE, COLUMN_TRACK, (Index - 1) / 7)
-            if View == "macros" then
+            if View == "macros" and self.CvBaseFound then
                 self:cvGoToPage(PAGE_KNOBS + Index - 1)
             end
         end
