@@ -99,12 +99,15 @@ not with drums, and not with a Rhythm pack.
 
 ## The first song (2 Jan 2027, for Ian's test)
 
-Steps 1 and 2 of "Order of work", with Red Hot Car (Ian's own pack: never in the repo). **Not yet run on the Maschine+.**
+Steps 1 and 2 of "Order of work", with Red Hot Car (Ian's own pack: never in the repo). **Built and played on Ian's Maschine+ the same evening:**
+"Playing great. Peak CPU at about 14%, mainly below 10%" (Ian's reading; how it was measured isn't noted). The log shows all 16 Patterns and Scenes, the
+Timeline and the save as asked. Not yet confirmed: the drums in detail, and editing a step in Maschine's own step mode.
 
 - **TraxVST 0.5.0:** "Keys play" has a third value, "Host's patterns". The Project's own sequencer is off, channels 1 to 8 are the tracks, a drum's note is its
   sample's slot (from 0), and the tempo is Maschine's. PANEL's steps still show the Project's own, not Maschine's. The plug-in window's own keys don't play drums in this mode.
 - **`novation/circuit/vst/tests/host_notes.cpp`** writes a Project's scenes as notes and checks them: Red Hot Car's 16 scenes come out within 0.01 dB of TraxVST's own sequencer.
   It counts what isn't carried: recorded knob moves and chance. Red Hot Car has neither. Tracks packs only.
 - **`tools/mplus_traxvst_song.py`** (on Ian's Mac, MCP Server on) builds the song in a new project: TraxVST, names, routing, a Pattern and a Scene per Circuit scene, the Timeline.
-  `tests/traxvst_song_check.py` runs it against a made-up Maschine with the real tools' argument lists. Replies for plug-in and routing calls are guesses: read `traxvst-song-log.json`.
+  `tests/traxvst_song_check.py` runs it against a made-up Maschine with the real tools' argument lists. The log of a run is `traxvst-song-log.json`. Maschine names the MIDI destination "S1",
+  not after the plug-in. `set_loop` sets the loop's range but leaves the loop off.
 - **Knob moves, an idea:** a note on a spare Sound (channel 16) could tell TraxVST which Circuit scene begins, and it would play that scene's recorded moves itself.
