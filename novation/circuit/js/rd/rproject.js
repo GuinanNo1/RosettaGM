@@ -12,7 +12,7 @@
 import { readProject, isEmpty } from '../pack.js?v=20261218rd';
 import { songOf, renderSong, STEP_TICKS, PPQ } from '../song.js?v=20261218rd';
 import { writeRhythm, NO_SAMPLE } from '../rhythm.js?v=20261224w';
-import { RhythmPlayer, MACRO_KEYS } from './rplayer.js?v=20261227b';
+import { RhythmPlayer, MACRO_KEYS, MACRO_DEFAULTS } from './rplayer.js?v=20261227b';
 import { GridFx } from './gridfx.js?v=20261227b';
 import { DELAY_PRESETS, REVERB_PRESETS, SIDECHAIN_PRESETS } from '../fx.js';
 
@@ -407,6 +407,44 @@ export class RhythmProject {
     this.edit();
     return !!s.mask;
   }
+  // A recording put on a track (0.15): pattern p becomes one hit on its first step, at velocity 127 on plain
+  // knobs, so it sounds as recorded. `like`: the track it was recorded from, whose level, pan, sends and side
+  // chain a track with nothing else on it takes over. One undo step.
+  takePlan(t) {
+    const r = this.rows()[t], others = [];
+    for (let p = 0; p < 8; p++) if (this.patternHasNotes(t, p)) others.push(p);
+    return { used: others, plain: !r[ROW.mode] && !r[ROW.reverse] && !r[ROW.choke] && !r[ROW.slice] && MACRO_DEFAULTS.every((v, k) => r[ROW.macros + k] === v) };
+  }
+  putTake(t, p, { slot, steps, rate, like = null }) {
+    const proj = this.proj, r = this.rows()[t], pat = this.raw(t, p), alone = this.takePlan(t).used.every((x) => x === p);
+    this.mark();
+    for (const k of ['mode', 'reverse', 'choke', 'slice']) r[ROW[k]] = 0;
+    MACRO_DEFAULTS.forEach((v, k) => { r[ROW.macros + k] = v; });
+    if (alone) {
+      proj.defaultSamples[t] = slot;
+      r[ROW.sample] = slot;
+      if (like != null && like !== t) {
+        const from = this.rows()[like];
+        for (const k of ['level', 'pan', 'reverb', 'delay']) r[ROW[k]] = from[ROW[k]];
+        if (from[ROW.sc] !== t) {         // not ducked by itself
+          for (let i = 0; i < 5; i++) r[ROW.sc + i] = from[ROW.sc + i];
+          proj.mix.scPresets[t] = proj.mix.scPresets[like];
+        }
+      }
+    }
+    for (const s of pat.steps) Object.assign(s, { mask: 0, probability: 7, sample: NO_SAMPLE, gate: FULL_GATE });
+    this.fill(pat.steps[0], { vel: 127, sample: slot === proj.defaultSamples[t] ? null : slot });
+    Object.assign(pat.settings, { playbackStart: 0, playbackEnd: steps - 1, syncRate: rate, direction: 0 });
+    // A knob recorded in another pattern holds its last value into this one: start from the plain one.
+    const base = (key) => { const k = MACRO_KEYS.indexOf(key); return k >= 0 ? MACRO_DEFAULTS[k] : { level: r[ROW.level], pan: r[ROW.pan], reverb_send: r[ROW.reverb], delay_send: r[ROW.delay] }[key]; };
+    pat.paramLocks = {};
+    if (!alone) proj.patterns[t].forEach((x, i) => { if (i !== p) for (const [key, l] of Object.entries(x.paramLocks ?? {})) if (l && Object.keys(l).length && base(key) != null) pat.paramLocks[key] = { 0: base(key) }; });
+    this.applyMix();
+    this.needSample(slot);
+    this.edit();
+  }
+  // The scenes that play pattern p of track t.
+  scenesWith(t, p) { return this.song.scenes.filter((s, i) => i < 16 && s.used && s.chains[t].start <= p && p <= s.chains[t].end).map((s) => s.index); }
   // The track's sample (Sample view: a tap on a sample pad). Kept in both places it is stored.
   setDrumSample(t, slot) {
     const p = this.proj;

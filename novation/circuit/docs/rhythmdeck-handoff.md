@@ -66,7 +66,8 @@ Shared code changed (TracksDECK and Circuit2MIDI behave as before; their UI test
 - Level: divided by the 0.9 `rplayer.js` gives a full-scale sample, so velocity 127 on a plain track gives the same sound (test: -87 dB difference). Turned down only if it would clip.
 - Save is off when the pack would pass `SAMPLE_LIMIT`, counting the replaced slot's own seconds as free.
 - Test: `node tests/ui_rhythmdeck_resample.cjs <pack with a project> [out dir] [light|dark]` (port 8765). Not yet tried on the hardware.
-- Next idea: "put it on the track", which would clear the pattern, reset the knobs and place one hit at velocity 127. Then the tape track below.
+- **Put on track (0.15, 3 Jan 2027):** `trackPicker` and `saveTake(true)` in `js/rhythmdeck.js`, `putTake` in `js/rd/rproject.js`, `fitPattern` in `resample.js` (the recording's ticks as up to 32 steps; longer than 8 bars can't be placed). A track with no other hits gets the sample as its own and the source's level, pan, sends and side chain; otherwise the step carries its own sample and the mix is left alone. Recorded pan and send movements aren't carried over. The project edit and the slot have separate undos. The source track is not muted; the message says so.
+- Next: the tape track below.
 
 ## After the editor: resampling (Ian, 23 Dec 2026; 1 is built, 2 not started)
 1. **Resample a track** (Ian: "like bouncing down a track"). Render the chosen track's pattern or scene with its knobs and recorded locks, open it in the waveform editor to trim and edit, and only then save it to a slot.

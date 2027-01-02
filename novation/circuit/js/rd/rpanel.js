@@ -47,7 +47,7 @@ import { DELAY_NAMES, REVERB_NAMES } from '../fx.js';
 import { SceneChainPick } from '../pw/scenechain.js?v=20261224c';
 import { PLAYBACK_MODES } from './rplayer.js?v=20261227b';
 import { GRID_FX_TYPES as GRID_FX, gridFxSettings } from './fxlaws.js?v=20261227b';
-import { buildWave } from './waveed.js?v=20270102r';
+import { buildWave } from './waveed.js?v=20270103t';
 import { buildGrid, buildInspector, tbtnOf } from './rgrid.js?v=20261224f';
 
 function h(tag, attrs = {}, ...kids) {
@@ -1413,7 +1413,7 @@ export function buildPanel(root, api) {
       return;
     }
     if (v === 'wave') {
-      if (takeShown()) setHint('Edit the recording as any sample, then Save to slot. The track\'s knobs, notes and velocities are in it; its level, pan, sends and side chain are not. To hear it the same, play it at velocity 127 on a track with its eight knobs at their defaults.', `${prompt} Not in the pack yet.`);
+      if (takeShown()) setHint('Edit the recording as any sample, then Put on track (one hit that plays it all) or Save to slot. The track\'s knobs, notes and velocities are in it; its level, pan, sends and side chain are not.', `${prompt} Not in the pack yet.`);
       else setHint('Drag to select, or move the white handles; click for the whole sample. Wheel: zoom; Shift + wheel: move along. Enter plays, Delete takes the selection out, ←→ nudge the last handle. With nothing selected, fades, Reverse and levels change the whole sample. After a cut, Start and Length follow on the tracks that play it.', `${prompt} ${api.wave.kept()}`);
       wave.show(waveSlot());
       wave.paint();
