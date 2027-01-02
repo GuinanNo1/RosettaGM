@@ -57,7 +57,7 @@ System 2.4.0 loads Linux x86-64 VST3 from `Native Instruments/VST` on the SD car
 22.04 job makes it, and checks that). Custom VSTs on, RESCAN, then restart (without it TraxVST is in LIST but not in a sound's plug-in list; Ian, 2 Jan 2027); LIST says why a plugin failed. Unknown until tried: how
 it shows 116 parameters, whether it sends its transport to plugins, and the CPU load.
 
-### PANEL crash (fixed in 0.4.4, 2 Jan 2027; **fix not yet tried on the Maschine+**)
+### PANEL crash (fixed in 0.4.4; Ian, 2 Jan 2027: PANEL opens on the Maschine+)
 
 - Ian pressed PANEL twice with 0.4.x; `maschine-headless` segfaulted at address 0 both times, at the same instruction. Not a script that ran too long.
 - **Cause:** `NI.DATA.ParameterAccess.setFloatParameterNoUndo(App, Param, Value)` on a VST parameter (tag `TAG_PLUGIN`). The kernel log's code bytes are
