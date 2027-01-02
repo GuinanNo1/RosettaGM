@@ -497,7 +497,7 @@ function TraxVSTPage:cvDrawKnobs(View, Track, Params)
                 Value = ({ "Off", "With host", "On its own" })[whole(At * 2) + 1]
             elseif Index == 4 then
                 local Scene = whole(At * 16)
-                Value = Scene == 0 and "Song" or tostring(Scene)
+                Value = Scene == 0 and "Project" or tostring(Scene)
             elseif Index == 5 or Index == 6 then
                 Value = At > 0.5 and "On" or "Off"
             elseif Index == 7 then

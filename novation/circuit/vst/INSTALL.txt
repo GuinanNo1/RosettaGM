@@ -1,4 +1,4 @@
-TraxVST 0.4.3, for testing (RosettaGM). Plays Circuit Tracks and Rhythm packs. Not affiliated with Novation.
+TraxVST 0.4.4, for testing (RosettaGM). Plays Circuit Tracks and Rhythm packs. Not affiliated with Novation.
 It was called CircuitVST before 0.3. Take the old CircuitVST files out: music programs see both as the same plugin.
 
 MAC (Apple or Intel)
@@ -17,7 +17,8 @@ LINUX
 MASCHINE+ (system 2.4.0 or later; use the MaschinePlus download, it has no window)
    With the Circuit screens: open "TraxVST setup.html" in Chrome or Edge. It copies the plugin too.
    Without them: copy TraxVST.vst3 to  Native Instruments/VST  on the SD card, then on the Maschine+
-   Settings > SYSTEM > ADVANCED: turn Custom VSTs on, press RESCAN.
+   Settings > SYSTEM > ADVANCED: select the VSTs tile with the 4-D encoder. Button 5 switches it on, and
+   RESCAN is on one of buttons 6 to 8. Then RESTART the Maschine+: until you do, TraxVST isn't in a sound's plug-in list.
    Switch the Maschine+ off before you take the card out: it crashes if a plugin's card goes away.
 
 YOUR PACKS

@@ -54,7 +54,7 @@ chain laws change in JavaScript, change `core/mixer.cpp` / `core/engine.cpp` too
 ## Maschine+
 
 System 2.4.0 loads Linux x86-64 VST3 from `Native Instruments/VST` on the SD card, built for glibc 2.35 or older (the Ubuntu
-22.04 job makes it, and checks that). Custom VSTs on, then RESCAN; LIST says why a plugin failed. Unknown until tried: how
+22.04 job makes it, and checks that). Custom VSTs on, RESCAN, then restart (without it TraxVST is in LIST but not in a sound's plug-in list; Ian, 2 Jan 2027); LIST says why a plugin failed. Unknown until tried: how
 it shows 116 parameters, whether it sends its transport to plugins, and the CPU load.
 
 ### Circuit screens (0.2)
