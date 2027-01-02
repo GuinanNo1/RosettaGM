@@ -33,22 +33,6 @@ def do(tool, args=None, must=True):
     return out
 
 
-def squash(s):
-    return "".join(c for c in str(s).lower() if c.isalnum())
-
-
-def strings(x):
-    """Every string inside a reply."""
-    if isinstance(x, str):
-        yield x
-    elif isinstance(x, dict):
-        for v in x.values():
-            yield from strings(v)
-    elif isinstance(x, list):
-        for v in x:
-            yield from strings(v)
-
-
 def build(song, name, pack, discard):
     print("1. New project")
     do("new_project", {"discard_changes": True} if discard else None)
@@ -74,10 +58,10 @@ def build(song, name, pack, discard):
         do("set_note_settings", {**sound, "base_key": song["pad"][t]})
         if t:
             options = do("get_sound_routing", {**sound, "include_options": True})
-            to = next((s for s in strings(options.get("midi_output", options)) if "traxvst" in squash(s)), None)
+            to = [d["value"] for d in options["midi_output"]["destinations"] if d["value"] == "S1"]  # shown as "S1 - Synth 1"
             if not to:
-                sys.exit("TraxVST isn't in the MIDI destinations of " + track)
-            do("set_sound_routing", {**sound, "midi_output": {"destination": to, "channel": t + 1}})
+                sys.exit("Sound 1 isn't in the MIDI destinations of " + track)
+            do("set_sound_routing", {**sound, "midi_output": {"destination": to[0], "channel": t + 1}})
 
     scenes = sorted(song["scenes"], key=int)
     place = {}

@@ -36,7 +36,7 @@ def fake(tool, args=None, check_=True, **_):
     if tool == "list_groups": r = {"groups": [{"index": 0}]}
     elif tool == "set_parameters": pars.update({p["name"]: p["value"] for p in a["parameters"]})
     elif tool == "get_parameters": r = {"pages": [{"parameters": [{"name": "Keys play", "display": "Host's patterns" if pars.get("Keys play") == 1 else "?"}]}]}
-    elif tool == "get_sound_routing": r = {"midi_output": {"destination": "None", "destination_options": ["None", "S1- Trax VST"]}}
+    elif tool == "get_sound_routing": r = {"midi_output": {"destination": "None", "destinations": [{"label": "None", "value": "None"}, {"label": "S1 - Synth 1", "value": "S1"}]}}
     elif tool == "set_sound_routing": routes[a["sound_index"]] = (a["midi_output"]["destination"], a["midi_output"]["channel"])
     elif tool == "create_pattern": focus = a["pattern_index"]; pats[focus] = {"index": focus, "events": 0}; scenes = scenes or 1
     elif tool == "set_pattern": pats[a["pattern_index"]]["length_ticks"] = a["length_ticks"]
@@ -55,5 +55,5 @@ S.M.call = fake
 song = json.load(open(sys.argv[1])) if len(sys.argv) > 1 else {"project": 1, "bpm": 120, "order": [0, 2, 0], "pad": [60] * 4 + [1, 2, 3, 4],
     "scenes": {k: {"length": 3840, "tracks": [[[0, 240, 60, 100]]] + [[] for _ in range(3)] + [[[960 * i, 40, 2, 90] for i in range(4)]] + [[] for _ in range(3)]} for k in ("0", "2")}}
 S.build(song, "check", 1, False)
-assert routes == {t: ("S1- Trax VST", t + 1) for t in range(1, 8)} and len(sections) == len(song["order"]) and scenes == len(song["scenes"])
+assert routes == {t: ("S1", t + 1) for t in range(1, 8)} and len(sections) == len(song["order"]) and scenes == len(song["scenes"])
 print("ok", len(pats), "patterns,", sum(p["events"] for p in pats.values()), "notes,", len(S.LOG), "calls")
