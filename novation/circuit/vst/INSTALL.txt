@@ -1,4 +1,4 @@
-TraxVST 0.4.6, for testing (RosettaGM). Plays Circuit Tracks and Rhythm packs. Not affiliated with Novation.
+TraxVST 0.5.0, for testing (RosettaGM). Plays Circuit Tracks and Rhythm packs. Not affiliated with Novation.
 It was called CircuitVST before 0.3. Take the old CircuitVST files out: music programs see both as the same plugin.
 
 MAC (Apple or Intel)
