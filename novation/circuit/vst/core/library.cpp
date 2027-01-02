@@ -6,7 +6,7 @@
 
 namespace cvst {
 namespace fs = std::filesystem;
-constexpr size_t KEEP_MAX = 12u << 20;                 // the largest copy of a song kept in a host's project
+constexpr size_t KEEP_MAX = 32u << 20;                 // the largest copy of a song kept in a host's project: more than a full pack (Tracks about 19 MB of samples, Rhythm 21)
 static const char B64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 std::string toBase64(const Bytes& b) {
   std::string o; o.reserve((b.size() + 2) / 3 * 4);
@@ -80,7 +80,7 @@ bool Library::step() {
       if (path.empty()) q = readPack(BUILTIN_PACK, BUILTIN_PACK_SIZE, "");
       else try { q = readPackFile(path); } catch (const std::exception& e) { trouble = e.what(); }
       if (!q && savedIndex == wantIndex && !keep.empty()) {
-        try { const Bytes b = fromBase64(keep); q = readPack(b.data(), b.size(), path); message = "Pack file not found: playing the copy saved in this project."; } catch (const std::exception&) { q = nullptr; }
+        try { const Bytes b = fromBase64(keep); q = readPack(b.data(), b.size(), path); message = "Playing the copy saved in this project."; } catch (const std::exception&) { q = nullptr; }
       }
       if (q) p = q; else { message = trouble; if (!p) p = readPack(BUILTIN_PACK, BUILTIN_PACK_SIZE, ""); }
     }

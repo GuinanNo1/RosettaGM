@@ -1,7 +1,7 @@
 # TraxVST
 
 Plays Novation Circuit Tracks and Circuit Rhythm packs in a music program: a VST3 and CLAP plugin (and
-an Audio Unit on a Mac), with a windowless build for Maschine+. Version 0.5.0, for testing.
+an Audio Unit on a Mac), with a windowless build for Maschine+. Version 0.5.1, for testing.
 Called CircuitVST until 0.2.1; songs saved with that find this one.
 
 It is one plugin for both machines. Open a pack and its projects play in time with the host through the
@@ -41,6 +41,7 @@ Configure with `-DCVST_TESTS=ON`, then:
 
     node vst/tests/song_check.mjs <build>/dump_song <pack>...        # from novation/circuit/: same notes as the site
     <build>/engine_check <Tracks pack> <Rhythm pack>
+    <build>/host_notes <pack>: the same song as notes from a host's patterns, with recorded knob moves, against its own sequencer
     <build>/phaser_check: the phaser against its formula
     node vst/tests/fx_check.mjs <build>/fx_dump: the Rhythm's effects against RhythmDECK's code (from novation/circuit/)
     tests/vst3_params_check.cpp: the Maschine+ VST3 lists its own parameters first (compiled in the workflow)

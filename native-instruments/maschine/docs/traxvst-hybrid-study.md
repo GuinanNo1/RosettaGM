@@ -106,7 +106,7 @@ hits. The log shows all 16 Patterns and Scenes, the Timeline and the save as ask
 - **TraxVST 0.5.0:** "Keys play" has a third value, "Host's patterns". The Project's own sequencer is off, channels 1 to 8 are the tracks, a drum's note is its
   sample's slot (from 0), and the tempo is Maschine's. PANEL's steps still show the Project's own, not Maschine's. The plug-in window's own keys don't play drums in this mode.
 - **`novation/circuit/vst/tests/host_notes.cpp`** writes a Project's scenes as notes and checks them: Red Hot Car's 16 scenes come out within 0.01 dB of TraxVST's own sequencer.
-  It counts what isn't carried: recorded knob moves and chance. Red Hot Car has neither. Tracks packs only.
+  It counts what isn't carried: recorded knob moves and chance. Red Hot Car has neither. Since 0.5.1 it checks Rhythm packs and knob moves too; it still writes the file for Tracks packs only.
 - **`tools/mplus_traxvst_song.py`** (on Ian's Mac, MCP Server on) builds the song in a new project: TraxVST, names, routing, a Pattern and a Scene per Circuit scene, the Timeline.
   `tests/traxvst_song_check.py` runs it against a made-up Maschine with the real tools' argument lists. The log of a run is `traxvst-song-log.json`. Maschine names the MIDI destination "S1",
   not after the plug-in. `set_loop` sets the loop's range but leaves the loop off.
@@ -114,7 +114,10 @@ hits. The log shows all 16 Patterns and Scenes, the Timeline and the save as ask
 
 ## Next stage: start here
 
-State on 2 Jan 2027: the layout, the sound, the CPU load and editing in Maschine's own step mode all work on Ian's Maschine+ with one song. Ask Ian before starting; not asked for yet.
+**Started the same night (Ian: "start it"):** stage 1 and the Note, Velocity and Gate views are in TraxVST 0.5.1, with what stage 3 needs from the plug-in (Rhythm samples, knob moves, bigger saved songs):
+TraxVST handoff, "Maschine's own steps (0.5.1)". Left from stage 2: macro locks and Chance.
+
+State before it, on 2 Jan 2027: the layout, the sound, the CPU load and editing in Maschine's own step mode all work on Ian's Maschine+ with one song.
 
 1. **PANEL shows and edits Maschine's own steps** (the file is `novation/circuit/vst/maschine/`'s Lua page). In "Host's patterns" it should draw the steps of the focused Pattern for the
    chosen track instead of the Project's, and a pad should add or remove one. "What the page can do" says what is possible; the calls' names are in the project memory (traxvst-hybrid). They take the Sound, so TraxVST can stay in focus.

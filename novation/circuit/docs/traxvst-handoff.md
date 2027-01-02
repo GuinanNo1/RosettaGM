@@ -1,4 +1,7 @@
-# TraxVST: handoff (0.5.0 for testing, 2 Jan 2027)
+# TraxVST: handoff (0.5.1 for testing, 2 Jan 2027)
+
+**0.5.1** (untested on a Maschine+ when written): in "Host's patterns" PANEL shows and edits Maschine's own steps, with Note, Velocity and Gate views; Rhythm packs and recorded knob moves
+work from Maschine's Patterns; the song kept in a host's project may be 32 MB (was 12). See "Maschine's own steps (0.5.1)".
 
 **0.5.0** (plays Red Hot Car on Ian's Maschine+, 2 Jan) adds "Keys play: Host's patterns": the notes come from Maschine's Patterns and TraxVST's sequencer is off. Why, how and what is untested:
 `native-instruments/maschine/docs/traxvst-hybrid-study.md`, "The first song".
@@ -96,6 +99,27 @@ until they say so.
   the same. `tests/vst3_params_check.cpp` holds the built file to it, in the workflow. The other builds still list them as DPF does.
 - The page turns nothing until it has found Pack and Project, and says which version it needs.
 - Saying "press Play" in test steps isn't enough: without a pack there is no Project to play.
+
+### Maschine's own steps (0.5.1)
+
+Only with "Keys play: Host's patterns"; otherwise PANEL is as before. Code: "Maschine's own steps" in `maschine/TraxVSTPage.lua`.
+
+- **Steps (with the knobs as macros):** a pad on an empty step adds a note at once (the Sound's base key, the pad's velocity or Maschine's fixed one, one step long). A short press on a note removes it
+  (0.4 s or less). The 4-D encoder turns through the Pattern 16 steps at a time; pushing it follows the playhead or stops following.
+- **Note, Velocity, Gate (arrow right):** knob n is step n of eight. Pressing a pad in 9 to 16 gives those eight the knobs. With pads held, any knob changes all the held steps. Gate goes in sixths of a step. A drum's note is its sample's slot.
+- **Mixer, Project, Sounds:** the pads play their Sounds and choose the track, without leaving TraxVST.
+- Every new Maschine call is copied from how NI's own page scripts use it. A failed call stops that view only and the right screen says "Steps stopped, ...". Velocity isn't readable directly, so it is found by asking
+  Maschine whether a note is softer than a number (a binary search). Pitch and length are changed through Maschine's selection, so an edit changes what is selected in that Sound.
+- **Unknown until tried:** whether those selection edits work for a Sound other than the focused one (the page checks, and stops the view if not); whether selecting adds undo steps; whether the focused Pattern follows the Scene that plays; the knobs' speed.
+- Scenes are written out in full, so an edit changes one bar and not its repeats. Later: "change every repeat", macro locks, Chance.
+
+For hosts (and the Circuit2Maschine option), in "Host's patterns":
+
+- **Rhythm packs:** channels 1 to 8 are the tracks at the note's own pitch. A note held on channel 8 + t says which sample slot (note number, from 0) track t's hits play; with none held it is the Project's own sample for
+  that track. At one moment the slots' ends count first, then their starts, then the hits, whatever order the host sends.
+- **Recorded knob moves:** when Scene goes to 1-16 from another value while the host plays (or is there when it starts), that scene's moves play from that moment, on the nearest 16th if one is within 45 of 1440 ticks.
+  They start from the Project's saved knobs and go round at the scene's length. Back to 0 changes nothing; another scene or Stop ends them. A jump of the host's position starts the scene's moves again from there, so
+  starting Maschine in the middle of a Pattern plays them from their beginning. A sample hit takes the knobs of the scene's last hit on that track. Mutes, chance and notes stay the host's.
 
 ### Circuit screens (0.2)
 

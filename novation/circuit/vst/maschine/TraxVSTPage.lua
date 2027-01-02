@@ -4,7 +4,9 @@
 -- and fed with parameters follows Native Instruments' PanelPage.lua (Copyright (c) 2026 inMusic NI GmbH, Apache License 2.0).
 --
 -- The 8 buttons are the 8 tracks. The page arrows change the view: Macros and steps, Mixer, Project, Sounds.
--- The knobs are always the plug-in's own page of eight parameters (core/params.hpp has their order).
+-- The knobs are the plug-in's own page of eight parameters (core/params.hpp has their order).
+-- When the plug-in plays Maschine's Patterns, the steps are Maschine's own: the pads add and remove them, and three more
+-- views, Note, Velocity and Gate, put the steps on the knobs.
 -- Names, steps and scenes come from a text file the plug-in keeps up to date while its parameter "Screen link" is
 -- not 0 (core/screen.hpp). Without it the page still works, with plain names.
 ------------------------------------------------------------------------------------------------------------------------
@@ -12,6 +14,8 @@
 require "Scripts/Shared/Pages/PageMaschine"
 require "Scripts/Shared/Components/ScreenMaschine"
 require "Scripts/Shared/Helpers/MaschineHelper"
+require "Scripts/Shared/Helpers/StepHelper"
+require "Scripts/Shared/Helpers/LedHelper"
 
 local class = require 'Scripts/Shared/Helpers/classy'
 TraxVSTPage = class( 'TraxVSTPage', PageMaschine )
@@ -25,8 +29,9 @@ local FOLDERS = { "/dev/shm", "/tmp" }
 
 -- Pages of eight parameters, counted from the page that starts with "Pack"
 local PAGE_PROJECT, PAGE_MIXER, PAGE_KNOBS, PAGE_SOUNDS, PAGE_MUTES, PAGE_MORE = 0, 1, 2, 10, 11, 12
-local COLUMN_TRACK, COLUMN_LINK = 0, 3      -- on PAGE_MORE
+local COLUMN_TRACK, COLUMN_KEYS, COLUMN_LINK = 0, 1, 3      -- on PAGE_MORE
 local VIEWS = { "macros", "mixer", "project", "sounds" }
+local HOST_VIEWS = { "macros", "note", "velocity", "gate", "mixer", "project", "sounds" }     -- with Maschine's steps
 
 local ATTR_SKIN = NI.UTILS.Symbol("skin")
 local ATTR_FRAME = NI.UTILS.Symbol("frame")
@@ -107,6 +112,16 @@ function TraxVSTPage:__init(Controller)
     self.CvLiveText = nil
     self.CvMissing = 0
     self.CvLastLink = 0
+    self.CvEdit = nil             -- "note", "velocity" or "gate" over a track's macros
+    self.CvTrack = 1
+    self.CvHost = false           -- Maschine's own steps are in use
+    self.CvSteps = nil            -- the 16 in view
+    self.CvStepPage = 0
+    self.CvRow = 0                -- which eight the knobs stand for
+    self.CvFollow = true          -- the steps follow the playing position
+    self.CvHeld = {}
+    self.CvTurns = {}
+    self.CvBroken = {}
 
     self:setupScreen()
 
@@ -416,6 +431,427 @@ function TraxVSTPage:cvReadFile()
 end
 
 ------------------------------------------------------------------------------------------------------------------------
+-- Maschine's own steps (TraxVST's "Keys play: Host's patterns")
+--
+-- The Pattern in focus, on the Sound with the track's number: Sound 1 is TraxVST, Sounds 2 to 8 send their notes to it.
+-- Every call here is made as Native Instruments' own step pages make it (StepHelper, EventsHelper, Jam's StepPage), and
+-- never with an empty Pattern, Sound or Sequence: a wrong call can crash Maschine itself, which no pcall catches.
+-- Nothing of Maschine's is kept from one timer tick to the next.
+------------------------------------------------------------------------------------------------------------------------
+
+local STEP = NI.UTILS.TICKS_PER_QUARTER / 4     -- always sixteenths, whatever Maschine's grid is
+local ANY_NOTE = CONST_INVALID_NOTE
+local HOLD_TICKS = 20                           -- a pad held longer than this (0.4 s) doesn't remove its step
+local EDITS = { note = true, velocity = true, gate = true }
+local PALETTE = {                               -- pad colours from Maschine's palette, near the page's own
+    tracks = { 13, 6, 3, 3, 1, 1, 1, 1 },
+    rhythm = { 1, 3, 4, 8, 9, 11, 13, 14 } }
+
+function TraxVSTPage:cvHostMode()
+    local Param = self:cvParameter(PAGE_MORE, COLUMN_KEYS)
+    return Param ~= nil and normalized(Param) > 0.75
+end
+
+-- The Pattern and the track's Sound, looked up anew for each use. nil when one is missing.
+function TraxVSTPage:cvPattern(Track)
+
+    local Group = NI.DATA.StateHelper.getFocusGroup(App)
+    local Pattern = Group and NI.DATA.StateHelper.getFocusEventPattern(App)
+    local Sounds = Pattern and Group:getSounds()
+    local Sound = Sounds and Sounds:at(Track - 1)
+    if not Sound then
+        return nil
+    end
+    local Begin = NI.DATA.StateHelper.getFocusPatternActiveRangeBegin(App)
+    local First = math.ceil(Begin / STEP) * STEP
+    local Count = math.ceil((NI.DATA.StateHelper.getFocusPatternLength(App) - (First - Begin)) / STEP)
+    return { Group = Group, Pattern = Pattern, Sound = Sound, First = First, Count = Count, Name = Pattern:getNameParameter():getValue() }
+
+end
+
+local function stepTime(At, Step) return At.First + (Step - 1) * STEP end
+
+local function hasNotes(At, Step, Note)
+    local Events = NI.DATA.EventPatternAccess.getSoundNoteEvents(At.Pattern, At.Sound, stepTime(At, Step), STEP - 1, Note or ANY_NOTE)
+    return Events ~= nil and not Events:empty()
+end
+
+-- Maschine doesn't say how hard a note is, only whether one is softer than a number
+local function readVelocity(At, Step)
+
+    local Low, High = 0, 127
+    while Low < High do
+        local Middle = math.floor((Low + High) / 2)
+        if NI.DATA.EventPatternTools.anyNoteEventHasLessVelocity(At.Pattern, At.Sound, stepTime(At, Step), STEP - 1, ANY_NOTE, Middle + 1) then
+            High = Middle
+        else
+            Low = Middle + 1
+        end
+    end
+    return Low
+
+end
+
+-- The step's notes, lowest first
+local function readNotes(At, Step)
+
+    local Tools = NI.DATA.EventPatternTools
+    local Sequence = At.Pattern:getSoundSequence(At.Sound)
+    local Notes, From, Condition = {}, 0, Tools.COND_GREATER_EQUAL
+    while Sequence and #Notes < 6 do
+        local Event = Tools.getNoteEventByNote(Sequence, stepTime(At, Step), stepTime(At, Step) + STEP - 1, From, false, Condition)
+        local Note = Event and Event:getNote()
+        if not Note or Note < From or (Condition == Tools.COND_GREATER and Note == From) then
+            break
+        end
+        -- a note that only reaches in from an earlier step isn't this step's
+        if hasNotes(At, Step, Note) then
+            Notes[#Notes + 1] = Note
+        end
+        From, Condition = Note, Tools.COND_GREATER
+    end
+    return Notes
+
+end
+
+-- Maschine tells and changes a length only for selected notes. Does Function with the notes of some steps selected.
+local function withSelected(At, FirstStep, LastStep, Function)
+
+    local Tools = NI.DATA.EventPatternTools
+    local Sequence = At.Pattern:getSoundSequence(At.Sound)
+    if not Sequence then
+        return
+    end
+    Tools.deselectAllEvents(App, At.Pattern, At.Group)
+    Tools.selectNoteEventsInTime(App, Sequence, stepTime(At, FirstStep), stepTime(At, LastStep) + STEP - 1)
+    local Result = Function(Sequence, Tools)
+    Tools.deselectAllEvents(App, At.Pattern, At.Group)
+    return Result
+
+end
+
+local function readLength(At, Step, Sequence)
+    return NI.DATA.SequenceAlgorithms.getFirstSelectedNoteEventInRangeLength(Sequence, stepTime(At, Step), stepTime(At, Step) + STEP - 1)
+end
+
+------------------------------------------------------------------------------------------------------------------------
+
+-- An error in one of the step views switches off that view, not the page
+function TraxVSTPage:cvTry(What, Function)
+
+    if self.CvBroken[What] then
+        return
+    end
+    local Ok, Error = pcall(Function)
+    if not Ok then
+        self.CvBroken[What] = string.gsub(tostring(Error), "^.-:(%d+:)", "%1")
+        print("TraxVSTPage, "..What..": "..tostring(Error))
+    end
+
+end
+
+-- Reads the 16 steps in view. self.CvSteps stays nil when TraxVST plays its own Project or there is no Pattern.
+function TraxVSTPage:cvReadSteps(View, Track)
+
+    self.CvHost = self:cvHostMode() and not self.CvBroken.steps
+    -- SHIFT and pad 1 or 2 undo and redo: read everything again after it
+    local Shift = self.Controller:getShiftPressed()
+    if self.CvShift and not Shift then
+        self.CvHitsKey = nil
+    end
+    self.CvShift = Shift
+    local At = self.CvHost and (View == "macros" or EDITS[View]) and self:cvPattern(Track)
+    if not At then
+        self.CvSteps, self.CvHitsKey = nil, nil
+        return
+    end
+
+    local Pages = math.max(1, math.ceil(At.Count / 16))
+    local Now = nil
+    if App:getWorkspace():getPlayingParameter():getValue() then
+        local Position = NI.DATA.TransportAccess.calcPatternPosition(App)
+        if Position ~= NPOS then
+            Now = math.floor((Position - At.First) / STEP) + 1
+        end
+    end
+    if self.CvFollow and Now and Now >= 1 and next(self.CvHeld) == nil then
+        self.CvStepPage = math.floor((Now - 1) / 16)
+    end
+    self.CvStepPage = math.max(0, math.min(Pages - 1, self.CvStepPage))
+
+    local From, Hits = self.CvStepPage * 16, {}
+    for Index = 1, 16 do
+        Hits[Index] = From + Index > At.Count and "-" or hasNotes(At, From + Index) and "x" or "."
+    end
+    local Key = table.concat({ At.Name, At.Count, From, Track }, "/")
+    local HitsKey = Key..table.concat(Hits)
+    local Same = self.CvSteps and self.CvSteps.Key == Key
+    self.CvSteps = { Key = Key, Hits = Hits, From = From, Count = At.Count, Name = At.Name, Now = Now and Now - From or 0,
+        Values = Same and self.CvSteps.View == View and self.CvSteps.Values or {}, View = View }
+
+    if EDITS[View] then
+        self:cvTry(View, function()
+            self:cvEditSteps(At, View, Key)
+            self:cvReadValues(At, View, HitsKey..View)
+        end)
+    end
+
+end
+
+-- What the 16 steps hold: all of them when the picture changed, otherwise one each time, for changes made elsewhere
+function TraxVSTPage:cvReadValues(At, View, HitsKey)
+
+    local Steps = self.CvSteps
+    local All = HitsKey ~= self.CvHitsKey
+    self.CvHitsKey = HitsKey
+
+    if View == "gate" then
+        if All then
+            withSelected(At, Steps.From + 1, math.min(Steps.From + 16, At.Count), function(Sequence)
+                for Index = 1, 16 do
+                    Steps.Values[Index] = Steps.Hits[Index] == "x" and readLength(At, Steps.From + Index, Sequence) or nil
+                end
+            end)
+        end
+        return
+    end
+
+    self.CvTurn = (self.CvTurn or 0) % 16 + 1
+    for Index = 1, 16 do
+        if All or Index == self.CvTurn then
+            local Read = View == "note" and readNotes or readVelocity
+            Steps.Values[Index] = Steps.Hits[Index] == "x" and Read(At, Steps.From + Index) or nil
+        end
+    end
+
+end
+
+-- Gives the turned knobs' movements to the steps. Gathered until here, so that a fast turn isn't a hundred changes.
+function TraxVSTPage:cvEditSteps(At, View, Key)
+
+    local Turns = self.CvTurns
+    self.CvTurns = {}
+    if self.CvTurnsFor ~= View..Key then
+        return
+    end
+
+    local Unit = View == "note" and 0.05 or View == "velocity" and 0.01 or 0.03     -- of a whole turn of the knob
+    for Index, Turned in pairs(Turns) do
+        local Whole = Turned > 0 and math.floor(Turned / Unit + 0.0001) or math.ceil(Turned / Unit - 0.0001)
+        self.CvTurns[Index] = Turned - Whole * Unit
+        local Step = self.CvSteps.From + Index
+        if Whole ~= 0 and self.CvSteps.Hits[Index] == "x" then
+            self:cvEditStep(At, View, Index, Step, Whole)
+        end
+    end
+
+end
+
+function TraxVSTPage:cvEditStep(At, View, Index, Step, Steps)
+
+    local Values = self.CvSteps.Values
+
+    if View == "velocity" then
+        local Velocity = math.max(1, math.min(127, readVelocity(At, Step) + Steps))
+        NI.DATA.EventPatternTools.setNoteEventsVelocity(App, At.Pattern, At.Sound, stepTime(At, Step), STEP - 1, ANY_NOTE, Velocity)
+        Values[Index] = readVelocity(At, Step)
+        return
+    end
+
+    local Notes = View == "note" and readNotes(At, Step) or nil
+    local Done = withSelected(At, Step, Step, function(Sequence, Tools)
+        -- if Maschine selects nothing here, change nothing: it would be somebody else's notes
+        if Tools.getNumSelectedNoteEventsInPatternRange(App) < 1 then
+            return false
+        end
+        if Notes then
+            local Top = self:cvIsDrum(self.CvTrack) and 63 or 127
+            local Delta = #Notes == 0 and 0 or math.max(-Notes[1], math.min(Top - Notes[#Notes], Steps))
+            if Delta ~= 0 then
+                Tools.modifySelectedNoteEventsPitch(App, Delta)
+            end
+        else
+            local Length = readLength(At, Step, Sequence)
+            local Sixth = STEP / 6
+            -- as on the Circuit, in sixths of a step, from 1/6 to 16 steps
+            local New = math.max(Sixth, math.min(16 * STEP, (math.floor(Length / Sixth + 0.5) + Steps) * Sixth))
+            if New ~= Length then
+                Tools.modifySelectedNoteEventsLength(App, New - Length)
+            end
+            Values[Index] = readLength(At, Step, Sequence)
+        end
+        return true
+    end)
+    if not Done then
+        error("0: Maschine didn't select the step")
+    end
+    if Notes then
+        Values[Index] = readNotes(At, Step)
+    end
+
+end
+
+function TraxVSTPage:cvIsDrum(Track)
+    return (self.CvHead or {}).kind ~= "rhythm" and Track >= 5
+end
+
+-- What a step's value looks like: text, and where its knob points
+function TraxVSTPage:cvStepValue(View, Track, Value)
+
+    if View == "velocity" then
+        return tostring(Value), Value / 127
+    elseif View == "gate" then
+        local Steps = Value / STEP
+        return (string.gsub(string.gsub(string.format("%.2f", Steps), "0+$", ""), "%.$", "")), math.sqrt(math.min(1, Steps / 16))
+    elseif self:cvIsDrum(Track) then
+        return "Smp "..(Value[1] + 1), Value[1] / 63
+    end
+    local Song = NI.DATA.StateHelper.getFocusSong(App)
+    local Text = Song and Song:getNoteToString(Value[1]) or tostring(Value[1])
+    return #Value > 1 and Text.." +"..(#Value - 1) or Text, Value[1] / 127
+
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Pads, knobs and wheel in the step views
+------------------------------------------------------------------------------------------------------------------------
+
+-- Who gets the pads and the knobs. Set only when it changes, so that Maschine's own pages on top keep theirs.
+function TraxVSTPage:cvSetModes()
+
+    local Pads = self.CvSteps and NI.HW.PAD_MODE_NONE or NI.HW.PAD_MODE_SOUND       -- NONE: only the page hears them
+    if NI.HW.FEATURE.PADS and Pads ~= self.CvPadMode then
+        self.CvPadMode = Pads
+        self.CvHeld = {}
+        NHLController:setPadMode(Pads)
+    end
+    local Knobs = self.CvSteps and EDITS[self.CvSteps.View] and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL
+    if Knobs ~= self.CvKnobMode then
+        self.CvKnobMode = Knobs
+        NHLController:setEncoderMode(Knobs)
+    end
+
+end
+
+function TraxVSTPage:onPadEvent(PadIndex, Trigger, PadValue)
+
+    if self.CvFailed or not self.CvHost then
+        return PageMaschine.onPadEvent(self, PadIndex, Trigger, PadValue)
+    end
+
+    self:cvGuarded(function()
+        if not self.CvSteps then
+            -- the pad plays its Sound. Choosing that Sound, as Maschine would, leaves TraxVST: choose the track instead.
+            if Trigger and PadIndex <= 8 then
+                self:cvChooseTrack(PadIndex)
+            end
+        else
+            self:cvTry("steps", function() self:cvStepPad(PadIndex, Trigger, PadValue) end)
+        end
+    end)
+    return true
+
+end
+
+function TraxVSTPage:cvStepPad(Index, Trigger, PadValue)
+
+    local Held = self.CvHeld[Index]
+    self.CvHeld[Index] = nil
+    local At = self:cvPattern(self.CvTrack)
+    if not At then
+        return
+    end
+
+    if Trigger then
+        local Step = self.CvSteps.From + Index
+        if Step > At.Count or self.Controller:getShiftPressed() then
+            return
+        end
+        self.CvFollow = false                   -- stay where the editing is
+        self.CvRow = Index > 8 and 1 or 0
+        Held = { Step = Step, Since = self.CvTicks }
+        if self.CvSteps.View == "macros" and not hasNotes(At, Step) then
+            local Velocity = StepHelper.isFixedVelocity() and StepHelper.getFixedVelocityValue()
+                or math.max(1, math.min(127, math.floor(PadValue * 128)))
+            NI.DATA.EventPatternAccess.insertSoundEventStepMode(App, At.Pattern, At.Sound, stepTime(At, Step),
+                At.Sound:getBaseKeyParameter():getValue(), Velocity, STEP)
+            Held.Added = true
+        end
+        self.CvHeld[Index] = Held
+    elseif Held and not Held.Added and self.CvSteps.View == "macros" and self.CvTicks - Held.Since <= HOLD_TICKS and Held.Step <= At.Count then
+        local Events = NI.DATA.EventPatternAccess.getSoundNoteEvents(At.Pattern, At.Sound, stepTime(At, Held.Step), STEP - 1, ANY_NOTE)
+        if Events and not Events:empty() then
+            NI.DATA.EventPatternAccess.removeSoundEventsStepMode(App, At.Pattern, At.Sound, Events)
+        end
+    end
+
+end
+
+function TraxVSTPage:onScreenEncoder(KnobIdx, EncoderInc)
+
+    local Steps = self.CvSteps
+    if self.CvFailed or not Steps or not EDITS[Steps.View] then
+        return PageMaschine.onScreenEncoder(self, KnobIdx, EncoderInc)
+    end
+
+    local For = Steps.View..Steps.Key
+    if self.CvTurnsFor ~= For then
+        self.CvTurns, self.CvTurnsFor = {}, For
+    end
+    -- held pads: any knob turns them all. None held: knob 1 is the first step of the row, and so on.
+    local Indexes = {}
+    for Index in pairs(self.CvHeld) do
+        Indexes[#Indexes + 1] = Index
+    end
+    if #Indexes == 0 then
+        Indexes[1] = self.CvRow * 8 + KnobIdx
+    end
+    for _, Index in ipairs(Indexes) do
+        local Before = self.CvTurns[Index] or 0
+        self.CvTurns[Index] = (Before * EncoderInc < 0 and 0 or Before) + EncoderInc
+    end
+
+end
+
+function TraxVSTPage:onWheel(Inc)
+
+    if self.CvFailed or not self.CvSteps or NHLController:getJogWheelMode() ~= NI.HW.JOGWHEEL_MODE_DEFAULT or self.Controller:getShiftPressed() then
+        return false
+    end
+    self.CvFollow = false
+    self.CvStepPage = math.max(0, self.CvStepPage + (Inc > 0 and 1 or -1))      -- the upper end is checked when reading
+    return true
+
+end
+
+function TraxVSTPage:onWheelButton(Pressed)
+
+    if self.CvFailed or not self.CvSteps then
+        return false
+    end
+    if Pressed then
+        self.CvFollow = not self.CvFollow
+    end
+    return true
+
+end
+
+function TraxVSTPage:updatePadLEDs()
+
+    local Steps = self.CvSteps
+    if self.CvFailed or not Steps then
+        return PageMaschine.updatePadLEDs(self)
+    end
+    self:cvGuarded(function()
+        local Color = PALETTE[self.CvSkin or "tracks"][self.CvTrack]
+        LEDHelper.updateLEDsWithFunctor(self.Controller.PAD_LEDS, 0,
+            function(Index) return Steps.Hits[Index] == "x" or (Index == Steps.Now and Steps.Hits[Index] ~= "-"), Steps.Hits[Index] ~= "-" end,
+            function(Index) return Index == Steps.Now and LEDColors.WHITE or Color end)
+    end)
+
+end
+
+------------------------------------------------------------------------------------------------------------------------
 -- Drawing
 ------------------------------------------------------------------------------------------------------------------------
 
@@ -425,7 +861,7 @@ function TraxVSTPage:cvView()
 
     local Page = self:cvPage()
     if Page >= PAGE_KNOBS and Page < PAGE_SOUNDS then
-        return "macros", Page - PAGE_KNOBS + 1
+        return self.CvEdit or "macros", Page - PAGE_KNOBS + 1
     end
     local Param = self:cvParameter(PAGE_MORE, COLUMN_TRACK)
     local Track = Param and whole(normalized(Param) * 7) + 1 or 1
@@ -468,7 +904,17 @@ function TraxVSTPage:cvDrawKnobs(View, Track, Params)
         local Param = Params[Index]
         local At = Param and normalized(Param) or 0
 
-        if not Param then
+        if EDITS[View] then
+            local Steps, Step = self.CvSteps, self.CvRow * 8 + Index
+            local Value = Steps and Steps.View == View and Steps.Values[Step]
+            if Value then
+                local Text, Points = self:cvStepValue(View, Track, Value)
+                self:cvKnob(Index, "Step "..(Steps.From + Step), Text, Points, "t"..Track)
+            else
+                self:cvKnob(Index, nil)
+            end
+
+        elseif not Param then
             self:cvKnob(Index, nil)
 
         elseif View == "macros" then
@@ -543,6 +989,11 @@ end
 
 function TraxVSTPage:cvDrawPads(View, Track)
 
+    if self.CvSteps then
+        self:cvDrawSteps(View, Track)
+        return
+    end
+
     local Head, Live = self.CvHead, self.CvLive
     local Steps = View == "macros"
     local First = Steps and 16 * (tonumber(Live.page) or 0) or 0
@@ -568,6 +1019,27 @@ function TraxVSTPage:cvDrawPads(View, Track)
     end
 
 end
+
+-- Maschine's own steps, with their values in the views that change those
+function TraxVSTPage:cvDrawSteps(View, Track)
+
+    local Steps = self.CvSteps
+    for Index = 1, 16 do
+        local Mark = Steps.Hits[Index]
+        local State = Mark == "x" and 2 or Mark == "." and 1 or 0
+        if State > 0 and (Index == Steps.Now or self.CvHeld[Index]) then
+            State = State == 2 and 4 or 3
+        end
+        local Value = EDITS[View] and Steps.Values[Index]
+        self:cvLook("Pad"..Index, ATTR_SKIN, "Skin", self.CvSkin)
+        self:cvLook("Pad"..Index, ATTR_FRAME, "Frame", "f"..((Track - 1) * 5 + State))
+        self:cvLook("PadText"..Index, ATTR_INK, "Ink", (State == 2 or State == 4) and "dark" or State == 0 and "dim" or "light")
+        self:cvText("PadText"..Index, Value and self:cvStepValue(View, Track, Value) or tostring(Steps.From + Index))
+    end
+
+end
+
+local EDIT_NAMES = { note = "Note", velocity = "Velocity", gate = "Gate, in steps" }
 
 function TraxVSTPage:cvDraw()
 
@@ -599,6 +1071,20 @@ function TraxVSTPage:cvDraw()
             Right = Right.."    Bar "..Live.bar
         end
     end
+    local Steps, Broken = self.CvSteps, self.CvBroken[EDITS[View] and View or "steps"]
+    if EDITS[View] then
+        Title = self:cvIsDrum(Track) and View == "note" and "Sample" or EDIT_NAMES[View]
+        Title = Title..(Steps and ": knobs, steps "..(Steps.From + self.CvRow * 8 + 1).." to "..(Steps.From + self.CvRow * 8 + 8) or "")
+    end
+    if Steps then
+        Right = string.format("%s    Steps %d to %d of %d%s", clip(Steps.Name, 20), Steps.From + 1, math.min(Steps.From + 16, Steps.Count), Steps.Count,
+            self.CvFollow and "    Follow" or "")
+    elseif self.CvHost and (EDITS[View] or View == "macros") then
+        Right = "No Pattern here"
+    end
+    if Broken then
+        Right = "Steps stopped, "..Broken
+    end
     self:cvText("Info1", clip(Title, 52))
     self:cvText("Info2", clip(Right, 56))
 
@@ -623,6 +1109,9 @@ function TraxVSTPage:onShow(Show)
             self.CvLink = nil
             self.CvBaseFound = false
             self.CvLooked = false
+            self.CvEdit, self.CvSteps, self.CvHost = nil, nil, false
+            self.CvHeld, self.CvTurns, self.CvBroken = {}, {}, {}
+            self.CvPadMode, self.CvKnobMode, self.CvFollow = NI.HW.PAD_MODE_SOUND, NI.HW.ENC_MODE_CONTROL, true
             self.CvStarted = false      -- the timer does the rest, once Maschine has finished opening the page
             self:cvPlaceWidgets()
             self.ParameterHandler.PrevNextPageFunc = function(Inc)
@@ -647,6 +1136,7 @@ function TraxVSTPage:onShow(Show)
         end)
         self.CvGoals = {}
         self.CvLink = nil
+        self.CvSteps, self.CvHost, self.CvHeld = nil, false, {}
 
     end
 
@@ -661,14 +1151,22 @@ function TraxVSTPage:cvChangeView(Inc)
     end
 
     local View, Track = self:cvView()
-    local At = 1
-    for Index, Name in ipairs(VIEWS) do
+    local Views = self.CvHost and HOST_VIEWS or VIEWS
+    local At = math.max(1, math.min(#Views, self:cvPlaceOf(View) + (Inc > 0 and 1 or -1)))
+    local New = Views[At]
+    self.CvEdit = EDITS[New] and New or nil
+    self:cvGoToPage(New == "mixer" and PAGE_MIXER or New == "project" and PAGE_PROJECT or New == "sounds" and PAGE_SOUNDS or PAGE_KNOBS + Track - 1)
+
+end
+
+function TraxVSTPage:cvPlaceOf(View)
+
+    for Index, Name in ipairs(self.CvHost and HOST_VIEWS or VIEWS) do
         if Name == View then
-            At = Index
+            return Index
         end
     end
-    At = math.max(1, math.min(#VIEWS, At + (Inc > 0 and 1 or -1)))
-    self:cvGoToPage(({ PAGE_KNOBS + Track - 1, PAGE_MIXER, PAGE_PROJECT, PAGE_SOUNDS })[At])
+    return 1
 
 end
 
@@ -708,18 +1206,11 @@ function TraxVSTPage:updateParameters(ForceUpdate)
 
     local Params = self:cvCollectParameters()
     local At = 1
-    self:cvGuarded(function()
-        local View = self:cvView()
-        for Index, Name in ipairs(VIEWS) do
-            if Name == View then
-                At = Index
-            end
-        end
-    end)
-    self.ParameterHandler.NumPages = #VIEWS
+    self:cvGuarded(function() At = self:cvPlaceOf((self:cvView())) end)
+    self.ParameterHandler.NumPages = self.CvHost and #HOST_VIEWS or #VIEWS
     self.ParameterHandler.PageIndex = At
     self.ParameterHandler:setParameters(Params, true)
-    self.Controller.CapacitiveList:assignParametersToCaps(Params)
+    self.Controller.CapacitiveList:assignParametersToCaps(self.CvEdit and {} or Params)
 
     self:cvGuarded(function() self:cvDraw() end)
 
@@ -767,6 +1258,16 @@ function TraxVSTPage:onControllerTimer()
         self.CvStarted = true
         self:cvFollowGoals()
         self:cvReadFile()
+        View, Track = self:cvView()
+        self.CvTrack = Track
+        self:cvTry("steps", function() self:cvReadSteps(View, Track) end)
+        if self.CvBroken.steps then
+            self.CvSteps, self.CvHost = nil, false
+        end
+        if not self.CvHost then
+            self.CvEdit = nil
+        end
+        self:cvSetModes()
         local Params = self:cvCollectParameters()
         for Index = 1, 8 do
             self.ParameterHandler.Parameters[Index] = Params[Index]
@@ -796,13 +1297,20 @@ function TraxVSTPage:onScreenButton(Index, Pressed)
                 self:cvSetParameter(PAGE_MUTES, Index - 1, normalized(Param) > 0.5 and 0 or 1)
             end
         else
-            self:cvSetParameter(PAGE_MORE, COLUMN_TRACK, (Index - 1) / 7)
-            if View == "macros" and self.CvBaseFound then
-                self:cvGoToPage(PAGE_KNOBS + Index - 1)
-            end
+            self:cvChooseTrack(Index)
         end
         self:cvDraw()
     end)
+
+end
+
+function TraxVSTPage:cvChooseTrack(Track)
+
+    local View = self:cvView()
+    self:cvSetParameter(PAGE_MORE, COLUMN_TRACK, (Track - 1) / 7)
+    if (View == "macros" or EDITS[View]) and self.CvBaseFound then
+        self:cvGoToPage(PAGE_KNOBS + Track - 1)
+    end
 
 end
 
