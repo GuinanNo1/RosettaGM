@@ -236,23 +236,24 @@ end
 -- Pages of parameters, and parameters that aren't on a knob
 ------------------------------------------------------------------------------------------------------------------------
 
--- Which page starts with "Pack": the first one, unless this Maschine lists other parameters before the plug-in's own
+-- Which page starts with "Pack": the first one, unless this Maschine lists other parameters before the plug-in's own.
+-- TraxVST before 0.4.5 had 2080 MIDI controllers there, and Maschine didn't get past them.
 function TraxVSTPage:cvFindBase(Module)
 
-    self.CvBaseFound = true
-    self.CvBase = 0
     for Page = 0, math.min(400, Module:getNumPages(0)) - 1 do
         if parameterName(Module:getParameter(0, Page, 0)) == "Pack" and parameterName(Module:getParameter(0, Page, 1)) == "Project" then
             self.CvBase = Page
+            self.CvBaseFound = true
             return
         end
     end
 
 end
 
+-- nil until the plug-in's own parameters are found: never turn somebody else's
 function TraxVSTPage:cvParameter(Page, Column)
 
-    local Module = focusModule()
+    local Module = self.CvBaseFound and focusModule()
     return Module and Module:getParameter(0, self.CvBase + Page, Column) or nil
 
 end
@@ -570,6 +571,10 @@ end
 
 function TraxVSTPage:cvDraw()
 
+    if not self.CvBaseFound then
+        return
+    end
+
     local View, Track = self:cvView()
     if not View then
         return
@@ -617,6 +622,7 @@ function TraxVSTPage:onShow(Show)
             self.CvLinkRetries = 0
             self.CvLink = nil
             self.CvBaseFound = false
+            self.CvLooked = false
             self.CvStarted = false      -- the timer does the rest, once Maschine has finished opening the page
             self:cvPlaceWidgets()
             self.ParameterHandler.PrevNextPageFunc = function(Inc)
@@ -649,6 +655,10 @@ function TraxVSTPage:onShow(Show)
 end
 
 function TraxVSTPage:cvChangeView(Inc)
+
+    if not self.CvBaseFound then
+        return
+    end
 
     local View, Track = self:cvView()
     local At = 1
@@ -734,7 +744,15 @@ function TraxVSTPage:onControllerTimer()
         end
 
         if not self.CvBaseFound then
-            self:cvFindBase(focusModule())
+            if self.CvTicks % 50 == 0 or not self.CvLooked then
+                self.CvLooked = true
+                self:cvFindBase(focusModule())
+            end
+            if not self.CvBaseFound then
+                self:cvText("Info1", "Maschine doesn't list TraxVST's knobs")
+                self:cvText("Info2", "Install TraxVST 0.4.5 or later")
+                return
+            end
         end
         if not self.CvLink then
             self:cvNewLink()
@@ -779,7 +797,7 @@ function TraxVSTPage:onScreenButton(Index, Pressed)
             end
         else
             self:cvSetParameter(PAGE_MORE, COLUMN_TRACK, (Index - 1) / 7)
-            if View == "macros" then
+            if View == "macros" and self.CvBaseFound then
                 self:cvGoToPage(PAGE_KNOBS + Index - 1)
             end
         end

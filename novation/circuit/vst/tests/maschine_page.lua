@@ -27,7 +27,8 @@ local function set(p, v)
     if v ~= p.v then p.v = v; tell("set "..p.index.." "..string.format("%.6f", v)) end
 end
 local pages = HIDDEN + math.ceil(#params / 8)
-local function at(page, column) if page < HIDDEN then return { name = "CC "..column, v = 0 } end return params[(page - HIDDEN) * 8 + column + 1] end
+local old = false      -- as TraxVST before 0.4.5: only MIDI controllers in reach
+local function at(page, column) if old or page < HIDDEN then return { name = "CC "..column, v = 0 } end return params[(page - HIDDEN) * 8 + column + 1] end
 local focusPage, slotName, shift, popped, plugins = HIDDEN, "TraxVST", false, false, true
 local module = { getInfo = function() return { getId = function() return 7 end } end, getNumPages = function() return pages end,
     getParameter = function(_, group, page, column) assert(group == 0 and page >= 0 and page < pages and column >= 0 and column < 8); return at(page, column) end }
@@ -116,5 +117,7 @@ page.ParameterHandler.PrevNextPageFunc(1); settle(); shot("rhythm-mixer"); page.
 shift = true; settle(); ok(by("TabText1").text == "BACK", "SHIFT shows BACK"); button(1); ok(popped, "and leaves"); shift = false
 page:onShow(false); for _, x in ipairs(late) do set(x[1], x[1].v + x[2]) end; late = {}; if UNIT >= 0.001 then ok(find("Screen link").v == 0, "the plug-in may stop writing") end; wait(0.4)
 page:onShow(true); find("Screen link").v = 0; page.CvGoals = {}; tell("set 99 0"); wait(0.2); tick(10); ok(true, "no link: plain names"); 
+local turned = false; old = true; page:onShow(true); page:updateParameters(true); NI.DATA.ParameterAccess.addParameterWheelDelta = function() turned = true end
+tick(120); button(3); page.ParameterHandler.PrevNextPageFunc(1); tick(60); ok(by("Info2").text:match("0.4.5") and not turned, "says so when the knobs are out of reach, and turns nothing"); old = false; tick(60); ok(page.CvBaseFound, "goes on once they are there")
 slotName = "Something else"; popped = false; page:onControllerTimer(); page:onControllerTimer(); ok(popped and not Page.hasFocus(), "closes when another plug-in has the focus")
 host:close(); print(bad == 0 and "all passed" or bad.." FAILED"); os.exit(bad == 0 and 0 or 1)

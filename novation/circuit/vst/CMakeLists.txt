@@ -5,7 +5,7 @@ if(APPLE)
   set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "")
   set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")
 endif()
-project(TraxVST VERSION 0.4.4 LANGUAGES C CXX)
+project(TraxVST VERSION 0.4.5 LANGUAGES C CXX)
 option(CVST_HEADLESS "No window and no graphics libraries (Maschine+)" OFF)
 option(CVST_TESTS "Build the test programs" OFF)
 set(CVST_DPF "" CACHE PATH "A copy of DPF (github.com/DISTRHO/DPF, ISC licence); fetched when empty")
@@ -29,6 +29,34 @@ function(cvst_patch file old new)
   endif()
 endfunction()
 function(cvst_fix_dpf dir)
+  if(CVST_HEADLESS)
+    # Maschine+ shows parameters in the order they are listed, hidden or not, and DPF lists 2080 MIDI controllers (130 for
+    # each channel) first: TraxVST's own were out of reach. Here its own come first, then the four controllers it uses, on
+    # channel 1. The parameters' numbers (ids) stay.
+    set(f "${dir}/distrho/src/DistrhoPluginVST3.cpp")
+    cvst_patch("${f}" [==[        return fVst3ParameterCount;
+    }
+
+    v3_result getParameterInfo(const int32_t rindex, v3_param_info* const info) const noexcept
+    {
+        std::memset(info, 0, sizeof(v3_param_info));
+        DISTRHO_SAFE_ASSERT_RETURN(rindex >= 0, V3_INVALID_ARG);
+]==] [==[        return fParameterCount + 4;
+    }
+
+    v3_result getParameterInfo(const int32_t listed, v3_param_info* const info) const noexcept
+    {
+        std::memset(info, 0, sizeof(v3_param_info));
+        DISTRHO_SAFE_ASSERT_RETURN(listed >= 0 && listed < getParameterCount(), V3_INVALID_ARG);
+        static constexpr const int kUsedCCs[4] = { 64, 120, 123, 129 };     // sustain, sound off, notes off, pitch bend
+        const int32_t own = static_cast<int32_t>(fParameterCount);
+        const int32_t rindex = listed < own ? static_cast<int32_t>(kVst3InternalParameterCount) + listed
+                                            : static_cast<int32_t>(kVst3InternalParameterMidiCC_start) + kUsedCCs[listed - own];
+]==])
+    cvst_patch("${f}" [==[        *id = kVst3InternalParameterMidiCC_start + channel * 130 + cc;]==] [==[        if (channel != 0 || (cc != 64 && cc != 120 && cc != 123 && cc != 129))
+            return V3_FALSE;
+        *id = kVst3InternalParameterMidiCC_start + cc;]==])
+  endif()
   if(NOT APPLE)
     return()
   endif()

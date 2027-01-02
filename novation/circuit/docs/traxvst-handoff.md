@@ -1,4 +1,4 @@
-# TraxVST: handoff (0.4.4 for testing, 2 Jan 2027)
+# TraxVST: handoff (0.4.5 for testing, 2 Jan 2027)
 
 **Called CircuitVST until 0.2.1** (Ian, 27 Dec: it emulates a Novation device, so it shouldn't carry its name). Names: TraxVST is this
 plugin, TraxMOVE its engine on the Ableton Move, MiniTrax the FM-1 firmware. Beside the name write "Plays Circuit Tracks and Rhythm packs".
@@ -68,6 +68,15 @@ it shows 116 parameters, whether it sends its transport to plugins, and the CPU 
 - To look into another crash, before the Maschine+ is switched off: `ssh root@maschine-plus.local 'journalctl --no-pager --since ... --until ...'`.
   The start-up alone is over 5,000 lines, so give times (UTC), not a line count. NI's exported scripts are on Ian's Mac in
   `Documents/Claude/Maschine/panel-crash.tgz` (private: never in the repo); they show how each call is made.
+
+### Parameters out of reach (0.4.5, 2 Jan 2027; **not yet tried on the Maschine+**)
+
+- With PANEL open, Ian's photo showed "MIDI Ch. 1 CC 0" and so on where Pack and Project belong, and "Waiting for the plug-in". No pack could be picked.
+- DPF's VST3 lists 2080 hidden MIDI controllers before a plugin's own parameters. Maschine ignores "hidden", and doesn't reach past them.
+- `cvst_fix_dpf` (Maschine+ build only) lists TraxVST's own first, then only sustain, sound off, notes off and pitch bend on channel 1. Parameter ids are
+  the same. `tests/vst3_params_check.cpp` holds the built file to it, in the workflow. The other builds still list them as DPF does.
+- The page turns nothing until it has found Pack and Project, and says which version it needs.
+- Saying "press Play" in test steps isn't enough: without a pack there is no Project to play.
 
 ### Circuit screens (0.2)
 
