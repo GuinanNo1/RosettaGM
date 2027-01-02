@@ -8,14 +8,15 @@ import { writeZipDeflate } from '../../../../novation/circuit/js/vendor/zip.js';
 import { setupMode } from '../../../../novation/circuit/js/mode.js?v=20261203r2t';
 import { PPQ } from '../m2ms-core.js?v=20261224ls';
 import { PPQ as CPPQ } from '../../../../novation/circuit/js/song.js';
-import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION, planRenders, useRenders, rendersUsed, scaleWav } from '../c2ms-core.js?v=20261229br';
+import { analyse, arrange, buildProject, samplesUsed, soundsUsed, wavInfo, defaultName, safeName, GROUPS, MODES, VERSION, planRenders, useRenders, rendersUsed, scaleWav } from '../c2ms-core.js?v=20270102tx';
+import { arrangeTrax, traxEntry, buildTrax, TRAX_VERSION } from '../trax-core.js?v=20270102tx';
 import { renderJobs } from '../../../../novation/circuit/js/c2c/render.js?v=20261229br';
 import { gmFileForChoice, sample as gmSample } from '../m2mid/preview.js?v=20261207s';
 import { playNote, audio } from '../../../../teenage-engineering/ep/js/e2m/player.js?v=20261207m';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const state = { pack: null, file: '', entry: null, an: null, r: null, wavs: new Map(), muted: new Set(), progs: [], data: null, playing: null, zones: null, synthGm: new Set() };
+const state = { how: 'samples', pack: null, file: '', entry: null, an: null, r: null, wavs: new Map(), muted: new Set(), progs: [], data: null, playing: null, zones: null, synthGm: new Set() };
 const renderCache = new Map();
 let engine = null;
 const showSteps = (on) => document.querySelectorAll('.after-load').forEach((e) => { e.hidden = !on; });
@@ -31,6 +32,25 @@ function data() {
   return state.data;
 }
 data().catch(() => {});
+// TraxVST mode (trax-core.js): its template is fetched when it is picked
+function traxData() {
+  state.trax ??= Promise.all([
+    fetch('../data/trax-template.mxprj?v=20270102tx').then((r) => { if (!r.ok) throw new Error('template: ' + r.status); return r.arrayBuffer(); }),
+    fetch('../data/trax-plan.json?v=20270102tx').then((r) => r.json()),
+  ]).then(([t, plan]) => ({ template: new Uint8Array(t), plan })).catch((e) => { state.trax = null; throw e; });
+  return state.trax;
+}
+const trax = () => state.how === 'trax';
+const analysed = () => analyse(state.pack, trax() ? traxEntry(state.entry) : state.entry, orderOpts());
+const tag = (i) => (trax() ? i + 1 : GROUPS[i]);
+document.querySelectorAll('#how input').forEach((i) => i.addEventListener('change', () => {
+  state.how = document.querySelector('#how input:checked').value;
+  document.querySelector('main').classList.toggle('trax', trax());
+  if (trax()) traxData().catch(() => {});
+  if (state.entry) { state.cellMutes = new Set(); render(); }
+}));
+document.querySelector('#how input[value="samples"]').checked = true;   // a browser may keep the last choice on a reload
+$('#trax-version').textContent = TRAX_VERSION;
 const info = (slot) => wavInfo(state.wavs.get(slot));
 
 // ---------- Step 1: the pack ----------
@@ -106,7 +126,7 @@ const willRender = (t) => t.kind === 'synth' && !state.synthGm.has(t.index) && t
 
 function render() {
   stopAll();
-  const an = state.an = analyse(state.pack, state.entry, orderOpts());
+  const an = state.an = analysed();
   const r = state.r = arrange(an, info, { name: $('#name').value, zones: state.zones, progs: state.progs, cellMutes: state.cellMutes });
   $('#custom-row').hidden = $('#order').value !== 'custom';
   $('#source').innerHTML = `<dl class="r2e-summary">
@@ -116,18 +136,26 @@ function render() {
     <dt>Length</dt><dd>${Math.round(r.bars * 100) / 100} bars of 4/4, ${fmt(secsOf(r))}</dd></dl>`;
   $('#map tbody').innerHTML = r.groups.map((g, i) => {
     const t = g.track;
+    if (trax()) {
+      const real = t.kind === 'synth' ? `Patch <b>${esc(t.sound)}</b>` : t.kind === 'midi' ? '<span class="short">silent: no instrument of its own</span>'
+        : [...t.count.keys()].filter((s) => state.pack.samples[s]?.present).sort((a, b) => t.count.get(b) - t.count.get(a)).slice(0, 6).map((s) => esc(`${s + 1} ${state.pack.samples[s].name}`)).join(', ') || '<span class="short">no steps</span>';
+      const more = Math.max(0, t.count.size - 6);
+      return `<tr${g.notes.length ? '' : ' class="idle"'}><td>${g.notes.length ? `<button class="btn play" type="button" data-solo="${i}" title="Play this track on its own" aria-label="Play ${esc(t.label)}">▶</button>` : ''}</td>
+      <td><span class="gtag">${i + 1}</span></td><td>${esc(t.label)}</td><td>${real}${t.kind !== 'synth' && t.kind !== 'midi' && more ? ` <span class="short">and ${more} more</span>` : ''}</td>
+      <td>${t.gm ? 'Notes' : an.rhythm ? MODES[t.mode] : 'One Shot'}</td><td class="c-num">${g.notes.length}</td></tr>`;
+    }
     const samples = (g.blocks ?? []).map((b) => `${String(b.slot + 1).padStart(3, '0')} ${state.pack.samples[b.slot].name}`);
     if (g.gm) {
-      return `<tr${g.notes.length ? '' : ' class="idle"'}><td>${g.notes.length ? `<button class="btn play" type="button" data-solo="${i}" title="Play this group on its own" aria-label="Play group ${GROUPS[i]}">▶</button>` : ''}</td>
-      <td><span class="gtag">${GROUPS[i]}</span></td>
+      return `<tr${g.notes.length ? '' : ' class="idle"'}><td>${g.notes.length ? `<button class="btn play" type="button" data-solo="${i}" title="Play this track on its own" aria-label="Play ${esc(t.label)}">▶</button>` : ''}</td>
+      <td><span class="gtag">${tag(i)}</span></td>
       <td>${esc(t.label)}${t.kind === 'synth' ? ` <span class="short">${esc(t.sound)}</span>` : ''}</td>
       <td><span class="simple-only">${willRender(t) ? `Rendered from its patch <span class="short">(preview: MaschineGM ${esc(g.sound)})</span>` : `MaschineGM ${esc(g.sound)}`}</span><select class="adv" data-t="${i}" aria-label="Sound for ${esc(t.label)}">${soundOptions(g.prog, t.kind === 'synth', willRender(t))}</select>${willRender(t) ? `<span class="adv short"> preview plays MaschineGM ${esc(g.sound)}</span>` : ''}</td>
       <td>Notes</td>
       <td class="c-num">${g.notes.length}</td></tr>`;
     }
     const keys = (g.blocks ?? []).length > 1 ? ` <span class="short">(${g.blocks.map((b) => `${b.slot + 1}: root ${b.root}`).join(', ')})</span>` : '';
-    return `<tr${g.notes.length ? '' : ' class="idle"'}><td>${g.notes.length ? `<button class="btn play" type="button" data-solo="${i}" title="Play this group on its own" aria-label="Play group ${GROUPS[i]}">▶</button>` : ''}</td>
-      <td><span class="gtag">${GROUPS[i]}</span></td>
+    return `<tr${g.notes.length ? '' : ' class="idle"'}><td>${g.notes.length ? `<button class="btn play" type="button" data-solo="${i}" title="Play this track on its own" aria-label="Play ${esc(t.label)}">▶</button>` : ''}</td>
+      <td><span class="gtag">${tag(i)}</span></td>
       <td>${esc(t.label)}</td>
       <td>${samples.length ? esc(samples.join(', ')) : '<span class="short">no sample</span>'}<span class="adv">${keys}</span></td>
       <td>${MODES[t.mode]}</td>
@@ -144,7 +172,9 @@ function render() {
   $('#needed').innerHTML = need.map((n) => `<b>${esc(n)}</b>`).join(', ');
   $('#map tbody').querySelectorAll('[data-solo]').forEach((b) => b.addEventListener('click', () => play(b, Number(b.dataset.solo))));
   drawGrid();
-  $('#warnings').innerHTML = r.warnings.map((w) => `<li>${esc(w)}</li>`).join('');
+  const warnings = trax() ? arrangeTrax(an, { muted: state.muted, cellMutes: state.cellMutes }).warnings : r.warnings;
+  if (trax() && an.entry.byHand) warnings.push('This project has no scenes of its own: the patterns it was saved playing are Scene 1.');
+  $('#warnings').innerHTML = warnings.map((w) => `<li>${esc(w)}</li>`).join('');
   $('#time').textContent = `0:00 / ${fmt(secsOf(r))}`;
   $('#build-status').textContent = '';
 }
@@ -159,7 +189,8 @@ function drawGrid() {
   let html = '<div class="labels"><div class="row-label head">Scene</div><div class="row-label head">Bar</div>';
   r.groups.forEach((g, i) => {
     const off = state.muted.has(i);
-    html += `<div class="row-label"><button type="button" class="dot${off ? ' off' : ''}" style="--c:var(--mg${GROUPS[i]})" aria-pressed="${!off}" data-off="${i}" title="${off ? 'Unmute' : 'Mute'} group ${GROUPS[i]} everywhere (preview and project)"></button><span class="gtag">${GROUPS[i]}</span><span class="nm" title="${esc(g.track.label)}: ${esc(g.sound ?? '')}">${esc(g.track.label)}</span><span class="snd">${esc(g.sound ?? '')}</span><button type="button" class="solo" data-solo="${i}" title="Play this group on its own">S</button></div>`;
+    const snd = trax() && g.gm ? (g.track.kind === 'synth' ? g.track.sound : '') : g.sound ?? '';
+    html += `<div class="row-label"><button type="button" class="dot${off ? ' off' : ''}" style="--c:var(--mg${GROUPS[i]})" aria-pressed="${!off}" data-off="${i}" title="${off ? 'Unmute' : 'Mute'} ${esc(g.track.label)} everywhere (preview and project)"></button><span class="gtag">${tag(i)}</span><span class="nm" title="${esc(g.track.label)}: ${esc(snd)}">${esc(g.track.label)}</span><span class="snd">${esc(snd)}</span><button type="button" class="solo" data-solo="${i}" title="Play this track on its own">S</button></div>`;
   });
   html += '</div>';
   an.sections.forEach((sc, si) => {
@@ -299,7 +330,8 @@ $('#build').addEventListener('click', async () => {
   $('#build-status').textContent = 'Building…';
   try {
     const { template, plan } = await data();
-    const an = analyse(state.pack, state.entry, orderOpts());
+    const an = analysed();
+    if (trax()) { await buildTraxProject(an, name); return; }
     const which = new Set(an.tracks.filter(willRender).map((t) => t.index));
     const jobs = planRenders(an, which);
     let renders = null;
@@ -351,3 +383,15 @@ $('#build').addEventListener('click', async () => {
     $('#build-status').textContent = `Couldn't build the project: ${e.message}`;
   }
 });
+
+// The TraxVST project: one .mxprj, with a copy of the pack's one project inside.
+async function buildTraxProject(an, name) {
+  const { template, plan } = await traxData();
+  const r = await buildTrax(template, plan, an, { name, muted: state.muted, cellMutes: state.cellMutes });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([r.bytes], { type: 'application/octet-stream' }));
+  a.download = `${name}.mxprj`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  $('#build-status').textContent = `Saved ${a.download}: ${r.order.length} scene${r.order.length === 1 ? '' : 's'}, ${r.totals.slice(0, 8).reduce((x, y) => x + y, 0)} notes, ${(r.bytes.length / 1048576).toFixed(1)} MB.`;
+}
