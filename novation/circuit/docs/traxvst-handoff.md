@@ -190,6 +190,15 @@ formula at 48 kHz, and near it at 44.1, 96 and 192 kHz. 0.2's settings carry ove
 
 ## The site page (2 Jan 2027)
 
+**State, 3 Jan 2027: on hold.** Ian: "Hold off on this. I'll do some more testing before it goes public." The page is in PR 227 (not merged) and the draft release
+`traxvst-v0.5.0` holds the four 0.5.0 zips, whose checks passed. Don't merge or publish until Ian says so. Before it goes public:
+
+- Put Ian's results in the "Where it has been tested" table and in `traxvst-release-notes.md`. Still open: 0.5.0 in Logic (0.4.3 was the last one tried there), a Rhythm pack
+  on the Maschine+, other Mac programs, Windows and Linux.
+- If a newer TraxVST is merged by then, follow "For a new version" below, make its draft with `[traxvst draft]`, and check the Maschine+ steps and the pictures still match.
+- Order: Ian publishes the release, then `isPublic: true`, then merge. Merging first is fine too: the page says the download isn't out yet.
+- The Circuit2Maschine page's TraxVST mode (its own thread) links to `traxvst/#maschine`: merge this page first, and add a line here that links back.
+
 `novation/circuit/traxvst/index.html`, in the menu under Decks & Makers, with cards on the Circuit and Maschine overviews. **For a new version:**
 
 1. `RELEASE` in the page's script: the version. The badge and the download links follow it.
