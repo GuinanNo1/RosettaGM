@@ -4,12 +4,12 @@
 // model and player are js/rd/rproject.js and js/rd/rplayer.js; Save writes the project back into
 // the browser's copy of the pack (js/rhythm.js writeRhythm), Download pack writes the zip.
 import { readZip, writeZipDeflate } from './vendor/zip.js';
-import { RhythmProject, packProjects } from './rd/rproject.js?v=20261227b';
+import { RhythmProject, packProjects } from './rd/rproject.js?v=20270103t';
 import { SampleSlots, toRhythmSample, canonical, wavSeconds, SAMPLE_LIMIT, MAX_SECONDS, SLOTS } from './rd/samples.js?v=20270102r';
-import { TAKE, MAX_TAKE, Take, takeChoices, takeEvents, takeHits, renderTake } from './rd/resample.js?v=20270102r';
+import { TAKE, MAX_TAKE, Take, takeChoices, takeEvents, takeHits, renderTake, fitPattern } from './rd/resample.js?v=20270103t';
 import { bytesOf } from './rd/wave.js?v=20261224w';
 import { fitName } from './names.js';
-import { buildPanel } from './rd/rpanel.js?v=20270102r';
+import { buildPanel } from './rd/rpanel.js?v=20270103t';
 import { MACRO_KEYS, MACRO_DEFAULTS, hpHz, lpHz } from './rd/rplayer.js?v=20261227b';
 import { rhythmTuneSemis } from './c2c/macros.js';
 import { MidiKeys } from './pw/keys.js?v=20261122a';
@@ -570,7 +570,7 @@ const waveApi = {
   commit: (slot, bytes, label, region, text, n) => (isTake(slot) ? takeChanged(bytes, text) : waveChanged(S.pack.bank.edit(slot, bytes, label, region, n), text)),
   edited: (slot) => (isTake(slot) ? !!S.take?.edited : !!S.pack?.bank.get(slot).origin),
   restore: (slot) => (isTake(slot) ? takeChanged(S.take.first, 'Back to the recording.') : waveChanged(S.pack.bank.restore(slot), 'Back to the original.')),
-  take: { is: isTake, line: takeLine, from: () => S.take?.from ?? '', save: () => saveTake(), again: () => recordTake(), discard: () => discardTake() },
+  take: { is: isTake, line: takeLine, from: () => S.take?.from ?? '', save: (onTrack) => saveTake(onTrack), again: () => recordTake(), discard: () => discardTake() },
   // Where the sample changes are kept, for the line under the panel.
   kept: () => (!S.pack?.bank.touched.size ? '' : S.pack.notKept ? 'Your sample edits could not be kept in this browser: use Download pack.'
     : S.pack.samplesWaiting ? 'Edits are kept in this browser. Use Download pack to get a file.' : 'Downloaded: your sample edits are in the pack file.'),
@@ -622,37 +622,75 @@ async function recordTake() {
   paint();
   if (!(await answer) || proj.entry !== entry) return;
   const what = list[+pick.value], from = `track ${t + 1}, ${what.label[0].toLowerCase()}${what.label.slice(1).replace(', as chained now', '')}`;
+  const at = { entry, track: t, ticks: takeEvents(proj, t, what).ticks, tempo: proj.tempo, pattern: what.scene == null ? what.from : null, scene: what.scene ?? null };
   toast('Recording…', 20000);
   let r;
   try { r = await renderTake(proj, t, what, { ring: ring.checked }); } catch { toast('This browser could not make the recording.', 6000); return; }
   if (!r) { toast('That came out silent, so nothing was kept.', 6000); return; }
-  S.take = new Take({ bytes: bytesOf(r.x), name: what.name, from });
+  S.take = new Take({ bytes: bytesOf(r.x), name: what.name, from, at });
   panel.openWave(TAKE);
   toast(`Recorded ${from}.${r.db ? ` Turned down ${(-r.db).toFixed(1)} dB so it doesn't clip.` : ''}`, r.db ? 6000 : undefined);
 }
-async function saveTake() {
+// Where a recording can play: the track and pattern to choose, and in words what that changes.
+function trackPicker(take) {
+  const { at } = take, same = at.entry === proj.entry, fit = fitPattern(at.ticks);
+  const plans = Array.from({ length: 8 }, (_, t) => proj.takePlan(t)), free = plans.findIndex((x) => !x.used.length);
+  const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+  const tracks = h('select', { 'aria-label': 'Track' }, plans.map((x, t) => h('option', { value: t, selected: t === (free >= 0 ? free : same ? at.track : panel.track()), text: `Track ${t + 1}${!x.used.length ? ' (no hits)' : same && t === at.track ? ' (recorded from)' : ''}` })));
+  const pats = h('select', { 'aria-label': 'Pattern' }, plans.map((_, p) => h('option', { value: p, text: `Pattern ${p + 1}` })));
+  const text = h('p', { class: 'hint' }), warn = h('p', { class: 'hint warn' });
+  // The pattern the track plays where the recording came from, so it is heard in its place.
+  const start = () => { const t = +tracks.value; pats.value = same && t === at.track && at.pattern != null ? at.pattern : same && at.scene != null ? proj.song.scenes[at.scene].chains[t].start : proj.sel[t].start; };
+  const paint = () => {
+    const t = +tracks.value, p = +pats.value, { used, plain } = plans[t], others = used.filter((x) => x !== p).map((x) => x + 1), scenes = proj.scenesWith(t, p).map((i) => i + 1);
+    text.textContent = fit ? `One hit on step 1, in a pattern of ${fit.text}. ${scenes.length ? `Scene${scenes.length > 1 ? 's' : ''} ${list(scenes)} play${scenes.length > 1 ? '' : 's'} it.` : 'No saved scene plays this pattern.'}` : '';
+    const w = !fit ? ['It is longer than one pattern can be (32 steps at 1/4). Save it to a slot, or record something shorter.'] : [
+      used.includes(p) ? `The hits in pattern ${p + 1} are replaced.` : '',
+      others.length && !plain ? `The track's knobs and Sample Mode go to their defaults, which also changes pattern${others.length > 1 ? 's' : ''} ${list(others)}.` : '',
+      Math.abs(at.tempo - proj.tempo) > 0.01 ? `It was recorded at ${at.tempo} BPM and this project is at ${proj.tempo}, so it won't be in time.` : ''];
+    warn.textContent = w.filter(Boolean).join(' ');
+    warn.hidden = !warn.textContent;
+  };
+  start();
+  tracks.addEventListener('change', () => { start(); paint(); });
+  pats.addEventListener('change', paint);
+  paint();
+  return { fit, body: [h('label', { class: 'field' }, 'Play it on ', tracks, pats), text, warn],
+    put: (slot) => { const t = +tracks.value, p = +pats.value; proj.putTake(t, p, { slot, steps: fit.steps, rate: fit.rate, like: same ? at.track : null }); return { t, p, both: same && t !== at.track }; } };
+}
+// onTrack: also play it from a track (Put on track).
+async function saveTake(onTrack) {
   const take = S.take, pack = S.pack, bank = pack.bank, users = bank.users(), sec = wavSeconds(take.bytes);
   const start = S.slot ?? proj.defaultSample(panel.track()) ?? 0, empty = bank.nextEmpty(start);
   const pick = h('select', { 'aria-label': 'Sample slot' }, Array.from({ length: SLOTS }, (_, i) => h('option', { value: i, text: slotText(i), selected: i === (empty ?? start) })));
   const nameIn = h('input', { type: 'text', maxlength: 16, value: freeName(take.name), spellcheck: 'false', 'aria-label': 'Sample name' });
   const used = h('p', { class: 'hint warn' }), line = h('p', { class: 'hint', role: 'status' });
+  const entry = proj.entry, on = onTrack ? trackPicker(take) : null;
   const paint = () => {
     const to = +pick.value, full = bank.has(to), room = roomFor(sec, to), by = usedBy(users, to);
     used.hidden = !full;
     used.textContent = full ? `This replaces ${sampleName(to)}${by ? `, and ${by} will play the recording instead` : ''}. Undo above the Samples list brings it back.` : '';
     line.textContent = `${sec.toFixed(2)} s. ${room.text}`;
     line.classList.toggle('warn', room.left < 0);
-    $('#dlg-ok').disabled = room.left < 0;
+    $('#dlg-ok').disabled = room.left < 0 || (!!on && !on.fit);
   };
   pick.addEventListener('change', paint);
-  const answer = ask('Save the recording', [h('label', { class: 'field' }, 'Slot ', pick), h('label', { class: 'field' }, 'Name (up to 16 characters) ', nameIn), used, line], 'Save');
+  const answer = ask(on ? 'Put the recording on a track' : 'Save the recording', [...(on?.body ?? []), h('label', { class: 'field' }, 'Slot ', pick), h('label', { class: 'field' }, 'Name (up to 16 characters) ', nameIn), used, line], on ? 'Put on track' : 'Save');
   paint();
-  if (!(await answer) || S.pack !== pack || S.take !== take) return;
+  if (!(await answer) || S.pack !== pack || S.take !== take || proj.entry !== entry) return;
   const to = +pick.value, name = nameIn.value.replace(/[^\x20-\x7e]/g, '').trim().slice(0, 16) || take.name;
   S.take = null;
   S.slot = to;
   panel.state.waveSlot = to;
-  await slotsChanged(bank.set([{ slot: to, name, bytes: take.bytes }], 'save recording'), `Saved as ${pad3(to + 1)} ${name}. ${(SAMPLE_LIMIT - bank.total()).toFixed(1)} s left in the pack.`);
+  const slots = bank.set([{ slot: to, name, bytes: take.bytes }], 'save recording');
+  if (on) {
+    const { t, p, both } = on.put(to);
+    panel.selectTrack(t);
+    panel.selectView('sample');
+    await slotsChanged(slots, `${name} plays on track ${t + 1}, pattern ${p + 1}. ${both ? `Track ${take.at.track + 1} still plays too: mute it to hear only the recording. ` : ''}Save keeps it in the project.`, 7000);
+    return;
+  }
+  await slotsChanged(slots, `Saved as ${pad3(to + 1)} ${name}. ${(SAMPLE_LIMIT - bank.total()).toFixed(1)} s left in the pack.`);
 }
 async function discardTake() {
   if (!(await ask('Discard the recording?', ['It is not in a slot, so this cannot be undone.'], 'Discard'))) return;

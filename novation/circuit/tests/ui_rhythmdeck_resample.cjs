@@ -30,7 +30,7 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
 
   // The sums, without the page: lengths, and the sound against what it is made of.
   const sums = await p.evaluate(async () => {
-    const R = await import('/novation/circuit/js/rd/resample.js?v=20270102r');
+    const R = await import('/novation/circuit/js/rd/resample.js?v=20270103t');
     const W = await import('/novation/circuit/js/rd/wave.js?v=20261224w');
     const { proj, S } = rhythmdeck, res = [];
     const rms = (x) => Math.sqrt(x.reduce((a, v) => a + v * v, 0) / x.length);
@@ -178,6 +178,56 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     await settle();
     check(await p.evaluate(() => rhythmdeck.S.take === null && rhythmdeck.panel().wave.slot !== 'take'), 'Discard drops it');
   }
+  // Put on track: an unused track (one is cleared first), heard as the original.
+  const to = (t + 3) % 8;
+  await p.evaluate((n) => { const { proj } = rhythmdeck; proj.mark(); for (const x of proj.raw(n, 0) && proj.proj.patterns[n]) for (const s of x.steps) s.mask = 0; proj.setMacro(n, 5, 90); proj.setLevel(rhythmdeck.panel().track(), 77); proj.edit(); proj.mark(); }, to);
+  const snap = () => p.evaluate(() => JSON.stringify(rhythmdeck.proj.proj));
+  const orig = await snap();
+  await p.click(`.trk[data-track="${t}"]`);
+  await p.click('.rollbtn[data-mode=take]');
+  await settle();
+  await p.selectOption('#dlg-body select', { label: labels.find((l) => (firstGood[0] === 's' ? l === `Scene ${+firstGood.slice(1) + 1}` : l === `Pattern ${+firstGood.slice(1) + 1}`)) });
+  await p.click('#dlg-ok');
+  await taken();
+  await settle();
+  await p.click('.wv-totrack');
+  await settle();
+  check(/\(no hits\)/.test(await p.$eval('#dlg-body select', (s) => s.selectedOptions[0].textContent)), 'Put on track offers a track with no hits');
+  await p.selectOption('#dlg-body select[aria-label=Track]', String(t));
+  check(/are replaced/.test(await p.textContent('#dlg-body .warn:not([hidden])')), 'the track recorded from: says the hits are replaced');
+  await shot('totrack-warn');
+  await p.selectOption('#dlg-body select[aria-label=Track]', String(to));
+  const tp = +await p.inputValue('#dlg-body select[aria-label=Pattern]');
+  await shot('totrack');
+  await p.click('#dlg-ok');
+  await p.waitForFunction(() => !rhythmdeck.S.take);
+  await settle();
+  await shot('ontrack');
+  const put = await p.evaluate(async ({ t, to, tp, src }) => {
+    const R = await import('/novation/circuit/js/rd/resample.js?v=20270103t');
+    const { proj, S } = rhythmdeck, slot = proj.defaultSample(to), what = R.takeChoices(proj, t, 0).find((c) => c.id === src);
+    const a = await R.renderTake(proj, t, what), b = await R.renderTake(proj, to, { from: tp, to: tp });
+    let d = 0, e = 0;
+    for (let i = 0; i < a.x.length; i++) { d += (a.x[i] - b.x[i]) ** 2; e += a.x[i] ** 2; }
+    return { db: 10 * Math.log10(d / e), same: a.x.length === b.x.length, has: S.pack.bank.has(slot) && proj.player.drumBuffers.has(`s${slot}`), level: proj.levels[to] === proj.levels[t], hits: proj.raw(to, tp).steps.filter((s) => s.mask).length, track: rhythmdeck.panel().track(), view: rhythmdeck.panel().view() };
+  }, { t, to, tp, src: firstGood });
+  check(put.hits === 1 && put.has && put.track === to && put.view === 'sample', 'one hit, its sample ready, and the track on show');
+  check(put.same && put.db < -40, `the track plays the same sound, as long (difference ${put.db.toFixed(1)} dB)`);
+  check(put.level, 'at the level of the track it came from');
+  await p.click('.undo-pair .rg-undo');
+  await settle();
+  check(await snap() === orig, 'one Undo takes it off the track');
+  // Saving and reading the project back keeps it.
+  await p.click('.undo-pair .rg-redo');
+  await settle();
+  const back = await p.evaluate(async ({ to, tp }) => {
+    const { writeRhythm, parseRhythm } = await import('/novation/circuit/js/rhythm.js?v=20261224w');
+    const { proj } = rhythmdeck;
+    proj.save();
+    const b = proj.sampleBytes && rhythmdeck.S.pack.files.get(rhythmdeck.S.pack.index.projects[proj.entry.slot].url), r = parseRhythm(b.slice().buffer), x = r.patterns[to][tp];
+    return { hits: x.steps.filter((s) => s.mask).length, vel: x.steps[0].velocity, sample: r.defaultSamples[to] === proj.defaultSample(to), set: JSON.stringify(x.settings) === JSON.stringify(proj.raw(to, tp).settings) };
+  }, { to, tp });
+  check(back.hits === 1 && back.vel === 127 && back.sample && back.set, 'Save writes it into the project file');
   check(!errors.length, `no page errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
   await b.close();
   console.log(failed ? `${failed} failed` : 'all passed');
