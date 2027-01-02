@@ -5,7 +5,7 @@ plugin, TraxMOVE its engine on the Ableton Move, MiniTrax the FM-1 firmware. Bes
 
 One plugin for Circuit Tracks and Circuit Rhythm packs (Ian, 24 Dec: "Go for the VST too … I'd like it to load Tracks and
 Rhythm packs too if it can"). VST3 and CLAP, an Audio Unit on the Mac, and a windowless VST3 for Maschine+.
-Code, build and use: `novation/circuit/vst/README.md`. **Ian ran 0.4 in Logic Pro on his Mac Studio on 31 Dec: "Sounds great. Works well", no crackles or dropouts. On his Maschine+ (2 Jan 2027) it scans and loads; PANEL crashed Maschine until 0.4.4, see "PANEL crash".**
+Code, build and use: `novation/circuit/vst/README.md`. **Ian ran 0.4 in Logic Pro on his Mac Studio on 31 Dec: "Sounds great. Works well", no crackles or dropouts. On his Maschine+ (2 Jan 2027) 0.4.6 plays Red Hot Car from PANEL: "the right tempo. Playing perfectly", see "Maschine+ results".**
 
 ## How it is made
 
@@ -58,6 +58,20 @@ chain laws change in JavaScript, change `core/mixer.cpp` / `core/engine.cpp` too
 System 2.4.0 loads Linux x86-64 VST3 from `Native Instruments/VST` on the SD card, built for glibc 2.35 or older (the Ubuntu
 22.04 job makes it, and checks that). Custom VSTs on, RESCAN, then restart (without it TraxVST is in LIST but not in a sound's plug-in list; Ian, 2 Jan 2027); LIST says why a plugin failed. Unknown until tried: how
 it shows 116 parameters, whether it sends its transport to plugins, and the CPU load.
+
+### Maschine+ results (Ian, 2 Jan 2027, Maschine 3.7.3, system 2.4.0)
+
+- After RESCAN the Maschine+ must be restarted before TraxVST shows in a sound's plug-in list. The `._TraxVST` file macOS leaves on the card does no harm.
+- Red Hot Car (Tracks) plays from the page at its own 142 BPM, started with Play; Synth 1 and 2 play from the pads. No crackles or dropouts. `top` over SSH
+  while it played: the whole Maschine process used 28.7% of one core (of four).
+- Not reported yet: a Rhythm pack there, the mixer and sounds views, saving and reopening a Maschine project, the Filter and Distortion knobs by ear.
+- "Not sure if it has the effects?": it has. Red Hot Car hardly uses them (reverb about 39 dB under the music in the first 40 s, delay only on Drum 3, no side chain).
+- Quickest way to update a card that has TraxVST already: SSH on, a tgz piped into `tar` on the unit, each file copied beside the old one, compared and renamed,
+  then a restart. Its tools are busybox (`head -n 3`, not `head -3`), and searching the whole card takes about 2 minutes.
+
+**Ideas for the next version:** each track's reverb and delay sends on the page, and the Rhythm's 16 Grid FX pads (they are parameters already, `PR_GRID`; the sends
+aren't parameters yet, and Maschine reads only the first 128, 120 of them used). Ian is still deciding whether TraxVST becomes a full TracksDECK with editing: don't start that
+until they say so.
 
 ### PANEL crash (fixed in 0.4.4; Ian, 2 Jan 2027: PANEL opens on the Maschine+)
 
