@@ -64,7 +64,7 @@ void TraxVST::initParameter(uint32_t i, Parameter& p) {
     case PR_PROJECT: choices(p, {"First Project"}, false); break;
     case PR_SCENE: choices(p, {"Project"}, false); break;
     case PR_PLAY: choices(p, {"Off", "With the host, its tempo", "On its own", "With the host, Project's tempo"}, true); break;
-    case PR_KEYS: choices(p, {"Selected track", "By MIDI channel", "Host's patterns"}, true); break;
+    case PR_KEYS: choices(p, {"Selected track", "By MIDI channel"}, true); break;
     default: if (i >= PR_SOUND && i < PR_SOUND + 8) choices(p, {"As saved"}, false);
   }
 }

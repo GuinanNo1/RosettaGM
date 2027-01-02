@@ -19,7 +19,7 @@ inline ParamInfo paramInfo(int i) {
     case PR_PLAY: return {"Play", "Play", "play", "", 3, 0, 3, true, false};
     case PR_SCENE: return {"Scene", "Scene", "scene", "", 0, 0, 16, true, false};
     case PR_TRACK: return {"Track", "Track", "track", "", 1, 1, 8, true, false};
-    case PR_KEYS: return {"Keys play", "Keys", "keys", "", 0, 0, 2, true, false};
+    case PR_KEYS: return {"Keys play", "Keys", "keys", "", 0, 0, 1, true, false};
     case PR_VOLUME: return {"Volume", "Volume", "volume", "dB", 0, -40, 12, false, false};
     case PR_FILTER: return {"Master Filter", "Filter", "filter", "", 64, 0, 127, false, false};
     case PR_RESO: return {"Filter Resonance", "Reso", "reso", "", 64, 0, 127, false, false};

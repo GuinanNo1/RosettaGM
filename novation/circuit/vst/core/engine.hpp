@@ -51,7 +51,6 @@ private:
   void apply(int t, int k); void applyMutes(bool atOnce = false); void readParams();
   int knobOffset(int t, int k) const { return (int)std::lround(par_[PR_KNOB + t * 8 + k].load(std::memory_order_relaxed)); }
   void setSynthPatch(int t); void setGrid();
-  bool hostNotes() const { return param(PR_KEYS) > 1.5f; }   // the notes come from the host's patterns
   static constexpr double LATE = 45;   // ticks: less than one micro-step (60)
   void locate(double pos, double late = 1); void advanceTo(double pos); void fire(const Event& e, const Timeline& tl);
   void hit(int t, int note, int vel, int sample, const int16_t* locks, double seconds, int held);
